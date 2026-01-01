@@ -14,6 +14,9 @@ import Performance from "./pages/Performance";
 import Incentives from "./pages/Incentives";
 import Templates from "./pages/Templates";
 import Integrations from "./pages/Integrations";
+import InvestorDashboard from "./pages/InvestorDashboard";
+import Branches from "./pages/Branches";
+import AuditLogs from "./pages/AuditLogs";
 import ClientLogin from "./pages/client/ClientLogin";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import ClientSubmitDetails from "./pages/client/ClientSubmitDetails";
@@ -38,8 +41,11 @@ const App = () => (
               <Route path="/delivery" element={<Delivery />} />
               <Route path="/performance" element={<Performance />} />
               <Route path="/incentives" element={<Incentives />} />
-            <Route path="/templates" element={<Templates />} />
-            <Route path="/integrations" element={<Integrations />} />
+              <Route path="/templates" element={<Templates />} />
+              <Route path="/integrations" element={<Integrations />} />
+              <Route path="/investor" element={<InvestorDashboard />} />
+              <Route path="/branches" element={<Branches />} />
+              <Route path="/audit-logs" element={<AuditLogs />} />
               {/* Client Portal Routes */}
               <Route path="/client/login" element={<ClientLogin />} />
               <Route path="/client/dashboard" element={<ClientDashboard />} />
