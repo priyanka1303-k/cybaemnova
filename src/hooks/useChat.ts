@@ -1,0 +1,267 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { useEffect } from 'react';
+
+export interface ChatRoom {
+  id: string;
+  name: string | null;
+  room_type: string;
+  closure_id: string | null;
+  lead_id: string | null;
+  is_active: boolean;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+  participants?: ChatParticipant[];
+}
+
+export interface ChatParticipant {
+  id: string;
+  room_id: string;
+  user_id: string;
+  joined_at: string;
+  last_read_at: string | null;
+  is_admin: boolean;
+  profile?: { full_name: string; email: string };
+}
+
+export interface ChatMessage {
+  id: string;
+  room_id: string;
+  sender_id: string;
+  message_type: string;
+  content: string;
+  file_url: string | null;
+  file_name: string | null;
+  is_ai_response: boolean;
+  read_by: string[];
+  created_at: string;
+  sender?: { full_name: string };
+}
+
+export const useChatRooms = () => {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  const { data: rooms = [], isLoading } = useQuery({
+    queryKey: ['chat_rooms'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('chat_rooms')
+        .select(`
+          *,
+          participants:chat_participants(*)
+        `)
+        .eq('is_active', true)
+        .order('updated_at', { ascending: false });
+      if (error) throw error;
+      return data as unknown as ChatRoom[];
+    },
+  });
+
+  const createRoom = useMutation({
+    mutationFn: async (roomData: {
+      name?: string;
+      room_type: string;
+      participant_ids: string[];
+      closure_id?: string;
+      lead_id?: string;
+    }) => {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error('Not authenticated');
+
+      // Create room
+      const { data: room, error: roomError } = await supabase
+        .from('chat_rooms')
+        .insert({
+          name: roomData.name,
+          room_type: roomData.room_type,
+          closure_id: roomData.closure_id,
+          lead_id: roomData.lead_id,
+          created_by: userData.user.id,
+        })
+        .select()
+        .single();
+
+      if (roomError) throw roomError;
+
+      // Add participants
+      const participants = [
+        { room_id: room.id, user_id: userData.user.id, is_admin: true },
+        ...roomData.participant_ids.map(id => ({ room_id: room.id, user_id: id, is_admin: false })),
+      ];
+
+      const { error: participantsError } = await supabase
+        .from('chat_participants')
+        .insert(participants);
+
+      if (participantsError) throw participantsError;
+
+      return room;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['chat_rooms'] });
+      toast({ title: 'Chat created' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to create chat', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const getOrCreateDirectRoom = async (otherUserId: string) => {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) throw new Error('Not authenticated');
+
+    // Check for existing direct room with this user
+    const { data: existingRooms } = await supabase
+      .from('chat_rooms')
+      .select(`
+        *,
+        participants:chat_participants(user_id)
+      `)
+      .eq('room_type', 'direct')
+      .eq('is_active', true);
+
+    const directRoom = existingRooms?.find(room => {
+      const participantIds = room.participants?.map((p: any) => p.user_id) || [];
+      return participantIds.length === 2 && 
+             participantIds.includes(userData.user!.id) && 
+             participantIds.includes(otherUserId);
+    });
+
+    if (directRoom) return directRoom;
+
+    // Create new direct room
+    const result = await createRoom.mutateAsync({
+      room_type: 'direct',
+      participant_ids: [otherUserId],
+    });
+
+    return result;
+  };
+
+  return { rooms, isLoading, createRoom, getOrCreateDirectRoom };
+};
+
+export const useChatMessages = (roomId: string | null) => {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  const { data: messages = [], isLoading } = useQuery({
+    queryKey: ['chat_messages', roomId],
+    queryFn: async () => {
+      if (!roomId) return [];
+      const { data, error } = await supabase
+        .from('chat_messages')
+        .select('*')
+        .eq('room_id', roomId)
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      
+      // Fetch sender profiles separately
+      const senderIds = [...new Set(data.map(m => m.sender_id))];
+      const { data: profiles } = await supabase
+        .from('profiles')
+        .select('id, full_name')
+        .in('id', senderIds);
+      
+      const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
+      
+      return data.map(m => ({
+        ...m,
+        sender: profileMap.get(m.sender_id) || { full_name: 'Unknown' },
+      })) as ChatMessage[];
+    },
+    enabled: !!roomId,
+  });
+
+  // Real-time subscription
+  useEffect(() => {
+    if (!roomId) return;
+
+    const channel = supabase
+      .channel(`chat-${roomId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'chat_messages',
+          filter: `room_id=eq.${roomId}`,
+        },
+        async (payload) => {
+          // Fetch the full message with sender info
+          const { data } = await supabase
+            .from('chat_messages')
+            .select('*, sender:profiles!chat_messages_sender_id_fkey(full_name)')
+            .eq('id', payload.new.id)
+            .single();
+          
+          if (data) {
+            queryClient.setQueryData(['chat_messages', roomId], (old: ChatMessage[] = []) => {
+              if (old.some(m => m.id === data.id)) return old;
+              return [...old, data];
+            });
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [roomId, queryClient]);
+
+  const sendMessage = useMutation({
+    mutationFn: async (messageData: {
+      content: string;
+      message_type?: string;
+      file_url?: string;
+      file_name?: string;
+    }) => {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error('Not authenticated');
+      if (!roomId) throw new Error('No room selected');
+
+      const { data, error } = await supabase
+        .from('chat_messages')
+        .insert({
+          room_id: roomId,
+          sender_id: userData.user.id,
+          content: messageData.content,
+          message_type: messageData.message_type || 'text',
+          file_url: messageData.file_url,
+          file_name: messageData.file_name,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      // Update room's updated_at
+      await supabase
+        .from('chat_rooms')
+        .update({ updated_at: new Date().toISOString() })
+        .eq('id', roomId);
+
+      return data;
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to send message', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const markAsRead = async () => {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user || !roomId) return;
+
+    await supabase
+      .from('chat_participants')
+      .update({ last_read_at: new Date().toISOString() })
+      .eq('room_id', roomId)
+      .eq('user_id', userData.user.id);
+  };
+
+  return { messages, isLoading, sendMessage, markAsRead };
+};

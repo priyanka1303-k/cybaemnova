@@ -23,6 +23,7 @@ import ClientLogin from "./pages/client/ClientLogin";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import ClientSubmitDetails from "./pages/client/ClientSubmitDetails";
 import NotFound from "./pages/NotFound";
+import ChatPanel from "./components/chat/ChatPanel";
 
 const queryClient = new QueryClient();
 
@@ -56,6 +57,7 @@ const App = () => (
               <Route path="/client/submit-details" element={<ClientSubmitDetails />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            <ChatPanel />
           </BrowserRouter>
         </TooltipProvider>
       </ClientProvider>
