@@ -44,7 +44,7 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
       mobile: closure?.mobile || '',
       client_email: closure?.client_email || '',
       client_category: closure?.client_category || 'local_service',
-      amount: closure?.amount || 15000,
+      amount: closure?.amount || 0, // No default - must be user-entered
       payment_status: closure?.payment_status || 'pending',
       payment_mode: closure?.payment_mode || undefined,
       wrong_commitment: closure?.wrong_commitment || false,
@@ -60,7 +60,7 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
         mobile: closure.mobile || '',
         client_email: closure.client_email || '',
         client_category: closure.client_category || 'local_service',
-        amount: closure.amount || 15000,
+        amount: closure.amount || 0, // No default - must be user-entered
         payment_status: closure.payment_status || 'pending',
         payment_mode: closure.payment_mode || undefined,
         wrong_commitment: closure.wrong_commitment || false,
@@ -165,7 +165,7 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
                   <FormItem>
                     <FormLabel>Amount (₹) *</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="15000" {...field} />
+                      <Input type="number" placeholder="Enter amount" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

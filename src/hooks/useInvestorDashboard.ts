@@ -71,8 +71,8 @@ export const useInvestorDashboard = (branchId?: string, dateRange?: { from: Date
         new Date(c.created_at) >= startOfThisMonth && c.payment_status === 'received'
       );
 
-      const dailyRevenue = todayClosures.reduce((sum, c) => sum + (c.amount || 15000), 0);
-      const monthlyRevenue = monthClosures.reduce((sum, c) => sum + (c.amount || 15000), 0);
+      const dailyRevenue = todayClosures.reduce((sum, c) => sum + (c.amount || 0), 0);
+      const monthlyRevenue = monthClosures.reduce((sum, c) => sum + (c.amount || 0), 0);
 
       // Get unique sales execs with deals
       const execDeals: Record<string, number> = {};
@@ -108,7 +108,7 @@ export const useInvestorDashboard = (branchId?: string, dateRange?: { from: Date
         );
         revenueByDay.push({
           date: format(date, 'MMM dd'),
-          revenue: dayClosures.reduce((sum, c) => sum + (c.amount || 15000), 0),
+          revenue: dayClosures.reduce((sum, c) => sum + (c.amount || 0), 0),
         });
       }
 
@@ -128,7 +128,7 @@ export const useInvestorDashboard = (branchId?: string, dateRange?: { from: Date
       allClosures.forEach(c => {
         if (c.payment_status === 'received') {
           const city = (c.branches as any)?.city || 'Unknown';
-          cityRevenue[city] = (cityRevenue[city] || 0) + (c.amount || 15000);
+          cityRevenue[city] = (cityRevenue[city] || 0) + (c.amount || 0);
         }
       });
       const revenueByCity = Object.entries(cityRevenue).map(([city, revenue]) => ({ city, revenue }));
