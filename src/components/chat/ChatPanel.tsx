@@ -1,20 +1,25 @@
 import React, { useState } from 'react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import ChatSidebar from './ChatSidebar';
 import ChatWindow from './ChatWindow';
 import NewChatDialog from './NewChatDialog';
+import CallOverlay from './CallOverlay';
 import { useUserStatus, useUserPresence, UserStatusType } from '@/hooks/useUserStatus';
-import { MessageCircle, Circle } from 'lucide-react';
+import { useCallLogs } from '@/hooks/useCallLogs';
+import { MessageCircle, Circle, Minus, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const ChatPanel: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [selectedRoomName, setSelectedRoomName] = useState<string>('');
   const [showNewChat, setShowNewChat] = useState(false);
+  const [activeCallId, setActiveCallId] = useState<string | null>(null);
+  const [callReceiverId, setCallReceiverId] = useState<string | null>(null);
   const { updateStatus, getStatusColor } = useUserStatus();
+  const { initiateCall, endCall } = useCallLogs();
 
   // Set user presence when chat panel mounts
   useUserPresence();
@@ -30,6 +35,28 @@ const ChatPanel: React.FC = () => {
     setShowNewChat(false);
   };
 
+  const handleStartCall = async (receiverId: string) => {
+    if (!receiverId) return;
+    try {
+      const result = await initiateCall.mutateAsync({
+        receiver_id: receiverId,
+        room_id: selectedRoomId || undefined,
+      });
+      setActiveCallId(result.id);
+      setCallReceiverId(receiverId);
+    } catch (error) {
+      console.error('Failed to start call:', error);
+    }
+  };
+
+  const handleEndCall = async () => {
+    if (activeCallId) {
+      await endCall(activeCallId);
+      setActiveCallId(null);
+      setCallReceiverId(null);
+    }
+  };
+
   const statusOptions: { value: UserStatusType; label: string }[] = [
     { value: 'available', label: 'Available' },
     { value: 'busy', label: 'Busy' },
@@ -37,58 +64,108 @@ const ChatPanel: React.FC = () => {
     { value: 'offline', label: 'Appear Offline' },
   ];
 
+  // Floating chat button when closed
+  if (!isOpen) {
+    return (
+      <Button 
+        size="icon" 
+        className="fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg z-50 bg-primary hover:bg-primary/90"
+        onClick={() => setIsOpen(true)}
+      >
+        <MessageCircle className="w-6 h-6" />
+      </Button>
+    );
+  }
+
+  // Minimized state - just show header bar
+  if (isMinimized) {
+    return (
+      <div className="fixed bottom-6 right-6 w-80 bg-card border rounded-lg shadow-xl z-50 animate-scale-in">
+        <div className="flex items-center justify-between p-3 border-b">
+          <div className="flex items-center gap-2">
+            <MessageCircle className="w-4 h-4 text-primary" />
+            <span className="font-medium text-sm">Messages</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setIsMinimized(false)}>
+              <Minus className="w-4 h-4" />
+            </Button>
+            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setIsOpen(false)}>
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
-      <Sheet open={isOpen} onOpenChange={setIsOpen}>
-        <SheetTrigger asChild>
-          <Button 
-            size="icon" 
-            variant="outline"
-            className="fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg z-50"
-          >
-            <MessageCircle className="w-6 h-6" />
-          </Button>
-        </SheetTrigger>
-        <SheetContent side="right" className="w-full sm:w-[600px] lg:w-[800px] p-0 flex flex-col">
-          <SheetHeader className="p-4 border-b">
-            <div className="flex items-center justify-between">
-              <SheetTitle>Messages</SheetTitle>
-              <div className="flex items-center gap-2">
-                <Select
-                  onValueChange={(value) => updateStatus.mutate(value as UserStatusType)}
-                  defaultValue="available"
-                >
-                  <SelectTrigger className="w-36">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {statusOptions.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        <div className="flex items-center gap-2">
-                          <Circle className={cn('w-2 h-2 fill-current', getStatusColor(option.value).replace('bg-', 'text-'))} />
-                          {option.label}
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </SheetHeader>
-          
-          <div className="flex-1 flex overflow-hidden">
+      {/* Compact Chat Widget */}
+      <div className="fixed bottom-6 right-6 w-[360px] h-[480px] bg-card border rounded-lg shadow-xl z-50 flex flex-col animate-scale-in overflow-hidden">
+        {/* Header */}
+        <div className="flex items-center justify-between px-3 py-2 border-b bg-muted/30">
+          <div className="flex items-center gap-2">
+            <MessageCircle className="w-4 h-4 text-primary" />
+            <span className="font-semibold text-sm">Messages</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <Select
+              onValueChange={(value) => updateStatus.mutate(value as UserStatusType)}
+              defaultValue="available"
+            >
+              <SelectTrigger className="h-7 w-28 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {statusOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    <div className="flex items-center gap-2">
+                      <Circle className={cn('w-2 h-2 fill-current', getStatusColor(option.value).replace('bg-', 'text-'))} />
+                      <span className="text-xs">{option.label}</span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setIsMinimized(true)}>
+              <Minus className="w-4 h-4" />
+            </Button>
+            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setIsOpen(false)}>
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+        
+        {/* Chat Content */}
+        <div className="flex-1 flex overflow-hidden">
+          {!selectedRoomId ? (
             <ChatSidebar
               selectedRoomId={selectedRoomId}
               onSelectRoom={handleSelectRoom}
               onNewChat={() => setShowNewChat(true)}
+              compact
             />
+          ) : (
             <ChatWindow
               roomId={selectedRoomId}
               roomName={selectedRoomName}
+              onBack={() => setSelectedRoomId(null)}
+              onCall={handleStartCall}
+              compact
             />
-          </div>
-        </SheetContent>
-      </Sheet>
+          )}
+        </div>
+      </div>
+
+      {/* Call Overlay */}
+      {activeCallId && (
+        <CallOverlay
+          callId={activeCallId}
+          receiverId={callReceiverId}
+          onEnd={handleEndCall}
+        />
+      )}
 
       <NewChatDialog
         open={showNewChat}

@@ -13,9 +13,10 @@ interface ChatSidebarProps {
   selectedRoomId: string | null;
   onSelectRoom: (roomId: string, roomName: string) => void;
   onNewChat: () => void;
+  compact?: boolean;
 }
 
-const ChatSidebar: React.FC<ChatSidebarProps> = ({ selectedRoomId, onSelectRoom, onNewChat }) => {
+const ChatSidebar: React.FC<ChatSidebarProps> = ({ selectedRoomId, onSelectRoom, onNewChat, compact = false }) => {
   const { rooms, isLoading } = useChatRooms();
   const { getStatusForUser, getStatusColor } = useUserStatus();
   const { users } = useUsers();
@@ -27,7 +28,6 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ selectedRoomId, onSelectRoom,
   const getRoomDisplayName = (room: ChatRoom) => {
     if (room.name) return room.name;
     if (room.room_type === 'direct' && room.participants) {
-      // Get the other participant's name
       const otherParticipant = room.participants[0];
       return otherParticipant ? getUserName(otherParticipant.user_id) : 'Direct Chat';
     }
@@ -38,32 +38,32 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ selectedRoomId, onSelectRoom,
     switch (room.room_type) {
       case 'group':
       case 'deal':
-        return <Users className="w-4 h-4" />;
+        return <Users className="w-3 h-3" />;
       default:
-        return <MessageCircle className="w-4 h-4" />;
+        return <MessageCircle className="w-3 h-3" />;
     }
   };
 
   return (
-    <div className="w-80 border-r flex flex-col bg-card">
-      <div className="p-4 border-b flex items-center justify-between">
-        <h2 className="font-semibold">Chats</h2>
-        <Button size="sm" variant="ghost" onClick={onNewChat}>
+    <div className={cn("flex flex-col bg-card", compact ? "w-full" : "w-80 border-r")}>
+      <div className={cn("border-b flex items-center justify-between", compact ? "px-2 py-1.5" : "p-4")}>
+        <h2 className={cn("font-semibold", compact ? "text-sm" : "")}>Chats</h2>
+        <Button size="icon" variant="ghost" className={cn(compact ? "h-7 w-7" : "")} onClick={onNewChat}>
           <Plus className="w-4 h-4" />
         </Button>
       </div>
 
       <ScrollArea className="flex-1">
         {isLoading ? (
-          <div className="flex justify-center py-8">
-            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+          <div className="flex justify-center py-6">
+            <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
           </div>
         ) : rooms.length === 0 ? (
-          <div className="p-4 text-center text-muted-foreground text-sm">
+          <div className={cn("text-center text-muted-foreground", compact ? "p-3 text-xs" : "p-4 text-sm")}>
             No conversations yet
           </div>
         ) : (
-          <div className="p-2 space-y-1">
+          <div className={cn(compact ? "p-1 space-y-0.5" : "p-2 space-y-1")}>
             {rooms.map((room) => {
               const displayName = getRoomDisplayName(room);
               const isSelected = room.id === selectedRoomId;
@@ -75,15 +75,16 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ selectedRoomId, onSelectRoom,
                   key={room.id}
                   onClick={() => onSelectRoom(room.id, displayName)}
                   className={cn(
-                    'w-full flex items-center gap-3 p-3 rounded-lg text-left transition-colors',
+                    'w-full flex items-center gap-2 rounded-lg text-left transition-colors',
+                    compact ? 'p-2' : 'p-3 gap-3',
                     isSelected ? 'bg-primary/10' : 'hover:bg-muted'
                   )}
                 >
-                  <div className="relative">
-                    <Avatar className="w-10 h-10">
-                      <AvatarFallback>
+                  <div className="relative flex-shrink-0">
+                    <Avatar className={cn(compact ? "w-8 h-8" : "w-10 h-10")}>
+                      <AvatarFallback className="text-xs">
                         {room.room_type === 'group' ? (
-                          <Users className="w-4 h-4" />
+                          <Users className="w-3 h-3" />
                         ) : (
                           displayName[0]?.toUpperCase() || '?'
                         )}
@@ -91,22 +92,23 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ selectedRoomId, onSelectRoom,
                     </Avatar>
                     {room.room_type === 'direct' && (
                       <div className={cn(
-                        'absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-background',
+                        'absolute -bottom-0.5 -right-0.5 rounded-full border-2 border-background',
+                        compact ? 'w-2.5 h-2.5' : 'w-3 h-3',
                         getStatusColor(status)
                       )} />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium truncate">{displayName}</span>
-                      <span className="text-xs text-muted-foreground">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className={cn("font-medium truncate", compact ? "text-sm" : "")}>{displayName}</span>
+                      <span className={cn("text-muted-foreground flex-shrink-0", compact ? "text-[10px]" : "text-xs")}>
                         {formatDistanceToNow(new Date(room.updated_at), { addSuffix: false })}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <div className={cn("flex items-center gap-1 text-muted-foreground", compact ? "text-[10px]" : "text-xs")}>
                       {getRoomIcon(room)}
                       <span className="truncate">
-                        {room.room_type === 'deal' ? 'Deal Chat' : 
+                        {room.room_type === 'deal' ? 'Deal' : 
                          room.room_type === 'group' ? `${room.participants?.length || 0} members` : 
                          'Direct'}
                       </span>
