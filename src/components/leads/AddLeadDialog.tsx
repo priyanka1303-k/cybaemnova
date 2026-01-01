@@ -12,7 +12,7 @@ import { MultiSelect } from '@/components/ui/multi-select';
 import { useLeads } from '@/hooks/useLeads';
 import { useServices } from '@/hooks/useServices';
 import { useIndustries } from '@/hooks/useIndustries';
-import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS } from '@/types/crm';
+import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, CURRENCY_OPTIONS } from '@/types/crm';
 import { Plus, Loader2 } from 'lucide-react';
 
 const leadSchema = z.object({
@@ -27,6 +27,8 @@ const leadSchema = z.object({
   call_status: z.enum(['not_connected', 'interested', 'call_back', 'closed', 'lost']),
   next_followup_date: z.string().optional(),
   remarks: z.string().max(500).optional(),
+  expected_amount: z.coerce.number().min(1, 'Expected amount must be greater than 0'),
+  expected_currency: z.string().min(1, 'Currency is required'),
 });
 
 type LeadFormData = z.infer<typeof leadSchema>;
@@ -60,6 +62,8 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
       call_status: 'not_connected',
       next_followup_date: '',
       remarks: '',
+      expected_amount: undefined,
+      expected_currency: 'INR',
     },
   });
 
@@ -76,6 +80,8 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
       call_status: data.call_status,
       next_followup_date: data.next_followup_date || null,
       remarks: data.remarks || null,
+      expected_amount: data.expected_amount,
+      expected_currency: data.expected_currency,
       // Keep client_category for backward compatibility
       client_category: 'local_service',
     });
@@ -257,6 +263,49 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
                 </FormItem>
               )}
             />
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="expected_amount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Expected Deal Amount *</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        placeholder="Enter expected amount" 
+                        {...field}
+                        value={field.value || ''}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="expected_currency"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Currency *</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select currency" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {CURRENCY_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <FormField
               control={form.control}

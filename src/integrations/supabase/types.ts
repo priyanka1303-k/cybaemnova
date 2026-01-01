@@ -590,7 +590,7 @@ export type Database = {
           wrong_commitment: boolean | null
         }
         Insert: {
-          amount?: number
+          amount: number
           archived_at?: string | null
           archived_by?: string | null
           branch_id?: string | null
@@ -1463,6 +1463,8 @@ export type Database = {
           created_at: string
           duplicate_of: string | null
           email: string | null
+          expected_amount: number | null
+          expected_currency: string | null
           id: string
           industry_id: string | null
           interested_services: string[] | null
@@ -1491,6 +1493,8 @@ export type Database = {
           created_at?: string
           duplicate_of?: string | null
           email?: string | null
+          expected_amount?: number | null
+          expected_currency?: string | null
           id?: string
           industry_id?: string | null
           interested_services?: string[] | null
@@ -1519,6 +1523,8 @@ export type Database = {
           created_at?: string
           duplicate_of?: string | null
           email?: string | null
+          expected_amount?: number | null
+          expected_currency?: string | null
           id?: string
           industry_id?: string | null
           interested_services?: string[] | null

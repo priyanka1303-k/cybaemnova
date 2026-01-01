@@ -29,7 +29,7 @@ import {
   AlertTriangle,
   Zap
 } from 'lucide-react';
-import { DAILY_TARGET, WEBSITE_PRICE } from '@/types/crm';
+import { DAILY_TARGET } from '@/types/crm';
 
 const Dashboard: React.FC = () => {
   const { role, user } = useAuth();
@@ -40,8 +40,10 @@ const Dashboard: React.FC = () => {
 
   const today = new Date().toDateString();
   const todayLeads = leads.filter(l => new Date(l.created_at).toDateString() === today).length;
-  const todayClosures = closures.filter(c => new Date(c.created_at).toDateString() === today).length;
-  const todayRevenue = todayClosures * WEBSITE_PRICE;
+  const todayClosuresList = closures.filter(c => new Date(c.created_at).toDateString() === today);
+  const todayClosures = todayClosuresList.length;
+  // Calculate actual revenue from closure amounts
+  const todayRevenue = todayClosuresList.reduce((sum, c) => sum + (c.amount || 0), 0);
   
   const pendingSla = slaItems.filter(s => s.sla_status === 'pending' && !s.website_live_time).length;
   const onTimeSla = slaItems.filter(s => s.sla_status === 'on_time').length;
@@ -87,7 +89,7 @@ const Dashboard: React.FC = () => {
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold">{formatCurrency(myPerformance?.revenueToday || 0)}</div>
-                <p className="text-xs opacity-75 mt-1">₹15,000 per deal</p>
+                <p className="text-xs opacity-75 mt-1">From {myPerformance?.dealsToday || 0} deals</p>
               </CardContent>
             </Card>
 

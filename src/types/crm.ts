@@ -148,6 +148,14 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   client: 'Client',
 };
 
-export const WEBSITE_PRICE = 15000;
+// WEBSITE_PRICE removed - amount must be user-entered
 export const INCENTIVE_PER_DEAL = 500;
 export const DAILY_TARGET = 4;
+
+export const CURRENCY_OPTIONS = [
+  { value: 'INR', label: '₹ INR', symbol: '₹' },
+  { value: 'USD', label: '$ USD', symbol: '$' },
+  { value: 'AED', label: 'AED', symbol: 'AED' },
+  { value: 'EUR', label: '€ EUR', symbol: '€' },
+  { value: 'GBP', label: '£ GBP', symbol: '£' },
+] as const;
