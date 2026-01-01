@@ -8,17 +8,22 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { MultiSelect } from '@/components/ui/multi-select';
 import { useLeads } from '@/hooks/useLeads';
-import { LEAD_SOURCE_LABELS, CLIENT_CATEGORY_LABELS, CALL_STATUS_LABELS } from '@/types/crm';
+import { useServices } from '@/hooks/useServices';
+import { useIndustries } from '@/hooks/useIndustries';
+import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS } from '@/types/crm';
 import { Loader2 } from 'lucide-react';
 
 const leadSchema = z.object({
   business_name: z.string().min(1, 'Business name is required').max(200),
   contact_person: z.string().min(1, 'Contact person is required').max(100),
   mobile: z.string().min(10, 'Valid mobile number required').max(15),
+  email: z.string().email().optional().or(z.literal('')),
   city: z.string().min(1, 'City is required').max(100),
   lead_source: z.enum(['google_ads', 'meta', 'telecalling', 'whatsapp', 'referral']),
-  client_category: z.enum(['local_service', 'clinic', 'real_estate', 'restaurant', 'coaching', 'manufacturer']),
+  industry_id: z.string().optional(),
+  interested_services: z.array(z.string()),
   call_status: z.enum(['not_connected', 'interested', 'call_back', 'closed', 'lost']),
   next_followup_date: z.string().optional(),
   remarks: z.string().max(500).optional(),
@@ -34,6 +39,12 @@ interface EditLeadDialogProps {
 
 const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChange }) => {
   const { updateLead } = useLeads();
+  const { services } = useServices();
+  const { industries } = useIndustries();
+
+  const activeServices = services.filter(s => s.is_active);
+  const activeIndustries = industries.filter(i => i.is_active);
+  const serviceOptions = activeServices.map(s => ({ value: s.id, label: s.name }));
 
   const form = useForm<LeadFormData>({
     resolver: zodResolver(leadSchema),
@@ -41,9 +52,11 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
       business_name: lead?.business_name || '',
       contact_person: lead?.contact_person || '',
       mobile: lead?.mobile || '',
+      email: lead?.email || '',
       city: lead?.city || '',
       lead_source: lead?.lead_source || 'telecalling',
-      client_category: lead?.client_category || 'local_service',
+      industry_id: lead?.industry_id || '',
+      interested_services: lead?.interested_services || [],
       call_status: lead?.call_status || 'not_connected',
       next_followup_date: lead?.next_followup_date || '',
       remarks: lead?.remarks || '',
@@ -56,9 +69,11 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
         business_name: lead.business_name || '',
         contact_person: lead.contact_person || '',
         mobile: lead.mobile || '',
+        email: lead.email || '',
         city: lead.city || '',
         lead_source: lead.lead_source || 'telecalling',
-        client_category: lead.client_category || 'local_service',
+        industry_id: lead.industry_id || '',
+        interested_services: lead.interested_services || [],
         call_status: lead.call_status || 'not_connected',
         next_followup_date: lead.next_followup_date || '',
         remarks: lead.remarks || '',
@@ -70,6 +85,9 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
     await updateLead.mutateAsync({
       id: lead.id,
       ...data,
+      email: data.email || null,
+      industry_id: data.industry_id || null,
+      interested_services: data.interested_services,
       next_followup_date: data.next_followup_date || null,
       remarks: data.remarks || null,
     });
@@ -129,6 +147,22 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
               />
               <FormField
                 control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="Enter email" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
                 name="city"
                 render={({ field }) => (
                   <FormItem>
@@ -140,9 +174,6 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
                   </FormItem>
                 )}
               />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="lead_source"
@@ -165,21 +196,26 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
                   </FormItem>
                 )}
               />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
-                name="client_category"
+                name="industry_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Client Category *</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <FormLabel>Client Category</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value || ''}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select category" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => (
-                          <SelectItem key={value} value={value}>{label}</SelectItem>
+                        {activeIndustries.map((industry) => (
+                          <SelectItem key={industry.id} value={industry.id}>
+                            {industry.name}
+                          </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -187,9 +223,6 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
                   </FormItem>
                 )}
               />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="call_status"
@@ -212,20 +245,40 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="next_followup_date"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Next Follow-up Date</FormLabel>
-                    <FormControl>
-                      <Input type="date" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
             </div>
+
+            <FormField
+              control={form.control}
+              name="interested_services"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Service Type</FormLabel>
+                  <FormControl>
+                    <MultiSelect
+                      options={serviceOptions}
+                      selected={field.value}
+                      onChange={field.onChange}
+                      placeholder="Select services..."
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="next_followup_date"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Next Follow-up Date</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <FormField
               control={form.control}

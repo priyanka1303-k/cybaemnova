@@ -9,16 +9,21 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { MultiSelect } from '@/components/ui/multi-select';
 import { useClosures } from '@/hooks/useClosures';
-import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS, WEBSITE_PRICE } from '@/types/crm';
+import { useServices } from '@/hooks/useServices';
+import { useIndustries } from '@/hooks/useIndustries';
+import { PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS, WEBSITE_PRICE } from '@/types/crm';
 import { Loader2, ArrowRightCircle } from 'lucide-react';
 
 const closureSchema = z.object({
   business_name: z.string().min(1, 'Business name is required').max(200),
   mobile: z.string().min(10, 'Valid mobile number required').max(15),
   client_email: z.string().email().optional().or(z.literal('')),
-  client_category: z.enum(['local_service', 'clinic', 'real_estate', 'restaurant', 'coaching', 'manufacturer']),
+  industry_id: z.string().optional(),
+  selected_services: z.array(z.string()),
   amount: z.coerce.number().min(1, 'Amount is required'),
+  currency: z.string().default('INR'),
   payment_status: z.enum(['pending', 'received']),
   payment_mode: z.enum(['upi', 'bank', 'cash']).optional(),
   wrong_commitment: z.boolean(),
@@ -41,15 +46,23 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
   onSuccess 
 }) => {
   const { createClosure } = useClosures();
+  const { services } = useServices();
+  const { industries } = useIndustries();
+
+  const activeServices = services.filter(s => s.is_active);
+  const activeIndustries = industries.filter(i => i.is_active);
+  const serviceOptions = activeServices.map(s => ({ value: s.id, label: s.name }));
 
   const form = useForm<ClosureFormData>({
     resolver: zodResolver(closureSchema),
     defaultValues: {
       business_name: lead?.business_name || '',
       mobile: lead?.mobile || '',
-      client_email: '',
-      client_category: lead?.client_category || 'local_service',
+      client_email: lead?.email || '',
+      industry_id: lead?.industry_id || '',
+      selected_services: lead?.interested_services || [],
       amount: WEBSITE_PRICE,
+      currency: 'INR',
       payment_status: 'pending',
       payment_mode: undefined,
       wrong_commitment: false,
@@ -62,9 +75,11 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
       form.reset({
         business_name: lead.business_name || '',
         mobile: lead.mobile || '',
-        client_email: '',
-        client_category: lead.client_category || 'local_service',
+        client_email: lead.email || '',
+        industry_id: lead.industry_id || '',
+        selected_services: lead.interested_services || [],
         amount: WEBSITE_PRICE,
+        currency: 'INR',
         payment_status: 'pending',
         payment_mode: undefined,
         wrong_commitment: false,
@@ -75,11 +90,20 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
 
   const onSubmit = async (data: ClosureFormData) => {
     await createClosure.mutateAsync({
-      ...data,
-      lead_id: lead.id,
+      business_name: data.business_name,
+      mobile: data.mobile,
       client_email: data.client_email || null,
+      industry_id: data.industry_id || null,
+      selected_services: data.selected_services,
+      amount: data.amount,
+      currency: data.currency,
+      payment_status: data.payment_status,
       payment_mode: data.payment_mode || null,
+      wrong_commitment: data.wrong_commitment,
       remarks: data.remarks || null,
+      lead_id: lead.id,
+      // Keep client_category for backward compatibility
+      client_category: lead.client_category || 'local_service',
     });
     onSuccess?.();
     onOpenChange(false);
@@ -144,19 +168,21 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
               />
               <FormField
                 control={form.control}
-                name="client_category"
+                name="industry_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Client Category *</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <FormLabel>Client Category</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value || ''}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select category" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => (
-                          <SelectItem key={value} value={value}>{label}</SelectItem>
+                        {activeIndustries.map((industry) => (
+                          <SelectItem key={industry.id} value={industry.id}>
+                            {industry.name}
+                          </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -166,16 +192,59 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
               />
             </div>
 
+            <FormField
+              control={form.control}
+              name="selected_services"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Service Types (auto-filled from lead)</FormLabel>
+                  <FormControl>
+                    <MultiSelect
+                      options={serviceOptions}
+                      selected={field.value}
+                      onChange={field.onChange}
+                      placeholder="Select services..."
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <div className="grid grid-cols-3 gap-4">
               <FormField
                 control={form.control}
                 name="amount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Amount (₹) *</FormLabel>
+                    <FormLabel>Amount *</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="15000" {...field} />
+                      <Input type="number" placeholder="Enter amount" {...field} />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="currency"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Currency</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="INR">₹ INR</SelectItem>
+                        <SelectItem value="USD">$ USD</SelectItem>
+                        <SelectItem value="AED">AED</SelectItem>
+                        <SelectItem value="EUR">€ EUR</SelectItem>
+                        <SelectItem value="GBP">£ GBP</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -202,29 +271,30 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="payment_mode"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Payment Mode</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value || ''}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select mode" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {Object.entries(PAYMENT_MODE_LABELS).map(([value, label]) => (
-                          <SelectItem key={value} value={value}>{label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
             </div>
+
+            <FormField
+              control={form.control}
+              name="payment_mode"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Payment Mode</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value || ''}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select mode" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {Object.entries(PAYMENT_MODE_LABELS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>{label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <FormField
               control={form.control}

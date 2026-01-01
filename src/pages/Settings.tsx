@@ -18,7 +18,7 @@ const Settings = () => {
       <div className="space-y-6">
         <div>
           <h1 className="text-3xl font-bold">Settings</h1>
-          <p className="text-muted-foreground">Manage services, industries, and system configuration</p>
+          <p className="text-muted-foreground">Manage services, client categories, and system configuration</p>
         </div>
 
         <Tabs defaultValue="services" className="space-y-4">
@@ -29,7 +29,7 @@ const Settings = () => {
             </TabsTrigger>
             <TabsTrigger value="industries" className="flex items-center gap-2">
               <Building2 className="h-4 w-4" />
-              Industries
+              Client Categories
             </TabsTrigger>
           </TabsList>
 
@@ -212,8 +212,8 @@ const IndustriesTab = () => {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-          <CardTitle>Industries</CardTitle>
-          <CardDescription>Manage industry categories for leads and deals</CardDescription>
+          <CardTitle>Client Categories</CardTitle>
+          <CardDescription>Manage client categories for leads and deals</CardDescription>
         </div>
         <IndustryFormDialog
           open={isAddOpen}
