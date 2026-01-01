@@ -104,11 +104,13 @@ export const useUserPresence = () => {
     updateStatus.mutate('available');
 
     // Set offline when unmounting or closing tab
-    const handleBeforeUnload = () => {
-      navigator.sendBeacon?.(
-        `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/user_status?user_id=eq.${supabase.auth.getUser().then(u => u.data.user?.id)}`,
-        JSON.stringify({ status: 'offline' })
-      );
+    const handleBeforeUnload = async () => {
+      const { data } = await supabase.auth.getUser();
+      if (data.user) {
+        // Use sendBeacon for reliable offline status on tab close
+        const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/user_status?user_id=eq.${data.user.id}`;
+        navigator.sendBeacon?.(url, JSON.stringify({ status: 'offline' }));
+      }
     };
 
     const handleVisibilityChange = () => {
@@ -127,5 +129,6 @@ export const useUserPresence = () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       updateStatus.mutate('offline');
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 };
