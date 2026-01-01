@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import Sidebar from './Sidebar';
 import { Loader2 } from 'lucide-react';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -32,6 +33,9 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
     <div className="min-h-screen bg-background">
       <Sidebar />
       <main className="ml-64 min-h-screen">
+        <div className="flex justify-end p-4 border-b border-border">
+          <NotificationBell />
+        </div>
         <div className="p-6 lg:p-8 animate-fade-in">
           {children}
         </div>
