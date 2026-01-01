@@ -10,7 +10,10 @@ import {
   LogOut,
   Globe,
   MessageSquare,
-  Plug
+  Plug,
+  BarChart3,
+  Building2,
+  FileText
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -34,8 +37,11 @@ const Sidebar: React.FC = () => {
     { path: '/delivery', label: 'Delivery SLA', icon: Clock },
     { path: '/performance', label: 'Performance', icon: TrendingUp },
     { path: '/incentives', label: 'Incentives', icon: Award },
+    { path: '/investor', label: 'Investor View', icon: BarChart3 },
+    { path: '/branches', label: 'Branches', icon: Building2 },
     { path: '/templates', label: 'Templates', icon: MessageSquare },
     { path: '/integrations', label: 'Integrations', icon: Plug },
+    { path: '/audit-logs', label: 'Audit Logs', icon: FileText },
   ];
 
   const deliveryLinks = [

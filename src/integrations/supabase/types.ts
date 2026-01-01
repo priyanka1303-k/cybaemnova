@@ -14,6 +14,83 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_logs: {
+        Row: {
+          action: string
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          ip_address: string | null
+          new_values: Json | null
+          old_values: Json | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          ip_address?: string | null
+          new_values?: Json | null
+          old_values?: Json | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          ip_address?: string | null
+          new_values?: Json | null
+          old_values?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      branches: {
+        Row: {
+          address: string | null
+          city: string
+          company_id: string
+          created_at: string
+          id: string
+          is_active: boolean | null
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          city: string
+          company_id: string
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          city?: string
+          company_id?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branches_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_details: {
         Row: {
           business_description: string | null
@@ -94,6 +171,7 @@ export type Database = {
       closures: {
         Row: {
           amount: number
+          branch_id: string | null
           business_name: string
           client_category: Database["public"]["Enums"]["client_category"]
           client_email: string | null
@@ -112,6 +190,7 @@ export type Database = {
         }
         Insert: {
           amount?: number
+          branch_id?: string | null
           business_name: string
           client_category: Database["public"]["Enums"]["client_category"]
           client_email?: string | null
@@ -130,6 +209,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          branch_id?: string | null
           business_name?: string
           client_category?: Database["public"]["Enums"]["client_category"]
           client_email?: string | null
@@ -148,6 +228,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "closures_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "closures_lead_id_fkey"
             columns: ["lead_id"]
             isOneToOne: false
@@ -155,6 +242,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      companies: {
+        Row: {
+          created_at: string
+          id: string
+          logo_url: string | null
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       delivery_sla: {
         Row: {
@@ -263,6 +374,36 @@ export type Database = {
         }
         Relationships: []
       }
+      investor_metrics: {
+        Row: {
+          cost_per_deal: number | null
+          created_at: string
+          id: string
+          marketing_spend: number | null
+          metric_date: string
+          notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          cost_per_deal?: number | null
+          created_at?: string
+          id?: string
+          marketing_spend?: number | null
+          metric_date: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cost_per_deal?: number | null
+          created_at?: string
+          id?: string
+          marketing_spend?: number | null
+          metric_date?: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lead_assignment_tracker: {
         Row: {
           id: string
@@ -283,6 +424,7 @@ export type Database = {
       }
       leads: {
         Row: {
+          branch_id: string | null
           business_name: string
           call_status: Database["public"]["Enums"]["call_status"]
           city: string
@@ -301,6 +443,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          branch_id?: string | null
           business_name: string
           call_status?: Database["public"]["Enums"]["call_status"]
           city: string
@@ -319,6 +462,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          branch_id?: string | null
           business_name?: string
           call_status?: Database["public"]["Enums"]["call_status"]
           city?: string
@@ -337,6 +481,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "leads_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "leads_duplicate_of_fkey"
             columns: ["duplicate_of"]
@@ -455,6 +606,8 @@ export type Database = {
       }
       profiles: {
         Row: {
+          branch_id: string | null
+          city: string | null
           created_at: string
           email: string
           full_name: string
@@ -462,6 +615,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          branch_id?: string | null
+          city?: string | null
           created_at?: string
           email: string
           full_name: string
@@ -469,13 +624,23 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          branch_id?: string | null
+          city?: string | null
           created_at?: string
           email?: string
           full_name?: string
           id?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
