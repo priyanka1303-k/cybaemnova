@@ -1,4 +1,4 @@
-export type AppRole = 'admin' | 'sales_executive' | 'delivery';
+export type AppRole = 'admin' | 'sales_executive' | 'delivery' | 'branch_manager' | 'client';
 
 export type LeadSource = 'google_ads' | 'meta' | 'telecalling' | 'whatsapp' | 'referral';
 
@@ -144,6 +144,8 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   admin: 'Admin / Manager',
   sales_executive: 'Sales Executive',
   delivery: 'Delivery Team',
+  branch_manager: 'Branch Manager',
+  client: 'Client',
 };
 
 export const WEBSITE_PRICE = 15000;

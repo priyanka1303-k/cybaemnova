@@ -4,14 +4,15 @@ import { useAuth } from '@/contexts/AuthContext';
 import Sidebar from './Sidebar';
 import { Loader2 } from 'lucide-react';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { AppRole } from '@/types/crm';
 
 interface MainLayoutProps {
   children: React.ReactNode;
-  allowedRoles?: ('admin' | 'sales_executive' | 'delivery')[];
+  allowedRoles?: AppRole[];
 }
 
 const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
-  const { user, role, loading } = useAuth();
+  const { user, role, isActive, loading } = useAuth();
 
   if (loading) {
     return (
@@ -23,6 +24,18 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
 
   if (!user) {
     return <Navigate to="/auth" replace />;
+  }
+
+  // Block deactivated users
+  if (!isActive) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center p-8">
+          <h1 className="text-2xl font-bold text-destructive mb-2">Account Deactivated</h1>
+          <p className="text-muted-foreground">Your account has been deactivated. Please contact your administrator.</p>
+        </div>
+      </div>
+    );
   }
 
   if (allowedRoles && role && !allowedRoles.includes(role)) {

@@ -1,0 +1,144 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+
+export type AppRole = 'admin' | 'sales_executive' | 'delivery' | 'branch_manager' | 'client';
+
+export interface UserWithRole {
+  id: string;
+  full_name: string;
+  email: string;
+  mobile: string | null;
+  city: string | null;
+  branch_id: string | null;
+  is_active: boolean;
+  created_at: string;
+  role: AppRole;
+  branch_name?: string;
+}
+
+export const ROLE_LABELS: Record<AppRole, string> = {
+  admin: 'Admin',
+  sales_executive: 'Sales Executive',
+  delivery: 'Delivery Team',
+  branch_manager: 'Branch Manager',
+  client: 'Client',
+};
+
+export const useUsers = () => {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  const { data: users = [], isLoading, error } = useQuery({
+    queryKey: ['users'],
+    queryFn: async () => {
+      // Fetch profiles with their roles
+      const { data: profiles, error: profilesError } = await supabase
+        .from('profiles')
+        .select('*, branches(name)')
+        .order('created_at', { ascending: false });
+
+      if (profilesError) throw profilesError;
+
+      // Fetch all roles
+      const { data: roles, error: rolesError } = await supabase
+        .from('user_roles')
+        .select('user_id, role');
+
+      if (rolesError) throw rolesError;
+
+      // Combine profiles with roles
+      const usersWithRoles: UserWithRole[] = profiles.map((profile: any) => {
+        const userRole = roles.find((r: any) => r.user_id === profile.id);
+        return {
+          id: profile.id,
+          full_name: profile.full_name,
+          email: profile.email,
+          mobile: profile.mobile,
+          city: profile.city,
+          branch_id: profile.branch_id,
+          is_active: profile.is_active ?? true,
+          created_at: profile.created_at,
+          role: (userRole?.role as AppRole) || 'sales_executive',
+          branch_name: profile.branches?.name,
+        };
+      });
+
+      return usersWithRoles;
+    },
+  });
+
+  const updateUser = useMutation({
+    mutationFn: async ({
+      id,
+      full_name,
+      mobile,
+      city,
+      branch_id,
+      is_active,
+      role,
+    }: {
+      id: string;
+      full_name?: string;
+      mobile?: string;
+      city?: string;
+      branch_id?: string | null;
+      is_active?: boolean;
+      role?: AppRole;
+    }) => {
+      // Update profile
+      const profileUpdate: Record<string, any> = {};
+      if (full_name !== undefined) profileUpdate.full_name = full_name;
+      if (mobile !== undefined) profileUpdate.mobile = mobile;
+      if (city !== undefined) profileUpdate.city = city;
+      if (branch_id !== undefined) profileUpdate.branch_id = branch_id;
+      if (is_active !== undefined) profileUpdate.is_active = is_active;
+
+      if (Object.keys(profileUpdate).length > 0) {
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .update(profileUpdate)
+          .eq('id', id);
+        if (profileError) throw profileError;
+      }
+
+      // Update role if provided
+      if (role) {
+        const { error: roleError } = await supabase
+          .from('user_roles')
+          .update({ role })
+          .eq('user_id', id);
+        if (roleError) throw roleError;
+      }
+
+      return { id };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      toast({ title: 'User updated successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to update user', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const toggleUserStatus = useMutation({
+    mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ is_active })
+        .eq('id', id);
+      if (error) throw error;
+      return { id, is_active };
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      toast({ title: data.is_active ? 'User activated' : 'User deactivated' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to update user status', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  return { users, isLoading, error, updateUser, toggleUserStatus };
+};

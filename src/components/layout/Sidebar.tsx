@@ -14,7 +14,8 @@ import {
   BarChart3,
   Building2,
   FileText,
-  Settings
+  Settings,
+  UserCog
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -40,6 +41,7 @@ const Sidebar: React.FC = () => {
     { path: '/incentives', label: 'Incentives', icon: Award },
     { path: '/investor', label: 'Investor View', icon: BarChart3 },
     { path: '/branches', label: 'Branches', icon: Building2 },
+    { path: '/users', label: 'User Management', icon: UserCog },
     { path: '/templates', label: 'Templates', icon: MessageSquare },
     { path: '/integrations', label: 'Integrations', icon: Plug },
     { path: '/audit-logs', label: 'Audit Logs', icon: FileText },
