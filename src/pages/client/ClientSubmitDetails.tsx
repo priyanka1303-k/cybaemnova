@@ -308,7 +308,7 @@ const ClientSubmitDetails = () => {
           </Button>
 
           <p className="text-xs text-center text-muted-foreground">
-            Once submitted, our team will start building your website. The 6-hour delivery timer begins after submission.
+            Once submitted, our team will start building your website. The delivery timer begins after submission.
           </p>
         </form>
       </main>

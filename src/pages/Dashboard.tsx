@@ -57,7 +57,7 @@ const Dashboard: React.FC = () => {
           </div>
           <Badge variant="outline" className="text-sm">
             <Zap className="h-3 w-3 mr-1" />
-            6 Hour Delivery
+            Cybaem Tech CRM
           </Badge>
         </div>
       </div>
@@ -251,7 +251,7 @@ const Dashboard: React.FC = () => {
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold">{onTimeSla}</div>
-                <p className="text-xs opacity-75 mt-1">Within 6 hours</p>
+                <p className="text-xs opacity-75 mt-1">On-time deliveries</p>
               </CardContent>
             </Card>
 
