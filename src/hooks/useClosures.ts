@@ -25,9 +25,14 @@ export const useClosures = () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
 
+      // Amount must be provided by user - no default value
+      if (!closureData.amount || closureData.amount <= 0) {
+        throw new Error('Amount is required and must be greater than 0');
+      }
+      
       const { data, error } = await supabase
         .from('closures')
-        .insert({ ...closureData, sales_executive_id: userData.user.id, amount: 15000 })
+        .insert({ ...closureData, sales_executive_id: userData.user.id })
         .select()
         .single();
 

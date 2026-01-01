@@ -53,7 +53,7 @@ ${servicesContext}
 IMPORTANT GUIDELINES:
 - Be helpful, professional, and concise
 - If you don't know something specific, suggest contacting support
-- For pricing questions, mention our standard website package is ₹15,000
+- For pricing questions, explain that pricing varies by project scope - direct users to contact sales for a custom quote
 - For SLA questions, explain our delivery SLA timeline (starts after payment + details received)
 - For payment questions, mention we accept UPI, Razorpay, PayPal, and bank transfers
 - Always be positive and solution-oriented`;
