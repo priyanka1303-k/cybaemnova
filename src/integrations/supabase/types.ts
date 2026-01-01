@@ -680,6 +680,8 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          is_active: boolean | null
+          mobile: string | null
           updated_at: string
         }
         Insert: {
@@ -689,6 +691,8 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          is_active?: boolean | null
+          mobile?: string | null
           updated_at?: string
         }
         Update: {
@@ -698,6 +702,8 @@ export type Database = {
           email?: string
           full_name?: string
           id?: string
+          is_active?: boolean | null
+          mobile?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -781,7 +787,12 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "sales_executive" | "delivery"
+      app_role:
+        | "admin"
+        | "sales_executive"
+        | "delivery"
+        | "branch_manager"
+        | "client"
       call_status:
         | "not_connected"
         | "interested"
@@ -940,7 +951,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "sales_executive", "delivery"],
+      app_role: [
+        "admin",
+        "sales_executive",
+        "delivery",
+        "branch_manager",
+        "client",
+      ],
       call_status: [
         "not_connected",
         "interested",

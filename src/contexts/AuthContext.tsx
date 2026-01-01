@@ -7,6 +7,7 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   role: AppRole | null;
+  isActive: boolean;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string, fullName: string, role: AppRole) => Promise<{ error: Error | null }>;
@@ -21,15 +22,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [role, setRole] = useState<AppRole | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const [isActive, setIsActive] = useState<boolean>(true);
+
   const fetchUserRole = async (userId: string) => {
-    const { data, error } = await supabase
+    // Fetch role
+    const { data: roleData, error: roleError } = await supabase
       .from('user_roles')
       .select('role')
       .eq('user_id', userId)
       .maybeSingle();
 
-    if (!error && data) {
-      setRole(data.role as AppRole);
+    if (!roleError && roleData) {
+      setRole(roleData.role as AppRole);
+    }
+
+    // Fetch active status
+    const { data: profileData } = await supabase
+      .from('profiles')
+      .select('is_active')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (profileData) {
+      setIsActive(profileData.is_active ?? true);
     }
   };
 
@@ -98,7 +113,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, role, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, session, role, isActive, loading, signIn, signUp, signOut }}>
       {children}
     </AuthContext.Provider>
   );
