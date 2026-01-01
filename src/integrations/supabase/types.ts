@@ -233,6 +233,54 @@ export type Database = {
         }
         Relationships: []
       }
+      integration_settings: {
+        Row: {
+          created_at: string
+          id: string
+          integration_name: string
+          is_enabled: boolean | null
+          settings: Json | null
+          updated_at: string
+          webhook_secret: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          integration_name: string
+          is_enabled?: boolean | null
+          settings?: Json | null
+          updated_at?: string
+          webhook_secret?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          integration_name?: string
+          is_enabled?: boolean | null
+          settings?: Json | null
+          updated_at?: string
+          webhook_secret?: string | null
+        }
+        Relationships: []
+      }
+      lead_assignment_tracker: {
+        Row: {
+          id: string
+          last_assigned_index: number | null
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          last_assigned_index?: number | null
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          last_assigned_index?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       leads: {
         Row: {
           business_name: string
@@ -241,7 +289,9 @@ export type Database = {
           client_category: Database["public"]["Enums"]["client_category"]
           contact_person: string
           created_at: string
+          duplicate_of: string | null
           id: string
+          is_duplicate: boolean | null
           lead_number: number
           lead_source: Database["public"]["Enums"]["lead_source"]
           mobile: string
@@ -257,7 +307,9 @@ export type Database = {
           client_category: Database["public"]["Enums"]["client_category"]
           contact_person: string
           created_at?: string
+          duplicate_of?: string | null
           id?: string
+          is_duplicate?: boolean | null
           lead_number?: number
           lead_source: Database["public"]["Enums"]["lead_source"]
           mobile: string
@@ -273,7 +325,9 @@ export type Database = {
           client_category?: Database["public"]["Enums"]["client_category"]
           contact_person?: string
           created_at?: string
+          duplicate_of?: string | null
           id?: string
+          is_duplicate?: boolean | null
           lead_number?: number
           lead_source?: Database["public"]["Enums"]["lead_source"]
           mobile?: string
@@ -282,7 +336,15 @@ export type Database = {
           sales_executive_id?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "leads_duplicate_of_fkey"
+            columns: ["duplicate_of"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       message_templates: {
         Row: {
@@ -438,6 +500,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_duplicate_lead: { Args: { mobile_number: string }; Returns: string }
+      get_next_sales_executive: { Args: never; Returns: string }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
