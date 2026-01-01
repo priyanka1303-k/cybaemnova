@@ -1,0 +1,151 @@
+export type AppRole = 'admin' | 'sales_executive' | 'delivery';
+
+export type LeadSource = 'google_ads' | 'meta' | 'telecalling' | 'whatsapp' | 'referral';
+
+export type ClientCategory = 'local_service' | 'clinic' | 'real_estate' | 'restaurant' | 'coaching' | 'manufacturer';
+
+export type CallStatus = 'not_connected' | 'interested' | 'call_back' | 'closed' | 'lost';
+
+export type PaymentStatus = 'pending' | 'received';
+
+export type PaymentMode = 'upi' | 'bank' | 'cash';
+
+export type SlaStatus = 'pending' | 'on_time' | 'delayed';
+
+export interface Profile {
+  id: string;
+  email: string;
+  full_name: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UserRole {
+  id: string;
+  user_id: string;
+  role: AppRole;
+}
+
+export interface Lead {
+  id: string;
+  lead_number: number;
+  created_at: string;
+  sales_executive_id: string;
+  lead_source: LeadSource;
+  client_category: ClientCategory;
+  business_name: string;
+  contact_person: string;
+  mobile: string;
+  city: string;
+  call_status: CallStatus;
+  next_followup_date: string | null;
+  remarks: string | null;
+  updated_at: string;
+  profiles?: Profile;
+}
+
+export interface Closure {
+  id: string;
+  deal_number: number;
+  created_at: string;
+  sales_executive_id: string;
+  lead_id: string | null;
+  client_category: ClientCategory;
+  business_name: string;
+  mobile: string;
+  amount: number;
+  payment_status: PaymentStatus;
+  payment_mode: PaymentMode | null;
+  wrong_commitment: boolean;
+  remarks: string | null;
+  updated_at: string;
+  profiles?: Profile;
+}
+
+export interface DeliverySla {
+  id: string;
+  closure_id: string;
+  payment_received: boolean;
+  details_received: boolean;
+  start_time: string | null;
+  deadline: string | null;
+  website_live_time: string | null;
+  sla_status: SlaStatus;
+  created_at: string;
+  updated_at: string;
+  closures?: Closure;
+}
+
+export interface Incentive {
+  id: string;
+  sales_executive_id: string;
+  month: string;
+  deals_closed: number;
+  incentive_amount: number;
+  created_at: string;
+  updated_at: string;
+  profiles?: Profile;
+}
+
+export interface PerformanceData {
+  salesExecutiveId: string;
+  salesExecutiveName: string;
+  dealsToday: number;
+  revenueToday: number;
+  targetMet: boolean;
+  monthlyDeals: number;
+  monthlyRevenue: number;
+  monthlyIncentive: number;
+}
+
+export const LEAD_SOURCE_LABELS: Record<LeadSource, string> = {
+  google_ads: 'Google Ads',
+  meta: 'Meta',
+  telecalling: 'Telecalling',
+  whatsapp: 'WhatsApp',
+  referral: 'Referral',
+};
+
+export const CLIENT_CATEGORY_LABELS: Record<ClientCategory, string> = {
+  local_service: 'Local Service',
+  clinic: 'Clinic',
+  real_estate: 'Real Estate',
+  restaurant: 'Restaurant',
+  coaching: 'Coaching',
+  manufacturer: 'Manufacturer',
+};
+
+export const CALL_STATUS_LABELS: Record<CallStatus, string> = {
+  not_connected: 'Not Connected',
+  interested: 'Interested',
+  call_back: 'Call Back',
+  closed: 'Closed',
+  lost: 'Lost',
+};
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  pending: 'Pending',
+  received: 'Received',
+};
+
+export const PAYMENT_MODE_LABELS: Record<PaymentMode, string> = {
+  upi: 'UPI',
+  bank: 'Bank Transfer',
+  cash: 'Cash',
+};
+
+export const SLA_STATUS_LABELS: Record<SlaStatus, string> = {
+  pending: 'Pending',
+  on_time: 'On Time',
+  delayed: 'Delayed',
+};
+
+export const ROLE_LABELS: Record<AppRole, string> = {
+  admin: 'Admin / Manager',
+  sales_executive: 'Sales Executive',
+  delivery: 'Delivery Team',
+};
+
+export const WEBSITE_PRICE = 15000;
+export const INCENTIVE_PER_DEAL = 500;
+export const DAILY_TARGET = 4;
