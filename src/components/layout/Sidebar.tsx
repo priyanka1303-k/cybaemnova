@@ -8,7 +8,8 @@ import {
   TrendingUp, 
   Award,
   LogOut,
-  Globe
+  Globe,
+  MessageSquare
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -32,6 +33,7 @@ const Sidebar: React.FC = () => {
     { path: '/delivery', label: 'Delivery SLA', icon: Clock },
     { path: '/performance', label: 'Performance', icon: TrendingUp },
     { path: '/incentives', label: 'Incentives', icon: Award },
+    { path: '/templates', label: 'Templates', icon: MessageSquare },
   ];
 
   const deliveryLinks = [

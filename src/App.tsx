@@ -11,6 +11,7 @@ import Closures from "./pages/Closures";
 import Delivery from "./pages/Delivery";
 import Performance from "./pages/Performance";
 import Incentives from "./pages/Incentives";
+import Templates from "./pages/Templates";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -31,6 +32,7 @@ const App = () => (
             <Route path="/delivery" element={<Delivery />} />
             <Route path="/performance" element={<Performance />} />
             <Route path="/incentives" element={<Incentives />} />
+            <Route path="/templates" element={<Templates />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
