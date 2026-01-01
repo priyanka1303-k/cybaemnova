@@ -12,6 +12,7 @@ export const useLeads = () => {
       const { data, error } = await supabase
         .from('leads')
         .select('*')
+        .eq('is_archived', false) // Filter out archived leads
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -44,7 +45,39 @@ export const useLeads = () => {
 
   const updateLead = useMutation({
     mutationFn: async ({ id, ...leadData }: any) => {
-      const { data, error } = await supabase.from('leads').update(leadData).eq('id', id).select().single();
+      // Check if lead can be edited (state machine enforcement)
+      const { data: existingLead, error: fetchError } = await supabase
+        .from('leads')
+        .select('is_converted, is_archived, call_status')
+        .eq('id', id)
+        .single();
+
+      if (fetchError) throw fetchError;
+
+      // Converted or archived leads cannot be edited by non-admins
+      if (existingLead?.is_converted || existingLead?.is_archived) {
+        // Check if user is admin
+        const { data: userData } = await supabase.auth.getUser();
+        if (userData.user) {
+          const { data: userRole } = await supabase
+            .from('user_roles')
+            .select('role')
+            .eq('user_id', userData.user.id)
+            .single();
+
+          if (userRole?.role !== 'admin') {
+            throw new Error('This lead is locked and cannot be edited');
+          }
+        }
+      }
+
+      const { data, error } = await supabase
+        .from('leads')
+        .update(leadData)
+        .eq('id', id)
+        .select()
+        .single();
+
       if (error) throw error;
       return data;
     },
@@ -57,5 +90,51 @@ export const useLeads = () => {
     },
   });
 
-  return { leads, isLoading, error, createLead, updateLead };
+  // Mark lead as converted (when converting to closure)
+  const convertLead = useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase
+        .from('leads')
+        .update({ 
+          is_converted: true, 
+          converted_at: new Date().toISOString(),
+          call_status: 'closed' 
+        })
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['leads'] });
+    },
+  });
+
+  // Archive lead (soft delete) - Admin only
+  const archiveLead = useMutation({
+    mutationFn: async (id: string) => {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error('Not authenticated');
+
+      const { data, error } = await supabase.rpc('archive_entity', {
+        p_entity_type: 'lead',
+        p_entity_id: id,
+        p_user_id: userData.user.id,
+      });
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['leads'] });
+      toast({ title: 'Lead archived successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to archive lead', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  return { leads, isLoading, error, createLead, updateLead, convertLead, archiveLead };
 };

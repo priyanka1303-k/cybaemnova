@@ -2,8 +2,11 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Lightbulb, RefreshCw, Zap, Clock, Target, BarChart3 } from 'lucide-react';
+import { Loader2, Lightbulb, RefreshCw, Zap, Clock, Target, BarChart3, AlertTriangle } from 'lucide-react';
 import { useAIInsights, CoachingSuggestion } from '@/hooks/useAIInsights';
+import { AIDisclaimer } from '@/components/common/AIDisclaimer';
+import { useGovernance } from '@/hooks/useGovernance';
+import { useToast } from '@/hooks/use-toast';
 
 interface AICoachingCardProps {
   userId: string;
@@ -11,6 +14,22 @@ interface AICoachingCardProps {
 
 export const AICoachingCard: React.FC<AICoachingCardProps> = ({ userId }) => {
   const { coaching, isLoading, isGenerating, generateCoaching } = useAIInsights(userId);
+  const { checkRateLimit } = useGovernance();
+  const { toast } = useToast();
+
+  const handleGenerateCoaching = async () => {
+    // Check rate limit before generating
+    const canProceed = await checkRateLimit('ai_coaching', 3, 600); // 3 requests per 10 minutes
+    if (!canProceed) {
+      toast({
+        title: 'Rate limit exceeded',
+        description: 'Please wait a few minutes before generating new coaching suggestions.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    generateCoaching();
+  };
 
   const getCategoryIcon = (category: CoachingSuggestion['category']) => {
     switch (category) {
@@ -64,7 +83,7 @@ export const AICoachingCard: React.FC<AICoachingCardProps> = ({ userId }) => {
         <Button 
           variant="outline" 
           size="sm" 
-          onClick={() => generateCoaching()}
+          onClick={handleGenerateCoaching}
           disabled={isGenerating}
         >
           {isGenerating ? (
@@ -76,8 +95,11 @@ export const AICoachingCard: React.FC<AICoachingCardProps> = ({ userId }) => {
         </Button>
       </CardHeader>
       <CardContent>
+        {/* AI Disclaimer */}
+        <AIDisclaimer variant="inline" />
+
         {coaching ? (
-          <div className="space-y-4">
+          <div className="space-y-4 mt-4">
             {/* Strengths & Focus */}
             <div className="grid grid-cols-2 gap-4">
               <div className="p-3 rounded-lg bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800">
@@ -125,7 +147,7 @@ export const AICoachingCard: React.FC<AICoachingCardProps> = ({ userId }) => {
             </p>
           </div>
         ) : (
-          <div className="text-center py-8 text-muted-foreground">
+          <div className="text-center py-8 text-muted-foreground mt-4">
             <Lightbulb className="h-12 w-12 mx-auto mb-4 opacity-50" />
             <p>Click "Generate" to get personalized coaching tips</p>
             <p className="text-xs mt-2">AI analyzes your performance patterns</p>
