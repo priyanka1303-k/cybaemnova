@@ -14,6 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_coaching_suggestions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          generated_at: string
+          id: string
+          suggestions: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          generated_at?: string
+          id?: string
+          suggestions?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          generated_at?: string
+          id?: string
+          suggestions?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ai_performance_predictions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          generated_at: string
+          id: string
+          prediction_type: string
+          predictions: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          generated_at?: string
+          id?: string
+          prediction_type: string
+          predictions?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          generated_at?: string
+          id?: string
+          prediction_type?: string
+          predictions?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string
@@ -141,6 +204,50 @@ export type Database = {
           },
         ]
       }
+      client_feedback: {
+        Row: {
+          closure_id: string
+          comment: string | null
+          created_at: string
+          csat_rating: number | null
+          feedback_token: string | null
+          id: string
+          nps_score: number | null
+          submitted_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          closure_id: string
+          comment?: string | null
+          created_at?: string
+          csat_rating?: number | null
+          feedback_token?: string | null
+          id?: string
+          nps_score?: number | null
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          closure_id?: string
+          comment?: string | null
+          created_at?: string
+          csat_rating?: number | null
+          feedback_token?: string | null
+          id?: string
+          nps_score?: number | null
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_feedback_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: true
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_otp_tokens: {
         Row: {
           created_at: string
@@ -255,6 +362,121 @@ export type Database = {
             columns: ["lead_id"]
             isOneToOne: false
             referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      commission_records: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          base_commission: number
+          closure_id: string
+          created_at: string
+          fast_closure_bonus: number | null
+          high_value_bonus: number | null
+          id: string
+          is_approved: boolean | null
+          month: string
+          sales_executive_id: string
+          sla_bonus: number | null
+          total_commission: number
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          base_commission?: number
+          closure_id: string
+          created_at?: string
+          fast_closure_bonus?: number | null
+          high_value_bonus?: number | null
+          id?: string
+          is_approved?: boolean | null
+          month: string
+          sales_executive_id: string
+          sla_bonus?: number | null
+          total_commission?: number
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          base_commission?: number
+          closure_id?: string
+          created_at?: string
+          fast_closure_bonus?: number | null
+          high_value_bonus?: number | null
+          id?: string
+          is_approved?: boolean | null
+          month?: string
+          sales_executive_id?: string
+          sla_bonus?: number | null
+          total_commission?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commission_records_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: true
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      commission_rules: {
+        Row: {
+          commission_type: string
+          commission_value: number
+          created_at: string
+          fast_closure_bonus: number | null
+          fast_closure_hours: number | null
+          high_value_bonus: number | null
+          high_value_threshold: number | null
+          id: string
+          is_active: boolean | null
+          rule_name: string
+          service_id: string | null
+          sla_compliant_bonus: number | null
+          updated_at: string
+        }
+        Insert: {
+          commission_type?: string
+          commission_value?: number
+          created_at?: string
+          fast_closure_bonus?: number | null
+          fast_closure_hours?: number | null
+          high_value_bonus?: number | null
+          high_value_threshold?: number | null
+          id?: string
+          is_active?: boolean | null
+          rule_name: string
+          service_id?: string | null
+          sla_compliant_bonus?: number | null
+          updated_at?: string
+        }
+        Update: {
+          commission_type?: string
+          commission_value?: number
+          created_at?: string
+          fast_closure_bonus?: number | null
+          fast_closure_hours?: number | null
+          high_value_bonus?: number | null
+          high_value_threshold?: number | null
+          id?: string
+          is_active?: boolean | null
+          rule_name?: string
+          service_id?: string | null
+          sla_compliant_bonus?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commission_rules_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
             referencedColumns: ["id"]
           },
         ]
@@ -816,6 +1038,50 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      sla_alerts: {
+        Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          alert_type: string
+          created_at: string
+          delivery_sla_id: string
+          id: string
+          is_acknowledged: boolean | null
+          message: string
+          severity: string
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type: string
+          created_at?: string
+          delivery_sla_id: string
+          id?: string
+          is_acknowledged?: boolean | null
+          message: string
+          severity: string
+        }
+        Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type?: string
+          created_at?: string
+          delivery_sla_id?: string
+          id?: string
+          is_acknowledged?: boolean | null
+          message?: string
+          severity?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sla_alerts_delivery_sla_id_fkey"
+            columns: ["delivery_sla_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_sla"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
