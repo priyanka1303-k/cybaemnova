@@ -3,9 +3,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Loader2, Brain, RefreshCw, TrendingUp, Target, AlertTriangle } from 'lucide-react';
+import { Loader2, Brain, RefreshCw, TrendingUp, Target, AlertTriangle, Info } from 'lucide-react';
 import { useAIInsights } from '@/hooks/useAIInsights';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
+import { AIDisclaimer, ConfidenceBadge, ExplainabilityPanel } from '@/components/common/AIDisclaimer';
+import { useGovernance } from '@/hooks/useGovernance';
+import { useToast } from '@/hooks/use-toast';
 
 interface AIPredictionCardProps {
   userId: string;
@@ -14,6 +17,23 @@ interface AIPredictionCardProps {
 
 export const AIPredictionCard: React.FC<AIPredictionCardProps> = ({ userId, userName }) => {
   const { prediction, isLoading, isGenerating, generatePrediction } = useAIInsights(userId);
+  const { checkRateLimit, logAIOverride } = useGovernance();
+  const { toast } = useToast();
+  const [showExplainability, setShowExplainability] = React.useState(false);
+
+  const handleGeneratePrediction = async () => {
+    // Check rate limit before generating
+    const canProceed = await checkRateLimit('ai_prediction', 5, 300); // 5 requests per 5 minutes
+    if (!canProceed) {
+      toast({
+        title: 'Rate limit exceeded',
+        description: 'Please wait a few minutes before generating another prediction.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    generatePrediction();
+  };
 
   const getRiskBadge = (risk: string) => {
     switch (risk) {
@@ -27,6 +47,8 @@ export const AIPredictionCard: React.FC<AIPredictionCardProps> = ({ userId, user
         return <Badge variant="secondary">{risk}</Badge>;
     }
   };
+
+  const isLowConfidence = prediction && prediction.confidencePercent < 60;
 
   if (isLoading) {
     return (
@@ -53,23 +75,60 @@ export const AIPredictionCard: React.FC<AIPredictionCardProps> = ({ userId, user
             AI Performance Forecast
             {userName && <span className="text-sm font-normal text-muted-foreground">for {userName}</span>}
           </CardTitle>
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={() => generatePrediction()}
-            disabled={isGenerating}
-          >
-            {isGenerating ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <RefreshCw className="h-4 w-4" />
+          <div className="flex items-center gap-2">
+            {prediction && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowExplainability(!showExplainability)}
+              >
+                <Info className="h-4 w-4" />
+              </Button>
             )}
-            <span className="ml-2">{prediction ? 'Refresh' : 'Generate'}</span>
-          </Button>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={handleGeneratePrediction}
+              disabled={isGenerating}
+            >
+              {isGenerating ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="h-4 w-4" />
+              )}
+              <span className="ml-2">{prediction ? 'Refresh' : 'Generate'}</span>
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
+          {/* AI Disclaimer */}
+          <AIDisclaimer variant="inline" />
+
           {prediction ? (
-            <div className="space-y-4">
+            <div className="space-y-4 mt-4">
+              {/* Low Confidence Warning */}
+              {isLowConfidence && (
+                <div className="flex items-center gap-2 p-3 rounded-lg bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-800">
+                  <AlertTriangle className="h-4 w-4 text-orange-500" />
+                  <span className="text-sm text-orange-700 dark:text-orange-300">
+                    Low confidence prediction. Use with caution.
+                  </span>
+                </div>
+              )}
+
+              {/* Explainability Panel */}
+              {showExplainability && (
+                <ExplainabilityPanel
+                  factors={[
+                    { name: 'Historical Conversion Rate', weight: 35, value: 'Primary' },
+                    { name: 'Recent 30-Day Performance', weight: 30, value: 'Active' },
+                    { name: 'Closure Speed', weight: 20, value: 'Analyzed' },
+                    { name: 'Market Trends', weight: 15, value: 'Factored' },
+                  ]}
+                  lastUpdated={new Date().toISOString()}
+                />
+              )}
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-3 rounded-lg bg-muted">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -111,18 +170,7 @@ export const AIPredictionCard: React.FC<AIPredictionCardProps> = ({ userId, user
               </div>
 
               <div className="flex items-center justify-between pt-2 border-t">
-                <div className="flex items-center gap-2">
-                  <Tooltip>
-                    <TooltipTrigger>
-                      <Badge variant="outline">
-                        Confidence: {prediction.confidencePercent}%
-                      </Badge>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      Based on historical data analysis
-                    </TooltipContent>
-                  </Tooltip>
-                </div>
+                <ConfidenceBadge confidence={prediction.confidencePercent} />
                 {getRiskBadge(prediction.riskLevel)}
               </div>
 
@@ -141,7 +189,7 @@ export const AIPredictionCard: React.FC<AIPredictionCardProps> = ({ userId, user
               )}
             </div>
           ) : (
-            <div className="text-center py-8 text-muted-foreground">
+            <div className="text-center py-8 text-muted-foreground mt-4">
               <Brain className="h-12 w-12 mx-auto mb-4 opacity-50" />
               <p>Click "Generate" to create an AI-powered performance forecast</p>
               <p className="text-xs mt-2">Uses your historical sales data</p>

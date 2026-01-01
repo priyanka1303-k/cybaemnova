@@ -44,6 +44,39 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_override_logs: {
+        Row: {
+          ai_recommendation: Json
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          override_reason: string | null
+          user_action: string
+          user_id: string
+        }
+        Insert: {
+          ai_recommendation: Json
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          override_reason?: string | null
+          user_action: string
+          user_id: string
+        }
+        Update: {
+          ai_recommendation?: Json
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          override_reason?: string | null
+          user_action?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_performance_predictions: {
         Row: {
           created_at: string
@@ -110,6 +143,54 @@ export type Database = {
           new_values?: Json | null
           old_values?: Json | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      background_jobs: {
+        Row: {
+          attempts: number | null
+          completed_at: string | null
+          created_at: string
+          error_message: string | null
+          id: string
+          job_type: string
+          max_attempts: number | null
+          payload: Json
+          priority: number | null
+          scheduled_at: string | null
+          started_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number | null
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          job_type: string
+          max_attempts?: number | null
+          payload?: Json
+          priority?: number | null
+          scheduled_at?: string | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number | null
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          job_type?: string
+          max_attempts?: number | null
+          payload?: Json
+          priority?: number | null
+          scheduled_at?: string | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -478,6 +559,8 @@ export type Database = {
       closures: {
         Row: {
           amount: number
+          archived_at: string | null
+          archived_by: string | null
           branch_id: string | null
           business_name: string
           client_category: Database["public"]["Enums"]["client_category"]
@@ -485,21 +568,31 @@ export type Database = {
           created_at: string
           currency: string | null
           deal_number: number
+          has_partial_payment: boolean | null
           id: string
           industry_id: string | null
+          is_archived: boolean | null
+          is_locked: boolean | null
+          last_sync_error: string | null
           lead_id: string | null
+          locked_at: string | null
+          locked_reason: string | null
           mobile: string
           payment_mode: Database["public"]["Enums"]["payment_mode"] | null
           payment_status: Database["public"]["Enums"]["payment_status"]
           remarks: string | null
           sales_executive_id: string
           selected_services: string[] | null
+          sync_status: string | null
+          tenant_id: string | null
           updated_at: string
           website_url: string | null
           wrong_commitment: boolean | null
         }
         Insert: {
           amount?: number
+          archived_at?: string | null
+          archived_by?: string | null
           branch_id?: string | null
           business_name: string
           client_category: Database["public"]["Enums"]["client_category"]
@@ -507,21 +600,31 @@ export type Database = {
           created_at?: string
           currency?: string | null
           deal_number?: number
+          has_partial_payment?: boolean | null
           id?: string
           industry_id?: string | null
+          is_archived?: boolean | null
+          is_locked?: boolean | null
+          last_sync_error?: string | null
           lead_id?: string | null
+          locked_at?: string | null
+          locked_reason?: string | null
           mobile: string
           payment_mode?: Database["public"]["Enums"]["payment_mode"] | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
           remarks?: string | null
           sales_executive_id: string
           selected_services?: string[] | null
+          sync_status?: string | null
+          tenant_id?: string | null
           updated_at?: string
           website_url?: string | null
           wrong_commitment?: boolean | null
         }
         Update: {
           amount?: number
+          archived_at?: string | null
+          archived_by?: string | null
           branch_id?: string | null
           business_name?: string
           client_category?: Database["public"]["Enums"]["client_category"]
@@ -529,15 +632,23 @@ export type Database = {
           created_at?: string
           currency?: string | null
           deal_number?: number
+          has_partial_payment?: boolean | null
           id?: string
           industry_id?: string | null
+          is_archived?: boolean | null
+          is_locked?: boolean | null
+          last_sync_error?: string | null
           lead_id?: string | null
+          locked_at?: string | null
+          locked_reason?: string | null
           mobile?: string
           payment_mode?: Database["public"]["Enums"]["payment_mode"] | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
           remarks?: string | null
           sales_executive_id?: string
           selected_services?: string[] | null
+          sync_status?: string | null
+          tenant_id?: string | null
           updated_at?: string
           website_url?: string | null
           wrong_commitment?: boolean | null
@@ -705,6 +816,51 @@ export type Database = {
         }
         Relationships: []
       }
+      data_export_logs: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          entity_type: string
+          expires_at: string | null
+          export_type: string
+          file_url: string | null
+          filters: Json | null
+          id: string
+          record_count: number | null
+          started_at: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          entity_type: string
+          expires_at?: string | null
+          export_type: string
+          file_url?: string | null
+          filters?: Json | null
+          id?: string
+          record_count?: number | null
+          started_at?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          entity_type?: string
+          expires_at?: string | null
+          export_type?: string
+          file_url?: string | null
+          filters?: Json | null
+          id?: string
+          record_count?: number | null
+          started_at?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       delivery_assignment_rules: {
         Row: {
           created_at: string
@@ -757,6 +913,7 @@ export type Database = {
           sla_hours: number | null
           sla_status: Database["public"]["Enums"]["sla_status"] | null
           start_time: string | null
+          tenant_id: string | null
           updated_at: string
           website_live_time: string | null
         }
@@ -773,6 +930,7 @@ export type Database = {
           sla_hours?: number | null
           sla_status?: Database["public"]["Enums"]["sla_status"] | null
           start_time?: string | null
+          tenant_id?: string | null
           updated_at?: string
           website_live_time?: string | null
         }
@@ -789,6 +947,7 @@ export type Database = {
           sla_hours?: number | null
           sla_status?: Database["public"]["Enums"]["sla_status"] | null
           start_time?: string | null
+          tenant_id?: string | null
           updated_at?: string
           website_live_time?: string | null
         }
@@ -891,6 +1050,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      exchange_rate_cache: {
+        Row: {
+          base_currency: string
+          fetched_at: string
+          id: string
+          is_fallback: boolean | null
+          rate: number
+          source: string | null
+          target_currency: string
+        }
+        Insert: {
+          base_currency: string
+          fetched_at?: string
+          id?: string
+          is_fallback?: boolean | null
+          rate: number
+          source?: string | null
+          target_currency: string
+        }
+        Update: {
+          base_currency?: string
+          fetched_at?: string
+          id?: string
+          is_fallback?: boolean | null
+          rate?: number
+          source?: string | null
+          target_currency?: string
+        }
+        Relationships: []
       }
       faq_knowledge: {
         Row: {
@@ -1054,6 +1243,8 @@ export type Database = {
       invoices: {
         Row: {
           amount: number
+          amount_change_approved_at: string | null
+          amount_change_approved_by: string | null
           closure_id: string
           created_at: string
           created_by: string
@@ -1061,6 +1252,9 @@ export type Database = {
           due_date: string | null
           id: string
           invoice_number: number
+          is_locked: boolean | null
+          locked_at: string | null
+          locked_reason: string | null
           notes: string | null
           paid_at: string | null
           pdf_url: string | null
@@ -1075,6 +1269,8 @@ export type Database = {
         }
         Insert: {
           amount: number
+          amount_change_approved_at?: string | null
+          amount_change_approved_by?: string | null
           closure_id: string
           created_at?: string
           created_by: string
@@ -1082,6 +1278,9 @@ export type Database = {
           due_date?: string | null
           id?: string
           invoice_number?: number
+          is_locked?: boolean | null
+          locked_at?: string | null
+          locked_reason?: string | null
           notes?: string | null
           paid_at?: string | null
           pdf_url?: string | null
@@ -1096,6 +1295,8 @@ export type Database = {
         }
         Update: {
           amount?: number
+          amount_change_approved_at?: string | null
+          amount_change_approved_by?: string | null
           closure_id?: string
           created_at?: string
           created_by?: string
@@ -1103,6 +1304,9 @@ export type Database = {
           due_date?: string | null
           id?: string
           invoice_number?: number
+          is_locked?: boolean | null
+          locked_at?: string | null
+          locked_reason?: string | null
           notes?: string | null
           paid_at?: string | null
           pdf_url?: string | null
@@ -1145,18 +1349,23 @@ export type Database = {
       }
       leads: {
         Row: {
+          archived_at: string | null
+          archived_by: string | null
           branch_id: string | null
           business_name: string
           call_status: Database["public"]["Enums"]["call_status"]
           city: string
           client_category: Database["public"]["Enums"]["client_category"]
           contact_person: string
+          converted_at: string | null
           created_at: string
           duplicate_of: string | null
           email: string | null
           id: string
           industry_id: string | null
           interested_services: string[] | null
+          is_archived: boolean | null
+          is_converted: boolean | null
           is_duplicate: boolean | null
           lead_number: number
           lead_source: Database["public"]["Enums"]["lead_source"]
@@ -1164,21 +1373,27 @@ export type Database = {
           next_followup_date: string | null
           remarks: string | null
           sales_executive_id: string
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
           branch_id?: string | null
           business_name: string
           call_status?: Database["public"]["Enums"]["call_status"]
           city: string
           client_category: Database["public"]["Enums"]["client_category"]
           contact_person: string
+          converted_at?: string | null
           created_at?: string
           duplicate_of?: string | null
           email?: string | null
           id?: string
           industry_id?: string | null
           interested_services?: string[] | null
+          is_archived?: boolean | null
+          is_converted?: boolean | null
           is_duplicate?: boolean | null
           lead_number?: number
           lead_source: Database["public"]["Enums"]["lead_source"]
@@ -1186,21 +1401,27 @@ export type Database = {
           next_followup_date?: string | null
           remarks?: string | null
           sales_executive_id: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
+          archived_by?: string | null
           branch_id?: string | null
           business_name?: string
           call_status?: Database["public"]["Enums"]["call_status"]
           city?: string
           client_category?: Database["public"]["Enums"]["client_category"]
           contact_person?: string
+          converted_at?: string | null
           created_at?: string
           duplicate_of?: string | null
           email?: string | null
           id?: string
           industry_id?: string | null
           interested_services?: string[] | null
+          is_archived?: boolean | null
+          is_converted?: boolean | null
           is_duplicate?: boolean | null
           lead_number?: number
           lead_source?: Database["public"]["Enums"]["lead_source"]
@@ -1208,6 +1429,7 @@ export type Database = {
           next_followup_date?: string | null
           remarks?: string | null
           sales_executive_id?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1360,6 +1582,7 @@ export type Database = {
           id: string
           is_active: boolean | null
           mobile: string | null
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -1371,6 +1594,7 @@ export type Database = {
           id: string
           is_active?: boolean | null
           mobile?: string | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -1382,6 +1606,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           mobile?: string | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1452,6 +1677,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      rate_limits: {
+        Row: {
+          action_count: number | null
+          action_type: string
+          created_at: string
+          id: string
+          user_id: string
+          window_start: string
+        }
+        Insert: {
+          action_count?: number | null
+          action_type: string
+          created_at?: string
+          id?: string
+          user_id: string
+          window_start?: string
+        }
+        Update: {
+          action_count?: number | null
+          action_type?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+          window_start?: string
+        }
+        Relationships: []
       }
       services: {
         Row: {
@@ -1613,11 +1865,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      archive_entity: {
+        Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
+        Returns: boolean
+      }
       auto_assign_delivery_user: {
         Args: { closure_id_input: string; service_ids: string[] }
         Returns: string
       }
+      can_edit_entity: {
+        Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
+        Returns: boolean
+      }
       check_duplicate_lead: { Args: { mobile_number: string }; Returns: string }
+      check_rate_limit: {
+        Args: {
+          p_action_type: string
+          p_max_requests: number
+          p_user_id: string
+          p_window_seconds: number
+        }
+        Returns: boolean
+      }
       get_next_sales_executive: { Args: never; Returns: string }
       get_user_role: {
         Args: { _user_id: string }
@@ -1659,6 +1928,7 @@ export type Database = {
         | "restaurant"
         | "coaching"
         | "manufacturer"
+      entity_status: "active" | "archived" | "locked" | "sync_failed"
       lead_source:
         | "google_ads"
         | "meta"
@@ -1826,6 +2096,7 @@ export const Constants = {
         "coaching",
         "manufacturer",
       ],
+      entity_status: ["active", "archived", "locked", "sync_failed"],
       lead_source: [
         "google_ads",
         "meta",

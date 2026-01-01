@@ -11,7 +11,11 @@ export const useClosures = () => {
   const { data: closures = [], isLoading, error } = useQuery({
     queryKey: ['closures'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('closures').select('*').order('created_at', { ascending: false });
+      const { data, error } = await supabase
+        .from('closures')
+        .select('*')
+        .eq('is_archived', false) // Filter out archived closures
+        .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
     },
@@ -54,6 +58,48 @@ export const useClosures = () => {
 
   const updateClosure = useMutation({
     mutationFn: async ({ id, ...closureData }: any) => {
+      // Check if closure can be edited (state machine enforcement)
+      const { data: existingClosure, error: fetchError } = await supabase
+        .from('closures')
+        .select('is_locked, is_archived, payment_status, has_partial_payment')
+        .eq('id', id)
+        .single();
+
+      if (fetchError) throw fetchError;
+
+      // Check if editing is allowed
+      if (existingClosure?.is_locked || existingClosure?.is_archived) {
+        // Check if user is admin
+        const { data: userData } = await supabase.auth.getUser();
+        if (userData.user) {
+          const { data: userRole } = await supabase
+            .from('user_roles')
+            .select('role')
+            .eq('user_id', userData.user.id)
+            .single();
+
+          if (userRole?.role !== 'admin') {
+            throw new Error('This closure is locked and cannot be edited');
+          }
+        }
+      }
+
+      // Prevent amount changes after partial payment (unless admin)
+      if (existingClosure?.has_partial_payment && closureData.amount) {
+        const { data: userData } = await supabase.auth.getUser();
+        if (userData.user) {
+          const { data: userRole } = await supabase
+            .from('user_roles')
+            .select('role')
+            .eq('user_id', userData.user.id)
+            .single();
+
+          if (userRole?.role !== 'admin') {
+            throw new Error('Amount cannot be changed after partial payment received');
+          }
+        }
+      }
+
       const { data: oldClosure } = await supabase.from('closures').select('*').eq('id', id).single();
       const { data, error } = await supabase.from('closures').update(closureData).eq('id', id).select().single();
       if (error) throw error;
@@ -79,5 +125,50 @@ export const useClosures = () => {
     },
   });
 
-  return { closures, isLoading, error, createClosure, updateClosure };
+  // Archive closure (soft delete) - Admin only
+  const archiveClosure = useMutation({
+    mutationFn: async (id: string) => {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error('Not authenticated');
+
+      const { data, error } = await supabase.rpc('archive_entity', {
+        p_entity_type: 'closure',
+        p_entity_id: id,
+        p_user_id: userData.user.id,
+      });
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['closures'] });
+      toast({ title: 'Closure archived successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to archive closure', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  // Mark payment sync failed
+  const markSyncFailed = useMutation({
+    mutationFn: async ({ id, errorMessage }: { id: string; errorMessage: string }) => {
+      const { data, error } = await supabase
+        .from('closures')
+        .update({ 
+          sync_status: 'sync_failed',
+          last_sync_error: errorMessage,
+        })
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['closures'] });
+    },
+  });
+
+  return { closures, isLoading, error, createClosure, updateClosure, archiveClosure, markSyncFailed };
 };
