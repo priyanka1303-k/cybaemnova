@@ -3,27 +3,37 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { useChatMessages, ChatMessage } from '@/hooks/useChat';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useChatMessages, ChatMessage, useChatRooms } from '@/hooks/useChat';
 import { useUserStatus } from '@/hooks/useUserStatus';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Send, Paperclip, Bot, Phone, Loader2 } from 'lucide-react';
+import { Send, Paperclip, Bot, Phone, Loader2, ArrowLeft, Circle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
 
 interface ChatWindowProps {
   roomId: string | null;
   roomName?: string;
+  onBack?: () => void;
   onCall?: (userId: string) => void;
+  compact?: boolean;
 }
 
-const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onCall }) => {
+const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCall, compact = false }) => {
   const [message, setMessage] = useState('');
   const [isAskingAI, setIsAskingAI] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { messages, isLoading, sendMessage, markAsRead } = useChatMessages(roomId);
+  const { rooms } = useChatRooms();
+  const { getStatusForUser, getStatusColor } = useUserStatus();
   const { toast } = useToast();
+
+  // Get the other participant for direct chats
+  const currentRoom = rooms.find(r => r.id === roomId);
+  const otherParticipant = currentRoom?.participants?.[0];
+  const otherParticipantStatus = otherParticipant ? getStatusForUser(otherParticipant.user_id) : 'offline';
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -92,13 +102,18 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onCall }) => 
     }
   };
 
+  const handleCallClick = () => {
+    if (onCall && otherParticipant?.user_id) {
+      onCall(otherParticipant.user_id);
+    }
+  };
+
   if (!roomId) {
     return (
       <div className="flex-1 flex items-center justify-center bg-muted/30">
-        <div className="text-center text-muted-foreground">
-          <Bot className="w-12 h-12 mx-auto mb-4 opacity-50" />
-          <p>Select a conversation to start chatting</p>
-          <p className="text-sm mt-2">Type @ai or /ai to ask the AI assistant</p>
+        <div className="text-center text-muted-foreground p-4">
+          <Bot className="w-8 h-8 mx-auto mb-2 opacity-50" />
+          <p className="text-sm">Select a chat</p>
         </div>
       </div>
     );
@@ -106,58 +121,117 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onCall }) => 
 
   return (
     <div className="flex-1 flex flex-col bg-background">
-      {/* Header */}
-      <div className="border-b p-4 flex items-center justify-between">
-        <div className="font-semibold">{roomName || 'Chat'}</div>
-        {onCall && (
-          <Button size="sm" variant="ghost" onClick={() => onCall('')}>
-            <Phone className="w-4 h-4" />
-          </Button>
+      {/* Compact Header */}
+      <div className={cn("border-b flex items-center justify-between bg-muted/30", compact ? "px-2 py-1.5" : "p-4")}>
+        <div className="flex items-center gap-2">
+          {onBack && (
+            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={onBack}>
+              <ArrowLeft className="w-4 h-4" />
+            </Button>
+          )}
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <Avatar className={cn(compact ? "w-7 h-7" : "w-8 h-8")}>
+                <AvatarFallback className="text-xs">{roomName?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+              </Avatar>
+              {otherParticipant && (
+                <div className={cn(
+                  'absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-background',
+                  getStatusColor(otherParticipantStatus)
+                )} />
+              )}
+            </div>
+            <div>
+              <div className={cn("font-medium leading-tight", compact ? "text-sm" : "")}>{roomName || 'Chat'}</div>
+              {otherParticipant && (
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Circle className={cn('w-1.5 h-1.5 fill-current', getStatusColor(otherParticipantStatus).replace('bg-', 'text-'))} />
+                  <span className="capitalize">{otherParticipantStatus}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+        {onCall && otherParticipant && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button 
+                size="icon" 
+                variant="ghost" 
+                className={cn("text-primary hover:text-primary hover:bg-primary/10", compact ? "h-7 w-7" : "")}
+                onClick={handleCallClick}
+              >
+                <Phone className="w-4 h-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Start Call</TooltipContent>
+          </Tooltip>
         )}
       </div>
 
-      {/* Messages */}
-      <ScrollArea className="flex-1 p-4" ref={scrollRef}>
+      {/* Messages - Compact styling */}
+      <ScrollArea className={cn("flex-1", compact ? "px-2 py-2" : "p-4")} ref={scrollRef}>
         {isLoading ? (
-          <div className="flex justify-center py-8">
-            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+          <div className="flex justify-center py-4">
+            <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className={cn(compact ? "space-y-2" : "space-y-4")}>
             {messages.map((msg) => (
               <MessageBubble 
                 key={msg.id} 
                 message={msg} 
                 isOwn={msg.sender_id === currentUserId}
+                compact={compact}
               />
             ))}
             {isAskingAI && (
               <div className="flex items-center gap-2 text-muted-foreground">
-                <Bot className="w-4 h-4" />
-                <span className="text-sm">AI is thinking...</span>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Bot className="w-3 h-3" />
+                <span className="text-xs">AI thinking...</span>
+                <Loader2 className="w-3 h-3 animate-spin" />
               </div>
             )}
           </div>
         )}
       </ScrollArea>
 
-      {/* Input */}
-      <div className="border-t p-4">
-        <div className="flex gap-2">
-          <Button size="icon" variant="ghost">
-            <Paperclip className="w-4 h-4" />
-          </Button>
+      {/* Compact Input */}
+      <div className={cn("border-t", compact ? "p-2" : "p-4")}>
+        <div className="flex gap-1.5">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button size="icon" variant="ghost" className={cn(compact ? "h-8 w-8" : "")}>
+                <Paperclip className="w-4 h-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Attach file</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button 
+                size="icon" 
+                variant="ghost" 
+                className={cn("text-primary", compact ? "h-8 w-8" : "")}
+                onClick={() => setMessage('@ai ')}
+              >
+                <Bot className="w-4 h-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Ask AI</TooltipContent>
+          </Tooltip>
           <Input
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onKeyPress={handleKeyPress}
-            placeholder="Type a message... (Use @ai to ask AI)"
-            className="flex-1"
+            placeholder="Type a message..."
+            className={cn("flex-1", compact ? "h-8 text-sm" : "")}
           />
           <Button 
+            size="icon"
             onClick={handleSend} 
             disabled={!message.trim() || sendMessage.isPending}
+            className={cn(compact ? "h-8 w-8" : "")}
           >
             {sendMessage.isPending ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -166,9 +240,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onCall }) => 
             )}
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground mt-2">
-          Type @ai or /ai followed by your question to ask the AI assistant
-        </p>
       </div>
     </div>
   );
@@ -177,39 +248,50 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onCall }) => 
 interface MessageBubbleProps {
   message: ChatMessage;
   isOwn: boolean;
+  compact?: boolean;
 }
 
-const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isOwn }) => {
+const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isOwn, compact = false }) => {
   const isAI = message.is_ai_response || message.message_type === 'ai_response';
 
   return (
-    <div className={cn('flex gap-3', isOwn && 'flex-row-reverse')}>
-      <Avatar className="w-8 h-8">
-        <AvatarFallback className={cn(isAI && 'bg-primary text-primary-foreground')}>
-          {isAI ? <Bot className="w-4 h-4" /> : (message.sender?.full_name?.[0] || '?')}
-        </AvatarFallback>
-      </Avatar>
-      <div className={cn('max-w-[70%]', isOwn && 'items-end')}>
-        <div className="flex items-center gap-2 mb-1">
-          <span className="text-xs font-medium">
-            {isAI ? 'AI Assistant' : (message.sender?.full_name || 'Unknown')}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {formatDistanceToNow(new Date(message.created_at), { addSuffix: true })}
-          </span>
-        </div>
+    <div className={cn('flex gap-2', isOwn && 'flex-row-reverse')}>
+      {!compact && (
+        <Avatar className="w-6 h-6 flex-shrink-0">
+          <AvatarFallback className={cn('text-xs', isAI && 'bg-primary text-primary-foreground')}>
+            {isAI ? <Bot className="w-3 h-3" /> : (message.sender?.full_name?.[0] || '?')}
+          </AvatarFallback>
+        </Avatar>
+      )}
+      <div className={cn('max-w-[80%]', isOwn && 'items-end')}>
+        {!compact && (
+          <div className="flex items-center gap-1 mb-0.5">
+            <span className="text-[10px] font-medium">
+              {isAI ? 'AI' : (message.sender?.full_name?.split(' ')[0] || 'Unknown')}
+            </span>
+            <span className="text-[10px] text-muted-foreground">
+              {formatDistanceToNow(new Date(message.created_at), { addSuffix: true })}
+            </span>
+          </div>
+        )}
         <div className={cn(
-          'rounded-lg px-4 py-2',
+          'rounded-lg text-sm',
+          compact ? 'px-2.5 py-1.5' : 'px-3 py-2',
           isAI ? 'bg-primary/10 border border-primary/20' : (isOwn ? 'bg-primary text-primary-foreground' : 'bg-muted')
         )}>
           {isAI && (
-            <div className="flex items-center gap-1 text-xs text-primary mb-1">
-              <Bot className="w-3 h-3" />
-              AI Response
+            <div className="flex items-center gap-1 text-[10px] text-primary mb-0.5">
+              <Bot className="w-2.5 h-2.5" />
+              AI
             </div>
           )}
-          <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+          <p className={cn("whitespace-pre-wrap", compact ? "text-[13px] leading-snug" : "text-sm")}>{message.content}</p>
         </div>
+        {compact && (
+          <span className="text-[9px] text-muted-foreground mt-0.5 block">
+            {formatDistanceToNow(new Date(message.created_at), { addSuffix: true })}
+          </span>
+        )}
       </div>
     </div>
   );
