@@ -14,6 +14,10 @@ import { EfficiencyScoresCard } from '@/components/dashboard/EfficiencyScoresCar
 import { ServiceSlaComparisonCard } from '@/components/dashboard/ServiceSlaComparisonCard';
 import { SalesHeatmap, DeliveryHeatmap, ServiceDelayHeatmap } from '@/components/dashboard/HeatmapCards';
 import { ExportReportsButton } from '@/components/dashboard/ExportReportsButton';
+import { AIPredictionCard } from '@/components/dashboard/AIPredictionCard';
+import { AICoachingCard } from '@/components/dashboard/AICoachingCard';
+import { SlaAlertsCard } from '@/components/dashboard/SlaAlertsCard';
+import { CommissionSummaryCard, CSATNPSSummaryCard } from '@/components/dashboard/CommissionAndCSATCards';
 import { 
   Briefcase, 
   IndianRupee, 
