@@ -29,6 +29,7 @@ export type Database = {
           remarks: string | null
           sales_executive_id: string
           updated_at: string
+          website_url: string | null
           wrong_commitment: boolean | null
         }
         Insert: {
@@ -45,6 +46,7 @@ export type Database = {
           remarks?: string | null
           sales_executive_id: string
           updated_at?: string
+          website_url?: string | null
           wrong_commitment?: boolean | null
         }
         Update: {
@@ -61,6 +63,7 @@ export type Database = {
           remarks?: string | null
           sales_executive_id?: string
           updated_at?: string
+          website_url?: string | null
           wrong_commitment?: boolean | null
         }
         Relationships: [
@@ -201,6 +204,113 @@ export type Database = {
         }
         Relationships: []
       }
+      message_templates: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean | null
+          message_content: string
+          template_name: string
+          template_type: Database["public"]["Enums"]["template_type"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          message_content: string
+          template_name: string
+          template_type: Database["public"]["Enums"]["template_type"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          message_content?: string
+          template_name?: string
+          template_type?: Database["public"]["Enums"]["template_type"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean | null
+          message: string
+          notification_type: Database["public"]["Enums"]["notification_type"]
+          related_id: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message: string
+          notification_type: Database["public"]["Enums"]["notification_type"]
+          related_id?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean | null
+          message?: string
+          notification_type?: Database["public"]["Enums"]["notification_type"]
+          related_id?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      payment_transactions: {
+        Row: {
+          amount: number
+          closure_id: string
+          created_at: string
+          gateway_response: Json | null
+          id: string
+          payment_gateway: string
+          status: string
+          transaction_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          closure_id: string
+          created_at?: string
+          gateway_response?: Json | null
+          id?: string
+          payment_gateway: string
+          status?: string
+          transaction_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          closure_id?: string
+          created_at?: string
+          gateway_response?: Json | null
+          id?: string
+          payment_gateway?: string
+          status?: string
+          transaction_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_transactions_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -281,9 +391,18 @@ export type Database = {
         | "telecalling"
         | "whatsapp"
         | "referral"
+      notification_type:
+        | "deal_closed"
+        | "payment_received"
+        | "website_live"
+        | "sla_warning"
+        | "sla_breach"
+        | "wrong_commitment"
+        | "target_met"
       payment_mode: "upi" | "bank" | "cash"
       payment_status: "pending" | "received"
       sla_status: "pending" | "on_time" | "delayed"
+      template_type: "deal_closed" | "payment_received" | "website_live"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -434,9 +553,19 @@ export const Constants = {
         "whatsapp",
         "referral",
       ],
+      notification_type: [
+        "deal_closed",
+        "payment_received",
+        "website_live",
+        "sla_warning",
+        "sla_breach",
+        "wrong_commitment",
+        "target_met",
+      ],
       payment_mode: ["upi", "bank", "cash"],
       payment_status: ["pending", "received"],
       sla_status: ["pending", "on_time", "delayed"],
+      template_type: ["deal_closed", "payment_received", "website_live"],
     },
   },
 } as const
