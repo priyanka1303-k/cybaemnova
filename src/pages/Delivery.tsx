@@ -23,7 +23,7 @@ const Delivery: React.FC = () => {
     <MainLayout allowedRoles={['admin', 'delivery']}>
       <div className="mb-6">
         <h1 className="page-header">Delivery SLA</h1>
-        <p className="page-subtitle">6-hour delivery tracking</p>
+        <p className="page-subtitle">Project delivery tracking</p>
       </div>
 
       {isLoading ? (
