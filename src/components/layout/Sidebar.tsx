@@ -9,7 +9,8 @@ import {
   Award,
   LogOut,
   Globe,
-  MessageSquare
+  MessageSquare,
+  Plug
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -34,6 +35,7 @@ const Sidebar: React.FC = () => {
     { path: '/performance', label: 'Performance', icon: TrendingUp },
     { path: '/incentives', label: 'Incentives', icon: Award },
     { path: '/templates', label: 'Templates', icon: MessageSquare },
+    { path: '/integrations', label: 'Integrations', icon: Plug },
   ];
 
   const deliveryLinks = [
