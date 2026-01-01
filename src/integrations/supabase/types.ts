@@ -14,11 +14,89 @@ export type Database = {
   }
   public: {
     Tables: {
+      client_details: {
+        Row: {
+          business_description: string | null
+          closure_id: string
+          contact_address: string | null
+          created_at: string
+          id: string
+          logo_url: string | null
+          selected_template: string | null
+          services_offered: string | null
+          social_links: Json | null
+          submitted_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          business_description?: string | null
+          closure_id: string
+          contact_address?: string | null
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          selected_template?: string | null
+          services_offered?: string | null
+          social_links?: Json | null
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          business_description?: string | null
+          closure_id?: string
+          contact_address?: string | null
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          selected_template?: string | null
+          services_offered?: string | null
+          social_links?: Json | null
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_details_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: true
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_otp_tokens: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          identifier: string
+          otp_hash: string
+          verified: boolean | null
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          identifier: string
+          otp_hash: string
+          verified?: boolean | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          identifier?: string
+          otp_hash?: string
+          verified?: boolean | null
+        }
+        Relationships: []
+      }
       closures: {
         Row: {
           amount: number
           business_name: string
           client_category: Database["public"]["Enums"]["client_category"]
+          client_email: string | null
           created_at: string
           deal_number: number
           id: string
@@ -36,6 +114,7 @@ export type Database = {
           amount?: number
           business_name: string
           client_category: Database["public"]["Enums"]["client_category"]
+          client_email?: string | null
           created_at?: string
           deal_number?: number
           id?: string
@@ -53,6 +132,7 @@ export type Database = {
           amount?: number
           business_name?: string
           client_category?: Database["public"]["Enums"]["client_category"]
+          client_email?: string | null
           created_at?: string
           deal_number?: number
           id?: string
