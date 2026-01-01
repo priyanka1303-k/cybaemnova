@@ -1630,6 +1630,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_chat_participant: {
+        Args: { _room_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_chat_room_admin: {
+        Args: { _room_id: string; _user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role:
