@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { useClosures } from '@/hooks/useClosures';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -6,10 +6,13 @@ import { Button } from '@/components/ui/button';
 import StatusBadge from '@/components/common/StatusBadge';
 import { formatDate, formatCurrency, formatPhone } from '@/lib/formatters';
 import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS } from '@/types/crm';
-import { Plus, Loader2 } from 'lucide-react';
+import { Loader2, Pencil } from 'lucide-react';
+import AddClosureDialog from '@/components/closures/AddClosureDialog';
+import EditClosureDialog from '@/components/closures/EditClosureDialog';
 
 const Closures: React.FC = () => {
   const { closures, isLoading } = useClosures();
+  const [editingClosure, setEditingClosure] = useState<any>(null);
 
   return (
     <MainLayout allowedRoles={['admin', 'sales_executive', 'delivery']}>
@@ -18,7 +21,7 @@ const Closures: React.FC = () => {
           <h1 className="page-header">Closures</h1>
           <p className="page-subtitle">Track your closed deals</p>
         </div>
-        <Button><Plus className="w-4 h-4 mr-2" />New Deal</Button>
+        <AddClosureDialog />
       </div>
 
       {isLoading ? (
@@ -34,6 +37,7 @@ const Closures: React.FC = () => {
                 <TableHead className="table-header">Category</TableHead>
                 <TableHead className="table-header">Amount</TableHead>
                 <TableHead className="table-header">Payment</TableHead>
+                <TableHead className="table-header">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -45,22 +49,39 @@ const Closures: React.FC = () => {
                     <div>{closure.business_name}</div>
                     <div className="text-xs text-muted-foreground">{formatPhone(closure.mobile)}</div>
                   </TableCell>
-                  <TableCell>{CLIENT_CATEGORY_LABELS[closure.client_category]}</TableCell>
+                  <TableCell>{CLIENT_CATEGORY_LABELS[closure.client_category as keyof typeof CLIENT_CATEGORY_LABELS]}</TableCell>
                   <TableCell className="font-semibold">{formatCurrency(closure.amount)}</TableCell>
                   <TableCell>
                     <StatusBadge 
-                      status={PAYMENT_STATUS_LABELS[closure.payment_status]} 
+                      status={PAYMENT_STATUS_LABELS[closure.payment_status as keyof typeof PAYMENT_STATUS_LABELS]} 
                       variant={closure.payment_status === 'received' ? 'success' : 'warning'} 
                     />
+                  </TableCell>
+                  <TableCell>
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      onClick={() => setEditingClosure(closure)}
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
               {closures.length === 0 && (
-                <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No closures yet.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">No closures yet.</TableCell></TableRow>
               )}
             </TableBody>
           </Table>
         </div>
+      )}
+
+      {editingClosure && (
+        <EditClosureDialog 
+          closure={editingClosure} 
+          open={!!editingClosure} 
+          onOpenChange={(open) => !open && setEditingClosure(null)} 
+        />
       )}
     </MainLayout>
   );

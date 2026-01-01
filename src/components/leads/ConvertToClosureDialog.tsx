@@ -1,0 +1,275 @@
+import React from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useClosures } from '@/hooks/useClosures';
+import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS, WEBSITE_PRICE } from '@/types/crm';
+import { Loader2, ArrowRightCircle } from 'lucide-react';
+
+const closureSchema = z.object({
+  business_name: z.string().min(1, 'Business name is required').max(200),
+  mobile: z.string().min(10, 'Valid mobile number required').max(15),
+  client_email: z.string().email().optional().or(z.literal('')),
+  client_category: z.enum(['local_service', 'clinic', 'real_estate', 'restaurant', 'coaching', 'manufacturer']),
+  amount: z.coerce.number().min(1, 'Amount is required'),
+  payment_status: z.enum(['pending', 'received']),
+  payment_mode: z.enum(['upi', 'bank', 'cash']).optional(),
+  wrong_commitment: z.boolean(),
+  remarks: z.string().max(500).optional(),
+});
+
+type ClosureFormData = z.infer<typeof closureSchema>;
+
+interface ConvertToClosureDialogProps {
+  lead: any;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
+}
+
+const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({ 
+  lead, 
+  open, 
+  onOpenChange,
+  onSuccess 
+}) => {
+  const { createClosure } = useClosures();
+
+  const form = useForm<ClosureFormData>({
+    resolver: zodResolver(closureSchema),
+    defaultValues: {
+      business_name: lead?.business_name || '',
+      mobile: lead?.mobile || '',
+      client_email: '',
+      client_category: lead?.client_category || 'local_service',
+      amount: WEBSITE_PRICE,
+      payment_status: 'pending',
+      payment_mode: undefined,
+      wrong_commitment: false,
+      remarks: '',
+    },
+  });
+
+  React.useEffect(() => {
+    if (lead) {
+      form.reset({
+        business_name: lead.business_name || '',
+        mobile: lead.mobile || '',
+        client_email: '',
+        client_category: lead.client_category || 'local_service',
+        amount: WEBSITE_PRICE,
+        payment_status: 'pending',
+        payment_mode: undefined,
+        wrong_commitment: false,
+        remarks: '',
+      });
+    }
+  }, [lead, form]);
+
+  const onSubmit = async (data: ClosureFormData) => {
+    await createClosure.mutateAsync({
+      ...data,
+      lead_id: lead.id,
+      client_email: data.client_email || null,
+      payment_mode: data.payment_mode || null,
+      remarks: data.remarks || null,
+    });
+    onSuccess?.();
+    onOpenChange(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <ArrowRightCircle className="w-5 h-5 text-success" />
+            Convert Lead to Deal
+          </DialogTitle>
+          <DialogDescription>
+            Converting lead #{lead?.lead_number} - {lead?.business_name}
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="business_name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Business Name *</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter business name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="mobile"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Mobile Number *</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter mobile number" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="client_email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Client Email</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="Enter email" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="client_category"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Client Category *</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select category" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => (
+                          <SelectItem key={value} value={value}>{label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-4">
+              <FormField
+                control={form.control}
+                name="amount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Amount (₹) *</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="15000" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="payment_status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Payment Status *</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select status" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {Object.entries(PAYMENT_STATUS_LABELS).map(([value, label]) => (
+                          <SelectItem key={value} value={value}>{label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="payment_mode"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Payment Mode</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value || ''}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select mode" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {Object.entries(PAYMENT_MODE_LABELS).map(([value, label]) => (
+                          <SelectItem key={value} value={value}>{label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="wrong_commitment"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                  <FormControl>
+                    <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                  </FormControl>
+                  <div className="space-y-1 leading-none">
+                    <FormLabel>Wrong Commitment</FormLabel>
+                    <p className="text-sm text-muted-foreground">Check if wrong commitment was made to the client</p>
+                  </div>
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="remarks"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Remarks</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Add any notes..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="flex justify-end gap-3 pt-4">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={createClosure.isPending} className="bg-success hover:bg-success/90">
+                {createClosure.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                Convert to Deal
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default ConvertToClosureDialog;

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { useLeads } from '@/hooks/useLeads';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -6,10 +6,15 @@ import { Button } from '@/components/ui/button';
 import StatusBadge from '@/components/common/StatusBadge';
 import { formatDate, formatPhone } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CLIENT_CATEGORY_LABELS, CALL_STATUS_LABELS } from '@/types/crm';
-import { Plus, Loader2 } from 'lucide-react';
+import { Loader2, Pencil, ArrowRightCircle } from 'lucide-react';
+import AddLeadDialog from '@/components/leads/AddLeadDialog';
+import EditLeadDialog from '@/components/leads/EditLeadDialog';
+import ConvertToClosureDialog from '@/components/leads/ConvertToClosureDialog';
 
 const Leads: React.FC = () => {
-  const { leads, isLoading } = useLeads();
+  const { leads, isLoading, updateLead } = useLeads();
+  const [editingLead, setEditingLead] = useState<any>(null);
+  const [convertingLead, setConvertingLead] = useState<any>(null);
 
   const getStatusVariant = (status: string) => {
     switch (status) {
@@ -21,6 +26,17 @@ const Leads: React.FC = () => {
     }
   };
 
+  const handleConversionComplete = async () => {
+    // Mark lead as closed when successfully converted
+    if (convertingLead) {
+      await updateLead.mutateAsync({
+        id: convertingLead.id,
+        call_status: 'closed'
+      });
+    }
+    setConvertingLead(null);
+  };
+
   return (
     <MainLayout allowedRoles={['admin', 'sales_executive']}>
       <div className="flex justify-between items-center mb-6">
@@ -28,7 +44,7 @@ const Leads: React.FC = () => {
           <h1 className="page-header">Leads</h1>
           <p className="page-subtitle">Manage your sales leads</p>
         </div>
-        <Button><Plus className="w-4 h-4 mr-2" />Add Lead</Button>
+        <AddLeadDialog />
       </div>
 
       {isLoading ? (
@@ -45,6 +61,7 @@ const Leads: React.FC = () => {
                 <TableHead className="table-header">Source</TableHead>
                 <TableHead className="table-header">Category</TableHead>
                 <TableHead className="table-header">Status</TableHead>
+                <TableHead className="table-header">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -57,19 +74,62 @@ const Leads: React.FC = () => {
                     <div>{lead.contact_person}</div>
                     <div className="text-xs text-muted-foreground">{formatPhone(lead.mobile)}</div>
                   </TableCell>
-                  <TableCell>{LEAD_SOURCE_LABELS[lead.lead_source]}</TableCell>
-                  <TableCell>{CLIENT_CATEGORY_LABELS[lead.client_category]}</TableCell>
+                  <TableCell>{LEAD_SOURCE_LABELS[lead.lead_source as keyof typeof LEAD_SOURCE_LABELS]}</TableCell>
+                  <TableCell>{CLIENT_CATEGORY_LABELS[lead.client_category as keyof typeof CLIENT_CATEGORY_LABELS]}</TableCell>
                   <TableCell>
-                    <StatusBadge status={CALL_STATUS_LABELS[lead.call_status]} variant={getStatusVariant(lead.call_status)} />
+                    <StatusBadge 
+                      status={CALL_STATUS_LABELS[lead.call_status as keyof typeof CALL_STATUS_LABELS]} 
+                      variant={getStatusVariant(lead.call_status)} 
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-2">
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        onClick={() => setEditingLead(lead)}
+                        title="Edit Lead"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </Button>
+                      {lead.call_status !== 'closed' && lead.call_status !== 'lost' && (
+                        <Button 
+                          size="sm" 
+                          variant="ghost"
+                          className="text-success hover:text-success"
+                          onClick={() => setConvertingLead(lead)}
+                          title="Convert to Deal"
+                        >
+                          <ArrowRightCircle className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
               {leads.length === 0 && (
-                <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">No leads yet. Add your first lead!</TableCell></TableRow>
+                <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">No leads yet. Add your first lead!</TableCell></TableRow>
               )}
             </TableBody>
           </Table>
         </div>
+      )}
+
+      {editingLead && (
+        <EditLeadDialog 
+          lead={editingLead} 
+          open={!!editingLead} 
+          onOpenChange={(open) => !open && setEditingLead(null)} 
+        />
+      )}
+
+      {convertingLead && (
+        <ConvertToClosureDialog
+          lead={convertingLead}
+          open={!!convertingLead}
+          onOpenChange={(open) => !open && setConvertingLead(null)}
+          onSuccess={handleConversionComplete}
+        />
       )}
     </MainLayout>
   );
