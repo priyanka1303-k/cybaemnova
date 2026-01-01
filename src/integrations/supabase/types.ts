@@ -1182,31 +1182,133 @@ export type Database = {
       }
       integration_settings: {
         Row: {
+          allow_sales_email: boolean | null
+          api_key_encrypted: string | null
+          api_secret_encrypted: string | null
+          auto_log_emails: boolean | null
+          connection_status: string | null
           created_at: string
+          default_currency: string | null
+          environment: string | null
+          error_message: string | null
+          from_email: string | null
           id: string
           integration_name: string
           is_enabled: boolean | null
+          last_sync_at: string | null
+          last_sync_status: string | null
+          oauth_access_token: string | null
+          oauth_expires_at: string | null
+          oauth_refresh_token: string | null
+          organization_id: string | null
+          provider_type: string | null
           settings: Json | null
+          sla_emails_enabled: boolean | null
+          sync_customers: boolean | null
+          sync_invoices: boolean | null
+          sync_payments: boolean | null
           updated_at: string
           webhook_secret: string | null
         }
         Insert: {
+          allow_sales_email?: boolean | null
+          api_key_encrypted?: string | null
+          api_secret_encrypted?: string | null
+          auto_log_emails?: boolean | null
+          connection_status?: string | null
           created_at?: string
+          default_currency?: string | null
+          environment?: string | null
+          error_message?: string | null
+          from_email?: string | null
           id?: string
           integration_name: string
           is_enabled?: boolean | null
+          last_sync_at?: string | null
+          last_sync_status?: string | null
+          oauth_access_token?: string | null
+          oauth_expires_at?: string | null
+          oauth_refresh_token?: string | null
+          organization_id?: string | null
+          provider_type?: string | null
           settings?: Json | null
+          sla_emails_enabled?: boolean | null
+          sync_customers?: boolean | null
+          sync_invoices?: boolean | null
+          sync_payments?: boolean | null
           updated_at?: string
           webhook_secret?: string | null
         }
         Update: {
+          allow_sales_email?: boolean | null
+          api_key_encrypted?: string | null
+          api_secret_encrypted?: string | null
+          auto_log_emails?: boolean | null
+          connection_status?: string | null
           created_at?: string
+          default_currency?: string | null
+          environment?: string | null
+          error_message?: string | null
+          from_email?: string | null
           id?: string
           integration_name?: string
           is_enabled?: boolean | null
+          last_sync_at?: string | null
+          last_sync_status?: string | null
+          oauth_access_token?: string | null
+          oauth_expires_at?: string | null
+          oauth_refresh_token?: string | null
+          organization_id?: string | null
+          provider_type?: string | null
           settings?: Json | null
+          sla_emails_enabled?: boolean | null
+          sync_customers?: boolean | null
+          sync_invoices?: boolean | null
+          sync_payments?: boolean | null
           updated_at?: string
           webhook_secret?: string | null
+        }
+        Relationships: []
+      }
+      integration_sync_logs: {
+        Row: {
+          action: string
+          created_at: string
+          created_by: string | null
+          error_message: string | null
+          id: string
+          integration_name: string
+          record_id: string | null
+          record_type: string | null
+          request_payload: Json | null
+          response_payload: Json | null
+          status: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          created_by?: string | null
+          error_message?: string | null
+          id?: string
+          integration_name: string
+          record_id?: string | null
+          record_type?: string | null
+          request_payload?: Json | null
+          response_payload?: Json | null
+          status?: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          created_by?: string | null
+          error_message?: string | null
+          id?: string
+          integration_name?: string
+          record_id?: string | null
+          record_type?: string | null
+          request_payload?: Json | null
+          response_payload?: Json | null
+          status?: string
         }
         Relationships: []
       }
