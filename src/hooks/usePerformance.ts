@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { PerformanceData, WEBSITE_PRICE, INCENTIVE_PER_DEAL, DAILY_TARGET } from '@/types/crm';
+import { PerformanceData, INCENTIVE_PER_DEAL, DAILY_TARGET } from '@/types/crm';
 import { startOfDay, startOfMonth, endOfDay, endOfMonth } from 'date-fns';
 
 export const usePerformance = () => {
@@ -135,13 +135,16 @@ export const useMyPerformance = () => {
 
       const dealsToday = todayClosures?.length || 0;
       const monthlyDeals = monthlyClosures?.length || 0;
+      // Calculate actual revenue from closure amounts instead of fixed price
+      const revenueToday = todayClosures?.reduce((sum, c) => sum + (c.amount || 0), 0) || 0;
+      const monthlyRevenue = monthlyClosures?.reduce((sum, c) => sum + (c.amount || 0), 0) || 0;
 
       return {
         dealsToday,
-        revenueToday: dealsToday * WEBSITE_PRICE,
+        revenueToday,
         targetMet: dealsToday >= DAILY_TARGET,
         monthlyDeals,
-        monthlyRevenue: monthlyDeals * WEBSITE_PRICE,
+        monthlyRevenue,
         monthlyIncentive: monthlyDeals * INCENTIVE_PER_DEAL,
       };
     },

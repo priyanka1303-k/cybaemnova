@@ -13,7 +13,7 @@ import { MultiSelect } from '@/components/ui/multi-select';
 import { useClosures } from '@/hooks/useClosures';
 import { useServices } from '@/hooks/useServices';
 import { useIndustries } from '@/hooks/useIndustries';
-import { PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS, WEBSITE_PRICE } from '@/types/crm';
+import { PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS, CURRENCY_OPTIONS } from '@/types/crm';
 import { Loader2, ArrowRightCircle } from 'lucide-react';
 
 const closureSchema = z.object({
@@ -22,8 +22,8 @@ const closureSchema = z.object({
   client_email: z.string().email().optional().or(z.literal('')),
   industry_id: z.string().optional(),
   selected_services: z.array(z.string()),
-  amount: z.coerce.number().min(1, 'Amount is required'),
-  currency: z.string().default('INR'),
+  amount: z.coerce.number().min(1, 'Amount must be greater than 0'),
+  currency: z.string().min(1, 'Currency is required'),
   payment_status: z.enum(['pending', 'received']),
   payment_mode: z.enum(['upi', 'bank', 'cash']).optional(),
   wrong_commitment: z.boolean(),
@@ -61,8 +61,9 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
       client_email: lead?.email || '',
       industry_id: lead?.industry_id || '',
       selected_services: lead?.interested_services || [],
-      amount: WEBSITE_PRICE,
-      currency: 'INR',
+      // Carry forward expected_amount from lead - NO DEFAULT
+      amount: lead?.expected_amount || undefined,
+      currency: lead?.expected_currency || 'INR',
       payment_status: 'pending',
       payment_mode: undefined,
       wrong_commitment: false,
@@ -78,8 +79,9 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
         client_email: lead.email || '',
         industry_id: lead.industry_id || '',
         selected_services: lead.interested_services || [],
-        amount: WEBSITE_PRICE,
-        currency: 'INR',
+        // Carry forward expected_amount from lead - NO DEFAULT
+        amount: lead.expected_amount || undefined,
+        currency: lead.expected_currency || 'INR',
         payment_status: 'pending',
         payment_mode: undefined,
         wrong_commitment: false,
@@ -114,11 +116,16 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <ArrowRightCircle className="w-5 h-5 text-success" />
+            <ArrowRightCircle className="w-5 h-5 text-green-500" />
             Convert Lead to Deal
           </DialogTitle>
           <DialogDescription>
             Converting lead #{lead?.lead_number} - {lead?.business_name}
+            {lead?.expected_amount && (
+              <span className="ml-2 text-primary font-medium">
+                (Expected: {CURRENCY_OPTIONS.find(c => c.value === lead.expected_currency)?.symbol || '₹'}{lead.expected_amount.toLocaleString()})
+              </span>
+            )}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -217,9 +224,14 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
                 name="amount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Amount *</FormLabel>
+                    <FormLabel>Deal Amount *</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="Enter amount" {...field} />
+                      <Input 
+                        type="number" 
+                        placeholder="Enter amount" 
+                        {...field}
+                        value={field.value || ''}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -230,7 +242,7 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
                 name="currency"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Currency</FormLabel>
+                    <FormLabel>Currency *</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -238,11 +250,9 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="INR">₹ INR</SelectItem>
-                        <SelectItem value="USD">$ USD</SelectItem>
-                        <SelectItem value="AED">AED</SelectItem>
-                        <SelectItem value="EUR">€ EUR</SelectItem>
-                        <SelectItem value="GBP">£ GBP</SelectItem>
+                        {CURRENCY_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -330,7 +340,7 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={createClosure.isPending} className="bg-success hover:bg-success/90">
+              <Button type="submit" disabled={createClosure.isPending} className="bg-green-600 hover:bg-green-700">
                 {createClosure.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 Convert to Deal
               </Button>

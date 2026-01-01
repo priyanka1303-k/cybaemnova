@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useClosures } from '@/hooks/useClosures';
-import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS, WEBSITE_PRICE } from '@/types/crm';
+import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS, CURRENCY_OPTIONS } from '@/types/crm';
 import { Plus, Loader2 } from 'lucide-react';
 
 const closureSchema = z.object({
@@ -18,7 +18,8 @@ const closureSchema = z.object({
   mobile: z.string().min(10, 'Valid mobile number required').max(15),
   client_email: z.string().email().optional().or(z.literal('')),
   client_category: z.enum(['local_service', 'clinic', 'real_estate', 'restaurant', 'coaching', 'manufacturer']),
-  amount: z.coerce.number().min(1, 'Amount is required'),
+  amount: z.coerce.number().min(1, 'Amount must be greater than 0'),
+  currency: z.string().min(1, 'Currency is required'),
   payment_status: z.enum(['pending', 'received']),
   payment_mode: z.enum(['upi', 'bank', 'cash']).optional(),
   wrong_commitment: z.boolean(),
@@ -34,6 +35,8 @@ interface AddClosureDialogProps {
     business_name: string;
     mobile: string;
     client_category: string;
+    expected_amount?: number;
+    expected_currency?: string;
   };
 }
 
@@ -48,7 +51,9 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
       mobile: leadData?.mobile || '',
       client_email: '',
       client_category: (leadData?.client_category as any) || 'local_service',
-      amount: WEBSITE_PRICE,
+      // NO DEFAULT AMOUNT - must be user-entered
+      amount: leadData?.expected_amount || undefined,
+      currency: leadData?.expected_currency || 'INR',
       payment_status: 'pending',
       payment_mode: undefined,
       wrong_commitment: false,
@@ -63,7 +68,9 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
         mobile: leadData.mobile || '',
         client_email: '',
         client_category: (leadData.client_category as any) || 'local_service',
-        amount: WEBSITE_PRICE,
+        // Carry forward expected_amount from lead - NO DEFAULT
+        amount: leadData.expected_amount || undefined,
+        currency: leadData.expected_currency || 'INR',
         payment_status: 'pending',
         payment_mode: undefined,
         wrong_commitment: false,
@@ -162,20 +169,50 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="amount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Amount (₹) *</FormLabel>
+                    <FormLabel>Deal Amount *</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="15000" {...field} />
+                      <Input 
+                        type="number" 
+                        placeholder="Enter deal amount" 
+                        {...field}
+                        value={field.value || ''}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+              <FormField
+                control={form.control}
+                name="currency"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Currency *</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select currency" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {CURRENCY_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="payment_status"
