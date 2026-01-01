@@ -626,6 +626,72 @@ export type Database = {
         }
         Relationships: []
       }
+      email_logs: {
+        Row: {
+          attachments: Json | null
+          body_preview: string | null
+          closure_id: string | null
+          created_at: string
+          direction: string
+          email_type: string
+          id: string
+          lead_id: string | null
+          recipient_email: string
+          sender_email: string
+          sent_at: string | null
+          status: string
+          subject: string
+          updated_at: string
+        }
+        Insert: {
+          attachments?: Json | null
+          body_preview?: string | null
+          closure_id?: string | null
+          created_at?: string
+          direction?: string
+          email_type?: string
+          id?: string
+          lead_id?: string | null
+          recipient_email: string
+          sender_email: string
+          sent_at?: string | null
+          status?: string
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          attachments?: Json | null
+          body_preview?: string | null
+          closure_id?: string | null
+          created_at?: string
+          direction?: string
+          email_type?: string
+          id?: string
+          lead_id?: string | null
+          recipient_email?: string
+          sender_email?: string
+          sent_at?: string | null
+          status?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_logs_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_logs_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       incentives: {
         Row: {
           created_at: string
@@ -746,6 +812,80 @@ export type Database = {
         }
         Relationships: []
       }
+      invoices: {
+        Row: {
+          amount: number
+          closure_id: string
+          created_at: string
+          created_by: string
+          currency: string | null
+          due_date: string | null
+          id: string
+          invoice_number: number
+          notes: string | null
+          paid_at: string | null
+          pdf_url: string | null
+          sent_at: string | null
+          status: string
+          tax_amount: number | null
+          total_amount: number
+          updated_at: string
+          zoho_invoice_id: string | null
+          zoho_sync_at: string | null
+          zoho_sync_status: string | null
+        }
+        Insert: {
+          amount: number
+          closure_id: string
+          created_at?: string
+          created_by: string
+          currency?: string | null
+          due_date?: string | null
+          id?: string
+          invoice_number?: number
+          notes?: string | null
+          paid_at?: string | null
+          pdf_url?: string | null
+          sent_at?: string | null
+          status?: string
+          tax_amount?: number | null
+          total_amount: number
+          updated_at?: string
+          zoho_invoice_id?: string | null
+          zoho_sync_at?: string | null
+          zoho_sync_status?: string | null
+        }
+        Update: {
+          amount?: number
+          closure_id?: string
+          created_at?: string
+          created_by?: string
+          currency?: string | null
+          due_date?: string | null
+          id?: string
+          invoice_number?: number
+          notes?: string | null
+          paid_at?: string | null
+          pdf_url?: string | null
+          sent_at?: string | null
+          status?: string
+          tax_amount?: number | null
+          total_amount?: number
+          updated_at?: string
+          zoho_invoice_id?: string | null
+          zoho_sync_at?: string | null
+          zoho_sync_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lead_assignment_tracker: {
         Row: {
           id: string
@@ -858,8 +998,11 @@ export type Database = {
       message_templates: {
         Row: {
           created_at: string
+          email_body: string | null
+          email_subject: string | null
           id: string
           is_active: boolean | null
+          is_email_template: boolean | null
           message_content: string
           template_name: string
           template_type: Database["public"]["Enums"]["template_type"]
@@ -867,8 +1010,11 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          email_body?: string | null
+          email_subject?: string | null
           id?: string
           is_active?: boolean | null
+          is_email_template?: boolean | null
           message_content: string
           template_name: string
           template_type: Database["public"]["Enums"]["template_type"]
@@ -876,8 +1022,11 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          email_body?: string | null
+          email_subject?: string | null
           id?: string
           is_active?: boolean | null
+          is_email_template?: boolean | null
           message_content?: string
           template_name?: string
           template_type?: Database["public"]["Enums"]["template_type"]
@@ -1006,6 +1155,65 @@ export type Database = {
           },
         ]
       }
+      proposals: {
+        Row: {
+          accepted_at: string | null
+          amount: number
+          closure_id: string
+          content: Json | null
+          created_at: string
+          created_by: string
+          currency: string | null
+          id: string
+          pdf_url: string | null
+          proposal_number: number
+          sent_at: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          amount: number
+          closure_id: string
+          content?: Json | null
+          created_at?: string
+          created_by: string
+          currency?: string | null
+          id?: string
+          pdf_url?: string | null
+          proposal_number?: number
+          sent_at?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          amount?: number
+          closure_id?: string
+          content?: Json | null
+          created_at?: string
+          created_by?: string
+          currency?: string | null
+          id?: string
+          pdf_url?: string | null
+          proposal_number?: number
+          sent_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposals_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       services: {
         Row: {
           created_at: string
@@ -1098,6 +1306,42 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      zoho_settings: {
+        Row: {
+          access_token: string | null
+          created_at: string
+          id: string
+          is_connected: boolean | null
+          last_sync_at: string | null
+          organization_id: string | null
+          refresh_token: string | null
+          token_expires_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          access_token?: string | null
+          created_at?: string
+          id?: string
+          is_connected?: boolean | null
+          last_sync_at?: string | null
+          organization_id?: string | null
+          refresh_token?: string | null
+          token_expires_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_token?: string | null
+          created_at?: string
+          id?: string
+          is_connected?: boolean | null
+          last_sync_at?: string | null
+          organization_id?: string | null
+          refresh_token?: string | null
+          token_expires_at?: string | null
+          updated_at?: string
         }
         Relationships: []
       }

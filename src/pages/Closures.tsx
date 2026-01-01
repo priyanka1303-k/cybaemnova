@@ -6,9 +6,12 @@ import { Button } from '@/components/ui/button';
 import StatusBadge from '@/components/common/StatusBadge';
 import { formatDate, formatCurrency, formatPhone } from '@/lib/formatters';
 import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS } from '@/types/crm';
-import { Loader2, Pencil } from 'lucide-react';
+import { Loader2, Pencil, CreditCard, Mail, FileText } from 'lucide-react';
 import AddClosureDialog from '@/components/closures/AddClosureDialog';
 import EditClosureDialog from '@/components/closures/EditClosureDialog';
+import PaymentDialog from '@/components/payments/PaymentDialog';
+import EmailComposer from '@/components/email/EmailComposer';
+import InvoiceDialog from '@/components/invoices/InvoiceDialog';
 
 const Closures: React.FC = () => {
   const { closures, isLoading } = useClosures();
@@ -58,13 +61,35 @@ const Closures: React.FC = () => {
                     />
                   </TableCell>
                   <TableCell>
-                    <Button 
-                      size="sm" 
-                      variant="ghost" 
-                      onClick={() => setEditingClosure(closure)}
-                    >
-                      <Pencil className="w-4 h-4" />
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <PaymentDialog closure={closure} trigger={
+                        <Button size="sm" variant="ghost" title="Make Payment">
+                          <CreditCard className="w-4 h-4" />
+                        </Button>
+                      } />
+                      <InvoiceDialog closure={closure} trigger={
+                        <Button size="sm" variant="ghost" title="Invoice">
+                          <FileText className="w-4 h-4" />
+                        </Button>
+                      } />
+                      <EmailComposer 
+                        defaultTo={closure.client_email || ''} 
+                        closureId={closure.id}
+                        trigger={
+                          <Button size="sm" variant="ghost" title="Send Email">
+                            <Mail className="w-4 h-4" />
+                          </Button>
+                        }
+                      />
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        onClick={() => setEditingClosure(closure)}
+                        title="Edit"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
