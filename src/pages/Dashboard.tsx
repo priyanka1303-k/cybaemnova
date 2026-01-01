@@ -8,6 +8,8 @@ import { useDeliverySla } from '@/hooks/useDeliverySla';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { formatCurrency } from '@/lib/formatters';
+import { SalesPerformanceTable } from '@/components/dashboard/SalesPerformanceTable';
+import { DeliveryPerformanceTable } from '@/components/dashboard/DeliveryPerformanceTable';
 import { 
   Briefcase, 
   IndianRupee, 
@@ -184,14 +186,10 @@ const Dashboard: React.FC = () => {
             </Card>
           </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">System Overview</CardTitle>
-            </CardHeader>
-            <CardContent className="text-muted-foreground">
-              Visit <span className="font-medium text-foreground">Investor View</span> for detailed analytics or <span className="font-medium text-foreground">Branches</span> to manage locations.
-            </CardContent>
-          </Card>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <SalesPerformanceTable />
+            <DeliveryPerformanceTable />
+          </div>
         </>
       )}
 
