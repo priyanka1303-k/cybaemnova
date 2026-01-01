@@ -10,6 +10,10 @@ import { Badge } from '@/components/ui/badge';
 import { formatCurrency } from '@/lib/formatters';
 import { SalesPerformanceTable } from '@/components/dashboard/SalesPerformanceTable';
 import { DeliveryPerformanceTable } from '@/components/dashboard/DeliveryPerformanceTable';
+import { EfficiencyScoresCard } from '@/components/dashboard/EfficiencyScoresCard';
+import { ServiceSlaComparisonCard } from '@/components/dashboard/ServiceSlaComparisonCard';
+import { SalesHeatmap, DeliveryHeatmap, ServiceDelayHeatmap } from '@/components/dashboard/HeatmapCards';
+import { ExportReportsButton } from '@/components/dashboard/ExportReportsButton';
 import { 
   Briefcase, 
   IndianRupee, 
@@ -130,6 +134,10 @@ const Dashboard: React.FC = () => {
 
       {role === 'admin' && (
         <>
+          <div className="flex justify-end mb-4">
+            <ExportReportsButton />
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <Card className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
               <CardHeader className="pb-2">
@@ -186,6 +194,27 @@ const Dashboard: React.FC = () => {
             </Card>
           </div>
 
+          {/* Efficiency Scores */}
+          <div className="mb-6">
+            <EfficiencyScoresCard />
+          </div>
+
+          {/* Service SLA Comparison */}
+          <div className="mb-6">
+            <ServiceSlaComparisonCard />
+          </div>
+
+          {/* Heatmaps */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <SalesHeatmap />
+            <DeliveryHeatmap />
+          </div>
+          
+          <div className="mb-6">
+            <ServiceDelayHeatmap />
+          </div>
+
+          {/* Performance Tables */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <SalesPerformanceTable />
             <DeliveryPerformanceTable />

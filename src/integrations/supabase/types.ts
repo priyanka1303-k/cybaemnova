@@ -283,8 +283,48 @@ export type Database = {
         }
         Relationships: []
       }
+      delivery_assignment_rules: {
+        Row: {
+          created_at: string
+          delivery_user_id: string
+          id: string
+          is_active: boolean | null
+          priority: number | null
+          service_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          delivery_user_id: string
+          id?: string
+          is_active?: boolean | null
+          priority?: number | null
+          service_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          delivery_user_id?: string
+          id?: string
+          is_active?: boolean | null
+          priority?: number | null
+          service_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_assignment_rules_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       delivery_sla: {
         Row: {
+          assigned_delivery_user_id: string | null
+          assignment_timestamp: string | null
           closure_id: string
           created_at: string
           deadline: string | null
@@ -299,6 +339,8 @@ export type Database = {
           website_live_time: string | null
         }
         Insert: {
+          assigned_delivery_user_id?: string | null
+          assignment_timestamp?: string | null
           closure_id: string
           created_at?: string
           deadline?: string | null
@@ -313,6 +355,8 @@ export type Database = {
           website_live_time?: string | null
         }
         Update: {
+          assigned_delivery_user_id?: string | null
+          assignment_timestamp?: string | null
           closure_id?: string
           created_at?: string
           deadline?: string | null
@@ -335,6 +379,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      efficiency_settings: {
+        Row: {
+          created_at: string
+          id: string
+          setting_key: string
+          setting_value: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          setting_key: string
+          setting_value: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          setting_key?: string
+          setting_value?: Json
+          updated_at?: string
+        }
+        Relationships: []
       }
       incentives: {
         Row: {
@@ -772,6 +840,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      auto_assign_delivery_user: {
+        Args: { closure_id_input: string; service_ids: string[] }
+        Returns: string
+      }
       check_duplicate_lead: { Args: { mobile_number: string }; Returns: string }
       get_next_sales_executive: { Args: never; Returns: string }
       get_user_role: {
