@@ -176,14 +176,17 @@ export type Database = {
           client_category: Database["public"]["Enums"]["client_category"]
           client_email: string | null
           created_at: string
+          currency: string | null
           deal_number: number
           id: string
+          industry_id: string | null
           lead_id: string | null
           mobile: string
           payment_mode: Database["public"]["Enums"]["payment_mode"] | null
           payment_status: Database["public"]["Enums"]["payment_status"]
           remarks: string | null
           sales_executive_id: string
+          selected_services: string[] | null
           updated_at: string
           website_url: string | null
           wrong_commitment: boolean | null
@@ -195,14 +198,17 @@ export type Database = {
           client_category: Database["public"]["Enums"]["client_category"]
           client_email?: string | null
           created_at?: string
+          currency?: string | null
           deal_number?: number
           id?: string
+          industry_id?: string | null
           lead_id?: string | null
           mobile: string
           payment_mode?: Database["public"]["Enums"]["payment_mode"] | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
           remarks?: string | null
           sales_executive_id: string
+          selected_services?: string[] | null
           updated_at?: string
           website_url?: string | null
           wrong_commitment?: boolean | null
@@ -214,14 +220,17 @@ export type Database = {
           client_category?: Database["public"]["Enums"]["client_category"]
           client_email?: string | null
           created_at?: string
+          currency?: string | null
           deal_number?: number
           id?: string
+          industry_id?: string | null
           lead_id?: string | null
           mobile?: string
           payment_mode?: Database["public"]["Enums"]["payment_mode"] | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
           remarks?: string | null
           sales_executive_id?: string
+          selected_services?: string[] | null
           updated_at?: string
           website_url?: string | null
           wrong_commitment?: boolean | null
@@ -232,6 +241,13 @@ export type Database = {
             columns: ["branch_id"]
             isOneToOne: false
             referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "closures_industry_id_fkey"
+            columns: ["industry_id"]
+            isOneToOne: false
+            referencedRelation: "industries"
             referencedColumns: ["id"]
           },
           {
@@ -275,6 +291,8 @@ export type Database = {
           details_received: boolean | null
           id: string
           payment_received: boolean | null
+          requirements_received: boolean | null
+          sla_hours: number | null
           sla_status: Database["public"]["Enums"]["sla_status"] | null
           start_time: string | null
           updated_at: string
@@ -287,6 +305,8 @@ export type Database = {
           details_received?: boolean | null
           id?: string
           payment_received?: boolean | null
+          requirements_received?: boolean | null
+          sla_hours?: number | null
           sla_status?: Database["public"]["Enums"]["sla_status"] | null
           start_time?: string | null
           updated_at?: string
@@ -299,6 +319,8 @@ export type Database = {
           details_received?: boolean | null
           id?: string
           payment_received?: boolean | null
+          requirements_received?: boolean | null
+          sla_hours?: number | null
           sla_status?: Database["public"]["Enums"]["sla_status"] | null
           start_time?: string | null
           updated_at?: string
@@ -340,6 +362,36 @@ export type Database = {
           incentive_amount?: number | null
           month?: string
           sales_executive_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      industries: {
+        Row: {
+          created_at: string
+          description: string | null
+          display_order: number | null
+          id: string
+          is_active: boolean | null
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
           updated_at?: string
         }
         Relationships: []
@@ -432,7 +484,10 @@ export type Database = {
           contact_person: string
           created_at: string
           duplicate_of: string | null
+          email: string | null
           id: string
+          industry_id: string | null
+          interested_services: string[] | null
           is_duplicate: boolean | null
           lead_number: number
           lead_source: Database["public"]["Enums"]["lead_source"]
@@ -451,7 +506,10 @@ export type Database = {
           contact_person: string
           created_at?: string
           duplicate_of?: string | null
+          email?: string | null
           id?: string
+          industry_id?: string | null
+          interested_services?: string[] | null
           is_duplicate?: boolean | null
           lead_number?: number
           lead_source: Database["public"]["Enums"]["lead_source"]
@@ -470,7 +528,10 @@ export type Database = {
           contact_person?: string
           created_at?: string
           duplicate_of?: string | null
+          email?: string | null
           id?: string
+          industry_id?: string | null
+          interested_services?: string[] | null
           is_duplicate?: boolean | null
           lead_number?: number
           lead_source?: Database["public"]["Enums"]["lead_source"]
@@ -493,6 +554,13 @@ export type Database = {
             columns: ["duplicate_of"]
             isOneToOne: false
             referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_industry_id_fkey"
+            columns: ["industry_id"]
+            isOneToOne: false
+            referencedRelation: "industries"
             referencedColumns: ["id"]
           },
         ]
@@ -641,6 +709,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      services: {
+        Row: {
+          created_at: string
+          default_sla_hours: number | null
+          description: string | null
+          display_order: number | null
+          id: string
+          is_active: boolean | null
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          default_sla_hours?: number | null
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          default_sla_hours?: number | null
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {

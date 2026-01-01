@@ -13,7 +13,8 @@ import {
   Plug,
   BarChart3,
   Building2,
-  FileText
+  FileText,
+  Settings
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -42,6 +43,7 @@ const Sidebar: React.FC = () => {
     { path: '/templates', label: 'Templates', icon: MessageSquare },
     { path: '/integrations', label: 'Integrations', icon: Plug },
     { path: '/audit-logs', label: 'Audit Logs', icon: FileText },
+    { path: '/settings', label: 'Settings', icon: Settings },
   ];
 
   const deliveryLinks = [
