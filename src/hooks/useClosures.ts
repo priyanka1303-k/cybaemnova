@@ -1,12 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { useAutomations } from '@/hooks/useAutomations';
+import { sendWhatsAppMessage, triggerInternalAlert } from '@/hooks/useAutomations';
 
 export const useClosures = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { sendWhatsAppMessage, triggerInternalAlert } = useAutomations();
 
   const { data: closures = [], isLoading, error } = useQuery({
     queryKey: ['closures'],
