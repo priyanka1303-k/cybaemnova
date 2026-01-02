@@ -1449,13 +1449,128 @@ export type Database = {
         }
         Relationships: []
       }
+      lead_integration_settings: {
+        Row: {
+          account_id: string | null
+          api_key: string | null
+          connection_status: string | null
+          created_at: string
+          display_name: string
+          error_message: string | null
+          form_ids: string[] | null
+          id: string
+          integration_name: string
+          is_enabled: boolean | null
+          last_sync_at: string | null
+          last_sync_status: string | null
+          oauth_access_token: string | null
+          oauth_expires_at: string | null
+          oauth_refresh_token: string | null
+          settings: Json | null
+          updated_at: string
+          webhook_secret: string | null
+        }
+        Insert: {
+          account_id?: string | null
+          api_key?: string | null
+          connection_status?: string | null
+          created_at?: string
+          display_name: string
+          error_message?: string | null
+          form_ids?: string[] | null
+          id?: string
+          integration_name: string
+          is_enabled?: boolean | null
+          last_sync_at?: string | null
+          last_sync_status?: string | null
+          oauth_access_token?: string | null
+          oauth_expires_at?: string | null
+          oauth_refresh_token?: string | null
+          settings?: Json | null
+          updated_at?: string
+          webhook_secret?: string | null
+        }
+        Update: {
+          account_id?: string | null
+          api_key?: string | null
+          connection_status?: string | null
+          created_at?: string
+          display_name?: string
+          error_message?: string | null
+          form_ids?: string[] | null
+          id?: string
+          integration_name?: string
+          is_enabled?: boolean | null
+          last_sync_at?: string | null
+          last_sync_status?: string | null
+          oauth_access_token?: string | null
+          oauth_expires_at?: string | null
+          oauth_refresh_token?: string | null
+          settings?: Json | null
+          updated_at?: string
+          webhook_secret?: string | null
+        }
+        Relationships: []
+      }
+      lead_sync_logs: {
+        Row: {
+          action: string
+          created_at: string
+          error_message: string | null
+          external_lead_id: string | null
+          id: string
+          integration_name: string
+          is_duplicate: boolean | null
+          lead_id: string | null
+          request_payload: Json | null
+          response_payload: Json | null
+          status: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          error_message?: string | null
+          external_lead_id?: string | null
+          id?: string
+          integration_name: string
+          is_duplicate?: boolean | null
+          lead_id?: string | null
+          request_payload?: Json | null
+          response_payload?: Json | null
+          status?: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          error_message?: string | null
+          external_lead_id?: string | null
+          id?: string
+          integration_name?: string
+          is_duplicate?: boolean | null
+          lead_id?: string | null
+          request_payload?: Json | null
+          response_payload?: Json | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_sync_logs_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leads: {
         Row: {
+          ad_name: string | null
           archived_at: string | null
           archived_by: string | null
           branch_id: string | null
           business_name: string
           call_status: Database["public"]["Enums"]["call_status"]
+          campaign_name: string | null
           city: string
           client_category: Database["public"]["Enums"]["client_category"]
           contact_person: string
@@ -1465,6 +1580,7 @@ export type Database = {
           email: string | null
           expected_amount: number | null
           expected_currency: string | null
+          external_lead_id: string | null
           id: string
           industry_id: string | null
           interested_services: string[] | null
@@ -1475,17 +1591,20 @@ export type Database = {
           lead_source: Database["public"]["Enums"]["lead_source"]
           mobile: string
           next_followup_date: string | null
+          raw_source_payload: Json | null
           remarks: string | null
           sales_executive_id: string
           tenant_id: string | null
           updated_at: string
         }
         Insert: {
+          ad_name?: string | null
           archived_at?: string | null
           archived_by?: string | null
           branch_id?: string | null
           business_name: string
           call_status?: Database["public"]["Enums"]["call_status"]
+          campaign_name?: string | null
           city: string
           client_category: Database["public"]["Enums"]["client_category"]
           contact_person: string
@@ -1495,6 +1614,7 @@ export type Database = {
           email?: string | null
           expected_amount?: number | null
           expected_currency?: string | null
+          external_lead_id?: string | null
           id?: string
           industry_id?: string | null
           interested_services?: string[] | null
@@ -1505,17 +1625,20 @@ export type Database = {
           lead_source: Database["public"]["Enums"]["lead_source"]
           mobile: string
           next_followup_date?: string | null
+          raw_source_payload?: Json | null
           remarks?: string | null
           sales_executive_id: string
           tenant_id?: string | null
           updated_at?: string
         }
         Update: {
+          ad_name?: string | null
           archived_at?: string | null
           archived_by?: string | null
           branch_id?: string | null
           business_name?: string
           call_status?: Database["public"]["Enums"]["call_status"]
+          campaign_name?: string | null
           city?: string
           client_category?: Database["public"]["Enums"]["client_category"]
           contact_person?: string
@@ -1525,6 +1648,7 @@ export type Database = {
           email?: string | null
           expected_amount?: number | null
           expected_currency?: string | null
+          external_lead_id?: string | null
           id?: string
           industry_id?: string | null
           interested_services?: string[] | null
@@ -1535,6 +1659,7 @@ export type Database = {
           lead_source?: Database["public"]["Enums"]["lead_source"]
           mobile?: string
           next_followup_date?: string | null
+          raw_source_payload?: Json | null
           remarks?: string | null
           sales_executive_id?: string
           tenant_id?: string | null
@@ -2043,6 +2168,9 @@ export type Database = {
         | "telecalling"
         | "whatsapp"
         | "referral"
+        | "linkedin"
+        | "website"
+        | "custom_api"
       notification_type:
         | "deal_closed"
         | "payment_received"
@@ -2211,6 +2339,9 @@ export const Constants = {
         "telecalling",
         "whatsapp",
         "referral",
+        "linkedin",
+        "website",
+        "custom_api",
       ],
       notification_type: [
         "deal_closed",
