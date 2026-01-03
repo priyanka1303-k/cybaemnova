@@ -816,6 +816,84 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_call_logs: {
+        Row: {
+          business_name: string
+          call_date: string
+          call_duration_minutes: number | null
+          call_number: number
+          call_outcome: Database["public"]["Enums"]["call_outcome"]
+          call_type: Database["public"]["Enums"]["call_type"]
+          city: string | null
+          contact_person: string | null
+          conversion_status: Database["public"]["Enums"]["call_conversion_status"]
+          converted_at: string | null
+          converted_closure_id: string | null
+          converted_lead_id: string | null
+          created_at: string
+          id: string
+          mobile: string
+          notes: string | null
+          sales_executive_id: string
+          updated_at: string
+        }
+        Insert: {
+          business_name: string
+          call_date?: string
+          call_duration_minutes?: number | null
+          call_number?: number
+          call_outcome: Database["public"]["Enums"]["call_outcome"]
+          call_type?: Database["public"]["Enums"]["call_type"]
+          city?: string | null
+          contact_person?: string | null
+          conversion_status?: Database["public"]["Enums"]["call_conversion_status"]
+          converted_at?: string | null
+          converted_closure_id?: string | null
+          converted_lead_id?: string | null
+          created_at?: string
+          id?: string
+          mobile: string
+          notes?: string | null
+          sales_executive_id: string
+          updated_at?: string
+        }
+        Update: {
+          business_name?: string
+          call_date?: string
+          call_duration_minutes?: number | null
+          call_number?: number
+          call_outcome?: Database["public"]["Enums"]["call_outcome"]
+          call_type?: Database["public"]["Enums"]["call_type"]
+          city?: string | null
+          contact_person?: string | null
+          conversion_status?: Database["public"]["Enums"]["call_conversion_status"]
+          converted_at?: string | null
+          converted_closure_id?: string | null
+          converted_lead_id?: string | null
+          created_at?: string
+          id?: string
+          mobile?: string
+          notes?: string | null
+          sales_executive_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_call_logs_converted_closure_id_fkey"
+            columns: ["converted_closure_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_call_logs_converted_lead_id_fkey"
+            columns: ["converted_lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       data_export_logs: {
         Row: {
           completed_at: string | null
@@ -2148,12 +2226,25 @@ export type Database = {
         | "delivery"
         | "branch_manager"
         | "client"
+      call_conversion_status:
+        | "pending"
+        | "converted_to_lead"
+        | "converted_to_deal"
+        | "no_conversion"
+      call_outcome:
+        | "not_reachable"
+        | "busy"
+        | "call_back"
+        | "interested"
+        | "not_interested"
+        | "already_client"
       call_status:
         | "not_connected"
         | "interested"
         | "call_back"
         | "closed"
         | "lost"
+      call_type: "cold_call" | "follow_up" | "reference"
       client_category:
         | "local_service"
         | "clinic"
@@ -2171,6 +2262,7 @@ export type Database = {
         | "linkedin"
         | "website"
         | "custom_api"
+        | "calling"
       notification_type:
         | "deal_closed"
         | "payment_received"
@@ -2317,6 +2409,20 @@ export const Constants = {
         "branch_manager",
         "client",
       ],
+      call_conversion_status: [
+        "pending",
+        "converted_to_lead",
+        "converted_to_deal",
+        "no_conversion",
+      ],
+      call_outcome: [
+        "not_reachable",
+        "busy",
+        "call_back",
+        "interested",
+        "not_interested",
+        "already_client",
+      ],
       call_status: [
         "not_connected",
         "interested",
@@ -2324,6 +2430,7 @@ export const Constants = {
         "closed",
         "lost",
       ],
+      call_type: ["cold_call", "follow_up", "reference"],
       client_category: [
         "local_service",
         "clinic",
@@ -2342,6 +2449,7 @@ export const Constants = {
         "linkedin",
         "website",
         "custom_api",
+        "calling",
       ],
       notification_type: [
         "deal_closed",

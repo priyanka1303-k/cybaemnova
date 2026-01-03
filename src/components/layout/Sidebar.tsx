@@ -15,7 +15,9 @@ import {
   Building2,
   FileText,
   Settings,
-  UserCog
+  UserCog,
+  PhoneCall,
+  Link2
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -28,12 +30,14 @@ const Sidebar: React.FC = () => {
 
   const salesLinks = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/calling', label: 'Calling Tracker', icon: PhoneCall },
     { path: '/leads', label: 'Leads', icon: Users },
     { path: '/closures', label: 'Closures', icon: Handshake },
   ];
 
   const adminLinks = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/calling', label: 'Calling Tracker', icon: PhoneCall },
     { path: '/leads', label: 'Leads', icon: Users },
     { path: '/closures', label: 'Closures', icon: Handshake },
     { path: '/delivery', label: 'Delivery SLA', icon: Clock },
@@ -44,6 +48,7 @@ const Sidebar: React.FC = () => {
     { path: '/users', label: 'User Management', icon: UserCog },
     { path: '/templates', label: 'Templates', icon: MessageSquare },
     { path: '/integrations', label: 'Integrations', icon: Plug },
+    { path: '/lead-integrations', label: 'Lead Integrations', icon: Link2 },
     { path: '/audit-logs', label: 'Audit Logs', icon: FileText },
     { path: '/settings', label: 'Settings', icon: Settings },
   ];
