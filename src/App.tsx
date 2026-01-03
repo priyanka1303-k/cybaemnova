@@ -24,6 +24,8 @@ import ClientDashboard from "./pages/client/ClientDashboard";
 import ClientSubmitDetails from "./pages/client/ClientSubmitDetails";
 import NotFound from "./pages/NotFound";
 import ChatPanel from "./components/chat/ChatPanel";
+import DailyCallingTracker from "./pages/DailyCallingTracker";
+import LeadIntegrations from "./pages/LeadIntegrations";
 
 const queryClient = new QueryClient();
 
@@ -51,6 +53,8 @@ const App = () => (
               <Route path="/audit-logs" element={<AuditLogs />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/users" element={<UserManagement />} />
+              <Route path="/calling" element={<DailyCallingTracker />} />
+              <Route path="/lead-integrations" element={<LeadIntegrations />} />
               {/* Client Portal Routes */}
               <Route path="/client/login" element={<ClientLogin />} />
               <Route path="/client/dashboard" element={<ClientDashboard />} />
