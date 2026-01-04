@@ -132,12 +132,12 @@ const DailyCallingTracker: React.FC = () => {
               />
             </div>
 
-            <Select value={outcomeFilter} onValueChange={setOutcomeFilter}>
+            <Select value={outcomeFilter || "all"} onValueChange={(val) => setOutcomeFilter(val === "all" ? "" : val)}>
               <SelectTrigger className="w-40">
                 <SelectValue placeholder="All Outcomes" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Outcomes</SelectItem>
+                <SelectItem value="all">All Outcomes</SelectItem>
                 {(Object.entries(CALL_OUTCOME_LABELS) as [CallOutcome, string][]).map(([value, label]) => (
                   <SelectItem key={value} value={value}>
                     {label}
@@ -147,12 +147,12 @@ const DailyCallingTracker: React.FC = () => {
             </Select>
 
             {role === 'admin' && (
-              <Select value={salesExecFilter} onValueChange={setSalesExecFilter}>
+              <Select value={salesExecFilter || "all"} onValueChange={(val) => setSalesExecFilter(val === "all" ? "" : val)}>
                 <SelectTrigger className="w-48">
                   <SelectValue placeholder="All Sales Executives" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Sales Executives</SelectItem>
+                  <SelectItem value="all">All Sales Executives</SelectItem>
                   {salesExecutives.map((user) => (
                     <SelectItem key={user.id} value={user.id}>
                       {user.full_name}
