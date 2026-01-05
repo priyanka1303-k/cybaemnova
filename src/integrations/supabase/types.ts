@@ -2219,6 +2219,14 @@ export type Database = {
         Returns: boolean
       }
       check_duplicate_lead: { Args: { mobile_number: string }; Returns: string }
+      check_industry_dependencies: {
+        Args: { p_industry_id: string }
+        Returns: {
+          entity_count: number
+          entity_type: string
+          sample_ids: string[]
+        }[]
+      }
       check_rate_limit: {
         Args: {
           p_action_type: string
@@ -2227,6 +2235,14 @@ export type Database = {
           p_window_seconds: number
         }
         Returns: boolean
+      }
+      check_service_dependencies: {
+        Args: { p_service_id: string }
+        Returns: {
+          entity_count: number
+          entity_type: string
+          sample_ids: string[]
+        }[]
       }
       get_next_sales_executive: { Args: never; Returns: string }
       get_user_role: {
