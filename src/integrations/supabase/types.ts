@@ -821,8 +821,12 @@ export type Database = {
           business_name: string
           call_date: string
           call_duration_minutes: number | null
+          call_duration_seconds: number | null
+          call_end_time: string | null
           call_number: number
           call_outcome: Database["public"]["Enums"]["call_outcome"]
+          call_start_time: string | null
+          call_status: string | null
           call_type: Database["public"]["Enums"]["call_type"]
           city: string | null
           contact_person: string | null
@@ -841,8 +845,12 @@ export type Database = {
           business_name: string
           call_date?: string
           call_duration_minutes?: number | null
+          call_duration_seconds?: number | null
+          call_end_time?: string | null
           call_number?: number
           call_outcome: Database["public"]["Enums"]["call_outcome"]
+          call_start_time?: string | null
+          call_status?: string | null
           call_type?: Database["public"]["Enums"]["call_type"]
           city?: string | null
           contact_person?: string | null
@@ -861,8 +869,12 @@ export type Database = {
           business_name?: string
           call_date?: string
           call_duration_minutes?: number | null
+          call_duration_seconds?: number | null
+          call_end_time?: string | null
           call_number?: number
           call_outcome?: Database["public"]["Enums"]["call_outcome"]
+          call_start_time?: string | null
+          call_status?: string | null
           call_type?: Database["public"]["Enums"]["call_type"]
           city?: string | null
           contact_person?: string | null
@@ -2217,6 +2229,10 @@ export type Database = {
       can_edit_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
         Returns: boolean
+      }
+      check_call_log_edit_permission: {
+        Args: { p_call_log_id: string; p_is_admin: boolean; p_user_id: string }
+        Returns: Json
       }
       check_duplicate_lead: { Args: { mobile_number: string }; Returns: string }
       check_industry_dependencies: {
