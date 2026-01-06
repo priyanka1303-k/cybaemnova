@@ -6,6 +6,7 @@ import { toast } from '@/hooks/use-toast';
 export type CallType = 'cold_call' | 'follow_up' | 'reference';
 export type CallOutcome = 'not_reachable' | 'busy' | 'call_back' | 'interested' | 'not_interested' | 'already_client';
 export type CallConversionStatus = 'pending' | 'converted_to_lead' | 'converted_to_deal' | 'no_conversion';
+export type CallStatus = 'idle' | 'in_progress' | 'completed';
 
 export interface DailyCallLog {
   id: string;
@@ -19,6 +20,10 @@ export interface DailyCallLog {
   call_type: CallType;
   call_outcome: CallOutcome;
   call_duration_minutes: number | null;
+  call_duration_seconds: number | null;
+  call_start_time: string | null;
+  call_end_time: string | null;
+  call_status: CallStatus;
   notes: string | null;
   conversion_status: CallConversionStatus;
   converted_lead_id: string | null;
@@ -36,6 +41,10 @@ export interface CreateCallLogData {
   call_type: CallType;
   call_outcome: CallOutcome;
   call_duration_minutes?: number;
+  call_duration_seconds?: number;
+  call_start_time?: string;
+  call_end_time?: string;
+  call_status?: CallStatus;
   notes?: string;
   call_date?: string;
 }
@@ -97,6 +106,7 @@ export const useDailyCallLogs = (dateFilter?: string, salesExecFilter?: string) 
           ...data,
           sales_executive_id: user?.id,
           call_date: data.call_date || new Date().toISOString().split('T')[0],
+          call_status: data.call_status || 'idle',
         })
         .select()
         .single();
@@ -115,6 +125,21 @@ export const useDailyCallLogs = (dateFilter?: string, salesExecFilter?: string) 
 
   const updateCallLog = useMutation({
     mutationFn: async ({ id, ...data }: Partial<DailyCallLog> & { id: string }) => {
+      // Check permission first
+      const { data: permissionCheck, error: permError } = await supabase
+        .rpc('check_call_log_edit_permission', {
+          p_call_log_id: id,
+          p_user_id: user?.id,
+          p_is_admin: role === 'admin',
+        });
+
+      if (permError) throw permError;
+      
+      const permission = permissionCheck as { allowed: boolean; reason: string };
+      if (!permission.allowed) {
+        throw new Error(permission.reason);
+      }
+
       const { data: result, error } = await supabase
         .from('daily_call_logs')
         .update(data)
@@ -130,7 +155,67 @@ export const useDailyCallLogs = (dateFilter?: string, salesExecFilter?: string) 
       toast({ title: 'Call log updated' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Error updating call log', description: error.message, variant: 'destructive' });
+      toast({ title: 'Cannot edit call log', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  // Start call timer
+  const startCall = useMutation({
+    mutationFn: async (id: string) => {
+      const { data: result, error } = await supabase
+        .from('daily_call_logs')
+        .update({
+          call_start_time: new Date().toISOString(),
+          call_status: 'in_progress',
+        })
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return result as DailyCallLog;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['daily_call_logs'] });
+      toast({ title: 'Call started' });
+    },
+  });
+
+  // Stop call timer
+  const stopCall = useMutation({
+    mutationFn: async (id: string) => {
+      // Get the call log to calculate duration
+      const { data: callLog, error: fetchError } = await supabase
+        .from('daily_call_logs')
+        .select('call_start_time')
+        .eq('id', id)
+        .single();
+
+      if (fetchError) throw fetchError;
+
+      const endTime = new Date();
+      const startTime = callLog.call_start_time ? new Date(callLog.call_start_time) : endTime;
+      const durationSeconds = Math.floor((endTime.getTime() - startTime.getTime()) / 1000);
+      const durationMinutes = Math.ceil(durationSeconds / 60);
+
+      const { data: result, error } = await supabase
+        .from('daily_call_logs')
+        .update({
+          call_end_time: endTime.toISOString(),
+          call_status: 'completed',
+          call_duration_seconds: durationSeconds,
+          call_duration_minutes: durationMinutes,
+        })
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return result as DailyCallLog;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['daily_call_logs'] });
+      toast({ title: 'Call ended' });
     },
   });
 
@@ -180,6 +265,19 @@ export const useDailyCallLogs = (dateFilter?: string, salesExecFilter?: string) 
     },
   });
 
+  // Check edit permission
+  const checkEditPermission = async (callLogId: string): Promise<{ allowed: boolean; reason: string }> => {
+    const { data, error } = await supabase
+      .rpc('check_call_log_edit_permission', {
+        p_call_log_id: callLogId,
+        p_user_id: user?.id,
+        p_is_admin: role === 'admin',
+      });
+
+    if (error) return { allowed: false, reason: error.message };
+    return data as { allowed: boolean; reason: string };
+  };
+
   // Calculate today's stats
   const today = new Date().toISOString().split('T')[0];
   const todaysCalls = callLogs?.filter(c => c.call_date === today) || [];
@@ -189,6 +287,7 @@ export const useDailyCallLogs = (dateFilter?: string, salesExecFilter?: string) 
     interestedCalls: todaysCalls.filter(c => c.call_outcome === 'interested').length,
     leadsCreated: todaysCalls.filter(c => c.conversion_status === 'converted_to_lead').length,
     dealsCreated: todaysCalls.filter(c => c.conversion_status === 'converted_to_deal').length,
+    totalDurationMinutes: todaysCalls.reduce((acc, c) => acc + (c.call_duration_minutes || 0), 0),
   };
 
   return {
@@ -197,7 +296,10 @@ export const useDailyCallLogs = (dateFilter?: string, salesExecFilter?: string) 
     stats,
     createCallLog,
     updateCallLog,
+    startCall,
+    stopCall,
     convertToLead,
     convertToDeal,
+    checkEditPermission,
   };
 };

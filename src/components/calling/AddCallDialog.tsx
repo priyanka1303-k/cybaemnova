@@ -27,8 +27,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Phone, Loader2 } from 'lucide-react';
+import { Phone, Loader2, Play, Square, Timer } from 'lucide-react';
 import { useDailyCallLogs, CALL_TYPE_LABELS, CALL_OUTCOME_LABELS, CallType, CallOutcome } from '@/hooks/useDailyCallLogs';
+import { cn } from '@/lib/utils';
 
 const callSchema = z.object({
   business_name: z.string().min(1, 'Business name is required'),
@@ -37,7 +38,6 @@ const callSchema = z.object({
   city: z.string().optional(),
   call_type: z.enum(['cold_call', 'follow_up', 'reference'] as const),
   call_outcome: z.enum(['not_reachable', 'busy', 'call_back', 'interested', 'not_interested', 'already_client'] as const),
-  call_duration_minutes: z.coerce.number().min(0).optional(),
   notes: z.string().optional(),
 });
 
@@ -50,6 +50,10 @@ interface AddCallDialogProps {
 
 export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, onCallAdded }) => {
   const [open, setOpen] = React.useState(false);
+  const [isTimerRunning, setIsTimerRunning] = React.useState(false);
+  const [callStartTime, setCallStartTime] = React.useState<Date | null>(null);
+  const [elapsed, setElapsed] = React.useState(0);
+  
   const { createCallLog } = useDailyCallLogs();
 
   const form = useForm<CallFormData>({
@@ -61,13 +65,53 @@ export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, onCallAdd
       city: '',
       call_type: 'cold_call',
       call_outcome: 'not_reachable',
-      call_duration_minutes: 0,
       notes: '',
     },
   });
 
+  // Timer effect
+  React.useEffect(() => {
+    if (isTimerRunning && callStartTime) {
+      const interval = setInterval(() => {
+        setElapsed(Math.floor((Date.now() - callStartTime.getTime()) / 1000));
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [isTimerRunning, callStartTime]);
+
+  // Reset timer when dialog closes
+  React.useEffect(() => {
+    if (!open) {
+      setIsTimerRunning(false);
+      setCallStartTime(null);
+      setElapsed(0);
+    }
+  }, [open]);
+
+  const formatDuration = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const handleStartCall = () => {
+    setCallStartTime(new Date());
+    setIsTimerRunning(true);
+    setElapsed(0);
+  };
+
+  const handleStopCall = () => {
+    setIsTimerRunning(false);
+  };
+
   const onSubmit = async (data: CallFormData) => {
     try {
+      const endTime = new Date();
+      const durationSeconds = callStartTime 
+        ? Math.floor((endTime.getTime() - callStartTime.getTime()) / 1000)
+        : 0;
+      const durationMinutes = Math.ceil(durationSeconds / 60);
+
       const result = await createCallLog.mutateAsync({
         business_name: data.business_name,
         mobile: data.mobile,
@@ -75,10 +119,18 @@ export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, onCallAdd
         call_outcome: data.call_outcome,
         contact_person: data.contact_person,
         city: data.city,
-        call_duration_minutes: data.call_duration_minutes,
+        call_duration_seconds: durationSeconds > 0 ? durationSeconds : undefined,
+        call_duration_minutes: durationMinutes > 0 ? durationMinutes : undefined,
+        call_start_time: callStartTime?.toISOString(),
+        call_end_time: callStartTime ? endTime.toISOString() : undefined,
+        call_status: callStartTime ? 'completed' : 'idle',
         notes: data.notes,
       });
+      
       form.reset();
+      setIsTimerRunning(false);
+      setCallStartTime(null);
+      setElapsed(0);
       setOpen(false);
       
       // If interested, trigger conversion flow
@@ -113,6 +165,52 @@ export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, onCallAdd
             Log New Call
           </DialogTitle>
         </DialogHeader>
+
+        {/* Timer Section */}
+        <div className="flex items-center justify-center gap-4 p-4 bg-muted rounded-lg">
+          {!isTimerRunning && !callStartTime && (
+            <Button
+              type="button"
+              size="lg"
+              onClick={handleStartCall}
+              className="gap-2 bg-green-600 hover:bg-green-700"
+            >
+              <Play className="w-5 h-5" />
+              Start Call
+            </Button>
+          )}
+          
+          {isTimerRunning && (
+            <>
+              <div className={cn(
+                "flex items-center gap-2 px-4 py-2 rounded-lg font-mono text-2xl",
+                "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 animate-pulse"
+              )}>
+                <Timer className="w-5 h-5" />
+                {formatDuration(elapsed)}
+              </div>
+              <Button
+                type="button"
+                size="lg"
+                variant="destructive"
+                onClick={handleStopCall}
+                className="gap-2"
+              >
+                <Square className="w-5 h-5" />
+                Stop
+              </Button>
+            </>
+          )}
+
+          {!isTimerRunning && callStartTime && (
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Timer className="w-5 h-5" />
+              <span className="font-mono text-xl">{formatDuration(elapsed)}</span>
+              <span className="text-sm">completed</span>
+            </div>
+          )}
+        </div>
+
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
@@ -225,20 +323,6 @@ export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, onCallAdd
 
             <FormField
               control={form.control}
-              name="call_duration_minutes"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Duration (minutes)</FormLabel>
-                  <FormControl>
-                    <Input type="number" min={0} placeholder="0" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
               name="notes"
               render={({ field }) => (
                 <FormItem>
@@ -251,9 +335,14 @@ export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, onCallAdd
               )}
             />
 
-            <Button type="submit" className="w-full" size="lg" disabled={createCallLog.isPending}>
+            <Button 
+              type="submit" 
+              className="w-full" 
+              size="lg" 
+              disabled={createCallLog.isPending || isTimerRunning}
+            >
               {createCallLog.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              Save Call
+              {isTimerRunning ? 'Stop call before saving' : 'Save Call'}
             </Button>
           </form>
         </Form>
