@@ -21,6 +21,7 @@ import {
 } from '@/hooks/useDailyCallLogs';
 import { CallTimer } from './CallTimer';
 import { EditCallDialog } from './EditCallDialog';
+import { ClickToCallButton } from './ClickToCallButton';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface CallLogTableProps {
@@ -101,7 +102,18 @@ export const CallLogTable: React.FC<CallLogTableProps> = ({ callLogs, onConvert 
                     )}
                   </div>
                 </TableCell>
-                <TableCell>{call.mobile}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    <span>{call.mobile}</span>
+                    <ClickToCallButton 
+                      mobile={call.mobile} 
+                      callLogId={call.id}
+                      size="icon"
+                      variant="ghost"
+                      showLabel={false}
+                    />
+                  </div>
+                </TableCell>
                 <TableCell>
                   <Badge variant="outline">{CALL_TYPE_LABELS[call.call_type]}</Badge>
                 </TableCell>
