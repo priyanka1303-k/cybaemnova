@@ -2336,7 +2336,11 @@ export type Database = {
       payment_mode: "upi" | "bank" | "cash"
       payment_status: "pending" | "received"
       sla_status: "pending" | "on_time" | "delayed"
-      template_type: "deal_closed" | "payment_received" | "website_live"
+      template_type:
+        | "deal_closed"
+        | "payment_received"
+        | "website_live"
+        | "interested_followup"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2525,7 +2529,12 @@ export const Constants = {
       payment_mode: ["upi", "bank", "cash"],
       payment_status: ["pending", "received"],
       sla_status: ["pending", "on_time", "delayed"],
-      template_type: ["deal_closed", "payment_received", "website_live"],
+      template_type: [
+        "deal_closed",
+        "payment_received",
+        "website_live",
+        "interested_followup",
+      ],
     },
   },
 } as const
