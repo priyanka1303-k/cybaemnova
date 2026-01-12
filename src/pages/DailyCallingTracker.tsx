@@ -18,6 +18,7 @@ import { AddCallDialog } from '@/components/calling/AddCallDialog';
 import { ConvertCallDialog } from '@/components/calling/ConvertCallDialog';
 import { CallLogTable } from '@/components/calling/CallLogTable';
 import { CallingStatsCards } from '@/components/calling/CallingStatsCards';
+import { CallingTargetProgress } from '@/components/calling/CallingTargetProgress';
 
 const DailyCallingTracker: React.FC = () => {
   const { role } = useAuth();
@@ -105,6 +106,9 @@ const DailyCallingTracker: React.FC = () => {
           </div>
           <AddCallDialog onCallAdded={handleCallAdded} />
         </div>
+
+        {/* Target Progress */}
+        <CallingTargetProgress compact />
 
         {/* Stats Cards */}
         <CallingStatsCards stats={stats} />
