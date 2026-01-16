@@ -1,11 +1,12 @@
 import React from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Building2, Settings2, Briefcase, Phone } from 'lucide-react';
+import { Building2, Settings2, Briefcase, Phone, Award } from 'lucide-react';
 import { OrganizationSettingsTab } from '@/components/settings/OrganizationSettingsTab';
 import { ServicesSettingsTab } from '@/components/settings/ServicesSettingsTab';
 import { IndustriesSettingsTab } from '@/components/settings/IndustriesSettingsTab';
 import { CallingSettingsTab } from '@/components/settings/CallingSettingsTab';
+import { IncentivesSettingsTab } from '@/components/settings/IncentivesSettingsTab';
 
 const Settings = () => {
   return (
@@ -36,6 +37,10 @@ const Settings = () => {
               <Phone className="h-4 w-4" />
               Calling & Telephony
             </TabsTrigger>
+            <TabsTrigger value="incentives" className="flex items-center gap-2">
+              <Award className="h-4 w-4" />
+              Incentives & Gamification
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="organization">
@@ -52,6 +57,10 @@ const Settings = () => {
 
           <TabsContent value="calling">
             <CallingSettingsTab />
+          </TabsContent>
+
+          <TabsContent value="incentives">
+            <IncentivesSettingsTab />
           </TabsContent>
         </Tabs>
       </div>

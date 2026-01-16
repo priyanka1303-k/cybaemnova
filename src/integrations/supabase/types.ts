@@ -44,6 +44,63 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_incentive_suggestions: {
+        Row: {
+          applied_at: string | null
+          applied_by: string | null
+          confidence_score: number | null
+          created_at: string | null
+          current_config: Json | null
+          expires_at: string | null
+          id: string
+          input_signals: Json | null
+          reasoning: string | null
+          rejection_reason: string | null
+          status: string | null
+          suggested_config: Json | null
+          suggestion_type: string
+          target_entity_id: string | null
+          target_entity_type: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          applied_at?: string | null
+          applied_by?: string | null
+          confidence_score?: number | null
+          created_at?: string | null
+          current_config?: Json | null
+          expires_at?: string | null
+          id?: string
+          input_signals?: Json | null
+          reasoning?: string | null
+          rejection_reason?: string | null
+          status?: string | null
+          suggested_config?: Json | null
+          suggestion_type: string
+          target_entity_id?: string | null
+          target_entity_type?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          applied_at?: string | null
+          applied_by?: string | null
+          confidence_score?: number | null
+          created_at?: string | null
+          current_config?: Json | null
+          expires_at?: string | null
+          id?: string
+          input_signals?: Json | null
+          reasoning?: string | null
+          rejection_reason?: string | null
+          status?: string | null
+          suggested_config?: Json | null
+          suggestion_type?: string
+          target_entity_id?: string | null
+          target_entity_type?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       ai_override_logs: {
         Row: {
           ai_recommendation: Json
@@ -191,6 +248,45 @@ export type Database = {
           started_at?: string | null
           status?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      badges: {
+        Row: {
+          badge_type: Database["public"]["Enums"]["badge_type"]
+          created_at: string | null
+          criteria: Json | null
+          description: string | null
+          icon_url: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          points_value: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          badge_type: Database["public"]["Enums"]["badge_type"]
+          created_at?: string | null
+          criteria?: Json | null
+          description?: string | null
+          icon_url?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          points_value?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          badge_type?: Database["public"]["Enums"]["badge_type"]
+          created_at?: string | null
+          criteria?: Json | null
+          description?: string | null
+          icon_url?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          points_value?: number | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -1210,6 +1306,117 @@ export type Database = {
         }
         Relationships: []
       }
+      gamification_settings: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          setting_key: string
+          setting_value: Json | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          setting_key: string
+          setting_value?: Json | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          setting_key?: string
+          setting_value?: Json | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      incentive_analytics_snapshots: {
+        Row: {
+          churn_rate: number | null
+          created_at: string | null
+          deals_cancelled: number | null
+          deals_closed: number | null
+          deals_refunded: number | null
+          id: string
+          performance_score: number | null
+          retention_score: number | null
+          revenue_generated: number | null
+          snapshot_date: string
+          total_incentive_earned: number | null
+          user_id: string | null
+        }
+        Insert: {
+          churn_rate?: number | null
+          created_at?: string | null
+          deals_cancelled?: number | null
+          deals_closed?: number | null
+          deals_refunded?: number | null
+          id?: string
+          performance_score?: number | null
+          retention_score?: number | null
+          revenue_generated?: number | null
+          snapshot_date: string
+          total_incentive_earned?: number | null
+          user_id?: string | null
+        }
+        Update: {
+          churn_rate?: number | null
+          created_at?: string | null
+          deals_cancelled?: number | null
+          deals_closed?: number | null
+          deals_refunded?: number | null
+          id?: string
+          performance_score?: number | null
+          retention_score?: number | null
+          revenue_generated?: number | null
+          snapshot_date?: string
+          total_incentive_earned?: number | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      incentive_audit_logs: {
+        Row: {
+          action_type: string
+          actor_id: string
+          created_at: string | null
+          entity_id: string | null
+          entity_type: string
+          id: string
+          metadata: Json | null
+          new_values: Json | null
+          old_values: Json | null
+          reason: string | null
+        }
+        Insert: {
+          action_type: string
+          actor_id: string
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          metadata?: Json | null
+          new_values?: Json | null
+          old_values?: Json | null
+          reason?: string | null
+        }
+        Update: {
+          action_type?: string
+          actor_id?: string
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          metadata?: Json | null
+          new_values?: Json | null
+          old_values?: Json | null
+          reason?: string | null
+        }
+        Relationships: []
+      }
       incentives: {
         Row: {
           created_at: string
@@ -1652,6 +1859,48 @@ export type Database = {
           },
         ]
       }
+      leaderboard_config: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          is_anonymized: boolean | null
+          leaderboard_type: string
+          metric_type: string
+          name: string
+          period_type: string
+          updated_at: string | null
+          visibility_roles: string[] | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_anonymized?: boolean | null
+          leaderboard_type: string
+          metric_type: string
+          name: string
+          period_type: string
+          updated_at?: string | null
+          visibility_roles?: string[] | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_anonymized?: boolean | null
+          leaderboard_type?: string
+          metric_type?: string
+          name?: string
+          period_type?: string
+          updated_at?: string | null
+          visibility_roles?: string[] | null
+        }
+        Relationships: []
+      }
       leads: {
         Row: {
           ad_name: string | null
@@ -1818,6 +2067,56 @@ export type Database = {
         }
         Relationships: []
       }
+      milestone_rewards: {
+        Row: {
+          badge_id: string | null
+          created_at: string | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          milestone_type: string
+          name: string
+          reward_type: string
+          reward_value: number | null
+          threshold_value: number
+          updated_at: string | null
+        }
+        Insert: {
+          badge_id?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          milestone_type: string
+          name: string
+          reward_type: string
+          reward_value?: number | null
+          threshold_value: number
+          updated_at?: string | null
+        }
+        Update: {
+          badge_id?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          milestone_type?: string
+          name?: string
+          reward_type?: string
+          reward_value?: number | null
+          threshold_value?: number
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "milestone_rewards_badge_id_fkey"
+            columns: ["badge_id"]
+            isOneToOne: false
+            referencedRelation: "badges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           created_at: string
@@ -1924,6 +2223,119 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      period_incentive_records: {
+        Row: {
+          achieved_value: number | null
+          approved_at: string | null
+          approved_by: string | null
+          carry_forward_amount: number | null
+          created_at: string | null
+          id: string
+          incentive_amount: number | null
+          paid_at: string | null
+          payout_status:
+            | Database["public"]["Enums"]["incentive_payout_status"]
+            | null
+          period_end: string
+          period_start: string
+          period_type: Database["public"]["Enums"]["incentive_period_type"]
+          rule_id: string | null
+          slab_achieved: string | null
+          target_value: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          achieved_value?: number | null
+          approved_at?: string | null
+          approved_by?: string | null
+          carry_forward_amount?: number | null
+          created_at?: string | null
+          id?: string
+          incentive_amount?: number | null
+          paid_at?: string | null
+          payout_status?:
+            | Database["public"]["Enums"]["incentive_payout_status"]
+            | null
+          period_end: string
+          period_start: string
+          period_type: Database["public"]["Enums"]["incentive_period_type"]
+          rule_id?: string | null
+          slab_achieved?: string | null
+          target_value?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          achieved_value?: number | null
+          approved_at?: string | null
+          approved_by?: string | null
+          carry_forward_amount?: number | null
+          created_at?: string | null
+          id?: string
+          incentive_amount?: number | null
+          paid_at?: string | null
+          payout_status?:
+            | Database["public"]["Enums"]["incentive_payout_status"]
+            | null
+          period_end?: string
+          period_start?: string
+          period_type?: Database["public"]["Enums"]["incentive_period_type"]
+          rule_id?: string | null
+          slab_achieved?: string | null
+          target_value?: number | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "period_incentive_records_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "period_incentive_rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      period_incentive_rules: {
+        Row: {
+          carry_forward_enabled: boolean | null
+          carry_forward_percentage: number | null
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          period_type: Database["public"]["Enums"]["incentive_period_type"]
+          rule_name: string
+          slabs: Json | null
+          target_type: string
+          updated_at: string | null
+        }
+        Insert: {
+          carry_forward_enabled?: boolean | null
+          carry_forward_percentage?: number | null
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          period_type: Database["public"]["Enums"]["incentive_period_type"]
+          rule_name: string
+          slabs?: Json | null
+          target_type: string
+          updated_at?: string | null
+        }
+        Update: {
+          carry_forward_enabled?: boolean | null
+          carry_forward_percentage?: number | null
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          period_type?: Database["public"]["Enums"]["incentive_period_type"]
+          rule_name?: string
+          slabs?: Json | null
+          target_type?: string
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -2058,6 +2470,74 @@ export type Database = {
         }
         Relationships: []
       }
+      sales_team_members: {
+        Row: {
+          created_at: string | null
+          custom_percentage: number | null
+          id: string
+          is_active: boolean | null
+          joined_at: string | null
+          team_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          custom_percentage?: number | null
+          id?: string
+          is_active?: boolean | null
+          joined_at?: string | null
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          custom_percentage?: number | null
+          id?: string
+          is_active?: boolean | null
+          joined_at?: string | null
+          team_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_team_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "sales_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_teams: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          team_lead_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          team_lead_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          team_lead_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       services: {
         Row: {
           created_at: string
@@ -2131,6 +2611,260 @@ export type Database = {
             columns: ["delivery_sla_id"]
             isOneToOne: false
             referencedRelation: "delivery_sla"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_incentive_records: {
+        Row: {
+          achieved_value: number
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string | null
+          id: string
+          paid_at: string | null
+          payout_status:
+            | Database["public"]["Enums"]["incentive_payout_status"]
+            | null
+          period_end: string
+          period_start: string
+          rule_id: string | null
+          target_met: boolean | null
+          target_value: number
+          team_id: string
+          total_incentive: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          achieved_value?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string | null
+          id?: string
+          paid_at?: string | null
+          payout_status?:
+            | Database["public"]["Enums"]["incentive_payout_status"]
+            | null
+          period_end: string
+          period_start: string
+          rule_id?: string | null
+          target_met?: boolean | null
+          target_value: number
+          team_id: string
+          total_incentive?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          achieved_value?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string | null
+          id?: string
+          paid_at?: string | null
+          payout_status?:
+            | Database["public"]["Enums"]["incentive_payout_status"]
+            | null
+          period_end?: string
+          period_start?: string
+          rule_id?: string | null
+          target_met?: boolean | null
+          target_value?: number
+          team_id?: string
+          total_incentive?: number | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_incentive_records_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "team_incentive_rules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_incentive_records_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "sales_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_incentive_rules: {
+        Row: {
+          created_at: string | null
+          distribution_type:
+            | Database["public"]["Enums"]["team_distribution_type"]
+            | null
+          id: string
+          incentive_type: string
+          incentive_value: number
+          is_active: boolean | null
+          period_type:
+            | Database["public"]["Enums"]["incentive_period_type"]
+            | null
+          target_type: string
+          target_value: number
+          team_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          distribution_type?:
+            | Database["public"]["Enums"]["team_distribution_type"]
+            | null
+          id?: string
+          incentive_type: string
+          incentive_value: number
+          is_active?: boolean | null
+          period_type?:
+            | Database["public"]["Enums"]["incentive_period_type"]
+            | null
+          target_type: string
+          target_value: number
+          team_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          distribution_type?:
+            | Database["public"]["Enums"]["team_distribution_type"]
+            | null
+          id?: string
+          incentive_type?: string
+          incentive_value?: number
+          is_active?: boolean | null
+          period_type?:
+            | Database["public"]["Enums"]["incentive_period_type"]
+            | null
+          target_type?: string
+          target_value?: number
+          team_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_incentive_rules_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "sales_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_member_distributions: {
+        Row: {
+          amount: number
+          created_at: string | null
+          distribution_percentage: number
+          id: string
+          team_record_id: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string | null
+          distribution_percentage: number
+          id?: string
+          team_record_id: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string | null
+          distribution_percentage?: number
+          id?: string
+          team_record_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_member_distributions_team_record_id_fkey"
+            columns: ["team_record_id"]
+            isOneToOne: false
+            referencedRelation: "team_incentive_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_badges: {
+        Row: {
+          achievement_data: Json | null
+          badge_id: string
+          created_at: string | null
+          earned_at: string | null
+          id: string
+          period_reference: string | null
+          user_id: string
+        }
+        Insert: {
+          achievement_data?: Json | null
+          badge_id: string
+          created_at?: string | null
+          earned_at?: string | null
+          id?: string
+          period_reference?: string | null
+          user_id: string
+        }
+        Update: {
+          achievement_data?: Json | null
+          badge_id?: string
+          created_at?: string | null
+          earned_at?: string | null
+          id?: string
+          period_reference?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_badges_badge_id_fkey"
+            columns: ["badge_id"]
+            isOneToOne: false
+            referencedRelation: "badges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_milestone_progress: {
+        Row: {
+          achieved: boolean | null
+          achieved_at: string | null
+          created_at: string | null
+          current_value: number | null
+          id: string
+          milestone_id: string
+          reward_claimed: boolean | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          achieved?: boolean | null
+          achieved_at?: string | null
+          created_at?: string | null
+          current_value?: number | null
+          id?: string
+          milestone_id: string
+          reward_claimed?: boolean | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          achieved?: boolean | null
+          achieved_at?: string | null
+          created_at?: string | null
+          current_value?: number | null
+          id?: string
+          milestone_id?: string
+          reward_claimed?: boolean | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_milestone_progress_milestone_id_fkey"
+            columns: ["milestone_id"]
+            isOneToOne: false
+            referencedRelation: "milestone_rewards"
             referencedColumns: ["id"]
           },
         ]
@@ -2288,6 +3022,12 @@ export type Database = {
         | "delivery"
         | "branch_manager"
         | "client"
+      badge_type:
+        | "top_closer"
+        | "consistency_star"
+        | "team_player"
+        | "milestone"
+        | "custom"
       call_conversion_status:
         | "pending"
         | "converted_to_lead"
@@ -2315,6 +3055,8 @@ export type Database = {
         | "coaching"
         | "manufacturer"
       entity_status: "active" | "archived" | "locked" | "sync_failed"
+      incentive_payout_status: "calculated" | "approved" | "paid"
+      incentive_period_type: "monthly" | "quarterly" | "yearly"
       lead_source:
         | "google_ads"
         | "meta"
@@ -2336,6 +3078,7 @@ export type Database = {
       payment_mode: "upi" | "bank" | "cash"
       payment_status: "pending" | "received"
       sla_status: "pending" | "on_time" | "delayed"
+      team_distribution_type: "equal" | "performance_weighted" | "custom"
       template_type:
         | "deal_closed"
         | "payment_received"
@@ -2475,6 +3218,13 @@ export const Constants = {
         "branch_manager",
         "client",
       ],
+      badge_type: [
+        "top_closer",
+        "consistency_star",
+        "team_player",
+        "milestone",
+        "custom",
+      ],
       call_conversion_status: [
         "pending",
         "converted_to_lead",
@@ -2506,6 +3256,8 @@ export const Constants = {
         "manufacturer",
       ],
       entity_status: ["active", "archived", "locked", "sync_failed"],
+      incentive_payout_status: ["calculated", "approved", "paid"],
+      incentive_period_type: ["monthly", "quarterly", "yearly"],
       lead_source: [
         "google_ads",
         "meta",
@@ -2529,6 +3281,7 @@ export const Constants = {
       payment_mode: ["upi", "bank", "cash"],
       payment_status: ["pending", "received"],
       sla_status: ["pending", "on_time", "delayed"],
+      team_distribution_type: ["equal", "performance_weighted", "custom"],
       template_type: [
         "deal_closed",
         "payment_received",
