@@ -14,6 +14,50 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_action_log: {
+        Row: {
+          action_type: string
+          created_at: string
+          id: string
+          insight_id: string | null
+          metadata: Json | null
+          original_recommendation: Json | null
+          override_reason: string | null
+          user_action: string | null
+          user_id: string
+        }
+        Insert: {
+          action_type: string
+          created_at?: string
+          id?: string
+          insight_id?: string | null
+          metadata?: Json | null
+          original_recommendation?: Json | null
+          override_reason?: string | null
+          user_action?: string | null
+          user_id: string
+        }
+        Update: {
+          action_type?: string
+          created_at?: string
+          id?: string
+          insight_id?: string | null
+          metadata?: Json | null
+          original_recommendation?: Json | null
+          override_reason?: string | null
+          user_action?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_action_log_insight_id_fkey"
+            columns: ["insight_id"]
+            isOneToOne: false
+            referencedRelation: "ai_insights"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_coaching_suggestions: {
         Row: {
           created_at: string
@@ -41,6 +85,45 @@ export type Database = {
           suggestions?: Json
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      ai_configuration: {
+        Row: {
+          confidence_threshold: number | null
+          created_at: string
+          description: string | null
+          feature_key: string
+          feature_name: string
+          id: string
+          is_enabled: boolean | null
+          settings: Json | null
+          updated_at: string
+          visible_to_roles: Database["public"]["Enums"]["app_role"][] | null
+        }
+        Insert: {
+          confidence_threshold?: number | null
+          created_at?: string
+          description?: string | null
+          feature_key: string
+          feature_name: string
+          id?: string
+          is_enabled?: boolean | null
+          settings?: Json | null
+          updated_at?: string
+          visible_to_roles?: Database["public"]["Enums"]["app_role"][] | null
+        }
+        Update: {
+          confidence_threshold?: number | null
+          created_at?: string
+          description?: string | null
+          feature_key?: string
+          feature_name?: string
+          id?: string
+          is_enabled?: boolean | null
+          settings?: Json | null
+          updated_at?: string
+          visible_to_roles?: Database["public"]["Enums"]["app_role"][] | null
         }
         Relationships: []
       }
@@ -98,6 +181,72 @@ export type Database = {
           target_entity_id?: string | null
           target_entity_type?: string | null
           updated_at?: string | null
+        }
+        Relationships: []
+      }
+      ai_insights: {
+        Row: {
+          action_taken: string | null
+          actioned_at: string | null
+          actioned_by: string | null
+          confidence_score: number | null
+          created_at: string
+          details: Json | null
+          expires_at: string | null
+          id: string
+          insight_type: Database["public"]["Enums"]["ai_insight_type"]
+          priority: string | null
+          recommendations: Json | null
+          status: Database["public"]["Enums"]["ai_insight_status"] | null
+          summary: string
+          target_entity_id: string | null
+          target_entity_type: string | null
+          title: string
+          updated_at: string
+          viewed_at: string | null
+          viewed_by: string | null
+        }
+        Insert: {
+          action_taken?: string | null
+          actioned_at?: string | null
+          actioned_by?: string | null
+          confidence_score?: number | null
+          created_at?: string
+          details?: Json | null
+          expires_at?: string | null
+          id?: string
+          insight_type: Database["public"]["Enums"]["ai_insight_type"]
+          priority?: string | null
+          recommendations?: Json | null
+          status?: Database["public"]["Enums"]["ai_insight_status"] | null
+          summary: string
+          target_entity_id?: string | null
+          target_entity_type?: string | null
+          title: string
+          updated_at?: string
+          viewed_at?: string | null
+          viewed_by?: string | null
+        }
+        Update: {
+          action_taken?: string | null
+          actioned_at?: string | null
+          actioned_by?: string | null
+          confidence_score?: number | null
+          created_at?: string
+          details?: Json | null
+          expires_at?: string | null
+          id?: string
+          insight_type?: Database["public"]["Enums"]["ai_insight_type"]
+          priority?: string | null
+          recommendations?: Json | null
+          status?: Database["public"]["Enums"]["ai_insight_status"] | null
+          summary?: string
+          target_entity_id?: string | null
+          target_entity_type?: string | null
+          title?: string
+          updated_at?: string
+          viewed_at?: string | null
+          viewed_by?: string | null
         }
         Relationships: []
       }
@@ -951,6 +1100,98 @@ export type Database = {
         }
         Relationships: []
       }
+      custom_field_definitions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          default_value: string | null
+          display_order: number | null
+          dropdown_options: Json | null
+          entity_type: Database["public"]["Enums"]["customizable_entity"]
+          field_key: string
+          field_label: string
+          field_type: Database["public"]["Enums"]["custom_field_type"]
+          help_text: string | null
+          id: string
+          is_active: boolean | null
+          is_required: boolean | null
+          updated_at: string
+          validation_rules: Json | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          default_value?: string | null
+          display_order?: number | null
+          dropdown_options?: Json | null
+          entity_type: Database["public"]["Enums"]["customizable_entity"]
+          field_key: string
+          field_label: string
+          field_type: Database["public"]["Enums"]["custom_field_type"]
+          help_text?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_required?: boolean | null
+          updated_at?: string
+          validation_rules?: Json | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          default_value?: string | null
+          display_order?: number | null
+          dropdown_options?: Json | null
+          entity_type?: Database["public"]["Enums"]["customizable_entity"]
+          field_key?: string
+          field_label?: string
+          field_type?: Database["public"]["Enums"]["custom_field_type"]
+          help_text?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_required?: boolean | null
+          updated_at?: string
+          validation_rules?: Json | null
+        }
+        Relationships: []
+      }
+      custom_field_values: {
+        Row: {
+          created_at: string
+          entity_id: string
+          entity_type: Database["public"]["Enums"]["customizable_entity"]
+          field_definition_id: string | null
+          field_value: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          entity_id: string
+          entity_type: Database["public"]["Enums"]["customizable_entity"]
+          field_definition_id?: string | null
+          field_value?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          entity_id?: string
+          entity_type?: Database["public"]["Enums"]["customizable_entity"]
+          field_definition_id?: string | null
+          field_value?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "custom_field_values_field_definition_id_fkey"
+            columns: ["field_definition_id"]
+            isOneToOne: false
+            referencedRelation: "custom_field_definitions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       daily_call_logs: {
         Row: {
           business_name: string
@@ -1365,6 +1606,77 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      field_change_log: {
+        Row: {
+          change_type: string
+          changed_by: string
+          created_at: string
+          field_definition_id: string | null
+          id: string
+          new_values: Json | null
+          old_values: Json | null
+        }
+        Insert: {
+          change_type: string
+          changed_by: string
+          created_at?: string
+          field_definition_id?: string | null
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+        }
+        Update: {
+          change_type?: string
+          changed_by?: string
+          created_at?: string
+          field_definition_id?: string | null
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+        }
+        Relationships: []
+      }
+      field_permissions: {
+        Row: {
+          can_edit: boolean | null
+          can_view: boolean | null
+          created_at: string
+          field_definition_id: string | null
+          id: string
+          is_hidden: boolean | null
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string
+        }
+        Insert: {
+          can_edit?: boolean | null
+          can_view?: boolean | null
+          created_at?: string
+          field_definition_id?: string | null
+          id?: string
+          is_hidden?: boolean | null
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Update: {
+          can_edit?: boolean | null
+          can_view?: boolean | null
+          created_at?: string
+          field_definition_id?: string | null
+          id?: string
+          is_hidden?: boolean | null
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "field_permissions_field_definition_id_fkey"
+            columns: ["field_definition_id"]
+            isOneToOne: false
+            referencedRelation: "custom_field_definitions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       founder_pipeline: {
         Row: {
@@ -3751,6 +4063,19 @@ export type Database = {
       }
     }
     Enums: {
+      ai_insight_status:
+        | "generated"
+        | "viewed"
+        | "actioned"
+        | "dismissed"
+        | "overridden"
+      ai_insight_type:
+        | "sales_performance"
+        | "service_profitability"
+        | "weekly_summary"
+        | "pipeline_risk"
+        | "exit_risk"
+        | "general"
       app_role:
         | "admin"
         | "sales_executive"
@@ -3790,6 +4115,23 @@ export type Database = {
         | "restaurant"
         | "coaching"
         | "manufacturer"
+      custom_field_type:
+        | "text"
+        | "number"
+        | "dropdown"
+        | "date"
+        | "currency"
+        | "boolean"
+        | "textarea"
+        | "email"
+        | "phone"
+      customizable_entity:
+        | "lead"
+        | "closure"
+        | "daily_call_log"
+        | "performance_target"
+        | "performance_review"
+        | "incentive"
       employee_status: "active" | "pip" | "exit" | "inactive"
       entity_status: "active" | "archived" | "locked" | "sync_failed"
       incentive_payout_status: "calculated" | "approved" | "paid"
@@ -3967,6 +4309,21 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      ai_insight_status: [
+        "generated",
+        "viewed",
+        "actioned",
+        "dismissed",
+        "overridden",
+      ],
+      ai_insight_type: [
+        "sales_performance",
+        "service_profitability",
+        "weekly_summary",
+        "pipeline_risk",
+        "exit_risk",
+        "general",
+      ],
       app_role: [
         "admin",
         "sales_executive",
@@ -4011,6 +4368,25 @@ export const Constants = {
         "restaurant",
         "coaching",
         "manufacturer",
+      ],
+      custom_field_type: [
+        "text",
+        "number",
+        "dropdown",
+        "date",
+        "currency",
+        "boolean",
+        "textarea",
+        "email",
+        "phone",
+      ],
+      customizable_entity: [
+        "lead",
+        "closure",
+        "daily_call_log",
+        "performance_target",
+        "performance_review",
+        "incentive",
       ],
       employee_status: ["active", "pip", "exit", "inactive"],
       entity_status: ["active", "archived", "locked", "sync_failed"],
