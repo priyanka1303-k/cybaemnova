@@ -1,6 +1,6 @@
 export type AppRole = 'admin' | 'sales_executive' | 'delivery' | 'branch_manager' | 'client';
 
-export type LeadSource = 'google_ads' | 'meta' | 'telecalling' | 'whatsapp' | 'referral';
+export type LeadSource = 'google_ads' | 'meta' | 'telecalling' | 'whatsapp' | 'referral' | 'calling';
 
 export type ClientCategory = 'local_service' | 'clinic' | 'real_estate' | 'restaurant' | 'coaching' | 'manufacturer';
 
@@ -104,6 +104,7 @@ export const LEAD_SOURCE_LABELS: Record<LeadSource, string> = {
   telecalling: 'Telecalling',
   whatsapp: 'WhatsApp',
   referral: 'Referral',
+  calling: 'Calling Tracker',
 };
 
 export const CLIENT_CATEGORY_LABELS: Record<ClientCategory, string> = {

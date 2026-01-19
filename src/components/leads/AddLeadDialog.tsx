@@ -22,7 +22,7 @@ const leadSchema = z.object({
   mobile: z.string().min(10, 'Valid mobile number required').max(15),
   email: z.string().email().optional().or(z.literal('')),
   city: z.string().min(1, 'City is required').max(100),
-  lead_source: z.enum(['google_ads', 'meta', 'telecalling', 'whatsapp', 'referral']),
+  lead_source: z.enum(['google_ads', 'meta', 'telecalling', 'whatsapp', 'referral', 'calling']),
   industry_id: z.string().min(1, 'Client category is required'),
   interested_services: z.array(z.string()).min(1, 'At least one service type is required'),
   call_status: z.enum(['not_connected', 'interested', 'call_back', 'closed', 'lost']),
