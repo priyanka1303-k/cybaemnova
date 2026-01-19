@@ -1,7 +1,7 @@
 import React from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield } from 'lucide-react';
+import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield, Palette } from 'lucide-react';
 import { OrganizationSettingsTab } from '@/components/settings/OrganizationSettingsTab';
 import { ServicesSettingsTab } from '@/components/settings/ServicesSettingsTab';
 import { IndustriesSettingsTab } from '@/components/settings/IndustriesSettingsTab';
@@ -11,6 +11,7 @@ import AISettingsTab from '@/components/settings/AISettingsTab';
 import CustomFieldsSettingsTab from '@/components/settings/CustomFieldsSettingsTab';
 import AccessControlTab from '@/components/settings/AccessControlTab';
 import UserManagementTab from '@/components/settings/UserManagementTab';
+import AppearanceSettingsTab from '@/components/settings/AppearanceSettingsTab';
 
 const Settings = () => {
   return (
@@ -28,6 +29,10 @@ const Settings = () => {
             <TabsTrigger value="organization" className="flex items-center gap-2">
               <Building2 className="h-4 w-4" />
               Organization
+            </TabsTrigger>
+            <TabsTrigger value="appearance" className="flex items-center gap-2">
+              <Palette className="h-4 w-4" />
+              Appearance
             </TabsTrigger>
             <TabsTrigger value="services" className="flex items-center gap-2">
               <Settings2 className="h-4 w-4" />
@@ -65,6 +70,10 @@ const Settings = () => {
 
           <TabsContent value="organization">
             <OrganizationSettingsTab />
+          </TabsContent>
+
+          <TabsContent value="appearance">
+            <AppearanceSettingsTab />
           </TabsContent>
 
           <TabsContent value="services">
