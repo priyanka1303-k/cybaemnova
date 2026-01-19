@@ -2130,6 +2130,7 @@ export type Database = {
           connection_status: string | null
           created_at: string
           default_currency: string | null
+          email_priority: string | null
           environment: string | null
           error_message: string | null
           from_email: string | null
@@ -2145,6 +2146,12 @@ export type Database = {
           provider_type: string | null
           settings: Json | null
           sla_emails_enabled: boolean | null
+          smtp_encryption: string | null
+          smtp_from_name: string | null
+          smtp_host: string | null
+          smtp_password_encrypted: string | null
+          smtp_port: number | null
+          smtp_username: string | null
           sync_customers: boolean | null
           sync_invoices: boolean | null
           sync_payments: boolean | null
@@ -2159,6 +2166,7 @@ export type Database = {
           connection_status?: string | null
           created_at?: string
           default_currency?: string | null
+          email_priority?: string | null
           environment?: string | null
           error_message?: string | null
           from_email?: string | null
@@ -2174,6 +2182,12 @@ export type Database = {
           provider_type?: string | null
           settings?: Json | null
           sla_emails_enabled?: boolean | null
+          smtp_encryption?: string | null
+          smtp_from_name?: string | null
+          smtp_host?: string | null
+          smtp_password_encrypted?: string | null
+          smtp_port?: number | null
+          smtp_username?: string | null
           sync_customers?: boolean | null
           sync_invoices?: boolean | null
           sync_payments?: boolean | null
@@ -2188,6 +2202,7 @@ export type Database = {
           connection_status?: string | null
           created_at?: string
           default_currency?: string | null
+          email_priority?: string | null
           environment?: string | null
           error_message?: string | null
           from_email?: string | null
@@ -2203,6 +2218,12 @@ export type Database = {
           provider_type?: string | null
           settings?: Json | null
           sla_emails_enabled?: boolean | null
+          smtp_encryption?: string | null
+          smtp_from_name?: string | null
+          smtp_host?: string | null
+          smtp_password_encrypted?: string | null
+          smtp_port?: number | null
+          smtp_username?: string | null
           sync_customers?: boolean | null
           sync_invoices?: boolean | null
           sync_payments?: boolean | null

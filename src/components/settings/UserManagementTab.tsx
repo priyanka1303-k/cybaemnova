@@ -1,19 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useEnhancedUsers, EnhancedUser } from '@/hooks/useEnhancedUsers';
 import { useAccessControl } from '@/hooks/useAccessControl';
 import { useTeamManagement } from '@/hooks/useTeamManagement';
-import { Plus, MoreVertical, Loader2, Search, UserCheck, UserX, Trash2, RefreshCw, Edit } from 'lucide-react';
+import { Plus, MoreVertical, Loader2, Search, UserCheck, UserX, Trash2, RefreshCw, Edit, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 const STATUS_COLORS: Record<string, string> = {
   active: 'bg-green-100 text-green-800',
@@ -21,10 +22,44 @@ const STATUS_COLORS: Record<string, string> = {
   exit: 'bg-red-100 text-red-800',
 };
 
+// Validation helper
+const validateUserForm = (user: {
+  email: string;
+  password: string;
+  full_name: string;
+  role: string;
+}) => {
+  const errors: string[] = [];
+  
+  if (!user.full_name.trim()) {
+    errors.push('Full name is required');
+  } else if (user.full_name.trim().length < 2) {
+    errors.push('Full name must be at least 2 characters');
+  }
+  
+  if (!user.email.trim()) {
+    errors.push('Email is required');
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email)) {
+    errors.push('Please enter a valid email address');
+  }
+  
+  if (!user.password) {
+    errors.push('Password is required');
+  } else if (user.password.length < 8) {
+    errors.push('Password must be at least 8 characters');
+  }
+  
+  if (!user.role) {
+    errors.push('Role is required');
+  }
+  
+  return errors;
+};
+
 export const UserManagementTab: React.FC = () => {
-  const { users, isLoading, createUser, updateUser, disableUser, reactivateUser, softDeleteUser } = useEnhancedUsers();
+  const { users, isLoading, createUser, updateUser, disableUser, reactivateUser, softDeleteUser, refetch } = useEnhancedUsers();
   const { activeRoles } = useAccessControl();
-  useTeamManagement(); // Just to ensure hook is available
+  useTeamManagement();
 
   // Get teams from sales_teams
   const [teams, setTeams] = React.useState<{id: string; name: string}[]>([]);
@@ -45,6 +80,7 @@ export const UserManagementTab: React.FC = () => {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<EnhancedUser | null>(null);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
   
   const [newUser, setNewUser] = useState({
     email: '',
@@ -58,51 +94,100 @@ export const UserManagementTab: React.FC = () => {
     start_date: '',
   });
 
-  const filteredUsers = users.filter(user => {
+  // Active users for dropdowns (excluding deleted and disabled)
+  const activeUsers = useMemo(() => 
+    users.filter(u => u.user_status === 'active' && !u.is_deleted),
+    [users]
+  );
+
+  const filteredUsers = useMemo(() => users.filter(user => {
     const matchesSearch = user.full_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.email?.toLowerCase().includes(searchQuery.toLowerCase());
     const userStatus = user.user_status || (user.is_active === false ? 'disabled' : 'active');
     const matchesStatus = statusFilter === 'all' || userStatus === statusFilter;
     return matchesSearch && matchesStatus;
-  });
+  }), [users, searchQuery, statusFilter]);
 
   const handleCreateUser = async () => {
-    await createUser.mutateAsync(newUser);
-    setCreateDialogOpen(false);
-    setNewUser({
-      email: '',
-      password: '',
-      full_name: '',
-      mobile: '',
-      role: 'sales_executive',
-      pod: 'india',
-      reports_to: '',
-      primary_team_id: '',
-      start_date: '',
-    });
+    // Validate form
+    const errors = validateUserForm(newUser);
+    if (errors.length > 0) {
+      setValidationErrors(errors);
+      return;
+    }
+    
+    setValidationErrors([]);
+    
+    try {
+      await createUser.mutateAsync(newUser);
+      setCreateDialogOpen(false);
+      setNewUser({
+        email: '',
+        password: '',
+        full_name: '',
+        mobile: '',
+        role: 'sales_executive',
+        pod: 'india',
+        reports_to: '',
+        primary_team_id: '',
+        start_date: '',
+      });
+      // Refresh user list to ensure new user appears everywhere
+      refetch();
+    } catch (error) {
+      // Error is handled in the mutation
+    }
+  };
+
+  const handleDialogClose = (open: boolean) => {
+    if (!open) {
+      setValidationErrors([]);
+      setNewUser({
+        email: '',
+        password: '',
+        full_name: '',
+        mobile: '',
+        role: 'sales_executive',
+        pod: 'india',
+        reports_to: '',
+        primary_team_id: '',
+        start_date: '',
+      });
+    }
+    setCreateDialogOpen(open);
   };
 
   const handleUpdateUser = async () => {
     if (!selectedUser) return;
-    await updateUser.mutateAsync({
-      id: selectedUser.id,
-      full_name: selectedUser.full_name,
-      mobile: selectedUser.mobile,
-      pod: selectedUser.pod,
-      reports_to: selectedUser.reports_to,
-      user_status: selectedUser.user_status,
-      primary_team_id: selectedUser.primary_team_id,
-      role: selectedUser.role,
-    });
-    setEditDialogOpen(false);
-    setSelectedUser(null);
+    try {
+      await updateUser.mutateAsync({
+        id: selectedUser.id,
+        full_name: selectedUser.full_name,
+        mobile: selectedUser.mobile,
+        pod: selectedUser.pod,
+        reports_to: selectedUser.reports_to,
+        user_status: selectedUser.user_status,
+        primary_team_id: selectedUser.primary_team_id,
+        role: selectedUser.role,
+      });
+      setEditDialogOpen(false);
+      setSelectedUser(null);
+      refetch();
+    } catch (error) {
+      // Error handled in mutation
+    }
   };
 
   const handleDeleteUser = async () => {
     if (!selectedUser) return;
-    await softDeleteUser.mutateAsync(selectedUser.id);
-    setDeleteDialogOpen(false);
-    setSelectedUser(null);
+    try {
+      await softDeleteUser.mutateAsync(selectedUser.id);
+      setDeleteDialogOpen(false);
+      setSelectedUser(null);
+      refetch();
+    } catch (error) {
+      // Error handled in mutation
+    }
   };
 
   if (isLoading) {
@@ -133,8 +218,24 @@ export const UserManagementTab: React.FC = () => {
           <DialogContent className="max-w-lg">
             <DialogHeader>
               <DialogTitle>Create New User</DialogTitle>
+              <DialogDescription>
+                Create a new user account with role and team assignment.
+              </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
+              {/* Validation Errors */}
+              {validationErrors.length > 0 && (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>
+                    <ul className="list-disc list-inside">
+                      {validationErrors.map((error, i) => (
+                        <li key={i}>{error}</li>
+                      ))}
+                    </ul>
+                  </AlertDescription>
+                </Alert>
+              )}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Full Name *</Label>
