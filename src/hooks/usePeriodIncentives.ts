@@ -47,7 +47,7 @@ export const usePeriodIncentives = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  // Fetch period incentive rules
+  // Fetch period incentive rules - cached for 5 minutes (rules change rarely)
   const { data: periodRules = [], isLoading: rulesLoading } = useQuery({
     queryKey: ['period-incentive-rules'],
     queryFn: async () => {
@@ -62,19 +62,23 @@ export const usePeriodIncentives = () => {
         slabs: (rule.slabs as unknown as IncentiveSlab[]) || [],
       })) as PeriodIncentiveRule[];
     },
+    staleTime: 5 * 60 * 1000, // 5 minutes - rules don't change often
+    gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes
   });
 
-  // Fetch period incentive records
+  // Fetch period incentive records - with pagination limit
   const { data: periodRecords = [], isLoading: recordsLoading } = useQuery({
     queryKey: ['period-incentive-records'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('period_incentive_records')
         .select('*')
-        .order('period_start', { ascending: false });
+        .order('period_start', { ascending: false })
+        .limit(100); // OPTIMIZATION: Limit records to last 100
       if (error) throw error;
       return data as PeriodIncentiveRecord[];
     },
+    staleTime: 2 * 60 * 1000, // 2 minutes - records update on calculation
   });
 
   // Create period incentive rule

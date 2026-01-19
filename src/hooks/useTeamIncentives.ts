@@ -67,7 +67,7 @@ export const useTeamIncentives = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  // Fetch all sales teams
+  // Fetch all sales teams - cached for 5 minutes
   const { data: teams = [], isLoading: teamsLoading } = useQuery({
     queryKey: ['sales-teams'],
     queryFn: async () => {
@@ -78,9 +78,10 @@ export const useTeamIncentives = () => {
       if (error) throw error;
       return data as SalesTeam[];
     },
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  // Fetch team members
+  // Fetch team members - cached for 3 minutes
   const { data: teamMembers = [], isLoading: membersLoading } = useQuery({
     queryKey: ['sales-team-members'],
     queryFn: async () => {
@@ -91,9 +92,10 @@ export const useTeamIncentives = () => {
       if (error) throw error;
       return data as TeamMember[];
     },
+    staleTime: 3 * 60 * 1000, // 3 minutes
   });
 
-  // Fetch team incentive rules
+  // Fetch team incentive rules - cached for 5 minutes
   const { data: teamRules = [], isLoading: rulesLoading } = useQuery({
     queryKey: ['team-incentive-rules'],
     queryFn: async () => {
@@ -104,32 +106,37 @@ export const useTeamIncentives = () => {
       if (error) throw error;
       return data as TeamIncentiveRule[];
     },
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  // Fetch team incentive records
+  // Fetch team incentive records - with pagination
   const { data: teamRecords = [], isLoading: recordsLoading } = useQuery({
     queryKey: ['team-incentive-records'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('team_incentive_records')
         .select('*')
-        .order('period_start', { ascending: false });
+        .order('period_start', { ascending: false })
+        .limit(100); // OPTIMIZATION: Limit records
       if (error) throw error;
       return data as TeamIncentiveRecord[];
     },
+    staleTime: 2 * 60 * 1000, // 2 minutes
   });
 
-  // Fetch team member distributions
+  // Fetch team member distributions - with pagination
   const { data: distributions = [], isLoading: distributionsLoading } = useQuery({
     queryKey: ['team-member-distributions'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('team_member_distributions')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(200); // OPTIMIZATION: Limit distributions
       if (error) throw error;
       return data as TeamMemberDistribution[];
     },
+    staleTime: 2 * 60 * 1000, // 2 minutes
   });
 
   // Create a new team

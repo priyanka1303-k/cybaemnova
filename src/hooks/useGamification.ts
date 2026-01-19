@@ -78,7 +78,7 @@ export const useGamification = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  // Fetch leaderboard configurations
+  // Fetch leaderboard configurations - cached for 10 minutes (config rarely changes)
   const { data: leaderboards = [], isLoading: leaderboardsLoading } = useQuery({
     queryKey: ['leaderboard-config'],
     queryFn: async () => {
@@ -89,15 +89,17 @@ export const useGamification = () => {
       if (error) throw error;
       return data as LeaderboardConfig[];
     },
+    staleTime: 10 * 60 * 1000, // 10 minutes
   });
 
-  // Fetch badges
+  // Fetch badges - cached for 10 minutes
   const { data: badges = [], isLoading: badgesLoading } = useQuery({
     queryKey: ['badges'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('badges')
         .select('*')
+        .eq('is_active', true) // OPTIMIZATION: Only fetch active badges
         .order('points_value', { ascending: false });
       if (error) throw error;
       return data.map(b => ({
@@ -105,51 +107,58 @@ export const useGamification = () => {
         criteria: (b.criteria as Record<string, unknown>) || {},
       })) as Badge[];
     },
+    staleTime: 10 * 60 * 1000, // 10 minutes
   });
 
-  // Fetch user badges
+  // Fetch user badges - with pagination
   const { data: userBadges = [], isLoading: userBadgesLoading } = useQuery({
     queryKey: ['user-badges'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('user_badges')
         .select('*')
-        .order('earned_at', { ascending: false });
+        .order('earned_at', { ascending: false })
+        .limit(500); // OPTIMIZATION: Limit to last 500
       if (error) throw error;
       return data.map(ub => ({
         ...ub,
         achievement_data: (ub.achievement_data as Record<string, unknown>) || null,
       })) as UserBadge[];
     },
+    staleTime: 3 * 60 * 1000, // 3 minutes
   });
 
-  // Fetch milestone rewards
+  // Fetch milestone rewards - cached for 10 minutes
   const { data: milestones = [], isLoading: milestonesLoading } = useQuery({
     queryKey: ['milestone-rewards'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('milestone_rewards')
         .select('*')
+        .eq('is_active', true) // OPTIMIZATION: Only fetch active
         .order('threshold_value');
       if (error) throw error;
       return data as MilestoneReward[];
     },
+    staleTime: 10 * 60 * 1000, // 10 minutes
   });
 
-  // Fetch user milestone progress
+  // Fetch user milestone progress - with pagination
   const { data: milestoneProgress = [], isLoading: progressLoading } = useQuery({
     queryKey: ['user-milestone-progress'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('user_milestone_progress')
         .select('*')
-        .order('updated_at', { ascending: false });
+        .order('updated_at', { ascending: false })
+        .limit(500); // OPTIMIZATION: Limit results
       if (error) throw error;
       return data as UserMilestoneProgress[];
     },
+    staleTime: 3 * 60 * 1000, // 3 minutes
   });
 
-  // Fetch gamification settings
+  // Fetch gamification settings - cached for 10 minutes (rarely changes)
   const { data: settings = [], isLoading: settingsLoading } = useQuery({
     queryKey: ['gamification-settings'],
     queryFn: async () => {
@@ -162,6 +171,7 @@ export const useGamification = () => {
         setting_value: (s.setting_value as Record<string, unknown>) || {},
       })) as GamificationSetting[];
     },
+    staleTime: 10 * 60 * 1000, // 10 minutes
   });
 
   // Update leaderboard config
