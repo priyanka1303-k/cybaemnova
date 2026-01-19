@@ -3152,6 +3152,42 @@ export type Database = {
         }
         Relationships: []
       }
+      permission_validation_rules: {
+        Row: {
+          created_at: string | null
+          dependent_permission: string
+          description: string | null
+          error_message: string
+          id: string
+          is_active: boolean | null
+          required_permission: string
+          rule_key: string
+          rule_name: string
+        }
+        Insert: {
+          created_at?: string | null
+          dependent_permission: string
+          description?: string | null
+          error_message: string
+          id?: string
+          is_active?: boolean | null
+          required_permission: string
+          rule_key: string
+          rule_name: string
+        }
+        Update: {
+          created_at?: string | null
+          dependent_permission?: string
+          description?: string | null
+          error_message?: string
+          id?: string
+          is_active?: boolean | null
+          required_permission?: string
+          rule_key?: string
+          rule_name?: string
+        }
+        Relationships: []
+      }
       pip_records: {
         Row: {
           approved_at: string | null
@@ -3229,7 +3265,13 @@ export type Database = {
           id: string
           is_active: boolean | null
           is_deleted: boolean | null
+          lifecycle_changed_at: string | null
+          lifecycle_changed_by: string | null
+          lifecycle_state: string | null
           mobile: string | null
+          notice_period_end: string | null
+          notice_period_start: string | null
+          pip_start_date: string | null
           pod: Database["public"]["Enums"]["business_pod"] | null
           primary_team_id: string | null
           reports_to: string | null
@@ -3256,7 +3298,13 @@ export type Database = {
           id: string
           is_active?: boolean | null
           is_deleted?: boolean | null
+          lifecycle_changed_at?: string | null
+          lifecycle_changed_by?: string | null
+          lifecycle_state?: string | null
           mobile?: string | null
+          notice_period_end?: string | null
+          notice_period_start?: string | null
+          pip_start_date?: string | null
           pod?: Database["public"]["Enums"]["business_pod"] | null
           primary_team_id?: string | null
           reports_to?: string | null
@@ -3283,7 +3331,13 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_deleted?: boolean | null
+          lifecycle_changed_at?: string | null
+          lifecycle_changed_by?: string | null
+          lifecycle_state?: string | null
           mobile?: string | null
+          notice_period_end?: string | null
+          notice_period_start?: string | null
+          pip_start_date?: string | null
           pod?: Database["public"]["Enums"]["business_pod"] | null
           primary_team_id?: string | null
           reports_to?: string | null
@@ -3585,6 +3639,48 @@ export type Database = {
           },
         ]
       }
+      role_governance_audit: {
+        Row: {
+          action_type: string
+          actor_id: string
+          actor_name: string | null
+          created_at: string | null
+          entity_id: string | null
+          entity_type: string
+          id: string
+          metadata: Json | null
+          new_values: Json | null
+          old_values: Json | null
+          reason: string | null
+        }
+        Insert: {
+          action_type: string
+          actor_id: string
+          actor_name?: string | null
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          metadata?: Json | null
+          new_values?: Json | null
+          old_values?: Json | null
+          reason?: string | null
+        }
+        Update: {
+          action_type?: string
+          actor_id?: string
+          actor_name?: string | null
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          metadata?: Json | null
+          new_values?: Json | null
+          old_values?: Json | null
+          reason?: string | null
+        }
+        Relationships: []
+      }
       role_module_access: {
         Row: {
           created_at: string | null
@@ -3622,6 +3718,54 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      role_templates: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          default_feature_permissions: Json | null
+          default_field_visibility: Json | null
+          default_module_access: Json | null
+          description: string | null
+          display_order: number | null
+          id: string
+          is_active: boolean | null
+          role_type: string
+          template_key: string
+          template_name: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          default_feature_permissions?: Json | null
+          default_field_visibility?: Json | null
+          default_module_access?: Json | null
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          role_type?: string
+          template_key: string
+          template_name: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          default_feature_permissions?: Json | null
+          default_field_visibility?: Json | null
+          default_module_access?: Json | null
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          role_type?: string
+          template_key?: string
+          template_name?: string
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       sales_team_members: {
         Row: {
@@ -4044,6 +4188,62 @@ export type Database = {
           },
         ]
       }
+      temporary_role_assignments: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          end_datetime: string
+          expired_at: string | null
+          id: string
+          is_active: boolean | null
+          original_role_key: string
+          reason: string | null
+          reverted_by: string | null
+          start_datetime: string
+          temporary_role_id: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          end_datetime: string
+          expired_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          original_role_key: string
+          reason?: string | null
+          reverted_by?: string | null
+          start_datetime: string
+          temporary_role_id: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          end_datetime?: string
+          expired_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          original_role_key?: string
+          reason?: string | null
+          reverted_by?: string | null
+          start_datetime?: string
+          temporary_role_id?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temporary_role_assignments_temporary_role_id_fkey"
+            columns: ["temporary_role_id"]
+            isOneToOne: false
+            referencedRelation: "custom_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_badges: {
         Row: {
           achievement_data: Json | null
@@ -4446,7 +4646,9 @@ export type Database = {
           sample_ids: string[]
         }[]
       }
+      expire_temporary_roles: { Args: never; Returns: undefined }
       get_next_sales_executive: { Args: never; Returns: string }
+      get_user_effective_role: { Args: { p_user_id: string }; Returns: string }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]

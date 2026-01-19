@@ -12,7 +12,11 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAccessControl, CustomRole } from '@/hooks/useAccessControl';
-import { Plus, Shield, Key, Eye, Users, Loader2, Trash2, AlertTriangle } from 'lucide-react';
+import { Plus, Shield, Key, Eye, Users, Loader2, Trash2, AlertTriangle, FileText, Clock, Grid3X3, UserCog } from 'lucide-react';
+import RoleTemplatesSection from './RoleTemplatesSection';
+import TemporaryRoleSection from './TemporaryRoleSection';
+import PermissionMatrixSection from './PermissionMatrixSection';
+import UserLifecycleSection from './UserLifecycleSection';
 
 const ROLE_TYPES = [
   { value: 'founder', label: 'Founder' },
