@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -16,63 +16,64 @@ interface ReferenceDetailsSectionProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-export const ReferenceDetailsSection: React.FC<ReferenceDetailsSectionProps> = ({
-  form,
-  isOpen = false,
-  onOpenChange,
-}) => {
-  const { referenceTypes } = useReferenceTypes();
-  const { users } = useUsers();
-  const [open, setOpen] = React.useState(isOpen);
+export const ReferenceDetailsSection = forwardRef<HTMLDivElement, ReferenceDetailsSectionProps>(
+  ({ form, isOpen = false, onOpenChange }, ref) => {
+    const { referenceTypes } = useReferenceTypes();
+    const { users } = useUsers();
+    const [open, setOpen] = React.useState(isOpen);
 
-  const handleOpenChange = (newOpen: boolean) => {
-    setOpen(newOpen);
-    onOpenChange?.(newOpen);
-  };
+    const handleOpenChange = (newOpen: boolean) => {
+      setOpen(newOpen);
+      onOpenChange?.(newOpen);
+    };
 
-  const hasReferenceData = form.watch('reference_type') || form.watch('reference_name');
+    const hasReferenceData = form.watch('reference_type') || form.watch('reference_name');
 
-  return (
-    <Collapsible open={open || hasReferenceData} onOpenChange={handleOpenChange}>
-      <CollapsibleTrigger asChild>
-        <Button type="button" variant="outline" className="w-full justify-between">
-          <span className="flex items-center gap-2">
-            <UserPlus className="h-4 w-4" />
-            Reference / Referral Details
-            {hasReferenceData && (
-              <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">Added</span>
-            )}
-          </span>
-          {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-        </Button>
-      </CollapsibleTrigger>
-      <CollapsibleContent className="mt-4 space-y-4 border rounded-lg p-4">
-        <div className="grid grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="reference_type"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Reference Type</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value || ''}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select type" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="">None</SelectItem>
-                    {referenceTypes.map((type) => (
-                      <SelectItem key={type.id} value={type.name}>
-                        {type.display_label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+    return (
+      <div ref={ref}>
+        <Collapsible open={open || !!hasReferenceData} onOpenChange={handleOpenChange}>
+          <CollapsibleTrigger asChild>
+            <Button type="button" variant="outline" className="w-full justify-between">
+              <span className="flex items-center gap-2">
+                <UserPlus className="h-4 w-4" />
+                Reference / Referral Details
+                {hasReferenceData && (
+                  <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">Added</span>
+                )}
+              </span>
+              {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="mt-4 space-y-4 border rounded-lg p-4">
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="reference_type"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Reference Type</FormLabel>
+                    <Select 
+                      onValueChange={(val) => field.onChange(val === 'none' ? '' : val)} 
+                      value={field.value || 'none'}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="none">None</SelectItem>
+                        {referenceTypes.map((type) => (
+                          <SelectItem key={type.id} value={type.name}>
+                            {type.display_label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
           <FormField
             control={form.control}
             name="reference_name"
@@ -131,53 +132,60 @@ export const ReferenceDetailsSection: React.FC<ReferenceDetailsSectionProps> = (
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="internal_referrer_id"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Internal User Reference (Optional)</FormLabel>
-              <Select onValueChange={field.onChange} value={field.value || ''}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Link to CRM user" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value="">None</SelectItem>
-                  {users.map((user) => (
-                    <SelectItem key={user.id} value={user.id}>
-                      {user.full_name} ({user.email})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+            <FormField
+              control={form.control}
+              name="internal_referrer_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Internal User Reference (Optional)</FormLabel>
+                  <Select 
+                    onValueChange={(val) => field.onChange(val === 'none' ? '' : val)} 
+                    value={field.value || 'none'}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Link to CRM user" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="none">None</SelectItem>
+                      {users.map((user) => (
+                        <SelectItem key={user.id} value={user.id}>
+                          {user.full_name} ({user.email})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-        <FormField
-          control={form.control}
-          name="reference_notes"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Reference Notes</FormLabel>
-              <FormControl>
-                <Textarea 
-                  {...field} 
-                  value={field.value || ''} 
-                  placeholder="Additional notes about this referral" 
-                  rows={2}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-      </CollapsibleContent>
-    </Collapsible>
-  );
-};
+            <FormField
+              control={form.control}
+              name="reference_notes"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Reference Notes</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      {...field} 
+                      value={field.value || ''} 
+                      placeholder="Additional notes about this referral" 
+                      rows={2}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CollapsibleContent>
+        </Collapsible>
+      </div>
+    );
+  }
+);
+
+ReferenceDetailsSection.displayName = 'ReferenceDetailsSection';
 
 export default ReferenceDetailsSection;
