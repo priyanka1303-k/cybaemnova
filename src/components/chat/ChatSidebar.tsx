@@ -20,6 +20,15 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ selectedRoomId, onSelectRoom,
   const { rooms, isLoading } = useChatRooms();
   const { getStatusForUser, getStatusColor } = useUserStatus();
   const { users } = useUsers();
+  const [currentUserId, setCurrentUserId] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    import('@/integrations/supabase/client').then(({ supabase }) => {
+      supabase.auth.getUser().then(({ data }) => {
+        setCurrentUserId(data.user?.id || null);
+      });
+    });
+  }, []);
 
   const getUserName = (userId: string) => {
     return users.find(u => u.id === userId)?.full_name || 'Unknown';
@@ -28,10 +37,18 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ selectedRoomId, onSelectRoom,
   const getRoomDisplayName = (room: ChatRoom) => {
     if (room.name) return room.name;
     if (room.room_type === 'direct' && room.participants) {
-      const otherParticipant = room.participants[0];
+      // Find the OTHER participant (not current user)
+      const otherParticipant = room.participants.find(p => p.user_id !== currentUserId);
       return otherParticipant ? getUserName(otherParticipant.user_id) : 'Direct Chat';
     }
     return room.room_type === 'group' ? 'Group Chat' : 'Chat';
+  };
+
+  const getOtherParticipant = (room: ChatRoom) => {
+    if (room.room_type === 'direct' && room.participants) {
+      return room.participants.find(p => p.user_id !== currentUserId);
+    }
+    return null;
   };
 
   const getRoomIcon = (room: ChatRoom) => {
@@ -67,8 +84,8 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ selectedRoomId, onSelectRoom,
             {rooms.map((room) => {
               const displayName = getRoomDisplayName(room);
               const isSelected = room.id === selectedRoomId;
-              const firstParticipant = room.participants?.[0];
-              const status = firstParticipant ? getStatusForUser(firstParticipant.user_id) : 'offline';
+              const otherParticipant = getOtherParticipant(room);
+              const status = otherParticipant ? getStatusForUser(otherParticipant.user_id) : 'offline';
 
               return (
                 <button
