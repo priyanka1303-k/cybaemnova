@@ -662,11 +662,14 @@ export type Database = {
           client_category: Database["public"]["Enums"]["client_category"]
           client_email: string | null
           created_at: string
+          created_by: string | null
           currency: string | null
           deal_number: number
+          delivery_owner_id: string | null
           has_partial_payment: boolean | null
           id: string
           industry_id: string | null
+          internal_referrer_id: string | null
           is_archived: boolean | null
           is_locked: boolean | null
           last_sync_error: string | null
@@ -676,8 +679,18 @@ export type Database = {
           mobile: string
           payment_mode: Database["public"]["Enums"]["payment_mode"] | null
           payment_status: Database["public"]["Enums"]["payment_status"]
+          reference_company: string | null
+          reference_email: string | null
+          reference_mobile: string | null
+          reference_name: string | null
+          reference_notes: string | null
+          reference_type: string | null
+          referral_source_id: string | null
+          referral_type: string | null
           remarks: string | null
           sales_executive_id: string
+          secondary_user_access: string | null
+          secondary_user_id: string | null
           selected_services: string[] | null
           sync_status: string | null
           tenant_id: string | null
@@ -694,11 +707,14 @@ export type Database = {
           client_category: Database["public"]["Enums"]["client_category"]
           client_email?: string | null
           created_at?: string
+          created_by?: string | null
           currency?: string | null
           deal_number?: number
+          delivery_owner_id?: string | null
           has_partial_payment?: boolean | null
           id?: string
           industry_id?: string | null
+          internal_referrer_id?: string | null
           is_archived?: boolean | null
           is_locked?: boolean | null
           last_sync_error?: string | null
@@ -708,8 +724,18 @@ export type Database = {
           mobile: string
           payment_mode?: Database["public"]["Enums"]["payment_mode"] | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
+          reference_company?: string | null
+          reference_email?: string | null
+          reference_mobile?: string | null
+          reference_name?: string | null
+          reference_notes?: string | null
+          reference_type?: string | null
+          referral_source_id?: string | null
+          referral_type?: string | null
           remarks?: string | null
           sales_executive_id: string
+          secondary_user_access?: string | null
+          secondary_user_id?: string | null
           selected_services?: string[] | null
           sync_status?: string | null
           tenant_id?: string | null
@@ -726,11 +752,14 @@ export type Database = {
           client_category?: Database["public"]["Enums"]["client_category"]
           client_email?: string | null
           created_at?: string
+          created_by?: string | null
           currency?: string | null
           deal_number?: number
+          delivery_owner_id?: string | null
           has_partial_payment?: boolean | null
           id?: string
           industry_id?: string | null
+          internal_referrer_id?: string | null
           is_archived?: boolean | null
           is_locked?: boolean | null
           last_sync_error?: string | null
@@ -740,8 +769,18 @@ export type Database = {
           mobile?: string
           payment_mode?: Database["public"]["Enums"]["payment_mode"] | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
+          reference_company?: string | null
+          reference_email?: string | null
+          reference_mobile?: string | null
+          reference_name?: string | null
+          reference_notes?: string | null
+          reference_type?: string | null
+          referral_source_id?: string | null
+          referral_type?: string | null
           remarks?: string | null
           sales_executive_id?: string
+          secondary_user_access?: string | null
+          secondary_user_id?: string | null
           selected_services?: string[] | null
           sync_status?: string | null
           tenant_id?: string | null
@@ -932,8 +971,15 @@ export type Database = {
           converted_lead_id: string | null
           created_at: string
           id: string
+          internal_referrer_id: string | null
           mobile: string
           notes: string | null
+          reference_company: string | null
+          reference_email: string | null
+          reference_mobile: string | null
+          reference_name: string | null
+          reference_notes: string | null
+          reference_type: string | null
           sales_executive_id: string
           updated_at: string
         }
@@ -956,8 +1002,15 @@ export type Database = {
           converted_lead_id?: string | null
           created_at?: string
           id?: string
+          internal_referrer_id?: string | null
           mobile: string
           notes?: string | null
+          reference_company?: string | null
+          reference_email?: string | null
+          reference_mobile?: string | null
+          reference_name?: string | null
+          reference_notes?: string | null
+          reference_type?: string | null
           sales_executive_id: string
           updated_at?: string
         }
@@ -980,8 +1033,15 @@ export type Database = {
           converted_lead_id?: string | null
           created_at?: string
           id?: string
+          internal_referrer_id?: string | null
           mobile?: string
           notes?: string | null
+          reference_company?: string | null
+          reference_email?: string | null
+          reference_mobile?: string | null
+          reference_name?: string | null
+          reference_notes?: string | null
+          reference_type?: string | null
           sales_executive_id?: string
           updated_at?: string
         }
@@ -1915,6 +1975,7 @@ export type Database = {
           contact_person: string
           converted_at: string | null
           created_at: string
+          created_by: string | null
           duplicate_of: string | null
           email: string | null
           expected_amount: number | null
@@ -1923,6 +1984,7 @@ export type Database = {
           id: string
           industry_id: string | null
           interested_services: string[] | null
+          internal_referrer_id: string | null
           is_archived: boolean | null
           is_converted: boolean | null
           is_duplicate: boolean | null
@@ -1931,8 +1993,16 @@ export type Database = {
           mobile: string
           next_followup_date: string | null
           raw_source_payload: Json | null
+          reference_company: string | null
+          reference_email: string | null
+          reference_mobile: string | null
+          reference_name: string | null
+          reference_notes: string | null
+          reference_type: string | null
           remarks: string | null
           sales_executive_id: string
+          secondary_user_access: string | null
+          secondary_user_id: string | null
           tenant_id: string | null
           updated_at: string
         }
@@ -1949,6 +2019,7 @@ export type Database = {
           contact_person: string
           converted_at?: string | null
           created_at?: string
+          created_by?: string | null
           duplicate_of?: string | null
           email?: string | null
           expected_amount?: number | null
@@ -1957,6 +2028,7 @@ export type Database = {
           id?: string
           industry_id?: string | null
           interested_services?: string[] | null
+          internal_referrer_id?: string | null
           is_archived?: boolean | null
           is_converted?: boolean | null
           is_duplicate?: boolean | null
@@ -1965,8 +2037,16 @@ export type Database = {
           mobile: string
           next_followup_date?: string | null
           raw_source_payload?: Json | null
+          reference_company?: string | null
+          reference_email?: string | null
+          reference_mobile?: string | null
+          reference_name?: string | null
+          reference_notes?: string | null
+          reference_type?: string | null
           remarks?: string | null
           sales_executive_id: string
+          secondary_user_access?: string | null
+          secondary_user_id?: string | null
           tenant_id?: string | null
           updated_at?: string
         }
@@ -1983,6 +2063,7 @@ export type Database = {
           contact_person?: string
           converted_at?: string | null
           created_at?: string
+          created_by?: string | null
           duplicate_of?: string | null
           email?: string | null
           expected_amount?: number | null
@@ -1991,6 +2072,7 @@ export type Database = {
           id?: string
           industry_id?: string | null
           interested_services?: string[] | null
+          internal_referrer_id?: string | null
           is_archived?: boolean | null
           is_converted?: boolean | null
           is_duplicate?: boolean | null
@@ -1999,8 +2081,16 @@ export type Database = {
           mobile?: string
           next_followup_date?: string | null
           raw_source_payload?: Json | null
+          reference_company?: string | null
+          reference_email?: string | null
+          reference_mobile?: string | null
+          reference_name?: string | null
+          reference_notes?: string | null
+          reference_type?: string | null
           remarks?: string | null
           sales_executive_id?: string
+          secondary_user_access?: string | null
+          secondary_user_id?: string | null
           tenant_id?: string | null
           updated_at?: string
         }
@@ -2177,6 +2267,48 @@ export type Database = {
           setting_type?: string
           setting_value?: Json
           updated_at?: string
+        }
+        Relationships: []
+      }
+      ownership_change_logs: {
+        Row: {
+          change_type: string
+          changed_by: string
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          new_user_id: string | null
+          new_value: Json | null
+          old_user_id: string | null
+          old_value: Json | null
+          reason: string | null
+        }
+        Insert: {
+          change_type: string
+          changed_by: string
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          new_user_id?: string | null
+          new_value?: Json | null
+          old_user_id?: string | null
+          old_value?: Json | null
+          reason?: string | null
+        }
+        Update: {
+          change_type?: string
+          changed_by?: string
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          new_user_id?: string | null
+          new_value?: Json | null
+          old_user_id?: string | null
+          old_value?: Json | null
+          reason?: string | null
         }
         Relationships: []
       }
@@ -2467,6 +2599,87 @@ export type Database = {
           id?: string
           user_id?: string
           window_start?: string
+        }
+        Relationships: []
+      }
+      reference_tracking: {
+        Row: {
+          conversion_rate: number | null
+          created_at: string
+          deals_count: number | null
+          id: string
+          internal_referrer_id: string | null
+          last_activity_at: string | null
+          leads_count: number | null
+          reference_company: string | null
+          reference_email: string | null
+          reference_mobile: string | null
+          reference_name: string | null
+          reference_type: string
+          total_revenue: number | null
+          updated_at: string
+        }
+        Insert: {
+          conversion_rate?: number | null
+          created_at?: string
+          deals_count?: number | null
+          id?: string
+          internal_referrer_id?: string | null
+          last_activity_at?: string | null
+          leads_count?: number | null
+          reference_company?: string | null
+          reference_email?: string | null
+          reference_mobile?: string | null
+          reference_name?: string | null
+          reference_type: string
+          total_revenue?: number | null
+          updated_at?: string
+        }
+        Update: {
+          conversion_rate?: number | null
+          created_at?: string
+          deals_count?: number | null
+          id?: string
+          internal_referrer_id?: string | null
+          last_activity_at?: string | null
+          leads_count?: number | null
+          reference_company?: string | null
+          reference_email?: string | null
+          reference_mobile?: string | null
+          reference_name?: string | null
+          reference_type?: string
+          total_revenue?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      reference_type_config: {
+        Row: {
+          created_at: string
+          display_label: string
+          display_order: number | null
+          id: string
+          is_active: boolean | null
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_label: string
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_label?: string
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -3077,6 +3290,14 @@ export type Database = {
         | "target_met"
       payment_mode: "upi" | "bank" | "cash"
       payment_status: "pending" | "received"
+      reference_type:
+        | "existing_client"
+        | "employee"
+        | "channel_partner"
+        | "vendor"
+        | "friend_personal"
+        | "marketing_campaign"
+        | "other"
       sla_status: "pending" | "on_time" | "delayed"
       team_distribution_type: "equal" | "performance_weighted" | "custom"
       template_type:
@@ -3280,6 +3501,15 @@ export const Constants = {
       ],
       payment_mode: ["upi", "bank", "cash"],
       payment_status: ["pending", "received"],
+      reference_type: [
+        "existing_client",
+        "employee",
+        "channel_partner",
+        "vendor",
+        "friend_personal",
+        "marketing_campaign",
+        "other",
+      ],
       sla_status: ["pending", "on_time", "delayed"],
       team_distribution_type: ["equal", "performance_weighted", "custom"],
       template_type: [

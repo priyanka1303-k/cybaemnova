@@ -14,6 +14,7 @@ import { useServices } from '@/hooks/useServices';
 import { useIndustries } from '@/hooks/useIndustries';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, CURRENCY_OPTIONS } from '@/types/crm';
 import { Loader2 } from 'lucide-react';
+import { ReferenceDetailsSection } from './ReferenceDetailsSection';
 
 const leadSchema = z.object({
   business_name: z.string().min(1, 'Business name is required').max(200),
@@ -29,6 +30,14 @@ const leadSchema = z.object({
   remarks: z.string().max(500).optional(),
   expected_amount: z.coerce.number().min(1, 'Expected amount must be greater than 0').optional(),
   expected_currency: z.string().optional(),
+  // Reference fields
+  reference_type: z.string().optional(),
+  reference_name: z.string().optional(),
+  reference_mobile: z.string().optional(),
+  reference_email: z.string().email().optional().or(z.literal('')),
+  reference_company: z.string().optional(),
+  internal_referrer_id: z.string().optional(),
+  reference_notes: z.string().optional(),
 });
 
 type LeadFormData = z.infer<typeof leadSchema>;
@@ -64,6 +73,13 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
       remarks: lead?.remarks || '',
       expected_amount: lead?.expected_amount || undefined,
       expected_currency: lead?.expected_currency || 'INR',
+      reference_type: lead?.reference_type || '',
+      reference_name: lead?.reference_name || '',
+      reference_mobile: lead?.reference_mobile || '',
+      reference_email: lead?.reference_email || '',
+      reference_company: lead?.reference_company || '',
+      internal_referrer_id: lead?.internal_referrer_id || '',
+      reference_notes: lead?.reference_notes || '',
     },
   });
 
@@ -83,6 +99,13 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
         remarks: lead.remarks || '',
         expected_amount: lead.expected_amount || undefined,
         expected_currency: lead.expected_currency || 'INR',
+        reference_type: lead.reference_type || '',
+        reference_name: lead.reference_name || '',
+        reference_mobile: lead.reference_mobile || '',
+        reference_email: lead.reference_email || '',
+        reference_company: lead.reference_company || '',
+        internal_referrer_id: lead.internal_referrer_id || '',
+        reference_notes: lead.reference_notes || '',
       });
     }
   }, [lead, form]);
@@ -98,6 +121,13 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
       remarks: data.remarks || null,
       expected_amount: data.expected_amount || null,
       expected_currency: data.expected_currency || 'INR',
+      reference_type: data.reference_type || null,
+      reference_name: data.reference_name || null,
+      reference_mobile: data.reference_mobile || null,
+      reference_email: data.reference_email || null,
+      reference_company: data.reference_company || null,
+      internal_referrer_id: data.internal_referrer_id || null,
+      reference_notes: data.reference_notes || null,
     });
     onOpenChange(false);
   };
@@ -345,6 +375,9 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
                 </FormItem>
               )}
             />
+
+            {/* Reference Details Section */}
+            <ReferenceDetailsSection form={form} />
 
             <div className="flex justify-end gap-3 pt-4">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
