@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Badge } from '@/components/ui/badge';
 import { useChatRooms } from '@/hooks/useChat';
 import { useUsers } from '@/hooks/useUsers';
 import { useClosures } from '@/hooks/useClosures';
@@ -38,8 +39,17 @@ const NewChatDialog: React.FC<NewChatDialogProps> = ({ open, onOpenChange, onCha
     });
   }, []);
 
-  // Filter out current user from the list
-  const availableUsers = users.filter(u => u.id !== currentUserId);
+  // STEP 4: Filter out current user AND inactive/exited/disabled users
+  // Only show active users who can participate in chat
+  const availableUsers = users.filter(u => {
+    if (u.id === currentUserId) return false;
+    if (!u.is_active) return false;
+    // Filter out exited/disabled users based on lifecycle_state
+    if (u.lifecycle_state === 'exited' || u.lifecycle_state === 'disabled') {
+      return false;
+    }
+    return true;
+  });
 
   const handleCreate = async () => {
     if (selectedUsers.length === 0) return;
@@ -179,7 +189,14 @@ const NewChatDialog: React.FC<NewChatDialogProps> = ({ open, onOpenChange, onCha
                       <Checkbox checked={selectedUsers.includes(user.id)} />
                     )}
                     <div className="flex-1">
-                      <div className="font-medium">{user.full_name}</div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium">{user.full_name}</span>
+                        {user.role && (
+                          <Badge variant="outline" className="text-[10px] h-4 px-1">
+                            {user.role}
+                          </Badge>
+                        )}
+                      </div>
                       <div className="text-xs text-muted-foreground">{user.email}</div>
                     </div>
                     {chatType === 'direct' && selectedUsers.includes(user.id) && (

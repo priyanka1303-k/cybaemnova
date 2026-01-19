@@ -103,13 +103,16 @@ export const useUserPresence = () => {
     // Set online when mounting
     updateStatus.mutate('available');
 
-    // Set offline when unmounting or closing tab
-    const handleBeforeUnload = async () => {
-      const { data } = await supabase.auth.getUser();
-      if (data.user) {
-        // Use sendBeacon for reliable offline status on tab close
-        const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/user_status?user_id=eq.${data.user.id}`;
-        navigator.sendBeacon?.(url, JSON.stringify({ status: 'offline' }));
+    // STEP 5: Proper offline handling on tab close
+    // sendBeacon cannot include auth headers, so we use a direct upsert approach
+    // The status will be updated via the mutation before unload
+    const handleBeforeUnload = () => {
+      // Try to set offline synchronously - may not complete but best effort
+      // The actual offline status should be handled by server-side timeout
+      try {
+        updateStatus.mutate('offline');
+      } catch {
+        // Ignore errors during unload
       }
     };
 
@@ -127,6 +130,7 @@ export const useUserPresence = () => {
     return () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      // Set offline on component unmount
       updateStatus.mutate('offline');
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
