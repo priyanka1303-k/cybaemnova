@@ -1366,6 +1366,56 @@ export type Database = {
         }
         Relationships: []
       }
+      founder_pipeline: {
+        Row: {
+          created_at: string
+          deal_value: number | null
+          expected_close_date: string | null
+          id: string
+          lead_source: string | null
+          notes: string | null
+          owner_id: string | null
+          pod: Database["public"]["Enums"]["business_pod"] | null
+          probability: number | null
+          stage: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          deal_value?: number | null
+          expected_close_date?: string | null
+          id?: string
+          lead_source?: string | null
+          notes?: string | null
+          owner_id?: string | null
+          pod?: Database["public"]["Enums"]["business_pod"] | null
+          probability?: number | null
+          stage: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          deal_value?: number | null
+          expected_close_date?: string | null
+          id?: string
+          lead_source?: string | null
+          notes?: string | null
+          owner_id?: string | null
+          pod?: Database["public"]["Enums"]["business_pod"] | null
+          probability?: number | null
+          stage?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "founder_pipeline_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gamification_settings: {
         Row: {
           created_at: string | null
@@ -2356,6 +2406,126 @@ export type Database = {
           },
         ]
       }
+      performance_targets: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          is_locked: boolean | null
+          locked_at: string | null
+          locked_by: string | null
+          notes: string | null
+          pod: Database["public"]["Enums"]["business_pod"] | null
+          service_id: string | null
+          target_level: Database["public"]["Enums"]["target_level"]
+          target_month: string
+          target_type: Database["public"]["Enums"]["target_type"]
+          target_value: number
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_locked?: boolean | null
+          locked_at?: string | null
+          locked_by?: string | null
+          notes?: string | null
+          pod?: Database["public"]["Enums"]["business_pod"] | null
+          service_id?: string | null
+          target_level: Database["public"]["Enums"]["target_level"]
+          target_month: string
+          target_type: Database["public"]["Enums"]["target_type"]
+          target_value: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_locked?: boolean | null
+          locked_at?: string | null
+          locked_by?: string | null
+          notes?: string | null
+          pod?: Database["public"]["Enums"]["business_pod"] | null
+          service_id?: string | null
+          target_level?: Database["public"]["Enums"]["target_level"]
+          target_month?: string
+          target_type?: Database["public"]["Enums"]["target_type"]
+          target_value?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "performance_targets_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "performance_targets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      performance_warnings: {
+        Row: {
+          acknowledged_at: string | null
+          created_at: string
+          id: string
+          issued_by: string
+          issued_date: string
+          pip_id: string | null
+          reason: string
+          user_id: string
+          warning_type: string
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          created_at?: string
+          id?: string
+          issued_by: string
+          issued_date: string
+          pip_id?: string | null
+          reason: string
+          user_id: string
+          warning_type: string
+        }
+        Update: {
+          acknowledged_at?: string | null
+          created_at?: string
+          id?: string
+          issued_by?: string
+          issued_date?: string
+          pip_id?: string | null
+          reason?: string
+          user_id?: string
+          warning_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "performance_warnings_pip_id_fkey"
+            columns: ["pip_id"]
+            isOneToOne: false
+            referencedRelation: "pip_records"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "performance_warnings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       period_incentive_records: {
         Row: {
           achieved_value: number | null
@@ -2469,16 +2639,85 @@ export type Database = {
         }
         Relationships: []
       }
+      pip_records: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          duration_days: number
+          end_date: string
+          exit_approved_at: string | null
+          exit_approved_by: string | null
+          id: string
+          improvement_goals: string | null
+          notes: string | null
+          start_date: string
+          status: Database["public"]["Enums"]["pip_status"] | null
+          trigger_reason: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          duration_days: number
+          end_date: string
+          exit_approved_at?: string | null
+          exit_approved_by?: string | null
+          id?: string
+          improvement_goals?: string | null
+          notes?: string | null
+          start_date: string
+          status?: Database["public"]["Enums"]["pip_status"] | null
+          trigger_reason?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          duration_days?: number
+          end_date?: string
+          exit_approved_at?: string | null
+          exit_approved_by?: string | null
+          id?: string
+          improvement_goals?: string | null
+          notes?: string | null
+          start_date?: string
+          status?: Database["public"]["Enums"]["pip_status"] | null
+          trigger_reason?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pip_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           branch_id: string | null
           city: string | null
           created_at: string
           email: string
+          employee_status: Database["public"]["Enums"]["employee_status"] | null
+          employee_title: string | null
           full_name: string
           id: string
           is_active: boolean | null
           mobile: string | null
+          pod: Database["public"]["Enums"]["business_pod"] | null
+          reports_to: string | null
+          salary: number | null
+          services_owned: string[] | null
+          start_date: string | null
           tenant_id: string | null
           updated_at: string
         }
@@ -2487,10 +2726,19 @@ export type Database = {
           city?: string | null
           created_at?: string
           email: string
+          employee_status?:
+            | Database["public"]["Enums"]["employee_status"]
+            | null
+          employee_title?: string | null
           full_name: string
           id: string
           is_active?: boolean | null
           mobile?: string | null
+          pod?: Database["public"]["Enums"]["business_pod"] | null
+          reports_to?: string | null
+          salary?: number | null
+          services_owned?: string[] | null
+          start_date?: string | null
           tenant_id?: string | null
           updated_at?: string
         }
@@ -2499,10 +2747,19 @@ export type Database = {
           city?: string | null
           created_at?: string
           email?: string
+          employee_status?:
+            | Database["public"]["Enums"]["employee_status"]
+            | null
+          employee_title?: string | null
           full_name?: string
           id?: string
           is_active?: boolean | null
           mobile?: string | null
+          pod?: Database["public"]["Enums"]["business_pod"] | null
+          reports_to?: string | null
+          salary?: number | null
+          services_owned?: string[] | null
+          start_date?: string | null
           tenant_id?: string | null
           updated_at?: string
         }
@@ -2512,6 +2769,13 @@ export type Database = {
             columns: ["branch_id"]
             isOneToOne: false
             referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_reports_to_fkey"
+            columns: ["reports_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -2751,6 +3015,63 @@ export type Database = {
         }
         Relationships: []
       }
+      service_performance: {
+        Row: {
+          actual_revenue: number | null
+          created_at: string
+          id: string
+          month: string
+          notes: string | null
+          owner_id: string | null
+          pod: Database["public"]["Enums"]["business_pod"]
+          service_id: string
+          status_tag: Database["public"]["Enums"]["service_status_tag"] | null
+          target_revenue: number | null
+          updated_at: string
+        }
+        Insert: {
+          actual_revenue?: number | null
+          created_at?: string
+          id?: string
+          month: string
+          notes?: string | null
+          owner_id?: string | null
+          pod: Database["public"]["Enums"]["business_pod"]
+          service_id: string
+          status_tag?: Database["public"]["Enums"]["service_status_tag"] | null
+          target_revenue?: number | null
+          updated_at?: string
+        }
+        Update: {
+          actual_revenue?: number | null
+          created_at?: string
+          id?: string
+          month?: string
+          notes?: string | null
+          owner_id?: string | null
+          pod?: Database["public"]["Enums"]["business_pod"]
+          service_id?: string
+          status_tag?: Database["public"]["Enums"]["service_status_tag"] | null
+          target_revenue?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_performance_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_performance_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       services: {
         Row: {
           created_at: string
@@ -2824,6 +3145,44 @@ export type Database = {
             columns: ["delivery_sla_id"]
             isOneToOne: false
             referencedRelation: "delivery_sla"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      target_audit_log: {
+        Row: {
+          change_reason: string | null
+          changed_by: string
+          created_at: string
+          id: string
+          new_value: number | null
+          old_value: number | null
+          target_id: string | null
+        }
+        Insert: {
+          change_reason?: string | null
+          changed_by: string
+          created_at?: string
+          id?: string
+          new_value?: number | null
+          old_value?: number | null
+          target_id?: string | null
+        }
+        Update: {
+          change_reason?: string | null
+          changed_by?: string
+          created_at?: string
+          id?: string
+          new_value?: number | null
+          old_value?: number | null
+          target_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "target_audit_log_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "performance_targets"
             referencedColumns: ["id"]
           },
         ]
@@ -3124,6 +3483,165 @@ export type Database = {
         }
         Relationships: []
       }
+      weekly_action_items: {
+        Row: {
+          action_text: string
+          completed_at: string | null
+          created_at: string
+          due_date: string | null
+          id: string
+          owner_id: string | null
+          review_id: string | null
+          status: string | null
+          updated_at: string
+        }
+        Insert: {
+          action_text: string
+          completed_at?: string | null
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          owner_id?: string | null
+          review_id?: string | null
+          status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          action_text?: string
+          completed_at?: string | null
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          owner_id?: string | null
+          review_id?: string | null
+          status?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_action_items_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_action_items_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "weekly_reviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      weekly_performance: {
+        Row: {
+          achievement_percentage: number | null
+          actual_value: number | null
+          consecutive_amber_weeks: number | null
+          consecutive_red_weeks: number | null
+          created_at: string
+          id: string
+          notes: string | null
+          pod: Database["public"]["Enums"]["business_pod"] | null
+          service_id: string | null
+          status: Database["public"]["Enums"]["performance_status"] | null
+          target_value: number | null
+          updated_at: string
+          user_id: string | null
+          week_start: string
+        }
+        Insert: {
+          achievement_percentage?: number | null
+          actual_value?: number | null
+          consecutive_amber_weeks?: number | null
+          consecutive_red_weeks?: number | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          pod?: Database["public"]["Enums"]["business_pod"] | null
+          service_id?: string | null
+          status?: Database["public"]["Enums"]["performance_status"] | null
+          target_value?: number | null
+          updated_at?: string
+          user_id?: string | null
+          week_start: string
+        }
+        Update: {
+          achievement_percentage?: number | null
+          actual_value?: number | null
+          consecutive_amber_weeks?: number | null
+          consecutive_red_weeks?: number | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          pod?: Database["public"]["Enums"]["business_pod"] | null
+          service_id?: string | null
+          status?: Database["public"]["Enums"]["performance_status"] | null
+          target_value?: number | null
+          updated_at?: string
+          user_id?: string | null
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_performance_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_performance_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      weekly_reviews: {
+        Row: {
+          created_at: string
+          decisions: string | null
+          founder_notes: string | null
+          global_revenue: number | null
+          id: string
+          india_revenue: number | null
+          review_date: string
+          status: string | null
+          total_revenue: number | null
+          updated_at: string
+          week_start: string
+        }
+        Insert: {
+          created_at?: string
+          decisions?: string | null
+          founder_notes?: string | null
+          global_revenue?: number | null
+          id?: string
+          india_revenue?: number | null
+          review_date: string
+          status?: string | null
+          total_revenue?: number | null
+          updated_at?: string
+          week_start: string
+        }
+        Update: {
+          created_at?: string
+          decisions?: string | null
+          founder_notes?: string | null
+          global_revenue?: number | null
+          id?: string
+          india_revenue?: number | null
+          review_date?: string
+          status?: string | null
+          total_revenue?: number | null
+          updated_at?: string
+          week_start?: string
+        }
+        Relationships: []
+      }
       zoho_settings: {
         Row: {
           access_token: string | null
@@ -3172,6 +3690,10 @@ export type Database = {
       auto_assign_delivery_user: {
         Args: { closure_id_input: string; service_ids: string[] }
         Returns: string
+      }
+      calculate_performance_status: {
+        Args: { achievement: number }
+        Returns: Database["public"]["Enums"]["performance_status"]
       }
       can_edit_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
@@ -3241,6 +3763,7 @@ export type Database = {
         | "team_player"
         | "milestone"
         | "custom"
+      business_pod: "india" | "global"
       call_conversion_status:
         | "pending"
         | "converted_to_lead"
@@ -3267,6 +3790,7 @@ export type Database = {
         | "restaurant"
         | "coaching"
         | "manufacturer"
+      employee_status: "active" | "pip" | "exit" | "inactive"
       entity_status: "active" | "archived" | "locked" | "sync_failed"
       incentive_payout_status: "calculated" | "approved" | "paid"
       incentive_period_type: "monthly" | "quarterly" | "yearly"
@@ -3290,6 +3814,8 @@ export type Database = {
         | "target_met"
       payment_mode: "upi" | "bank" | "cash"
       payment_status: "pending" | "received"
+      performance_status: "green" | "amber" | "red"
+      pip_status: "active" | "completed" | "extended" | "exit_approved"
       reference_type:
         | "existing_client"
         | "employee"
@@ -3298,7 +3824,16 @@ export type Database = {
         | "friend_personal"
         | "marketing_campaign"
         | "other"
+      service_status_tag: "kill" | "scale" | "maintain"
       sla_status: "pending" | "on_time" | "delayed"
+      target_level: "person" | "service" | "pod"
+      target_type:
+        | "revenue"
+        | "leads"
+        | "closures"
+        | "pipeline_value"
+        | "mrr"
+        | "renewals"
       team_distribution_type: "equal" | "performance_weighted" | "custom"
       template_type:
         | "deal_closed"
@@ -3446,6 +3981,7 @@ export const Constants = {
         "milestone",
         "custom",
       ],
+      business_pod: ["india", "global"],
       call_conversion_status: [
         "pending",
         "converted_to_lead",
@@ -3476,6 +4012,7 @@ export const Constants = {
         "coaching",
         "manufacturer",
       ],
+      employee_status: ["active", "pip", "exit", "inactive"],
       entity_status: ["active", "archived", "locked", "sync_failed"],
       incentive_payout_status: ["calculated", "approved", "paid"],
       incentive_period_type: ["monthly", "quarterly", "yearly"],
@@ -3501,6 +4038,8 @@ export const Constants = {
       ],
       payment_mode: ["upi", "bank", "cash"],
       payment_status: ["pending", "received"],
+      performance_status: ["green", "amber", "red"],
+      pip_status: ["active", "completed", "extended", "exit_approved"],
       reference_type: [
         "existing_client",
         "employee",
@@ -3510,7 +4049,17 @@ export const Constants = {
         "marketing_campaign",
         "other",
       ],
+      service_status_tag: ["kill", "scale", "maintain"],
       sla_status: ["pending", "on_time", "delayed"],
+      target_level: ["person", "service", "pod"],
+      target_type: [
+        "revenue",
+        "leads",
+        "closures",
+        "pipeline_value",
+        "mrr",
+        "renewals",
+      ],
       team_distribution_type: ["equal", "performance_weighted", "custom"],
       template_type: [
         "deal_closed",
