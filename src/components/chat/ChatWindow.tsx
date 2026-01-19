@@ -30,9 +30,9 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
   const { getStatusForUser, getStatusColor } = useUserStatus();
   const { toast } = useToast();
 
-  // Get the other participant for direct chats
+  // Get the other participant for direct chats (exclude current user)
   const currentRoom = rooms.find(r => r.id === roomId);
-  const otherParticipant = currentRoom?.participants?.[0];
+  const otherParticipant = currentRoom?.participants?.find(p => p.user_id !== currentUserId);
   const otherParticipantStatus = otherParticipant ? getStatusForUser(otherParticipant.user_id) : 'offline';
 
   useEffect(() => {

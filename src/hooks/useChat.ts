@@ -47,18 +47,68 @@ export const useChatRooms = () => {
   const { data: rooms = [], isLoading } = useQuery({
     queryKey: ['chat_rooms'],
     queryFn: async () => {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) return [];
+
+      // Fetch rooms - RLS handles visibility (participants + admins)
       const { data, error } = await supabase
         .from('chat_rooms')
         .select(`
           *,
-          participants:chat_participants(*)
+          participants:chat_participants(
+            id,
+            room_id,
+            user_id,
+            is_admin,
+            joined_at,
+            last_read_at
+          )
         `)
         .eq('is_active', true)
         .order('updated_at', { ascending: false });
+      
       if (error) throw error;
-      return data as unknown as ChatRoom[];
+      
+      // Process to add current user context
+      return (data || []).map(room => ({
+        ...room,
+        current_user_id: userData.user!.id,
+      })) as unknown as (ChatRoom & { current_user_id: string })[];
     },
   });
+
+  // Real-time subscription for room updates
+  useEffect(() => {
+    const channel = supabase
+      .channel('chat-rooms-updates')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'chat_rooms',
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['chat_rooms'] });
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'chat_participants',
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['chat_rooms'] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
 
   const createRoom = useMutation({
     mutationFn: async (roomData: {

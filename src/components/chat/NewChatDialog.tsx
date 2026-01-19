@@ -22,11 +22,24 @@ const NewChatDialog: React.FC<NewChatDialogProps> = ({ open, onOpenChange, onCha
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
   const [groupName, setGroupName] = useState('');
   const [selectedDeal, setSelectedDeal] = useState<string>('');
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   
   const { createRoom, getOrCreateDirectRoom } = useChatRooms();
   const { users } = useUsers();
   const { closures } = useClosures();
   const [isCreating, setIsCreating] = useState(false);
+
+  // Get current user ID
+  React.useEffect(() => {
+    import('@/integrations/supabase/client').then(({ supabase }) => {
+      supabase.auth.getUser().then(({ data }) => {
+        setCurrentUserId(data.user?.id || null);
+      });
+    });
+  }, []);
+
+  // Filter out current user from the list
+  const availableUsers = users.filter(u => u.id !== currentUserId);
 
   const handleCreate = async () => {
     if (selectedUsers.length === 0) return;
@@ -151,24 +164,30 @@ const NewChatDialog: React.FC<NewChatDialogProps> = ({ open, onOpenChange, onCha
               {chatType === 'direct' ? 'Select User' : 'Select Participants'}
             </Label>
             <ScrollArea className="h-48 border rounded-lg p-2">
-              {users.map((user) => (
-                <div
-                  key={user.id}
-                  className="flex items-center gap-3 p-2 hover:bg-muted rounded cursor-pointer"
-                  onClick={() => toggleUser(user.id)}
-                >
-                  {chatType !== 'direct' && (
-                    <Checkbox checked={selectedUsers.includes(user.id)} />
-                  )}
-                  <div className="flex-1">
-                    <div className="font-medium">{user.full_name}</div>
-                    <div className="text-xs text-muted-foreground">{user.email}</div>
-                  </div>
-                  {chatType === 'direct' && selectedUsers.includes(user.id) && (
-                    <div className="w-2 h-2 bg-primary rounded-full" />
-                  )}
+              {availableUsers.length === 0 ? (
+                <div className="text-center text-muted-foreground py-4">
+                  No other users available
                 </div>
-              ))}
+              ) : (
+                availableUsers.map((user) => (
+                  <div
+                    key={user.id}
+                    className="flex items-center gap-3 p-2 hover:bg-muted rounded cursor-pointer"
+                    onClick={() => toggleUser(user.id)}
+                  >
+                    {chatType !== 'direct' && (
+                      <Checkbox checked={selectedUsers.includes(user.id)} />
+                    )}
+                    <div className="flex-1">
+                      <div className="font-medium">{user.full_name}</div>
+                      <div className="text-xs text-muted-foreground">{user.email}</div>
+                    </div>
+                    {chatType === 'direct' && selectedUsers.includes(user.id) && (
+                      <div className="w-2 h-2 bg-primary rounded-full" />
+                    )}
+                  </div>
+                ))
+              )}
             </ScrollArea>
           </div>
 
