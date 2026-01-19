@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ClientProvider } from "@/contexts/ClientContext";
 import { AppModeProvider } from "@/contexts/AppModeContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Leads from "./pages/Leads";
@@ -37,45 +38,47 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
-      <AppModeProvider>
-        <ClientProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-              <Routes>
-                <Route path="/" element={<Navigate to="/dashboard" replace />} />
-                <Route path="/auth" element={<Auth />} />
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/leads" element={<Leads />} />
-                <Route path="/closures" element={<Closures />} />
-                <Route path="/delivery" element={<Delivery />} />
-                <Route path="/performance" element={<Performance />} />
-                <Route path="/incentives" element={<Incentives />} />
-                <Route path="/templates" element={<Templates />} />
-                <Route path="/integrations" element={<Integrations />} />
-                <Route path="/investor" element={<InvestorDashboard />} />
-                <Route path="/branches" element={<Branches />} />
-                <Route path="/audit-logs" element={<AuditLogs />} />
-                <Route path="/settings" element={<Settings />} />
-                
-                <Route path="/calling" element={<DailyCallingTracker />} />
-                <Route path="/lead-integrations" element={<LeadIntegrations />} />
-                {/* Founder Control Routes */}
-                <Route path="/founder" element={<FounderDashboard />} />
-                <Route path="/founder/team" element={<FounderTeam />} />
-                <Route path="/founder/targets" element={<FounderTargets />} />
-                {/* Client Portal Routes */}
-                <Route path="/client/login" element={<ClientLogin />} />
-                <Route path="/client/dashboard" element={<ClientDashboard />} />
-                <Route path="/client/submit-details" element={<ClientSubmitDetails />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-              <ChatPanel />
-            </BrowserRouter>
-          </TooltipProvider>
-        </ClientProvider>
-      </AppModeProvider>
+      <ThemeProvider>
+        <AppModeProvider>
+          <ClientProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Sonner />
+              <BrowserRouter>
+                <Routes>
+                  <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/leads" element={<Leads />} />
+                  <Route path="/closures" element={<Closures />} />
+                  <Route path="/delivery" element={<Delivery />} />
+                  <Route path="/performance" element={<Performance />} />
+                  <Route path="/incentives" element={<Incentives />} />
+                  <Route path="/templates" element={<Templates />} />
+                  <Route path="/integrations" element={<Integrations />} />
+                  <Route path="/investor" element={<InvestorDashboard />} />
+                  <Route path="/branches" element={<Branches />} />
+                  <Route path="/audit-logs" element={<AuditLogs />} />
+                  <Route path="/settings" element={<Settings />} />
+                  
+                  <Route path="/calling" element={<DailyCallingTracker />} />
+                  <Route path="/lead-integrations" element={<LeadIntegrations />} />
+                  {/* Founder Control Routes */}
+                  <Route path="/founder" element={<FounderDashboard />} />
+                  <Route path="/founder/team" element={<FounderTeam />} />
+                  <Route path="/founder/targets" element={<FounderTargets />} />
+                  {/* Client Portal Routes */}
+                  <Route path="/client/login" element={<ClientLogin />} />
+                  <Route path="/client/dashboard" element={<ClientDashboard />} />
+                  <Route path="/client/submit-details" element={<ClientSubmitDetails />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+                <ChatPanel />
+              </BrowserRouter>
+            </TooltipProvider>
+          </ClientProvider>
+        </AppModeProvider>
+      </ThemeProvider>
     </AuthProvider>
   </QueryClientProvider>
 );

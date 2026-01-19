@@ -1905,6 +1905,51 @@ export type Database = {
         }
         Relationships: []
       }
+      global_theme_settings: {
+        Row: {
+          accent_color: string
+          button_style: Database["public"]["Enums"]["button_style"]
+          card_style: Database["public"]["Enums"]["card_style"]
+          created_at: string
+          density: Database["public"]["Enums"]["density_mode"]
+          font_family: string
+          id: string
+          is_active: boolean
+          primary_color: string
+          secondary_color: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          accent_color?: string
+          button_style?: Database["public"]["Enums"]["button_style"]
+          card_style?: Database["public"]["Enums"]["card_style"]
+          created_at?: string
+          density?: Database["public"]["Enums"]["density_mode"]
+          font_family?: string
+          id?: string
+          is_active?: boolean
+          primary_color?: string
+          secondary_color?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          accent_color?: string
+          button_style?: Database["public"]["Enums"]["button_style"]
+          card_style?: Database["public"]["Enums"]["card_style"]
+          created_at?: string
+          density?: Database["public"]["Enums"]["density_mode"]
+          font_family?: string
+          id?: string
+          is_active?: boolean
+          primary_color?: string
+          secondary_color?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       incentive_analytics_snapshots: {
         Row: {
           churn_rate: number | null
@@ -3767,6 +3812,45 @@ export type Database = {
         }
         Relationships: []
       }
+      role_theme_permissions: {
+        Row: {
+          can_change_accent: boolean
+          can_change_dashboard_layout: boolean
+          can_change_font_size: boolean
+          can_change_sidebar: boolean
+          can_change_theme_mode: boolean
+          can_use_presets: boolean
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string
+        }
+        Insert: {
+          can_change_accent?: boolean
+          can_change_dashboard_layout?: boolean
+          can_change_font_size?: boolean
+          can_change_sidebar?: boolean
+          can_change_theme_mode?: boolean
+          can_use_presets?: boolean
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Update: {
+          can_change_accent?: boolean
+          can_change_dashboard_layout?: boolean
+          can_change_font_size?: boolean
+          can_change_sidebar?: boolean
+          can_change_theme_mode?: boolean
+          can_use_presets?: boolean
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       sales_team_members: {
         Row: {
           created_at: string | null
@@ -4244,6 +4328,57 @@ export type Database = {
           },
         ]
       }
+      theme_presets: {
+        Row: {
+          accent_color: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          font_family: string
+          id: string
+          is_dark: boolean
+          is_enabled: boolean
+          is_system_preset: boolean
+          name: string
+          preset_key: string
+          primary_color: string
+          secondary_color: string
+          updated_at: string
+        }
+        Insert: {
+          accent_color: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          font_family?: string
+          id?: string
+          is_dark?: boolean
+          is_enabled?: boolean
+          is_system_preset?: boolean
+          name: string
+          preset_key: string
+          primary_color: string
+          secondary_color: string
+          updated_at?: string
+        }
+        Update: {
+          accent_color?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          font_family?: string
+          id?: string
+          is_dark?: boolean
+          is_enabled?: boolean
+          is_system_preset?: boolean
+          name?: string
+          preset_key?: string
+          primary_color?: string
+          secondary_color?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_badges: {
         Row: {
           achievement_data: Json | null
@@ -4281,6 +4416,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_dashboard_widgets: {
+        Row: {
+          created_at: string
+          display_order: number
+          id: string
+          is_visible: boolean
+          updated_at: string
+          user_id: string
+          widget_key: string
+          widget_size: string | null
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_visible?: boolean
+          updated_at?: string
+          user_id: string
+          widget_key: string
+          widget_size?: string | null
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_visible?: boolean
+          updated_at?: string
+          user_id?: string
+          widget_key?: string
+          widget_size?: string | null
+        }
+        Relationships: []
       }
       user_milestone_progress: {
         Row: {
@@ -4395,6 +4563,48 @@ export type Database = {
           id?: string
           last_seen_at?: string
           status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_theme_preferences: {
+        Row: {
+          accent_color: string | null
+          created_at: string
+          dashboard_layout: Database["public"]["Enums"]["dashboard_layout"]
+          font_size: Database["public"]["Enums"]["font_size"]
+          high_contrast: boolean
+          id: string
+          reduced_motion: boolean
+          sidebar_mode: Database["public"]["Enums"]["sidebar_mode"]
+          theme_mode: Database["public"]["Enums"]["theme_mode"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          accent_color?: string | null
+          created_at?: string
+          dashboard_layout?: Database["public"]["Enums"]["dashboard_layout"]
+          font_size?: Database["public"]["Enums"]["font_size"]
+          high_contrast?: boolean
+          id?: string
+          reduced_motion?: boolean
+          sidebar_mode?: Database["public"]["Enums"]["sidebar_mode"]
+          theme_mode?: Database["public"]["Enums"]["theme_mode"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          accent_color?: string | null
+          created_at?: string
+          dashboard_layout?: Database["public"]["Enums"]["dashboard_layout"]
+          font_size?: Database["public"]["Enums"]["font_size"]
+          high_contrast?: boolean
+          id?: string
+          reduced_motion?: boolean
+          sidebar_mode?: Database["public"]["Enums"]["sidebar_mode"]
+          theme_mode?: Database["public"]["Enums"]["theme_mode"]
           updated_at?: string
           user_id?: string
         }
@@ -4708,6 +4918,7 @@ export type Database = {
         | "milestone"
         | "custom"
       business_pod: "india" | "global"
+      button_style: "rounded" | "sharp"
       call_conversion_status:
         | "pending"
         | "converted_to_lead"
@@ -4727,6 +4938,7 @@ export type Database = {
         | "closed"
         | "lost"
       call_type: "cold_call" | "follow_up" | "reference"
+      card_style: "flat" | "elevated"
       client_category:
         | "local_service"
         | "clinic"
@@ -4751,8 +4963,11 @@ export type Database = {
         | "performance_target"
         | "performance_review"
         | "incentive"
+      dashboard_layout: "dense" | "visual"
+      density_mode: "compact" | "comfortable"
       employee_status: "active" | "pip" | "exit" | "inactive"
       entity_status: "active" | "archived" | "locked" | "sync_failed"
+      font_size: "small" | "medium" | "large"
       incentive_payout_status: "calculated" | "approved" | "paid"
       incentive_period_type: "monthly" | "quarterly" | "yearly"
       lead_source:
@@ -4786,6 +5001,7 @@ export type Database = {
         | "marketing_campaign"
         | "other"
       service_status_tag: "kill" | "scale" | "maintain"
+      sidebar_mode: "compact" | "expanded"
       sla_status: "pending" | "on_time" | "delayed"
       target_level: "person" | "service" | "pod"
       target_type:
@@ -4801,6 +5017,7 @@ export type Database = {
         | "payment_received"
         | "website_live"
         | "interested_followup"
+      theme_mode: "light" | "dark" | "system"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -4958,6 +5175,7 @@ export const Constants = {
         "custom",
       ],
       business_pod: ["india", "global"],
+      button_style: ["rounded", "sharp"],
       call_conversion_status: [
         "pending",
         "converted_to_lead",
@@ -4980,6 +5198,7 @@ export const Constants = {
         "lost",
       ],
       call_type: ["cold_call", "follow_up", "reference"],
+      card_style: ["flat", "elevated"],
       client_category: [
         "local_service",
         "clinic",
@@ -5007,8 +5226,11 @@ export const Constants = {
         "performance_review",
         "incentive",
       ],
+      dashboard_layout: ["dense", "visual"],
+      density_mode: ["compact", "comfortable"],
       employee_status: ["active", "pip", "exit", "inactive"],
       entity_status: ["active", "archived", "locked", "sync_failed"],
+      font_size: ["small", "medium", "large"],
       incentive_payout_status: ["calculated", "approved", "paid"],
       incentive_period_type: ["monthly", "quarterly", "yearly"],
       lead_source: [
@@ -5045,6 +5267,7 @@ export const Constants = {
         "other",
       ],
       service_status_tag: ["kill", "scale", "maintain"],
+      sidebar_mode: ["compact", "expanded"],
       sla_status: ["pending", "on_time", "delayed"],
       target_level: ["person", "service", "pod"],
       target_type: [
@@ -5062,6 +5285,7 @@ export const Constants = {
         "website_live",
         "interested_followup",
       ],
+      theme_mode: ["light", "dark", "system"],
     },
   },
 } as const
