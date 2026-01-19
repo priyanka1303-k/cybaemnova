@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useClosures } from '@/hooks/useClosures';
 import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS } from '@/types/crm';
 import { Loader2 } from 'lucide-react';
+import { ReferenceDetailsSection } from '@/components/leads/ReferenceDetailsSection';
 
 const closureSchema = z.object({
   business_name: z.string().min(1, 'Business name is required').max(200),
@@ -24,6 +25,14 @@ const closureSchema = z.object({
   wrong_commitment: z.boolean(),
   remarks: z.string().max(500).optional(),
   website_url: z.string().url().optional().or(z.literal('')),
+  // Reference fields
+  reference_type: z.string().optional(),
+  reference_name: z.string().optional(),
+  reference_mobile: z.string().optional(),
+  reference_email: z.string().email().optional().or(z.literal('')),
+  reference_company: z.string().optional(),
+  internal_referrer_id: z.string().optional(),
+  reference_notes: z.string().optional(),
 });
 
 type ClosureFormData = z.infer<typeof closureSchema>;
@@ -44,12 +53,20 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
       mobile: closure?.mobile || '',
       client_email: closure?.client_email || '',
       client_category: closure?.client_category || 'local_service',
-      amount: closure?.amount || 0, // No default - must be user-entered
+      amount: closure?.amount || 0,
       payment_status: closure?.payment_status || 'pending',
       payment_mode: closure?.payment_mode || undefined,
       wrong_commitment: closure?.wrong_commitment || false,
       remarks: closure?.remarks || '',
       website_url: closure?.website_url || '',
+      // Reference fields
+      reference_type: closure?.reference_type || '',
+      reference_name: closure?.reference_name || '',
+      reference_mobile: closure?.reference_mobile || '',
+      reference_email: closure?.reference_email || '',
+      reference_company: closure?.reference_company || '',
+      internal_referrer_id: closure?.internal_referrer_id || '',
+      reference_notes: closure?.reference_notes || '',
     },
   });
 
@@ -60,12 +77,20 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
         mobile: closure.mobile || '',
         client_email: closure.client_email || '',
         client_category: closure.client_category || 'local_service',
-        amount: closure.amount || 0, // No default - must be user-entered
+        amount: closure.amount || 0,
         payment_status: closure.payment_status || 'pending',
         payment_mode: closure.payment_mode || undefined,
         wrong_commitment: closure.wrong_commitment || false,
         remarks: closure.remarks || '',
         website_url: closure.website_url || '',
+        // Reference fields
+        reference_type: closure.reference_type || '',
+        reference_name: closure.reference_name || '',
+        reference_mobile: closure.reference_mobile || '',
+        reference_email: closure.reference_email || '',
+        reference_company: closure.reference_company || '',
+        internal_referrer_id: closure.internal_referrer_id || '',
+        reference_notes: closure.reference_notes || '',
       });
     }
   }, [closure, form]);
@@ -78,6 +103,14 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
       payment_mode: data.payment_mode || null,
       remarks: data.remarks || null,
       website_url: data.website_url || null,
+      // Reference fields
+      reference_type: data.reference_type || null,
+      reference_name: data.reference_name || null,
+      reference_mobile: data.reference_mobile || null,
+      reference_email: data.reference_email || null,
+      reference_company: data.reference_company || null,
+      internal_referrer_id: data.internal_referrer_id || null,
+      reference_notes: data.reference_notes || null,
     });
     onOpenChange(false);
   };
@@ -260,6 +293,9 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
                 </FormItem>
               )}
             />
+
+            {/* Reference Details Section */}
+            <ReferenceDetailsSection form={form} isOpen={!!closure?.reference_type} />
 
             <div className="flex justify-end gap-3 pt-4">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
