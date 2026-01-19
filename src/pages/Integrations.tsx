@@ -2,12 +2,18 @@ import { useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { useIntegrationSettings, IntegrationSetting } from '@/hooks/useIntegrationSettings';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { CreditCard, Mail, BookOpen, FileText, Settings } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { CreditCard, Mail, BookOpen, FileText, Settings, Server, CheckCircle } from 'lucide-react';
 import IntegrationCard from '@/components/integrations/IntegrationCard';
 import PaymentGatewayConfig from '@/components/integrations/PaymentGatewayConfig';
 import EmailProviderConfig from '@/components/integrations/EmailProviderConfig';
 import ZohoBooksConfig from '@/components/integrations/ZohoBooksConfig';
+import SmtpConfig from '@/components/integrations/SmtpConfig';
 import SyncLogsDialog from '@/components/integrations/SyncLogsDialog';
+import { supabase } from '@/integrations/supabase/client';
+import { useQuery } from '@tanstack/react-query';
 
 const Integrations = () => {
   const {
@@ -26,9 +32,24 @@ const Integrations = () => {
   } = useIntegrationSettings();
 
   const [configOpen, setConfigOpen] = useState(false);
+  const [smtpConfigOpen, setSmtpConfigOpen] = useState(false);
   const [logsOpen, setLogsOpen] = useState(false);
   const [selectedIntegration, setSelectedIntegration] = useState<IntegrationSetting | null>(null);
   const [selectedLogsIntegration, setSelectedLogsIntegration] = useState<string | undefined>();
+
+  // Fetch SMTP settings
+  const { data: smtpSettings, refetch: refetchSmtp } = useQuery({
+    queryKey: ['smtp-settings'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('integration_settings')
+        .select('*')
+        .eq('integration_name', 'smtp')
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
 
   const getPaymentIcon = (name: string) => {
     switch (name) {
@@ -144,6 +165,44 @@ const Integrations = () => {
 
           {/* Email Providers */}
           <TabsContent value="email" className="space-y-4">
+            {/* SMTP Configuration Card */}
+            <Card className="border-2">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-lg bg-purple-500 flex items-center justify-center">
+                      <Server className="h-6 w-6 text-white" />
+                    </div>
+                    <div>
+                      <CardTitle className="flex items-center gap-2">
+                        SMTP Server
+                        {smtpSettings?.is_enabled && (
+                          <Badge variant="default" className="bg-green-500">
+                            <CheckCircle className="h-3 w-3 mr-1" />
+                            Active
+                          </Badge>
+                        )}
+                      </CardTitle>
+                      <CardDescription>
+                        Configure custom SMTP server for sending emails
+                      </CardDescription>
+                    </div>
+                  </div>
+                  <Button onClick={() => setSmtpConfigOpen(true)}>
+                    Configure
+                  </Button>
+                </div>
+              </CardHeader>
+              {smtpSettings?.smtp_host && (
+                <CardContent className="pt-0">
+                  <div className="text-sm text-muted-foreground">
+                    <span className="font-medium">Host:</span> {smtpSettings.smtp_host}:{smtpSettings.smtp_port} • 
+                    <span className="font-medium ml-2">From:</span> {smtpSettings.from_email}
+                  </div>
+                </CardContent>
+              )}
+            </Card>
+
             <div className="grid gap-4 md:grid-cols-2">
               {emailIntegrations.map((integration) => (
                 <IntegrationCard
@@ -204,6 +263,13 @@ const Integrations = () => {
             />
           </TabsContent>
         </Tabs>
+
+        {/* SMTP Config Dialog */}
+        <SmtpConfig
+          open={smtpConfigOpen}
+          onOpenChange={setSmtpConfigOpen}
+          onSave={() => refetchSmtp()}
+        />
 
         {/* Config Dialogs */}
         {selectedIntegration?.provider_type === 'payment' && (
