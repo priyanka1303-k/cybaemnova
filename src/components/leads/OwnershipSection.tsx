@@ -20,12 +20,10 @@ export const OwnershipSection: React.FC<OwnershipSectionProps> = ({
   showDeliveryOwner = false,
   createdBy,
 }) => {
-  const { users } = useUsers();
+  // Use centralized active user lists from useUsers - single source of truth from Settings
+  const { salesUsers, deliveryUsers, users } = useUsers();
   const { role } = useAuth();
   const isAdmin = role === 'admin';
-
-  const salesUsers = users.filter(u => u.role === 'sales_executive');
-  const deliveryUsers = users.filter(u => u.role === 'delivery');
   const createdByUser = users.find(u => u.id === createdBy);
 
   return (

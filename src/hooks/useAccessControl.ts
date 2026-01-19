@@ -147,6 +147,54 @@ export const useAccessControl = () => {
     },
   });
 
+  // Check if role is assigned to any users
+  const checkRoleAssignment = async (roleKey: string): Promise<{ count: number; userNames: string[] }> => {
+    const { data, error } = await supabase
+      .from('user_roles')
+      .select('user_id, profiles(full_name)')
+      .eq('role', roleKey as any);
+    
+    if (error) throw error;
+    
+    const userNames = (data || []).map((r: any) => r.profiles?.full_name || 'Unknown');
+    return { count: data?.length || 0, userNames };
+  };
+
+  // Delete role (soft delete - only if not assigned)
+  const deleteRole = useMutation({
+    mutationFn: async (roleId: string) => {
+      // Get the role first
+      const role = roles.find(r => r.id === roleId);
+      if (!role) throw new Error('Role not found');
+      
+      // Check if system role
+      if (role.is_system_role) {
+        throw new Error('System roles cannot be deleted');
+      }
+      
+      // Check if role is assigned to any users
+      const assignment = await checkRoleAssignment(role.role_key);
+      if (assignment.count > 0) {
+        throw new Error(`This role is assigned to ${assignment.count} user(s): ${assignment.userNames.slice(0, 3).join(', ')}${assignment.count > 3 ? '...' : ''}. Reassign users before deleting.`);
+      }
+      
+      // Soft delete - set is_active to false
+      const { error } = await supabase
+        .from('custom_roles')
+        .update({ is_active: false })
+        .eq('id', roleId);
+      
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['custom-roles'] });
+      toast({ title: 'Role deleted successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Cannot delete role', description: error.message, variant: 'destructive' });
+    },
+  });
+
   // Update module access
   const updateModuleAccess = useMutation({
     mutationFn: async ({ id, has_access }: { id: string; has_access: boolean }) => {
@@ -261,14 +309,20 @@ export const useAccessControl = () => {
     return visibility.is_visible && !visibility.is_hidden;
   };
 
+  // Get only active roles for assignment dropdowns
+  const activeRoles = roles.filter(r => r.is_active);
+
   return {
     roles,
+    activeRoles,
     moduleAccess,
     featurePermissions,
     fieldVisibility,
     isLoading: rolesLoading || moduleLoading || featureLoading || fieldLoading,
     createRole,
     updateRole,
+    deleteRole,
+    checkRoleAssignment,
     updateModuleAccess,
     updateFeaturePermission,
     updateFieldVisibility,
