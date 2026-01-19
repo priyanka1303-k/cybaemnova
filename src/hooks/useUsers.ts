@@ -32,10 +32,11 @@ export const useUsers = () => {
   const { data: users = [], isLoading, error } = useQuery({
     queryKey: ['users'],
     queryFn: async () => {
-      // Fetch profiles with their roles
+      // Fetch profiles with their roles - include all for admin views
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
         .select('*, branches(name)')
+        .or('is_deleted.is.null,is_deleted.eq.false')
         .order('created_at', { ascending: false });
 
       if (profilesError) throw profilesError;
@@ -67,6 +68,18 @@ export const useUsers = () => {
       return usersWithRoles;
     },
   });
+
+  // Get only active users for assignment dropdowns (excludes disabled/deleted)
+  const activeUsers = users.filter(u => u.is_active);
+
+  // Get users by role for specific dropdowns
+  const getUsersByRole = (role: AppRole) => activeUsers.filter(u => u.role === role);
+
+  // Get sales users for lead/deal assignment
+  const salesUsers = activeUsers.filter(u => u.role === 'sales_executive' || u.role === 'admin');
+
+  // Get delivery users for delivery assignment
+  const deliveryUsers = activeUsers.filter(u => u.role === 'delivery');
 
   const updateUser = useMutation({
     mutationFn: async ({
@@ -140,5 +153,15 @@ export const useUsers = () => {
     },
   });
 
-  return { users, isLoading, error, updateUser, toggleUserStatus };
+  return { 
+    users, 
+    activeUsers,
+    salesUsers,
+    deliveryUsers,
+    getUsersByRole,
+    isLoading, 
+    error, 
+    updateUser, 
+    toggleUserStatus 
+  };
 };

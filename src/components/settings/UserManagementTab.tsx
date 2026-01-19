@@ -23,8 +23,8 @@ const STATUS_COLORS: Record<string, string> = {
 
 export const UserManagementTab: React.FC = () => {
   const { users, isLoading, createUser, updateUser, disableUser, reactivateUser, softDeleteUser } = useEnhancedUsers();
-  const { roles } = useAccessControl();
-  const { teamMembers } = useTeamManagement();
+  const { activeRoles } = useAccessControl();
+  useTeamManagement(); // Just to ensure hook is available
 
   // Get teams from sales_teams
   const [teams, setTeams] = React.useState<{id: string; name: string}[]>([]);
@@ -181,7 +181,7 @@ export const UserManagementTab: React.FC = () => {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {roles.filter(r => r.is_active).map((role) => (
+                      {activeRoles.map((role) => (
                         <SelectItem key={role.id} value={role.role_key}>
                           {role.role_name}
                         </SelectItem>
@@ -411,7 +411,7 @@ export const UserManagementTab: React.FC = () => {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {roles.filter(r => r.is_active).map((role) => (
+                      {activeRoles.map((role) => (
                         <SelectItem key={role.id} value={role.role_key}>
                           {role.role_name}
                         </SelectItem>

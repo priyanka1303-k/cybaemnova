@@ -7,11 +7,12 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAccessControl, CustomRole } from '@/hooks/useAccessControl';
-import { Plus, Shield, Key, Eye, Users, Loader2 } from 'lucide-react';
+import { Plus, Shield, Key, Eye, Users, Loader2, Trash2, AlertTriangle } from 'lucide-react';
 
 const ROLE_TYPES = [
   { value: 'founder', label: 'Founder' },
@@ -24,12 +25,14 @@ const ROLE_TYPES = [
 export const AccessControlTab: React.FC = () => {
   const {
     roles,
+    activeRoles,
     moduleAccess,
     featurePermissions,
     fieldVisibility,
     isLoading,
     createRole,
     updateRole,
+    deleteRole,
     updateModuleAccess,
     updateFeaturePermission,
     updateFieldVisibility,
@@ -40,6 +43,8 @@ export const AccessControlTab: React.FC = () => {
 
   const [selectedRoleId, setSelectedRoleId] = useState<string>('');
   const [newRoleDialogOpen, setNewRoleDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [roleToDelete, setRoleToDelete] = useState<CustomRole | null>(null);
   const [newRole, setNewRole] = useState({
     role_key: '',
     role_name: '',
@@ -53,6 +58,21 @@ export const AccessControlTab: React.FC = () => {
     await createRole.mutateAsync(newRole);
     setNewRoleDialogOpen(false);
     setNewRole({ role_key: '', role_name: '', description: '', role_type: 'executive' });
+  };
+
+  const handleDeleteRole = async () => {
+    if (!roleToDelete) return;
+    await deleteRole.mutateAsync(roleToDelete.id);
+    setDeleteDialogOpen(false);
+    setRoleToDelete(null);
+    if (selectedRoleId === roleToDelete.id) {
+      setSelectedRoleId('');
+    }
+  };
+
+  const openDeleteDialog = (role: CustomRole) => {
+    setRoleToDelete(role);
+    setDeleteDialogOpen(true);
   };
 
   if (isLoading) {
@@ -142,29 +162,108 @@ export const AccessControlTab: React.FC = () => {
         </Dialog>
       </div>
 
+      {/* Delete Role Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-destructive" />
+              Delete Role: {roleToDelete?.role_name}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {roleToDelete?.is_system_role ? (
+                <span className="text-destructive font-medium">
+                  System roles cannot be deleted. They are required for core system functionality.
+                </span>
+              ) : (
+                <>
+                  Are you sure you want to delete this role? This action will:
+                  <ul className="list-disc pl-5 mt-2 space-y-1">
+                    <li>Hide the role from all assignment dropdowns</li>
+                    <li>Preserve historical data for audit purposes</li>
+                    <li>Block the role from being used for new assignments</li>
+                  </ul>
+                  <p className="mt-3 font-medium">
+                    Note: You cannot delete a role that is currently assigned to users.
+                  </p>
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            {!roleToDelete?.is_system_role && (
+              <AlertDialogAction
+                onClick={handleDeleteRole}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                {deleteRole.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                Delete Role
+              </AlertDialogAction>
+            )}
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Role Selection */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="h-5 w-5" />
-            Select Role to Configure
+            Manage Roles
           </CardTitle>
+          <CardDescription>
+            Select a role to configure permissions, or delete unused roles
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-2">
-            {roles.map((role) => (
-              <Button
-                key={role.id}
-                variant={selectedRoleId === role.id ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setSelectedRoleId(role.id)}
-              >
-                {role.role_name}
-                {role.is_system_role && (
-                  <Badge variant="secondary" className="ml-2 text-xs">System</Badge>
-                )}
-              </Button>
-            ))}
+          <div className="space-y-4">
+            {/* Active Roles */}
+            <div>
+              <h4 className="text-sm font-medium mb-2">Active Roles ({activeRoles.length})</h4>
+              <div className="flex flex-wrap gap-2">
+                {activeRoles.map((role) => (
+                  <div key={role.id} className="flex items-center gap-1">
+                    <Button
+                      variant={selectedRoleId === role.id ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setSelectedRoleId(role.id)}
+                    >
+                      {role.role_name}
+                      {role.is_system_role && (
+                        <Badge variant="secondary" className="ml-2 text-xs">System</Badge>
+                      )}
+                    </Button>
+                    {!role.is_system_role && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                        onClick={() => openDeleteDialog(role)}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Inactive/Deleted Roles */}
+            {roles.filter(r => !r.is_active).length > 0 && (
+              <div>
+                <h4 className="text-sm font-medium text-muted-foreground mb-2">
+                  Deleted Roles ({roles.filter(r => !r.is_active).length})
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {roles.filter(r => !r.is_active).map((role) => (
+                    <Badge key={role.id} variant="outline" className="opacity-50">
+                      {role.role_name} (deleted)
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
