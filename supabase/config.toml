@@ -62,3 +62,9 @@ verify_jwt = false
 
 [functions.whatsapp-followup]
 verify_jwt = false
+
+[functions.ai-business-insights]
+verify_jwt = false
+
+[functions.ai-incentive-optimizer]
+verify_jwt = false

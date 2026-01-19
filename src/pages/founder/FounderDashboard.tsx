@@ -6,6 +6,7 @@ import { useClosures } from '@/hooks/useClosures';
 import { useTeamManagement } from '@/hooks/useTeamManagement';
 import { useDeliverySla } from '@/hooks/useDeliverySla';
 import { formatCurrency } from '@/lib/formatters';
+import { AIInsightsCard } from '@/components/dashboard/AIInsightsCard';
 import { 
   DollarSign, 
   Users, 
@@ -248,6 +249,11 @@ const FounderDashboard: React.FC = () => {
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      {/* AI Insights Section */}
+      <div className="mt-6">
+        <AIInsightsCard />
       </div>
     </FounderLayout>
   );
