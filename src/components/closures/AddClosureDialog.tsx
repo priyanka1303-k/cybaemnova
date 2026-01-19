@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useClosures } from '@/hooks/useClosures';
 import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS, CURRENCY_OPTIONS } from '@/types/crm';
 import { Plus, Loader2 } from 'lucide-react';
+import { ReferenceDetailsSection } from '@/components/leads/ReferenceDetailsSection';
 
 const closureSchema = z.object({
   business_name: z.string().min(1, 'Business name is required').max(200),
@@ -24,6 +25,14 @@ const closureSchema = z.object({
   payment_mode: z.enum(['upi', 'bank', 'cash']).optional(),
   wrong_commitment: z.boolean(),
   remarks: z.string().max(500).optional(),
+  // Reference fields
+  reference_type: z.string().optional(),
+  reference_name: z.string().optional(),
+  reference_mobile: z.string().optional(),
+  reference_email: z.string().email().optional().or(z.literal('')),
+  reference_company: z.string().optional(),
+  internal_referrer_id: z.string().optional(),
+  reference_notes: z.string().optional(),
 });
 
 type ClosureFormData = z.infer<typeof closureSchema>;
@@ -58,6 +67,14 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
       payment_mode: undefined,
       wrong_commitment: false,
       remarks: '',
+      // Reference fields
+      reference_type: '',
+      reference_name: '',
+      reference_mobile: '',
+      reference_email: '',
+      reference_company: '',
+      internal_referrer_id: '',
+      reference_notes: '',
     },
   });
 
@@ -75,6 +92,14 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
         payment_mode: undefined,
         wrong_commitment: false,
         remarks: '',
+        // Reference fields
+        reference_type: '',
+        reference_name: '',
+        reference_mobile: '',
+        reference_email: '',
+        reference_company: '',
+        internal_referrer_id: '',
+        reference_notes: '',
       });
     }
   }, [leadData, form]);
@@ -86,6 +111,14 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
       client_email: data.client_email || null,
       payment_mode: data.payment_mode || null,
       remarks: data.remarks || null,
+      // Reference fields
+      reference_type: data.reference_type || null,
+      reference_name: data.reference_name || null,
+      reference_mobile: data.reference_mobile || null,
+      reference_email: data.reference_email || null,
+      reference_company: data.reference_company || null,
+      internal_referrer_id: data.internal_referrer_id || null,
+      reference_notes: data.reference_notes || null,
     });
     form.reset();
     setOpen(false);
@@ -288,6 +321,9 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
                 </FormItem>
               )}
             />
+
+            {/* Reference Details Section */}
+            <ReferenceDetailsSection form={form} />
 
             <div className="flex justify-end gap-3 pt-4">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
