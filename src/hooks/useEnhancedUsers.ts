@@ -8,9 +8,12 @@ export interface EnhancedUser {
   email: string;
   full_name: string;
   mobile: string | null;
-  pod: string;
+  city: string | null;
+  branch_id: string | null;
+  is_active: boolean;
+  pod: string | null;
   reports_to: string | null;
-  user_status: 'active' | 'disabled' | 'exit';
+  user_status: string | null;
   start_date: string | null;
   end_date: string | null;
   is_deleted: boolean;
@@ -20,6 +23,7 @@ export interface EnhancedUser {
   role?: string;
   reports_to_name?: string;
   team_name?: string;
+  branch_name?: string;
 }
 
 export interface UserSecondaryRole {
@@ -33,18 +37,18 @@ export const useEnhancedUsers = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
-  // Fetch all users with enhanced fields
-  const { data: users = [], isLoading } = useQuery({
-    queryKey: ['enhanced-users'],
+  // Fetch all users with enhanced fields - synced with useUsers query key
+  const { data: users = [], isLoading, refetch } = useQuery({
+    queryKey: ['users'],
     queryFn: async () => {
+      // Fetch profiles
       const { data: profiles, error } = await supabase
         .from('profiles')
         .select(`
           *,
-          reports_to_profile:profiles!profiles_reports_to_fkey(full_name),
-          primary_team:sales_teams(name)
+          branches(name)
         `)
-        .eq('is_deleted', false)
+        .or('is_deleted.is.null,is_deleted.eq.false')
         .order('full_name');
       
       if (error) throw error;
@@ -56,11 +60,36 @@ export const useEnhancedUsers = () => {
 
       const roleMap = new Map(userRoles?.map(r => [r.user_id, r.role]) || []);
 
+      // Get teams
+      const { data: teams } = await supabase
+        .from('sales_teams')
+        .select('id, name');
+      const teamMap = new Map(teams?.map(t => [t.id, t.name]) || []);
+
+      // Get reports_to names
+      const profileMap = new Map(profiles?.map(p => [p.id, p.full_name]) || []);
+
       return (profiles || []).map(p => ({
-        ...p,
+        id: p.id,
+        email: p.email,
+        full_name: p.full_name,
+        mobile: p.mobile,
+        city: p.city,
+        branch_id: p.branch_id,
+        is_active: p.is_active ?? true,
+        pod: p.pod,
+        reports_to: p.reports_to,
+        user_status: p.user_status || (p.is_active === false ? 'disabled' : 'active'),
+        start_date: p.start_date,
+        end_date: p.end_date,
+        is_deleted: p.is_deleted ?? false,
+        primary_team_id: p.primary_team_id,
+        created_at: p.created_at,
+        updated_at: p.updated_at,
         role: roleMap.get(p.id),
-        reports_to_name: (p as any).reports_to_profile?.full_name,
-        team_name: (p as any).primary_team?.name,
+        reports_to_name: p.reports_to ? profileMap.get(p.reports_to) : null,
+        team_name: p.primary_team_id ? teamMap.get(p.primary_team_id) : null,
+        branch_name: (p as any).branches?.name,
       })) as EnhancedUser[];
     },
   });
@@ -103,7 +132,7 @@ export const useEnhancedUsers = () => {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['enhanced-users'] });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
       toast({ title: 'User created successfully' });
     },
     onError: (error: Error) => {
@@ -140,7 +169,7 @@ export const useEnhancedUsers = () => {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['enhanced-users'] });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
       toast({ title: 'User updated successfully' });
     },
     onError: (error: Error) => {
@@ -158,7 +187,7 @@ export const useEnhancedUsers = () => {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['enhanced-users'] });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
       toast({ title: 'User disabled' });
     },
     onError: (error: Error) => {
@@ -176,7 +205,7 @@ export const useEnhancedUsers = () => {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['enhanced-users'] });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
       toast({ title: 'User reactivated' });
     },
     onError: (error: Error) => {
@@ -200,7 +229,7 @@ export const useEnhancedUsers = () => {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['enhanced-users'] });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
       toast({ title: 'User removed' });
     },
     onError: (error: Error) => {
@@ -244,6 +273,7 @@ export const useEnhancedUsers = () => {
   return {
     users,
     isLoading,
+    refetch,
     createUser,
     updateUser,
     disableUser,
