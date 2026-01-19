@@ -15,7 +15,6 @@ import {
   Building2,
   FileText,
   Settings,
-  UserCog,
   PhoneCall,
   Link2
 } from 'lucide-react';
@@ -46,7 +45,7 @@ const Sidebar: React.FC = () => {
     { path: '/incentives', label: 'Incentives', icon: Award },
     { path: '/investor', label: 'Investor View', icon: BarChart3 },
     { path: '/branches', label: 'Branches', icon: Building2 },
-    { path: '/users', label: 'User Management', icon: UserCog },
+    
     { path: '/templates', label: 'Templates', icon: MessageSquare },
     { path: '/integrations', label: 'Integrations', icon: Plug },
     { path: '/lead-integrations', label: 'Lead Integrations', icon: Link2 },
