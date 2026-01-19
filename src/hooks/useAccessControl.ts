@@ -132,14 +132,28 @@ export const useAccessControl = () => {
   // Update role
   const updateRole = useMutation({
     mutationFn: async ({ id, ...updates }: Partial<CustomRole> & { id: string }) => {
+      // Get old values for audit
+      const oldRole = roles.find(r => r.id === id);
+      
       const { error } = await supabase
         .from('custom_roles')
-        .update(updates)
+        .update({ ...updates, updated_at: new Date().toISOString() })
         .eq('id', id);
       if (error) throw error;
+
+      // Log to governance audit
+      await (supabase as any).from('role_governance_audit').insert({
+        action_type: 'ROLE_UPDATED',
+        entity_type: 'custom_roles',
+        entity_id: id,
+        actor_id: user?.id,
+        old_values: oldRole ? { role_name: oldRole.role_name, description: oldRole.description, role_type: oldRole.role_type } : null,
+        new_values: updates,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['custom-roles'] });
+      queryClient.invalidateQueries({ queryKey: ['role-governance-audit'] });
       toast({ title: 'Role updated successfully' });
     },
     onError: (error: Error) => {
