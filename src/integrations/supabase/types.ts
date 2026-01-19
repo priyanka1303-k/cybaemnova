@@ -804,6 +804,7 @@ export type Database = {
       closures: {
         Row: {
           amount: number
+          approval_required: boolean | null
           archived_at: string | null
           archived_by: string | null
           branch_id: string | null
@@ -813,7 +814,10 @@ export type Database = {
           created_at: string
           created_by: string | null
           currency: string | null
+          deal_lost_reason: string | null
+          deal_margin: number | null
           deal_number: number
+          deal_probability: number | null
           delivery_owner_id: string | null
           has_partial_payment: boolean | null
           id: string
@@ -822,10 +826,12 @@ export type Database = {
           is_archived: boolean | null
           is_locked: boolean | null
           last_sync_error: string | null
+          last_updated_by: string | null
           lead_id: string | null
           locked_at: string | null
           locked_reason: string | null
           mobile: string
+          negotiation_notes: string | null
           payment_mode: Database["public"]["Enums"]["payment_mode"] | null
           payment_status: Database["public"]["Enums"]["payment_status"]
           reference_company: string | null
@@ -841,6 +847,8 @@ export type Database = {
           secondary_user_access: string | null
           secondary_user_id: string | null
           selected_services: string[] | null
+          source_channel_detail: string | null
+          status_reason: string | null
           sync_status: string | null
           tenant_id: string | null
           updated_at: string
@@ -849,6 +857,7 @@ export type Database = {
         }
         Insert: {
           amount: number
+          approval_required?: boolean | null
           archived_at?: string | null
           archived_by?: string | null
           branch_id?: string | null
@@ -858,7 +867,10 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           currency?: string | null
+          deal_lost_reason?: string | null
+          deal_margin?: number | null
           deal_number?: number
+          deal_probability?: number | null
           delivery_owner_id?: string | null
           has_partial_payment?: boolean | null
           id?: string
@@ -867,10 +879,12 @@ export type Database = {
           is_archived?: boolean | null
           is_locked?: boolean | null
           last_sync_error?: string | null
+          last_updated_by?: string | null
           lead_id?: string | null
           locked_at?: string | null
           locked_reason?: string | null
           mobile: string
+          negotiation_notes?: string | null
           payment_mode?: Database["public"]["Enums"]["payment_mode"] | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
           reference_company?: string | null
@@ -886,6 +900,8 @@ export type Database = {
           secondary_user_access?: string | null
           secondary_user_id?: string | null
           selected_services?: string[] | null
+          source_channel_detail?: string | null
+          status_reason?: string | null
           sync_status?: string | null
           tenant_id?: string | null
           updated_at?: string
@@ -894,6 +910,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          approval_required?: boolean | null
           archived_at?: string | null
           archived_by?: string | null
           branch_id?: string | null
@@ -903,7 +920,10 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           currency?: string | null
+          deal_lost_reason?: string | null
+          deal_margin?: number | null
           deal_number?: number
+          deal_probability?: number | null
           delivery_owner_id?: string | null
           has_partial_payment?: boolean | null
           id?: string
@@ -912,10 +932,12 @@ export type Database = {
           is_archived?: boolean | null
           is_locked?: boolean | null
           last_sync_error?: string | null
+          last_updated_by?: string | null
           lead_id?: string | null
           locked_at?: string | null
           locked_reason?: string | null
           mobile?: string
+          negotiation_notes?: string | null
           payment_mode?: Database["public"]["Enums"]["payment_mode"] | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
           reference_company?: string | null
@@ -931,6 +953,8 @@ export type Database = {
           secondary_user_access?: string | null
           secondary_user_id?: string | null
           selected_services?: string[] | null
+          source_channel_detail?: string | null
+          status_reason?: string | null
           sync_status?: string | null
           tenant_id?: string | null
           updated_at?: string
@@ -963,50 +987,71 @@ export type Database = {
       }
       commission_records: {
         Row: {
+          adjustment_reason: string | null
           approved_at: string | null
           approved_by: string | null
           base_commission: number
           closure_id: string
           created_at: string
+          eligibility_reason: string | null
           fast_closure_bonus: number | null
           high_value_bonus: number | null
+          hold_flag: boolean | null
           id: string
           is_approved: boolean | null
+          is_archived: boolean | null
+          last_updated_by: string | null
           month: string
+          payout_mode: string | null
           sales_executive_id: string
           sla_bonus: number | null
+          status_reason: string | null
           total_commission: number
           updated_at: string
         }
         Insert: {
+          adjustment_reason?: string | null
           approved_at?: string | null
           approved_by?: string | null
           base_commission?: number
           closure_id: string
           created_at?: string
+          eligibility_reason?: string | null
           fast_closure_bonus?: number | null
           high_value_bonus?: number | null
+          hold_flag?: boolean | null
           id?: string
           is_approved?: boolean | null
+          is_archived?: boolean | null
+          last_updated_by?: string | null
           month: string
+          payout_mode?: string | null
           sales_executive_id: string
           sla_bonus?: number | null
+          status_reason?: string | null
           total_commission?: number
           updated_at?: string
         }
         Update: {
+          adjustment_reason?: string | null
           approved_at?: string | null
           approved_by?: string | null
           base_commission?: number
           closure_id?: string
           created_at?: string
+          eligibility_reason?: string | null
           fast_closure_bonus?: number | null
           high_value_bonus?: number | null
+          hold_flag?: boolean | null
           id?: string
           is_approved?: boolean | null
+          is_archived?: boolean | null
+          last_updated_by?: string | null
           month?: string
+          payout_mode?: string | null
           sales_executive_id?: string
           sla_bonus?: number | null
+          status_reason?: string | null
           total_commission?: number
           updated_at?: string
         }
@@ -1195,7 +1240,10 @@ export type Database = {
       daily_call_logs: {
         Row: {
           business_name: string
+          call_attempt_number: number | null
+          call_cost: number | null
           call_date: string
+          call_disposition_code: string | null
           call_duration_minutes: number | null
           call_duration_seconds: number | null
           call_end_time: string | null
@@ -1204,6 +1252,7 @@ export type Database = {
           call_start_time: string | null
           call_status: string | null
           call_type: Database["public"]["Enums"]["call_type"]
+          callback_datetime: string | null
           city: string | null
           contact_person: string | null
           conversion_status: Database["public"]["Enums"]["call_conversion_status"]
@@ -1213,8 +1262,10 @@ export type Database = {
           created_at: string
           id: string
           internal_referrer_id: string | null
+          last_updated_by: string | null
           mobile: string
           notes: string | null
+          recording_consent_given: boolean | null
           reference_company: string | null
           reference_email: string | null
           reference_mobile: string | null
@@ -1222,11 +1273,16 @@ export type Database = {
           reference_notes: string | null
           reference_type: string | null
           sales_executive_id: string
+          source_channel_detail: string | null
+          status_reason: string | null
           updated_at: string
         }
         Insert: {
           business_name: string
+          call_attempt_number?: number | null
+          call_cost?: number | null
           call_date?: string
+          call_disposition_code?: string | null
           call_duration_minutes?: number | null
           call_duration_seconds?: number | null
           call_end_time?: string | null
@@ -1235,6 +1291,7 @@ export type Database = {
           call_start_time?: string | null
           call_status?: string | null
           call_type?: Database["public"]["Enums"]["call_type"]
+          callback_datetime?: string | null
           city?: string | null
           contact_person?: string | null
           conversion_status?: Database["public"]["Enums"]["call_conversion_status"]
@@ -1244,8 +1301,10 @@ export type Database = {
           created_at?: string
           id?: string
           internal_referrer_id?: string | null
+          last_updated_by?: string | null
           mobile: string
           notes?: string | null
+          recording_consent_given?: boolean | null
           reference_company?: string | null
           reference_email?: string | null
           reference_mobile?: string | null
@@ -1253,11 +1312,16 @@ export type Database = {
           reference_notes?: string | null
           reference_type?: string | null
           sales_executive_id: string
+          source_channel_detail?: string | null
+          status_reason?: string | null
           updated_at?: string
         }
         Update: {
           business_name?: string
+          call_attempt_number?: number | null
+          call_cost?: number | null
           call_date?: string
+          call_disposition_code?: string | null
           call_duration_minutes?: number | null
           call_duration_seconds?: number | null
           call_end_time?: string | null
@@ -1266,6 +1330,7 @@ export type Database = {
           call_start_time?: string | null
           call_status?: string | null
           call_type?: Database["public"]["Enums"]["call_type"]
+          callback_datetime?: string | null
           city?: string | null
           contact_person?: string | null
           conversion_status?: Database["public"]["Enums"]["call_conversion_status"]
@@ -1275,8 +1340,10 @@ export type Database = {
           created_at?: string
           id?: string
           internal_referrer_id?: string | null
+          last_updated_by?: string | null
           mobile?: string
           notes?: string | null
+          recording_consent_given?: boolean | null
           reference_company?: string | null
           reference_email?: string | null
           reference_mobile?: string | null
@@ -1284,6 +1351,8 @@ export type Database = {
           reference_notes?: string | null
           reference_type?: string | null
           sales_executive_id?: string
+          source_channel_detail?: string | null
+          status_reason?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1844,27 +1913,54 @@ export type Database = {
           created_at: string
           deals_closed: number | null
           id: string
+          incentive_adjustment_reason: string | null
           incentive_amount: number | null
+          incentive_eligibility_reason: string | null
+          incentive_hold_flag: boolean | null
+          is_archived: boolean | null
+          last_updated_at: string | null
+          last_updated_by: string | null
           month: string
+          payout_mode: string | null
           sales_executive_id: string
+          source_channel_detail: string | null
+          status_reason: string | null
           updated_at: string
         }
         Insert: {
           created_at?: string
           deals_closed?: number | null
           id?: string
+          incentive_adjustment_reason?: string | null
           incentive_amount?: number | null
+          incentive_eligibility_reason?: string | null
+          incentive_hold_flag?: boolean | null
+          is_archived?: boolean | null
+          last_updated_at?: string | null
+          last_updated_by?: string | null
           month: string
+          payout_mode?: string | null
           sales_executive_id: string
+          source_channel_detail?: string | null
+          status_reason?: string | null
           updated_at?: string
         }
         Update: {
           created_at?: string
           deals_closed?: number | null
           id?: string
+          incentive_adjustment_reason?: string | null
           incentive_amount?: number | null
+          incentive_eligibility_reason?: string | null
+          incentive_hold_flag?: boolean | null
+          is_archived?: boolean | null
+          last_updated_at?: string | null
+          last_updated_by?: string | null
           month?: string
+          payout_mode?: string | null
           sales_executive_id?: string
+          source_channel_detail?: string | null
+          status_reason?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -2334,13 +2430,16 @@ export type Database = {
           campaign_name: string | null
           city: string
           client_category: Database["public"]["Enums"]["client_category"]
+          consent_status: boolean | null
           contact_person: string
           converted_at: string | null
           created_at: string
           created_by: string | null
+          disqualification_reason: string | null
           duplicate_of: string | null
           email: string | null
           expected_amount: number | null
+          expected_close_date: string | null
           expected_currency: string | null
           external_lead_id: string | null
           id: string
@@ -2350,7 +2449,10 @@ export type Database = {
           is_archived: boolean | null
           is_converted: boolean | null
           is_duplicate: boolean | null
+          last_updated_by: string | null
           lead_number: number
+          lead_priority: string | null
+          lead_score: number | null
           lead_source: Database["public"]["Enums"]["lead_source"]
           mobile: string
           next_followup_date: string | null
@@ -2365,6 +2467,8 @@ export type Database = {
           sales_executive_id: string
           secondary_user_access: string | null
           secondary_user_id: string | null
+          source_channel_detail: string | null
+          status_reason: string | null
           tenant_id: string | null
           updated_at: string
         }
@@ -2378,13 +2482,16 @@ export type Database = {
           campaign_name?: string | null
           city: string
           client_category: Database["public"]["Enums"]["client_category"]
+          consent_status?: boolean | null
           contact_person: string
           converted_at?: string | null
           created_at?: string
           created_by?: string | null
+          disqualification_reason?: string | null
           duplicate_of?: string | null
           email?: string | null
           expected_amount?: number | null
+          expected_close_date?: string | null
           expected_currency?: string | null
           external_lead_id?: string | null
           id?: string
@@ -2394,7 +2501,10 @@ export type Database = {
           is_archived?: boolean | null
           is_converted?: boolean | null
           is_duplicate?: boolean | null
+          last_updated_by?: string | null
           lead_number?: number
+          lead_priority?: string | null
+          lead_score?: number | null
           lead_source: Database["public"]["Enums"]["lead_source"]
           mobile: string
           next_followup_date?: string | null
@@ -2409,6 +2519,8 @@ export type Database = {
           sales_executive_id: string
           secondary_user_access?: string | null
           secondary_user_id?: string | null
+          source_channel_detail?: string | null
+          status_reason?: string | null
           tenant_id?: string | null
           updated_at?: string
         }
@@ -2422,13 +2534,16 @@ export type Database = {
           campaign_name?: string | null
           city?: string
           client_category?: Database["public"]["Enums"]["client_category"]
+          consent_status?: boolean | null
           contact_person?: string
           converted_at?: string | null
           created_at?: string
           created_by?: string | null
+          disqualification_reason?: string | null
           duplicate_of?: string | null
           email?: string | null
           expected_amount?: number | null
+          expected_close_date?: string | null
           expected_currency?: string | null
           external_lead_id?: string | null
           id?: string
@@ -2438,7 +2553,10 @@ export type Database = {
           is_archived?: boolean | null
           is_converted?: boolean | null
           is_duplicate?: boolean | null
+          last_updated_by?: string | null
           lead_number?: number
+          lead_priority?: string | null
+          lead_score?: number | null
           lead_source?: Database["public"]["Enums"]["lead_source"]
           mobile?: string
           next_followup_date?: string | null
@@ -2453,6 +2571,8 @@ export type Database = {
           sales_executive_id?: string
           secondary_user_access?: string | null
           secondary_user_id?: string | null
+          source_channel_detail?: string | null
+          status_reason?: string | null
           tenant_id?: string | null
           updated_at?: string
         }
