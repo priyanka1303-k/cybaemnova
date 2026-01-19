@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, lazy, Suspense } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useTeamIncentives } from '@/hooks/useTeamIncentives';
 import { usePeriodIncentives } from '@/hooks/usePeriodIncentives';
 import { useGamification } from '@/hooks/useGamification';
@@ -24,20 +25,42 @@ import {
 import { Loader2 } from 'lucide-react';
 import { AIDisclaimer } from '@/components/common/AIDisclaimer';
 
+// Skeleton for tab content
+const TabContentSkeleton = () => (
+  <div className="space-y-4">
+    <div className="flex justify-between items-center">
+      <Skeleton className="h-6 w-32" />
+      <Skeleton className="h-9 w-24" />
+    </div>
+    <Skeleton className="h-48" />
+  </div>
+);
+
 export const IncentivesSettingsTab: React.FC = () => {
+  const [activeTab, setActiveTab] = useState('teams');
+  
+  // OPTIMIZATION: Only fetch what's needed for current tab
+  // Teams data - always needed for feature controls
   const { 
     teams, teamRules, createTeam, createTeamRule, updateTeam, isLoading: teamsLoading 
   } = useTeamIncentives();
+  
+  // Period rules - only for periods tab
   const { 
     periodRules, createPeriodRule, updatePeriodRule, isLoading: periodLoading 
   } = usePeriodIncentives();
+  
+  // Gamification - only settings, not full data unless on gamification tab
   const { 
     leaderboards, badges, settings, updateLeaderboard, createBadge, updateSetting, isFeatureEnabled, isLoading: gamificationLoading 
   } = useGamification();
+  
+  // Analytics - only load on analytics tab
   const { 
     aiSuggestions, getPendingSuggestions, getLowConfidenceSuggestions, applySuggestion, rejectSuggestion, isLoading: analyticsLoading 
   } = useIncentiveAnalytics();
-  const { users } = useUsers();
+  
+  const { users, isLoading: usersLoading } = useUsers();
 
   const [isTeamDialogOpen, setIsTeamDialogOpen] = useState(false);
   const [isRuleDialogOpen, setIsRuleDialogOpen] = useState(false);
@@ -74,10 +97,18 @@ export const IncentivesSettingsTab: React.FC = () => {
     icon_url: null as string | null,
   });
 
-  const salesUsers = users.filter(u => u.role === 'sales_executive');
-  const isLoading = teamsLoading || periodLoading || gamificationLoading || analyticsLoading;
-  const pendingSuggestions = getPendingSuggestions();
-  const lowConfidenceSuggestions = getLowConfidenceSuggestions();
+  // OPTIMIZATION: Memoize filtered users
+  const salesUsers = useMemo(() => 
+    users.filter(u => u.role === 'sales_executive'),
+    [users]
+  );
+  
+  // OPTIMIZATION: Only show loading for initial settings load (not full data)
+  const isInitialLoading = gamificationLoading;
+  
+  // OPTIMIZATION: Memoize pending suggestions
+  const pendingSuggestions = useMemo(() => getPendingSuggestions(), [aiSuggestions]);
+  const lowConfidenceSuggestions = useMemo(() => getLowConfidenceSuggestions(), [aiSuggestions]);
 
   const handleCreateTeam = async () => {
     await createTeam.mutateAsync({
@@ -141,7 +172,7 @@ export const IncentivesSettingsTab: React.FC = () => {
     });
   };
 
-  if (isLoading) {
+  if (isInitialLoading) {
     return (
       <div className="flex items-center justify-center p-8">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

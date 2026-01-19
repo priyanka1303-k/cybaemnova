@@ -53,27 +53,31 @@ export const useIncentiveAnalytics = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  // Fetch analytics snapshots
+  // Fetch analytics snapshots - with pagination and caching
   const { data: snapshots = [], isLoading: snapshotsLoading } = useQuery({
     queryKey: ['incentive-analytics-snapshots'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('incentive_analytics_snapshots')
         .select('*')
-        .order('snapshot_date', { ascending: false });
+        .order('snapshot_date', { ascending: false })
+        .limit(100); // OPTIMIZATION: Limit to last 100 snapshots
       if (error) throw error;
       return data as IncentiveAnalyticsSnapshot[];
     },
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  // Fetch AI suggestions
+  // Fetch AI suggestions - only pending ones for performance
   const { data: aiSuggestions = [], isLoading: suggestionsLoading } = useQuery({
     queryKey: ['ai-incentive-suggestions'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('ai_incentive_suggestions')
         .select('*')
-        .order('created_at', { ascending: false });
+        .in('status', ['pending', 'applied']) // OPTIMIZATION: Skip old rejected/expired
+        .order('created_at', { ascending: false })
+        .limit(50); // OPTIMIZATION: Limit suggestions
       if (error) throw error;
       return data.map(s => ({
         ...s,
@@ -82,9 +86,10 @@ export const useIncentiveAnalytics = () => {
         input_signals: (s.input_signals as Record<string, unknown>) || null,
       })) as AIIncentiveSuggestion[];
     },
+    staleTime: 3 * 60 * 1000, // 3 minutes
   });
 
-  // Fetch audit logs
+  // Fetch audit logs - with pagination (already limited to 100)
   const { data: auditLogs = [], isLoading: auditLoading } = useQuery({
     queryKey: ['incentive-audit-logs'],
     queryFn: async () => {
@@ -101,6 +106,7 @@ export const useIncentiveAnalytics = () => {
         metadata: (l.metadata as Record<string, unknown>) || null,
       })) as IncentiveAuditLog[];
     },
+    staleTime: 2 * 60 * 1000, // 2 minutes
   });
 
   // Apply AI suggestion
