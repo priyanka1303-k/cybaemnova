@@ -3,11 +3,14 @@ import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { AppRole } from '@/types/crm';
 
+export type LifecycleState = 'onboarding' | 'active' | 'on_pip' | 'notice_period' | 'exited' | 'disabled' | null;
+
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   role: AppRole | null;
   isActive: boolean;
+  lifecycleState: LifecycleState;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string, fullName: string, role: AppRole) => Promise<{ error: Error | null }>;
@@ -21,11 +24,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [session, setSession] = useState<Session | null>(null);
   const [role, setRole] = useState<AppRole | null>(null);
   const [loading, setLoading] = useState(true);
-
   const [isActive, setIsActive] = useState<boolean>(true);
+  const [lifecycleState, setLifecycleState] = useState<LifecycleState>(null);
 
   const fetchUserRole = async (userId: string) => {
-    // Fetch role
+    // Fetch role from separate user_roles table
     const { data: roleData, error: roleError } = await supabase
       .from('user_roles')
       .select('role')
@@ -36,15 +39,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setRole(roleData.role as AppRole);
     }
 
-    // Fetch active status
+    // Fetch active status and lifecycle state
     const { data: profileData } = await supabase
       .from('profiles')
-      .select('is_active')
+      .select('is_active, lifecycle_state')
       .eq('id', userId)
       .maybeSingle();
 
     if (profileData) {
       setIsActive(profileData.is_active ?? true);
+      setLifecycleState((profileData.lifecycle_state as LifecycleState) ?? 'active');
+      
+      // Auto-block access for exited/disabled users
+      if (profileData.lifecycle_state === 'exited' || profileData.lifecycle_state === 'disabled') {
+        setIsActive(false);
+      }
     }
   };
 
@@ -60,6 +69,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }, 0);
         } else {
           setRole(null);
+          setLifecycleState(null);
         }
 
         setLoading(false);
@@ -110,10 +120,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
     setSession(null);
     setRole(null);
+    setLifecycleState(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, role, isActive, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, session, role, isActive, lifecycleState, loading, signIn, signUp, signOut }}>
       {children}
     </AuthContext.Provider>
   );

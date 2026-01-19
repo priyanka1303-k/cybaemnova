@@ -53,6 +53,16 @@ const Sidebar: React.FC = () => {
     { path: '/settings', label: 'Settings', icon: Settings },
   ];
 
+  const branchManagerLinks = [
+    { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/calling', label: 'Calling Tracker', icon: PhoneCall },
+    { path: '/leads', label: 'Leads', icon: Users },
+    { path: '/closures', label: 'Closures', icon: Handshake },
+    { path: '/delivery', label: 'Delivery SLA', icon: Clock },
+    { path: '/performance', label: 'Performance', icon: TrendingUp },
+    { path: '/incentives', label: 'Incentives', icon: Award },
+  ];
+
   const deliveryLinks = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { path: '/delivery', label: 'Delivery SLA', icon: Clock },
@@ -62,6 +72,8 @@ const Sidebar: React.FC = () => {
     switch (role) {
       case 'admin':
         return adminLinks;
+      case 'branch_manager':
+        return branchManagerLinks;
       case 'delivery':
         return deliveryLinks;
       default:

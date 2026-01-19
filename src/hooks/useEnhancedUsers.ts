@@ -18,6 +18,10 @@ export interface EnhancedUser {
   end_date: string | null;
   is_deleted: boolean;
   primary_team_id: string | null;
+  lifecycle_state: string | null;
+  pip_start_date: string | null;
+  notice_period_start: string | null;
+  notice_period_end: string | null;
   created_at: string;
   updated_at: string;
   role?: string;
@@ -41,7 +45,7 @@ export const useEnhancedUsers = () => {
   const { data: users = [], isLoading, refetch } = useQuery({
     queryKey: ['users'],
     queryFn: async () => {
-      // Fetch profiles
+      // Fetch profiles with lifecycle fields
       const { data: profiles, error } = await supabase
         .from('profiles')
         .select(`
@@ -84,6 +88,10 @@ export const useEnhancedUsers = () => {
         end_date: p.end_date,
         is_deleted: p.is_deleted ?? false,
         primary_team_id: p.primary_team_id,
+        lifecycle_state: (p as any).lifecycle_state || 'active',
+        pip_start_date: (p as any).pip_start_date,
+        notice_period_start: (p as any).notice_period_start,
+        notice_period_end: (p as any).notice_period_end,
         created_at: p.created_at,
         updated_at: p.updated_at,
         role: roleMap.get(p.id),

@@ -23,7 +23,7 @@ export const UserLifecycleSection: React.FC = () => {
   });
 
   const selectedUser = users.find(u => u.id === selectedUserId);
-  const currentLifecycleState = (selectedUser as any)?.lifecycle_state || 'active';
+  const currentLifecycleState = selectedUser?.lifecycle_state || 'active';
 
   const handleLifecycleChange = async () => {
     if (!selectedUserId || !formData.lifecycleState) return;
@@ -48,7 +48,7 @@ export const UserLifecycleSection: React.FC = () => {
   // Group users by lifecycle state
   const usersByState = LIFECYCLE_STATES.map(state => ({
     ...state,
-    users: users.filter(u => ((u as any).lifecycle_state || 'active') === state.value),
+    users: users.filter(u => (u.lifecycle_state || 'active') === state.value),
   }));
 
   return (
@@ -83,7 +83,7 @@ export const UserLifecycleSection: React.FC = () => {
                     </SelectTrigger>
                     <SelectContent>
                       {users.map((user) => {
-                        const state = getLifecycleInfo((user as any).lifecycle_state || 'active');
+                        const state = getLifecycleInfo(user.lifecycle_state || 'active');
                         return (
                           <SelectItem key={user.id} value={user.id}>
                             <div className="flex items-center gap-2">
