@@ -100,9 +100,10 @@ export const useAccessControl = () => {
     },
   });
 
-  // Create new role
+  // Create new role with default permissions
   const createRole = useMutation({
     mutationFn: async (role: Partial<CustomRole>) => {
+      // Create the role
       const { data, error } = await supabase
         .from('custom_roles')
         .insert({
@@ -118,11 +119,92 @@ export const useAccessControl = () => {
         .select()
         .single();
       if (error) throw error;
+
+      const newRoleId = data.id;
+
+      // Define default modules
+      const defaultModules = [
+        { module_key: 'dashboard', module_name: 'Dashboard' },
+        { module_key: 'leads', module_name: 'Leads' },
+        { module_key: 'closures', module_name: 'Closures' },
+        { module_key: 'delivery', module_name: 'Delivery' },
+        { module_key: 'calling_tracker', module_name: 'Calling Tracker' },
+        { module_key: 'performance', module_name: 'Performance' },
+        { module_key: 'targets', module_name: 'Targets' },
+        { module_key: 'incentives', module_name: 'Incentives' },
+        { module_key: 'settings', module_name: 'Settings' },
+        { module_key: 'integrations', module_name: 'Integrations' },
+        { module_key: 'ai_insights', module_name: 'AI Insights' },
+      ];
+
+      // Define default features
+      const defaultFeatures = [
+        { feature_key: 'leads_management', feature_name: 'Leads Management' },
+        { feature_key: 'closures_management', feature_name: 'Closures Management' },
+        { feature_key: 'delivery_management', feature_name: 'Delivery Management' },
+        { feature_key: 'user_management', feature_name: 'User Management' },
+        { feature_key: 'reports', feature_name: 'Reports' },
+        { feature_key: 'commissions', feature_name: 'Commissions' },
+        { feature_key: 'invoices', feature_name: 'Invoices' },
+        { feature_key: 'email', feature_name: 'Email' },
+      ];
+
+      // Define default field visibility entries
+      const defaultFields = [
+        { entity_type: 'lead', field_key: 'amount', field_label: 'Amount' },
+        { entity_type: 'lead', field_key: 'mobile', field_label: 'Mobile' },
+        { entity_type: 'lead', field_key: 'email', field_label: 'Email' },
+        { entity_type: 'closure', field_key: 'amount', field_label: 'Amount' },
+        { entity_type: 'closure', field_key: 'mobile', field_label: 'Mobile' },
+        { entity_type: 'closure', field_key: 'commission', field_label: 'Commission' },
+      ];
+
+      // Insert default module access (all disabled by default for new roles)
+      const moduleAccessEntries = defaultModules.map(m => ({
+        role_id: newRoleId,
+        module_key: m.module_key,
+        module_name: m.module_name,
+        has_access: false,
+      }));
+
+      await supabase.from('role_module_access').insert(moduleAccessEntries);
+
+      // Insert default feature permissions (all disabled by default)
+      const featureEntries = defaultFeatures.map(f => ({
+        role_id: newRoleId,
+        feature_key: f.feature_key,
+        feature_name: f.feature_name,
+        can_view: false,
+        can_create: false,
+        can_edit: false,
+        can_delete: false,
+        can_approve: false,
+        can_export: false,
+      }));
+
+      await supabase.from('role_feature_permissions').insert(featureEntries);
+
+      // Insert default field visibility (all visible by default)
+      const fieldEntries = defaultFields.map(f => ({
+        role_id: newRoleId,
+        entity_type: f.entity_type,
+        field_key: f.field_key,
+        field_label: f.field_label,
+        is_visible: true,
+        is_editable: true,
+        is_hidden: false,
+      }));
+
+      await supabase.from('role_field_visibility').insert(fieldEntries);
+
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['custom-roles'] });
-      toast({ title: 'Role created successfully' });
+      queryClient.invalidateQueries({ queryKey: ['role-module-access'] });
+      queryClient.invalidateQueries({ queryKey: ['role-feature-permissions'] });
+      queryClient.invalidateQueries({ queryKey: ['role-field-visibility'] });
+      toast({ title: 'Role created successfully with default permissions' });
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to create role', description: error.message, variant: 'destructive' });

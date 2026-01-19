@@ -324,25 +324,6 @@ export const UserManagementTab: React.FC = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2">
-                  <Label>Team</Label>
-                  <Select 
-                    value={newUser.primary_team_id || 'none'} 
-                    onValueChange={(val) => setNewUser({ ...newUser, primary_team_id: val === 'none' ? '' : val })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select team" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">None</SelectItem>
-                      {teams.map((team) => (
-                        <SelectItem key={team.id} value={team.id}>
-                          {team.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
               </div>
               <div className="space-y-2">
                 <Label>Start Date</Label>
