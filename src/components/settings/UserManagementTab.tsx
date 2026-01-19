@@ -59,9 +59,10 @@ export const UserManagementTab: React.FC = () => {
   });
 
   const filteredUsers = users.filter(user => {
-    const matchesSearch = user.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || user.user_status === statusFilter;
+    const matchesSearch = user.full_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.email?.toLowerCase().includes(searchQuery.toLowerCase());
+    const userStatus = user.user_status || (user.is_active === false ? 'disabled' : 'active');
+    const matchesStatus = statusFilter === 'all' || userStatus === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
@@ -319,10 +320,10 @@ export const UserManagementTab: React.FC = () => {
                     </Badge>
                   </TableCell>
                   <TableCell>{user.team_name || '-'}</TableCell>
-                  <TableCell className="capitalize">{user.pod}</TableCell>
+                  <TableCell className="capitalize">{user.pod || '-'}</TableCell>
                   <TableCell>
-                    <Badge className={STATUS_COLORS[user.user_status] || ''}>
-                      {user.user_status}
+                    <Badge className={STATUS_COLORS[user.user_status || 'active'] || ''}>
+                      {user.user_status || 'active'}
                     </Badge>
                   </TableCell>
                   <TableCell>{user.reports_to_name || '-'}</TableCell>
@@ -421,7 +422,7 @@ export const UserManagementTab: React.FC = () => {
                 <div className="space-y-2">
                   <Label>Status</Label>
                   <Select 
-                    value={selectedUser.user_status} 
+                    value={selectedUser.user_status || 'active'} 
                     onValueChange={(val: any) => setSelectedUser({ ...selectedUser, user_status: val })}
                   >
                     <SelectTrigger>
@@ -439,7 +440,7 @@ export const UserManagementTab: React.FC = () => {
                 <div className="space-y-2">
                   <Label>Pod</Label>
                   <Select 
-                    value={selectedUser.pod} 
+                    value={selectedUser.pod || 'india'} 
                     onValueChange={(val: any) => setSelectedUser({ ...selectedUser, pod: val })}
                   >
                     <SelectTrigger>
