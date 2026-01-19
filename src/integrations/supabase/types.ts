@@ -583,6 +583,51 @@ export type Database = {
           },
         ]
       }
+      captcha_settings: {
+        Row: {
+          always_show: boolean | null
+          created_at: string | null
+          enable_on_forgot_password: boolean | null
+          enable_on_invite_accept: boolean | null
+          enable_on_login: boolean | null
+          failed_attempts_threshold: number | null
+          id: string
+          is_enabled: boolean | null
+          provider: string | null
+          secret_key_encrypted: string | null
+          site_key: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          always_show?: boolean | null
+          created_at?: string | null
+          enable_on_forgot_password?: boolean | null
+          enable_on_invite_accept?: boolean | null
+          enable_on_login?: boolean | null
+          failed_attempts_threshold?: number | null
+          id?: string
+          is_enabled?: boolean | null
+          provider?: string | null
+          secret_key_encrypted?: string | null
+          site_key?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          always_show?: boolean | null
+          created_at?: string | null
+          enable_on_forgot_password?: boolean | null
+          enable_on_invite_accept?: boolean | null
+          enable_on_login?: boolean | null
+          failed_attempts_threshold?: number | null
+          id?: string
+          is_enabled?: boolean | null
+          provider?: string | null
+          secret_key_encrypted?: string | null
+          site_key?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           content: string
@@ -1688,6 +1733,102 @@ export type Database = {
           },
         ]
       }
+      email_queue: {
+        Row: {
+          attempt_count: number | null
+          closure_id: string | null
+          created_at: string | null
+          created_by: string | null
+          email_type: string
+          error_details: Json | null
+          error_message: string | null
+          from_email: string | null
+          from_name: string | null
+          html_body: string
+          id: string
+          last_attempt_at: string | null
+          lead_id: string | null
+          max_attempts: number | null
+          metadata: Json | null
+          next_retry_at: string | null
+          priority: number | null
+          recipient_email: string
+          recipient_name: string | null
+          sent_at: string | null
+          status: Database["public"]["Enums"]["email_queue_status"] | null
+          subject: string
+          text_body: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          attempt_count?: number | null
+          closure_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          email_type: string
+          error_details?: Json | null
+          error_message?: string | null
+          from_email?: string | null
+          from_name?: string | null
+          html_body: string
+          id?: string
+          last_attempt_at?: string | null
+          lead_id?: string | null
+          max_attempts?: number | null
+          metadata?: Json | null
+          next_retry_at?: string | null
+          priority?: number | null
+          recipient_email: string
+          recipient_name?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["email_queue_status"] | null
+          subject: string
+          text_body?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          attempt_count?: number | null
+          closure_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          email_type?: string
+          error_details?: Json | null
+          error_message?: string | null
+          from_email?: string | null
+          from_name?: string | null
+          html_body?: string
+          id?: string
+          last_attempt_at?: string | null
+          lead_id?: string | null
+          max_attempts?: number | null
+          metadata?: Json | null
+          next_retry_at?: string | null
+          priority?: number | null
+          recipient_email?: string
+          recipient_name?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["email_queue_status"] | null
+          subject?: string
+          text_body?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_queue_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_queue_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exchange_rate_cache: {
         Row: {
           base_currency: string
@@ -2137,8 +2278,12 @@ export type Database = {
           id: string
           integration_name: string
           is_enabled: boolean | null
+          is_locked: boolean | null
           last_sync_at: string | null
           last_sync_status: string | null
+          lock_reason: string | null
+          locked_at: string | null
+          locked_by: string | null
           oauth_access_token: string | null
           oauth_expires_at: string | null
           oauth_refresh_token: string | null
@@ -2173,8 +2318,12 @@ export type Database = {
           id?: string
           integration_name: string
           is_enabled?: boolean | null
+          is_locked?: boolean | null
           last_sync_at?: string | null
           last_sync_status?: string | null
+          lock_reason?: string | null
+          locked_at?: string | null
+          locked_by?: string | null
           oauth_access_token?: string | null
           oauth_expires_at?: string | null
           oauth_refresh_token?: string | null
@@ -2209,8 +2358,12 @@ export type Database = {
           id?: string
           integration_name?: string
           is_enabled?: boolean | null
+          is_locked?: boolean | null
           last_sync_at?: string | null
           last_sync_status?: string | null
+          lock_reason?: string | null
+          locked_at?: string | null
+          locked_by?: string | null
           oauth_access_token?: string | null
           oauth_expires_at?: string | null
           oauth_refresh_token?: string | null
@@ -2938,6 +3091,42 @@ export type Database = {
           old_user_id?: string | null
           old_value?: Json | null
           reason?: string | null
+        }
+        Relationships: []
+      }
+      password_reset_tokens: {
+        Row: {
+          created_at: string | null
+          email: string
+          expires_at: string
+          id: string
+          is_used: boolean | null
+          request_ip: string | null
+          token_hash: string
+          used_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          email: string
+          expires_at: string
+          id?: string
+          is_used?: boolean | null
+          request_ip?: string | null
+          token_hash: string
+          used_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          email?: string
+          expires_at?: string
+          id?: string
+          is_used?: boolean | null
+          request_ip?: string | null
+          token_hash?: string
+          used_at?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -3949,6 +4138,48 @@ export type Database = {
         }
         Relationships: []
       }
+      security_audit_logs: {
+        Row: {
+          created_at: string | null
+          event_category: string
+          event_type: string
+          failure_reason: string | null
+          id: string
+          ip_address: string | null
+          metadata: Json | null
+          success: boolean | null
+          user_agent: string | null
+          user_email: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          event_category: string
+          event_type: string
+          failure_reason?: string | null
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          success?: boolean | null
+          user_agent?: string | null
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          event_category?: string
+          event_type?: string
+          failure_reason?: string | null
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          success?: boolean | null
+          user_agent?: string | null
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       service_performance: {
         Row: {
           actual_revenue: number | null
@@ -4471,6 +4702,51 @@ export type Database = {
         }
         Relationships: []
       }
+      user_invite_tokens: {
+        Row: {
+          accepted_at: string | null
+          created_at: string | null
+          email: string
+          expires_at: string
+          id: string
+          invite_status: string
+          invited_by: string | null
+          last_resent_at: string | null
+          resent_count: number | null
+          token_hash: string
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string | null
+          email: string
+          expires_at: string
+          id?: string
+          invite_status?: string
+          invited_by?: string | null
+          last_resent_at?: string | null
+          resent_count?: number | null
+          token_hash: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string | null
+          email?: string
+          expires_at?: string
+          id?: string
+          invite_status?: string
+          invited_by?: string | null
+          last_resent_at?: string | null
+          resent_count?: number | null
+          token_hash?: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_milestone_progress: {
         Row: {
           achieved: boolean | null
@@ -4869,6 +5145,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      check_rate_limit_v2: {
+        Args: {
+          p_action_type: string
+          p_identifier: string
+          p_max_requests: number
+          p_window_seconds: number
+        }
+        Returns: boolean
+      }
       check_service_dependencies: {
         Args: { p_service_id: string }
         Returns: {
@@ -4877,6 +5162,7 @@ export type Database = {
           sample_ids: string[]
         }[]
       }
+      expire_old_invite_tokens: { Args: never; Returns: undefined }
       expire_temporary_roles: { Args: never; Returns: undefined }
       get_next_sales_executive: { Args: never; Returns: string }
       get_user_effective_role: { Args: { p_user_id: string }; Returns: string }
@@ -4986,6 +5272,12 @@ export type Database = {
         | "incentive"
       dashboard_layout: "dense" | "visual"
       density_mode: "compact" | "comfortable"
+      email_queue_status:
+        | "queued"
+        | "processing"
+        | "sent"
+        | "failed"
+        | "cancelled"
       employee_status: "active" | "pip" | "exit" | "inactive"
       entity_status: "active" | "archived" | "locked" | "sync_failed"
       font_size: "small" | "medium" | "large"
@@ -5249,6 +5541,13 @@ export const Constants = {
       ],
       dashboard_layout: ["dense", "visual"],
       density_mode: ["compact", "comfortable"],
+      email_queue_status: [
+        "queued",
+        "processing",
+        "sent",
+        "failed",
+        "cancelled",
+      ],
       employee_status: ["active", "pip", "exit", "inactive"],
       entity_status: ["active", "archived", "locked", "sync_failed"],
       font_size: ["small", "medium", "large"],
