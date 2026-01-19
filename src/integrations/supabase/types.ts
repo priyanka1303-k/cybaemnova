@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_control_audit: {
+        Row: {
+          action_type: string
+          change_reason: string | null
+          changed_by: string
+          created_at: string | null
+          entity_id: string | null
+          entity_type: string
+          id: string
+          ip_address: string | null
+          new_values: Json | null
+          old_values: Json | null
+        }
+        Insert: {
+          action_type: string
+          change_reason?: string | null
+          changed_by: string
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          ip_address?: string | null
+          new_values?: Json | null
+          old_values?: Json | null
+        }
+        Update: {
+          action_type?: string
+          change_reason?: string | null
+          changed_by?: string
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          ip_address?: string | null
+          new_values?: Json | null
+          old_values?: Json | null
+        }
+        Relationships: []
+      }
       ai_action_log: {
         Row: {
           action_type: string
@@ -1236,6 +1275,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      custom_roles: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          display_order: number | null
+          id: string
+          is_active: boolean | null
+          is_system_role: boolean | null
+          role_key: string
+          role_name: string
+          role_type: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_system_role?: boolean | null
+          role_key: string
+          role_name: string
+          role_type: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_system_role?: boolean | null
+          role_key?: string
+          role_name?: string
+          role_type?: string
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       daily_call_logs: {
         Row: {
@@ -3138,62 +3219,80 @@ export type Database = {
           branch_id: string | null
           city: string | null
           created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
           email: string
           employee_status: Database["public"]["Enums"]["employee_status"] | null
           employee_title: string | null
+          end_date: string | null
           full_name: string
           id: string
           is_active: boolean | null
+          is_deleted: boolean | null
           mobile: string | null
           pod: Database["public"]["Enums"]["business_pod"] | null
+          primary_team_id: string | null
           reports_to: string | null
           salary: number | null
           services_owned: string[] | null
           start_date: string | null
           tenant_id: string | null
           updated_at: string
+          user_status: string | null
         }
         Insert: {
           branch_id?: string | null
           city?: string | null
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           email: string
           employee_status?:
             | Database["public"]["Enums"]["employee_status"]
             | null
           employee_title?: string | null
+          end_date?: string | null
           full_name: string
           id: string
           is_active?: boolean | null
+          is_deleted?: boolean | null
           mobile?: string | null
           pod?: Database["public"]["Enums"]["business_pod"] | null
+          primary_team_id?: string | null
           reports_to?: string | null
           salary?: number | null
           services_owned?: string[] | null
           start_date?: string | null
           tenant_id?: string | null
           updated_at?: string
+          user_status?: string | null
         }
         Update: {
           branch_id?: string | null
           city?: string | null
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           email?: string
           employee_status?:
             | Database["public"]["Enums"]["employee_status"]
             | null
           employee_title?: string | null
+          end_date?: string | null
           full_name?: string
           id?: string
           is_active?: boolean | null
+          is_deleted?: boolean | null
           mobile?: string | null
           pod?: Database["public"]["Enums"]["business_pod"] | null
+          primary_team_id?: string | null
           reports_to?: string | null
           salary?: number | null
           services_owned?: string[] | null
           start_date?: string | null
           tenant_id?: string | null
           updated_at?: string
+          user_status?: string | null
         }
         Relationships: [
           {
@@ -3201,6 +3300,13 @@ export type Database = {
             columns: ["branch_id"]
             isOneToOne: false
             referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_primary_team_id_fkey"
+            columns: ["primary_team_id"]
+            isOneToOne: false
+            referencedRelation: "sales_teams"
             referencedColumns: ["id"]
           },
           {
@@ -3379,6 +3485,144 @@ export type Database = {
         }
         Relationships: []
       }
+      role_feature_permissions: {
+        Row: {
+          can_approve: boolean | null
+          can_create: boolean | null
+          can_delete: boolean | null
+          can_edit: boolean | null
+          can_export: boolean | null
+          can_view: boolean | null
+          created_at: string | null
+          feature_key: string
+          feature_name: string
+          id: string
+          role_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          can_approve?: boolean | null
+          can_create?: boolean | null
+          can_delete?: boolean | null
+          can_edit?: boolean | null
+          can_export?: boolean | null
+          can_view?: boolean | null
+          created_at?: string | null
+          feature_key: string
+          feature_name: string
+          id?: string
+          role_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          can_approve?: boolean | null
+          can_create?: boolean | null
+          can_delete?: boolean | null
+          can_edit?: boolean | null
+          can_export?: boolean | null
+          can_view?: boolean | null
+          created_at?: string | null
+          feature_key?: string
+          feature_name?: string
+          id?: string
+          role_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_feature_permissions_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "custom_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      role_field_visibility: {
+        Row: {
+          created_at: string | null
+          entity_type: string
+          field_key: string
+          field_label: string
+          id: string
+          is_editable: boolean | null
+          is_hidden: boolean | null
+          is_visible: boolean | null
+          role_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          entity_type: string
+          field_key: string
+          field_label: string
+          id?: string
+          is_editable?: boolean | null
+          is_hidden?: boolean | null
+          is_visible?: boolean | null
+          role_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          entity_type?: string
+          field_key?: string
+          field_label?: string
+          id?: string
+          is_editable?: boolean | null
+          is_hidden?: boolean | null
+          is_visible?: boolean | null
+          role_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_field_visibility_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "custom_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      role_module_access: {
+        Row: {
+          created_at: string | null
+          has_access: boolean | null
+          id: string
+          module_key: string
+          module_name: string
+          role_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          has_access?: boolean | null
+          id?: string
+          module_key: string
+          module_name: string
+          role_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          has_access?: boolean | null
+          id?: string
+          module_key?: string
+          module_name?: string
+          role_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_module_access_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "custom_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sales_team_members: {
         Row: {
           created_at: string | null
@@ -3420,28 +3664,37 @@ export type Database = {
       sales_teams: {
         Row: {
           created_at: string | null
+          created_by: string | null
           description: string | null
           id: string
           is_active: boolean | null
           name: string
+          pod: string | null
+          services_owned: string[] | null
           team_lead_id: string | null
           updated_at: string | null
         }
         Insert: {
           created_at?: string | null
+          created_by?: string | null
           description?: string | null
           id?: string
           is_active?: boolean | null
           name: string
+          pod?: string | null
+          services_owned?: string[] | null
           team_lead_id?: string | null
           updated_at?: string | null
         }
         Update: {
           created_at?: string | null
+          created_by?: string | null
           description?: string | null
           id?: string
           is_active?: boolean | null
           name?: string
+          pod?: string | null
+          services_owned?: string[] | null
           team_lead_id?: string | null
           updated_at?: string | null
         }
@@ -3891,6 +4144,38 @@ export type Database = {
         }
         Relationships: []
       }
+      user_secondary_roles: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          id: string
+          role_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          role_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          role_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_secondary_roles_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "custom_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_status: {
         Row: {
           id: string
@@ -4166,6 +4451,14 @@ export type Database = {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
       }
+      has_feature_permission: {
+        Args: { p_action: string; p_feature_key: string; p_user_id: string }
+        Returns: boolean
+      }
+      has_module_access: {
+        Args: { p_module_key: string; p_user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -4179,6 +4472,10 @@ export type Database = {
       }
       is_chat_room_admin: {
         Args: { _room_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_field_visible: {
+        Args: { p_entity_type: string; p_field_key: string; p_user_id: string }
         Returns: boolean
       }
     }

@@ -1,0 +1,256 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { toast } from '@/hooks/use-toast';
+
+export interface EnhancedUser {
+  id: string;
+  email: string;
+  full_name: string;
+  mobile: string | null;
+  pod: string;
+  reports_to: string | null;
+  user_status: 'active' | 'disabled' | 'exit';
+  start_date: string | null;
+  end_date: string | null;
+  is_deleted: boolean;
+  primary_team_id: string | null;
+  created_at: string;
+  updated_at: string;
+  role?: string;
+  reports_to_name?: string;
+  team_name?: string;
+}
+
+export interface UserSecondaryRole {
+  id: string;
+  user_id: string;
+  role_id: string;
+  role_name?: string;
+}
+
+export const useEnhancedUsers = () => {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  // Fetch all users with enhanced fields
+  const { data: users = [], isLoading } = useQuery({
+    queryKey: ['enhanced-users'],
+    queryFn: async () => {
+      const { data: profiles, error } = await supabase
+        .from('profiles')
+        .select(`
+          *,
+          reports_to_profile:profiles!profiles_reports_to_fkey(full_name),
+          primary_team:sales_teams(name)
+        `)
+        .eq('is_deleted', false)
+        .order('full_name');
+      
+      if (error) throw error;
+
+      // Get user roles
+      const { data: userRoles } = await supabase
+        .from('user_roles')
+        .select('user_id, role');
+
+      const roleMap = new Map(userRoles?.map(r => [r.user_id, r.role]) || []);
+
+      return (profiles || []).map(p => ({
+        ...p,
+        role: roleMap.get(p.id),
+        reports_to_name: (p as any).reports_to_profile?.full_name,
+        team_name: (p as any).primary_team?.name,
+      })) as EnhancedUser[];
+    },
+  });
+
+  // Fetch secondary roles for a user
+  const getUserSecondaryRoles = async (userId: string): Promise<UserSecondaryRole[]> => {
+    const { data, error } = await supabase
+      .from('user_secondary_roles')
+      .select(`
+        *,
+        custom_roles(role_name)
+      `)
+      .eq('user_id', userId);
+    
+    if (error) throw error;
+    return (data || []).map(r => ({
+      ...r,
+      role_name: (r as any).custom_roles?.role_name,
+    }));
+  };
+
+  // Create user
+  const createUser = useMutation({
+    mutationFn: async (userData: {
+      email: string;
+      password: string;
+      full_name: string;
+      mobile?: string;
+      role: string;
+      pod?: string;
+      reports_to?: string;
+      primary_team_id?: string;
+      start_date?: string;
+    }) => {
+      // Call edge function to create user
+      const { data, error } = await supabase.functions.invoke('create-user', {
+        body: userData,
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['enhanced-users'] });
+      toast({ title: 'User created successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to create user', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  // Update user
+  const updateUser = useMutation({
+    mutationFn: async ({ id, ...updates }: Partial<EnhancedUser> & { id: string }) => {
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          full_name: updates.full_name,
+          mobile: updates.mobile,
+          pod: updates.pod as any,
+          reports_to: updates.reports_to,
+          user_status: updates.user_status as any,
+          start_date: updates.start_date,
+          end_date: updates.end_date,
+          primary_team_id: updates.primary_team_id,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', id);
+      if (error) throw error;
+
+      // Update role if provided
+      if (updates.role) {
+        const { error: roleError } = await supabase
+          .from('user_roles')
+          .update({ role: updates.role as any })
+          .eq('user_id', id);
+        if (roleError) throw roleError;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['enhanced-users'] });
+      toast({ title: 'User updated successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to update user', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  // Disable user
+  const disableUser = useMutation({
+    mutationFn: async (userId: string) => {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ user_status: 'disabled', updated_at: new Date().toISOString() })
+        .eq('id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['enhanced-users'] });
+      toast({ title: 'User disabled' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to disable user', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  // Reactivate user
+  const reactivateUser = useMutation({
+    mutationFn: async (userId: string) => {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ user_status: 'active', end_date: null, updated_at: new Date().toISOString() })
+        .eq('id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['enhanced-users'] });
+      toast({ title: 'User reactivated' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to reactivate user', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  // Soft delete user
+  const softDeleteUser = useMutation({
+    mutationFn: async (userId: string) => {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ 
+          is_deleted: true, 
+          user_status: 'exit',
+          deleted_at: new Date().toISOString(),
+          deleted_by: user?.id,
+          end_date: new Date().toISOString().split('T')[0],
+        })
+        .eq('id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['enhanced-users'] });
+      toast({ title: 'User removed' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to remove user', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  // Add secondary role
+  const addSecondaryRole = useMutation({
+    mutationFn: async ({ userId, roleId }: { userId: string; roleId: string }) => {
+      const { error } = await supabase
+        .from('user_secondary_roles')
+        .insert({ user_id: userId, role_id: roleId, created_by: user?.id });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({ title: 'Secondary role added' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to add role', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  // Remove secondary role
+  const removeSecondaryRole = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('user_secondary_roles')
+        .delete()
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({ title: 'Secondary role removed' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to remove role', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  return {
+    users,
+    isLoading,
+    createUser,
+    updateUser,
+    disableUser,
+    reactivateUser,
+    softDeleteUser,
+    addSecondaryRole,
+    removeSecondaryRole,
+    getUserSecondaryRoles,
+  };
+};
