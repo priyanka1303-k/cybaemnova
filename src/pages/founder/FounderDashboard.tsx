@@ -7,6 +7,7 @@ import { useTeamManagement } from '@/hooks/useTeamManagement';
 import { useDeliverySla } from '@/hooks/useDeliverySla';
 import { formatCurrency } from '@/lib/formatters';
 import { AIInsightsCard } from '@/components/dashboard/AIInsightsCard';
+import { Skeleton } from '@/components/ui/skeleton';
 import { 
   DollarSign, 
   Users, 
@@ -14,48 +15,106 @@ import {
   AlertTriangle, 
   Target,
   ArrowUpRight,
-  ArrowDownRight,
-  Briefcase
+  Briefcase,
+  Clock,
+  CheckCircle
 } from 'lucide-react';
 import { startOfMonth, format } from 'date-fns';
 
 const FounderDashboard: React.FC = () => {
-  const { closures } = useClosures();
-  const { teamMembers } = useTeamManagement();
-  const { slaItems } = useDeliverySla();
+  const { closures, isLoading: closuresLoading } = useClosures();
+  const { teamMembers, isLoading: teamLoading } = useTeamManagement();
+  const { slaItems, isLoading: slaLoading } = useDeliverySla();
 
-  // Calculate current month metrics
+  const isLoading = closuresLoading || teamLoading || slaLoading;
+
+  // Calculate current month metrics with safe defaults
   const currentMonth = startOfMonth(new Date());
-  const currentMonthClosures = closures.filter(c => 
-    new Date(c.created_at) >= currentMonth
+  const currentMonthClosures = (closures || []).filter(c => 
+    c?.created_at && new Date(c.created_at) >= currentMonth
   );
 
-  const totalRevenue = currentMonthClosures.reduce((sum, c) => sum + c.amount, 0);
+  // Total Revenue = All deals this month (regardless of payment status)
+  const totalRevenue = currentMonthClosures.reduce((sum, c) => sum + (c?.amount || 0), 0);
+  
+  // Cash Collected = Only received payments
   const cashCollected = currentMonthClosures
-    .filter(c => c.payment_status === 'received')
-    .reduce((sum, c) => sum + c.amount, 0);
+    .filter(c => c?.payment_status === 'received')
+    .reduce((sum, c) => sum + (c?.amount || 0), 0);
 
-  const totalSalary = teamMembers.reduce((sum, m) => sum + (m.salary || 0), 0);
+  // Salary calculation with safe defaults
+  const totalSalary = (teamMembers || []).reduce((sum, m) => sum + (m?.salary || 0), 0);
   const salaryPercentage = totalRevenue > 0 ? (totalSalary / totalRevenue) * 100 : 0;
 
-  // Team stats
-  const activeTeam = teamMembers.filter(m => m.employee_status === 'active').length;
-  const redAlerts = teamMembers.filter(m => m.employee_status === 'pip' || m.employee_status === 'exit').length;
-  const indiaTeam = teamMembers.filter(m => m.pod === 'india').length;
-  const globalTeam = teamMembers.filter(m => m.pod === 'global').length;
+  // Team stats with null-safe checks
+  const activeTeam = (teamMembers || []).filter(m => 
+    m?.employee_status === 'active' || m?.employee_status === null
+  ).length;
+  
+  const redAlerts = (teamMembers || []).filter(m => 
+    m?.employee_status === 'pip' || m?.employee_status === 'exit'
+  ).length;
+  
+  // Pod stats - count members with pod set, others go to "unassigned"
+  const indiaTeam = (teamMembers || []).filter(m => m?.pod === 'india').length;
+  const globalTeam = (teamMembers || []).filter(m => m?.pod === 'global').length;
+  const unassignedTeam = (teamMembers || []).filter(m => !m?.pod).length;
 
-  // SLA stats
-  const pendingSla = slaItems.filter(s => s.sla_status === 'pending').length;
-  const delayedSla = slaItems.filter(s => s.sla_status === 'delayed').length;
+  // SLA stats - handle different status values
+  const pendingSla = (slaItems || []).filter(s => 
+    !s?.website_live_time && s?.sla_status !== 'on_time' && s?.sla_status !== 'delayed'
+  ).length;
+  const delayedSla = (slaItems || []).filter(s => s?.sla_status === 'delayed').length;
+  const onTimeSla = (slaItems || []).filter(s => s?.sla_status === 'on_time').length;
+  const totalSlaComplete = onTimeSla + delayedSla;
 
-  // Founder focus item
-  const founderFocus = redAlerts > 0 
-    ? `${redAlerts} team member(s) on PIP/Exit - Review required`
-    : delayedSla > 0
-    ? `${delayedSla} SLA breach(es) - Delivery review needed`
-    : salaryPercentage > 40
-    ? `Salary at ${salaryPercentage.toFixed(0)}% of revenue - Cost optimization needed`
-    : 'All metrics healthy - Focus on growth';
+  // SLA compliance rate
+  const slaComplianceRate = totalSlaComplete > 0 
+    ? ((onTimeSla / totalSlaComplete) * 100).toFixed(0) 
+    : '100';
+
+  // Founder focus item - prioritized alerts
+  const founderFocus = (() => {
+    if (redAlerts > 0) {
+      return `${redAlerts} team member(s) on PIP/Exit - Review required`;
+    }
+    if (delayedSla > 0) {
+      return `${delayedSla} SLA breach(es) - Delivery review needed`;
+    }
+    if (salaryPercentage > 40 && totalRevenue > 0) {
+      return `Salary at ${salaryPercentage.toFixed(0)}% of revenue - Cost optimization needed`;
+    }
+    if (totalRevenue === 0) {
+      return 'No revenue this month - Focus on sales pipeline';
+    }
+    return 'All metrics healthy - Focus on growth';
+  })();
+
+  // Calculate India vs Global revenue split
+  const indiaRevenue = currentMonthClosures.reduce((sum, c) => {
+    // If we had pod on closure, we'd use it - for now, count all as unassigned
+    return sum + (c?.amount || 0);
+  }, 0);
+
+  if (isLoading) {
+    return (
+      <FounderLayout>
+        <div className="mb-6">
+          <Skeleton className="h-8 w-64 mb-2" />
+          <Skeleton className="h-4 w-48" />
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          {[1, 2, 3, 4].map(i => (
+            <Card key={i}>
+              <CardContent className="pt-6">
+                <Skeleton className="h-16 w-full" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </FounderLayout>
+    );
+  }
 
   return (
     <FounderLayout>
@@ -90,9 +149,9 @@ const FounderDashboard: React.FC = () => {
                 <DollarSign className="w-6 h-6 text-green-500" />
               </div>
             </div>
-            <div className="mt-2 flex items-center text-xs text-success">
+            <div className="mt-2 flex items-center text-xs text-green-600">
               <ArrowUpRight className="w-3 h-3 mr-1" />
-              <span>Current month</span>
+              <span>{currentMonthClosures.length} deals this month</span>
             </div>
           </CardContent>
         </Card>
@@ -109,7 +168,7 @@ const FounderDashboard: React.FC = () => {
               </div>
             </div>
             <div className="mt-2 flex items-center text-xs text-muted-foreground">
-              <span>{totalRevenue > 0 ? ((cashCollected / totalRevenue) * 100).toFixed(0) : 0}% of revenue</span>
+              <span>{totalRevenue > 0 ? ((cashCollected / totalRevenue) * 100).toFixed(0) : 0}% of revenue collected</span>
             </div>
           </CardContent>
         </Card>
@@ -119,14 +178,16 @@ const FounderDashboard: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Salary % of Revenue</p>
-                <p className="text-2xl font-bold">{salaryPercentage.toFixed(1)}%</p>
+                <p className="text-2xl font-bold">
+                  {totalRevenue > 0 ? salaryPercentage.toFixed(1) : '0.0'}%
+                </p>
               </div>
-              <div className={`p-3 rounded-full ${salaryPercentage > 40 ? 'bg-warning/10' : 'bg-success/10'}`}>
-                <Users className={`w-6 h-6 ${salaryPercentage > 40 ? 'text-warning' : 'text-success'}`} />
+              <div className={`p-3 rounded-full ${salaryPercentage > 40 && totalRevenue > 0 ? 'bg-amber-500/10' : 'bg-green-500/10'}`}>
+                <Users className={`w-6 h-6 ${salaryPercentage > 40 && totalRevenue > 0 ? 'text-amber-500' : 'text-green-500'}`} />
               </div>
             </div>
             <div className="mt-2 flex items-center text-xs text-muted-foreground">
-              <span>{formatCurrency(totalSalary)} total salary</span>
+              <span>{formatCurrency(totalSalary)} total salary cost</span>
             </div>
           </CardContent>
         </Card>
@@ -136,14 +197,14 @@ const FounderDashboard: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">RED Alerts</p>
-                <p className="text-2xl font-bold">{redAlerts}</p>
+                <p className="text-2xl font-bold">{redAlerts + delayedSla}</p>
               </div>
-              <div className={`p-3 rounded-full ${redAlerts > 0 ? 'bg-destructive/10' : 'bg-success/10'}`}>
-                <AlertTriangle className={`w-6 h-6 ${redAlerts > 0 ? 'text-destructive' : 'text-success'}`} />
+              <div className={`p-3 rounded-full ${(redAlerts + delayedSla) > 0 ? 'bg-red-500/10' : 'bg-green-500/10'}`}>
+                <AlertTriangle className={`w-6 h-6 ${(redAlerts + delayedSla) > 0 ? 'text-red-500' : 'text-green-500'}`} />
               </div>
             </div>
             <div className="mt-2 flex items-center text-xs text-muted-foreground">
-              <span>People & services</span>
+              <span>{redAlerts} people, {delayedSla} SLA breaches</span>
             </div>
           </CardContent>
         </Card>
@@ -159,18 +220,16 @@ const FounderDashboard: React.FC = () => {
           <CardContent>
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <span className="text-sm text-muted-foreground">Team Size</span>
+                <span className="text-sm text-muted-foreground">Assigned Members</span>
                 <span className="font-medium">{indiaTeam}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-muted-foreground">Closures (This Month)</span>
-                <span className="font-medium">
-                  {currentMonthClosures.length}
-                </span>
+                <span className="font-medium">{currentMonthClosures.length}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-muted-foreground">Revenue</span>
-                <span className="font-semibold text-success">{formatCurrency(totalRevenue)}</span>
+                <span className="font-semibold text-green-600">{formatCurrency(totalRevenue)}</span>
               </div>
             </div>
           </CardContent>
@@ -184,7 +243,7 @@ const FounderDashboard: React.FC = () => {
           <CardContent>
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <span className="text-sm text-muted-foreground">Team Size</span>
+                <span className="text-sm text-muted-foreground">Assigned Members</span>
                 <span className="font-medium">{globalTeam}</span>
               </div>
               <div className="flex justify-between items-center">
@@ -193,15 +252,22 @@ const FounderDashboard: React.FC = () => {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-muted-foreground">Revenue</span>
-                <span className="font-semibold text-success">{formatCurrency(0)}</span>
+                <span className="font-semibold text-green-600">{formatCurrency(0)}</span>
               </div>
             </div>
+            {unassignedTeam > 0 && (
+              <div className="mt-3 pt-3 border-t">
+                <p className="text-xs text-muted-foreground">
+                  {unassignedTeam} team member(s) not assigned to any pod
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
 
       {/* Quick Stats Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <Card className="bg-muted/50">
           <CardContent className="py-4">
             <div className="flex items-center gap-3">
@@ -229,19 +295,19 @@ const FounderDashboard: React.FC = () => {
         <Card className="bg-muted/50">
           <CardContent className="py-4">
             <div className="flex items-center gap-3">
-              <Target className="w-5 h-5 text-warning" />
+              <CheckCircle className="w-5 h-5 text-green-500" />
               <div>
-                <p className="text-xl font-bold">{pendingSla}</p>
-                <p className="text-xs text-muted-foreground">Pending SLAs</p>
+                <p className="text-xl font-bold">{slaComplianceRate}%</p>
+                <p className="text-xs text-muted-foreground">SLA Compliance</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className={`${delayedSla > 0 ? 'bg-destructive/10' : 'bg-muted/50'}`}>
+        <Card className={`${delayedSla > 0 ? 'bg-red-500/10' : 'bg-muted/50'}`}>
           <CardContent className="py-4">
             <div className="flex items-center gap-3">
-              <AlertTriangle className={`w-5 h-5 ${delayedSla > 0 ? 'text-destructive' : 'text-muted-foreground'}`} />
+              <Clock className={`w-5 h-5 ${delayedSla > 0 ? 'text-red-500' : 'text-muted-foreground'}`} />
               <div>
                 <p className="text-xl font-bold">{delayedSla}</p>
                 <p className="text-xs text-muted-foreground">Delayed SLAs</p>
