@@ -77,7 +77,7 @@ export const useRoleGovernance = () => {
   const { data: roleTemplates = [], isLoading: templatesLoading } = useQuery({
     queryKey: ['role-templates'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('role_templates')
         .select('*')
         .eq('is_active', true)
@@ -91,7 +91,7 @@ export const useRoleGovernance = () => {
   const { data: temporaryAssignments = [], isLoading: assignmentsLoading } = useQuery({
     queryKey: ['temporary-role-assignments'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('temporary_role_assignments')
         .select(`
           *,
@@ -112,7 +112,7 @@ export const useRoleGovernance = () => {
   const { data: validationRules = [], isLoading: rulesLoading } = useQuery({
     queryKey: ['permission-validation-rules'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('permission_validation_rules')
         .select('*')
         .eq('is_active', true);
@@ -125,7 +125,7 @@ export const useRoleGovernance = () => {
   const { data: auditLogs = [], isLoading: auditLoading } = useQuery({
     queryKey: ['role-governance-audit'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('role_governance_audit')
         .select('*')
         .order('created_at', { ascending: false })
@@ -182,7 +182,7 @@ export const useRoleGovernance = () => {
       }
 
       // Log to governance audit
-      await supabase.from('role_governance_audit').insert({
+      await (supabase as any).from('role_governance_audit').insert({
         action_type: 'ROLE_CREATED_FROM_TEMPLATE',
         entity_type: 'custom_roles',
         entity_id: newRole.id,
@@ -221,7 +221,7 @@ export const useRoleGovernance = () => {
       endDatetime: string;
       reason?: string;
     }) => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('temporary_role_assignments')
         .insert({
           user_id: userId,
@@ -239,7 +239,7 @@ export const useRoleGovernance = () => {
       if (error) throw error;
 
       // Log to governance audit
-      await supabase.from('role_governance_audit').insert({
+      await (supabase as any).from('role_governance_audit').insert({
         action_type: 'TEMPORARY_ROLE_ASSIGNED',
         entity_type: 'temporary_role_assignments',
         entity_id: data.id,
@@ -263,7 +263,7 @@ export const useRoleGovernance = () => {
   // Revoke temporary role
   const revokeTemporaryRole = useMutation({
     mutationFn: async (assignmentId: string) => {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('temporary_role_assignments')
         .update({
           is_active: false,
@@ -276,7 +276,7 @@ export const useRoleGovernance = () => {
       if (error) throw error;
 
       // Log to governance audit
-      await supabase.from('role_governance_audit').insert({
+      await (supabase as any).from('role_governance_audit').insert({
         action_type: 'TEMPORARY_ROLE_REVOKED',
         entity_type: 'temporary_role_assignments',
         entity_id: assignmentId,
@@ -337,7 +337,7 @@ export const useRoleGovernance = () => {
       if (error) throw error;
 
       // Log to governance audit
-      await supabase.from('role_governance_audit').insert({
+      await (supabase as any).from('role_governance_audit').insert({
         action_type: 'USER_LIFECYCLE_CHANGED',
         entity_type: 'profiles',
         entity_id: userId,
