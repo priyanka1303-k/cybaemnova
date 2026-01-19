@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
+import ModeSwitcher from './ModeSwitcher';
 
 const Sidebar: React.FC = () => {
   const location = useLocation();
@@ -74,7 +75,7 @@ const Sidebar: React.FC = () => {
   return (
     <aside className="fixed left-0 top-0 h-screen w-64 bg-sidebar flex flex-col z-50">
       <div className="p-6 border-b border-sidebar-border">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 rounded-xl bg-sidebar-primary flex items-center justify-center">
             <Globe className="w-5 h-5 text-sidebar-primary-foreground" />
           </div>
@@ -83,6 +84,7 @@ const Sidebar: React.FC = () => {
             <p className="text-xs text-sidebar-foreground/60">CRM</p>
           </div>
         </div>
+        {role === 'admin' && <ModeSwitcher />}
       </div>
 
       <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
