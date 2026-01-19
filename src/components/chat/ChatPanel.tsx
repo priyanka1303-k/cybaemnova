@@ -7,6 +7,8 @@ import NewChatDialog from './NewChatDialog';
 import CallOverlay from './CallOverlay';
 import { useUserStatus, useUserPresence, UserStatusType } from '@/hooks/useUserStatus';
 import { useCallLogs } from '@/hooks/useCallLogs';
+import { useAuth } from '@/contexts/AuthContext';
+import { useAccessControl } from '@/hooks/useAccessControl';
 import { MessageCircle, Circle, Minus, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -20,9 +22,18 @@ const ChatPanel: React.FC = () => {
   const [callReceiverId, setCallReceiverId] = useState<string | null>(null);
   const { updateStatus, getStatusColor } = useUserStatus();
   const { initiateCall, endCall } = useCallLogs();
+  const { user, isActive, lifecycleState } = useAuth();
+  const { hasModuleAccess } = useAccessControl();
 
   // Set user presence when chat panel mounts
   useUserPresence();
+
+  // ROLE-BASED ACCESS: Hide chat for unauthenticated, inactive, or exited users
+  // Also check module access if configured
+  const canAccessChat = user && 
+    isActive && 
+    lifecycleState !== 'exited' && 
+    lifecycleState !== 'disabled';
 
   const handleSelectRoom = (roomId: string, roomName: string) => {
     setSelectedRoomId(roomId);
@@ -63,6 +74,11 @@ const ChatPanel: React.FC = () => {
     { value: 'away', label: 'Away' },
     { value: 'offline', label: 'Appear Offline' },
   ];
+
+  // STEP 1: Hide chat entirely for unauthorized users
+  if (!canAccessChat) {
+    return null;
+  }
 
   // Floating chat button when closed
   if (!isOpen) {

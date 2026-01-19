@@ -15,6 +15,7 @@ export interface UserWithRole {
   created_at: string;
   role: AppRole;
   branch_name?: string;
+  lifecycle_state?: string | null;
 }
 
 export const ROLE_LABELS: Record<AppRole, string> = {
@@ -32,7 +33,7 @@ export const useUsers = () => {
   const { data: users = [], isLoading, error } = useQuery({
     queryKey: ['users'],
     queryFn: async () => {
-      // Fetch profiles with their roles - include all for admin views
+      // Fetch profiles with their roles - include lifecycle_state for filtering
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
         .select('*, branches(name)')
@@ -62,6 +63,7 @@ export const useUsers = () => {
           created_at: profile.created_at,
           role: (userRole?.role as AppRole) || 'sales_executive',
           branch_name: profile.branches?.name,
+          lifecycle_state: profile.lifecycle_state,
         };
       });
 
@@ -69,8 +71,12 @@ export const useUsers = () => {
     },
   });
 
-  // Get only active users for assignment dropdowns (excludes disabled/deleted)
-  const activeUsers = users.filter(u => u.is_active);
+  // Get only active users for assignment dropdowns (excludes disabled/deleted/exited)
+  const activeUsers = users.filter(u => 
+    u.is_active && 
+    u.lifecycle_state !== 'exited' && 
+    u.lifecycle_state !== 'disabled'
+  );
 
   // Get users by role for specific dropdowns
   const getUsersByRole = (role: AppRole) => activeUsers.filter(u => u.role === role);
