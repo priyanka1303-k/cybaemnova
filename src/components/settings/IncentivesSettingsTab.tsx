@@ -47,34 +47,34 @@ export const IncentivesSettingsTab: React.FC = () => {
   const [newTeam, setNewTeam] = useState({ name: '', description: '', team_lead_id: '' });
   const [newTeamRule, setNewTeamRule] = useState({
     team_id: '',
-    period_type: 'monthly' as const,
-    target_type: 'revenue' as const,
+    period_type: 'monthly' as 'monthly' | 'quarterly' | 'yearly',
+    target_type: 'revenue' as 'revenue' | 'deals',
     target_value: 0,
-    incentive_type: 'percentage' as const,
+    incentive_type: 'percentage' as 'percentage' | 'fixed',
     incentive_value: 0,
-    distribution_type: 'equal' as const,
+    distribution_type: 'equal' as 'equal' | 'performance_weighted' | 'custom',
     is_active: true,
   });
   const [newPeriodRule, setNewPeriodRule] = useState({
-    period_type: 'quarterly' as const,
+    period_type: 'quarterly' as 'monthly' | 'quarterly' | 'yearly',
     rule_name: '',
-    target_type: 'revenue' as const,
+    target_type: 'revenue' as 'revenue' | 'deals',
     slabs: [] as Array<{ min: number; max: number | null; percentage?: number; fixed?: number; label: string }>,
     carry_forward_enabled: false,
     carry_forward_percentage: 0,
     is_active: true,
   });
   const [newBadge, setNewBadge] = useState({
-    badge_type: 'custom' as const,
+    badge_type: 'custom' as 'top_closer' | 'consistency_star' | 'team_player' | 'milestone' | 'custom',
     name: '',
     description: '',
     points_value: 0,
-    criteria: {},
+    criteria: {} as Record<string, unknown>,
     is_active: true,
     icon_url: null as string | null,
   });
 
-  const salesUsers = users.filter(u => u.role === 'sales' as const);
+  const salesUsers = users.filter(u => u.role === 'sales_executive');
   const isLoading = teamsLoading || periodLoading || gamificationLoading || analyticsLoading;
   const pendingSuggestions = getPendingSuggestions();
   const lowConfidenceSuggestions = getLowConfidenceSuggestions();
@@ -122,11 +122,11 @@ export const IncentivesSettingsTab: React.FC = () => {
   const handleCreateBadge = async () => {
     await createBadge.mutateAsync(newBadge);
     setNewBadge({
-      badge_type: 'custom',
+      badge_type: 'custom' as 'top_closer' | 'consistency_star' | 'team_player' | 'milestone' | 'custom',
       name: '',
       description: '',
       points_value: 0,
-      criteria: {},
+      criteria: {} as Record<string, unknown>,
       is_active: true,
       icon_url: null,
     });
