@@ -53,7 +53,7 @@ interface ConvertCallDialogProps {
 }
 
 const leadSchema = z.object({
-  client_category: z.enum(['new_business', 'existing_business', 'startup', 'enterprise'] as const),
+  client_category: z.enum(['local_service', 'clinic', 'real_estate', 'restaurant', 'coaching', 'manufacturer'] as const),
   interested_services: z.array(z.string()).min(1, 'Select at least one service'),
   expected_amount: z.coerce.number().min(0).optional(),
   expected_currency: z.string().optional(),
@@ -69,7 +69,7 @@ const leadSchema = z.object({
 });
 
 const dealSchema = z.object({
-  client_category: z.enum(['new_business', 'existing_business', 'startup', 'enterprise'] as const),
+  client_category: z.enum(['local_service', 'clinic', 'real_estate', 'restaurant', 'coaching', 'manufacturer'] as const),
   selected_services: z.array(z.string()).min(1, 'Select at least one service'),
   amount: z.coerce.number().min(1, 'Deal amount is required'),
   currency: z.string().default('INR'),
@@ -106,7 +106,7 @@ export const ConvertCallDialog: React.FC<ConvertCallDialogProps> = ({
   const leadForm = useForm<LeadFormData>({
     resolver: zodResolver(leadSchema),
     defaultValues: {
-      client_category: 'new_business',
+      client_category: 'local_service',
       interested_services: [],
       expected_amount: 0,
       expected_currency: 'INR',
@@ -124,7 +124,7 @@ export const ConvertCallDialog: React.FC<ConvertCallDialogProps> = ({
   const dealForm = useForm<DealFormData>({
     resolver: zodResolver(dealSchema),
     defaultValues: {
-      client_category: 'new_business',
+      client_category: 'local_service',
       selected_services: [],
       amount: 0,
       currency: 'INR',
@@ -192,7 +192,7 @@ export const ConvertCallDialog: React.FC<ConvertCallDialogProps> = ({
         contact_person: callData.contact_person || callData.business_name,
         mobile: callData.mobile,
         city: callData.city || 'Unknown',
-        lead_source: 'calling' as const,
+        lead_source: 'telecalling' as const,
         client_category: data.client_category,
         interested_services: data.interested_services,
         expected_amount: data.expected_amount,
