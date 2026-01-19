@@ -1,0 +1,529 @@
+import React, { useState } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { useEnhancedUsers, EnhancedUser } from '@/hooks/useEnhancedUsers';
+import { useAccessControl } from '@/hooks/useAccessControl';
+import { useTeamManagement } from '@/hooks/useTeamManagement';
+import { Plus, MoreVertical, Loader2, Search, UserCheck, UserX, Trash2, RefreshCw, Edit } from 'lucide-react';
+import { format } from 'date-fns';
+
+const STATUS_COLORS: Record<string, string> = {
+  active: 'bg-green-100 text-green-800',
+  disabled: 'bg-yellow-100 text-yellow-800',
+  exit: 'bg-red-100 text-red-800',
+};
+
+export const UserManagementTab: React.FC = () => {
+  const { users, isLoading, createUser, updateUser, disableUser, reactivateUser, softDeleteUser } = useEnhancedUsers();
+  const { roles } = useAccessControl();
+  const { teamMembers } = useTeamManagement();
+
+  // Get teams from sales_teams
+  const [teams, setTeams] = React.useState<{id: string; name: string}[]>([]);
+  React.useEffect(() => {
+    const fetchTeams = async () => {
+      const { data } = await (await import('@/integrations/supabase/client')).supabase
+        .from('sales_teams')
+        .select('id, name')
+        .eq('is_active', true);
+      setTeams(data || []);
+    };
+    fetchTeams();
+  }, []);
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<EnhancedUser | null>(null);
+  
+  const [newUser, setNewUser] = useState({
+    email: '',
+    password: '',
+    full_name: '',
+    mobile: '',
+    role: 'sales_executive',
+    pod: 'india',
+    reports_to: '',
+    primary_team_id: '',
+    start_date: '',
+  });
+
+  const filteredUsers = users.filter(user => {
+    const matchesSearch = user.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.email.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesStatus = statusFilter === 'all' || user.user_status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const handleCreateUser = async () => {
+    await createUser.mutateAsync(newUser);
+    setCreateDialogOpen(false);
+    setNewUser({
+      email: '',
+      password: '',
+      full_name: '',
+      mobile: '',
+      role: 'sales_executive',
+      pod: 'india',
+      reports_to: '',
+      primary_team_id: '',
+      start_date: '',
+    });
+  };
+
+  const handleUpdateUser = async () => {
+    if (!selectedUser) return;
+    await updateUser.mutateAsync({
+      id: selectedUser.id,
+      full_name: selectedUser.full_name,
+      mobile: selectedUser.mobile,
+      pod: selectedUser.pod,
+      reports_to: selectedUser.reports_to,
+      user_status: selectedUser.user_status,
+      primary_team_id: selectedUser.primary_team_id,
+      role: selectedUser.role,
+    });
+    setEditDialogOpen(false);
+    setSelectedUser(null);
+  };
+
+  const handleDeleteUser = async () => {
+    if (!selectedUser) return;
+    await softDeleteUser.mutateAsync(selectedUser.id);
+    setDeleteDialogOpen(false);
+    setSelectedUser(null);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-lg font-semibold">User Management</h3>
+          <p className="text-sm text-muted-foreground">
+            Manage users, assign roles and teams
+          </p>
+        </div>
+        <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Create User
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Create New User</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Full Name *</Label>
+                  <Input
+                    value={newUser.full_name}
+                    onChange={(e) => setNewUser({ ...newUser, full_name: e.target.value })}
+                    placeholder="John Doe"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Email *</Label>
+                  <Input
+                    type="email"
+                    value={newUser.email}
+                    onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
+                    placeholder="john@example.com"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Password *</Label>
+                  <Input
+                    type="password"
+                    value={newUser.password}
+                    onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
+                    placeholder="••••••••"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Mobile</Label>
+                  <Input
+                    value={newUser.mobile}
+                    onChange={(e) => setNewUser({ ...newUser, mobile: e.target.value })}
+                    placeholder="+91 XXXXXXXXXX"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Role *</Label>
+                  <Select value={newUser.role} onValueChange={(val) => setNewUser({ ...newUser, role: val })}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {roles.filter(r => r.is_active).map((role) => (
+                        <SelectItem key={role.id} value={role.role_key}>
+                          {role.role_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Pod</Label>
+                  <Select value={newUser.pod} onValueChange={(val) => setNewUser({ ...newUser, pod: val })}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="india">India</SelectItem>
+                      <SelectItem value="global">Global</SelectItem>
+                      <SelectItem value="custom">Custom</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Reports To</Label>
+                  <Select 
+                    value={newUser.reports_to || 'none'} 
+                    onValueChange={(val) => setNewUser({ ...newUser, reports_to: val === 'none' ? '' : val })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select manager" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">None</SelectItem>
+                      {users.filter(u => u.user_status === 'active').map((user) => (
+                        <SelectItem key={user.id} value={user.id}>
+                          {user.full_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Team</Label>
+                  <Select 
+                    value={newUser.primary_team_id || 'none'} 
+                    onValueChange={(val) => setNewUser({ ...newUser, primary_team_id: val === 'none' ? '' : val })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select team" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">None</SelectItem>
+                      {teams.map((team) => (
+                        <SelectItem key={team.id} value={team.id}>
+                          {team.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Start Date</Label>
+                <Input
+                  type="date"
+                  value={newUser.start_date}
+                  onChange={(e) => setNewUser({ ...newUser, start_date: e.target.value })}
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleCreateUser} disabled={createUser.isPending}>
+                {createUser.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                Create User
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Filters */}
+      <Card>
+        <CardContent className="pt-6">
+          <div className="flex gap-4">
+            <div className="flex-1 relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search users..."
+                className="pl-10"
+              />
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-40">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="disabled">Disabled</SelectItem>
+                <SelectItem value="exit">Exit</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Users Table */}
+      <Card>
+        <CardContent className="pt-6">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Team</TableHead>
+                <TableHead>Pod</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Reports To</TableHead>
+                <TableHead className="w-12"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredUsers.map((user) => (
+                <TableRow key={user.id}>
+                  <TableCell className="font-medium">{user.full_name}</TableCell>
+                  <TableCell>{user.email}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="capitalize">
+                      {user.role?.replace('_', ' ') || 'N/A'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{user.team_name || '-'}</TableCell>
+                  <TableCell className="capitalize">{user.pod}</TableCell>
+                  <TableCell>
+                    <Badge className={STATUS_COLORS[user.user_status] || ''}>
+                      {user.user_status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{user.reports_to_name || '-'}</TableCell>
+                  <TableCell>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                          <MoreVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => { setSelectedUser(user); setEditDialogOpen(true); }}>
+                          <Edit className="h-4 w-4 mr-2" />
+                          Edit User
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        {user.user_status === 'active' && (
+                          <DropdownMenuItem onClick={() => disableUser.mutate(user.id)}>
+                            <UserX className="h-4 w-4 mr-2" />
+                            Disable User
+                          </DropdownMenuItem>
+                        )}
+                        {user.user_status === 'disabled' && (
+                          <DropdownMenuItem onClick={() => reactivateUser.mutate(user.id)}>
+                            <RefreshCw className="h-4 w-4 mr-2" />
+                            Reactivate User
+                          </DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem 
+                          className="text-destructive"
+                          onClick={() => { setSelectedUser(user); setDeleteDialogOpen(true); }}
+                        >
+                          <Trash2 className="h-4 w-4 mr-2" />
+                          Remove User
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {filteredUsers.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
+                    No users found
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Edit User Dialog */}
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Edit User</DialogTitle>
+          </DialogHeader>
+          {selectedUser && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Full Name</Label>
+                  <Input
+                    value={selectedUser.full_name}
+                    onChange={(e) => setSelectedUser({ ...selectedUser, full_name: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Mobile</Label>
+                  <Input
+                    value={selectedUser.mobile || ''}
+                    onChange={(e) => setSelectedUser({ ...selectedUser, mobile: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Role</Label>
+                  <Select 
+                    value={selectedUser.role || 'sales_executive'} 
+                    onValueChange={(val) => setSelectedUser({ ...selectedUser, role: val })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {roles.filter(r => r.is_active).map((role) => (
+                        <SelectItem key={role.id} value={role.role_key}>
+                          {role.role_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Status</Label>
+                  <Select 
+                    value={selectedUser.user_status} 
+                    onValueChange={(val: any) => setSelectedUser({ ...selectedUser, user_status: val })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="disabled">Disabled</SelectItem>
+                      <SelectItem value="exit">Exit</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Pod</Label>
+                  <Select 
+                    value={selectedUser.pod} 
+                    onValueChange={(val: any) => setSelectedUser({ ...selectedUser, pod: val })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="india">India</SelectItem>
+                      <SelectItem value="global">Global</SelectItem>
+                      <SelectItem value="custom">Custom</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Team</Label>
+                  <Select 
+                    value={selectedUser.primary_team_id || 'none'} 
+                    onValueChange={(val) => setSelectedUser({ ...selectedUser, primary_team_id: val === 'none' ? null : val })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select team" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">None</SelectItem>
+                      {teams.map((team) => (
+                        <SelectItem key={team.id} value={team.id}>
+                          {team.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Reports To</Label>
+                <Select 
+                  value={selectedUser.reports_to || 'none'} 
+                  onValueChange={(val) => setSelectedUser({ ...selectedUser, reports_to: val === 'none' ? null : val })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select manager" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">None</SelectItem>
+                    {users.filter(u => u.id !== selectedUser.id && u.user_status === 'active').map((user) => (
+                      <SelectItem key={user.id} value={user.id}>
+                        {user.full_name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleUpdateUser} disabled={updateUser.isPending}>
+              {updateUser.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove User</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to remove {selectedUser?.full_name}? Their historical data will be preserved but they will lose access immediately.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteUser} className="bg-destructive text-destructive-foreground">
+              Remove User
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+};
+
+export default UserManagementTab;

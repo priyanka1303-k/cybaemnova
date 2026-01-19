@@ -1,7 +1,7 @@
 import React from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput } from 'lucide-react';
+import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield } from 'lucide-react';
 import { OrganizationSettingsTab } from '@/components/settings/OrganizationSettingsTab';
 import { ServicesSettingsTab } from '@/components/settings/ServicesSettingsTab';
 import { IndustriesSettingsTab } from '@/components/settings/IndustriesSettingsTab';
@@ -9,6 +9,8 @@ import { CallingSettingsTab } from '@/components/settings/CallingSettingsTab';
 import { IncentivesSettingsTab } from '@/components/settings/IncentivesSettingsTab';
 import AISettingsTab from '@/components/settings/AISettingsTab';
 import CustomFieldsSettingsTab from '@/components/settings/CustomFieldsSettingsTab';
+import AccessControlTab from '@/components/settings/AccessControlTab';
+import UserManagementTab from '@/components/settings/UserManagementTab';
 
 const Settings = () => {
   return (
@@ -51,6 +53,14 @@ const Settings = () => {
               <FormInput className="h-4 w-4" />
               Custom Fields
             </TabsTrigger>
+            <TabsTrigger value="users" className="flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              Users
+            </TabsTrigger>
+            <TabsTrigger value="access" className="flex items-center gap-2">
+              <Shield className="h-4 w-4" />
+              Access Control
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="organization">
@@ -79,6 +89,14 @@ const Settings = () => {
 
           <TabsContent value="custom-fields">
             <CustomFieldsSettingsTab />
+          </TabsContent>
+
+          <TabsContent value="users">
+            <UserManagementTab />
+          </TabsContent>
+
+          <TabsContent value="access">
+            <AccessControlTab />
           </TabsContent>
         </Tabs>
       </div>
