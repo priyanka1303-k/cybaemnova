@@ -19,7 +19,7 @@ import InvestorDashboard from "./pages/InvestorDashboard";
 import Branches from "./pages/Branches";
 import AuditLogs from "./pages/AuditLogs";
 import Settings from "./pages/Settings";
-import UserManagement from "./pages/UserManagement";
+
 import ClientLogin from "./pages/client/ClientLogin";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import ClientSubmitDetails from "./pages/client/ClientSubmitDetails";
@@ -58,7 +58,7 @@ const App = () => (
                 <Route path="/branches" element={<Branches />} />
                 <Route path="/audit-logs" element={<AuditLogs />} />
                 <Route path="/settings" element={<Settings />} />
-                <Route path="/users" element={<UserManagement />} />
+                
                 <Route path="/calling" element={<DailyCallingTracker />} />
                 <Route path="/lead-integrations" element={<LeadIntegrations />} />
                 {/* Founder Control Routes */}
