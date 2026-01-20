@@ -5218,6 +5218,9 @@ export type Database = {
         | "delivery"
         | "branch_manager"
         | "client"
+        | "super_admin"
+        | "founder"
+        | "accounts"
       badge_type:
         | "top_closer"
         | "consistency_star"
@@ -5479,6 +5482,9 @@ export const Constants = {
         "delivery",
         "branch_manager",
         "client",
+        "super_admin",
+        "founder",
+        "accounts",
       ],
       badge_type: [
         "top_closer",
