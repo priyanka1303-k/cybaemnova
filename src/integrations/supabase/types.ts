@@ -26,6 +26,7 @@ export type Database = {
           ip_address: string | null
           new_values: Json | null
           old_values: Json | null
+          tenant_id: string | null
         }
         Insert: {
           action_type: string
@@ -38,6 +39,7 @@ export type Database = {
           ip_address?: string | null
           new_values?: Json | null
           old_values?: Json | null
+          tenant_id?: string | null
         }
         Update: {
           action_type?: string
@@ -50,6 +52,7 @@ export type Database = {
           ip_address?: string | null
           new_values?: Json | null
           old_values?: Json | null
+          tenant_id?: string | null
         }
         Relationships: []
       }
@@ -62,6 +65,7 @@ export type Database = {
           metadata: Json | null
           original_recommendation: Json | null
           override_reason: string | null
+          tenant_id: string | null
           user_action: string | null
           user_id: string
         }
@@ -73,6 +77,7 @@ export type Database = {
           metadata?: Json | null
           original_recommendation?: Json | null
           override_reason?: string | null
+          tenant_id?: string | null
           user_action?: string | null
           user_id: string
         }
@@ -84,6 +89,7 @@ export type Database = {
           metadata?: Json | null
           original_recommendation?: Json | null
           override_reason?: string | null
+          tenant_id?: string | null
           user_action?: string | null
           user_id?: string
         }
@@ -104,6 +110,7 @@ export type Database = {
           generated_at: string
           id: string
           suggestions: Json
+          tenant_id: string | null
           updated_at: string
           user_id: string
         }
@@ -113,6 +120,7 @@ export type Database = {
           generated_at?: string
           id?: string
           suggestions?: Json
+          tenant_id?: string | null
           updated_at?: string
           user_id: string
         }
@@ -122,6 +130,7 @@ export type Database = {
           generated_at?: string
           id?: string
           suggestions?: Json
+          tenant_id?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -137,6 +146,7 @@ export type Database = {
           id: string
           is_enabled: boolean | null
           settings: Json | null
+          tenant_id: string | null
           updated_at: string
           visible_to_roles: Database["public"]["Enums"]["app_role"][] | null
         }
@@ -149,6 +159,7 @@ export type Database = {
           id?: string
           is_enabled?: boolean | null
           settings?: Json | null
+          tenant_id?: string | null
           updated_at?: string
           visible_to_roles?: Database["public"]["Enums"]["app_role"][] | null
         }
@@ -161,6 +172,7 @@ export type Database = {
           id?: string
           is_enabled?: boolean | null
           settings?: Json | null
+          tenant_id?: string | null
           updated_at?: string
           visible_to_roles?: Database["public"]["Enums"]["app_role"][] | null
         }
@@ -183,6 +195,7 @@ export type Database = {
           suggestion_type: string
           target_entity_id: string | null
           target_entity_type: string | null
+          tenant_id: string | null
           updated_at: string | null
         }
         Insert: {
@@ -201,6 +214,7 @@ export type Database = {
           suggestion_type: string
           target_entity_id?: string | null
           target_entity_type?: string | null
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -219,6 +233,7 @@ export type Database = {
           suggestion_type?: string
           target_entity_id?: string | null
           target_entity_type?: string | null
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Relationships: []
@@ -240,6 +255,7 @@ export type Database = {
           summary: string
           target_entity_id: string | null
           target_entity_type: string | null
+          tenant_id: string | null
           title: string
           updated_at: string
           viewed_at: string | null
@@ -261,6 +277,7 @@ export type Database = {
           summary: string
           target_entity_id?: string | null
           target_entity_type?: string | null
+          tenant_id?: string | null
           title: string
           updated_at?: string
           viewed_at?: string | null
@@ -282,6 +299,7 @@ export type Database = {
           summary?: string
           target_entity_id?: string | null
           target_entity_type?: string | null
+          tenant_id?: string | null
           title?: string
           updated_at?: string
           viewed_at?: string | null
@@ -297,6 +315,7 @@ export type Database = {
           entity_type: string
           id: string
           override_reason: string | null
+          tenant_id: string | null
           user_action: string
           user_id: string
         }
@@ -307,6 +326,7 @@ export type Database = {
           entity_type: string
           id?: string
           override_reason?: string | null
+          tenant_id?: string | null
           user_action: string
           user_id: string
         }
@@ -317,6 +337,7 @@ export type Database = {
           entity_type?: string
           id?: string
           override_reason?: string | null
+          tenant_id?: string | null
           user_action?: string
           user_id?: string
         }
@@ -330,6 +351,7 @@ export type Database = {
           id: string
           prediction_type: string
           predictions: Json
+          tenant_id: string | null
           updated_at: string
           user_id: string
         }
@@ -340,6 +362,7 @@ export type Database = {
           id?: string
           prediction_type: string
           predictions?: Json
+          tenant_id?: string | null
           updated_at?: string
           user_id: string
         }
@@ -350,6 +373,7 @@ export type Database = {
           id?: string
           prediction_type?: string
           predictions?: Json
+          tenant_id?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -365,6 +389,7 @@ export type Database = {
           ip_address: string | null
           new_values: Json | null
           old_values: Json | null
+          tenant_id: string | null
           user_id: string
         }
         Insert: {
@@ -376,6 +401,7 @@ export type Database = {
           ip_address?: string | null
           new_values?: Json | null
           old_values?: Json | null
+          tenant_id?: string | null
           user_id: string
         }
         Update: {
@@ -387,6 +413,7 @@ export type Database = {
           ip_address?: string | null
           new_values?: Json | null
           old_values?: Json | null
+          tenant_id?: string | null
           user_id?: string
         }
         Relationships: []
@@ -405,6 +432,7 @@ export type Database = {
           scheduled_at: string | null
           started_at: string | null
           status: string
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -420,6 +448,7 @@ export type Database = {
           scheduled_at?: string | null
           started_at?: string | null
           status?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -435,6 +464,7 @@ export type Database = {
           scheduled_at?: string | null
           started_at?: string | null
           status?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -450,6 +480,7 @@ export type Database = {
           is_active: boolean | null
           name: string
           points_value: number | null
+          tenant_id: string | null
           updated_at: string | null
         }
         Insert: {
@@ -462,6 +493,7 @@ export type Database = {
           is_active?: boolean | null
           name: string
           points_value?: number | null
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -474,6 +506,7 @@ export type Database = {
           is_active?: boolean | null
           name?: string
           points_value?: number | null
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Relationships: []
@@ -487,6 +520,7 @@ export type Database = {
           id: string
           is_active: boolean | null
           name: string
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -497,6 +531,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           name: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -507,6 +542,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           name?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -532,6 +568,7 @@ export type Database = {
           room_id: string | null
           start_time: string | null
           status: string
+          tenant_id: string | null
         }
         Insert: {
           caller_id: string
@@ -545,6 +582,7 @@ export type Database = {
           room_id?: string | null
           start_time?: string | null
           status?: string
+          tenant_id?: string | null
         }
         Update: {
           caller_id?: string
@@ -558,6 +596,7 @@ export type Database = {
           room_id?: string | null
           start_time?: string | null
           status?: string
+          tenant_id?: string | null
         }
         Relationships: [
           {
@@ -596,6 +635,7 @@ export type Database = {
           provider: string | null
           secret_key_encrypted: string | null
           site_key: string | null
+          tenant_id: string | null
           updated_at: string | null
         }
         Insert: {
@@ -610,6 +650,7 @@ export type Database = {
           provider?: string | null
           secret_key_encrypted?: string | null
           site_key?: string | null
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -624,6 +665,7 @@ export type Database = {
           provider?: string | null
           secret_key_encrypted?: string | null
           site_key?: string | null
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Relationships: []
@@ -640,6 +682,7 @@ export type Database = {
           read_by: string[] | null
           room_id: string
           sender_id: string
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -653,6 +696,7 @@ export type Database = {
           read_by?: string[] | null
           room_id: string
           sender_id: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -666,6 +710,7 @@ export type Database = {
           read_by?: string[] | null
           room_id?: string
           sender_id?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -685,6 +730,7 @@ export type Database = {
           joined_at: string
           last_read_at: string | null
           room_id: string
+          tenant_id: string | null
           user_id: string
         }
         Insert: {
@@ -693,6 +739,7 @@ export type Database = {
           joined_at?: string
           last_read_at?: string | null
           room_id: string
+          tenant_id?: string | null
           user_id: string
         }
         Update: {
@@ -701,6 +748,7 @@ export type Database = {
           joined_at?: string
           last_read_at?: string | null
           room_id?: string
+          tenant_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -723,6 +771,7 @@ export type Database = {
           lead_id: string | null
           name: string | null
           room_type: string
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -734,6 +783,7 @@ export type Database = {
           lead_id?: string | null
           name?: string | null
           room_type?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -745,6 +795,7 @@ export type Database = {
           lead_id?: string | null
           name?: string | null
           room_type?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -776,6 +827,7 @@ export type Database = {
           services_offered: string | null
           social_links: Json | null
           submitted_at: string | null
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -789,6 +841,7 @@ export type Database = {
           services_offered?: string | null
           social_links?: Json | null
           submitted_at?: string | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -802,6 +855,7 @@ export type Database = {
           services_offered?: string | null
           social_links?: Json | null
           submitted_at?: string | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -824,6 +878,7 @@ export type Database = {
           id: string
           nps_score: number | null
           submitted_at: string | null
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -835,6 +890,7 @@ export type Database = {
           id?: string
           nps_score?: number | null
           submitted_at?: string | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -846,6 +902,7 @@ export type Database = {
           id?: string
           nps_score?: number | null
           submitted_at?: string | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1090,6 +1147,7 @@ export type Database = {
           sales_executive_id: string
           sla_bonus: number | null
           status_reason: string | null
+          tenant_id: string | null
           total_commission: number
           updated_at: string
         }
@@ -1113,6 +1171,7 @@ export type Database = {
           sales_executive_id: string
           sla_bonus?: number | null
           status_reason?: string | null
+          tenant_id?: string | null
           total_commission?: number
           updated_at?: string
         }
@@ -1136,6 +1195,7 @@ export type Database = {
           sales_executive_id?: string
           sla_bonus?: number | null
           status_reason?: string | null
+          tenant_id?: string | null
           total_commission?: number
           updated_at?: string
         }
@@ -1163,6 +1223,7 @@ export type Database = {
           rule_name: string
           service_id: string | null
           sla_compliant_bonus: number | null
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -1178,6 +1239,7 @@ export type Database = {
           rule_name: string
           service_id?: string | null
           sla_compliant_bonus?: number | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -1193,6 +1255,7 @@ export type Database = {
           rule_name?: string
           service_id?: string | null
           sla_compliant_bonus?: number | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1244,6 +1307,7 @@ export type Database = {
           id: string
           is_active: boolean | null
           is_required: boolean | null
+          tenant_id: string | null
           updated_at: string
           validation_rules: Json | null
         }
@@ -1261,6 +1325,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_required?: boolean | null
+          tenant_id?: string | null
           updated_at?: string
           validation_rules?: Json | null
         }
@@ -1278,6 +1343,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_required?: boolean | null
+          tenant_id?: string | null
           updated_at?: string
           validation_rules?: Json | null
         }
@@ -1291,6 +1357,7 @@ export type Database = {
           field_definition_id: string | null
           field_value: string | null
           id: string
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -1300,6 +1367,7 @@ export type Database = {
           field_definition_id?: string | null
           field_value?: string | null
           id?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -1309,6 +1377,7 @@ export type Database = {
           field_definition_id?: string | null
           field_value?: string | null
           id?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1333,6 +1402,7 @@ export type Database = {
           role_key: string
           role_name: string
           role_type: string
+          tenant_id: string | null
           updated_at: string | null
         }
         Insert: {
@@ -1346,6 +1416,7 @@ export type Database = {
           role_key: string
           role_name: string
           role_type: string
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -1359,6 +1430,7 @@ export type Database = {
           role_key?: string
           role_name?: string
           role_type?: string
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Relationships: []
@@ -1401,6 +1473,7 @@ export type Database = {
           sales_executive_id: string
           source_channel_detail: string | null
           status_reason: string | null
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -1440,6 +1513,7 @@ export type Database = {
           sales_executive_id: string
           source_channel_detail?: string | null
           status_reason?: string | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -1479,6 +1553,7 @@ export type Database = {
           sales_executive_id?: string
           source_channel_detail?: string | null
           status_reason?: string | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1511,6 +1586,7 @@ export type Database = {
           record_count: number | null
           started_at: string | null
           status: string
+          tenant_id: string | null
           user_id: string
         }
         Insert: {
@@ -1525,6 +1601,7 @@ export type Database = {
           record_count?: number | null
           started_at?: string | null
           status?: string
+          tenant_id?: string | null
           user_id: string
         }
         Update: {
@@ -1539,6 +1616,7 @@ export type Database = {
           record_count?: number | null
           started_at?: string | null
           status?: string
+          tenant_id?: string | null
           user_id?: string
         }
         Relationships: []
@@ -1551,6 +1629,7 @@ export type Database = {
           is_active: boolean | null
           priority: number | null
           service_id: string
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -1560,6 +1639,7 @@ export type Database = {
           is_active?: boolean | null
           priority?: number | null
           service_id: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -1569,6 +1649,7 @@ export type Database = {
           is_active?: boolean | null
           priority?: number | null
           service_id?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1649,6 +1730,7 @@ export type Database = {
           id: string
           setting_key: string
           setting_value: Json
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -1656,6 +1738,7 @@ export type Database = {
           id?: string
           setting_key: string
           setting_value: Json
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -1663,6 +1746,7 @@ export type Database = {
           id?: string
           setting_key?: string
           setting_value?: Json
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -1682,6 +1766,7 @@ export type Database = {
           sent_at: string | null
           status: string
           subject: string
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -1698,6 +1783,7 @@ export type Database = {
           sent_at?: string | null
           status?: string
           subject: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -1714,6 +1800,7 @@ export type Database = {
           sent_at?: string | null
           status?: string
           subject?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1757,6 +1844,7 @@ export type Database = {
           sent_at: string | null
           status: Database["public"]["Enums"]["email_queue_status"] | null
           subject: string
+          tenant_id: string | null
           text_body: string | null
           updated_at: string | null
         }
@@ -1783,6 +1871,7 @@ export type Database = {
           sent_at?: string | null
           status?: Database["public"]["Enums"]["email_queue_status"] | null
           subject: string
+          tenant_id?: string | null
           text_body?: string | null
           updated_at?: string | null
         }
@@ -1809,6 +1898,7 @@ export type Database = {
           sent_at?: string | null
           status?: Database["public"]["Enums"]["email_queue_status"] | null
           subject?: string
+          tenant_id?: string | null
           text_body?: string | null
           updated_at?: string | null
         }
@@ -1838,6 +1928,7 @@ export type Database = {
           rate: number
           source: string | null
           target_currency: string
+          tenant_id: string | null
         }
         Insert: {
           base_currency: string
@@ -1847,6 +1938,7 @@ export type Database = {
           rate: number
           source?: string | null
           target_currency: string
+          tenant_id?: string | null
         }
         Update: {
           base_currency?: string
@@ -1856,6 +1948,7 @@ export type Database = {
           rate?: number
           source?: string | null
           target_currency?: string
+          tenant_id?: string | null
         }
         Relationships: []
       }
@@ -1870,6 +1963,7 @@ export type Database = {
           is_active: boolean | null
           keywords: string[] | null
           question: string
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -1882,6 +1976,7 @@ export type Database = {
           is_active?: boolean | null
           keywords?: string[] | null
           question: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -1894,6 +1989,7 @@ export type Database = {
           is_active?: boolean | null
           keywords?: string[] | null
           question?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -1907,6 +2003,7 @@ export type Database = {
           id: string
           new_values: Json | null
           old_values: Json | null
+          tenant_id: string | null
         }
         Insert: {
           change_type: string
@@ -1916,6 +2013,7 @@ export type Database = {
           id?: string
           new_values?: Json | null
           old_values?: Json | null
+          tenant_id?: string | null
         }
         Update: {
           change_type?: string
@@ -1925,6 +2023,7 @@ export type Database = {
           id?: string
           new_values?: Json | null
           old_values?: Json | null
+          tenant_id?: string | null
         }
         Relationships: []
       }
@@ -2026,6 +2125,7 @@ export type Database = {
           id: string
           setting_key: string
           setting_value: Json | null
+          tenant_id: string | null
           updated_at: string | null
         }
         Insert: {
@@ -2034,6 +2134,7 @@ export type Database = {
           id?: string
           setting_key: string
           setting_value?: Json | null
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -2042,6 +2143,7 @@ export type Database = {
           id?: string
           setting_key?: string
           setting_value?: Json | null
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Relationships: []
@@ -2103,6 +2205,7 @@ export type Database = {
           retention_score: number | null
           revenue_generated: number | null
           snapshot_date: string
+          tenant_id: string | null
           total_incentive_earned: number | null
           user_id: string | null
         }
@@ -2117,6 +2220,7 @@ export type Database = {
           retention_score?: number | null
           revenue_generated?: number | null
           snapshot_date: string
+          tenant_id?: string | null
           total_incentive_earned?: number | null
           user_id?: string | null
         }
@@ -2131,6 +2235,7 @@ export type Database = {
           retention_score?: number | null
           revenue_generated?: number | null
           snapshot_date?: string
+          tenant_id?: string | null
           total_incentive_earned?: number | null
           user_id?: string | null
         }
@@ -2148,6 +2253,7 @@ export type Database = {
           new_values: Json | null
           old_values: Json | null
           reason: string | null
+          tenant_id: string | null
         }
         Insert: {
           action_type: string
@@ -2160,6 +2266,7 @@ export type Database = {
           new_values?: Json | null
           old_values?: Json | null
           reason?: string | null
+          tenant_id?: string | null
         }
         Update: {
           action_type?: string
@@ -2172,6 +2279,7 @@ export type Database = {
           new_values?: Json | null
           old_values?: Json | null
           reason?: string | null
+          tenant_id?: string | null
         }
         Relationships: []
       }
@@ -2192,6 +2300,7 @@ export type Database = {
           sales_executive_id: string
           source_channel_detail: string | null
           status_reason: string | null
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -2210,6 +2319,7 @@ export type Database = {
           sales_executive_id: string
           source_channel_detail?: string | null
           status_reason?: string | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -2228,6 +2338,7 @@ export type Database = {
           sales_executive_id?: string
           source_channel_detail?: string | null
           status_reason?: string | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -2240,6 +2351,7 @@ export type Database = {
           id: string
           is_active: boolean | null
           name: string
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -2249,6 +2361,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           name: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -2258,6 +2371,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           name?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -2300,6 +2414,7 @@ export type Database = {
           sync_customers: boolean | null
           sync_invoices: boolean | null
           sync_payments: boolean | null
+          tenant_id: string | null
           updated_at: string
           webhook_secret: string | null
         }
@@ -2340,6 +2455,7 @@ export type Database = {
           sync_customers?: boolean | null
           sync_invoices?: boolean | null
           sync_payments?: boolean | null
+          tenant_id?: string | null
           updated_at?: string
           webhook_secret?: string | null
         }
@@ -2380,6 +2496,7 @@ export type Database = {
           sync_customers?: boolean | null
           sync_invoices?: boolean | null
           sync_payments?: boolean | null
+          tenant_id?: string | null
           updated_at?: string
           webhook_secret?: string | null
         }
@@ -2478,6 +2595,7 @@ export type Database = {
           sent_at: string | null
           status: string
           tax_amount: number | null
+          tenant_id: string | null
           total_amount: number
           updated_at: string
           zoho_invoice_id: string | null
@@ -2504,6 +2622,7 @@ export type Database = {
           sent_at?: string | null
           status?: string
           tax_amount?: number | null
+          tenant_id?: string | null
           total_amount: number
           updated_at?: string
           zoho_invoice_id?: string | null
@@ -2530,6 +2649,7 @@ export type Database = {
           sent_at?: string | null
           status?: string
           tax_amount?: number | null
+          tenant_id?: string | null
           total_amount?: number
           updated_at?: string
           zoho_invoice_id?: string | null
@@ -2582,6 +2702,7 @@ export type Database = {
           oauth_expires_at: string | null
           oauth_refresh_token: string | null
           settings: Json | null
+          tenant_id: string | null
           updated_at: string
           webhook_secret: string | null
         }
@@ -2602,6 +2723,7 @@ export type Database = {
           oauth_expires_at?: string | null
           oauth_refresh_token?: string | null
           settings?: Json | null
+          tenant_id?: string | null
           updated_at?: string
           webhook_secret?: string | null
         }
@@ -2622,6 +2744,7 @@ export type Database = {
           oauth_expires_at?: string | null
           oauth_refresh_token?: string | null
           settings?: Json | null
+          tenant_id?: string | null
           updated_at?: string
           webhook_secret?: string | null
         }
@@ -2640,6 +2763,7 @@ export type Database = {
           request_payload: Json | null
           response_payload: Json | null
           status: string
+          tenant_id: string | null
         }
         Insert: {
           action: string
@@ -2653,6 +2777,7 @@ export type Database = {
           request_payload?: Json | null
           response_payload?: Json | null
           status?: string
+          tenant_id?: string | null
         }
         Update: {
           action?: string
@@ -2666,6 +2791,7 @@ export type Database = {
           request_payload?: Json | null
           response_payload?: Json | null
           status?: string
+          tenant_id?: string | null
         }
         Relationships: [
           {
@@ -2688,6 +2814,7 @@ export type Database = {
           metric_type: string
           name: string
           period_type: string
+          tenant_id: string | null
           updated_at: string | null
           visibility_roles: string[] | null
         }
@@ -2701,6 +2828,7 @@ export type Database = {
           metric_type: string
           name: string
           period_type: string
+          tenant_id?: string | null
           updated_at?: string | null
           visibility_roles?: string[] | null
         }
@@ -2714,6 +2842,7 @@ export type Database = {
           metric_type?: string
           name?: string
           period_type?: string
+          tenant_id?: string | null
           updated_at?: string | null
           visibility_roles?: string[] | null
         }
@@ -2911,6 +3040,7 @@ export type Database = {
           message_content: string
           template_name: string
           template_type: Database["public"]["Enums"]["template_type"]
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -2923,6 +3053,7 @@ export type Database = {
           message_content: string
           template_name: string
           template_type: Database["public"]["Enums"]["template_type"]
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -2935,6 +3066,7 @@ export type Database = {
           message_content?: string
           template_name?: string
           template_type?: Database["public"]["Enums"]["template_type"]
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -2950,6 +3082,7 @@ export type Database = {
           name: string
           reward_type: string
           reward_value: number | null
+          tenant_id: string | null
           threshold_value: number
           updated_at: string | null
         }
@@ -2963,6 +3096,7 @@ export type Database = {
           name: string
           reward_type: string
           reward_value?: number | null
+          tenant_id?: string | null
           threshold_value: number
           updated_at?: string | null
         }
@@ -2976,6 +3110,7 @@ export type Database = {
           name?: string
           reward_type?: string
           reward_value?: number | null
+          tenant_id?: string | null
           threshold_value?: number
           updated_at?: string | null
         }
@@ -2997,6 +3132,7 @@ export type Database = {
           message: string
           notification_type: Database["public"]["Enums"]["notification_type"]
           related_id: string | null
+          tenant_id: string | null
           title: string
           user_id: string
         }
@@ -3007,6 +3143,7 @@ export type Database = {
           message: string
           notification_type: Database["public"]["Enums"]["notification_type"]
           related_id?: string | null
+          tenant_id?: string | null
           title: string
           user_id: string
         }
@@ -3017,6 +3154,7 @@ export type Database = {
           message?: string
           notification_type?: Database["public"]["Enums"]["notification_type"]
           related_id?: string | null
+          tenant_id?: string | null
           title?: string
           user_id?: string
         }
@@ -3030,6 +3168,7 @@ export type Database = {
           setting_key: string
           setting_type: string
           setting_value: Json
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -3039,6 +3178,7 @@ export type Database = {
           setting_key: string
           setting_type?: string
           setting_value?: Json
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -3048,6 +3188,7 @@ export type Database = {
           setting_key?: string
           setting_type?: string
           setting_value?: Json
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -3065,6 +3206,7 @@ export type Database = {
           old_user_id: string | null
           old_value: Json | null
           reason: string | null
+          tenant_id: string | null
         }
         Insert: {
           change_type: string
@@ -3078,6 +3220,7 @@ export type Database = {
           old_user_id?: string | null
           old_value?: Json | null
           reason?: string | null
+          tenant_id?: string | null
         }
         Update: {
           change_type?: string
@@ -3091,6 +3234,7 @@ export type Database = {
           old_user_id?: string | null
           old_value?: Json | null
           reason?: string | null
+          tenant_id?: string | null
         }
         Relationships: []
       }
@@ -3139,6 +3283,7 @@ export type Database = {
           id: string
           payment_gateway: string
           status: string
+          tenant_id: string | null
           transaction_id: string | null
           updated_at: string
         }
@@ -3150,6 +3295,7 @@ export type Database = {
           id?: string
           payment_gateway: string
           status?: string
+          tenant_id?: string | null
           transaction_id?: string | null
           updated_at?: string
         }
@@ -3161,6 +3307,7 @@ export type Database = {
           id?: string
           payment_gateway?: string
           status?: string
+          tenant_id?: string | null
           transaction_id?: string | null
           updated_at?: string
         }
@@ -3692,6 +3839,7 @@ export type Database = {
           action_type: string
           created_at: string
           id: string
+          tenant_id: string | null
           user_id: string
           window_start: string
         }
@@ -3700,6 +3848,7 @@ export type Database = {
           action_type: string
           created_at?: string
           id?: string
+          tenant_id?: string | null
           user_id: string
           window_start?: string
         }
@@ -3708,6 +3857,7 @@ export type Database = {
           action_type?: string
           created_at?: string
           id?: string
+          tenant_id?: string | null
           user_id?: string
           window_start?: string
         }
@@ -3807,6 +3957,7 @@ export type Database = {
           feature_name: string
           id: string
           role_id: string
+          tenant_id: string | null
           updated_at: string | null
         }
         Insert: {
@@ -3821,6 +3972,7 @@ export type Database = {
           feature_name: string
           id?: string
           role_id: string
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -3835,6 +3987,7 @@ export type Database = {
           feature_name?: string
           id?: string
           role_id?: string
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Relationships: [
@@ -3858,6 +4011,7 @@ export type Database = {
           is_hidden: boolean | null
           is_visible: boolean | null
           role_id: string
+          tenant_id: string | null
           updated_at: string | null
         }
         Insert: {
@@ -3870,6 +4024,7 @@ export type Database = {
           is_hidden?: boolean | null
           is_visible?: boolean | null
           role_id: string
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -3882,6 +4037,7 @@ export type Database = {
           is_hidden?: boolean | null
           is_visible?: boolean | null
           role_id?: string
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Relationships: [
@@ -3944,6 +4100,7 @@ export type Database = {
           module_key: string
           module_name: string
           role_id: string
+          tenant_id: string | null
           updated_at: string | null
         }
         Insert: {
@@ -3953,6 +4110,7 @@ export type Database = {
           module_key: string
           module_name: string
           role_id: string
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -3962,6 +4120,7 @@ export type Database = {
           module_key?: string
           module_name?: string
           role_id?: string
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Relationships: [
@@ -4110,6 +4269,7 @@ export type Database = {
           pod: string | null
           services_owned: string[] | null
           team_lead_id: string | null
+          tenant_id: string | null
           updated_at: string | null
         }
         Insert: {
@@ -4122,6 +4282,7 @@ export type Database = {
           pod?: string | null
           services_owned?: string[] | null
           team_lead_id?: string | null
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -4134,6 +4295,7 @@ export type Database = {
           pod?: string | null
           services_owned?: string[] | null
           team_lead_id?: string | null
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Relationships: []
@@ -4246,6 +4408,7 @@ export type Database = {
           id: string
           is_active: boolean | null
           name: string
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -4256,6 +4419,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           name: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -4266,6 +4430,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           name?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -4281,6 +4446,7 @@ export type Database = {
           is_acknowledged: boolean | null
           message: string
           severity: string
+          tenant_id: string | null
         }
         Insert: {
           acknowledged_at?: string | null
@@ -4292,6 +4458,7 @@ export type Database = {
           is_acknowledged?: boolean | null
           message: string
           severity: string
+          tenant_id?: string | null
         }
         Update: {
           acknowledged_at?: string | null
@@ -4303,6 +4470,7 @@ export type Database = {
           is_acknowledged?: boolean | null
           message?: string
           severity?: string
+          tenant_id?: string | null
         }
         Relationships: [
           {
@@ -4323,6 +4491,7 @@ export type Database = {
           new_value: number | null
           old_value: number | null
           target_id: string | null
+          tenant_id: string | null
         }
         Insert: {
           change_reason?: string | null
@@ -4332,6 +4501,7 @@ export type Database = {
           new_value?: number | null
           old_value?: number | null
           target_id?: string | null
+          tenant_id?: string | null
         }
         Update: {
           change_reason?: string | null
@@ -4341,6 +4511,7 @@ export type Database = {
           new_value?: number | null
           old_value?: number | null
           target_id?: string | null
+          tenant_id?: string | null
         }
         Relationships: [
           {
@@ -4537,6 +4708,7 @@ export type Database = {
           reverted_by: string | null
           start_datetime: string
           temporary_role_id: string
+          tenant_id: string | null
           updated_at: string | null
           user_id: string
         }
@@ -4552,6 +4724,7 @@ export type Database = {
           reverted_by?: string | null
           start_datetime: string
           temporary_role_id: string
+          tenant_id?: string | null
           updated_at?: string | null
           user_id: string
         }
@@ -4567,6 +4740,7 @@ export type Database = {
           reverted_by?: string | null
           start_datetime?: string
           temporary_role_id?: string
+          tenant_id?: string | null
           updated_at?: string | null
           user_id?: string
         }
@@ -4579,6 +4753,101 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      tenant_audit_logs: {
+        Row: {
+          action: string
+          created_at: string | null
+          entity_id: string | null
+          entity_type: string | null
+          id: string
+          ip_address: string | null
+          new_values: Json | null
+          old_values: Json | null
+          tenant_id: string
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          ip_address?: string | null
+          new_values?: Json | null
+          old_values?: Json | null
+          tenant_id: string
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          ip_address?: string | null
+          new_values?: Json | null
+          old_values?: Json | null
+          tenant_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_audit_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenants: {
+        Row: {
+          created_at: string | null
+          id: string
+          logo_url: string | null
+          name: string
+          plan: Database["public"]["Enums"]["tenant_plan"] | null
+          primary_admin_id: string | null
+          settings: Json | null
+          slug: string
+          status: Database["public"]["Enums"]["tenant_status"] | null
+          subdomain: string | null
+          trial_expires_at: string | null
+          updated_at: string | null
+          user_limit: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          logo_url?: string | null
+          name: string
+          plan?: Database["public"]["Enums"]["tenant_plan"] | null
+          primary_admin_id?: string | null
+          settings?: Json | null
+          slug: string
+          status?: Database["public"]["Enums"]["tenant_status"] | null
+          subdomain?: string | null
+          trial_expires_at?: string | null
+          updated_at?: string | null
+          user_limit?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          logo_url?: string | null
+          name?: string
+          plan?: Database["public"]["Enums"]["tenant_plan"] | null
+          primary_admin_id?: string | null
+          settings?: Json | null
+          slug?: string
+          status?: Database["public"]["Enums"]["tenant_status"] | null
+          subdomain?: string | null
+          trial_expires_at?: string | null
+          updated_at?: string | null
+          user_limit?: number | null
+        }
+        Relationships: []
       }
       theme_presets: {
         Row: {
@@ -4639,6 +4908,7 @@ export type Database = {
           earned_at: string | null
           id: string
           period_reference: string | null
+          tenant_id: string | null
           user_id: string
         }
         Insert: {
@@ -4648,6 +4918,7 @@ export type Database = {
           earned_at?: string | null
           id?: string
           period_reference?: string | null
+          tenant_id?: string | null
           user_id: string
         }
         Update: {
@@ -4657,6 +4928,7 @@ export type Database = {
           earned_at?: string | null
           id?: string
           period_reference?: string | null
+          tenant_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -4713,6 +4985,7 @@ export type Database = {
           invited_by: string | null
           last_resent_at: string | null
           resent_count: number | null
+          tenant_id: string | null
           token_hash: string
           updated_at: string | null
           user_id: string | null
@@ -4727,6 +5000,7 @@ export type Database = {
           invited_by?: string | null
           last_resent_at?: string | null
           resent_count?: number | null
+          tenant_id?: string | null
           token_hash: string
           updated_at?: string | null
           user_id?: string | null
@@ -4741,6 +5015,7 @@ export type Database = {
           invited_by?: string | null
           last_resent_at?: string | null
           resent_count?: number | null
+          tenant_id?: string | null
           token_hash?: string
           updated_at?: string | null
           user_id?: string | null
@@ -4756,6 +5031,7 @@ export type Database = {
           id: string
           milestone_id: string
           reward_claimed: boolean | null
+          tenant_id: string | null
           updated_at: string | null
           user_id: string
         }
@@ -4767,6 +5043,7 @@ export type Database = {
           id?: string
           milestone_id: string
           reward_claimed?: boolean | null
+          tenant_id?: string | null
           updated_at?: string | null
           user_id: string
         }
@@ -4778,6 +5055,7 @@ export type Database = {
           id?: string
           milestone_id?: string
           reward_claimed?: boolean | null
+          tenant_id?: string | null
           updated_at?: string | null
           user_id?: string
         }
@@ -4795,16 +5073,19 @@ export type Database = {
         Row: {
           id: string
           role: Database["public"]["Enums"]["app_role"]
+          tenant_id: string | null
           user_id: string
         }
         Insert: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          tenant_id?: string | null
           user_id: string
         }
         Update: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          tenant_id?: string | null
           user_id?: string
         }
         Relationships: []
@@ -4815,6 +5096,7 @@ export type Database = {
           created_by: string | null
           id: string
           role_id: string
+          tenant_id: string | null
           user_id: string
         }
         Insert: {
@@ -4822,6 +5104,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           role_id: string
+          tenant_id?: string | null
           user_id: string
         }
         Update: {
@@ -4829,6 +5112,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           role_id?: string
+          tenant_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -5162,6 +5446,10 @@ export type Database = {
           sample_ids: string[]
         }[]
       }
+      check_tenant_user_limit: {
+        Args: { p_tenant_id: string }
+        Returns: boolean
+      }
       expire_old_invite_tokens: { Args: never; Returns: undefined }
       expire_temporary_roles: { Args: never; Returns: undefined }
       get_next_sales_executive: { Args: never; Returns: string }
@@ -5170,6 +5458,7 @@ export type Database = {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
       }
+      get_user_tenant_id: { Args: { p_user_id: string }; Returns: string }
       has_feature_permission: {
         Args: { p_action: string; p_feature_key: string; p_user_id: string }
         Returns: boolean
@@ -5185,6 +5474,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_tenant_access: {
+        Args: { p_tenant_id: string; p_user_id: string }
+        Returns: boolean
+      }
       is_chat_participant: {
         Args: { _room_id: string; _user_id: string }
         Returns: boolean
@@ -5195,6 +5488,22 @@ export type Database = {
       }
       is_field_visible: {
         Args: { p_entity_type: string; p_field_key: string; p_user_id: string }
+        Returns: boolean
+      }
+      is_super_admin: { Args: { p_user_id: string }; Returns: boolean }
+      log_tenant_event: {
+        Args: {
+          p_action: string
+          p_entity_id?: string
+          p_entity_type?: string
+          p_new_values?: Json
+          p_old_values?: Json
+          p_tenant_id: string
+        }
+        Returns: string
+      }
+      tenant_has_feature: {
+        Args: { p_feature_key: string; p_tenant_id: string }
         Returns: boolean
       }
     }
@@ -5333,6 +5642,8 @@ export type Database = {
         | "payment_received"
         | "website_live"
         | "interested_followup"
+      tenant_plan: "free" | "starter" | "professional" | "enterprise"
+      tenant_status: "active" | "suspended" | "trial" | "churned"
       theme_mode: "light" | "dark" | "system"
     }
     CompositeTypes: {
@@ -5611,6 +5922,8 @@ export const Constants = {
         "website_live",
         "interested_followup",
       ],
+      tenant_plan: ["free", "starter", "professional", "enterprise"],
+      tenant_status: ["active", "suspended", "trial", "churned"],
       theme_mode: ["light", "dark", "system"],
     },
   },
