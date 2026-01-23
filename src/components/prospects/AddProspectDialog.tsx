@@ -1,0 +1,292 @@
+import React from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useProspects, type CallList } from '@/hooks/useProspects';
+import { useUsers } from '@/hooks/useUsers';
+import { useIndustries } from '@/hooks/useIndustries';
+
+const formSchema = z.object({
+  call_list_id: z.string().min(1, 'Call list is required'),
+  business_name: z.string().min(1, 'Business name is required'),
+  contact_person: z.string().optional(),
+  mobile: z.string().min(10, 'Valid mobile number is required'),
+  email: z.string().email().optional().or(z.literal('')),
+  city: z.string().optional(),
+  industry_id: z.string().optional(),
+  assigned_sales_executive_id: z.string().optional(),
+  notes: z.string().optional(),
+});
+
+type FormData = z.infer<typeof formSchema>;
+
+interface AddProspectDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  callListId: string | null;
+  callLists: CallList[];
+}
+
+export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
+  open,
+  onOpenChange,
+  callListId,
+  callLists,
+}) => {
+  const { createProspect } = useProspects();
+  const { users } = useUsers();
+  const { industries } = useIndustries();
+
+  const salesUsers = users.filter(u => 
+    u.role === 'sales_executive' || u.role === 'admin' || u.role === 'branch_manager'
+  );
+
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      call_list_id: callListId || '',
+      business_name: '',
+      contact_person: '',
+      mobile: '',
+      email: '',
+      city: '',
+      notes: '',
+    },
+  });
+
+  // Update call_list_id when prop changes
+  React.useEffect(() => {
+    if (callListId) {
+      form.setValue('call_list_id', callListId);
+    }
+  }, [callListId, form]);
+
+  const onSubmit = async (data: FormData) => {
+    await createProspect.mutateAsync({
+      call_list_id: data.call_list_id,
+      business_name: data.business_name,
+      contact_person: data.contact_person || null,
+      mobile: data.mobile,
+      email: data.email || null,
+      city: data.city || null,
+      industry_id: data.industry_id || null,
+      assigned_sales_executive_id: data.assigned_sales_executive_id || null,
+      notes: data.notes || null,
+      source: 'manual',
+    });
+    form.reset();
+    onOpenChange(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>Add Prospect</DialogTitle>
+        </DialogHeader>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="call_list_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Call List *</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select call list" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {callLists.map((list) => (
+                        <SelectItem key={list.id} value={list.id}>
+                          {list.list_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="business_name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Business Name *</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Company name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="contact_person"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Contact Person</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Contact name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="mobile"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Mobile *</FormLabel>
+                    <FormControl>
+                      <Input placeholder="10-digit mobile" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="Email address" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="city"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>City</FormLabel>
+                    <FormControl>
+                      <Input placeholder="City/Location" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="industry_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Industry</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select industry" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {industries.map((industry) => (
+                          <SelectItem key={industry.id} value={industry.id}>
+                            {industry.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="assigned_sales_executive_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Assign To</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select sales executive" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {salesUsers.map((user) => (
+                        <SelectItem key={user.id} value={user.id}>
+                          {user.full_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="notes"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Notes</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Any additional notes..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="flex justify-end gap-3 pt-4">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={createProspect.isPending}>
+                {createProspect.isPending ? 'Adding...' : 'Add Prospect'}
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+};

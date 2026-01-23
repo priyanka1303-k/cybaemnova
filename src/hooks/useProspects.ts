@@ -1,0 +1,498 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
+
+export type ProspectStatus = 
+  | 'not_called'
+  | 'call_attempted'
+  | 'connected'
+  | 'not_reachable'
+  | 'interested'
+  | 'not_interested'
+  | 'callback_scheduled'
+  | 'converted_to_lead'
+  | 'do_not_call';
+
+export type CallListPriority = 'low' | 'medium' | 'high' | 'urgent';
+export type ProspectSource = 'excel_upload' | 'manual' | 'campaign' | 'api';
+
+export interface CallList {
+  id: string;
+  tenant_id: string;
+  list_name: string;
+  description: string | null;
+  priority: CallListPriority;
+  assigned_to: string | null;
+  assigned_team_id: string | null;
+  max_call_attempts: number;
+  is_active: boolean;
+  total_prospects: number;
+  called_count: number;
+  converted_count: number;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  assigned_user?: { full_name: string };
+}
+
+export interface Prospect {
+  id: string;
+  tenant_id: string;
+  prospect_number: number;
+  call_list_id: string;
+  business_name: string;
+  contact_person: string | null;
+  mobile: string;
+  email: string | null;
+  city: string | null;
+  industry_id: string | null;
+  source: ProspectSource;
+  source_detail: string | null;
+  assigned_sales_executive_id: string | null;
+  status: ProspectStatus;
+  call_attempt_count: number;
+  last_call_date: string | null;
+  next_callback_date: string | null;
+  notes: string | null;
+  converted_lead_id: string | null;
+  converted_at: string | null;
+  is_locked: boolean;
+  created_at: string;
+  updated_at: string;
+  call_list?: CallList;
+  assigned_user?: { full_name: string };
+  industry?: { name: string };
+}
+
+export interface ProspectCallHistory {
+  id: string;
+  prospect_id: string;
+  call_log_id: string | null;
+  call_date: string;
+  outcome: string | null;
+  notes: string | null;
+  called_by: string | null;
+  duration_seconds: number | null;
+  created_at: string;
+  caller?: { full_name: string };
+}
+
+export const PROSPECT_STATUS_LABELS: Record<ProspectStatus, string> = {
+  not_called: 'Not Called',
+  call_attempted: 'Call Attempted',
+  connected: 'Connected',
+  not_reachable: 'Not Reachable',
+  interested: 'Interested',
+  not_interested: 'Not Interested',
+  callback_scheduled: 'Callback Scheduled',
+  converted_to_lead: 'Converted to Lead',
+  do_not_call: 'Do Not Call',
+};
+
+export const PROSPECT_STATUS_COLORS: Record<ProspectStatus, string> = {
+  not_called: 'secondary',
+  call_attempted: 'outline',
+  connected: 'default',
+  not_reachable: 'destructive',
+  interested: 'default',
+  not_interested: 'destructive',
+  callback_scheduled: 'outline',
+  converted_to_lead: 'default',
+  do_not_call: 'destructive',
+};
+
+export const CALL_LIST_PRIORITY_LABELS: Record<CallListPriority, string> = {
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+  urgent: 'Urgent',
+};
+
+export const PROSPECT_SOURCE_LABELS: Record<ProspectSource, string> = {
+  excel_upload: 'Excel Upload',
+  manual: 'Manual Entry',
+  campaign: 'Campaign',
+  api: 'API',
+};
+
+export const useCallLists = () => {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { role, user } = useAuth();
+
+  const { data: callLists = [], isLoading } = useQuery({
+    queryKey: ['call_lists'],
+    queryFn: async () => {
+      let query = supabase
+        .from('call_lists')
+        .select('*')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false });
+
+      // Non-admin users only see their assigned lists
+      if (role !== 'admin' && role !== 'branch_manager' && user?.id) {
+        query = query.or(`assigned_to.eq.${user.id},created_by.eq.${user.id}`);
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+
+      // Fetch assigned user names
+      const userIds = [...new Set(data.map(l => l.assigned_to).filter(Boolean))];
+      if (userIds.length > 0) {
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, full_name')
+          .in('id', userIds);
+        
+        const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
+        return data.map(list => ({
+          ...list,
+          assigned_user: list.assigned_to ? profileMap.get(list.assigned_to) : undefined,
+        })) as CallList[];
+      }
+
+      return data as CallList[];
+    },
+  });
+
+  const createCallList = useMutation({
+    mutationFn: async (listData: {
+      list_name: string;
+      description?: string | null;
+      priority?: CallListPriority;
+      assigned_to?: string | null;
+      max_call_attempts?: number;
+    }) => {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error('Not authenticated');
+
+      const { data, error } = await supabase
+        .from('call_lists')
+        .insert({
+          list_name: listData.list_name,
+          description: listData.description,
+          priority: listData.priority || 'medium',
+          assigned_to: listData.assigned_to,
+          max_call_attempts: listData.max_call_attempts || 5,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['call_lists'] });
+      toast({ title: 'Call list created successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to create call list', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const updateCallList = useMutation({
+    mutationFn: async ({ id, ...listData }: Partial<CallList> & { id: string }) => {
+      const { data, error } = await supabase
+        .from('call_lists')
+        .update(listData)
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['call_lists'] });
+      toast({ title: 'Call list updated successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to update call list', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const deleteCallList = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('call_lists')
+        .update({ is_active: false })
+        .eq('id', id);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['call_lists'] });
+      toast({ title: 'Call list deleted successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to delete call list', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  return { callLists, isLoading, createCallList, updateCallList, deleteCallList };
+};
+
+export const useProspects = (callListId?: string) => {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { role, user } = useAuth();
+
+  const { data: prospects = [], isLoading } = useQuery({
+    queryKey: ['prospects', callListId],
+    queryFn: async () => {
+      let query = supabase
+        .from('prospects')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (callListId) {
+        query = query.eq('call_list_id', callListId);
+      }
+
+      // Non-admin users only see their assigned prospects
+      if (role !== 'admin' && role !== 'branch_manager' && user?.id) {
+        query = query.eq('assigned_sales_executive_id', user.id);
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+
+      // Fetch related data
+      const userIds = [...new Set(data.map(p => p.assigned_sales_executive_id).filter(Boolean))] as string[];
+      const industryIds = [...new Set(data.map(p => p.industry_id).filter(Boolean))] as string[];
+
+      const [profilesRes, industriesRes] = await Promise.all([
+        userIds.length > 0 
+          ? supabase.from('profiles').select('id, full_name').in('id', userIds)
+          : { data: [] as { id: string; full_name: string }[] },
+        industryIds.length > 0
+          ? supabase.from('industries').select('id, name').in('id', industryIds)
+          : { data: [] as { id: string; name: string }[] },
+      ]);
+
+      const profileMap = new Map((profilesRes.data || []).map(p => [p.id, p] as const));
+      const industryMap = new Map((industriesRes.data || []).map(i => [i.id, i] as const));
+
+      return data.map(prospect => ({
+        ...prospect,
+        assigned_user: prospect.assigned_sales_executive_id 
+          ? profileMap.get(prospect.assigned_sales_executive_id) 
+          : undefined,
+        industry: prospect.industry_id ? industryMap.get(prospect.industry_id) : undefined,
+      })) as Prospect[];
+    },
+  });
+
+  const createProspect = useMutation({
+    mutationFn: async (prospectData: {
+      call_list_id: string;
+      business_name: string;
+      contact_person?: string | null;
+      mobile: string;
+      email?: string | null;
+      city?: string | null;
+      industry_id?: string | null;
+      assigned_sales_executive_id?: string | null;
+      notes?: string | null;
+      source?: ProspectSource;
+    }) => {
+      // Check for duplicates
+      const { data: existing } = await supabase
+        .from('prospects')
+        .select('id')
+        .eq('mobile', prospectData.mobile)
+        .eq('call_list_id', prospectData.call_list_id)
+        .single();
+
+      if (existing) {
+        throw new Error('Prospect with this mobile number already exists in this list');
+      }
+
+      const { data, error } = await supabase
+        .from('prospects')
+        .insert({
+          call_list_id: prospectData.call_list_id,
+          business_name: prospectData.business_name,
+          contact_person: prospectData.contact_person,
+          mobile: prospectData.mobile,
+          email: prospectData.email,
+          city: prospectData.city,
+          industry_id: prospectData.industry_id,
+          assigned_sales_executive_id: prospectData.assigned_sales_executive_id,
+          notes: prospectData.notes,
+          source: prospectData.source || 'manual',
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['prospects'] });
+      queryClient.invalidateQueries({ queryKey: ['call_lists'] });
+      toast({ title: 'Prospect added successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to add prospect', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const updateProspect = useMutation({
+    mutationFn: async ({ id, ...prospectData }: Partial<Prospect> & { id: string }) => {
+      const { data, error } = await supabase
+        .from('prospects')
+        .update(prospectData)
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['prospects'] });
+      queryClient.invalidateQueries({ queryKey: ['call_lists'] });
+      toast({ title: 'Prospect updated successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to update prospect', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const bulkCreateProspects = useMutation({
+    mutationFn: async (prospects: {
+      call_list_id: string;
+      business_name: string;
+      contact_person?: string | null;
+      mobile: string;
+      email?: string | null;
+      city?: string | null;
+      source?: ProspectSource;
+    }[]) => {
+      const { data, error } = await supabase
+        .from('prospects')
+        .insert(prospects.map(p => ({
+          call_list_id: p.call_list_id,
+          business_name: p.business_name,
+          contact_person: p.contact_person,
+          mobile: p.mobile,
+          email: p.email,
+          city: p.city,
+          source: p.source || 'excel_upload',
+        })))
+        .select();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['prospects'] });
+      queryClient.invalidateQueries({ queryKey: ['call_lists'] });
+      toast({ title: `${data.length} prospects imported successfully` });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to import prospects', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const convertToLead = useMutation({
+    mutationFn: async (prospectId: string) => {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error('Not authenticated');
+
+      const { data, error } = await supabase.rpc('convert_prospect_to_lead', {
+        p_prospect_id: prospectId,
+        p_user_id: userData.user.id,
+      });
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['prospects'] });
+      queryClient.invalidateQueries({ queryKey: ['call_lists'] });
+      queryClient.invalidateQueries({ queryKey: ['leads'] });
+      toast({ title: 'Prospect converted to lead successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to convert prospect', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const recordCallHistory = useMutation({
+    mutationFn: async (historyData: {
+      prospect_id: string;
+      call_log_id?: string;
+      outcome?: string;
+      notes?: string;
+      duration_seconds?: number;
+    }) => {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error('Not authenticated');
+
+      const { data, error } = await supabase
+        .from('prospect_call_history')
+        .insert({
+          ...historyData,
+          called_by: userData.user.id,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['prospects'] });
+      queryClient.invalidateQueries({ queryKey: ['prospect_call_history'] });
+    },
+  });
+
+  return { 
+    prospects, 
+    isLoading, 
+    createProspect, 
+    updateProspect, 
+    bulkCreateProspects,
+    convertToLead,
+    recordCallHistory,
+  };
+};
+
+export const useProspectCallHistory = (prospectId: string) => {
+  const { data: history = [], isLoading } = useQuery({
+    queryKey: ['prospect_call_history', prospectId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('prospect_call_history')
+        .select('*')
+        .eq('prospect_id', prospectId)
+        .order('call_date', { ascending: false });
+
+      if (error) throw error;
+
+      // Fetch caller names
+      const callerIds = [...new Set(data.map(h => h.called_by).filter(Boolean))];
+      if (callerIds.length > 0) {
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, full_name')
+          .in('id', callerIds);
+        
+        const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
+        return data.map(h => ({
+          ...h,
+          caller: h.called_by ? profileMap.get(h.called_by) : undefined,
+        })) as ProspectCallHistory[];
+      }
+
+      return data as ProspectCallHistory[];
+    },
+    enabled: !!prospectId,
+  });
+
+  return { history, isLoading };
+};
