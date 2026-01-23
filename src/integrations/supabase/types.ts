@@ -555,6 +555,75 @@ export type Database = {
           },
         ]
       }
+      call_lists: {
+        Row: {
+          assigned_team_id: string | null
+          assigned_to: string | null
+          called_count: number
+          converted_count: number
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          is_active: boolean
+          list_name: string
+          max_call_attempts: number
+          priority: Database["public"]["Enums"]["call_list_priority"]
+          tenant_id: string
+          total_prospects: number
+          updated_at: string
+        }
+        Insert: {
+          assigned_team_id?: string | null
+          assigned_to?: string | null
+          called_count?: number
+          converted_count?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          list_name: string
+          max_call_attempts?: number
+          priority?: Database["public"]["Enums"]["call_list_priority"]
+          tenant_id?: string
+          total_prospects?: number
+          updated_at?: string
+        }
+        Update: {
+          assigned_team_id?: string | null
+          assigned_to?: string | null
+          called_count?: number
+          converted_count?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          list_name?: string
+          max_call_attempts?: number
+          priority?: Database["public"]["Enums"]["call_list_priority"]
+          tenant_id?: string
+          total_prospects?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_lists_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "call_lists_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       call_logs: {
         Row: {
           caller_id: string
@@ -1463,6 +1532,7 @@ export type Database = {
           last_updated_by: string | null
           mobile: string
           notes: string | null
+          prospect_id: string | null
           recording_consent_given: boolean | null
           reference_company: string | null
           reference_email: string | null
@@ -1503,6 +1573,7 @@ export type Database = {
           last_updated_by?: string | null
           mobile: string
           notes?: string | null
+          prospect_id?: string | null
           recording_consent_given?: boolean | null
           reference_company?: string | null
           reference_email?: string | null
@@ -1543,6 +1614,7 @@ export type Database = {
           last_updated_by?: string | null
           mobile?: string
           notes?: string | null
+          prospect_id?: string | null
           recording_consent_given?: boolean | null
           reference_company?: string | null
           reference_email?: string | null
@@ -1569,6 +1641,13 @@ export type Database = {
             columns: ["converted_lead_id"]
             isOneToOne: false
             referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_call_logs_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospects"
             referencedColumns: ["id"]
           },
         ]
@@ -3833,6 +3912,218 @@ export type Database = {
           },
         ]
       }
+      prospect_audit_logs: {
+        Row: {
+          action: string
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          new_values: Json | null
+          old_values: Json | null
+          performed_by: string | null
+          tenant_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          performed_by?: string | null
+          tenant_id?: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          performed_by?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_audit_logs_performed_by_fkey"
+            columns: ["performed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prospect_call_history: {
+        Row: {
+          call_date: string
+          call_log_id: string | null
+          called_by: string | null
+          created_at: string
+          duration_seconds: number | null
+          id: string
+          notes: string | null
+          outcome: string | null
+          prospect_id: string
+          tenant_id: string
+        }
+        Insert: {
+          call_date?: string
+          call_log_id?: string | null
+          called_by?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          notes?: string | null
+          outcome?: string | null
+          prospect_id: string
+          tenant_id?: string
+        }
+        Update: {
+          call_date?: string
+          call_log_id?: string | null
+          called_by?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          notes?: string | null
+          outcome?: string | null
+          prospect_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_call_history_call_log_id_fkey"
+            columns: ["call_log_id"]
+            isOneToOne: false
+            referencedRelation: "daily_call_logs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_call_history_called_by_fkey"
+            columns: ["called_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_call_history_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prospects: {
+        Row: {
+          assigned_sales_executive_id: string | null
+          business_name: string
+          call_attempt_count: number
+          call_list_id: string
+          city: string | null
+          contact_person: string | null
+          converted_at: string | null
+          converted_lead_id: string | null
+          created_at: string
+          email: string | null
+          id: string
+          industry_id: string | null
+          is_locked: boolean
+          last_call_date: string | null
+          mobile: string
+          next_callback_date: string | null
+          notes: string | null
+          prospect_number: number
+          source: Database["public"]["Enums"]["prospect_source"]
+          source_detail: string | null
+          status: Database["public"]["Enums"]["prospect_status"]
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_sales_executive_id?: string | null
+          business_name: string
+          call_attempt_count?: number
+          call_list_id: string
+          city?: string | null
+          contact_person?: string | null
+          converted_at?: string | null
+          converted_lead_id?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          industry_id?: string | null
+          is_locked?: boolean
+          last_call_date?: string | null
+          mobile: string
+          next_callback_date?: string | null
+          notes?: string | null
+          prospect_number?: number
+          source?: Database["public"]["Enums"]["prospect_source"]
+          source_detail?: string | null
+          status?: Database["public"]["Enums"]["prospect_status"]
+          tenant_id?: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_sales_executive_id?: string | null
+          business_name?: string
+          call_attempt_count?: number
+          call_list_id?: string
+          city?: string | null
+          contact_person?: string | null
+          converted_at?: string | null
+          converted_lead_id?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          industry_id?: string | null
+          is_locked?: boolean
+          last_call_date?: string | null
+          mobile?: string
+          next_callback_date?: string | null
+          notes?: string | null
+          prospect_number?: number
+          source?: Database["public"]["Enums"]["prospect_source"]
+          source_detail?: string | null
+          status?: Database["public"]["Enums"]["prospect_status"]
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospects_assigned_sales_executive_id_fkey"
+            columns: ["assigned_sales_executive_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospects_call_list_id_fkey"
+            columns: ["call_list_id"]
+            isOneToOne: false
+            referencedRelation: "call_lists"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospects_converted_lead_id_fkey"
+            columns: ["converted_lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospects_industry_id_fkey"
+            columns: ["industry_id"]
+            isOneToOne: false
+            referencedRelation: "industries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rate_limits: {
         Row: {
           action_count: number | null
@@ -5412,6 +5703,10 @@ export type Database = {
         Returns: Json
       }
       check_duplicate_lead: { Args: { mobile_number: string }; Returns: string }
+      check_duplicate_prospect: {
+        Args: { p_call_list_id: string; p_mobile: string }
+        Returns: string
+      }
       check_industry_dependencies: {
         Args: { p_industry_id: string }
         Returns: {
@@ -5449,6 +5744,10 @@ export type Database = {
       check_tenant_user_limit: {
         Args: { p_tenant_id: string }
         Returns: boolean
+      }
+      convert_prospect_to_lead: {
+        Args: { p_prospect_id: string; p_user_id: string }
+        Returns: string
       }
       expire_old_invite_tokens: { Args: never; Returns: undefined }
       expire_temporary_roles: { Args: never; Returns: undefined }
@@ -5543,6 +5842,7 @@ export type Database = {
         | "converted_to_lead"
         | "converted_to_deal"
         | "no_conversion"
+      call_list_priority: "low" | "medium" | "high" | "urgent"
       call_outcome:
         | "not_reachable"
         | "busy"
@@ -5617,6 +5917,17 @@ export type Database = {
       payment_status: "pending" | "received"
       performance_status: "green" | "amber" | "red"
       pip_status: "active" | "completed" | "extended" | "exit_approved"
+      prospect_source: "excel_upload" | "manual" | "campaign" | "api"
+      prospect_status:
+        | "not_called"
+        | "call_attempted"
+        | "connected"
+        | "not_reachable"
+        | "interested"
+        | "not_interested"
+        | "callback_scheduled"
+        | "converted_to_lead"
+        | "do_not_call"
       reference_type:
         | "existing_client"
         | "employee"
@@ -5812,6 +6123,7 @@ export const Constants = {
         "converted_to_deal",
         "no_conversion",
       ],
+      call_list_priority: ["low", "medium", "high", "urgent"],
       call_outcome: [
         "not_reachable",
         "busy",
@@ -5894,6 +6206,18 @@ export const Constants = {
       payment_status: ["pending", "received"],
       performance_status: ["green", "amber", "red"],
       pip_status: ["active", "completed", "extended", "exit_approved"],
+      prospect_source: ["excel_upload", "manual", "campaign", "api"],
+      prospect_status: [
+        "not_called",
+        "call_attempted",
+        "connected",
+        "not_reachable",
+        "interested",
+        "not_interested",
+        "callback_scheduled",
+        "converted_to_lead",
+        "do_not_call",
+      ],
       reference_type: [
         "existing_client",
         "employee",
