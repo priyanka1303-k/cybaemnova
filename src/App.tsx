@@ -28,6 +28,8 @@ import NotFound from "./pages/NotFound";
 import ChatPanel from "./components/chat/ChatPanel";
 import DailyCallingTracker from "./pages/DailyCallingTracker";
 import LeadIntegrations from "./pages/LeadIntegrations";
+import ProspectList from "./pages/ProspectList";
+import Clients from "./pages/Clients";
 // Founder pages
 import FounderDashboard from "./pages/founder/FounderDashboard";
 import FounderTeam from "./pages/founder/FounderTeam";
@@ -62,6 +64,8 @@ const App = () => (
                   <Route path="/settings" element={<Settings />} />
                   
                   <Route path="/calling" element={<DailyCallingTracker />} />
+                  <Route path="/prospects" element={<ProspectList />} />
+                  <Route path="/clients" element={<Clients />} />
                   <Route path="/lead-integrations" element={<LeadIntegrations />} />
                   {/* Founder Control Routes */}
                   <Route path="/founder" element={<FounderDashboard />} />

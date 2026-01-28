@@ -884,6 +884,159 @@ export type Database = {
           },
         ]
       }
+      client_ai_recommendations: {
+        Row: {
+          action_notes: string | null
+          actioned_at: string | null
+          actioned_by: string | null
+          client_id: string
+          confidence_score: number | null
+          created_at: string | null
+          expected_revenue_max: number | null
+          expected_revenue_min: number | null
+          expires_at: string | null
+          generated_at: string | null
+          id: string
+          input_signals: Json | null
+          reasoning: string | null
+          recommendation_type: string
+          recommended_package: string | null
+          recommended_service_id: string | null
+          status: string | null
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          action_notes?: string | null
+          actioned_at?: string | null
+          actioned_by?: string | null
+          client_id: string
+          confidence_score?: number | null
+          created_at?: string | null
+          expected_revenue_max?: number | null
+          expected_revenue_min?: number | null
+          expires_at?: string | null
+          generated_at?: string | null
+          id?: string
+          input_signals?: Json | null
+          reasoning?: string | null
+          recommendation_type: string
+          recommended_package?: string | null
+          recommended_service_id?: string | null
+          status?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          action_notes?: string | null
+          actioned_at?: string | null
+          actioned_by?: string | null
+          client_id?: string
+          confidence_score?: number | null
+          created_at?: string | null
+          expected_revenue_max?: number | null
+          expected_revenue_min?: number | null
+          expires_at?: string | null
+          generated_at?: string | null
+          id?: string
+          input_signals?: Json | null
+          reasoning?: string | null
+          recommendation_type?: string
+          recommended_package?: string | null
+          recommended_service_id?: string | null
+          status?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_ai_recommendations_actioned_by_fkey"
+            columns: ["actioned_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_ai_recommendations_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_ai_recommendations_recommended_service_id_fkey"
+            columns: ["recommended_service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_contacts: {
+        Row: {
+          client_id: string
+          contact_name: string
+          created_at: string | null
+          email: string | null
+          id: string
+          is_active: boolean | null
+          is_decision_maker: boolean | null
+          is_primary: boolean | null
+          last_call_date: string | null
+          last_meeting_date: string | null
+          mobile: string | null
+          notes: string | null
+          role_title: string | null
+          tenant_id: string | null
+          total_interactions: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          client_id: string
+          contact_name: string
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_decision_maker?: boolean | null
+          is_primary?: boolean | null
+          last_call_date?: string | null
+          last_meeting_date?: string | null
+          mobile?: string | null
+          notes?: string | null
+          role_title?: string | null
+          tenant_id?: string | null
+          total_interactions?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          client_id?: string
+          contact_name?: string
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_decision_maker?: boolean | null
+          is_primary?: boolean | null
+          last_call_date?: string | null
+          last_meeting_date?: string | null
+          mobile?: string | null
+          notes?: string | null
+          role_title?: string | null
+          tenant_id?: string | null
+          total_interactions?: number | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_contacts_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_details: {
         Row: {
           business_description: string | null
@@ -984,6 +1137,88 @@ export type Database = {
           },
         ]
       }
+      client_merge_history: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_rolled_back: boolean | null
+          merge_method: string | null
+          merge_reason: string | null
+          merged_by: string
+          merged_calls_count: number | null
+          merged_deals_count: number | null
+          merged_leads_count: number | null
+          merged_payments_count: number | null
+          primary_client_id: string
+          primary_client_snapshot: Json
+          rolled_back_at: string | null
+          rolled_back_by: string | null
+          secondary_client_id: string
+          secondary_client_snapshot: Json
+          tenant_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_rolled_back?: boolean | null
+          merge_method?: string | null
+          merge_reason?: string | null
+          merged_by: string
+          merged_calls_count?: number | null
+          merged_deals_count?: number | null
+          merged_leads_count?: number | null
+          merged_payments_count?: number | null
+          primary_client_id: string
+          primary_client_snapshot: Json
+          rolled_back_at?: string | null
+          rolled_back_by?: string | null
+          secondary_client_id: string
+          secondary_client_snapshot: Json
+          tenant_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_rolled_back?: boolean | null
+          merge_method?: string | null
+          merge_reason?: string | null
+          merged_by?: string
+          merged_calls_count?: number | null
+          merged_deals_count?: number | null
+          merged_leads_count?: number | null
+          merged_payments_count?: number | null
+          primary_client_id?: string
+          primary_client_snapshot?: Json
+          rolled_back_at?: string | null
+          rolled_back_by?: string | null
+          secondary_client_id?: string
+          secondary_client_snapshot?: Json
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_merge_history_merged_by_fkey"
+            columns: ["merged_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_merge_history_primary_client_id_fkey"
+            columns: ["primary_client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_merge_history_rolled_back_by_fkey"
+            columns: ["rolled_back_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_otp_tokens: {
         Row: {
           created_at: string
@@ -1011,6 +1246,138 @@ export type Database = {
         }
         Relationships: []
       }
+      clients: {
+        Row: {
+          assigned_relationship_manager_id: string | null
+          average_deal_size: number | null
+          avg_payment_delay_days: number | null
+          business_name: string
+          city: string | null
+          client_age_months: number | null
+          clv_actual: number | null
+          clv_trend: string | null
+          company_size: string | null
+          contact_person: string | null
+          created_at: string | null
+          email: string | null
+          first_purchase_date: string | null
+          id: string
+          industry_id: string | null
+          last_purchase_date: string | null
+          merged_at: string | null
+          merged_by: string | null
+          merged_into_client_id: string | null
+          mobile: string
+          payment_reliability_score: number | null
+          primary_sales_executive_id: string | null
+          purchase_frequency_per_year: number | null
+          status: string | null
+          tenant_id: string | null
+          total_deals_count: number | null
+          total_revenue_collected: number | null
+          updated_at: string | null
+          website_url: string | null
+        }
+        Insert: {
+          assigned_relationship_manager_id?: string | null
+          average_deal_size?: number | null
+          avg_payment_delay_days?: number | null
+          business_name: string
+          city?: string | null
+          client_age_months?: number | null
+          clv_actual?: number | null
+          clv_trend?: string | null
+          company_size?: string | null
+          contact_person?: string | null
+          created_at?: string | null
+          email?: string | null
+          first_purchase_date?: string | null
+          id?: string
+          industry_id?: string | null
+          last_purchase_date?: string | null
+          merged_at?: string | null
+          merged_by?: string | null
+          merged_into_client_id?: string | null
+          mobile: string
+          payment_reliability_score?: number | null
+          primary_sales_executive_id?: string | null
+          purchase_frequency_per_year?: number | null
+          status?: string | null
+          tenant_id?: string | null
+          total_deals_count?: number | null
+          total_revenue_collected?: number | null
+          updated_at?: string | null
+          website_url?: string | null
+        }
+        Update: {
+          assigned_relationship_manager_id?: string | null
+          average_deal_size?: number | null
+          avg_payment_delay_days?: number | null
+          business_name?: string
+          city?: string | null
+          client_age_months?: number | null
+          clv_actual?: number | null
+          clv_trend?: string | null
+          company_size?: string | null
+          contact_person?: string | null
+          created_at?: string | null
+          email?: string | null
+          first_purchase_date?: string | null
+          id?: string
+          industry_id?: string | null
+          last_purchase_date?: string | null
+          merged_at?: string | null
+          merged_by?: string | null
+          merged_into_client_id?: string | null
+          mobile?: string
+          payment_reliability_score?: number | null
+          primary_sales_executive_id?: string | null
+          purchase_frequency_per_year?: number | null
+          status?: string | null
+          tenant_id?: string | null
+          total_deals_count?: number | null
+          total_revenue_collected?: number | null
+          updated_at?: string | null
+          website_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clients_assigned_relationship_manager_id_fkey"
+            columns: ["assigned_relationship_manager_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clients_industry_id_fkey"
+            columns: ["industry_id"]
+            isOneToOne: false
+            referencedRelation: "industries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clients_merged_by_fkey"
+            columns: ["merged_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clients_merged_into_client_id_fkey"
+            columns: ["merged_into_client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clients_primary_sales_executive_id_fkey"
+            columns: ["primary_sales_executive_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       closures: {
         Row: {
           amount: number
@@ -1021,6 +1388,7 @@ export type Database = {
           business_name: string
           client_category: Database["public"]["Enums"]["client_category"]
           client_email: string | null
+          client_id: string | null
           created_at: string
           created_by: string | null
           currency: string | null
@@ -1074,6 +1442,7 @@ export type Database = {
           business_name: string
           client_category: Database["public"]["Enums"]["client_category"]
           client_email?: string | null
+          client_id?: string | null
           created_at?: string
           created_by?: string | null
           currency?: string | null
@@ -1127,6 +1496,7 @@ export type Database = {
           business_name?: string
           client_category?: Database["public"]["Enums"]["client_category"]
           client_email?: string | null
+          client_id?: string | null
           created_at?: string
           created_by?: string | null
           currency?: string | null
@@ -1177,6 +1547,13 @@ export type Database = {
             columns: ["branch_id"]
             isOneToOne: false
             referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "closures_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
             referencedColumns: ["id"]
           },
           {
@@ -5690,6 +6067,7 @@ export type Database = {
         Args: { closure_id_input: string; service_ids: string[] }
         Returns: string
       }
+      calculate_client_clv: { Args: { p_client_id: string }; Returns: Json }
       calculate_performance_status: {
         Args: { achievement: number }
         Returns: Database["public"]["Enums"]["performance_status"]
@@ -5748,6 +6126,17 @@ export type Database = {
       convert_prospect_to_lead: {
         Args: { p_prospect_id: string; p_user_id: string }
         Returns: string
+      }
+      detect_duplicate_clients: {
+        Args: { p_tenant_id?: string }
+        Returns: {
+          client_a_id: string
+          client_a_name: string
+          client_b_id: string
+          client_b_name: string
+          confidence: number
+          match_reason: string
+        }[]
       }
       expire_old_invite_tokens: { Args: never; Returns: undefined }
       expire_temporary_roles: { Args: never; Returns: undefined }
