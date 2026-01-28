@@ -16,7 +16,9 @@ import {
   FileText,
   Settings,
   PhoneCall,
-  Link2
+  Link2,
+  ClipboardList,
+  UserCircle
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -30,6 +32,7 @@ const Sidebar: React.FC = () => {
 
   const salesLinks = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/prospects', label: 'Prospect List', icon: ClipboardList },
     { path: '/calling', label: 'Calling Tracker', icon: PhoneCall },
     { path: '/leads', label: 'Leads', icon: Users },
     { path: '/closures', label: 'Closures', icon: Handshake },
@@ -37,9 +40,11 @@ const Sidebar: React.FC = () => {
 
   const adminLinks = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/prospects', label: 'Prospect List', icon: ClipboardList },
     { path: '/calling', label: 'Calling Tracker', icon: PhoneCall },
     { path: '/leads', label: 'Leads', icon: Users },
     { path: '/closures', label: 'Closures', icon: Handshake },
+    { path: '/clients', label: 'Clients', icon: UserCircle },
     { path: '/delivery', label: 'Delivery SLA', icon: Clock },
     { path: '/performance', label: 'Performance', icon: TrendingUp },
     { path: '/incentives', label: 'Incentives', icon: Award },
@@ -55,9 +60,11 @@ const Sidebar: React.FC = () => {
 
   const branchManagerLinks = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/prospects', label: 'Prospect List', icon: ClipboardList },
     { path: '/calling', label: 'Calling Tracker', icon: PhoneCall },
     { path: '/leads', label: 'Leads', icon: Users },
     { path: '/closures', label: 'Closures', icon: Handshake },
+    { path: '/clients', label: 'Clients', icon: UserCircle },
     { path: '/delivery', label: 'Delivery SLA', icon: Clock },
     { path: '/performance', label: 'Performance', icon: TrendingUp },
     { path: '/incentives', label: 'Incentives', icon: Award },
