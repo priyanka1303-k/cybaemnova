@@ -47,6 +47,7 @@ export interface CreateCallLogData {
   call_status?: CallStatus;
   notes?: string;
   call_date?: string;
+  prospect_id?: string;
 }
 
 export const CALL_TYPE_LABELS: Record<CallType, string> = {
