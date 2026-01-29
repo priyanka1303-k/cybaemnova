@@ -2,7 +2,7 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -15,8 +15,10 @@ import { useIndustries } from '@/hooks/useIndustries';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, CURRENCY_OPTIONS } from '@/types/crm';
 import { Plus, Loader2 } from 'lucide-react';
 import { ReferenceDetailsSection } from './ReferenceDetailsSection';
+import { GlobalClientSelector } from '@/components/clients/GlobalClientSelector';
 
 const leadSchema = z.object({
+  client_id: z.string().optional(),
   business_name: z.string().min(1, 'Business name is required').max(200),
   contact_person: z.string().min(1, 'Contact person is required').max(100),
   mobile: z.string().min(10, 'Valid mobile number required').max(15),
@@ -60,6 +62,7 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
   const form = useForm<LeadFormData>({
     resolver: zodResolver(leadSchema),
     defaultValues: {
+      client_id: '',
       business_name: '',
       contact_person: '',
       mobile: '',
@@ -83,8 +86,23 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
     },
   });
 
+  const handleClientSelect = (clientId: string | null, clientData?: any) => {
+    form.setValue('client_id', clientId || '');
+    if (clientData) {
+      form.setValue('business_name', clientData.business_name || '');
+      form.setValue('contact_person', clientData.contact_person || '');
+      form.setValue('mobile', clientData.mobile || '');
+      form.setValue('email', clientData.email || '');
+      form.setValue('city', clientData.city || '');
+      if (clientData.industry_id) {
+        form.setValue('industry_id', clientData.industry_id);
+      }
+    }
+  };
+
   const onSubmit = async (data: LeadFormData) => {
     await createLead.mutateAsync({
+      client_id: data.client_id || null,
       business_name: data.business_name,
       contact_person: data.contact_person,
       mobile: data.mobile,
@@ -121,16 +139,36 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add New Lead</DialogTitle>
+          <DialogDescription>Create a new lead. Select an existing client or enter new details.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            {/* Client Selector */}
+            <FormField
+              control={form.control}
+              name="client_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Select Client (Business)</FormLabel>
+                  <FormControl>
+                    <GlobalClientSelector
+                      value={field.value}
+                      onSelect={handleClientSelect}
+                      placeholder="Search or add client..."
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="business_name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Business Name *</FormLabel>
+                    <FormLabel>Client / Business Name *</FormLabel>
                     <FormControl>
                       <Input placeholder="Enter business name" {...field} />
                     </FormControl>

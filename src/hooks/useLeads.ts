@@ -27,7 +27,11 @@ export const useLeads = () => {
 
       const { data, error } = await supabase
         .from('leads')
-        .insert({ ...leadData, sales_executive_id: userData.user.id })
+        .insert({ 
+          ...leadData, 
+          sales_executive_id: userData.user.id,
+          client_id: leadData.client_id || null,
+        })
         .select()
         .single();
 
@@ -36,6 +40,7 @@ export const useLeads = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
+      queryClient.invalidateQueries({ queryKey: ['clients'] });
       toast({ title: 'Lead created successfully' });
     },
     onError: (error: Error) => {

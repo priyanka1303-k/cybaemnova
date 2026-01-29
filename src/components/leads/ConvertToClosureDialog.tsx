@@ -15,8 +15,10 @@ import { useServices } from '@/hooks/useServices';
 import { useIndustries } from '@/hooks/useIndustries';
 import { PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS, CURRENCY_OPTIONS } from '@/types/crm';
 import { Loader2, ArrowRightCircle } from 'lucide-react';
+import { GlobalClientSelector } from '@/components/clients/GlobalClientSelector';
 
 const closureSchema = z.object({
+  client_id: z.string().optional(),
   business_name: z.string().min(1, 'Business name is required').max(200),
   mobile: z.string().min(10, 'Valid mobile number required').max(15),
   client_email: z.string().email().optional().or(z.literal('')),
@@ -56,6 +58,7 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
   const form = useForm<ClosureFormData>({
     resolver: zodResolver(closureSchema),
     defaultValues: {
+      client_id: lead?.client_id || '',
       business_name: lead?.business_name || '',
       mobile: lead?.mobile || '',
       client_email: lead?.email || '',
@@ -74,6 +77,7 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
   React.useEffect(() => {
     if (lead) {
       form.reset({
+        client_id: lead.client_id || '',
         business_name: lead.business_name || '',
         mobile: lead.mobile || '',
         client_email: lead.email || '',
@@ -90,10 +94,23 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
     }
   }, [lead, form]);
 
+  const handleClientSelect = (clientId: string | null, clientData?: any) => {
+    form.setValue('client_id', clientId || '');
+    if (clientData) {
+      form.setValue('business_name', clientData.business_name || '');
+      form.setValue('mobile', clientData.mobile || '');
+      form.setValue('client_email', clientData.email || '');
+      if (clientData.industry_id) {
+        form.setValue('industry_id', clientData.industry_id);
+      }
+    }
+  };
+
   const onSubmit = async (data: ClosureFormData) => {
     await createClosure.mutateAsync({
       business_name: data.business_name,
       mobile: data.mobile,
+      client_id: data.client_id || null,
       client_email: data.client_email || null,
       industry_id: data.industry_id || null,
       selected_services: data.selected_services,
@@ -130,13 +147,32 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            {/* Client Selector */}
+            <FormField
+              control={form.control}
+              name="client_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Select Client (Business)</FormLabel>
+                  <FormControl>
+                    <GlobalClientSelector
+                      value={field.value}
+                      onSelect={handleClientSelect}
+                      placeholder="Search or add client..."
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="business_name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Business Name *</FormLabel>
+                    <FormLabel>Client / Business Name *</FormLabel>
                     <FormControl>
                       <Input placeholder="Enter business name" {...field} />
                     </FormControl>

@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,8 +31,10 @@ import {
 import { Phone, Loader2, Play, Square, Timer } from 'lucide-react';
 import { useDailyCallLogs, CALL_TYPE_LABELS, CALL_OUTCOME_LABELS, CallType, CallOutcome } from '@/hooks/useDailyCallLogs';
 import { cn } from '@/lib/utils';
+import { GlobalClientSelector } from '@/components/clients/GlobalClientSelector';
 
 const callSchema = z.object({
+  client_id: z.string().optional(),
   business_name: z.string().min(1, 'Business name is required'),
   contact_person: z.string().optional(),
   mobile: z.string().min(10, 'Valid mobile number required'),
@@ -45,7 +48,7 @@ type CallFormData = z.infer<typeof callSchema>;
 
 interface AddCallDialogProps {
   trigger?: React.ReactNode;
-  onCallAdded?: (callLog: { id: string; call_outcome: CallOutcome; business_name: string; mobile: string; city?: string }) => void;
+  onCallAdded?: (callLog: { id: string; call_outcome: CallOutcome; business_name: string; mobile: string; city?: string; client_id?: string }) => void;
 }
 
 export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, onCallAdded }) => {
@@ -59,6 +62,7 @@ export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, onCallAdd
   const form = useForm<CallFormData>({
     resolver: zodResolver(callSchema),
     defaultValues: {
+      client_id: '',
       business_name: '',
       contact_person: '',
       mobile: '',
@@ -104,6 +108,16 @@ export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, onCallAdd
     setIsTimerRunning(false);
   };
 
+  const handleClientSelect = (clientId: string | null, clientData?: any) => {
+    form.setValue('client_id', clientId || '');
+    if (clientData) {
+      form.setValue('business_name', clientData.business_name || '');
+      form.setValue('contact_person', clientData.contact_person || '');
+      form.setValue('mobile', clientData.mobile || '');
+      form.setValue('city', clientData.city || '');
+    }
+  };
+
   const onSubmit = async (data: CallFormData) => {
     try {
       const endTime = new Date();
@@ -141,6 +155,7 @@ export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, onCallAdd
           business_name: result.business_name,
           mobile: result.mobile,
           city: result.city || undefined,
+          client_id: data.client_id || undefined,
         });
       }
     } catch (error) {
@@ -164,6 +179,7 @@ export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, onCallAdd
             <Phone className="w-5 h-5" />
             Log New Call
           </DialogTitle>
+          <DialogDescription>Select an existing client or enter new details.</DialogDescription>
         </DialogHeader>
 
         {/* Timer Section */}
@@ -213,12 +229,31 @@ export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, onCallAdd
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            {/* Client Selector */}
+            <FormField
+              control={form.control}
+              name="client_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Select Client (Business)</FormLabel>
+                  <FormControl>
+                    <GlobalClientSelector
+                      value={field.value}
+                      onSelect={handleClientSelect}
+                      placeholder="Search or add client..."
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <FormField
               control={form.control}
               name="business_name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Business Name *</FormLabel>
+                  <FormLabel>Client / Business Name *</FormLabel>
                   <FormControl>
                     <Input placeholder="Enter business name" {...field} />
                   </FormControl>
