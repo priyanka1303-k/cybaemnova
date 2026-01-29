@@ -2,7 +2,7 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -13,8 +13,10 @@ import { useClosures } from '@/hooks/useClosures';
 import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS, CURRENCY_OPTIONS } from '@/types/crm';
 import { Plus, Loader2 } from 'lucide-react';
 import { ReferenceDetailsSection } from '@/components/leads/ReferenceDetailsSection';
+import { GlobalClientSelector } from '@/components/clients/GlobalClientSelector';
 
 const closureSchema = z.object({
+  client_id: z.string().optional(),
   business_name: z.string().min(1, 'Business name is required').max(200),
   mobile: z.string().min(10, 'Valid mobile number required').max(15),
   client_email: z.string().email().optional().or(z.literal('')),
@@ -46,6 +48,7 @@ interface AddClosureDialogProps {
     client_category: string;
     expected_amount?: number;
     expected_currency?: string;
+    client_id?: string;
   };
 }
 
@@ -56,6 +59,7 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
   const form = useForm<ClosureFormData>({
     resolver: zodResolver(closureSchema),
     defaultValues: {
+      client_id: leadData?.client_id || '',
       business_name: leadData?.business_name || '',
       mobile: leadData?.mobile || '',
       client_email: '',
@@ -81,6 +85,7 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
   React.useEffect(() => {
     if (leadData) {
       form.reset({
+        client_id: leadData.client_id || '',
         business_name: leadData.business_name || '',
         mobile: leadData.mobile || '',
         client_email: '',
@@ -104,9 +109,19 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
     }
   }, [leadData, form]);
 
+  const handleClientSelect = (clientId: string | null, clientData?: any) => {
+    form.setValue('client_id', clientId || '');
+    if (clientData) {
+      form.setValue('business_name', clientData.business_name || '');
+      form.setValue('mobile', clientData.mobile || '');
+      form.setValue('client_email', clientData.email || '');
+    }
+  };
+
   const onSubmit = async (data: ClosureFormData) => {
     await createClosure.mutateAsync({
       ...data,
+      client_id: data.client_id || null,
       lead_id: leadData?.lead_id || null,
       client_email: data.client_email || null,
       payment_mode: data.payment_mode || null,
@@ -132,16 +147,36 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add New Deal</DialogTitle>
+          <DialogDescription>Create a new deal. Select an existing client or enter new details.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            {/* Client Selector */}
+            <FormField
+              control={form.control}
+              name="client_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Select Client (Business)</FormLabel>
+                  <FormControl>
+                    <GlobalClientSelector
+                      value={field.value}
+                      onSelect={handleClientSelect}
+                      placeholder="Search or add client..."
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="business_name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Business Name *</FormLabel>
+                    <FormLabel>Client / Business Name *</FormLabel>
                     <FormControl>
                       <Input placeholder="Enter business name" {...field} />
                     </FormControl>

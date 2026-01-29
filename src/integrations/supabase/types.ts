@@ -3315,6 +3315,7 @@ export type Database = {
           campaign_name: string | null
           city: string
           client_category: Database["public"]["Enums"]["client_category"]
+          client_id: string | null
           consent_status: boolean | null
           contact_person: string
           converted_at: string | null
@@ -3367,6 +3368,7 @@ export type Database = {
           campaign_name?: string | null
           city: string
           client_category: Database["public"]["Enums"]["client_category"]
+          client_id?: string | null
           consent_status?: boolean | null
           contact_person: string
           converted_at?: string | null
@@ -3419,6 +3421,7 @@ export type Database = {
           campaign_name?: string | null
           city?: string
           client_category?: Database["public"]["Enums"]["client_category"]
+          client_id?: string | null
           consent_status?: boolean | null
           contact_person?: string
           converted_at?: string | null
@@ -3467,6 +3470,13 @@ export type Database = {
             columns: ["branch_id"]
             isOneToOne: false
             referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
             referencedColumns: ["id"]
           },
           {

@@ -32,7 +32,11 @@ export const useClosures = () => {
       
       const { data, error } = await supabase
         .from('closures')
-        .insert({ ...closureData, sales_executive_id: userData.user.id })
+        .insert({ 
+          ...closureData, 
+          sales_executive_id: userData.user.id,
+          client_id: closureData.client_id || null,
+        })
         .select()
         .single();
 
@@ -42,6 +46,8 @@ export const useClosures = () => {
     onSuccess: async ({ closure, userId }) => {
       queryClient.invalidateQueries({ queryKey: ['closures'] });
       queryClient.invalidateQueries({ queryKey: ['delivery_sla'] });
+      queryClient.invalidateQueries({ queryKey: ['clients'] });
+      queryClient.invalidateQueries({ queryKey: ['clients-selector'] });
       toast({ title: 'Deal closed successfully' });
 
       // Trigger WhatsApp message
