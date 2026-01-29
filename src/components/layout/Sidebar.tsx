@@ -36,6 +36,7 @@ const Sidebar: React.FC = () => {
     { path: '/calling', label: 'Calling Tracker', icon: PhoneCall },
     { path: '/leads', label: 'Leads', icon: Users },
     { path: '/closures', label: 'Closures', icon: Handshake },
+    { path: '/clients', label: 'Clients', icon: UserCircle },
   ];
 
   const adminLinks = [
