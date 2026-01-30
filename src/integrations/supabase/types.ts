@@ -2077,6 +2077,54 @@ export type Database = {
         }
         Relationships: []
       }
+      delivery_assignment_logs: {
+        Row: {
+          action: string
+          delivery_sla_id: string | null
+          id: string
+          new_value: Json | null
+          old_value: Json | null
+          performed_at: string | null
+          performed_by: string | null
+          tenant_id: string | null
+        }
+        Insert: {
+          action: string
+          delivery_sla_id?: string | null
+          id?: string
+          new_value?: Json | null
+          old_value?: Json | null
+          performed_at?: string | null
+          performed_by?: string | null
+          tenant_id?: string | null
+        }
+        Update: {
+          action?: string
+          delivery_sla_id?: string | null
+          id?: string
+          new_value?: Json | null
+          old_value?: Json | null
+          performed_at?: string | null
+          performed_by?: string | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_assignment_logs_delivery_sla_id_fkey"
+            columns: ["delivery_sla_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_sla"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_assignment_logs_performed_by_fkey"
+            columns: ["performed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       delivery_assignment_rules: {
         Row: {
           created_at: string
@@ -2120,12 +2168,17 @@ export type Database = {
       }
       delivery_sla: {
         Row: {
+          assigned_by: string | null
           assigned_delivery_user_id: string | null
           assignment_timestamp: string | null
           closure_id: string
           created_at: string
           deadline: string | null
+          delivery_notes: string | null
+          delivery_start_date: string | null
+          delivery_status: string | null
           details_received: boolean | null
+          expected_delivery_date: string | null
           id: string
           payment_received: boolean | null
           requirements_received: boolean | null
@@ -2137,12 +2190,17 @@ export type Database = {
           website_live_time: string | null
         }
         Insert: {
+          assigned_by?: string | null
           assigned_delivery_user_id?: string | null
           assignment_timestamp?: string | null
           closure_id: string
           created_at?: string
           deadline?: string | null
+          delivery_notes?: string | null
+          delivery_start_date?: string | null
+          delivery_status?: string | null
           details_received?: boolean | null
+          expected_delivery_date?: string | null
           id?: string
           payment_received?: boolean | null
           requirements_received?: boolean | null
@@ -2154,12 +2212,17 @@ export type Database = {
           website_live_time?: string | null
         }
         Update: {
+          assigned_by?: string | null
           assigned_delivery_user_id?: string | null
           assignment_timestamp?: string | null
           closure_id?: string
           created_at?: string
           deadline?: string | null
+          delivery_notes?: string | null
+          delivery_start_date?: string | null
+          delivery_status?: string | null
           details_received?: boolean | null
+          expected_delivery_date?: string | null
           id?: string
           payment_received?: boolean | null
           requirements_received?: boolean | null
@@ -2171,6 +2234,13 @@ export type Database = {
           website_live_time?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "delivery_sla_assigned_by_fkey"
+            columns: ["assigned_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "delivery_sla_closure_id_fkey"
             columns: ["closure_id"]
