@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Progress } from '@/components/ui/progress';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   X, 
   Building2, 
@@ -23,9 +24,16 @@ import {
   ArrowUpRight,
   Clock,
   AlertCircle,
+  Flame,
+  Shield,
+  Cloud,
 } from 'lucide-react';
 import { AIProspect } from '@/hooks/useAIProspects';
 import { format } from 'date-fns';
+import DecisionMakersCard from './DecisionMakersCard';
+import ITSignalsCard from './ITSignalsCard';
+import OutreachGenerator from './OutreachGenerator';
+import { useAIProspectDetails } from '@/hooks/useAIProspectDetails';
 
 interface AIProspectDetailPanelProps {
   prospect: AIProspect;
@@ -40,6 +48,7 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
   onEnrich,
   isEnriching,
 }) => {
+  const { analyzeITNeeds, isAnalyzing } = useAIProspectDetails(prospect.id);
   const getScoreColor = (score: number) => {
     if (score >= 70) return 'text-green-600';
     if (score >= 40) return 'text-amber-600';
@@ -95,25 +104,40 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
             <div className="flex-1">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-sm font-medium">Lead Score</span>
-                <span className={`text-2xl font-bold ${getScoreColor(prospect.lead_score)}`}>
-                  {prospect.lead_score}
+                <span className={`text-2xl font-bold ${getScoreColor(prospect.lead_score || 0)}`}>
+                  {prospect.lead_score || 0}
                 </span>
               </div>
-              <Progress value={prospect.lead_score} className="h-2" />
+              <Progress value={prospect.lead_score || 0} className="h-2" />
             </div>
-            <Badge className={getClassificationStyle(prospect.lead_classification)}>
-              {prospect.lead_classification.toUpperCase()}
+            <Badge className={getClassificationStyle(prospect.lead_classification || 'cold')}>
+              {(prospect.lead_classification || 'cold').toUpperCase()}
             </Badge>
           </div>
 
-          <div className="flex gap-2">
-            <Badge variant="outline" className={getIntentStyle(prospect.intent_level)}>
+          <div className="flex flex-wrap gap-2">
+            <Badge variant="outline" className={getIntentStyle(prospect.intent_level || 'low')}>
               <Target className="w-3 h-3 mr-1" />
-              {prospect.intent_level} intent
+              {prospect.intent_level || 'low'} intent
             </Badge>
-            <Badge variant="secondary">
-              {prospect.conversion_probability}% conversion
-            </Badge>
+            {(prospect as any).call_immediately && (
+              <Badge className="bg-red-500 text-white">
+                <Flame className="w-3 h-3 mr-1" />
+                Call Now!
+              </Badge>
+            )}
+            {(prospect as any).detected_cloud_platform && (
+              <Badge variant="secondary">
+                <Cloud className="w-3 h-3 mr-1" />
+                {(prospect as any).detected_cloud_platform}
+              </Badge>
+            )}
+            {(prospect as any).has_security_concern && (
+              <Badge variant="outline" className="border-red-300 text-red-600">
+                <Shield className="w-3 h-3 mr-1" />
+                Security Need
+              </Badge>
+            )}
           </div>
 
           <Separator />
@@ -197,116 +221,118 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
                 <Brain className="w-4 h-4 text-primary" />
                 AI Insights
               </h4>
-              <Button 
-                size="sm" 
-                onClick={onEnrich}
-                disabled={isEnriching}
-              >
-                <Sparkles className="w-3 h-3 mr-1" />
-                {isEnriching ? 'Enriching...' : prospect.ai_research_summary ? 'Re-enrich' : 'Enrich'}
-              </Button>
-            </div>
-
-            {prospect.ai_research_summary ? (
-              <div className="space-y-4">
-                {/* Research Summary */}
-                <div className="rounded-lg bg-muted/50 p-3">
-                  <h5 className="text-sm font-medium mb-2 flex items-center gap-1">
-                    <Lightbulb className="w-3 h-3" />
-                    Research Summary
-                  </h5>
-                  <p className="text-sm text-muted-foreground">{prospect.ai_research_summary}</p>
-                </div>
-
-                {/* Business Challenges */}
-                {aiChallenges && aiChallenges.length > 0 && (
-                  <div>
-                    <h5 className="text-sm font-medium mb-2 flex items-center gap-1">
-                      <AlertCircle className="w-3 h-3 text-amber-500" />
-                      Business Challenges
-                    </h5>
-                    <ul className="space-y-1">
-                      {aiChallenges.map((challenge, i) => (
-                        <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
-                          <span className="text-amber-500">•</span>
-                          {challenge}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* Growth Focus Areas */}
-                {aiGrowthAreas && aiGrowthAreas.length > 0 && (
-                  <div>
-                    <h5 className="text-sm font-medium mb-2 flex items-center gap-1">
-                      <TrendingUp className="w-3 h-3 text-green-500" />
-                      Growth Focus Areas
-                    </h5>
-                    <div className="flex flex-wrap gap-1">
-                      {aiGrowthAreas.map((area, i) => (
-                        <Badge key={i} variant="secondary" className="text-xs">
-                          {area}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Service Needs */}
-                {aiServiceNeeds && aiServiceNeeds.length > 0 && (
-                  <div>
-                    <h5 className="text-sm font-medium mb-2 flex items-center gap-1">
-                      <Target className="w-3 h-3 text-blue-500" />
-                      Likely Service Needs
-                    </h5>
-                    <div className="flex flex-wrap gap-1">
-                      {aiServiceNeeds.map((need, i) => (
-                        <Badge key={i} variant="outline" className="text-xs">
-                          {need}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Sales Talking Points */}
-                {aiTalkingPoints && aiTalkingPoints.length > 0 && (
-                  <div className="rounded-lg border border-primary/20 bg-primary/5 p-3">
-                    <h5 className="text-sm font-medium mb-2 flex items-center gap-1">
-                      <MessageSquare className="w-3 h-3 text-primary" />
-                      Sales Talking Points
-                    </h5>
-                    <ul className="space-y-2">
-                      {aiTalkingPoints.map((point, i) => (
-                        <li key={i} className="text-sm flex items-start gap-2">
-                          <span className="text-primary font-bold">{i + 1}.</span>
-                          {point}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* Last Enriched */}
-                {prospect.last_enriched_at && (
-                  <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    Last enriched: {format(new Date(prospect.last_enriched_at), 'MMM d, yyyy h:mm a')}
-                  </p>
-                )}
-              </div>
-            ) : (
-              <div className="rounded-lg border-2 border-dashed p-6 text-center">
-                <Brain className="w-8 h-8 mx-auto mb-2 text-muted-foreground opacity-50" />
-                <p className="text-sm text-muted-foreground mb-3">
-                  No AI insights yet. Click "Enrich" to generate insights using AI.
-                </p>
-                <Button onClick={onEnrich} disabled={isEnriching}>
-                  <Sparkles className="w-4 h-4 mr-2" />
-                  {isEnriching ? 'Generating...' : 'Generate AI Insights'}
+              <div className="flex gap-2">
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  onClick={() => analyzeITNeeds()}
+                  disabled={isAnalyzing}
+                >
+                  <Target className="w-3 h-3 mr-1" />
+                  {isAnalyzing ? 'Analyzing...' : 'IT Analysis'}
+                </Button>
+                <Button 
+                  size="sm" 
+                  onClick={onEnrich}
+                  disabled={isEnriching}
+                >
+                  <Sparkles className="w-3 h-3 mr-1" />
+                  {isEnriching ? 'Enriching...' : 'Enrich'}
                 </Button>
               </div>
+            </div>
+
+            <Tabs defaultValue="insights" className="w-full">
+              <TabsList className="grid w-full grid-cols-4 text-xs">
+                <TabsTrigger value="insights">Insights</TabsTrigger>
+                <TabsTrigger value="signals">Signals</TabsTrigger>
+                <TabsTrigger value="contacts">Contacts</TabsTrigger>
+                <TabsTrigger value="outreach">Outreach</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="insights" className="mt-2 space-y-3">
+                {prospect.ai_research_summary ? (
+                  <>
+                    <div className="rounded-lg bg-muted/50 p-3">
+                      <h5 className="text-sm font-medium mb-2 flex items-center gap-1">
+                        <Lightbulb className="w-3 h-3" />
+                        Research Summary
+                      </h5>
+                      <p className="text-sm text-muted-foreground">{prospect.ai_research_summary}</p>
+                    </div>
+
+                    {(prospect as any).ai_it_needs_summary && (
+                      <div className="rounded-lg bg-primary/5 border border-primary/20 p-3">
+                        <h5 className="text-sm font-medium mb-2 flex items-center gap-1 text-primary">
+                          <Target className="w-3 h-3" />
+                          IT Needs Summary
+                        </h5>
+                        <p className="text-sm">{(prospect as any).ai_it_needs_summary}</p>
+                      </div>
+                    )}
+
+                    {aiChallenges && aiChallenges.length > 0 && (
+                      <div>
+                        <h5 className="text-sm font-medium mb-2 flex items-center gap-1">
+                          <AlertCircle className="w-3 h-3 text-amber-500" />
+                          Business Challenges
+                        </h5>
+                        <ul className="space-y-1">
+                          {aiChallenges.map((challenge, i) => (
+                            <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
+                              <span className="text-amber-500">•</span>
+                              {challenge}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {aiTalkingPoints && aiTalkingPoints.length > 0 && (
+                      <div className="rounded-lg border border-primary/20 bg-primary/5 p-3">
+                        <h5 className="text-sm font-medium mb-2 flex items-center gap-1">
+                          <MessageSquare className="w-3 h-3 text-primary" />
+                          Sales Talking Points
+                        </h5>
+                        <ul className="space-y-2">
+                          {aiTalkingPoints.map((point, i) => (
+                            <li key={i} className="text-sm flex items-start gap-2">
+                              <span className="text-primary font-bold">{i + 1}.</span>
+                              {point}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="rounded-lg border-2 border-dashed p-6 text-center">
+                    <Brain className="w-8 h-8 mx-auto mb-2 text-muted-foreground opacity-50" />
+                    <p className="text-sm text-muted-foreground mb-3">
+                      No AI insights yet. Click "Enrich" or "IT Analysis" to generate.
+                    </p>
+                  </div>
+                )}
+              </TabsContent>
+              
+              <TabsContent value="signals" className="mt-2">
+                <ITSignalsCard prospectId={prospect.id} />
+              </TabsContent>
+              
+              <TabsContent value="contacts" className="mt-2">
+                <DecisionMakersCard prospectId={prospect.id} />
+              </TabsContent>
+              
+              <TabsContent value="outreach" className="mt-2">
+                <OutreachGenerator prospect={prospect} />
+              </TabsContent>
+            </Tabs>
+
+            {prospect.last_enriched_at && (
+              <p className="text-xs text-muted-foreground flex items-center gap-1 mt-3">
+                <Clock className="w-3 h-3" />
+                Last enriched: {format(new Date(prospect.last_enriched_at), 'MMM d, yyyy h:mm a')}
+              </p>
             )}
           </div>
 

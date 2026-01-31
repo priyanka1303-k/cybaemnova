@@ -9,7 +9,7 @@ const corsHeaders = {
 interface EnrichmentRequest {
   prospectId?: string;
   prospectIds?: string[];
-  enrichmentType: 'company_research' | 'intent_detection' | 'full_enrichment';
+  enrichmentType: 'company_research' | 'intent_detection' | 'full_enrichment' | 'it_needs_analysis' | 'generate_outreach';
 }
 
 serve(async (req) => {
@@ -77,8 +77,112 @@ serve(async (req) => {
         let systemPrompt = "";
         let userPrompt = "";
 
-        if (enrichmentType === "company_research" || enrichmentType === "full_enrichment") {
-          systemPrompt = `You are a B2B sales intelligence analyst. Analyze the provided company information and generate actionable insights for sales teams. Be specific, practical, and focus on information that helps close deals.`;
+        // IT Needs Analysis (Core differentiator for Cybaem AI)
+        if (enrichmentType === "it_needs_analysis" || enrichmentType === "full_enrichment") {
+          systemPrompt = `You are Cybaem AI, an expert B2B IT sales intelligence analyst specializing in identifying companies that need IT services RIGHT NOW. You analyze company profiles, hiring patterns, tech stacks, and growth signals to detect active IT requirements. Focus on:
+- Cloud/DevOps needs (AWS, Azure, GCP migrations)
+- Cybersecurity gaps
+- IT infrastructure scaling
+- Software development needs
+- Managed IT services
+Be specific and actionable. Prioritize signals that indicate IMMEDIATE buying intent.`;
+          
+          userPrompt = `Analyze this B2B prospect for IT service needs and generate sales intelligence:
+
+COMPANY PROFILE:
+- Name: ${prospect.company_name}
+- Website: ${prospect.website || "Not provided"}
+- Industry: ${prospect.industry || "Unknown"}
+- Sub-industry: ${prospect.sub_industry || "Not specified"}
+- Location: ${prospect.city || ""}, ${prospect.country || "India"}
+- Employee Size: ${prospect.employee_size_label || "Unknown"} (${prospect.employee_size_min || "?"}-${prospect.employee_size_max || "?"} employees)
+- Company Type: ${prospect.company_type || "Unknown"}
+- Tech Stack Detected: ${JSON.stringify(prospect.tech_stack || [])}
+
+Provide a COMPREHENSIVE JSON response with this EXACT structure:
+{
+  "ai_research_summary": "3-4 paragraph executive summary covering: company overview, market position, technology maturity, and IT service opportunity potential",
+  
+  "ai_it_needs_summary": "Focused 2-paragraph summary of their likely IT pain points and how Cybaem Tech can help. Be specific about services.",
+  
+  "ai_business_challenges": ["List 5 likely business/tech challenges they face based on industry, size, and tech signals"],
+  
+  "ai_growth_focus_areas": ["List 4 areas where they're investing or growing that require IT support"],
+  
+  "ai_likely_service_needs": [
+    {"service": "Service Name", "priority": "high|medium|low", "reason": "Why they need this"}
+  ],
+  
+  "ai_recommended_services": [
+    {"name": "Managed Cloud Services", "match_score": 85, "pitch_angle": "How to position this service"},
+    {"name": "DevOps Support", "match_score": 75, "pitch_angle": "Specific value proposition"}
+  ],
+  
+  "ai_sales_talking_points": ["5-6 specific conversation starters that reference their situation"],
+  
+  "it_signals_detected": [
+    {
+      "signal_category": "job_posting|tech_adoption|funding|expansion|migration|security|hiring_burst",
+      "signal_title": "Brief title",
+      "signal_detail": "Why this indicates IT need",
+      "tech_stack_detected": ["AWS", "Docker"],
+      "points_awarded": 10-30,
+      "source_platform": "inferred"
+    }
+  ],
+  
+  "decision_makers_likely": [
+    {
+      "role_title": "CTO",
+      "role_category": "cto|founder|it_head|devops|operations",
+      "is_decision_maker": true,
+      "approach_strategy": "How to reach this person"
+    }
+  ],
+  
+  "estimated_employee_range": {"min": 25, "max": 100, "label": "25-100"},
+  "estimated_revenue_range": {"min": 1000000, "max": 5000000, "label": "$1M-$5M"},
+  "company_type": "startup|sme|enterprise|agency",
+  "sub_industry": "More specific classification",
+  "tech_keywords": ["cloud", "devops", "security"],
+  "detected_cloud_platform": "AWS|Azure|GCP|hybrid|none",
+  "has_security_concern": true|false,
+  "is_outsourcing_friendly": true|false,
+  "overall_intent_level": "low|medium|high",
+  "call_immediately": true|false,
+  "call_reason": "Why to call now (if applicable)"
+}`;
+        }
+
+        // Generate Outreach Templates
+        if (enrichmentType === "generate_outreach") {
+          systemPrompt = `You are an expert B2B sales copywriter for Cybaem Tech, an IT services company. Create personalized, professional outreach messages that:
+- Reference specific company details and pain points
+- Lead with value, not pitch
+- Are concise and action-oriented
+- Sound human, not AI-generated`;
+          
+          userPrompt = `Create personalized outreach templates for this prospect:
+
+COMPANY: ${prospect.company_name}
+INDUSTRY: ${prospect.industry || "Technology"}
+SIZE: ${prospect.employee_size_label || "SME"}
+IT NEEDS: ${prospect.ai_it_needs_summary || prospect.ai_research_summary || "General IT services"}
+CHALLENGES: ${JSON.stringify(prospect.ai_business_challenges || [])}
+
+Generate JSON with:
+{
+  "ai_personalized_opener": "2-sentence attention-grabbing opener referencing their specific situation",
+  
+  "ai_email_template": "Full email (subject + body) that's personalized, value-focused, under 150 words. Include clear CTA.",
+  
+  "ai_whatsapp_template": "Brief WhatsApp message (under 50 words) that's casual but professional. Include soft CTA."
+}`;
+        }
+
+        // Standard company research (enhanced)
+        if (enrichmentType === "company_research") {
+          systemPrompt = `You are a B2B sales intelligence analyst for Cybaem Tech. Analyze company profiles and generate actionable sales insights focused on IT service opportunities.`;
           
           userPrompt = `Analyze this B2B prospect and provide sales intelligence:
 
@@ -88,49 +192,44 @@ Industry: ${prospect.industry || "Unknown"}
 Location: ${prospect.city || ""}, ${prospect.country || "India"}
 Employee Size: ${prospect.employee_size_label || "Unknown"}
 
-Provide a JSON response with EXACTLY this structure:
+Provide JSON response:
 {
-  "ai_research_summary": "2-3 paragraph executive summary of the company, their market position, and sales opportunity potential",
-  "ai_business_challenges": ["List 3-5 likely business challenges they face based on industry and size"],
-  "ai_growth_focus_areas": ["List 3-4 areas where they're likely investing or growing"],
-  "ai_likely_service_needs": ["List 3-5 services/products they might need based on their profile"],
-  "ai_sales_talking_points": ["List 4-5 specific conversation starters or value propositions for sales calls"],
-  "estimated_employee_range": {"min": number, "max": number, "label": "e.g. 50-200"},
-  "estimated_revenue_range": {"min": number, "max": number, "label": "e.g. $1M-$5M"},
+  "ai_research_summary": "2-3 paragraph executive summary",
+  "ai_business_challenges": ["3-5 business challenges"],
+  "ai_growth_focus_areas": ["3-4 growth areas"],
+  "ai_likely_service_needs": ["3-5 services they might need"],
+  "ai_sales_talking_points": ["4-5 conversation starters"],
+  "estimated_employee_range": {"min": number, "max": number, "label": "string"},
   "company_type": "startup|sme|enterprise|agency",
-  "sub_industry": "More specific industry classification"
+  "sub_industry": "specific classification"
 }`;
         }
 
-        if (enrichmentType === "intent_detection" || enrichmentType === "full_enrichment") {
-          const intentPrompt = `
-Based on the company profile, identify potential buying signals and intent indicators:
+        // Intent detection
+        if (enrichmentType === "intent_detection") {
+          systemPrompt = "You are a B2B sales intelligence analyst specializing in identifying IT buying intent signals.";
+          userPrompt = `Analyze this company for IT buying signals:
 
 Company: ${prospect.company_name}
 Industry: ${prospect.industry || "Unknown"}
 Size: ${prospect.employee_size_label || "Unknown"}
+Tech Stack: ${JSON.stringify(prospect.tech_stack || [])}
 
-Provide intent signals in this JSON structure:
+Provide intent analysis JSON:
 {
   "intent_signals": [
     {
-      "signal_type": "hiring|tech_adoption|expansion|cost_saving|vendor_change|funding|general",
-      "signal_title": "Brief title of the signal",
+      "signal_type": "cloud_devops|cybersecurity|it_manager_hiring|tech_adoption|hiring|expansion|funding|office_expansion|tech_migration|general",
+      "signal_title": "Signal title",
       "signal_description": "Why this indicates buying intent",
       "strength": 50-100,
       "confidence_score": 50-100
     }
   ],
   "overall_intent_level": "low|medium|high",
-  "recommended_approach": "Best way to approach this prospect"
+  "call_immediately": true|false,
+  "recommended_approach": "Best outreach strategy"
 }`;
-          
-          if (enrichmentType === "intent_detection") {
-            systemPrompt = "You are a B2B sales intelligence analyst specializing in identifying buying intent signals.";
-            userPrompt = intentPrompt;
-          } else {
-            userPrompt += "\n\nAdditionally, " + intentPrompt;
-          }
         }
 
         // Call Lovable AI
@@ -162,7 +261,6 @@ Provide intent signals in this JSON structure:
             results.push({ id, success: false, error: `AI API error: ${aiResponse.status}` });
           }
 
-          // Update log with error
           await supabase
             .from("ai_prospect_enrichment_logs")
             .update({
@@ -183,7 +281,7 @@ Provide intent signals in this JSON structure:
           continue;
         }
 
-        // Parse AI response (handle markdown code blocks)
+        // Parse AI response
         let parsedResponse;
         try {
           const jsonMatch = content.match(/```json\n?([\s\S]*?)\n?```/) || content.match(/```\n?([\s\S]*?)\n?```/);
@@ -199,40 +297,40 @@ Provide intent signals in this JSON structure:
         const updateData: Record<string, unknown> = {
           status: "enriched",
           last_enriched_at: new Date().toISOString(),
-          next_refresh_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 days
+          next_refresh_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
           data_freshness_score: 100,
+          last_activity_at: new Date().toISOString(),
         };
 
-        if (parsedResponse.ai_research_summary) {
-          updateData.ai_research_summary = parsedResponse.ai_research_summary;
+        // Map all response fields to update data
+        const fieldMappings = [
+          'ai_research_summary', 'ai_it_needs_summary', 'ai_business_challenges',
+          'ai_growth_focus_areas', 'ai_likely_service_needs', 'ai_recommended_services',
+          'ai_sales_talking_points', 'ai_personalized_opener', 'ai_email_template',
+          'ai_whatsapp_template', 'tech_keywords', 'detected_cloud_platform',
+          'has_security_concern', 'is_outsourcing_friendly', 'company_type', 'sub_industry'
+        ];
+
+        for (const field of fieldMappings) {
+          if (parsedResponse[field] !== undefined) {
+            updateData[field] = parsedResponse[field];
+          }
         }
-        if (parsedResponse.ai_business_challenges) {
-          updateData.ai_business_challenges = parsedResponse.ai_business_challenges;
+
+        if (parsedResponse.call_immediately !== undefined) {
+          updateData.call_immediately = parsedResponse.call_immediately;
         }
-        if (parsedResponse.ai_growth_focus_areas) {
-          updateData.ai_growth_focus_areas = parsedResponse.ai_growth_focus_areas;
-        }
-        if (parsedResponse.ai_likely_service_needs) {
-          updateData.ai_likely_service_needs = parsedResponse.ai_likely_service_needs;
-        }
-        if (parsedResponse.ai_sales_talking_points) {
-          updateData.ai_sales_talking_points = parsedResponse.ai_sales_talking_points;
-        }
+
         if (parsedResponse.estimated_employee_range) {
           updateData.employee_size_min = parsedResponse.estimated_employee_range.min;
           updateData.employee_size_max = parsedResponse.estimated_employee_range.max;
           updateData.employee_size_label = parsedResponse.estimated_employee_range.label;
         }
+
         if (parsedResponse.estimated_revenue_range) {
           updateData.revenue_range_min = parsedResponse.estimated_revenue_range.min;
           updateData.revenue_range_max = parsedResponse.estimated_revenue_range.max;
           updateData.revenue_range_label = parsedResponse.estimated_revenue_range.label;
-        }
-        if (parsedResponse.company_type) {
-          updateData.company_type = parsedResponse.company_type;
-        }
-        if (parsedResponse.sub_industry) {
-          updateData.sub_industry = parsedResponse.sub_industry;
         }
 
         await supabase
@@ -240,7 +338,25 @@ Provide intent signals in this JSON structure:
           .update(updateData)
           .eq("id", id);
 
-        // Insert intent signals if detected
+        // Insert IT signals if detected
+        if (parsedResponse.it_signals_detected && Array.isArray(parsedResponse.it_signals_detected)) {
+          for (const signal of parsedResponse.it_signals_detected) {
+            await supabase
+              .from("ai_prospect_it_signals")
+              .insert({
+                prospect_id: id,
+                tenant_id: prospect.tenant_id,
+                signal_category: signal.signal_category || "tech_adoption",
+                signal_title: signal.signal_title,
+                signal_detail: signal.signal_detail,
+                tech_stack_detected: signal.tech_stack_detected || [],
+                points_awarded: signal.points_awarded || 10,
+                source_platform: signal.source_platform || "ai_analysis",
+              });
+          }
+        }
+
+        // Insert intent signals
         if (parsedResponse.intent_signals && Array.isArray(parsedResponse.intent_signals)) {
           for (const signal of parsedResponse.intent_signals) {
             await supabase
@@ -258,8 +374,25 @@ Provide intent signals in this JSON structure:
           }
         }
 
-        // Recalculate lead score
-        await supabase.rpc("calculate_ai_prospect_lead_score", { p_prospect_id: id });
+        // Insert decision makers
+        if (parsedResponse.decision_makers_likely && Array.isArray(parsedResponse.decision_makers_likely)) {
+          for (const dm of parsedResponse.decision_makers_likely) {
+            await supabase
+              .from("ai_prospect_decision_makers")
+              .insert({
+                prospect_id: id,
+                tenant_id: prospect.tenant_id,
+                full_name: dm.full_name || `${dm.role_title} (To be identified)`,
+                role_title: dm.role_title,
+                role_category: dm.role_category || "other",
+                is_decision_maker: dm.is_decision_maker !== false,
+                source: "ai_inferred",
+              });
+          }
+        }
+
+        // Recalculate lead score using enhanced IT scoring
+        await supabase.rpc("calculate_it_prospect_score", { p_prospect_id: id });
 
         // Update enrichment log
         await supabase
