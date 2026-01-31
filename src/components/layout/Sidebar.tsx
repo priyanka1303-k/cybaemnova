@@ -21,7 +21,8 @@ import {
   UserCircle,
   CheckSquare,
   FolderOpen,
-  Headphones
+  Headphones,
+  Brain
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -45,6 +46,7 @@ const Sidebar: React.FC = () => {
 
   const adminLinks = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/ai-research', label: 'AI Research', icon: Brain },
     { path: '/ai-prospects', label: 'AI Prospects', icon: TrendingUp },
     { path: '/prospects', label: 'Prospect List', icon: ClipboardList },
     { path: '/calling', label: 'Calling Tracker', icon: PhoneCall },
