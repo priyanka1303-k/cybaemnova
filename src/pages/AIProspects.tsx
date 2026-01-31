@@ -35,6 +35,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import ImportAIProspectsDialog from '@/components/ai-prospects/ImportAIProspectsDialog';
 import AddAIProspectDialog from '@/components/ai-prospects/AddAIProspectDialog';
 import AIProspectDetailPanel from '@/components/ai-prospects/AIProspectDetailPanel';
+import DailyHotLeadsQueue from '@/components/ai-prospects/DailyHotLeadsQueue';
 
 const AIProspects: React.FC = () => {
   const [filters, setFilters] = useState<AIProspectFilters>({});
@@ -342,6 +343,11 @@ const AIProspects: React.FC = () => {
             </CardContent>
           </Card>
         )}
+
+        {/* Daily HOT Leads Queue - Sales Execution Widget */}
+        <DailyHotLeadsQueue 
+          onSelectProspect={(lead) => setSelectedProspect(lead)}
+        />
 
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

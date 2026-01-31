@@ -7,6 +7,7 @@ import { useTeamManagement } from '@/hooks/useTeamManagement';
 import { useDeliverySla } from '@/hooks/useDeliverySla';
 import { formatCurrency } from '@/lib/formatters';
 import { AIInsightsCard } from '@/components/dashboard/AIInsightsCard';
+import FounderHotLeadsCard from '@/components/dashboard/FounderHotLeadsCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { 
   DollarSign, 
@@ -315,6 +316,11 @@ const FounderDashboard: React.FC = () => {
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      {/* HOT Lead Intelligence Section */}
+      <div className="mt-6">
+        <FounderHotLeadsCard />
       </div>
 
       {/* AI Insights Section */}
