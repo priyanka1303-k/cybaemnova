@@ -1,0 +1,153 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
+
+export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
+export type TaskStatus = 'open' | 'in_progress' | 'done' | 'overdue' | 'cancelled';
+
+export interface Task {
+  id: string;
+  title: string;
+  description?: string;
+  linked_entity_type?: string;
+  linked_entity_id?: string;
+  owner_id: string;
+  assigned_by?: string;
+  due_date?: string;
+  priority: TaskPriority;
+  status: TaskStatus;
+  notes?: string;
+  is_auto_created: boolean;
+  auto_trigger_type?: string;
+  completed_at?: string;
+  tenant_id?: string;
+  created_at: string;
+  updated_at: string;
+  owner?: { full_name: string };
+  assigner?: { full_name: string };
+}
+
+export const useTasks = (filters?: {
+  status?: TaskStatus[];
+  priority?: TaskPriority[];
+  linkedEntityType?: string;
+  linkedEntityId?: string;
+}) => {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { user, role } = useAuth();
+
+  const { data: tasks = [], isLoading } = useQuery({
+    queryKey: ['tasks', filters],
+    queryFn: async () => {
+      let query = supabase
+        .from('tasks')
+        .select('*')
+        .order('due_date', { ascending: true, nullsFirst: false });
+
+      if (filters?.status?.length) {
+        query = query.in('status', filters.status);
+      }
+      if (filters?.priority?.length) {
+        query = query.in('priority', filters.priority);
+      }
+      if (filters?.linkedEntityType) {
+        query = query.eq('linked_entity_type', filters.linkedEntityType);
+      }
+      if (filters?.linkedEntityId) {
+        query = query.eq('linked_entity_id', filters.linkedEntityId);
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+      return data as unknown as Task[];
+    },
+    enabled: !!user,
+  });
+
+  const createTask = useMutation({
+    mutationFn: async (task: Partial<Task>) => {
+      const { data, error } = await supabase
+        .from('tasks')
+        .insert([{
+          title: task.title || '',
+          description: task.description,
+          linked_entity_type: task.linked_entity_type,
+          linked_entity_id: task.linked_entity_id,
+          due_date: task.due_date,
+          priority: task.priority || 'medium',
+          status: task.status || 'open',
+          notes: task.notes,
+          owner_id: task.owner_id || user?.id || '',
+          assigned_by: user?.id,
+        }])
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      toast({ title: 'Task created successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to create task', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const updateTask = useMutation({
+    mutationFn: async ({ id, ...updates }: Partial<Task> & { id: string }) => {
+      const updateData: Record<string, unknown> = { ...updates };
+      if (updates.status === 'done') {
+        updateData.completed_at = new Date().toISOString();
+      }
+      const { data, error } = await supabase
+        .from('tasks')
+        .update(updateData)
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      toast({ title: 'Task updated' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to update task', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const deleteTask = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('tasks').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      toast({ title: 'Task deleted' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to delete task', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const taskStats = {
+    total: tasks.length,
+    open: tasks.filter(t => t.status === 'open').length,
+    inProgress: tasks.filter(t => t.status === 'in_progress').length,
+    overdue: tasks.filter(t => t.status === 'overdue').length,
+    done: tasks.filter(t => t.status === 'done').length,
+  };
+
+  return {
+    tasks,
+    isLoading,
+    createTask,
+    updateTask,
+    deleteTask,
+    taskStats,
+  };
+};

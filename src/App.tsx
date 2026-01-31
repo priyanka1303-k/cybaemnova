@@ -35,6 +35,9 @@ import FounderDashboard from "./pages/founder/FounderDashboard";
 import FounderTeam from "./pages/founder/FounderTeam";
 import FounderTargets from "./pages/founder/FounderTargets";
 import AIProspects from "./pages/AIProspects";
+import Tasks from "./pages/Tasks";
+import Documents from "./pages/Documents";
+import Support from "./pages/Support";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -68,6 +71,9 @@ const App = () => (
                   <Route path="/clients" element={<Clients />} />
                   <Route path="/lead-integrations" element={<LeadIntegrations />} />
                   <Route path="/ai-prospects" element={<AIProspects />} />
+                  <Route path="/tasks" element={<Tasks />} />
+                  <Route path="/documents" element={<Documents />} />
+                  <Route path="/support" element={<Support />} />
                   {/* Founder Control Routes */}
                   <Route path="/founder" element={<FounderDashboard />} />
                   <Route path="/founder/team" element={<FounderTeam />} />
