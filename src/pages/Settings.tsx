@@ -1,7 +1,7 @@
 import React from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield, Palette } from 'lucide-react';
+import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield, Palette, Chrome } from 'lucide-react';
 import { OrganizationSettingsTab } from '@/components/settings/OrganizationSettingsTab';
 import { ServicesSettingsTab } from '@/components/settings/ServicesSettingsTab';
 import { IndustriesSettingsTab } from '@/components/settings/IndustriesSettingsTab';
@@ -12,6 +12,7 @@ import CustomFieldsSettingsTab from '@/components/settings/CustomFieldsSettingsT
 import AccessControlTab from '@/components/settings/AccessControlTab';
 import UserManagementTab from '@/components/settings/UserManagementTab';
 import AppearanceSettingsTab from '@/components/settings/AppearanceSettingsTab';
+import ExtensionSettingsTab from '@/components/settings/ExtensionSettingsTab';
 
 const Settings = () => {
   return (
@@ -54,6 +55,10 @@ const Settings = () => {
               <Brain className="h-4 w-4" />
               AI Configuration
             </TabsTrigger>
+            <TabsTrigger value="extension" className="flex items-center gap-2">
+              <Chrome className="h-4 w-4" />
+              Chrome Extension
+            </TabsTrigger>
             <TabsTrigger value="custom-fields" className="flex items-center gap-2">
               <FormInput className="h-4 w-4" />
               Custom Fields
@@ -94,6 +99,10 @@ const Settings = () => {
 
           <TabsContent value="ai">
             <AISettingsTab />
+          </TabsContent>
+
+          <TabsContent value="extension">
+            <ExtensionSettingsTab />
           </TabsContent>
 
           <TabsContent value="custom-fields">

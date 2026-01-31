@@ -1677,6 +1677,66 @@ export type Database = {
           },
         ]
       }
+      chrome_extension_logs: {
+        Row: {
+          action: string
+          created_at: string | null
+          id: string
+          metadata: Json | null
+          tenant_id: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          tenant_id?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          tenant_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      chrome_extension_settings: {
+        Row: {
+          ai_enabled: boolean | null
+          allowed_roles: string[] | null
+          created_at: string | null
+          daily_capture_limit: number | null
+          id: string
+          is_enabled: boolean | null
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          ai_enabled?: boolean | null
+          allowed_roles?: string[] | null
+          created_at?: string | null
+          daily_capture_limit?: number | null
+          id?: string
+          is_enabled?: boolean | null
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          ai_enabled?: boolean | null
+          allowed_roles?: string[] | null
+          created_at?: string | null
+          daily_capture_limit?: number | null
+          id?: string
+          is_enabled?: boolean | null
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       client_ai_recommendations: {
         Row: {
           action_notes: string | null
