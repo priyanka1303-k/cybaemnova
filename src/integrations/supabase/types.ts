@@ -1304,6 +1304,76 @@ export type Database = {
         }
         Relationships: []
       }
+      branch_incentive_rules: {
+        Row: {
+          base_plan_id: string | null
+          branch_id: string
+          created_at: string | null
+          created_by: string | null
+          id: string
+          is_active: boolean | null
+          max_incentive_cap: number | null
+          override_slabs: Json | null
+          override_targets: Json | null
+          team_incentive_enabled: boolean | null
+          team_incentive_pool_percentage: number | null
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          base_plan_id?: string | null
+          branch_id: string
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_incentive_cap?: number | null
+          override_slabs?: Json | null
+          override_targets?: Json | null
+          team_incentive_enabled?: boolean | null
+          team_incentive_pool_percentage?: number | null
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Update: {
+          base_plan_id?: string | null
+          branch_id?: string
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_incentive_cap?: number | null
+          override_slabs?: Json | null
+          override_targets?: Json | null
+          team_incentive_enabled?: boolean | null
+          team_incentive_pool_percentage?: number | null
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branch_incentive_rules_base_plan_id_fkey"
+            columns: ["base_plan_id"]
+            isOneToOne: false
+            referencedRelation: "incentive_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "branch_incentive_rules_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: true
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "branch_incentive_rules_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       branches: {
         Row: {
           address: string | null
@@ -2930,6 +3000,136 @@ export type Database = {
         }
         Relationships: []
       }
+      deal_bonus_applications: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          bonus_amount: number
+          closure_id: string
+          created_at: string | null
+          deal_bonus_rule_id: string
+          id: string
+          status: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          bonus_amount: number
+          closure_id: string
+          created_at?: string | null
+          deal_bonus_rule_id: string
+          id?: string
+          status?: string
+          tenant_id?: string
+          user_id: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          bonus_amount?: number
+          closure_id?: string
+          created_at?: string | null
+          deal_bonus_rule_id?: string
+          id?: string
+          status?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deal_bonus_applications_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deal_bonus_applications_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deal_bonus_applications_deal_bonus_rule_id_fkey"
+            columns: ["deal_bonus_rule_id"]
+            isOneToOne: false
+            referencedRelation: "deal_bonus_rules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deal_bonus_applications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      deal_bonus_rules: {
+        Row: {
+          bonus_type: string
+          bonus_value: number
+          created_at: string | null
+          created_by: string | null
+          criteria: Json
+          current_uses: number | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          max_uses: number | null
+          rule_name: string
+          tenant_id: string
+          updated_at: string | null
+          valid_from: string
+          valid_until: string | null
+        }
+        Insert: {
+          bonus_type: string
+          bonus_value: number
+          created_at?: string | null
+          created_by?: string | null
+          criteria?: Json
+          current_uses?: number | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_uses?: number | null
+          rule_name: string
+          tenant_id?: string
+          updated_at?: string | null
+          valid_from: string
+          valid_until?: string | null
+        }
+        Update: {
+          bonus_type?: string
+          bonus_value?: number
+          created_at?: string | null
+          created_by?: string | null
+          criteria?: Json
+          current_uses?: number | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_uses?: number | null
+          rule_name?: string
+          tenant_id?: string
+          updated_at?: string | null
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deal_bonus_rules_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       delivery_assignment_logs: {
         Row: {
           action: string
@@ -3762,6 +3962,60 @@ export type Database = {
         }
         Relationships: []
       }
+      incentive_approval_flow: {
+        Row: {
+          action_at: string | null
+          approver_id: string | null
+          approver_role: string
+          calculation_id: string
+          comments: string | null
+          created_at: string | null
+          id: string
+          status: string
+          step_order: number
+          tenant_id: string
+        }
+        Insert: {
+          action_at?: string | null
+          approver_id?: string | null
+          approver_role: string
+          calculation_id: string
+          comments?: string | null
+          created_at?: string | null
+          id?: string
+          status?: string
+          step_order: number
+          tenant_id?: string
+        }
+        Update: {
+          action_at?: string | null
+          approver_id?: string | null
+          approver_role?: string
+          calculation_id?: string
+          comments?: string | null
+          created_at?: string | null
+          id?: string
+          status?: string
+          step_order?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incentive_approval_flow_approver_id_fkey"
+            columns: ["approver_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incentive_approval_flow_calculation_id_fkey"
+            columns: ["calculation_id"]
+            isOneToOne: false
+            referencedRelation: "incentive_calculations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       incentive_audit_logs: {
         Row: {
           action_type: string
@@ -3801,6 +4055,324 @@ export type Database = {
           old_values?: Json | null
           reason?: string | null
           tenant_id?: string | null
+        }
+        Relationships: []
+      }
+      incentive_calculations: {
+        Row: {
+          achieved_value: number | null
+          achievement_percentage: number | null
+          approved_at: string | null
+          approved_by: string | null
+          base_incentive: number | null
+          bonus_incentive: number | null
+          branch_id: string | null
+          calculation_details: Json | null
+          created_at: string | null
+          deductions: number | null
+          id: string
+          paid_at: string | null
+          payment_reference: string | null
+          period_end: string
+          period_start: string
+          period_type: string
+          plan_id: string | null
+          rejection_reason: string | null
+          status: string
+          target_value: number | null
+          team_share: number | null
+          tenant_id: string
+          total_incentive: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          achieved_value?: number | null
+          achievement_percentage?: number | null
+          approved_at?: string | null
+          approved_by?: string | null
+          base_incentive?: number | null
+          bonus_incentive?: number | null
+          branch_id?: string | null
+          calculation_details?: Json | null
+          created_at?: string | null
+          deductions?: number | null
+          id?: string
+          paid_at?: string | null
+          payment_reference?: string | null
+          period_end: string
+          period_start: string
+          period_type: string
+          plan_id?: string | null
+          rejection_reason?: string | null
+          status?: string
+          target_value?: number | null
+          team_share?: number | null
+          tenant_id?: string
+          total_incentive?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          achieved_value?: number | null
+          achievement_percentage?: number | null
+          approved_at?: string | null
+          approved_by?: string | null
+          base_incentive?: number | null
+          bonus_incentive?: number | null
+          branch_id?: string | null
+          calculation_details?: Json | null
+          created_at?: string | null
+          deductions?: number | null
+          id?: string
+          paid_at?: string | null
+          payment_reference?: string | null
+          period_end?: string
+          period_start?: string
+          period_type?: string
+          plan_id?: string | null
+          rejection_reason?: string | null
+          status?: string
+          target_value?: number | null
+          team_share?: number | null
+          tenant_id?: string
+          total_incentive?: number | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incentive_calculations_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incentive_calculations_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incentive_calculations_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "incentive_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incentive_calculations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      incentive_change_logs: {
+        Row: {
+          action: string
+          changed_by: string
+          created_at: string | null
+          entity_id: string
+          entity_type: string
+          id: string
+          ip_address: string | null
+          new_values: Json | null
+          old_values: Json | null
+          reason: string | null
+          tenant_id: string
+        }
+        Insert: {
+          action: string
+          changed_by: string
+          created_at?: string | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          ip_address?: string | null
+          new_values?: Json | null
+          old_values?: Json | null
+          reason?: string | null
+          tenant_id?: string
+        }
+        Update: {
+          action?: string
+          changed_by?: string
+          created_at?: string | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          ip_address?: string | null
+          new_values?: Json | null
+          old_values?: Json | null
+          reason?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incentive_change_logs_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      incentive_global_config: {
+        Row: {
+          config_key: string
+          config_value: Json
+          created_at: string | null
+          description: string | null
+          id: string
+          is_locked: boolean | null
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          config_key: string
+          config_value?: Json
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_locked?: boolean | null
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Update: {
+          config_key?: string
+          config_value?: Json
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_locked?: boolean | null
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      incentive_plans: {
+        Row: {
+          base_value: number | null
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          eligibility_rules: Json | null
+          frequency: string
+          id: string
+          incentive_basis: string
+          incentive_type: string
+          is_active: boolean | null
+          is_default: boolean | null
+          min_deal_value: number | null
+          min_target_percentage: number | null
+          percentage_value: number | null
+          plan_name: string
+          slabs: Json | null
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          base_value?: number | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          eligibility_rules?: Json | null
+          frequency: string
+          id?: string
+          incentive_basis: string
+          incentive_type: string
+          is_active?: boolean | null
+          is_default?: boolean | null
+          min_deal_value?: number | null
+          min_target_percentage?: number | null
+          percentage_value?: number | null
+          plan_name: string
+          slabs?: Json | null
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Update: {
+          base_value?: number | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          eligibility_rules?: Json | null
+          frequency?: string
+          id?: string
+          incentive_basis?: string
+          incentive_type?: string
+          is_active?: boolean | null
+          is_default?: boolean | null
+          min_deal_value?: number | null
+          min_target_percentage?: number | null
+          percentage_value?: number | null
+          plan_name?: string
+          slabs?: Json | null
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incentive_plans_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      incentive_summary_cache: {
+        Row: {
+          created_at: string | null
+          deals_count: number | null
+          entity_id: string
+          entity_type: string
+          id: string
+          last_calculated_at: string | null
+          pending_approval_count: number | null
+          period_key: string
+          period_type: string
+          tenant_id: string
+          total_achieved: number | null
+          total_incentive: number | null
+          total_target: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          deals_count?: number | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          last_calculated_at?: string | null
+          pending_approval_count?: number | null
+          period_key: string
+          period_type: string
+          tenant_id?: string
+          total_achieved?: number | null
+          total_incentive?: number | null
+          total_target?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          deals_count?: number | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          last_calculated_at?: string | null
+          pending_approval_count?: number | null
+          period_key?: string
+          period_type?: string
+          tenant_id?: string
+          total_achieved?: number | null
+          total_incentive?: number | null
+          total_target?: number | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -7088,6 +7660,73 @@ export type Database = {
           widget_size?: string | null
         }
         Relationships: []
+      }
+      user_incentive_assignments: {
+        Row: {
+          assigned_by: string | null
+          created_at: string | null
+          custom_percentage_override: number | null
+          custom_target: number | null
+          effective_from: string
+          effective_until: string | null
+          id: string
+          is_active: boolean | null
+          plan_id: string | null
+          tenant_id: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          assigned_by?: string | null
+          created_at?: string | null
+          custom_percentage_override?: number | null
+          custom_target?: number | null
+          effective_from?: string
+          effective_until?: string | null
+          id?: string
+          is_active?: boolean | null
+          plan_id?: string | null
+          tenant_id?: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          assigned_by?: string | null
+          created_at?: string | null
+          custom_percentage_override?: number | null
+          custom_target?: number | null
+          effective_from?: string
+          effective_until?: string | null
+          id?: string
+          is_active?: boolean | null
+          plan_id?: string | null
+          tenant_id?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_incentive_assignments_assigned_by_fkey"
+            columns: ["assigned_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_incentive_assignments_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "incentive_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_incentive_assignments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_invite_tokens: {
         Row: {
