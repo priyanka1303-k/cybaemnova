@@ -1,0 +1,488 @@
+import React, { useState } from 'react';
+import MainLayout from '@/components/layout/MainLayout';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { 
+  Search, 
+  Upload, 
+  Sparkles, 
+  Filter,
+  TrendingUp,
+  Users,
+  Zap,
+  Target,
+  RefreshCw,
+  Plus,
+  ChevronDown,
+  Building2,
+  Mail,
+  Phone,
+  Globe,
+  MapPin,
+  Brain,
+  ArrowUpRight,
+} from 'lucide-react';
+import { useAIProspects, AIProspect, AIProspectFilters } from '@/hooks/useAIProspects';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Progress } from '@/components/ui/progress';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import ImportAIProspectsDialog from '@/components/ai-prospects/ImportAIProspectsDialog';
+import AddAIProspectDialog from '@/components/ai-prospects/AddAIProspectDialog';
+import AIProspectDetailPanel from '@/components/ai-prospects/AIProspectDetailPanel';
+
+const AIProspects: React.FC = () => {
+  const [filters, setFilters] = useState<AIProspectFilters>({});
+  const [selectedProspects, setSelectedProspects] = useState<string[]>([]);
+  const [showImportDialog, setShowImportDialog] = useState(false);
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [selectedProspect, setSelectedProspect] = useState<AIProspect | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const { 
+    prospects, 
+    isLoading, 
+    stats, 
+    isEnriching,
+    enrichProspects,
+    refetch,
+  } = useAIProspects(filters);
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedProspects(prospects?.map(p => p.id) || []);
+    } else {
+      setSelectedProspects([]);
+    }
+  };
+
+  const handleSelectProspect = (id: string, checked: boolean) => {
+    if (checked) {
+      setSelectedProspects([...selectedProspects, id]);
+    } else {
+      setSelectedProspects(selectedProspects.filter(p => p !== id));
+    }
+  };
+
+  const handleBulkEnrich = async () => {
+    if (selectedProspects.length === 0) return;
+    await enrichProspects(selectedProspects);
+    setSelectedProspects([]);
+  };
+
+  const getScoreColor = (score: number) => {
+    if (score >= 70) return 'text-green-600 bg-green-100';
+    if (score >= 40) return 'text-amber-600 bg-amber-100';
+    return 'text-slate-600 bg-slate-100';
+  };
+
+  const getIntentBadge = (level: string) => {
+    const variants: Record<string, string> = {
+      high: 'bg-red-100 text-red-700 border-red-200',
+      medium: 'bg-amber-100 text-amber-700 border-amber-200',
+      low: 'bg-slate-100 text-slate-600 border-slate-200',
+    };
+    return variants[level] || variants.low;
+  };
+
+  const getClassificationBadge = (classification: string) => {
+    const variants: Record<string, string> = {
+      hot: 'bg-gradient-to-r from-orange-500 to-red-500 text-white',
+      warm: 'bg-gradient-to-r from-amber-400 to-orange-400 text-white',
+      cold: 'bg-slate-200 text-slate-700',
+    };
+    return variants[classification] || variants.cold;
+  };
+
+  return (
+    <MainLayout>
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+              <Brain className="w-7 h-7 text-primary" />
+              AI Prospect Intelligence
+            </h1>
+            <p className="text-muted-foreground">
+              Discover, enrich, and score B2B prospects with AI-powered insights
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={() => refetch()}>
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Refresh
+            </Button>
+            <Button variant="outline" onClick={() => setShowImportDialog(true)}>
+              <Upload className="w-4 h-4 mr-2" />
+              Import
+            </Button>
+            <Button onClick={() => setShowAddDialog(true)}>
+              <Plus className="w-4 h-4 mr-2" />
+              Add Prospect
+            </Button>
+          </div>
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+          <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2">
+                <Users className="w-5 h-5 text-primary" />
+                <span className="text-2xl font-bold">{stats?.total || 0}</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">Total Prospects</p>
+            </CardContent>
+          </Card>
+          <Card className="bg-gradient-to-br from-red-500/10 to-orange-500/10 border-red-200">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2">
+                <Zap className="w-5 h-5 text-red-500" />
+                <span className="text-2xl font-bold text-red-600">{stats?.hot || 0}</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">Hot Leads</p>
+            </CardContent>
+          </Card>
+          <Card className="bg-gradient-to-br from-amber-500/10 to-yellow-500/10 border-amber-200">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2">
+                <Target className="w-5 h-5 text-amber-500" />
+                <span className="text-2xl font-bold text-amber-600">{stats?.warm || 0}</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">Warm Leads</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-slate-400" />
+                <span className="text-2xl font-bold">{stats?.cold || 0}</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">Cold Leads</p>
+            </CardContent>
+          </Card>
+          <Card className="bg-gradient-to-br from-purple-500/10 to-indigo-500/10 border-purple-200">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-purple-500" />
+                <span className="text-2xl font-bold text-purple-600">{stats?.highIntent || 0}</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">High Intent</p>
+            </CardContent>
+          </Card>
+          <Card className="bg-gradient-to-br from-green-500/10 to-emerald-500/10 border-green-200">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2">
+                <Brain className="w-5 h-5 text-green-500" />
+                <span className="text-2xl font-bold text-green-600">{stats?.enriched || 0}</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">AI Enriched</p>
+            </CardContent>
+          </Card>
+          <Card className="bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border-blue-200">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2">
+                <ArrowUpRight className="w-5 h-5 text-blue-500" />
+                <span className="text-2xl font-bold text-blue-600">{stats?.converted || 0}</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">Converted</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Search and Filters */}
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex flex-col md:flex-row gap-4">
+              <div className="flex-1 relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search by company, contact, or email..."
+                  className="pl-10"
+                  value={filters.search || ''}
+                  onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+                />
+              </div>
+              <div className="flex gap-2">
+                <Select
+                  value={filters.leadClassification || 'all'}
+                  onValueChange={(value) => setFilters({ 
+                    ...filters, 
+                    leadClassification: value === 'all' ? undefined : value as 'hot' | 'warm' | 'cold' 
+                  })}
+                >
+                  <SelectTrigger className="w-[140px]">
+                    <SelectValue placeholder="Classification" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Scores</SelectItem>
+                    <SelectItem value="hot">🔥 Hot</SelectItem>
+                    <SelectItem value="warm">🌡️ Warm</SelectItem>
+                    <SelectItem value="cold">❄️ Cold</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select
+                  value={filters.intentLevel || 'all'}
+                  onValueChange={(value) => setFilters({ 
+                    ...filters, 
+                    intentLevel: value === 'all' ? undefined : value as 'low' | 'medium' | 'high' 
+                  })}
+                >
+                  <SelectTrigger className="w-[130px]">
+                    <SelectValue placeholder="Intent" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Intent</SelectItem>
+                    <SelectItem value="high">High Intent</SelectItem>
+                    <SelectItem value="medium">Medium Intent</SelectItem>
+                    <SelectItem value="low">Low Intent</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Collapsible open={filtersOpen} onOpenChange={setFiltersOpen}>
+                  <CollapsibleTrigger asChild>
+                    <Button variant="outline" size="icon">
+                      <Filter className="w-4 h-4" />
+                    </Button>
+                  </CollapsibleTrigger>
+                </Collapsible>
+              </div>
+            </div>
+
+            <Collapsible open={filtersOpen} onOpenChange={setFiltersOpen}>
+              <CollapsibleContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 pt-4 border-t">
+                  <div>
+                    <label className="text-sm font-medium mb-1 block">Industry</label>
+                    <Input
+                      placeholder="e.g. Technology"
+                      value={filters.industry || ''}
+                      onChange={(e) => setFilters({ ...filters, industry: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-1 block">Country</label>
+                    <Input
+                      placeholder="e.g. India"
+                      value={filters.country || ''}
+                      onChange={(e) => setFilters({ ...filters, country: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-1 block">City</label>
+                    <Input
+                      placeholder="e.g. Mumbai"
+                      value={filters.city || ''}
+                      onChange={(e) => setFilters({ ...filters, city: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-1 block">Status</label>
+                    <Select
+                      value={filters.status || 'all'}
+                      onValueChange={(value) => setFilters({ ...filters, status: value === 'all' ? undefined : value })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Status</SelectItem>
+                        <SelectItem value="new">New</SelectItem>
+                        <SelectItem value="enriched">Enriched</SelectItem>
+                        <SelectItem value="contacted">Contacted</SelectItem>
+                        <SelectItem value="qualified">Qualified</SelectItem>
+                        <SelectItem value="converted">Converted</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+          </CardContent>
+        </Card>
+
+        {/* Bulk Actions */}
+        {selectedProspects.length > 0 && (
+          <Card className="border-primary bg-primary/5">
+            <CardContent className="p-4 flex items-center justify-between">
+              <span className="font-medium">
+                {selectedProspects.length} prospect{selectedProspects.length > 1 ? 's' : ''} selected
+              </span>
+              <div className="flex gap-2">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setSelectedProspects([])}
+                >
+                  Clear Selection
+                </Button>
+                <Button 
+                  onClick={handleBulkEnrich}
+                  disabled={isEnriching}
+                >
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  {isEnriching ? 'Enriching...' : 'AI Enrich Selected'}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Prospects Table */}
+          <Card className="lg:col-span-2">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg">Prospects</CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <ScrollArea className="h-[600px]">
+                {isLoading ? (
+                  <div className="p-4 space-y-4">
+                    {[...Array(5)].map((_, i) => (
+                      <Skeleton key={i} className="h-16 w-full" />
+                    ))}
+                  </div>
+                ) : prospects?.length === 0 ? (
+                  <div className="p-8 text-center text-muted-foreground">
+                    <Brain className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                    <p className="text-lg font-medium">No prospects yet</p>
+                    <p className="text-sm mb-4">Import prospects or add them manually to get started</p>
+                    <div className="flex justify-center gap-2">
+                      <Button variant="outline" onClick={() => setShowImportDialog(true)}>
+                        <Upload className="w-4 h-4 mr-2" />
+                        Import CSV
+                      </Button>
+                      <Button onClick={() => setShowAddDialog(true)}>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Manually
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-10">
+                          <Checkbox
+                            checked={selectedProspects.length === prospects?.length}
+                            onCheckedChange={handleSelectAll}
+                          />
+                        </TableHead>
+                        <TableHead>Company</TableHead>
+                        <TableHead>Contact</TableHead>
+                        <TableHead className="text-center">Score</TableHead>
+                        <TableHead className="text-center">Intent</TableHead>
+                        <TableHead>Status</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {prospects?.map((prospect) => (
+                        <TableRow 
+                          key={prospect.id}
+                          className="cursor-pointer hover:bg-muted/50"
+                          onClick={() => setSelectedProspect(prospect)}
+                        >
+                          <TableCell onClick={(e) => e.stopPropagation()}>
+                            <Checkbox
+                              checked={selectedProspects.includes(prospect.id)}
+                              onCheckedChange={(checked) => handleSelectProspect(prospect.id, checked as boolean)}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-start gap-2">
+                              <Building2 className="w-4 h-4 mt-1 text-muted-foreground shrink-0" />
+                              <div>
+                                <p className="font-medium">{prospect.company_name}</p>
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                  {prospect.industry && <span>{prospect.industry}</span>}
+                                  {prospect.city && (
+                                    <>
+                                      <span>•</span>
+                                      <span className="flex items-center gap-1">
+                                        <MapPin className="w-3 h-3" />
+                                        {prospect.city}
+                                      </span>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            {prospect.primary_contact_name ? (
+                              <div className="text-sm">
+                                <p className="font-medium">{prospect.primary_contact_name}</p>
+                                <p className="text-xs text-muted-foreground">{prospect.primary_contact_title}</p>
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground text-sm">No contact</span>
+                            )}
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <div className="flex flex-col items-center gap-1">
+                              <Badge className={getClassificationBadge(prospect.lead_classification)}>
+                                {prospect.lead_score}
+                              </Badge>
+                              <Progress value={prospect.lead_score} className="h-1 w-12" />
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Badge variant="outline" className={getIntentBadge(prospect.intent_level)}>
+                              {prospect.intent_level}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="secondary" className="capitalize">
+                              {prospect.status}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+              </ScrollArea>
+            </CardContent>
+          </Card>
+
+          {/* Detail Panel */}
+          <div className="lg:col-span-1">
+            {selectedProspect ? (
+              <AIProspectDetailPanel 
+                prospect={selectedProspect} 
+                onClose={() => setSelectedProspect(null)}
+                onEnrich={() => enrichProspects([selectedProspect.id])}
+                isEnriching={isEnriching}
+              />
+            ) : (
+              <Card className="h-[600px] flex items-center justify-center">
+                <div className="text-center text-muted-foreground p-8">
+                  <Brain className="w-16 h-16 mx-auto mb-4 opacity-30" />
+                  <p className="text-lg font-medium">Select a prospect</p>
+                  <p className="text-sm">Click on a prospect to view AI insights and details</p>
+                </div>
+              </Card>
+            )}
+          </div>
+        </div>
+
+        {/* Dialogs */}
+        <ImportAIProspectsDialog 
+          open={showImportDialog} 
+          onOpenChange={setShowImportDialog} 
+        />
+        <AddAIProspectDialog 
+          open={showAddDialog} 
+          onOpenChange={setShowAddDialog} 
+        />
+      </div>
+    </MainLayout>
+  );
+};
+
+export default AIProspects;

@@ -41,6 +41,7 @@ const Sidebar: React.FC = () => {
 
   const adminLinks = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/ai-prospects', label: 'AI Prospects', icon: TrendingUp },
     { path: '/prospects', label: 'Prospect List', icon: ClipboardList },
     { path: '/calling', label: 'Calling Tracker', icon: PhoneCall },
     { path: '/leads', label: 'Leads', icon: Users },

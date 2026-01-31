@@ -379,6 +379,574 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_prospect_api_configs: {
+        Row: {
+          api_key_configured: boolean | null
+          created_at: string | null
+          credits_used_month: number | null
+          credits_used_today: number | null
+          daily_limit: number | null
+          id: string
+          is_enabled: boolean | null
+          last_error: string | null
+          last_used_at: string | null
+          monthly_limit: number | null
+          provider: string
+          settings: Json | null
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          api_key_configured?: boolean | null
+          created_at?: string | null
+          credits_used_month?: number | null
+          credits_used_today?: number | null
+          daily_limit?: number | null
+          id?: string
+          is_enabled?: boolean | null
+          last_error?: string | null
+          last_used_at?: string | null
+          monthly_limit?: number | null
+          provider: string
+          settings?: Json | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          api_key_configured?: boolean | null
+          created_at?: string | null
+          credits_used_month?: number | null
+          credits_used_today?: number | null
+          daily_limit?: number | null
+          id?: string
+          is_enabled?: boolean | null
+          last_error?: string | null
+          last_used_at?: string | null
+          monthly_limit?: number | null
+          provider?: string
+          settings?: Json | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      ai_prospect_enrichment_logs: {
+        Row: {
+          completed_at: string | null
+          created_at: string | null
+          enrichment_source: string
+          enrichment_type: string
+          error_message: string | null
+          fields_updated: Json | null
+          id: string
+          new_values: Json | null
+          old_values: Json | null
+          prospect_id: string
+          request_payload: Json | null
+          response_payload: Json | null
+          retry_count: number | null
+          started_at: string | null
+          status: Database["public"]["Enums"]["enrichment_status"] | null
+          tenant_id: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string | null
+          enrichment_source: string
+          enrichment_type: string
+          error_message?: string | null
+          fields_updated?: Json | null
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          prospect_id: string
+          request_payload?: Json | null
+          response_payload?: Json | null
+          retry_count?: number | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["enrichment_status"] | null
+          tenant_id?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string | null
+          enrichment_source?: string
+          enrichment_type?: string
+          error_message?: string | null
+          fields_updated?: Json | null
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          prospect_id?: string
+          request_payload?: Json | null
+          response_payload?: Json | null
+          retry_count?: number | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["enrichment_status"] | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_prospect_enrichment_logs_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_prospect_events: {
+        Row: {
+          created_at: string | null
+          event_date: string | null
+          event_description: string | null
+          event_source: string | null
+          event_title: string
+          event_type: string
+          event_url: string | null
+          id: string
+          prospect_id: string
+          raw_data: Json | null
+          score_impact: number | null
+          tenant_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          event_date?: string | null
+          event_description?: string | null
+          event_source?: string | null
+          event_title: string
+          event_type: string
+          event_url?: string | null
+          id?: string
+          prospect_id: string
+          raw_data?: Json | null
+          score_impact?: number | null
+          tenant_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          event_date?: string | null
+          event_description?: string | null
+          event_source?: string | null
+          event_title?: string
+          event_type?: string
+          event_url?: string | null
+          id?: string
+          prospect_id?: string
+          raw_data?: Json | null
+          score_impact?: number | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_prospect_events_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_prospect_intent_signals: {
+        Row: {
+          confidence_score: number | null
+          created_at: string | null
+          detected_at: string | null
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          prospect_id: string
+          raw_data: Json | null
+          signal_description: string | null
+          signal_source: string | null
+          signal_title: string
+          signal_type: Database["public"]["Enums"]["intent_type"]
+          signal_url: string | null
+          strength: number | null
+          tenant_id: string | null
+        }
+        Insert: {
+          confidence_score?: number | null
+          created_at?: string | null
+          detected_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          prospect_id: string
+          raw_data?: Json | null
+          signal_description?: string | null
+          signal_source?: string | null
+          signal_title: string
+          signal_type: Database["public"]["Enums"]["intent_type"]
+          signal_url?: string | null
+          strength?: number | null
+          tenant_id?: string | null
+        }
+        Update: {
+          confidence_score?: number | null
+          created_at?: string | null
+          detected_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          prospect_id?: string
+          raw_data?: Json | null
+          signal_description?: string | null
+          signal_source?: string | null
+          signal_title?: string
+          signal_type?: Database["public"]["Enums"]["intent_type"]
+          signal_url?: string | null
+          strength?: number | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_prospect_intent_signals_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_prospect_outreach: {
+        Row: {
+          ai_generated_content: Json | null
+          ai_personalization_used: boolean | null
+          channel: string
+          created_at: string | null
+          created_by: string | null
+          delivery_status_details: Json | null
+          external_message_id: string | null
+          id: string
+          message_content: string
+          opened_at: string | null
+          outreach_type: string
+          prospect_id: string
+          replied_at: string | null
+          scheduled_at: string | null
+          sent_at: string | null
+          sequence_step: number | null
+          status: string | null
+          subject: string | null
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          ai_generated_content?: Json | null
+          ai_personalization_used?: boolean | null
+          channel: string
+          created_at?: string | null
+          created_by?: string | null
+          delivery_status_details?: Json | null
+          external_message_id?: string | null
+          id?: string
+          message_content: string
+          opened_at?: string | null
+          outreach_type: string
+          prospect_id: string
+          replied_at?: string | null
+          scheduled_at?: string | null
+          sent_at?: string | null
+          sequence_step?: number | null
+          status?: string | null
+          subject?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          ai_generated_content?: Json | null
+          ai_personalization_used?: boolean | null
+          channel?: string
+          created_at?: string | null
+          created_by?: string | null
+          delivery_status_details?: Json | null
+          external_message_id?: string | null
+          id?: string
+          message_content?: string
+          opened_at?: string | null
+          outreach_type?: string
+          prospect_id?: string
+          replied_at?: string | null
+          scheduled_at?: string | null
+          sent_at?: string | null
+          sequence_step?: number | null
+          status?: string | null
+          subject?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_prospect_outreach_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_prospect_outreach_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_prospect_segments: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          filter_criteria: Json
+          id: string
+          is_shared: boolean | null
+          last_calculated_at: string | null
+          prospect_count: number | null
+          segment_name: string
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          filter_criteria?: Json
+          id?: string
+          is_shared?: boolean | null
+          last_calculated_at?: string | null
+          prospect_count?: number | null
+          segment_name: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          filter_criteria?: Json
+          id?: string
+          is_shared?: boolean | null
+          last_calculated_at?: string | null
+          prospect_count?: number | null
+          segment_name?: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_prospect_segments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_prospects: {
+        Row: {
+          address: string | null
+          ai_business_challenges: Json | null
+          ai_growth_focus_areas: Json | null
+          ai_likely_service_needs: Json | null
+          ai_research_summary: string | null
+          ai_sales_talking_points: Json | null
+          assigned_at: string | null
+          assigned_to: string | null
+          business_keywords: Json | null
+          city: string | null
+          company_name: string
+          company_type: string | null
+          conversion_probability: number | null
+          converted_at: string | null
+          converted_lead_id: string | null
+          country: string | null
+          created_at: string | null
+          created_by: string | null
+          data_freshness_score: number | null
+          data_source:
+            | Database["public"]["Enums"]["prospect_data_source"]
+            | null
+          decision_maker_roles: Json | null
+          duplicate_of_id: string | null
+          employee_size_label: string | null
+          employee_size_max: number | null
+          employee_size_min: number | null
+          founding_year: number | null
+          id: string
+          industry: string | null
+          intent_level: Database["public"]["Enums"]["intent_level"] | null
+          is_duplicate: boolean | null
+          is_verified: boolean | null
+          last_enriched_at: string | null
+          lead_classification:
+            | Database["public"]["Enums"]["lead_classification"]
+            | null
+          lead_score: number | null
+          next_refresh_at: string | null
+          primary_contact_email: string | null
+          primary_contact_linkedin: string | null
+          primary_contact_name: string | null
+          primary_contact_phone: string | null
+          primary_contact_title: string | null
+          revenue_range_label: string | null
+          revenue_range_max: number | null
+          revenue_range_min: number | null
+          social_presence: Json | null
+          source_details: string | null
+          status: Database["public"]["Enums"]["ai_prospect_status"] | null
+          sub_industry: string | null
+          tech_stack: Json | null
+          tenant_id: string | null
+          updated_at: string | null
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          ai_business_challenges?: Json | null
+          ai_growth_focus_areas?: Json | null
+          ai_likely_service_needs?: Json | null
+          ai_research_summary?: string | null
+          ai_sales_talking_points?: Json | null
+          assigned_at?: string | null
+          assigned_to?: string | null
+          business_keywords?: Json | null
+          city?: string | null
+          company_name: string
+          company_type?: string | null
+          conversion_probability?: number | null
+          converted_at?: string | null
+          converted_lead_id?: string | null
+          country?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          data_freshness_score?: number | null
+          data_source?:
+            | Database["public"]["Enums"]["prospect_data_source"]
+            | null
+          decision_maker_roles?: Json | null
+          duplicate_of_id?: string | null
+          employee_size_label?: string | null
+          employee_size_max?: number | null
+          employee_size_min?: number | null
+          founding_year?: number | null
+          id?: string
+          industry?: string | null
+          intent_level?: Database["public"]["Enums"]["intent_level"] | null
+          is_duplicate?: boolean | null
+          is_verified?: boolean | null
+          last_enriched_at?: string | null
+          lead_classification?:
+            | Database["public"]["Enums"]["lead_classification"]
+            | null
+          lead_score?: number | null
+          next_refresh_at?: string | null
+          primary_contact_email?: string | null
+          primary_contact_linkedin?: string | null
+          primary_contact_name?: string | null
+          primary_contact_phone?: string | null
+          primary_contact_title?: string | null
+          revenue_range_label?: string | null
+          revenue_range_max?: number | null
+          revenue_range_min?: number | null
+          social_presence?: Json | null
+          source_details?: string | null
+          status?: Database["public"]["Enums"]["ai_prospect_status"] | null
+          sub_industry?: string | null
+          tech_stack?: Json | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          ai_business_challenges?: Json | null
+          ai_growth_focus_areas?: Json | null
+          ai_likely_service_needs?: Json | null
+          ai_research_summary?: string | null
+          ai_sales_talking_points?: Json | null
+          assigned_at?: string | null
+          assigned_to?: string | null
+          business_keywords?: Json | null
+          city?: string | null
+          company_name?: string
+          company_type?: string | null
+          conversion_probability?: number | null
+          converted_at?: string | null
+          converted_lead_id?: string | null
+          country?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          data_freshness_score?: number | null
+          data_source?:
+            | Database["public"]["Enums"]["prospect_data_source"]
+            | null
+          decision_maker_roles?: Json | null
+          duplicate_of_id?: string | null
+          employee_size_label?: string | null
+          employee_size_max?: number | null
+          employee_size_min?: number | null
+          founding_year?: number | null
+          id?: string
+          industry?: string | null
+          intent_level?: Database["public"]["Enums"]["intent_level"] | null
+          is_duplicate?: boolean | null
+          is_verified?: boolean | null
+          last_enriched_at?: string | null
+          lead_classification?:
+            | Database["public"]["Enums"]["lead_classification"]
+            | null
+          lead_score?: number | null
+          next_refresh_at?: string | null
+          primary_contact_email?: string | null
+          primary_contact_linkedin?: string | null
+          primary_contact_name?: string | null
+          primary_contact_phone?: string | null
+          primary_contact_title?: string | null
+          revenue_range_label?: string | null
+          revenue_range_max?: number | null
+          revenue_range_min?: number | null
+          social_presence?: Json | null
+          source_details?: string | null
+          status?: Database["public"]["Enums"]["ai_prospect_status"] | null
+          sub_industry?: string | null
+          tech_stack?: Json | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_prospects_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_prospects_converted_lead_id_fkey"
+            columns: ["converted_lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_prospects_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_prospects_duplicate_of_id_fkey"
+            columns: ["duplicate_of_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -6147,6 +6715,10 @@ export type Database = {
         Args: { closure_id_input: string; service_ids: string[] }
         Returns: string
       }
+      calculate_ai_prospect_lead_score: {
+        Args: { p_prospect_id: string }
+        Returns: number
+      }
       calculate_client_clv: { Args: { p_client_id: string }; Returns: Json }
       calculate_performance_status: {
         Args: { achievement: number }
@@ -6289,6 +6861,15 @@ export type Database = {
         | "pipeline_risk"
         | "exit_risk"
         | "general"
+      ai_prospect_status:
+        | "new"
+        | "enriching"
+        | "enriched"
+        | "contacted"
+        | "qualified"
+        | "converted"
+        | "disqualified"
+        | "stale"
       app_role:
         | "admin"
         | "sales_executive"
@@ -6360,10 +6941,26 @@ export type Database = {
         | "failed"
         | "cancelled"
       employee_status: "active" | "pip" | "exit" | "inactive"
+      enrichment_status:
+        | "pending"
+        | "in_progress"
+        | "completed"
+        | "failed"
+        | "stale"
       entity_status: "active" | "archived" | "locked" | "sync_failed"
       font_size: "small" | "medium" | "large"
       incentive_payout_status: "calculated" | "approved" | "paid"
       incentive_period_type: "monthly" | "quarterly" | "yearly"
+      intent_level: "low" | "medium" | "high"
+      intent_type:
+        | "hiring"
+        | "tech_adoption"
+        | "expansion"
+        | "cost_saving"
+        | "vendor_change"
+        | "funding"
+        | "general"
+      lead_classification: "cold" | "warm" | "hot"
       lead_source:
         | "google_ads"
         | "meta"
@@ -6386,6 +6983,11 @@ export type Database = {
       payment_status: "pending" | "received"
       performance_status: "green" | "amber" | "red"
       pip_status: "active" | "completed" | "extended" | "exit_approved"
+      prospect_data_source:
+        | "manual_import"
+        | "web_search"
+        | "api_enrichment"
+        | "ai_discovery"
       prospect_source: "excel_upload" | "manual" | "campaign" | "api"
       prospect_status:
         | "not_called"
@@ -6567,6 +7169,16 @@ export const Constants = {
         "exit_risk",
         "general",
       ],
+      ai_prospect_status: [
+        "new",
+        "enriching",
+        "enriched",
+        "contacted",
+        "qualified",
+        "converted",
+        "disqualified",
+        "stale",
+      ],
       app_role: [
         "admin",
         "sales_executive",
@@ -6647,10 +7259,28 @@ export const Constants = {
         "cancelled",
       ],
       employee_status: ["active", "pip", "exit", "inactive"],
+      enrichment_status: [
+        "pending",
+        "in_progress",
+        "completed",
+        "failed",
+        "stale",
+      ],
       entity_status: ["active", "archived", "locked", "sync_failed"],
       font_size: ["small", "medium", "large"],
       incentive_payout_status: ["calculated", "approved", "paid"],
       incentive_period_type: ["monthly", "quarterly", "yearly"],
+      intent_level: ["low", "medium", "high"],
+      intent_type: [
+        "hiring",
+        "tech_adoption",
+        "expansion",
+        "cost_saving",
+        "vendor_change",
+        "funding",
+        "general",
+      ],
+      lead_classification: ["cold", "warm", "hot"],
       lead_source: [
         "google_ads",
         "meta",
@@ -6675,6 +7305,12 @@ export const Constants = {
       payment_status: ["pending", "received"],
       performance_status: ["green", "amber", "red"],
       pip_status: ["active", "completed", "extended", "exit_approved"],
+      prospect_data_source: [
+        "manual_import",
+        "web_search",
+        "api_enrichment",
+        "ai_discovery",
+      ],
       prospect_source: ["excel_upload", "manual", "campaign", "api"],
       prospect_status: [
         "not_called",
