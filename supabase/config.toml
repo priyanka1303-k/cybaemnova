@@ -68,3 +68,6 @@ verify_jwt = false
 
 [functions.ai-incentive-optimizer]
 verify_jwt = false
+
+[functions.ai-prospect-enrichment]
+verify_jwt = false

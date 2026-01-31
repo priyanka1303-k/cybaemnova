@@ -34,7 +34,7 @@ import Clients from "./pages/Clients";
 import FounderDashboard from "./pages/founder/FounderDashboard";
 import FounderTeam from "./pages/founder/FounderTeam";
 import FounderTargets from "./pages/founder/FounderTargets";
-
+import AIProspects from "./pages/AIProspects";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -67,6 +67,7 @@ const App = () => (
                   <Route path="/prospects" element={<ProspectList />} />
                   <Route path="/clients" element={<Clients />} />
                   <Route path="/lead-integrations" element={<LeadIntegrations />} />
+                  <Route path="/ai-prospects" element={<AIProspects />} />
                   {/* Founder Control Routes */}
                   <Route path="/founder" element={<FounderDashboard />} />
                   <Route path="/founder/team" element={<FounderTeam />} />
