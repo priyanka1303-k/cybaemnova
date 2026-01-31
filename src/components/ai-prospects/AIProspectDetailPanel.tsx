@@ -33,6 +33,7 @@ import { format } from 'date-fns';
 import DecisionMakersCard from './DecisionMakersCard';
 import ITSignalsCard from './ITSignalsCard';
 import OutreachGenerator from './OutreachGenerator';
+import ServiceRecommendationCard from './ServiceRecommendationCard';
 import { useAIProspectDetails } from '@/hooks/useAIProspectDetails';
 
 interface AIProspectDetailPanelProps {
@@ -246,13 +247,22 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
               </div>
             </div>
 
-            <Tabs defaultValue="insights" className="w-full">
-              <TabsList className="grid w-full grid-cols-4 text-xs">
+            <Tabs defaultValue="services" className="w-full">
+              <TabsList className="grid w-full grid-cols-5 text-xs">
+                <TabsTrigger value="services">Services</TabsTrigger>
                 <TabsTrigger value="insights">Insights</TabsTrigger>
                 <TabsTrigger value="signals">Signals</TabsTrigger>
                 <TabsTrigger value="contacts">Contacts</TabsTrigger>
                 <TabsTrigger value="outreach">Outreach</TabsTrigger>
               </TabsList>
+              
+              <TabsContent value="services" className="mt-2">
+                <ServiceRecommendationCard 
+                  signals={[]}
+                  companyName={prospect.company_name}
+                  aiRecommendedServices={prospect.ai_recommended_services as Array<{ name: string; match_score: number; pitch_angle: string }> | undefined}
+                />
+              </TabsContent>
               
               <TabsContent value="insights" className="mt-2 space-y-3">
                 {prospect.ai_research_summary ? (
