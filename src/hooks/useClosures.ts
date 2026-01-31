@@ -48,7 +48,20 @@ export const useClosures = () => {
       queryClient.invalidateQueries({ queryKey: ['delivery_sla'] });
       queryClient.invalidateQueries({ queryKey: ['clients'] });
       queryClient.invalidateQueries({ queryKey: ['clients-selector'] });
+      queryClient.invalidateQueries({ queryKey: ['leads'] }); // Invalidate leads since conversion marks lead as converted
       toast({ title: 'Deal closed successfully' });
+
+      // If this closure was created from a lead, mark the lead as converted
+      if (closure.lead_id) {
+        await supabase
+          .from('leads')
+          .update({ 
+            is_converted: true, 
+            converted_at: new Date().toISOString(),
+            call_status: 'closed' 
+          })
+          .eq('id', closure.lead_id);
+      }
 
       // Trigger WhatsApp message
       await sendWhatsAppMessage('deal_closed', closure.id);
