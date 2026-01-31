@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Cybaem AI - Prospect Capture",
+  "description": "Capture prospects from LinkedIn, company websites, and job portals with one click",
+  "version": "1.0.0",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://www.linkedin.com/*",
+    "https://linkedin.com/*",
+    "https://www.indeed.com/*",
+    "https://www.naukri.com/*",
+    "https://angel.co/*",
+    "https://www.crunchbase.com/*",
+    "https://www.google.com/maps/*",
+    "https://*/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.linkedin.com/*",
+        "https://linkedin.com/*",
+        "https://www.indeed.com/*",
+        "https://www.naukri.com/*",
+        "https://angel.co/*",
+        "https://www.crunchbase.com/*",
+        "https://www.google.com/maps/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"]
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
