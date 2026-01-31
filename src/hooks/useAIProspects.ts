@@ -290,6 +290,7 @@ export const useAIProspects = (filters?: AIProspectFilters) => {
     isLoading,
     stats,
     isEnriching,
+    isConverting: convertToLead.isPending,
     refetch,
     createProspect: createProspect.mutate,
     importProspects: importProspects.mutate,
@@ -298,5 +299,6 @@ export const useAIProspects = (filters?: AIProspectFilters) => {
     enrichProspects,
     assignProspect: assignProspect.mutate,
     convertToLead: convertToLead.mutate,
+    convertToLeadAsync: convertToLead.mutateAsync,
   };
 };

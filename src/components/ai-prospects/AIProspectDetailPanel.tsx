@@ -39,14 +39,18 @@ interface AIProspectDetailPanelProps {
   prospect: AIProspect;
   onClose: () => void;
   onEnrich: () => void;
+  onConvertToLead: (prospectId: string) => void;
   isEnriching: boolean;
+  isConverting?: boolean;
 }
 
 const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
   prospect,
   onClose,
   onEnrich,
+  onConvertToLead,
   isEnriching,
+  isConverting = false,
 }) => {
   const { analyzeITNeeds, isAnalyzing } = useAIProspectDetails(prospect.id);
   const getScoreColor = (score: number) => {
@@ -340,9 +344,14 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
 
           {/* Actions */}
           <div className="flex gap-2">
-            <Button className="flex-1" variant="default">
+            <Button 
+              className="flex-1" 
+              variant="default"
+              onClick={() => onConvertToLead(prospect.id)}
+              disabled={isConverting || prospect.status === 'converted'}
+            >
               <ArrowUpRight className="w-4 h-4 mr-2" />
-              Convert to Lead
+              {isConverting ? 'Converting...' : prospect.status === 'converted' ? 'Already Converted' : 'Convert to Lead'}
             </Button>
           </div>
         </CardContent>

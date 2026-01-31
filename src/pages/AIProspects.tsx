@@ -49,9 +49,20 @@ const AIProspects: React.FC = () => {
     isLoading, 
     stats, 
     isEnriching,
+    isConverting,
     enrichProspects,
     refetch,
+    convertToLeadAsync,
   } = useAIProspects(filters);
+
+  const handleConvertToLead = async (prospectId: string) => {
+    try {
+      await convertToLeadAsync(prospectId);
+      setSelectedProspect(null);
+    } catch (error) {
+      // Error is handled by the mutation
+    }
+  };
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
@@ -457,7 +468,9 @@ const AIProspects: React.FC = () => {
                 prospect={selectedProspect} 
                 onClose={() => setSelectedProspect(null)}
                 onEnrich={() => enrichProspects([selectedProspect.id])}
+                onConvertToLead={handleConvertToLead}
                 isEnriching={isEnriching}
+                isConverting={isConverting}
               />
             ) : (
               <Card className="h-[600px] flex items-center justify-center">

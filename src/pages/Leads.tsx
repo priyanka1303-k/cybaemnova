@@ -27,11 +27,13 @@ const Leads: React.FC = () => {
   };
 
   const handleConversionComplete = async () => {
-    // Mark lead as closed when successfully converted
+    // Mark lead as converted when successfully converted to closure
     if (convertingLead) {
       await updateLead.mutateAsync({
         id: convertingLead.id,
-        call_status: 'closed'
+        call_status: 'closed',
+        is_converted: true,
+        converted_at: new Date().toISOString(),
       });
     }
     setConvertingLead(null);
