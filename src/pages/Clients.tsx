@@ -22,7 +22,6 @@ import {
   DollarSign,
   Building2,
   Phone,
-  Mail,
   Eye,
   Merge,
   AlertTriangle,
@@ -34,6 +33,7 @@ import { useClients, type Client, type DuplicateClient } from '@/hooks/useClient
 import { useAuth } from '@/contexts/AuthContext';
 import { CLVCard } from '@/components/clients/CLVCard';
 import { ClientMergeDialog } from '@/components/clients/ClientMergeDialog';
+import { InlineAIButton } from '@/components/ai/InlineAIButton';
 import { format } from 'date-fns';
 
 const Clients: React.FC = () => {
@@ -293,13 +293,22 @@ const Clients: React.FC = () => {
                           {client.total_deals_count}
                         </TableCell>
                         <TableCell>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => setSelectedClient(client)}
-                          >
-                            <Eye className="w-4 h-4" />
-                          </Button>
+                          <div className="flex items-center gap-1">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setSelectedClient(client)}
+                            >
+                              <Eye className="w-4 h-4" />
+                            </Button>
+                            <InlineAIButton 
+                              entityType="client" 
+                              entityId={client.id}
+                              entityName={client.business_name}
+                              size="icon"
+                              variant="ghost"
+                            />
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}

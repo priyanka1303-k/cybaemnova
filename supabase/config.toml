@@ -71,3 +71,6 @@ verify_jwt = false
 
 [functions.ai-prospect-enrichment]
 verify_jwt = false
+
+[functions.ai-router]
+verify_jwt = false

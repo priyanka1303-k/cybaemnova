@@ -35,6 +35,7 @@ import FounderDashboard from "./pages/founder/FounderDashboard";
 import FounderTeam from "./pages/founder/FounderTeam";
 import FounderTargets from "./pages/founder/FounderTargets";
 import AIProspects from "./pages/AIProspects";
+import AIResearch from "./pages/AIResearch";
 import Tasks from "./pages/Tasks";
 import Documents from "./pages/Documents";
 import Support from "./pages/Support";
@@ -71,6 +72,7 @@ const App = () => (
                   <Route path="/clients" element={<Clients />} />
                   <Route path="/lead-integrations" element={<LeadIntegrations />} />
                   <Route path="/ai-prospects" element={<AIProspects />} />
+                  <Route path="/ai-research" element={<AIResearch />} />
                   <Route path="/tasks" element={<Tasks />} />
                   <Route path="/documents" element={<Documents />} />
                   <Route path="/support" element={<Support />} />
