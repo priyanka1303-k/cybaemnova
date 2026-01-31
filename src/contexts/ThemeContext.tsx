@@ -161,6 +161,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Fetch preferences from database
   useEffect(() => {
     const fetchPreferences = async () => {
+      // Only proceed if we have user data (wait for auth to resolve)
       if (!user) {
         setIsLoading(false);
         return;
@@ -168,13 +169,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       try {
         // Fetch user preferences
-        const { data: userPrefs } = await supabase
+        const { data: userPrefs, error: prefsError } = await supabase
           .from('user_theme_preferences')
           .select('*')
           .eq('user_id', user.id)
           .maybeSingle();
 
-        if (userPrefs) {
+        if (prefsError) {
+          console.error('Error fetching user theme prefs:', prefsError);
+        } else if (userPrefs) {
           const prefs: UserThemePreferences = {
             id: userPrefs.id,
             user_id: userPrefs.user_id,
@@ -189,15 +192,21 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           setPreferences(prefs);
         }
 
-        // Fetch role permissions
+        // Fetch role permissions - IMPORTANT: wait for role to be available
         if (role) {
-          const { data: rolePerms } = await supabase
+          const { data: rolePerms, error: roleError } = await supabase
             .from('role_theme_permissions')
             .select('*')
             .eq('role', role)
             .maybeSingle();
 
-          if (rolePerms) {
+          if (roleError) {
+            console.error('Error fetching role theme permissions:', roleError);
+            // For admin role, ensure full permissions even if DB query fails
+            if (role === 'admin') {
+              setPermissions(defaultPermissions);
+            }
+          } else if (rolePerms) {
             setPermissions({
               can_change_theme_mode: rolePerms.can_change_theme_mode,
               can_change_accent: rolePerms.can_change_accent,
@@ -206,10 +215,19 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               can_change_dashboard_layout: rolePerms.can_change_dashboard_layout,
               can_use_presets: rolePerms.can_use_presets,
             });
+          } else {
+            // No permissions found for role - use defaults for admin, restrictive for others
+            if (role === 'admin') {
+              setPermissions(defaultPermissions);
+            }
           }
         }
       } catch (error) {
         console.error('Error fetching theme preferences:', error);
+        // Ensure admin always has permissions
+        if (role === 'admin') {
+          setPermissions(defaultPermissions);
+        }
       } finally {
         setIsLoading(false);
       }

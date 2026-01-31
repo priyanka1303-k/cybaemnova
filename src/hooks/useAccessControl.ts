@@ -357,11 +357,16 @@ export const useAccessControl = () => {
 
   // Check if current user has module access
   const hasModuleAccess = (moduleKey: string): boolean => {
-    if (!userRole) return false;
+    // Admin always has full access
     if (userRole === 'admin') return true;
+    if (!userRole) return false;
     
-    const role = roles.find(r => r.role_key === userRole);
-    if (!role) return false;
+    // Find the custom_role that matches the user's role_key
+    const role = roles.find(r => r.role_key === userRole && r.is_active);
+    if (!role) {
+      // No matching role found - default to no access for safety
+      return false;
+    }
     
     const access = moduleAccess.find(m => m.role_id === role.id && m.module_key === moduleKey);
     return access?.has_access ?? false;
