@@ -9,19 +9,23 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useTeamIncentives } from '@/hooks/useTeamIncentives';
 import { usePeriodIncentives } from '@/hooks/usePeriodIncentives';
 import { useGamification } from '@/hooks/useGamification';
+import { useAdvancedIncentives } from '@/hooks/useAdvancedIncentives';
 import { useUsers } from '@/hooks/useUsers';
+import { useAuth } from '@/contexts/AuthContext';
 import { formatCurrency } from '@/lib/formatters';
 import { INCENTIVE_PER_DEAL } from '@/types/crm';
 import { 
   Award, Trophy, Users, Calendar, TrendingUp, 
-  DollarSign, Target, BarChart3, Medal, Loader2, Settings
+  DollarSign, Target, BarChart3, Medal, Loader2, Settings, ClipboardCheck
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-// Lazy load heavy components to improve initial load time
+// Lazy load heavy components
 const Leaderboards = lazy(() => import('@/components/incentives/Leaderboards').then(m => ({ default: m.Leaderboards })));
 const TeamPerformanceCard = lazy(() => import('@/components/incentives/TeamPerformanceCard').then(m => ({ default: m.TeamPerformanceCard })));
 const UserBadgesCard = lazy(() => import('@/components/incentives/UserBadgesCard').then(m => ({ default: m.UserBadgesCard })));
+const SalesIncentiveDashboard = lazy(() => import('@/components/incentives/SalesIncentiveDashboard'));
+const IncentiveApprovalQueue = lazy(() => import('@/components/incentives/IncentiveApprovalQueue'));
 
 // Loading skeleton for tabs
 const TabSkeleton = () => (
@@ -34,7 +38,7 @@ const TabSkeleton = () => (
   </div>
 );
 
-// Summary card skeleton for instant feedback
+// Summary card skeleton
 const SummaryCardSkeleton = () => (
   <Card>
     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -49,40 +53,35 @@ const SummaryCardSkeleton = () => (
 );
 
 const Incentives: React.FC = () => {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('my-incentives');
+  const { role } = useAuth();
+  const isAdmin = role === 'admin';
+  const isBranchManager = role === 'branch_manager';
   
-  // Only load what's needed for the summary cards initially
   const { teams, teamRecords, isLoading: teamsLoading } = useTeamIncentives();
   const { periodRecords, isLoading: periodLoading } = usePeriodIncentives();
   const { isFeatureEnabled, isLoading: gamificationLoading } = useGamification();
+  const { calculations, getPendingApprovalsCount, isLoading: advancedLoading } = useAdvancedIncentives();
   const { users, isLoading: usersLoading } = useUsers();
 
-  // Show skeleton immediately while loading summary data
-  const summaryLoading = teamsLoading || periodLoading;
+  const summaryLoading = teamsLoading || periodLoading || advancedLoading;
+  const pendingApprovals = getPendingApprovalsCount();
 
-  // OPTIMIZATION: Memoize all computed values to prevent recalculation on every render
-  const { totalTeamIncentives, totalPeriodIncentives, pendingApprovals } = useMemo(() => {
+  const { totalTeamIncentives, totalPeriodIncentives } = useMemo(() => {
     const teamTotal = teamRecords.reduce((sum, r) => sum + r.total_incentive, 0);
     const periodTotal = periodRecords.reduce((sum, r) => sum + r.incentive_amount, 0);
-    const pending = [
-      ...teamRecords.filter(r => r.payout_status === 'calculated'),
-      ...periodRecords.filter(r => r.payout_status === 'calculated'),
-    ].length;
     
     return {
       totalTeamIncentives: teamTotal,
       totalPeriodIncentives: periodTotal,
-      pendingApprovals: pending,
     };
   }, [teamRecords, periodRecords]);
 
-  // OPTIMIZATION: Memoize filtered users
   const salesUsers = useMemo(() => 
     users.filter(u => u.role === 'sales_executive'),
     [users]
   );
 
-  // OPTIMIZATION: Memoize history records with pagination (only show first 10)
   const historyRecords = useMemo(() => {
     return [...teamRecords, ...periodRecords]
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
@@ -90,7 +89,7 @@ const Incentives: React.FC = () => {
   }, [teamRecords, periodRecords]);
 
   return (
-    <MainLayout allowedRoles={['admin', 'sales_executive']}>
+    <MainLayout allowedRoles={['admin', 'sales_executive', 'branch_manager']}>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -99,15 +98,17 @@ const Incentives: React.FC = () => {
               Track performance, incentives, and team achievements
             </p>
           </div>
-          <Link to="/settings">
-            <Button variant="outline" size="sm">
-              <Settings className="h-4 w-4 mr-2" />
-              Manage Settings
-            </Button>
-          </Link>
+          {(isAdmin || isBranchManager) && (
+            <Link to="/settings">
+              <Button variant="outline" size="sm">
+                <Settings className="h-4 w-4 mr-2" />
+                Manage Settings
+              </Button>
+            </Link>
+          )}
         </div>
 
-        {/* Summary Cards - Show skeletons while loading */}
+        {/* Summary Cards */}
         <div className="grid gap-4 md:grid-cols-4">
           {summaryLoading ? (
             <>
@@ -167,10 +168,19 @@ const Incentives: React.FC = () => {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList className="flex-wrap h-auto gap-1">
-            <TabsTrigger value="overview" className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4" />
-              Overview
+            <TabsTrigger value="my-incentives" className="flex items-center gap-2">
+              <DollarSign className="h-4 w-4" />
+              My Incentives
             </TabsTrigger>
+            {(isAdmin || isBranchManager) && (
+              <TabsTrigger value="approvals" className="flex items-center gap-2">
+                <ClipboardCheck className="h-4 w-4" />
+                Approvals
+                {pendingApprovals > 0 && (
+                  <Badge variant="destructive" className="ml-1 h-5 px-1.5">{pendingApprovals}</Badge>
+                )}
+              </TabsTrigger>
+            )}
             {isFeatureEnabled('leaderboards_enabled') && (
               <TabsTrigger value="leaderboards" className="flex items-center gap-2">
                 <Trophy className="h-4 w-4" />
@@ -193,79 +203,21 @@ const Incentives: React.FC = () => {
             </TabsTrigger>
           </TabsList>
 
-          {/* Overview Tab - Always rendered quickly */}
-          <TabsContent value="overview" className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Award className="h-5 w-5 text-primary" />
-                    Incentive Structure
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="p-4 bg-success/5 border border-success/20 rounded-lg">
-                    <p className="text-lg font-semibold text-success">₹{INCENTIVE_PER_DEAL} per closed deal</p>
-                    <p className="text-sm text-muted-foreground mt-1">Auto-calculated based on payment received deals</p>
-                  </div>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex items-center justify-between p-2 bg-muted rounded">
-                      <span>Team Bonuses</span>
-                      <Badge variant={isFeatureEnabled('team_incentives_enabled') ? 'default' : 'secondary'}>
-                        {isFeatureEnabled('team_incentives_enabled') ? 'Active' : 'Disabled'}
-                      </Badge>
-                    </div>
-                    <div className="flex items-center justify-between p-2 bg-muted rounded">
-                      <span>Quarterly/Yearly Bonuses</span>
-                      <Badge variant="default">Active</Badge>
-                    </div>
-                    <div className="flex items-center justify-between p-2 bg-muted rounded">
-                      <span>Commission Rules</span>
-                      <Badge variant="default">Active</Badge>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Top Performers This Month</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {usersLoading ? (
-                    <div className="space-y-3">
-                      {[...Array(5)].map((_, i) => (
-                        <Skeleton key={i} className="h-10" />
-                      ))}
-                    </div>
-                  ) : salesUsers.length === 0 ? (
-                    <p className="text-muted-foreground text-center py-4">No sales data yet</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {salesUsers.slice(0, 5).map((user, index) => (
-                        <div key={user.id} className="flex items-center justify-between p-2 border rounded">
-                          <div className="flex items-center gap-3">
-                            <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                              index === 0 ? 'bg-yellow-100 text-yellow-700' :
-                              index === 1 ? 'bg-gray-100 text-gray-700' :
-                              index === 2 ? 'bg-orange-100 text-orange-700' :
-                              'bg-muted text-muted-foreground'
-                            }`}>
-                              {index + 1}
-                            </div>
-                            <span className="font-medium">{user.full_name}</span>
-                          </div>
-                          <span className="text-sm text-muted-foreground">
-                            {user.role === 'sales_executive' ? 'Sales' : user.role}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
+          {/* My Incentives Tab - Sales Dashboard */}
+          <TabsContent value="my-incentives">
+            <Suspense fallback={<TabSkeleton />}>
+              <SalesIncentiveDashboard />
+            </Suspense>
           </TabsContent>
+
+          {/* Approvals Tab - Manager/Admin only */}
+          {(isAdmin || isBranchManager) && (
+            <TabsContent value="approvals">
+              <Suspense fallback={<TabSkeleton />}>
+                <IncentiveApprovalQueue />
+              </Suspense>
+            </TabsContent>
+          )}
 
           {/* Leaderboards Tab - Lazy loaded */}
           {isFeatureEnabled('leaderboards_enabled') && (

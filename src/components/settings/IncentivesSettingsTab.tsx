@@ -20,10 +20,14 @@ import { formatCurrency } from '@/lib/formatters';
 import { 
   Users, Trophy, Target, TrendingUp, Award, 
   Calendar, Sparkles, AlertTriangle, CheckCircle, XCircle,
-  Plus, Settings2, BarChart3, Medal
+  Plus, Settings2, BarChart3, Medal, Sliders
 } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
 import { AIDisclaimer } from '@/components/common/AIDisclaimer';
+
+// Lazy load advanced components
+const GlobalIncentiveSettings = lazy(() => import('@/components/incentives/GlobalIncentiveSettings'));
+const IncentivePlanManager = lazy(() => import('@/components/incentives/IncentivePlanManager'));
 
 // Skeleton for tab content
 const TabContentSkeleton = () => (
@@ -37,7 +41,7 @@ const TabContentSkeleton = () => (
 );
 
 export const IncentivesSettingsTab: React.FC = () => {
-  const [activeTab, setActiveTab] = useState('teams');
+  const [activeTab, setActiveTab] = useState('global');
   
   // OPTIMIZATION: Only fetch what's needed for current tab
   // Teams data - always needed for feature controls
@@ -299,8 +303,16 @@ export const IncentivesSettingsTab: React.FC = () => {
         </CardContent>
       </Card>
 
-      <Tabs defaultValue="teams" className="space-y-4">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="flex-wrap h-auto gap-1">
+          <TabsTrigger value="global" className="flex items-center gap-2">
+            <Sliders className="h-4 w-4" />
+            Global Config
+          </TabsTrigger>
+          <TabsTrigger value="plans" className="flex items-center gap-2">
+            <Target className="h-4 w-4" />
+            Incentive Plans
+          </TabsTrigger>
           <TabsTrigger value="teams" className="flex items-center gap-2">
             <Users className="h-4 w-4" />
             Teams
@@ -318,6 +330,20 @@ export const IncentivesSettingsTab: React.FC = () => {
             Analytics
           </TabsTrigger>
         </TabsList>
+
+        {/* Global Config Tab - NEW */}
+        <TabsContent value="global">
+          <Suspense fallback={<TabContentSkeleton />}>
+            <GlobalIncentiveSettings />
+          </Suspense>
+        </TabsContent>
+
+        {/* Incentive Plans Tab - NEW */}
+        <TabsContent value="plans">
+          <Suspense fallback={<TabContentSkeleton />}>
+            <IncentivePlanManager />
+          </Suspense>
+        </TabsContent>
 
         {/* Teams Tab */}
         <TabsContent value="teams" className="space-y-4">
