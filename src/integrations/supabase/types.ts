@@ -2818,6 +2818,115 @@ export type Database = {
           },
         ]
       }
+      document_access_logs: {
+        Row: {
+          action: string
+          created_at: string | null
+          document_id: string
+          id: string
+          ip_address: string | null
+          tenant_id: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string | null
+          document_id: string
+          id?: string
+          ip_address?: string | null
+          tenant_id?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string | null
+          document_id?: string
+          id?: string
+          ip_address?: string | null
+          tenant_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_access_logs_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      documents: {
+        Row: {
+          access_level: string | null
+          created_at: string | null
+          description: string | null
+          file_path: string
+          file_size: number | null
+          file_type: string | null
+          file_url: string | null
+          id: string
+          is_latest: boolean | null
+          is_shared_with_client: boolean | null
+          linked_entity_id: string | null
+          linked_entity_type: string | null
+          name: string
+          parent_document_id: string | null
+          tenant_id: string | null
+          updated_at: string | null
+          uploaded_by: string
+          version: number | null
+        }
+        Insert: {
+          access_level?: string | null
+          created_at?: string | null
+          description?: string | null
+          file_path: string
+          file_size?: number | null
+          file_type?: string | null
+          file_url?: string | null
+          id?: string
+          is_latest?: boolean | null
+          is_shared_with_client?: boolean | null
+          linked_entity_id?: string | null
+          linked_entity_type?: string | null
+          name: string
+          parent_document_id?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          uploaded_by: string
+          version?: number | null
+        }
+        Update: {
+          access_level?: string | null
+          created_at?: string | null
+          description?: string | null
+          file_path?: string
+          file_size?: number | null
+          file_type?: string | null
+          file_url?: string | null
+          id?: string
+          is_latest?: boolean | null
+          is_shared_with_client?: boolean | null
+          linked_entity_id?: string | null
+          linked_entity_type?: string | null
+          name?: string
+          parent_document_id?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          uploaded_by?: string
+          version?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documents_parent_document_id_fkey"
+            columns: ["parent_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       efficiency_settings: {
         Row: {
           created_at: string
@@ -3085,6 +3194,39 @@ export type Database = {
           question?: string
           tenant_id?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      feature_usage_stats: {
+        Row: {
+          created_at: string | null
+          feature_key: string
+          id: string
+          tenant_id: string
+          unique_users: number | null
+          updated_at: string | null
+          usage_count: number | null
+          usage_date: string
+        }
+        Insert: {
+          created_at?: string | null
+          feature_key: string
+          id?: string
+          tenant_id: string
+          unique_users?: number | null
+          updated_at?: string | null
+          usage_count?: number | null
+          usage_date: string
+        }
+        Update: {
+          created_at?: string | null
+          feature_key?: string
+          id?: string
+          tenant_id?: string
+          unique_users?: number | null
+          updated_at?: string | null
+          usage_count?: number | null
+          usage_date?: string
         }
         Relationships: []
       }
@@ -4227,6 +4369,60 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      notification_queue: {
+        Row: {
+          channel: string
+          created_at: string | null
+          error_message: string | null
+          id: string
+          message: string
+          notification_type: string
+          related_entity_id: string | null
+          related_entity_type: string | null
+          retry_count: number | null
+          scheduled_at: string | null
+          sent_at: string | null
+          status: string | null
+          tenant_id: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          channel: string
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          message: string
+          notification_type: string
+          related_entity_id?: string | null
+          related_entity_type?: string | null
+          retry_count?: number | null
+          scheduled_at?: string | null
+          sent_at?: string | null
+          status?: string | null
+          tenant_id?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          message?: string
+          notification_type?: string
+          related_entity_id?: string | null
+          related_entity_type?: string | null
+          retry_count?: number | null
+          scheduled_at?: string | null
+          sent_at?: string | null
+          status?: string | null
+          tenant_id?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       notifications: {
         Row: {
@@ -5798,6 +5994,100 @@ export type Database = {
           },
         ]
       }
+      support_tickets: {
+        Row: {
+          assigned_to: string | null
+          client_id: string | null
+          closure_id: string | null
+          created_at: string | null
+          description: string | null
+          id: string
+          priority: Database["public"]["Enums"]["ticket_priority"] | null
+          raised_by: string
+          raised_by_type: string | null
+          resolution_notes: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          service_id: string | null
+          sla_breached: boolean | null
+          sla_deadline: string | null
+          sla_hours: number | null
+          status: Database["public"]["Enums"]["ticket_status"] | null
+          subject: string
+          tenant_id: string | null
+          ticket_number: string
+          updated_at: string | null
+        }
+        Insert: {
+          assigned_to?: string | null
+          client_id?: string | null
+          closure_id?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          priority?: Database["public"]["Enums"]["ticket_priority"] | null
+          raised_by: string
+          raised_by_type?: string | null
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          service_id?: string | null
+          sla_breached?: boolean | null
+          sla_deadline?: string | null
+          sla_hours?: number | null
+          status?: Database["public"]["Enums"]["ticket_status"] | null
+          subject: string
+          tenant_id?: string | null
+          ticket_number: string
+          updated_at?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          client_id?: string | null
+          closure_id?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          priority?: Database["public"]["Enums"]["ticket_priority"] | null
+          raised_by?: string
+          raised_by_type?: string | null
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          service_id?: string | null
+          sla_breached?: boolean | null
+          sla_deadline?: string | null
+          sla_hours?: number | null
+          status?: Database["public"]["Enums"]["ticket_status"] | null
+          subject?: string
+          tenant_id?: string | null
+          ticket_number?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       target_audit_log: {
         Row: {
           change_reason: string | null
@@ -5838,6 +6128,96 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      task_automation_rules: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          task_template: Json
+          tenant_id: string | null
+          trigger_conditions: Json | null
+          trigger_type: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          task_template: Json
+          tenant_id?: string | null
+          trigger_conditions?: Json | null
+          trigger_type: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          task_template?: Json
+          tenant_id?: string | null
+          trigger_conditions?: Json | null
+          trigger_type?: string
+        }
+        Relationships: []
+      }
+      tasks: {
+        Row: {
+          assigned_by: string | null
+          auto_trigger_type: string | null
+          completed_at: string | null
+          created_at: string | null
+          description: string | null
+          due_date: string | null
+          id: string
+          is_auto_created: boolean | null
+          linked_entity_id: string | null
+          linked_entity_type: string | null
+          notes: string | null
+          owner_id: string
+          priority: Database["public"]["Enums"]["task_priority"] | null
+          status: Database["public"]["Enums"]["task_status"] | null
+          tenant_id: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          assigned_by?: string | null
+          auto_trigger_type?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          is_auto_created?: boolean | null
+          linked_entity_id?: string | null
+          linked_entity_type?: string | null
+          notes?: string | null
+          owner_id: string
+          priority?: Database["public"]["Enums"]["task_priority"] | null
+          status?: Database["public"]["Enums"]["task_status"] | null
+          tenant_id?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          assigned_by?: string | null
+          auto_trigger_type?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          is_auto_created?: boolean | null
+          linked_entity_id?: string | null
+          linked_entity_type?: string | null
+          notes?: string | null
+          owner_id?: string
+          priority?: Database["public"]["Enums"]["task_priority"] | null
+          status?: Database["public"]["Enums"]["task_status"] | null
+          tenant_id?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       team_incentive_records: {
         Row: {
@@ -6070,6 +6450,60 @@ export type Database = {
           },
         ]
       }
+      tenant_api_keys: {
+        Row: {
+          api_key_hash: string
+          api_key_prefix: string
+          created_at: string | null
+          created_by: string
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          key_name: string
+          last_used_at: string | null
+          permissions: Json | null
+          rate_limit_per_day: number | null
+          rate_limit_per_minute: number | null
+          tenant_id: string
+          updated_at: string | null
+          usage_count: number | null
+        }
+        Insert: {
+          api_key_hash: string
+          api_key_prefix: string
+          created_at?: string | null
+          created_by: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          key_name: string
+          last_used_at?: string | null
+          permissions?: Json | null
+          rate_limit_per_day?: number | null
+          rate_limit_per_minute?: number | null
+          tenant_id: string
+          updated_at?: string | null
+          usage_count?: number | null
+        }
+        Update: {
+          api_key_hash?: string
+          api_key_prefix?: string
+          created_at?: string | null
+          created_by?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          key_name?: string
+          last_used_at?: string | null
+          permissions?: Json | null
+          rate_limit_per_day?: number | null
+          rate_limit_per_minute?: number | null
+          tenant_id?: string
+          updated_at?: string | null
+          usage_count?: number | null
+        }
+        Relationships: []
+      }
       tenant_audit_logs: {
         Row: {
           action: string
@@ -6213,6 +6647,86 @@ export type Database = {
           primary_color?: string
           secondary_color?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      ticket_comments: {
+        Row: {
+          attachments: Json | null
+          author_id: string
+          content: string
+          created_at: string | null
+          id: string
+          is_internal: boolean | null
+          ticket_id: string
+        }
+        Insert: {
+          attachments?: Json | null
+          author_id: string
+          content: string
+          created_at?: string | null
+          id?: string
+          is_internal?: boolean | null
+          ticket_id: string
+        }
+        Update: {
+          attachments?: Json | null
+          author_id?: string
+          content?: string
+          created_at?: string | null
+          id?: string
+          is_internal?: boolean | null
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_comments_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      usage_analytics: {
+        Row: {
+          action: string | null
+          created_at: string | null
+          device_type: string | null
+          event_category: string | null
+          event_type: string
+          id: string
+          metadata: Json | null
+          module_name: string | null
+          session_id: string | null
+          tenant_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action?: string | null
+          created_at?: string | null
+          device_type?: string | null
+          event_category?: string | null
+          event_type: string
+          id?: string
+          metadata?: Json | null
+          module_name?: string | null
+          session_id?: string | null
+          tenant_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string | null
+          created_at?: string | null
+          device_type?: string | null
+          event_category?: string | null
+          event_type?: string
+          id?: string
+          metadata?: Json | null
+          module_name?: string | null
+          session_id?: string | null
+          tenant_id?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -6385,6 +6899,45 @@ export type Database = {
           },
         ]
       }
+      user_notification_preferences: {
+        Row: {
+          created_at: string | null
+          email_enabled: boolean | null
+          id: string
+          in_app_enabled: boolean | null
+          is_mandatory: boolean | null
+          notification_type: string
+          tenant_id: string | null
+          updated_at: string | null
+          user_id: string
+          whatsapp_enabled: boolean | null
+        }
+        Insert: {
+          created_at?: string | null
+          email_enabled?: boolean | null
+          id?: string
+          in_app_enabled?: boolean | null
+          is_mandatory?: boolean | null
+          notification_type: string
+          tenant_id?: string | null
+          updated_at?: string | null
+          user_id: string
+          whatsapp_enabled?: boolean | null
+        }
+        Update: {
+          created_at?: string | null
+          email_enabled?: boolean | null
+          id?: string
+          in_app_enabled?: boolean | null
+          is_mandatory?: boolean | null
+          notification_type?: string
+          tenant_id?: string | null
+          updated_at?: string | null
+          user_id?: string
+          whatsapp_enabled?: boolean | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -6504,6 +7057,104 @@ export type Database = {
           theme_mode?: Database["public"]["Enums"]["theme_mode"]
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      webhook_logs: {
+        Row: {
+          attempt_number: number | null
+          created_at: string | null
+          error_message: string | null
+          event_type: string
+          id: string
+          payload: Json
+          response_body: string | null
+          response_status: number | null
+          status: string | null
+          subscription_id: string | null
+          tenant_id: string | null
+        }
+        Insert: {
+          attempt_number?: number | null
+          created_at?: string | null
+          error_message?: string | null
+          event_type: string
+          id?: string
+          payload: Json
+          response_body?: string | null
+          response_status?: number | null
+          status?: string | null
+          subscription_id?: string | null
+          tenant_id?: string | null
+        }
+        Update: {
+          attempt_number?: number | null
+          created_at?: string | null
+          error_message?: string | null
+          event_type?: string
+          id?: string
+          payload?: Json
+          response_body?: string | null
+          response_status?: number | null
+          status?: string | null
+          subscription_id?: string | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_logs_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "webhook_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webhook_subscriptions: {
+        Row: {
+          created_at: string | null
+          created_by: string
+          endpoint_url: string
+          event_type: string
+          failure_count: number | null
+          headers: Json | null
+          id: string
+          is_active: boolean | null
+          last_triggered_at: string | null
+          retry_count: number | null
+          secret_hash: string | null
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by: string
+          endpoint_url: string
+          event_type: string
+          failure_count?: number | null
+          headers?: Json | null
+          id?: string
+          is_active?: boolean | null
+          last_triggered_at?: string | null
+          retry_count?: number | null
+          secret_hash?: string | null
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string
+          endpoint_url?: string
+          event_type?: string
+          failure_count?: number | null
+          headers?: Json | null
+          id?: string
+          is_active?: boolean | null
+          last_triggered_at?: string | null
+          retry_count?: number | null
+          secret_hash?: string | null
+          tenant_id?: string
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -6846,6 +7497,7 @@ export type Database = {
         Args: { p_feature_key: string; p_tenant_id: string }
         Returns: boolean
       }
+      update_overdue_tasks: { Args: never; Returns: undefined }
     }
     Enums: {
       ai_insight_status:
@@ -7018,6 +7670,8 @@ export type Database = {
         | "pipeline_value"
         | "mrr"
         | "renewals"
+      task_priority: "low" | "medium" | "high" | "urgent"
+      task_status: "open" | "in_progress" | "done" | "overdue" | "cancelled"
       team_distribution_type: "equal" | "performance_weighted" | "custom"
       template_type:
         | "deal_closed"
@@ -7027,6 +7681,13 @@ export type Database = {
       tenant_plan: "free" | "starter" | "professional" | "enterprise"
       tenant_status: "active" | "suspended" | "trial" | "churned"
       theme_mode: "light" | "dark" | "system"
+      ticket_priority: "low" | "medium" | "high" | "critical"
+      ticket_status:
+        | "open"
+        | "in_progress"
+        | "waiting_customer"
+        | "resolved"
+        | "closed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -7344,6 +8005,8 @@ export const Constants = {
         "mrr",
         "renewals",
       ],
+      task_priority: ["low", "medium", "high", "urgent"],
+      task_status: ["open", "in_progress", "done", "overdue", "cancelled"],
       team_distribution_type: ["equal", "performance_weighted", "custom"],
       template_type: [
         "deal_closed",
@@ -7354,6 +8017,14 @@ export const Constants = {
       tenant_plan: ["free", "starter", "professional", "enterprise"],
       tenant_status: ["active", "suspended", "trial", "churned"],
       theme_mode: ["light", "dark", "system"],
+      ticket_priority: ["low", "medium", "high", "critical"],
+      ticket_status: [
+        "open",
+        "in_progress",
+        "waiting_customer",
+        "resolved",
+        "closed",
+      ],
     },
   },
 } as const

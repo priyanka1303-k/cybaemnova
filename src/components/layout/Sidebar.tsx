@@ -18,7 +18,10 @@ import {
   PhoneCall,
   Link2,
   ClipboardList,
-  UserCircle
+  UserCircle,
+  CheckSquare,
+  FolderOpen,
+  Headphones
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -37,6 +40,7 @@ const Sidebar: React.FC = () => {
     { path: '/leads', label: 'Leads', icon: Users },
     { path: '/closures', label: 'Closures', icon: Handshake },
     { path: '/clients', label: 'Clients', icon: UserCircle },
+    { path: '/tasks', label: 'Tasks', icon: CheckSquare },
   ];
 
   const adminLinks = [
@@ -48,6 +52,9 @@ const Sidebar: React.FC = () => {
     { path: '/closures', label: 'Closures', icon: Handshake },
     { path: '/clients', label: 'Clients', icon: UserCircle },
     { path: '/delivery', label: 'Delivery SLA', icon: Clock },
+    { path: '/tasks', label: 'Tasks', icon: CheckSquare },
+    { path: '/documents', label: 'Documents', icon: FolderOpen },
+    { path: '/support', label: 'Support', icon: Headphones },
     { path: '/performance', label: 'Performance', icon: TrendingUp },
     { path: '/incentives', label: 'Incentives', icon: Award },
     { path: '/investor', label: 'Investor View', icon: BarChart3 },
