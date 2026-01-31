@@ -22,84 +22,90 @@ import {
   CheckSquare,
   FolderOpen,
   Headphones,
-  Brain
+  Brain,
+  type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAccessControl } from '@/hooks/useAccessControl';
 import { cn } from '@/lib/utils';
 import ModeSwitcher from './ModeSwitcher';
+
+interface NavItem {
+  path: string;
+  label: string;
+  icon: LucideIcon;
+  moduleKey?: string; // Maps to role_module_access.module_key
+}
+
+// All navigation items with their module access keys
+const allNavItems: NavItem[] = [
+  { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, moduleKey: 'dashboard' },
+  { path: '/ai-research', label: 'AI Research', icon: Brain, moduleKey: 'ai_insights' },
+  { path: '/ai-prospects', label: 'AI Prospects', icon: TrendingUp, moduleKey: 'ai_insights' },
+  { path: '/prospects', label: 'Prospect List', icon: ClipboardList, moduleKey: 'calling_tracker' },
+  { path: '/calling', label: 'Calling Tracker', icon: PhoneCall, moduleKey: 'calling_tracker' },
+  { path: '/leads', label: 'Leads', icon: Users, moduleKey: 'leads' },
+  { path: '/closures', label: 'Closures', icon: Handshake, moduleKey: 'deals' },
+  { path: '/clients', label: 'Clients', icon: UserCircle, moduleKey: 'leads' },
+  { path: '/delivery', label: 'Delivery SLA', icon: Clock, moduleKey: 'delivery' },
+  { path: '/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'leads' },
+  { path: '/documents', label: 'Documents', icon: FolderOpen, moduleKey: 'settings' },
+  { path: '/support', label: 'Support', icon: Headphones, moduleKey: 'settings' },
+  { path: '/performance', label: 'Performance', icon: TrendingUp, moduleKey: 'targets' },
+  { path: '/incentives', label: 'Incentives', icon: Award, moduleKey: 'incentives' },
+  { path: '/investor', label: 'Investor View', icon: BarChart3, moduleKey: 'board_dashboard' },
+  { path: '/branches', label: 'Branches', icon: Building2, moduleKey: 'settings' },
+  { path: '/templates', label: 'Templates', icon: MessageSquare, moduleKey: 'settings' },
+  { path: '/integrations', label: 'Integrations', icon: Plug, moduleKey: 'integrations' },
+  { path: '/lead-integrations', label: 'Lead Integrations', icon: Link2, moduleKey: 'integrations' },
+  { path: '/audit-logs', label: 'Audit Logs', icon: FileText, moduleKey: 'audit_logs' },
+  { path: '/settings', label: 'Settings', icon: Settings, moduleKey: 'settings' },
+];
+
+// Role-based default nav items (fallback if access control not loaded)
+const defaultNavByRole: Record<string, string[]> = {
+  admin: allNavItems.map(i => i.path),
+  branch_manager: ['/dashboard', '/prospects', '/calling', '/leads', '/closures', '/clients', '/delivery', '/performance', '/incentives'],
+  delivery: ['/dashboard', '/delivery'],
+  sales_executive: ['/dashboard', '/prospects', '/calling', '/leads', '/closures', '/clients', '/tasks'],
+  client: ['/dashboard'],
+};
 
 const Sidebar: React.FC = () => {
   const location = useLocation();
   const { role, signOut, user } = useAuth();
+  const { roles, moduleAccess, hasModuleAccess, isLoading } = useAccessControl();
 
   const isActive = (path: string) => location.pathname === path;
 
-  const salesLinks = [
-    { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { path: '/prospects', label: 'Prospect List', icon: ClipboardList },
-    { path: '/calling', label: 'Calling Tracker', icon: PhoneCall },
-    { path: '/leads', label: 'Leads', icon: Users },
-    { path: '/closures', label: 'Closures', icon: Handshake },
-    { path: '/clients', label: 'Clients', icon: UserCircle },
-    { path: '/tasks', label: 'Tasks', icon: CheckSquare },
-  ];
-
-  const adminLinks = [
-    { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { path: '/ai-research', label: 'AI Research', icon: Brain },
-    { path: '/ai-prospects', label: 'AI Prospects', icon: TrendingUp },
-    { path: '/prospects', label: 'Prospect List', icon: ClipboardList },
-    { path: '/calling', label: 'Calling Tracker', icon: PhoneCall },
-    { path: '/leads', label: 'Leads', icon: Users },
-    { path: '/closures', label: 'Closures', icon: Handshake },
-    { path: '/clients', label: 'Clients', icon: UserCircle },
-    { path: '/delivery', label: 'Delivery SLA', icon: Clock },
-    { path: '/tasks', label: 'Tasks', icon: CheckSquare },
-    { path: '/documents', label: 'Documents', icon: FolderOpen },
-    { path: '/support', label: 'Support', icon: Headphones },
-    { path: '/performance', label: 'Performance', icon: TrendingUp },
-    { path: '/incentives', label: 'Incentives', icon: Award },
-    { path: '/investor', label: 'Investor View', icon: BarChart3 },
-    { path: '/branches', label: 'Branches', icon: Building2 },
-    
-    { path: '/templates', label: 'Templates', icon: MessageSquare },
-    { path: '/integrations', label: 'Integrations', icon: Plug },
-    { path: '/lead-integrations', label: 'Lead Integrations', icon: Link2 },
-    { path: '/audit-logs', label: 'Audit Logs', icon: FileText },
-    { path: '/settings', label: 'Settings', icon: Settings },
-  ];
-
-  const branchManagerLinks = [
-    { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { path: '/prospects', label: 'Prospect List', icon: ClipboardList },
-    { path: '/calling', label: 'Calling Tracker', icon: PhoneCall },
-    { path: '/leads', label: 'Leads', icon: Users },
-    { path: '/closures', label: 'Closures', icon: Handshake },
-    { path: '/clients', label: 'Clients', icon: UserCircle },
-    { path: '/delivery', label: 'Delivery SLA', icon: Clock },
-    { path: '/performance', label: 'Performance', icon: TrendingUp },
-    { path: '/incentives', label: 'Incentives', icon: Award },
-  ];
-
-  const deliveryLinks = [
-    { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { path: '/delivery', label: 'Delivery SLA', icon: Clock },
-  ];
-
-  const getLinks = () => {
-    switch (role) {
-      case 'admin':
-        return adminLinks;
-      case 'branch_manager':
-        return branchManagerLinks;
-      case 'delivery':
-        return deliveryLinks;
-      default:
-        return salesLinks;
+  // Get visible navigation items based on access control
+  const getVisibleLinks = (): NavItem[] => {
+    // Admin always gets full access
+    if (role === 'admin') {
+      return allNavItems;
     }
+
+    // If access control is still loading, use default role-based nav
+    if (isLoading || !roles.length || !moduleAccess.length) {
+      const defaultPaths = defaultNavByRole[role || 'sales_executive'] || defaultNavByRole.sales_executive;
+      return allNavItems.filter(item => defaultPaths.includes(item.path));
+    }
+
+    // Filter based on module access
+    return allNavItems.filter(item => {
+      // Always show dashboard
+      if (item.path === '/dashboard') return true;
+      
+      // Check module access
+      if (item.moduleKey) {
+        return hasModuleAccess(item.moduleKey);
+      }
+      
+      return true;
+    });
   };
 
-  const links = getLinks();
+  const links = getVisibleLinks();
 
   return (
     <aside className="fixed left-0 top-0 h-screen w-64 bg-sidebar flex flex-col z-50">

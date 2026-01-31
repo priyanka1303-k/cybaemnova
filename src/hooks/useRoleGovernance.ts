@@ -91,19 +91,44 @@ export const useRoleGovernance = () => {
   const { data: temporaryAssignments = [], isLoading: assignmentsLoading } = useQuery({
     queryKey: ['temporary-role-assignments'],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      // First get the assignments
+      const { data: assignments, error } = await supabase
         .from('temporary_role_assignments')
-        .select(`
-          *,
-          profiles:user_id(full_name),
-          custom_roles:temporary_role_id(role_name)
-        `)
+        .select('*')
         .order('created_at', { ascending: false });
-      if (error) throw error;
-      return (data || []).map((item: any) => ({
+      
+      if (error) {
+        console.error('Error fetching temporary role assignments:', error);
+        return [];
+      }
+      
+      if (!assignments || assignments.length === 0) {
+        return [];
+      }
+
+      // Get unique user IDs and role IDs
+      const userIds = [...new Set(assignments.map(a => a.user_id))];
+      const roleIds = [...new Set(assignments.map(a => a.temporary_role_id))];
+
+      // Fetch profiles separately
+      const { data: profiles } = await supabase
+        .from('profiles')
+        .select('id, full_name')
+        .in('id', userIds);
+
+      // Fetch custom roles separately
+      const { data: roles } = await supabase
+        .from('custom_roles')
+        .select('id, role_name')
+        .in('id', roleIds);
+
+      const profileMap = new Map((profiles || []).map(p => [p.id, p.full_name]));
+      const roleMap = new Map((roles || []).map(r => [r.id, r.role_name]));
+
+      return assignments.map((item) => ({
         ...item,
-        user_name: item.profiles?.full_name,
-        temp_role_name: item.custom_roles?.role_name,
+        user_name: profileMap.get(item.user_id) || 'Unknown',
+        temp_role_name: roleMap.get(item.temporary_role_id) || 'Unknown Role',
       })) as TemporaryRoleAssignment[];
     },
   });
