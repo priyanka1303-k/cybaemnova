@@ -56,6 +56,48 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_access_audit: {
+        Row: {
+          action_type: string
+          actor_id: string | null
+          created_at: string | null
+          id: string
+          new_values: Json | null
+          old_values: Json | null
+          reason: string | null
+          target_id: string | null
+          target_role_key: string | null
+          target_type: string
+          tenant_id: string | null
+        }
+        Insert: {
+          action_type: string
+          actor_id?: string | null
+          created_at?: string | null
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          reason?: string | null
+          target_id?: string | null
+          target_role_key?: string | null
+          target_type: string
+          tenant_id?: string | null
+        }
+        Update: {
+          action_type?: string
+          actor_id?: string | null
+          created_at?: string | null
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          reason?: string | null
+          target_id?: string | null
+          target_role_key?: string | null
+          target_type?: string
+          tenant_id?: string | null
+        }
+        Relationships: []
+      }
       ai_action_log: {
         Row: {
           action_type: string
@@ -175,6 +217,45 @@ export type Database = {
           tenant_id?: string | null
           updated_at?: string
           visible_to_roles?: Database["public"]["Enums"]["app_role"][] | null
+        }
+        Relationships: []
+      }
+      ai_global_settings: {
+        Row: {
+          ai_enabled: boolean | null
+          created_at: string | null
+          default_daily_limit: number | null
+          default_monthly_credits: number | null
+          hot_lead_priority_multiplier: number | null
+          id: string
+          log_all_ai_requests: boolean | null
+          require_approval_for_ai: boolean | null
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          ai_enabled?: boolean | null
+          created_at?: string | null
+          default_daily_limit?: number | null
+          default_monthly_credits?: number | null
+          hot_lead_priority_multiplier?: number | null
+          id?: string
+          log_all_ai_requests?: boolean | null
+          require_approval_for_ai?: boolean | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          ai_enabled?: boolean | null
+          created_at?: string | null
+          default_daily_limit?: number | null
+          default_monthly_credits?: number | null
+          hot_lead_priority_multiplier?: number | null
+          id?: string
+          log_all_ai_requests?: boolean | null
+          require_approval_for_ai?: boolean | null
+          tenant_id?: string | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -1171,6 +1252,102 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      ai_usage_limits: {
+        Row: {
+          created_at: string | null
+          current_daily_usage: number | null
+          current_monthly_usage: number | null
+          daily_ai_requests: number
+          id: string
+          is_active: boolean | null
+          last_monthly_reset: string | null
+          last_reset_date: string | null
+          limit_type: string
+          monthly_ai_credits: number
+          priority_for_hot_leads: boolean | null
+          role_key: string | null
+          team_id: string | null
+          tenant_id: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          current_daily_usage?: number | null
+          current_monthly_usage?: number | null
+          daily_ai_requests?: number
+          id?: string
+          is_active?: boolean | null
+          last_monthly_reset?: string | null
+          last_reset_date?: string | null
+          limit_type: string
+          monthly_ai_credits?: number
+          priority_for_hot_leads?: boolean | null
+          role_key?: string | null
+          team_id?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          current_daily_usage?: number | null
+          current_monthly_usage?: number | null
+          daily_ai_requests?: number
+          id?: string
+          is_active?: boolean | null
+          last_monthly_reset?: string | null
+          last_reset_date?: string | null
+          limit_type?: string
+          monthly_ai_credits?: number
+          priority_for_hot_leads?: boolean | null
+          role_key?: string | null
+          team_id?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      ai_user_access: {
+        Row: {
+          ai_prospecting_enabled: boolean | null
+          ai_research_enabled: boolean | null
+          assigned_at: string | null
+          assigned_by: string | null
+          created_at: string | null
+          id: string
+          reason: string | null
+          tenant_id: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          ai_prospecting_enabled?: boolean | null
+          ai_research_enabled?: boolean | null
+          assigned_at?: string | null
+          assigned_by?: string | null
+          created_at?: string | null
+          id?: string
+          reason?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          ai_prospecting_enabled?: boolean | null
+          ai_research_enabled?: boolean | null
+          assigned_at?: string | null
+          assigned_by?: string | null
+          created_at?: string | null
+          id?: string
+          reason?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       audit_logs: {
         Row: {
@@ -8307,6 +8484,7 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
         Returns: boolean
       }
+      check_ai_usage_limit: { Args: { p_user_id: string }; Returns: Json }
       check_call_log_edit_permission: {
         Args: { p_call_log_id: string; p_is_admin: boolean; p_user_id: string }
         Returns: Json
@@ -8378,6 +8556,10 @@ export type Database = {
         Returns: Database["public"]["Enums"]["app_role"]
       }
       get_user_tenant_id: { Args: { p_user_id: string }; Returns: string }
+      has_ai_access: {
+        Args: { p_ai_module: string; p_user_id: string }
+        Returns: boolean
+      }
       has_feature_permission: {
         Args: { p_action: string; p_feature_key: string; p_user_id: string }
         Returns: boolean
