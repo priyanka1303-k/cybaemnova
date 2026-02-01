@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -23,8 +23,12 @@ import {
   MapPin,
   Brain,
   ArrowUpRight,
+  Loader2,
+  ShieldAlert,
 } from 'lucide-react';
 import { useAIProspects, AIProspect, AIProspectFilters } from '@/hooks/useAIProspects';
+import { useAIAccessControl } from '@/hooks/useAIAccessControl';
+import { useAuth } from '@/contexts/AuthContext';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -38,6 +42,8 @@ import AIProspectDetailPanel from '@/components/ai-prospects/AIProspectDetailPan
 import DailyHotLeadsQueue from '@/components/ai-prospects/DailyHotLeadsQueue';
 
 const AIProspects: React.FC = () => {
+  const { hasAIProspectingAccess, isLoading: accessLoading } = useAIAccessControl();
+  const { role } = useAuth();
   const [filters, setFilters] = useState<AIProspectFilters>({});
   const [selectedProspects, setSelectedProspects] = useState<string[]>([]);
   const [showImportDialog, setShowImportDialog] = useState(false);
@@ -55,6 +61,43 @@ const AIProspects: React.FC = () => {
     refetch,
     convertToLeadAsync,
   } = useAIProspects(filters);
+
+  // Show loading while checking access
+  if (accessLoading) {
+    return (
+      <MainLayout>
+        <div className="flex items-center justify-center h-[60vh]">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  // Block access if user doesn't have AI Prospecting permission
+  if (role !== 'admin' && !hasAIProspectingAccess()) {
+    return (
+      <MainLayout>
+        <div className="flex items-center justify-center h-[60vh]">
+          <Card className="max-w-md">
+            <CardHeader className="text-center">
+              <div className="mx-auto w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center mb-4">
+                <ShieldAlert className="w-6 h-6 text-destructive" />
+              </div>
+              <CardTitle>Access Restricted</CardTitle>
+              <CardDescription>
+                You don't have permission to access AI Prospects. Contact your administrator to request access.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="text-center">
+              <Button variant="outline" onClick={() => window.history.back()}>
+                Go Back
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </MainLayout>
+    );
+  }
 
   const handleConvertToLead = async (prospectId: string) => {
     try {

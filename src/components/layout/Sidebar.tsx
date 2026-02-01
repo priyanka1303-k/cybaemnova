@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAccessControl } from '@/hooks/useAccessControl';
+import { useAIAccessControl } from '@/hooks/useAIAccessControl';
 import { cn } from '@/lib/utils';
 import ModeSwitcher from './ModeSwitcher';
 
@@ -75,6 +76,7 @@ const Sidebar: React.FC = () => {
   const location = useLocation();
   const { role, signOut, user } = useAuth();
   const { roles, moduleAccess, hasModuleAccess, isLoading } = useAccessControl();
+  const { hasAIProspectingAccess, hasAIResearchAccess, isLoading: aiAccessLoading } = useAIAccessControl();
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -91,10 +93,18 @@ const Sidebar: React.FC = () => {
       return allNavItems.filter(item => defaultPaths.includes(item.path));
     }
 
-    // Filter based on module access
+    // Filter based on module access and AI access control
     return allNavItems.filter(item => {
       // Always show dashboard
       if (item.path === '/dashboard') return true;
+      
+      // Check AI-specific access control
+      if (item.path === '/ai-research') {
+        return !aiAccessLoading && hasAIResearchAccess();
+      }
+      if (item.path === '/ai-prospects') {
+        return !aiAccessLoading && hasAIProspectingAccess();
+      }
       
       // Check module access
       if (item.moduleKey) {

@@ -1253,6 +1253,72 @@ export type Database = {
           },
         ]
       }
+      ai_role_access: {
+        Row: {
+          ai_prospecting_enabled: boolean | null
+          ai_research_enabled: boolean | null
+          created_at: string | null
+          created_by: string | null
+          id: string
+          role_key: string
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          ai_prospecting_enabled?: boolean | null
+          ai_research_enabled?: boolean | null
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          role_key: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          ai_prospecting_enabled?: boolean | null
+          ai_research_enabled?: boolean | null
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          role_key?: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      ai_team_access: {
+        Row: {
+          ai_prospecting_enabled: boolean | null
+          ai_research_enabled: boolean | null
+          created_at: string | null
+          created_by: string | null
+          id: string
+          team_id: string
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          ai_prospecting_enabled?: boolean | null
+          ai_research_enabled?: boolean | null
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          team_id: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          ai_prospecting_enabled?: boolean | null
+          ai_research_enabled?: boolean | null
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          team_id?: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       ai_usage_limits: {
         Row: {
           created_at: string | null
@@ -8484,7 +8550,10 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
         Returns: boolean
       }
-      check_ai_usage_limit: { Args: { p_user_id: string }; Returns: Json }
+      check_ai_access: {
+        Args: { p_access_type: string; p_user_id: string }
+        Returns: boolean
+      }
       check_call_log_edit_permission: {
         Args: { p_call_log_id: string; p_is_admin: boolean; p_user_id: string }
         Returns: Json
@@ -8549,6 +8618,7 @@ export type Database = {
       }
       expire_old_invite_tokens: { Args: never; Returns: undefined }
       expire_temporary_roles: { Args: never; Returns: undefined }
+      get_ai_usage_status: { Args: { p_user_id: string }; Returns: Json }
       get_next_sales_executive: { Args: never; Returns: string }
       get_user_effective_role: { Args: { p_user_id: string }; Returns: string }
       get_user_role: {
@@ -8579,6 +8649,7 @@ export type Database = {
         Args: { p_tenant_id: string; p_user_id: string }
         Returns: boolean
       }
+      increment_ai_usage: { Args: { p_user_id: string }; Returns: boolean }
       is_chat_participant: {
         Args: { _room_id: string; _user_id: string }
         Returns: boolean
