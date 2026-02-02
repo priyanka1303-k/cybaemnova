@@ -24,6 +24,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useGlobalSearchContext } from '@/contexts/GlobalSearchContext';
+import { useSearchAnalytics } from '@/hooks/useSearchAnalytics';
 
 interface GlobalSearchResult {
   id: string;
@@ -60,7 +61,9 @@ export const GlobalSearchDialog: React.FC = () => {
   const navigate = useNavigate();
   const { role, user } = useAuth();
   const { isOpen, close } = useGlobalSearchContext();
+  const { trackSearch } = useSearchAnalytics();
   const [query, setQuery] = useState('');
+  const lastTrackedQuery = useRef('');
 
   const canViewAllData = role === 'admin';
 
@@ -296,6 +299,19 @@ export const GlobalSearchDialog: React.FC = () => {
   const totalResults = results
     ? Object.values(results).reduce((acc, arr) => acc + arr.length, 0)
     : 0;
+
+  // Track search analytics when results change
+  useEffect(() => {
+    if (query.length >= 2 && !isLoading && results && query !== lastTrackedQuery.current) {
+      lastTrackedQuery.current = query;
+      trackSearch({
+        query,
+        module: 'global',
+        resultCount: totalResults,
+        searchType: 'global',
+      });
+    }
+  }, [query, totalResults, isLoading, results]);
 
   const handleSelect = (result: GlobalSearchResult) => {
     close();
