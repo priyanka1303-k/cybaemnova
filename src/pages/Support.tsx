@@ -26,10 +26,17 @@ import {
 import { useClients } from '@/hooks/useClients';
 import { useUsers } from '@/hooks/useUsers';
 import { useServices } from '@/hooks/useServices';
+import { ItilSeverity, SEVERITY_LABELS, useItilGovernance } from '@/hooks/useItilGovernance';
+import { SeveritySelector, SeverityBadge } from '@/components/support/SeveritySelector';
+import { RcaForm } from '@/components/support/RcaForm';
+import { CsatSurveyWidget, CsatAnalyticsCard } from '@/components/support/CsatSurveyWidget';
+import { ItilDashboardStats, SeverityDistributionCard } from '@/components/support/ItilDashboardStats';
+import { EscalationMatrixConfig } from '@/components/support/EscalationMatrixConfig';
+import { RenewalBlocksCard } from '@/components/support/RenewalBlocksCard';
 import { 
   Plus, Search, MessageSquare, Clock, AlertCircle, CheckCircle2, Send,
   AlertTriangle, Zap, ListTodo, Briefcase, Headphones, CalendarClock,
-  ArrowUpRight, User, Building2, Timer, Flag
+  ArrowUpRight, User, Building2, Timer, Flag, Settings2, FileWarning
 } from 'lucide-react';
 import { format, formatDistanceToNow, differenceInHours } from 'date-fns';
 
@@ -50,7 +57,10 @@ const Support = () => {
     priority: 'medium' as WorkItemPriority,
     assigned_to: '',
     sla_hours: 24,
+    severity: 'sev_4' as ItilSeverity,
   });
+  
+  const { getSlaForSeverity } = useItilGovernance();
 
   // Determine types filter based on tab
   const getTypesForTab = (): WorkItemType[] | undefined => {
@@ -79,7 +89,10 @@ const Support = () => {
   const { comments, addComment } = useWorkItemComments(selectedItem?.id || '');
 
   const handleCreateItem = () => {
-    createWorkItem.mutate(newItem, {
+    createWorkItem.mutate({
+      ...newItem,
+      sla_hours: getSlaForSeverity(newItem.severity),
+    } as any, {
       onSuccess: () => {
         setIsCreateOpen(false);
         setNewItem({
@@ -91,6 +104,7 @@ const Support = () => {
           priority: 'medium',
           assigned_to: '',
           sla_hours: 24,
+          severity: 'sev_4',
         });
       },
     });
@@ -242,7 +256,23 @@ const Support = () => {
                     </Select>
                   </div>
                 </div>
-                <div className="grid grid-cols-3 gap-4">
+                {/* ITIL Severity */}
+                <div>
+                  <Label>Severity (ITIL)</Label>
+                  <SeveritySelector
+                    value={newItem.severity}
+                    onChange={(v) => setNewItem({ 
+                      ...newItem, 
+                      severity: v,
+                      sla_hours: getSlaForSeverity(v)
+                    })}
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    SLA: {getSlaForSeverity(newItem.severity)} hours
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label>Priority</Label>
                     <Select
@@ -278,14 +308,6 @@ const Support = () => {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div>
-                    <Label>SLA (hours)</Label>
-                    <Input
-                      type="number"
-                      value={newItem.sla_hours}
-                      onChange={(e) => setNewItem({ ...newItem, sla_hours: parseInt(e.target.value) || 24 })}
-                    />
-                  </div>
                 </div>
                 <Button 
                   onClick={handleCreateItem} 
@@ -299,56 +321,8 @@ const Support = () => {
           </Dialog>
         </div>
 
-        {/* Stats Overview */}
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
-          <Card className="col-span-2">
-            <CardContent className="pt-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">SLA Compliance</p>
-                  <div className="text-2xl font-bold">{slaCompliance}%</div>
-                </div>
-                <Progress value={slaCompliance} className="w-16 h-2" />
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-4">
-              <div className="text-2xl font-bold">{stats.total}</div>
-              <p className="text-muted-foreground text-xs">Total</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-4">
-              <div className="text-2xl font-bold text-blue-500">{stats.open}</div>
-              <p className="text-muted-foreground text-xs">Open</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-4">
-              <div className="text-2xl font-bold text-yellow-500">{stats.inProgress}</div>
-              <p className="text-muted-foreground text-xs">In Progress</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-4">
-              <div className="text-2xl font-bold text-amber-500">{stats.atRisk}</div>
-              <p className="text-muted-foreground text-xs">At Risk</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-4">
-              <div className="text-2xl font-bold text-red-500">{stats.escalated}</div>
-              <p className="text-muted-foreground text-xs">Escalated</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-4">
-              <div className="text-2xl font-bold text-green-500">{stats.completed}</div>
-              <p className="text-muted-foreground text-xs">Completed</p>
-            </CardContent>
-          </Card>
-        </div>
+        {/* ITIL Dashboard Stats */}
+        <ItilDashboardStats />
 
         {/* Main Tabbed Interface */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
@@ -379,6 +353,14 @@ const Support = () => {
                 {stats.escalated > 0 && (
                   <Badge variant="destructive" className="ml-1 h-5 text-[10px]">{stats.escalated}</Badge>
                 )}
+              </TabsTrigger>
+              <TabsTrigger value="analytics" className="gap-1.5">
+                <Settings2 className="h-3.5 w-3.5" />
+                Analytics
+              </TabsTrigger>
+              <TabsTrigger value="config" className="gap-1.5">
+                <FileWarning className="h-3.5 w-3.5" />
+                Config
               </TabsTrigger>
             </TabsList>
 
@@ -427,83 +409,108 @@ const Support = () => {
             </div>
           </div>
 
-          {/* Work Items List - Same content for all tabs, filtered by useServiceWorkItems */}
-          <Card>
-            <CardContent className="pt-6">
-              {isLoading ? (
-                <div className="text-center py-12 text-muted-foreground">
-                  <Clock className="h-8 w-8 mx-auto mb-2 animate-spin" />
-                  Loading work items...
-                </div>
-              ) : workItems.length === 0 ? (
-                <div className="text-center py-12">
-                  <ListTodo className="h-12 w-12 mx-auto text-muted-foreground/50 mb-3" />
-                  <p className="text-muted-foreground">No work items found</p>
-                  <p className="text-sm text-muted-foreground mt-1">Create a new work item to get started</p>
-                  <Button variant="outline" className="mt-4" onClick={() => setIsCreateOpen(true)}>
-                    <Plus className="h-4 w-4 mr-2" /> Create Work Item
-                  </Button>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {workItems.map((item) => {
-                    const slaInfo = getSlaTimeRemaining(item.sla_deadline);
-                    return (
-                      <div
-                        key={item.id}
-                        className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
-                        onClick={() => setSelectedItem(item)}
-                      >
-                        <div className="flex items-center gap-4 flex-1 min-w-0">
-                          <div className="shrink-0">
-                            {getStatusIcon(item.status, item.is_escalated)}
+          {/* Work Items List - for main tabs */}
+          {(activeTab !== 'analytics' && activeTab !== 'config') && (
+            <Card>
+              <CardContent className="pt-6">
+                {isLoading ? (
+                  <div className="text-center py-12 text-muted-foreground">
+                    <Clock className="h-8 w-8 mx-auto mb-2 animate-spin" />
+                    Loading work items...
+                  </div>
+                ) : workItems.length === 0 ? (
+                  <div className="text-center py-12">
+                    <ListTodo className="h-12 w-12 mx-auto text-muted-foreground/50 mb-3" />
+                    <p className="text-muted-foreground">No work items found</p>
+                    <p className="text-sm text-muted-foreground mt-1">Create a new work item to get started</p>
+                    <Button variant="outline" className="mt-4" onClick={() => setIsCreateOpen(true)}>
+                      <Plus className="h-4 w-4 mr-2" /> Create Work Item
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {workItems.map((item) => {
+                      const slaInfo = getSlaTimeRemaining(item.sla_deadline);
+                      const itemSeverity = (item as any).severity as ItilSeverity | undefined;
+                      return (
+                        <div
+                          key={item.id}
+                          className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
+                          onClick={() => setSelectedItem(item)}
+                        >
+                          <div className="flex items-center gap-4 flex-1 min-w-0">
+                            <div className="shrink-0">
+                              {getStatusIcon(item.status, item.is_escalated)}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-xs font-mono text-muted-foreground">{item.work_item_number}</span>
+                                {itemSeverity && <SeverityBadge severity={itemSeverity} />}
+                                <Badge variant="outline" className="text-[10px] gap-1">
+                                  {getTypeIcon(item.work_item_type)}
+                                  {WORK_ITEM_TYPE_LABELS[item.work_item_type]}
+                                </Badge>
+                                <h3 className="font-medium truncate">{item.title}</h3>
+                              </div>
+                              <div className="flex items-center gap-2 mt-1 flex-wrap">
+                                <Badge variant={getPriorityColor(item.priority)} className="text-[10px]">
+                                  {item.priority}
+                                </Badge>
+                                {item.sla_breached && (
+                                  <Badge variant="destructive" className="text-[10px]">SLA Breached</Badge>
+                                )}
+                                {item.sla_risk === 'at_risk' && !item.sla_breached && (
+                                  <Badge variant="secondary" className="text-[10px]">At Risk</Badge>
+                                )}
+                                {(item as any).requires_rca && !(item as any).rca_completed && (
+                                  <Badge variant="outline" className="text-[10px] gap-1">
+                                    <FileWarning className="h-3 w-3" /> RCA Required
+                                  </Badge>
+                                )}
+                                {item.client && (
+                                  <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                    <Building2 className="h-3 w-3" />
+                                    {item.client.business_name}
+                                  </span>
+                                )}
+                                {item.service && (
+                                  <span className="text-xs text-muted-foreground">• {item.service.name}</span>
+                                )}
+                              </div>
+                            </div>
                           </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-xs font-mono text-muted-foreground">{item.work_item_number}</span>
-                              <Badge variant="outline" className="text-[10px] gap-1">
-                                {getTypeIcon(item.work_item_type)}
-                                {WORK_ITEM_TYPE_LABELS[item.work_item_type]}
-                              </Badge>
-                              <h3 className="font-medium truncate">{item.title}</h3>
-                            </div>
-                            <div className="flex items-center gap-2 mt-1 flex-wrap">
-                              <Badge variant={getPriorityColor(item.priority)} className="text-[10px]">
-                                {item.priority}
-                              </Badge>
-                              {item.sla_breached && (
-                                <Badge variant="destructive" className="text-[10px]">SLA Breached</Badge>
-                              )}
-                              {item.sla_risk === 'at_risk' && !item.sla_breached && (
-                                <Badge variant="secondary" className="text-[10px] bg-amber-100 text-amber-700">At Risk</Badge>
-                              )}
-                              {item.client && (
-                                <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                  <Building2 className="h-3 w-3" />
-                                  {item.client.business_name}
-                                </span>
-                              )}
-                              {item.service && (
-                                <span className="text-xs text-muted-foreground">• {item.service.name}</span>
-                              )}
-                            </div>
+                          <div className="text-right shrink-0 ml-4">
+                            {slaInfo && (
+                              <p className={`text-sm font-medium ${slaInfo.color}`}>{slaInfo.text}</p>
+                            )}
+                            <p className="text-xs text-muted-foreground">
+                              {formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}
+                            </p>
                           </div>
                         </div>
-                        <div className="text-right shrink-0 ml-4">
-                          {slaInfo && (
-                            <p className={`text-sm font-medium ${slaInfo.color}`}>{slaInfo.text}</p>
-                          )}
-                          <p className="text-xs text-muted-foreground">
-                            {formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                      );
+                    })}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Analytics Tab */}
+          {activeTab === 'analytics' && (
+            <div className="space-y-6">
+              <div className="grid md:grid-cols-2 gap-6">
+                <CsatAnalyticsCard />
+                <SeverityDistributionCard />
+              </div>
+              <RenewalBlocksCard />
+            </div>
+          )}
+
+          {/* Config Tab */}
+          {activeTab === 'config' && (
+            <EscalationMatrixConfig />
+          )}
         </Tabs>
       </div>
 
@@ -520,57 +527,61 @@ const Support = () => {
             </SheetTitle>
           </SheetHeader>
           {selectedItem && (
-            <div className="mt-6 space-y-6">
-              <div>
-                <h2 className="text-lg font-semibold">{selectedItem.title}</h2>
-                {selectedItem.description && (
-                  <p className="text-muted-foreground mt-2 text-sm">{selectedItem.description}</p>
+            <ScrollArea className="h-[calc(100vh-120px)] pr-4">
+              <div className="mt-6 space-y-6">
+                <div>
+                  <h2 className="text-lg font-semibold">{selectedItem.title}</h2>
+                  {selectedItem.description && (
+                    <p className="text-muted-foreground mt-2 text-sm">{selectedItem.description}</p>
+                  )}
+                </div>
+
+                <div className="flex gap-2 flex-wrap">
+                  {(selectedItem as any).severity && (
+                    <SeverityBadge severity={(selectedItem as any).severity} />
+                  )}
+                  <Badge variant={getPriorityColor(selectedItem.priority)}>{selectedItem.priority}</Badge>
+                  <Badge variant="outline">{WORK_ITEM_STATUS_LABELS[selectedItem.status]}</Badge>
+                  {selectedItem.sla_breached && <Badge variant="destructive">SLA Breached</Badge>}
+                  {selectedItem.is_escalated && <Badge variant="destructive">Escalated</Badge>}
+                </div>
+
+                {/* SLA Progress */}
+                {selectedItem.sla_deadline && (
+                  <Card className="bg-muted/30">
+                    <CardContent className="pt-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-medium">SLA Deadline</span>
+                        <span className="text-sm">{format(new Date(selectedItem.sla_deadline), 'MMM d, h:mm a')}</span>
+                      </div>
+                      <Progress 
+                        value={getSlaTimeRemaining(selectedItem.sla_deadline)?.percent || 0} 
+                        className="h-2"
+                      />
+                    </CardContent>
+                  </Card>
                 )}
-              </div>
 
-              <div className="flex gap-2 flex-wrap">
-                <Badge variant={getPriorityColor(selectedItem.priority)}>{selectedItem.priority}</Badge>
-                <Badge variant="outline">{WORK_ITEM_STATUS_LABELS[selectedItem.status]}</Badge>
-                {selectedItem.sla_breached && <Badge variant="destructive">SLA Breached</Badge>}
-                {selectedItem.is_escalated && <Badge variant="destructive">Escalated</Badge>}
-              </div>
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <p className="text-muted-foreground">Client</p>
+                    <p className="font-medium">{selectedItem.client?.business_name || '-'}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Service</p>
+                    <p className="font-medium">{selectedItem.service?.name || '-'}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">SLA Hours</p>
+                    <p className="font-medium">{selectedItem.sla_hours}h</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Created</p>
+                    <p className="font-medium">{format(new Date(selectedItem.created_at), 'MMM d, yyyy')}</p>
+                  </div>
+                </div>
 
-              {/* SLA Progress */}
-              {selectedItem.sla_deadline && (
-                <Card className="bg-muted/30">
-                  <CardContent className="pt-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium">SLA Deadline</span>
-                      <span className="text-sm">{format(new Date(selectedItem.sla_deadline), 'MMM d, h:mm a')}</span>
-                    </div>
-                    <Progress 
-                      value={getSlaTimeRemaining(selectedItem.sla_deadline)?.percent || 0} 
-                      className="h-2"
-                    />
-                  </CardContent>
-                </Card>
-              )}
-
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <p className="text-muted-foreground">Client</p>
-                  <p className="font-medium">{selectedItem.client?.business_name || '-'}</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">Service</p>
-                  <p className="font-medium">{selectedItem.service?.name || '-'}</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">SLA Hours</p>
-                  <p className="font-medium">{selectedItem.sla_hours}h</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">Created</p>
-                  <p className="font-medium">{format(new Date(selectedItem.created_at), 'MMM d, yyyy')}</p>
-                </div>
-              </div>
-
-              <Separator />
+                <Separator />
 
               {/* Status Update */}
               <div className="space-y-3">
@@ -620,10 +631,30 @@ const Support = () => {
 
               <Separator />
 
+              {/* RCA Form for Sev 1/2 issues */}
+              {((selectedItem as any).requires_rca || (selectedItem as any).severity === 'sev_1' || (selectedItem as any).severity === 'sev_2') && (
+                <RcaForm
+                  workItemId={selectedItem.id}
+                  severity={(selectedItem as any).severity || 'sev_4'}
+                  requiresRca={(selectedItem as any).requires_rca || false}
+                  rcaCompleted={(selectedItem as any).rca_completed || false}
+                />
+              )}
+
+              {/* CSAT Survey Widget */}
+              {(selectedItem as any).csat_sent && (
+                <CsatSurveyWidget
+                  workItemId={selectedItem.id}
+                  csatSent={(selectedItem as any).csat_sent}
+                />
+              )}
+
+              <Separator />
+
               {/* Comments */}
               <div>
                 <Label>Activity & Comments</Label>
-                <ScrollArea className="h-40 border rounded-md p-3 mt-2">
+                <div className="h-40 border rounded-md p-3 mt-2 overflow-y-auto">
                   {comments.length === 0 ? (
                     <p className="text-sm text-muted-foreground text-center py-4">No comments yet</p>
                   ) : (
@@ -644,7 +675,7 @@ const Support = () => {
                       ))}
                     </div>
                   )}
-                </ScrollArea>
+                </div>
                 <div className="flex gap-2 mt-2">
                   <Input
                     placeholder="Add a comment..."
@@ -657,7 +688,8 @@ const Support = () => {
                   </Button>
                 </div>
               </div>
-            </div>
+              </div>
+            </ScrollArea>
           )}
         </SheetContent>
       </Sheet>
