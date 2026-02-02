@@ -149,9 +149,21 @@ const Sidebar: React.FC = () => {
       </nav>
 
       <div className="p-4 border-t border-sidebar-border">
-        <div className="mb-3 px-3">
-          <p className="text-xs text-sidebar-foreground/60 truncate">{user?.email}</p>
-          <p className="text-xs text-sidebar-primary capitalize">{role?.replace('_', ' ')}</p>
+        <div className="mb-3">
+          <Link
+            to="/profile"
+            className={cn(
+              'sidebar-link mb-2',
+              isActive('/profile') && 'sidebar-link-active'
+            )}
+          >
+            <UserCircle className="w-5 h-5" />
+            <span className="font-medium">My Profile</span>
+          </Link>
+          <div className="px-3">
+            <p className="text-xs text-sidebar-foreground/60 truncate">{user?.email}</p>
+            <p className="text-xs text-sidebar-primary capitalize">{role?.replace('_', ' ')}</p>
+          </div>
         </div>
         <button
           onClick={signOut}

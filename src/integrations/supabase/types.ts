@@ -6052,13 +6052,52 @@ export type Database = {
           },
         ]
       }
+      profile_audit_logs: {
+        Row: {
+          action: string
+          created_at: string
+          field_changed: string | null
+          id: string
+          ip_address: string | null
+          new_value: string | null
+          old_value: string | null
+          tenant_id: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          field_changed?: string | null
+          id?: string
+          ip_address?: string | null
+          new_value?: string | null
+          old_value?: string | null
+          tenant_id?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          field_changed?: string | null
+          id?: string
+          ip_address?: string | null
+          new_value?: string | null
+          old_value?: string | null
+          tenant_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
+          avatar_url: string | null
+          bio: string | null
           branch_id: string | null
           city: string | null
           created_at: string
           deleted_at: string | null
           deleted_by: string | null
+          display_name: string | null
           email: string
           employee_status: Database["public"]["Enums"]["employee_status"] | null
           employee_title: string | null
@@ -6067,29 +6106,37 @@ export type Database = {
           id: string
           is_active: boolean | null
           is_deleted: boolean | null
+          last_login_at: string | null
           lifecycle_changed_at: string | null
           lifecycle_changed_by: string | null
           lifecycle_state: string | null
+          linkedin_url: string | null
           mobile: string | null
           notice_period_end: string | null
           notice_period_start: string | null
+          password_changed_at: string | null
           pip_start_date: string | null
           pod: Database["public"]["Enums"]["business_pod"] | null
+          preferred_language: string | null
           primary_team_id: string | null
           reports_to: string | null
           salary: number | null
           services_owned: string[] | null
           start_date: string | null
           tenant_id: string | null
+          timezone: string | null
           updated_at: string
           user_status: string | null
         }
         Insert: {
+          avatar_url?: string | null
+          bio?: string | null
           branch_id?: string | null
           city?: string | null
           created_at?: string
           deleted_at?: string | null
           deleted_by?: string | null
+          display_name?: string | null
           email: string
           employee_status?:
             | Database["public"]["Enums"]["employee_status"]
@@ -6100,29 +6147,37 @@ export type Database = {
           id: string
           is_active?: boolean | null
           is_deleted?: boolean | null
+          last_login_at?: string | null
           lifecycle_changed_at?: string | null
           lifecycle_changed_by?: string | null
           lifecycle_state?: string | null
+          linkedin_url?: string | null
           mobile?: string | null
           notice_period_end?: string | null
           notice_period_start?: string | null
+          password_changed_at?: string | null
           pip_start_date?: string | null
           pod?: Database["public"]["Enums"]["business_pod"] | null
+          preferred_language?: string | null
           primary_team_id?: string | null
           reports_to?: string | null
           salary?: number | null
           services_owned?: string[] | null
           start_date?: string | null
           tenant_id?: string | null
+          timezone?: string | null
           updated_at?: string
           user_status?: string | null
         }
         Update: {
+          avatar_url?: string | null
+          bio?: string | null
           branch_id?: string | null
           city?: string | null
           created_at?: string
           deleted_at?: string | null
           deleted_by?: string | null
+          display_name?: string | null
           email?: string
           employee_status?:
             | Database["public"]["Enums"]["employee_status"]
@@ -6133,20 +6188,25 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_deleted?: boolean | null
+          last_login_at?: string | null
           lifecycle_changed_at?: string | null
           lifecycle_changed_by?: string | null
           lifecycle_state?: string | null
+          linkedin_url?: string | null
           mobile?: string | null
           notice_period_end?: string | null
           notice_period_start?: string | null
+          password_changed_at?: string | null
           pip_start_date?: string | null
           pod?: Database["public"]["Enums"]["business_pod"] | null
+          preferred_language?: string | null
           primary_team_id?: string | null
           reports_to?: string | null
           salary?: number | null
           services_owned?: string[] | null
           start_date?: string | null
           tenant_id?: string | null
+          timezone?: string | null
           updated_at?: string
           user_status?: string | null
         }
