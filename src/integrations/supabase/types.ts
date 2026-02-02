@@ -2500,6 +2500,131 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_actions: {
+        Row: {
+          action_data: Json | null
+          action_type: string
+          created_at: string | null
+          created_by: string
+          id: string
+          message_id: string | null
+          room_id: string
+          tenant_id: string | null
+        }
+        Insert: {
+          action_data?: Json | null
+          action_type: string
+          created_at?: string | null
+          created_by: string
+          id?: string
+          message_id?: string | null
+          room_id: string
+          tenant_id?: string | null
+        }
+        Update: {
+          action_data?: Json | null
+          action_type?: string
+          created_at?: string | null
+          created_by?: string
+          id?: string
+          message_id?: string | null
+          room_id?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_actions_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "chat_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_actions_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "chat_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_actions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_ai_summaries: {
+        Row: {
+          action_items: Json | null
+          confidence_score: number | null
+          content: string
+          created_at: string | null
+          generated_at: string | null
+          generated_by: string | null
+          id: string
+          last_message_id: string | null
+          message_count: number | null
+          room_id: string
+          sentiment: string | null
+          summary_type: string
+          tenant_id: string | null
+        }
+        Insert: {
+          action_items?: Json | null
+          confidence_score?: number | null
+          content: string
+          created_at?: string | null
+          generated_at?: string | null
+          generated_by?: string | null
+          id?: string
+          last_message_id?: string | null
+          message_count?: number | null
+          room_id: string
+          sentiment?: string | null
+          summary_type?: string
+          tenant_id?: string | null
+        }
+        Update: {
+          action_items?: Json | null
+          confidence_score?: number | null
+          content?: string
+          created_at?: string | null
+          generated_at?: string | null
+          generated_by?: string | null
+          id?: string
+          last_message_id?: string | null
+          message_count?: number | null
+          room_id?: string
+          sentiment?: string | null
+          summary_type?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_ai_summaries_last_message_id_fkey"
+            columns: ["last_message_id"]
+            isOneToOne: false
+            referencedRelation: "chat_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_ai_summaries_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "chat_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_ai_summaries_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           content: string
@@ -2508,7 +2633,9 @@ export type Database = {
           file_url: string | null
           id: string
           is_ai_response: boolean | null
+          is_internal: boolean | null
           message_type: string
+          metadata: Json | null
           read_by: string[] | null
           room_id: string
           sender_id: string
@@ -2522,7 +2649,9 @@ export type Database = {
           file_url?: string | null
           id?: string
           is_ai_response?: boolean | null
+          is_internal?: boolean | null
           message_type?: string
+          metadata?: Json | null
           read_by?: string[] | null
           room_id: string
           sender_id: string
@@ -2536,7 +2665,9 @@ export type Database = {
           file_url?: string | null
           id?: string
           is_ai_response?: boolean | null
+          is_internal?: boolean | null
           message_type?: string
+          metadata?: Json | null
           read_by?: string[] | null
           room_id?: string
           sender_id?: string
@@ -2593,42 +2724,64 @@ export type Database = {
       }
       chat_rooms: {
         Row: {
+          client_id: string | null
           closure_id: string | null
           created_at: string
           created_by: string
+          delivery_id: string | null
           id: string
           is_active: boolean | null
           lead_id: string | null
           name: string | null
+          prospect_id: string | null
           room_type: string
+          task_id: string | null
           tenant_id: string | null
+          ticket_id: string | null
           updated_at: string
         }
         Insert: {
+          client_id?: string | null
           closure_id?: string | null
           created_at?: string
           created_by: string
+          delivery_id?: string | null
           id?: string
           is_active?: boolean | null
           lead_id?: string | null
           name?: string | null
+          prospect_id?: string | null
           room_type?: string
+          task_id?: string | null
           tenant_id?: string | null
+          ticket_id?: string | null
           updated_at?: string
         }
         Update: {
+          client_id?: string | null
           closure_id?: string | null
           created_at?: string
           created_by?: string
+          delivery_id?: string | null
           id?: string
           is_active?: boolean | null
           lead_id?: string | null
           name?: string | null
+          prospect_id?: string | null
           room_type?: string
+          task_id?: string | null
           tenant_id?: string | null
+          ticket_id?: string | null
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "chat_rooms_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "chat_rooms_closure_id_fkey"
             columns: ["closure_id"]
@@ -2637,10 +2790,38 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "chat_rooms_delivery_id_fkey"
+            columns: ["delivery_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_sla"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "chat_rooms_lead_id_fkey"
             columns: ["lead_id"]
             isOneToOne: false
             referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_rooms_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_rooms_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_rooms_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
             referencedColumns: ["id"]
           },
         ]
@@ -9348,6 +9529,16 @@ export type Database = {
       }
       get_ai_usage_status: { Args: { p_user_id: string }; Returns: Json }
       get_next_sales_executive: { Args: never; Returns: string }
+      get_or_create_entity_chat: {
+        Args: {
+          p_creator_id: string
+          p_entity_id: string
+          p_entity_name: string
+          p_entity_type: string
+          p_participant_ids?: string[]
+        }
+        Returns: string
+      }
       get_user_effective_role: { Args: { p_user_id: string }; Returns: string }
       get_user_role: {
         Args: { _user_id: string }
