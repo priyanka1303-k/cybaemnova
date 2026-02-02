@@ -2567,6 +2567,121 @@ export type Database = {
         }
         Relationships: []
       }
+      backup_jobs: {
+        Row: {
+          backup_type: Database["public"]["Enums"]["backup_type"]
+          completed_at: string | null
+          created_at: string | null
+          created_by: string | null
+          error_message: string | null
+          expires_at: string | null
+          file_name: string | null
+          file_size_bytes: number | null
+          file_url: string | null
+          id: string
+          include_audit_logs: boolean | null
+          modules_included: Json | null
+          started_at: string | null
+          status: Database["public"]["Enums"]["backup_status"]
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          backup_type?: Database["public"]["Enums"]["backup_type"]
+          completed_at?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          error_message?: string | null
+          expires_at?: string | null
+          file_name?: string | null
+          file_size_bytes?: number | null
+          file_url?: string | null
+          id?: string
+          include_audit_logs?: boolean | null
+          modules_included?: Json | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["backup_status"]
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          backup_type?: Database["public"]["Enums"]["backup_type"]
+          completed_at?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          error_message?: string | null
+          expires_at?: string | null
+          file_name?: string | null
+          file_size_bytes?: number | null
+          file_url?: string | null
+          id?: string
+          include_audit_logs?: boolean | null
+          modules_included?: Json | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["backup_status"]
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "backup_jobs_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      backup_schedules: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          id: string
+          include_audit_logs: boolean | null
+          is_enabled: boolean | null
+          last_run_at: string | null
+          next_run_at: string | null
+          retention_days: number | null
+          schedule_type: string
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          include_audit_logs?: boolean | null
+          is_enabled?: boolean | null
+          last_run_at?: string | null
+          next_run_at?: string | null
+          retention_days?: number | null
+          schedule_type: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          include_audit_logs?: boolean | null
+          is_enabled?: boolean | null
+          last_run_at?: string | null
+          next_run_at?: string | null
+          retention_days?: number | null
+          schedule_type?: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "backup_schedules_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       badges: {
         Row: {
           badge_type: Database["public"]["Enums"]["badge_type"]
@@ -4616,6 +4731,66 @@ export type Database = {
             columns: ["prospect_id"]
             isOneToOne: false
             referencedRelation: "prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      data_clear_logs: {
+        Row: {
+          backup_id: string | null
+          clear_scope: Database["public"]["Enums"]["clear_scope"]
+          cleared_by: string
+          confirmation_phrase: string | null
+          created_at: string | null
+          error_message: string | null
+          id: string
+          ip_address: string | null
+          modules_cleared: Json
+          records_deleted: Json | null
+          status: string
+          tenant_id: string | null
+        }
+        Insert: {
+          backup_id?: string | null
+          clear_scope: Database["public"]["Enums"]["clear_scope"]
+          cleared_by: string
+          confirmation_phrase?: string | null
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          ip_address?: string | null
+          modules_cleared: Json
+          records_deleted?: Json | null
+          status?: string
+          tenant_id?: string | null
+        }
+        Update: {
+          backup_id?: string | null
+          clear_scope?: Database["public"]["Enums"]["clear_scope"]
+          cleared_by?: string
+          confirmation_phrase?: string | null
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          ip_address?: string | null
+          modules_cleared?: Json
+          records_deleted?: Json | null
+          status?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "data_clear_logs_backup_id_fkey"
+            columns: ["backup_id"]
+            isOneToOne: false
+            referencedRelation: "backup_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "data_clear_logs_cleared_by_fkey"
+            columns: ["cleared_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -8778,6 +8953,66 @@ export type Database = {
           },
         ]
       }
+      restore_logs: {
+        Row: {
+          backup_id: string
+          completed_at: string | null
+          created_at: string | null
+          error_message: string | null
+          id: string
+          modules_restored: Json | null
+          records_restored: Json | null
+          restore_mode: Database["public"]["Enums"]["restore_mode"]
+          restored_by: string
+          started_at: string | null
+          status: string
+          tenant_id: string | null
+        }
+        Insert: {
+          backup_id: string
+          completed_at?: string | null
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          modules_restored?: Json | null
+          records_restored?: Json | null
+          restore_mode: Database["public"]["Enums"]["restore_mode"]
+          restored_by: string
+          started_at?: string | null
+          status?: string
+          tenant_id?: string | null
+        }
+        Update: {
+          backup_id?: string
+          completed_at?: string | null
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          modules_restored?: Json | null
+          records_restored?: Json | null
+          restore_mode?: Database["public"]["Enums"]["restore_mode"]
+          restored_by?: string
+          started_at?: string | null
+          status?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "restore_logs_backup_id_fkey"
+            columns: ["backup_id"]
+            isOneToOne: false
+            referencedRelation: "backup_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "restore_logs_restored_by_fkey"
+            columns: ["restored_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       role_feature_permissions: {
         Row: {
           can_approve: boolean | null
@@ -11399,6 +11634,7 @@ export type Database = {
         }
         Returns: string
       }
+      get_tenant_data_counts: { Args: { p_tenant_id?: string }; Returns: Json }
       get_user_effective_role: { Args: { p_user_id: string }; Returns: string }
       get_user_role: {
         Args: { _user_id: string }
@@ -11508,6 +11744,8 @@ export type Database = {
         | "super_admin"
         | "founder"
         | "accounts"
+      backup_status: "pending" | "in_progress" | "completed" | "failed"
+      backup_type: "manual" | "scheduled"
       badge_type:
         | "top_closer"
         | "consistency_star"
@@ -11537,6 +11775,7 @@ export type Database = {
         | "lost"
       call_type: "cold_call" | "follow_up" | "reference"
       card_style: "flat" | "elevated"
+      clear_scope: "transactional" | "full_reset"
       client_category:
         | "local_service"
         | "clinic"
@@ -11645,6 +11884,7 @@ export type Database = {
         | "other"
       research_depth: "quick" | "deep"
       research_job_status: "queued" | "processing" | "completed" | "failed"
+      restore_mode: "full" | "partial"
       sequence_status: "active" | "paused" | "completed" | "stopped"
       service_status_tag: "kill" | "scale" | "maintain"
       sidebar_mode: "compact" | "expanded"
@@ -11858,6 +12098,8 @@ export const Constants = {
         "founder",
         "accounts",
       ],
+      backup_status: ["pending", "in_progress", "completed", "failed"],
+      backup_type: ["manual", "scheduled"],
       badge_type: [
         "top_closer",
         "consistency_star",
@@ -11891,6 +12133,7 @@ export const Constants = {
       ],
       call_type: ["cold_call", "follow_up", "reference"],
       card_style: ["flat", "elevated"],
+      clear_scope: ["transactional", "full_reset"],
       client_category: [
         "local_service",
         "clinic",
@@ -12010,6 +12253,7 @@ export const Constants = {
       ],
       research_depth: ["quick", "deep"],
       research_job_status: ["queued", "processing", "completed", "failed"],
+      restore_mode: ["full", "partial"],
       sequence_status: ["active", "paused", "completed", "stopped"],
       service_status_tag: ["kill", "scale", "maintain"],
       sidebar_mode: ["compact", "expanded"],
