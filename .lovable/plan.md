@@ -1,239 +1,714 @@
 
-# Comprehensive Synthetic Data Generation Plan
+# Cybaem Tech CRM - Comprehensive Documentation Plan
 
-## Objective
-Generate 50 sample records for each major entity across the Cybaem Tech CRM platform to validate all tabs, input fields, and AI functionality.
-
----
-
-## Phase 1: Foundation Data (Prerequisites)
-
-### 1.1 Users/Profiles
-Use the existing 5 users in the system as the base for assignments:
-- `ae6890af-f456-44b4-b5af-20aa05bfd43c` (rohan@cybaemtech.com)
-- Plus 4 other existing users
-
-No new users will be created (requires auth.users which we can't insert into directly).
-
-### 1.2 Reference Data (Already Exists)
-- **Services**: 12 active services (Website Design, Cloud Services, Cybersecurity, etc.)
-- **Industries**: 16 active industries (Healthcare, Real Estate, IT & SaaS, etc.)
+## Document Overview
+Create a detailed technical and user documentation covering every module, feature, functionality, and input field within the Cybaem Tech CRM platform.
 
 ---
 
-## Phase 2: Core Transactional Data (50 records each)
+## Document Structure
 
-### 2.1 Clients Table
-50 synthetic clients with:
-- Indian company names (e.g., "Sharma Enterprises", "Tech Innovators Pvt Ltd")
-- Mobile numbers (91xxxxxxxxxx format)
-- Email addresses
-- Cities across India (Mumbai, Bangalore, Delhi, Chennai, Hyderabad, Pune, Kolkata)
-- Random industry assignments
-- CLV metrics (total_revenue, deal_counts, clv_actual)
-- Payment reliability scores (70-100)
+### 1. Introduction & Platform Overview
+- **Purpose**: Enterprise-grade SaaS for managing IT services across multiple industries
+- **Technology Stack**: React 18, Vite, TypeScript, Tailwind CSS, Supabase (Lovable Cloud)
+- **Target Users**: IT service companies managing sales, delivery, and client relationships
+- **Multi-tenant Architecture**: Support for multiple organizations with isolated data
 
-### 2.2 AI Prospects Table
-50 AI-enriched prospects with:
-- Company names with tech/IT focus
-- Lead scores (20-95 range, with 10 HOT prospects scoring 80+)
-- Lead classifications (cold/warm/hot distribution: 20/20/10)
-- Intent levels (low/medium/high)
-- AI research summaries (realistic IT service needs)
-- Primary contact details (name, email, phone, LinkedIn)
-- Employee size ranges (10-50, 50-200, 200-500, 500+)
-- Revenue ranges
-- Tech stack data (AWS, Azure, WordPress, Shopify, etc.)
-- Status distribution: new(15), enriched(20), contacted(10), qualified(5)
+### 2. User Roles & Access Control
 
-### 2.3 AI Prospect Intent Signals
-100+ intent signals linked to prospects:
-- Signal types: hiring, tech_adoption, expansion, cloud_devops, cybersecurity, funding
-- Signal strengths (40-95)
-- Detection dates within last 30 days
-- Sources (LinkedIn, job boards, news, company website)
+Document all 5 system roles:
 
-### 2.4 AI Prospect Decision Makers
-75 decision makers across prospects:
-- Roles: CTO, IT Manager, Head of Infrastructure, CEO, Director of Technology
-- Email patterns with confidence scores
-- LinkedIn URLs
+| Role | Description | Access Scope |
+|------|-------------|--------------|
+| **Admin** | Full system control | All modules, settings, user management |
+| **Founder** | Business owner view | Revenue metrics, team management, strategic insights |
+| **Branch Manager** | Regional oversight | Branch-level data, team performance, limited settings |
+| **Sales Executive** | Sales operations | Leads, closures, calling, personal performance |
+| **Delivery Team** | Project execution | Assigned deliveries only, no financial data visibility |
+| **Client** | External portal | Own project status, document submission |
 
-### 2.5 Leads Table
-50 leads with:
-- Business names from various industries
-- Contact persons and mobile numbers
-- Cities across India
-- Industry and service interest assignments
-- Lead sources: telecalling(20), referral(10), website(10), google_ads(5), linkedin(5)
-- Call statuses: not_connected(15), interested(15), call_back(10), closed(5), lost(5)
-- Lead scores (10-90)
-- Expected amounts (₹15,000 - ₹5,00,000)
-- Sales executive assignments (round-robin across existing users)
+Include:
+- Role-based navigation visibility rules
+- Permission matrix by module
+- Lifecycle states (onboarding, active, on_pip, notice_period, exited, disabled)
 
-### 2.6 Closures/Deals Table
-50 deals with:
-- Deal amounts (₹25,000 - ₹10,00,000)
-- Selected services array
-- Payment statuses: pending(20), received(30)
-- Payment modes: upi, bank, cash
-- Client categories: local_service, clinic, real_estate, restaurant, coaching, manufacturer
-- Linked to clients
-- Deal numbers auto-generated
-- Various stages of completion
+### 3. Authentication & Security
 
-### 2.7 Delivery SLA Records
-30 SLA records (linked to closures with received payments):
-- SLA hours based on service type
-- Delivery statuses: pending(10), in_progress(10), completed(10)
-- Start times and deadlines
-- Assigned delivery users
-- SLA status: pending, on_time, delayed
+Document:
+- **Login/Signup Flow**: Email-based authentication with email verification
+- **Session Management**: Supabase Auth integration
+- **Lifecycle State Blocking**: Automatic access revocation for exited/disabled users
+- **Row-Level Security (RLS)**: Data isolation enforcement at database level
 
 ---
 
-## Phase 3: Activity & Interaction Data
+## Module Documentation
 
-### 3.1 Daily Call Logs
-100 call logs with:
-- Call outcomes: not_reachable(30), busy(15), call_back(20), interested(25), not_interested(10)
-- Call types: cold_call(50), follow_up(40), reference(10)
-- Call durations (0-15 minutes)
-- Dates spread over last 30 days
-- Sales executive assignments
-- Some with callback_datetime set
+### 4. Dashboard Module
 
-### 3.2 Tasks
-50 tasks with:
-- Task titles relevant to sales/delivery
-- Priorities: low(10), medium(20), high(15), urgent(5)
-- Statuses: open(15), in_progress(15), done(15), overdue(5)
-- Due dates (past 7 days to next 14 days)
-- Linked to leads/closures/delivery
-- Mix of auto-created and manual
+**Route**: `/dashboard`
 
-### 3.3 Service Work Items
-50 work items with:
-- Types: support_issue(20), delivery_task(15), sla_milestone(5), client_request(10)
-- Priorities: low(10), medium(20), high(15), critical(5)
-- Statuses: open(15), in_progress(15), waiting(5), escalated(5), completed(10)
-- ITIL severities: sev_4(20), sev_3(15), sev_2(10), sev_1(5)
-- SLA deadlines and risk levels
-- Linked to clients and deals
+**Role-Based Views**:
+
+| View | Available To | Content |
+|------|-------------|---------|
+| Sales Dashboard | Sales Executive | Today's deals, revenue, daily target progress, monthly incentive |
+| Admin Dashboard | Admin | Organization-wide metrics, efficiency scores, SLA status, heatmaps |
+| Delivery Dashboard | Delivery Team | Pending/completed deliveries, SLA breaches |
+
+**Components**:
+- ProfileCompletionWidget
+- EfficiencyScoresCard
+- ServiceSlaComparisonCard
+- SalesHeatmap / DeliveryHeatmap / ServiceDelayHeatmap
+- SalesPerformanceTable
+- DeliveryPerformanceTable
+- AIPredictionCard
+- AICoachingCard
+- SlaAlertsCard
+- CommissionSummaryCard / CSATNPSSummaryCard
+
+**Input Fields**: None (display only)
+
+### 5. AI Research Module
+
+**Route**: `/ai-research`
+
+**Access Control**: Requires `ai_research` permission (Admin auto-granted)
+
+**Features**:
+- AI Workspace for natural language queries
+- Context-aware business intelligence
+- Research summaries and recommendations
+
+**Components**:
+- AIWorkspace
+
+### 6. AI Prospects Module
+
+**Route**: `/ai-prospects`
+
+**Access Control**: Requires `ai_prospecting` permission
+
+**Tabs**:
+1. **Prospects Directory**
+   - AI-enriched prospect list with lead scores (0-100)
+   - Classifications: Hot (80+), Warm (40-79), Cold (0-39)
+   - Intent levels: Low, Medium, High
+   - Status flow: New → Enriched → Contacted → Qualified → Converted
+
+2. **LinkedIn Import**
+   - Sales Navigator URL import
+   - Automatic enrichment via AI
+
+3. **AI Search**
+   - Natural language prospect search
+   - Semantic matching
+
+4. **Lookalikes**
+   - Similar company discovery based on closed deals
+
+5. **Intent Signals**
+   - Hiring signals
+   - Tech adoption indicators
+   - Funding news
+   - Cloud/DevOps investments
+
+6. **Workflows**
+   - Automated prospect processing rules
+
+**Input Fields**:
+- Search query (text)
+- Classification filter (dropdown: all/hot/warm/cold)
+- Intent level filter (dropdown: all/high/medium/low)
+- Status filter (dropdown: all/new/enriched/contacted/qualified)
+- City filter (text)
+- Employee size filter (dropdown)
+
+**Actions**:
+- Add Prospect (manual)
+- Import from CSV
+- Bulk Enrich
+- Convert to Lead
+
+### 7. Prospect List (Pre-Calling)
+
+**Route**: `/prospects`
+
+**Purpose**: Pre-calling control layer for batching contacts before entering Leads system
+
+**Features**:
+- Call list creation and management
+- Attempt controls (max calls per prospect)
+- Round-robin assignment to sales executives
+- Duplicate detection
+
+**Input Fields (Add Prospect)**:
+- Business Name (required)
+- Contact Person
+- Mobile (required)
+- Email
+- City
+- Industry (dropdown)
+- Notes
+
+**Status Flow**: New → Contacted → Interested → Converted to Lead
+
+### 8. Daily Calling Tracker
+
+**Route**: `/calling`
+
+**Purpose**: Log and track sales calls with outcome-based conversion
+
+**Stats Cards**:
+- Total Calls Today
+- Interested
+- Callbacks
+- Not Reachable
+
+**Target Progress**:
+- Daily call target (configurable)
+- Interested target (10% of daily)
+
+**Input Fields (Add Call)**:
+- Business Name (required)
+- Contact Person
+- Mobile (required)
+- City
+- Call Outcome (dropdown): Not Reachable, Busy, Call Back, Interested, Not Interested
+- Callback DateTime (if call_back selected)
+- Remarks
+
+**Call Log Table Columns**:
+- Time, Business, Contact, Mobile, City, Outcome, Attempt #, Actions
+
+**Actions**:
+- Convert to Lead
+- Convert to Deal (direct)
+- Edit Call
+- View History
+
+### 9. Leads Module
+
+**Route**: `/leads`
+
+**Access**: Admin, Sales Executive
+
+**Table Columns**:
+- ID, Date, Business, Contact, Source, Category, Status, Actions
+
+**Input Fields (Add/Edit Lead)**:
+- Business Name (required)
+- Contact Person (required)
+- Mobile (required)
+- Email
+- City
+- Industry (dropdown)
+- Lead Source (dropdown): Google Ads, Meta, Telecalling, WhatsApp, Referral, Calling Tracker
+- Client Category (dropdown): Local Service, Clinic, Real Estate, Restaurant, Coaching, Manufacturer
+- Call Status (dropdown): Not Connected, Interested, Call Back, Closed, Lost
+- Expected Amount (currency)
+- Next Follow-up Date
+- Remarks
+- Sales Executive Assignment (Admin only)
+- Secondary User Assignment
+- Reference Details:
+  - Reference Type (dropdown)
+  - Reference Name
+  - Reference Mobile
+  - Reference Email
+  - Internal Referrer (user dropdown)
+
+**Actions**:
+- Edit Lead
+- Convert to Deal (Closure)
+
+### 10. Closures (Deals) Module
+
+**Route**: `/closures`
+
+**Access**: Admin, Sales Executive, Delivery (limited view)
+
+**Table Columns**:
+- Deal #, Date, Business, Category, Amount*, Payment Status*, Actions
+(*Hidden for Delivery role)
+
+**Input Fields (Add/Edit Closure)**:
+- Business Name (required)
+- Mobile (required)
+- Client Email
+- Client Category (dropdown)
+- Selected Services (multi-select)
+- Deal Amount (required, currency)
+- Payment Status (dropdown): Pending, Received
+- Payment Mode (dropdown): UPI, Bank Transfer, Cash
+- Website URL
+- Wrong Commitment (toggle)
+- Remarks
+- Lead Reference (if converted from lead)
+- Delivery Owner Assignment
+
+**Actions**:
+- Make Payment (PaymentDialog)
+- Generate Invoice (InvoiceDialog)
+- Send Email (EmailComposer)
+- Assign to Delivery
+- Edit Closure
+
+### 11. Clients Module
+
+**Route**: `/clients`
+
+**Features**:
+- Client Lifetime Value (CLV) tracking
+- Duplicate detection
+- AI recommendations
+
+**Tabs**:
+1. All Clients - Full client list with CLV metrics
+2. Top CLV - Ranked by customer lifetime value
+3. Duplicates (Admin) - Merge potential duplicates
+
+**CLV Metrics**:
+- Total Revenue Collected
+- CLV Actual (3-year projection)
+- CLV Trend (up/down/stable)
+- Total Deals Count
+- Average Deal Size
+- Purchase Frequency
+- Payment Reliability Score
+
+**Input Fields**: Clients are auto-created from Closures
+
+**Actions**:
+- View Details
+- AI Insights
+- Merge Duplicates (Admin)
+
+### 12. Delivery SLA Module
+
+**Route**: `/delivery`
+
+**Access**: Admin, Delivery, Branch Manager, Sales Executive
+
+**Role-Based Views**:
+- Delivery sees only assigned projects (no financial data)
+- Admin/Manager sees all with full data
+
+**Table Columns**:
+- Deal, Client, Payment (Admin only), Details Received, Deadline, SLA Status, Delivery Status, Actions
+
+**SLA Status Types**:
+- Pending (yellow)
+- On Time (green)
+- Delayed (red)
+
+**Delivery Status Options**:
+- Pending, In Progress, On Hold, Completed
+
+**Actions**:
+- View Client Details
+- Add/Edit Notes (Delivery)
+- Mark Details Received
+- Mark Website Live (triggers WhatsApp notification)
+- Update Delivery Status
+
+### 13. Tasks Module
+
+**Route**: `/tasks`
+
+**Stats Cards**:
+- Total Tasks, Open, In Progress, Overdue, Completed
+
+**Input Fields (Create Task)**:
+- Title (required)
+- Description
+- Due Date (datetime)
+- Priority (dropdown): Low, Medium, High, Urgent
+- Assign To (user dropdown)
+
+**Task Properties**:
+- Status: Open, In Progress, Done, Overdue, Cancelled
+- Linked Entity: Lead, Closure, Delivery, Prospect
+- Auto-created flag (from call outcomes, delivery assignments)
+
+**Filters**:
+- Search (text)
+- Status (dropdown)
+- Priority (dropdown)
+
+### 14. Support / Service Execution Module
+
+**Route**: `/support`
+
+**ITIL-Compliant Service Management**
+
+**Tabs**:
+1. All Items
+2. Support
+3. Delivery
+4. SLA At Risk
+5. Escalated
+6. Analytics
+7. Config (Escalation Matrix)
+
+**Work Item Types**:
+- Support Issue
+- Delivery Task
+- Client Request
+- Internal Follow-up
+- SLA Milestone
+
+**Severity Levels (ITIL)**:
+- Sev 1: Critical (30-min escalation)
+- Sev 2: High (2-hour SLA)
+- Sev 3: Medium (8-hour SLA)
+- Sev 4: Low (24-hour SLA)
+
+**Input Fields (Create Work Item)**:
+- Type (dropdown)
+- Title (required)
+- Description
+- Client (dropdown)
+- Service (dropdown)
+- Severity (selector)
+- Priority (dropdown): Low, Medium, High, Critical
+- Assign To (user dropdown)
+
+**Features**:
+- SLA countdown timers
+- Escalation automation
+- RCA (Root Cause Analysis) forms for high-severity
+- CSAT surveys on completion
+- NPS tracking
+
+### 15. Incentives Module
+
+**Route**: `/incentives`
+
+**Access**: Admin, Sales Executive, Branch Manager
+
+**Tabs**:
+1. My Incentives - Personal sales dashboard
+2. Approvals (Admin/Manager) - Pending incentive approvals
+3. Leaderboards - Gamification rankings
+4. Teams - Team performance
+5. Badges - Achievement badges
+6. History - Payout records
+
+**Key Metrics**:
+- Base Incentive per Deal (₹500)
+- Team Incentives Total
+- Period Bonuses (Quarterly/Yearly)
+- Pending Approvals Count
+
+**Features**:
+- Commission calculations
+- Achievement percentage tracking
+- Payout status: Calculated → Approved → Paid
+- Gamification: Leaderboards, Badges
+
+### 16. Performance Module
+
+**Route**: `/performance`
+
+Document performance tracking and target management features.
+
+### 17. Integrations Module
+
+**Route**: `/integrations`
+
+**Tabs**:
+1. Payments - Razorpay, PayPal, UPI configuration
+2. Email - Gmail, Outlook, SMTP setup
+3. Zoho Books - Accounting sync
+4. All Logs - Sync activity logs
+
+**Input Fields (SMTP Config)**:
+- SMTP Host
+- SMTP Port
+- Username
+- Password (encrypted)
+- From Email
+- From Name
+- Enable TLS (toggle)
+
+**Actions**:
+- Configure
+- Test Connection
+- Sync Now
+- Disconnect
+- View Logs
+- Retry Failed Syncs
+
+### 18. Lead Integrations Module
+
+**Route**: `/lead-integrations`
+
+Webhook integrations for automated lead capture:
+- Google Ads webhooks
+- Meta (Facebook) Ads webhooks
+- Website form generator
+- Custom API endpoint
+
+### 19. Automations Module
+
+**Route**: `/automations`
+
+Workflow automation builder for:
+- Lead assignment rules
+- Follow-up sequences
+- Notification triggers
+- SLA alerts
 
 ---
 
-## Phase 4: AI & Analytics Data
+## Settings Module (Admin Only)
 
-### 4.1 AI Insights
-30 AI insights with:
-- Insight types: sales_performance, service_profitability, pipeline_risk, exit_risk, weekly_summary
-- Confidence scores (65-95%)
-- Recommendations in JSON format
-- Status: generated(10), viewed(10), actioned(10)
+**Route**: `/settings`
 
-### 4.2 AI Coaching Suggestions
-10 coaching suggestion records per user:
-- Suggestions with specific sales improvement tips
-- Generated within last 7 days
+### 20. Settings Tabs Documentation
 
-### 4.3 AI Performance Predictions
-20 prediction records with:
-- Predicted metrics for next month
-- Confidence intervals
-- Trend indicators (up/down/stable)
+| Tab | Purpose | Key Input Fields |
+|-----|---------|------------------|
+| **Organization** | Company details | Name, Address, Currency, GST Number |
+| **Appearance** | Theme & branding | Primary Color, Dark Mode, Font Family, Sidebar Style |
+| **Services** | Service catalog | Name, SLA Hours, Base Price, Is Active |
+| **Industries (Client Categories)** | Industry list | Name, Is Active |
+| **Calling & Telephony** | Call settings | Daily Target, Max Attempts, Telephony Provider |
+| **Incentives & Gamification** | Reward config | Per-Deal Amount, Team Bonus %, Leaderboard Enable |
+| **AI Configuration** | AI engine settings | Model Selection, Usage Limits, Priority Queuing |
+| **Chrome Extension** | Extension settings | API Keys, Capture Preferences |
+| **LinkedIn** | LinkedIn integration | Rate Limits, Features Enable/Disable |
+| **Custom Fields** | Dynamic fields | Field Name, Type, Entity, Required, Options |
+| **Users** | User management | Invite, Role Assignment, Status Toggle |
+| **Access Control** | Permission matrix | Module Access by Role, Feature Permissions |
+| **AI Access Control** | AI permissions | AI Prospecting/Research Enable by Role/User |
+| **Data Management** | Backup & restore | See detailed section below |
 
----
+### 21. Data Management (Enterprise Feature)
 
-## Phase 5: Incentives & Performance Data
+**Sub-tabs**:
 
-### 5.1 Incentive Calculations
-30 incentive records with:
-- Period ranges (last 3 months)
-- Base amounts (₹5,000 - ₹50,000)
-- Achievement percentages (50-150%)
-- Payout statuses: calculated(10), approved(10), paid(10)
+1. **Backups**
+   - Create manual backups
+   - Module selection (Clients, Leads, Deals, Tasks, etc.)
+   - Download/Restore/Delete actions
 
-### 5.2 Performance Targets
-15 targets with:
-- Target types: revenue, leads, closures
-- Target values and achieved values
-- Performance status: green/amber/red
+2. **Schedule**
+   - Enable automated backups
+   - Frequency: Daily/Weekly/Monthly
+   - Retention period: 7-90 days
+   - Include audit logs toggle
 
----
+3. **Demo Reset**
+   - One-click reset to clean state
+   - Clears transactional data
+   - Preserves: Users, Roles, Services, Workflows, Integrations, Theme
 
-## Phase 6: Communication & Chat Data
+4. **Anonymize**
+   - Replace PII with demo placeholders
+   - Field selection (Names, Emails, Phones, Addresses)
+   - For demos and training environments
 
-### 6.1 Chat Rooms
-10 internal chat rooms with:
-- Entity-linked chats (leads, closures)
-- Team discussions
+5. **Cloud**
+   - AWS S3 / Azure Blob configuration
+   - Bucket/Container settings
+   - Access credentials (encrypted)
+   - Auto-upload after backup
 
-### 6.2 Chat Messages
-100 chat messages across rooms:
-- Realistic sales/delivery discussions
-- Timestamps over last 30 days
-- Read/unread status
+6. **Environment**
+   - Label: Production / Staging / Demo
+   - Cross-environment restore rules
+   - Promotion workflows
 
----
+7. **Clear Data**
+   - Transactional only OR Full reset
+   - Type-to-confirm safety: "DELETE ALL DATA"
+   - Backup requirement before clear
 
-## Technical Implementation
-
-### Database Migration Approach
-Create a single migration file that:
-1. Uses `gen_random_uuid()` for IDs
-2. Uses arrays and `unnest()` for bulk inserts
-3. References existing users and configuration data
-4. Maintains proper foreign key relationships
-5. Uses realistic Indian business data
-
-### Data Generation Strategy
-```sql
--- Example pattern for generating 50 clients
-INSERT INTO clients (id, business_name, mobile, email, city, industry_id, ...)
-SELECT 
-  gen_random_uuid(),
-  'Company ' || n || ' ' || 
-    (ARRAY['Pvt Ltd', 'Solutions', 'Technologies', 'Enterprises', 'Services'])[1 + (n % 5)],
-  '91' || (7000000000 + n * 12345)::text,
-  'contact' || n || '@example.com',
-  (ARRAY['Mumbai', 'Bangalore', 'Delhi', 'Chennai', 'Pune', 'Hyderabad'])[1 + (n % 6)],
-  (SELECT id FROM industries ORDER BY random() LIMIT 1),
-  ...
-FROM generate_series(1, 50) AS n;
-```
-
-### Validation Points
-After insertion, verify:
-- Dashboard shows populated metrics
-- Leads page displays 50 leads with filters working
-- Closures/Deals page shows deals across statuses
-- AI Prospects page shows prospects with intent signals
-- Support page shows work items with ITIL severity
-- Calling tracker shows call history
-- Incentives page shows calculations
-- Tasks page shows task distribution
+8. **Audit Log**
+   - All backup/restore/clear operations logged
+   - User, timestamp, action, records affected
 
 ---
 
-## Summary of Records to Create
+## Founder Mode
 
-| Entity | Count | Key Fields |
-|--------|-------|------------|
-| Clients | 50 | business_name, mobile, industry, CLV metrics |
-| AI Prospects | 50 | company_name, lead_score, intent_level, AI research |
-| AI Intent Signals | 100 | signal_type, strength, detected_at |
-| AI Decision Makers | 75 | full_name, role_title, email |
-| Leads | 50 | business_name, contact_person, call_status |
-| Closures/Deals | 50 | amount, payment_status, services |
-| Delivery SLA | 30 | sla_hours, delivery_status |
-| Daily Call Logs | 100 | call_outcome, call_type, duration |
-| Tasks | 50 | title, priority, status |
-| Service Work Items | 50 | work_item_type, severity, priority |
-| AI Insights | 30 | insight_type, confidence, recommendations |
-| Incentive Calculations | 30 | base_amount, achievement_percentage |
-| Chat Messages | 100 | content, timestamps |
+**Routes**: `/founder`, `/founder/team`, `/founder/targets`
 
-**Total: ~715 records across all tables**
+Special executive view for business owners:
 
-This comprehensive data set will enable full validation of all CRM functionality including AI features, ITIL governance, sales pipeline, and delivery tracking.
+### Founder Dashboard
+- Total Revenue / Cash Collected
+- Salary % of Revenue
+- RED Alerts (Team + SLA)
+- Pod Summary (India / Global)
+- Hot Lead Intelligence
+- AI Business Insights
+
+### Founder Team
+- Full team management
+- Salary visibility
+- Pod assignment (India/Global)
+- Employee status (Active, PIP, Exit)
+- Reporting structure
+- Services owned
+
+### Founder Targets
+- Revenue targets by period
+- Achievement tracking
+- Branch comparisons
+
+---
+
+## Client Portal
+
+**Routes**: `/client/login`, `/client/dashboard`, `/client/submit-details`
+
+External client-facing portal:
+- OTP-based login (no password)
+- Project status visibility
+- Document/details submission
+- CSAT survey responses
+
+---
+
+## Chat System
+
+**Component**: `ChatPanel` (global)
+
+**Features**:
+- Entity-linked chat rooms (Lead, Deal, Delivery, Ticket, Task)
+- Internal/External message toggle
+- @mentions with user notifications
+- File attachments
+- AI thread summarization
+- Action buttons (Create Task, Add Note)
+- Real-time updates with optimistic UI
+
+**Input Fields**:
+- Message content (text area)
+- Visibility toggle: Internal Only / Client Visible
+- File attachment
+
+---
+
+## Edge Functions (Backend)
+
+Document 37 Supabase Edge Functions:
+
+| Function | Purpose |
+|----------|---------|
+| ai-business-insights | Generate business intelligence |
+| ai-call-prediction | Predict optimal call times |
+| ai-faq | AI-powered FAQ responses |
+| ai-incentive-optimizer | Optimize incentive structures |
+| ai-prospect-enrichment | Enrich prospect data with AI |
+| ai-router | Route AI requests to appropriate models |
+| ai-sales-coach | Sales coaching suggestions |
+| automation-engine | Execute workflow automations |
+| backup-export | Generate backup archives |
+| check-sla-alerts | Monitor SLA breaches |
+| client-otp | Generate/verify client OTPs |
+| client-portal | Client portal API |
+| create-user | User creation with role assignment |
+| custom-lead-api | Public lead capture API |
+| data-anonymize | PII anonymization |
+| data-clear | Safe data deletion |
+| data-restore | Restore from backup |
+| extension-auth | Chrome extension authentication |
+| extension-capture | Capture data from extension |
+| extension-ai | Extension AI features |
+| google-ads-webhook | Google Ads lead capture |
+| internal-alerts | Internal notification system |
+| linkedin-enrichment | LinkedIn profile enrichment |
+| linkedin-webhook | LinkedIn lead capture |
+| meta-webhook | Facebook Ads lead capture |
+| password-reset | Password reset flow |
+| process-email-queue | Async email sending |
+| process-payment | Payment processing |
+| send-email | Direct email sending |
+| send-whatsapp | WhatsApp message triggers |
+| sync-integration | Integration data sync |
+| telephony-call | Click-to-call integration |
+| test-integration | Integration testing |
+| user-invite | User invitation system |
+| website-lead | Website form submissions |
+| whatsapp-followup | Automated WhatsApp follow-ups |
+| zoho-sync | Zoho Books sync |
+
+---
+
+## Chrome Extension
+
+Located in `/chrome-extension/`
+
+Features:
+- LinkedIn profile capture
+- Quick prospect creation
+- Authentication with main CRM
+- AI-powered insights
+
+---
+
+## Data Types & Constants
+
+### Lead Sources
+- Google Ads, Meta, Telecalling, WhatsApp, Referral, Calling Tracker
+
+### Client Categories
+- Local Service, Clinic, Real Estate, Restaurant, Coaching, Manufacturer
+
+### Call Statuses
+- Not Connected, Interested, Call Back, Closed, Lost
+
+### Payment Statuses
+- Pending, Received
+
+### Payment Modes
+- UPI, Bank Transfer, Cash
+
+### SLA Statuses
+- Pending, On Time, Delayed
+
+### Currencies Supported
+- INR (₹), USD ($), AED, EUR (€), GBP (£)
+
+---
+
+## Implementation Plan
+
+1. **Create Documentation File**: `/docs/CYBAEM_CRM_DOCUMENTATION.md`
+
+2. **Structure**:
+   - Executive Summary
+   - Quick Start Guide
+   - Module-by-Module Reference
+   - API Reference (Edge Functions)
+   - Database Schema Reference
+   - Configuration Guide
+   - Troubleshooting
+
+3. **Format**:
+   - Markdown with tables
+   - Screenshots placeholders
+   - Code examples for API calls
+   - Input field specifications with types and validation rules
+
+4. **Maintenance Notes**:
+   - Version tracking
+   - Last updated timestamps
+   - Change log section
+
+---
+
+## Technical Notes for Documentation
+
+- All dates use `date-fns` formatting
+- Currency formatting via `formatCurrency()` utility
+- Phone formatting via `formatPhone()` utility
+- All tables use shadcn/ui Table components
+- Forms use react-hook-form with Zod validation
+- State management via TanStack Query (React Query)
+- Real-time updates via Supabase Realtime subscriptions
