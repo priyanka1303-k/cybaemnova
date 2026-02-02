@@ -1,19 +1,21 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useChatMessages, ChatMessage, useChatRooms } from '@/hooks/useChat';
 import { useUserStatus } from '@/hooks/useUserStatus';
 import { useEntityChat, EntityType } from '@/hooks/useEntityChat';
+import { useChatAttachments } from '@/hooks/useChatAttachments';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Send, Paperclip, Bot, Phone, Loader2, ArrowLeft, Circle, Building2, User, Briefcase, Truck, Ticket, ListTodo } from 'lucide-react';
+import { Send, Bot, Phone, Loader2, ArrowLeft, Circle, Building2, User, Briefcase, Truck, Ticket, ListTodo, ChevronUp } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
 import ChatActionButtons from './ChatActionButtons';
 import InternalExternalToggle, { MessageVisibilityBadge } from './InternalExternalToggle';
+import MentionInput from './MentionInput';
+import FileAttachment, { MessageAttachment } from './FileAttachment';
 import { Badge } from '@/components/ui/badge';
 
 interface ChatWindowProps {
@@ -24,23 +26,31 @@ interface ChatWindowProps {
   compact?: boolean;
 }
 
+const MESSAGES_PER_PAGE = 30;
+
 const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCall, compact = false }) => {
   const [message, setMessage] = useState('');
   const [isAskingAI, setIsAskingAI] = useState(false);
   const [isInternal, setIsInternal] = useState(true);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [entityInfo, setEntityInfo] = useState<{ type: EntityType; id: string; name: string } | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [visibleMessages, setVisibleMessages] = useState(MESSAGES_PER_PAGE);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { messages, isLoading, sendMessage, markAsRead } = useChatMessages(roomId);
   const { rooms } = useChatRooms();
   const { getStatusForUser, getStatusColor } = useUserStatus();
   const { getEntityInfo } = useEntityChat();
+  const { uploadFile, saveAttachment } = useChatAttachments(roomId);
   const { toast } = useToast();
 
-  // Get the other participant for direct chats (exclude current user)
   const currentRoom = rooms.find(r => r.id === roomId);
   const otherParticipant = currentRoom?.participants?.find(p => p.user_id !== currentUserId);
   const otherParticipantStatus = otherParticipant ? getStatusForUser(otherParticipant.user_id) : 'offline';
+
+  // Lazy loading: only show recent messages, load more on scroll up
+  const displayedMessages = messages.slice(-visibleMessages);
+  const hasMoreMessages = messages.length > visibleMessages;
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -48,7 +58,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
     });
   }, []);
 
-  // Fetch entity info when room changes
   useEffect(() => {
     if (roomId) {
       getEntityInfo(roomId).then((info) => {
@@ -58,20 +67,24 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
           setEntityInfo(null);
         }
       });
+      // Reset visible messages when changing rooms
+      setVisibleMessages(MESSAGES_PER_PAGE);
     }
   }, [roomId]);
 
   useEffect(() => {
-    // Scroll to bottom on new messages
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-    // Mark messages as read
     if (roomId) markAsRead();
   }, [messages, roomId]);
 
+  const loadMoreMessages = useCallback(() => {
+    setVisibleMessages((prev) => Math.min(prev + MESSAGES_PER_PAGE, messages.length));
+  }, [messages.length]);
+
   const handleSend = async () => {
-    if (!message.trim() || !roomId) return;
+    if ((!message.trim() && !selectedFile) || !roomId) return;
     
     const trimmedMessage = message.trim();
     setMessage('');
@@ -80,10 +93,40 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
     if (trimmedMessage.toLowerCase().startsWith('@ai ') || trimmedMessage.toLowerCase().startsWith('/ai ')) {
       const question = trimmedMessage.replace(/^(@ai |\/ai )/i, '');
       await handleAIQuestion(question);
-    } else {
-      await sendMessage.mutateAsync({ 
-        content: trimmedMessage,
-        // Note: is_internal would be passed here once types are updated
+      return;
+    }
+
+    try {
+      // Handle file upload first
+      let fileData: { url: string; name: string; type: string; size: number } | null = null;
+      if (selectedFile) {
+        fileData = await uploadFile.mutateAsync(selectedFile);
+        setSelectedFile(null);
+      }
+
+      // Send message
+      const result = await sendMessage.mutateAsync({ 
+        content: trimmedMessage || (fileData ? `📎 ${fileData.name}` : ''),
+        message_type: fileData ? 'file' : 'text',
+        file_url: fileData?.url,
+        file_name: fileData?.name,
+      });
+
+      // Save attachment record
+      if (fileData && result?.id) {
+        await saveAttachment.mutateAsync({
+          messageId: result.id,
+          fileName: fileData.name,
+          fileUrl: fileData.url,
+          fileType: fileData.type,
+          fileSize: fileData.size,
+        });
+      }
+    } catch (error: any) {
+      toast({ 
+        title: 'Failed to send', 
+        description: error.message, 
+        variant: 'destructive' 
       });
     }
   };
@@ -91,7 +134,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
   const handleAIQuestion = async (question: string) => {
     if (!roomId || !currentUserId) return;
     
-    // First send the user's question
     await sendMessage.mutateAsync({ content: `🤖 AI Query: ${question}` });
     
     setIsAskingAI(true);
@@ -101,12 +143,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
       });
 
       if (error) throw error;
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to get AI response');
-      }
-      
-      // AI response is automatically inserted by the edge function
+      if (!data.success) throw new Error(data.error || 'Failed to get AI response');
     } catch (error: any) {
       toast({ 
         title: 'AI Error', 
@@ -159,7 +196,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
 
   return (
     <div className="flex-1 flex flex-col bg-background">
-      {/* Compact Header */}
+      {/* Header */}
       <div className={cn("border-b flex items-center justify-between bg-muted/30", compact ? "px-2 py-1.5" : "p-4")}>
         <div className="flex items-center gap-2 flex-1 min-w-0">
           {onBack && (
@@ -201,7 +238,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
         </div>
         
         <div className="flex items-center gap-1 flex-shrink-0">
-          {/* Chat Actions Dropdown */}
           <ChatActionButtons
             roomId={roomId}
             entityType={entityInfo?.type}
@@ -229,7 +265,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
         </div>
       </div>
 
-      {/* Messages - Compact styling */}
+      {/* Messages with lazy loading */}
       <ScrollArea className={cn("flex-1", compact ? "px-2 py-2" : "p-4")} ref={scrollRef}>
         {isLoading ? (
           <div className="flex justify-center py-4">
@@ -237,7 +273,17 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
           </div>
         ) : (
           <div className={cn(compact ? "space-y-2" : "space-y-4")}>
-            {messages.map((msg) => (
+            {/* Load more button */}
+            {hasMoreMessages && (
+              <div className="flex justify-center py-2">
+                <Button variant="ghost" size="sm" onClick={loadMoreMessages} className="text-xs">
+                  <ChevronUp className="w-3 h-3 mr-1" />
+                  Load earlier messages ({messages.length - visibleMessages} more)
+                </Button>
+              </div>
+            )}
+            
+            {displayedMessages.map((msg) => (
               <MessageBubble 
                 key={msg.id} 
                 message={msg} 
@@ -256,31 +302,36 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
         )}
       </ScrollArea>
 
-      {/* Compact Input */}
+      {/* Input with file & mentions */}
       <div className={cn("border-t", compact ? "p-2" : "p-4")}>
-        {/* Internal/External toggle for entity chats */}
         {entityInfo && entityInfo.type !== 'direct' && entityInfo.type !== 'group' && (
           <div className="flex items-center justify-between mb-2">
-            <InternalExternalToggle
-              isInternal={isInternal}
-              onToggle={setIsInternal}
-              compact
-            />
+            <InternalExternalToggle isInternal={isInternal} onToggle={setIsInternal} compact />
             <span className="text-[10px] text-muted-foreground">
               {isInternal ? 'Team only' : 'Client will see this'}
             </span>
           </div>
         )}
         
+        {/* Selected file preview */}
+        {selectedFile && (
+          <div className="mb-2">
+            <FileAttachment
+              onFileSelect={() => {}}
+              selectedFile={selectedFile}
+              onClearFile={() => setSelectedFile(null)}
+              isUploading={uploadFile.isPending}
+              compact={compact}
+            />
+          </div>
+        )}
+        
         <div className="flex gap-1.5">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button size="icon" variant="ghost" className={cn(compact ? "h-8 w-8" : "")}>
-                <Paperclip className="w-4 h-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Attach file</TooltipContent>
-          </Tooltip>
+          <FileAttachment
+            onFileSelect={setSelectedFile}
+            isUploading={uploadFile.isPending}
+            compact={compact}
+          />
           <Tooltip>
             <TooltipTrigger asChild>
               <Button 
@@ -294,20 +345,21 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
             </TooltipTrigger>
             <TooltipContent>Ask AI</TooltipContent>
           </Tooltip>
-          <Input
+          <MentionInput
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={setMessage}
             onKeyPress={handleKeyPress}
-            placeholder="Type a message..."
-            className={cn("flex-1", compact ? "h-8 text-sm" : "")}
+            roomId={roomId}
+            placeholder="Type a message... (@mention, @ai for AI)"
+            compact={compact}
           />
           <Button 
             size="icon"
             onClick={handleSend} 
-            disabled={!message.trim() || sendMessage.isPending}
+            disabled={(!message.trim() && !selectedFile) || sendMessage.isPending || uploadFile.isPending}
             className={cn(compact ? "h-8 w-8" : "")}
           >
-            {sendMessage.isPending ? (
+            {sendMessage.isPending || uploadFile.isPending ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <Send className="w-4 h-4" />
@@ -327,8 +379,23 @@ interface MessageBubbleProps {
 
 const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isOwn, compact = false }) => {
   const isAI = message.is_ai_response || message.message_type === 'ai_response';
-  // Check if message has is_internal property (new schema)
   const isInternal = (message as any).is_internal !== false;
+  const hasFile = message.file_url && message.file_name;
+
+  // Highlight @mentions in message content
+  const renderContent = (content: string) => {
+    const parts = content.split(/(@[a-zA-Z0-9_. ]+)/g);
+    return parts.map((part, index) => {
+      if (part.startsWith('@')) {
+        return (
+          <span key={index} className="text-primary font-medium">
+            {part}
+          </span>
+        );
+      }
+      return part;
+    });
+  };
 
   return (
     <div className={cn('flex gap-2', isOwn && 'flex-row-reverse')}>
@@ -362,7 +429,16 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isOwn, compact =
               AI
             </div>
           )}
-          <p className={cn("whitespace-pre-wrap", compact ? "text-[13px] leading-snug" : "text-sm")}>{message.content}</p>
+          <p className={cn("whitespace-pre-wrap", compact ? "text-[13px] leading-snug" : "text-sm")}>
+            {renderContent(message.content)}
+          </p>
+          {hasFile && (
+            <MessageAttachment
+              fileName={message.file_name!}
+              fileUrl={message.file_url!}
+              fileType={message.message_type === 'file' ? undefined : message.message_type}
+            />
+          )}
         </div>
         {compact && (
           <span className="text-[9px] text-muted-foreground mt-0.5 block">
