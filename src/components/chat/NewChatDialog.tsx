@@ -34,10 +34,10 @@ const NewChatDialog: React.FC<NewChatDialogProps> = ({ open, onOpenChange, onCha
   
   const { createRoom, getOrCreateDirectRoom } = useChatRooms();
   const { getOrCreateEntityChat } = useEntityChat();
-  const { users } = useUsers();
-  const { closures } = useClosures();
-  const { clients } = useClients();
-  const { leads } = useLeads();
+  const { users = [] } = useUsers();
+  const { closures = [] } = useClosures();
+  const { clients = [] } = useClients();
+  const { leads = [] } = useLeads();
   const [isCreating, setIsCreating] = useState(false);
 
   // Get current user ID
