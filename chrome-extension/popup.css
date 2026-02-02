@@ -281,6 +281,36 @@ body {
   color: #00d4ff;
 }
 
+.ai-chip-primary {
+  background: #00d4ff22;
+  border-color: #00d4ff;
+  color: #00d4ff;
+}
+
+.ai-chip-primary:hover {
+  background: #00d4ff44;
+}
+
+.ai-chip-secondary {
+  background: #8b5cf622;
+  border-color: #8b5cf6;
+  color: #8b5cf6;
+}
+
+.ai-chip-secondary:hover {
+  background: #8b5cf644;
+}
+
+.btn-danger {
+  background: #ef4444;
+  color: #fff;
+  margin-top: 8px;
+}
+
+.btn-danger:hover {
+  background: #dc2626;
+}
+
 .ai-response {
   margin-top: 10px;
   padding: 10px;
