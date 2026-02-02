@@ -6241,6 +6241,86 @@ export type Database = {
         }
         Relationships: []
       }
+      intent_scoring_config: {
+        Row: {
+          created_at: string | null
+          hot_threshold: number
+          id: string
+          job_cloud_weight: number | null
+          job_devops_weight: number | null
+          job_it_manager_weight: number | null
+          job_portal_weight: number
+          job_security_weight: number | null
+          linkedin_activity_weight: number | null
+          linkedin_growth_weight: number | null
+          linkedin_hiring_weight: number | null
+          linkedin_role_change_weight: number | null
+          linkedin_weight: number
+          tenant_id: string | null
+          updated_at: string | null
+          warm_threshold: number
+          website_form_abandon_weight: number | null
+          website_frequency_weight: number | null
+          website_pricing_weight: number | null
+          website_service_page_weight: number | null
+          website_weight: number
+        }
+        Insert: {
+          created_at?: string | null
+          hot_threshold?: number
+          id?: string
+          job_cloud_weight?: number | null
+          job_devops_weight?: number | null
+          job_it_manager_weight?: number | null
+          job_portal_weight?: number
+          job_security_weight?: number | null
+          linkedin_activity_weight?: number | null
+          linkedin_growth_weight?: number | null
+          linkedin_hiring_weight?: number | null
+          linkedin_role_change_weight?: number | null
+          linkedin_weight?: number
+          tenant_id?: string | null
+          updated_at?: string | null
+          warm_threshold?: number
+          website_form_abandon_weight?: number | null
+          website_frequency_weight?: number | null
+          website_pricing_weight?: number | null
+          website_service_page_weight?: number | null
+          website_weight?: number
+        }
+        Update: {
+          created_at?: string | null
+          hot_threshold?: number
+          id?: string
+          job_cloud_weight?: number | null
+          job_devops_weight?: number | null
+          job_it_manager_weight?: number | null
+          job_portal_weight?: number
+          job_security_weight?: number | null
+          linkedin_activity_weight?: number | null
+          linkedin_growth_weight?: number | null
+          linkedin_hiring_weight?: number | null
+          linkedin_role_change_weight?: number | null
+          linkedin_weight?: number
+          tenant_id?: string | null
+          updated_at?: string | null
+          warm_threshold?: number
+          website_form_abandon_weight?: number | null
+          website_frequency_weight?: number | null
+          website_pricing_weight?: number | null
+          website_service_page_weight?: number | null
+          website_weight?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "intent_scoring_config_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       investor_metrics: {
         Row: {
           cost_per_deal: number | null
@@ -6804,6 +6884,56 @@ export type Database = {
           },
         ]
       }
+      linkedin_compliance_audit: {
+        Row: {
+          action_description: string | null
+          action_type: string
+          consent_recorded: boolean | null
+          created_at: string | null
+          data_source: string | null
+          data_type: string | null
+          id: string
+          ip_address: string | null
+          performed_by: string | null
+          tenant_id: string | null
+          user_email: string | null
+        }
+        Insert: {
+          action_description?: string | null
+          action_type: string
+          consent_recorded?: boolean | null
+          created_at?: string | null
+          data_source?: string | null
+          data_type?: string | null
+          id?: string
+          ip_address?: string | null
+          performed_by?: string | null
+          tenant_id?: string | null
+          user_email?: string | null
+        }
+        Update: {
+          action_description?: string | null
+          action_type?: string
+          consent_recorded?: boolean | null
+          created_at?: string | null
+          data_source?: string | null
+          data_type?: string | null
+          id?: string
+          ip_address?: string | null
+          performed_by?: string | null
+          tenant_id?: string | null
+          user_email?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "linkedin_compliance_audit_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       linkedin_decision_makers: {
         Row: {
           company_name: string | null
@@ -6985,6 +7115,106 @@ export type Database = {
           },
           {
             foreignKeyName: "linkedin_job_signals_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      linkedin_outreach_sequences: {
+        Row: {
+          connection_copied_at: string | null
+          connection_request: string | null
+          created_at: string | null
+          created_by: string | null
+          day2_copied_at: string | null
+          day2_followup: string | null
+          day5_copied_at: string | null
+          day5_value_message: string | null
+          decision_maker_id: string | null
+          id: string
+          intent_signals: Json | null
+          personalization_points: Json | null
+          pitch_copied_at: string | null
+          prospect_id: string
+          recommended_service: string | null
+          soft_pitch_message: string | null
+          status: string | null
+          target_linkedin_url: string | null
+          target_name: string | null
+          target_title: string | null
+          tenant_id: string | null
+          tone: string
+          updated_at: string | null
+        }
+        Insert: {
+          connection_copied_at?: string | null
+          connection_request?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          day2_copied_at?: string | null
+          day2_followup?: string | null
+          day5_copied_at?: string | null
+          day5_value_message?: string | null
+          decision_maker_id?: string | null
+          id?: string
+          intent_signals?: Json | null
+          personalization_points?: Json | null
+          pitch_copied_at?: string | null
+          prospect_id: string
+          recommended_service?: string | null
+          soft_pitch_message?: string | null
+          status?: string | null
+          target_linkedin_url?: string | null
+          target_name?: string | null
+          target_title?: string | null
+          tenant_id?: string | null
+          tone?: string
+          updated_at?: string | null
+        }
+        Update: {
+          connection_copied_at?: string | null
+          connection_request?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          day2_copied_at?: string | null
+          day2_followup?: string | null
+          day5_copied_at?: string | null
+          day5_value_message?: string | null
+          decision_maker_id?: string | null
+          id?: string
+          intent_signals?: Json | null
+          personalization_points?: Json | null
+          pitch_copied_at?: string | null
+          prospect_id?: string
+          recommended_service?: string | null
+          soft_pitch_message?: string | null
+          status?: string | null
+          target_linkedin_url?: string | null
+          target_name?: string | null
+          target_title?: string | null
+          tenant_id?: string | null
+          tone?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "linkedin_outreach_sequences_decision_maker_id_fkey"
+            columns: ["decision_maker_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospect_decision_makers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "linkedin_outreach_sequences_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "linkedin_outreach_sequences_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -8064,6 +8294,84 @@ export type Database = {
             columns: ["prospect_id"]
             isOneToOne: false
             referencedRelation: "prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prospect_unified_intent: {
+        Row: {
+          calculated_at: string | null
+          confidence_percent: number | null
+          created_at: string | null
+          id: string
+          intent_level: string
+          job_portal_score: number | null
+          job_portal_signals: Json | null
+          last_signal_detected_at: string | null
+          linkedin_score: number | null
+          linkedin_signals: Json | null
+          prospect_id: string
+          signals_count: number | null
+          tenant_id: string | null
+          top_signals: Json | null
+          unified_score: number
+          updated_at: string | null
+          website_score: number | null
+          website_signals: Json | null
+        }
+        Insert: {
+          calculated_at?: string | null
+          confidence_percent?: number | null
+          created_at?: string | null
+          id?: string
+          intent_level?: string
+          job_portal_score?: number | null
+          job_portal_signals?: Json | null
+          last_signal_detected_at?: string | null
+          linkedin_score?: number | null
+          linkedin_signals?: Json | null
+          prospect_id: string
+          signals_count?: number | null
+          tenant_id?: string | null
+          top_signals?: Json | null
+          unified_score?: number
+          updated_at?: string | null
+          website_score?: number | null
+          website_signals?: Json | null
+        }
+        Update: {
+          calculated_at?: string | null
+          confidence_percent?: number | null
+          created_at?: string | null
+          id?: string
+          intent_level?: string
+          job_portal_score?: number | null
+          job_portal_signals?: Json | null
+          last_signal_detected_at?: string | null
+          linkedin_score?: number | null
+          linkedin_signals?: Json | null
+          prospect_id?: string
+          signals_count?: number | null
+          tenant_id?: string | null
+          top_signals?: Json | null
+          unified_score?: number
+          updated_at?: string | null
+          website_score?: number | null
+          website_signals?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_unified_intent_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: true
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_unified_intent_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -10275,6 +10583,10 @@ export type Database = {
       calculate_performance_status: {
         Args: { achievement: number }
         Returns: Database["public"]["Enums"]["performance_status"]
+      }
+      calculate_unified_intent_score: {
+        Args: { p_prospect_id: string }
+        Returns: Json
       }
       can_edit_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }

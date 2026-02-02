@@ -30,6 +30,8 @@ import {
   Clock
 } from 'lucide-react';
 import { ROLE_LABELS } from '@/types/crm';
+import IntentScoringConfigPanel from '@/components/ai-prospects/IntentScoringConfigPanel';
+import LinkedInComplianceNote from '@/components/ai-prospects/LinkedInComplianceNote';
 
 const roleOptions = Object.entries(ROLE_LABELS).map(([value, label]) => ({
   value,
@@ -151,14 +153,22 @@ const LinkedInSettingsTab: React.FC = () => {
       </Alert>
 
       <Tabs defaultValue="settings" className="space-y-4">
-        <TabsList>
+        <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="settings" className="gap-1">
             <Settings2 className="w-3 h-3" />
             Settings
           </TabsTrigger>
+          <TabsTrigger value="scoring" className="gap-1">
+            <TrendingUp className="w-3 h-3" />
+            Intent Scoring
+          </TabsTrigger>
           <TabsTrigger value="usage" className="gap-1">
             <BarChart3 className="w-3 h-3" />
             Usage & Limits
+          </TabsTrigger>
+          <TabsTrigger value="compliance" className="gap-1">
+            <Shield className="w-3 h-3" />
+            Compliance
           </TabsTrigger>
           <TabsTrigger value="logs" className="gap-1">
             <Clock className="w-3 h-3" />
@@ -330,6 +340,10 @@ const LinkedInSettingsTab: React.FC = () => {
           </Button>
         </TabsContent>
 
+        <TabsContent value="scoring" className="space-y-4">
+          <IntentScoringConfigPanel />
+        </TabsContent>
+
         <TabsContent value="usage" className="space-y-4">
           <div className="grid sm:grid-cols-4 gap-4">
             <Card>
@@ -429,6 +443,10 @@ const LinkedInSettingsTab: React.FC = () => {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="compliance" className="space-y-4">
+          <LinkedInComplianceNote />
         </TabsContent>
 
         <TabsContent value="logs" className="space-y-4">

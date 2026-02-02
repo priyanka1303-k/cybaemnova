@@ -34,6 +34,8 @@ import DecisionMakersCard from './DecisionMakersCard';
 import ITSignalsCard from './ITSignalsCard';
 import OutreachGenerator from './OutreachGenerator';
 import ServiceRecommendationCard from './ServiceRecommendationCard';
+import UnifiedIntentScoreCard from './UnifiedIntentScoreCard';
+import LinkedInOutreachGenerator from './LinkedInOutreachGenerator';
 import { useAIProspectDetails } from '@/hooks/useAIProspectDetails';
 
 interface AIProspectDetailPanelProps {
@@ -247,14 +249,19 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
               </div>
             </div>
 
-            <Tabs defaultValue="services" className="w-full">
-              <TabsList className="grid w-full grid-cols-5 text-xs">
+            <Tabs defaultValue="intent" className="w-full">
+              <TabsList className="grid w-full grid-cols-6 text-xs">
+                <TabsTrigger value="intent">Intent</TabsTrigger>
                 <TabsTrigger value="services">Services</TabsTrigger>
                 <TabsTrigger value="insights">Insights</TabsTrigger>
                 <TabsTrigger value="signals">Signals</TabsTrigger>
                 <TabsTrigger value="contacts">Contacts</TabsTrigger>
                 <TabsTrigger value="outreach">Outreach</TabsTrigger>
               </TabsList>
+              
+              <TabsContent value="intent" className="mt-2">
+                <UnifiedIntentScoreCard prospectId={prospect.id} />
+              </TabsContent>
               
               <TabsContent value="services" className="mt-2">
                 <ServiceRecommendationCard 
@@ -337,8 +344,9 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
                 <DecisionMakersCard prospectId={prospect.id} />
               </TabsContent>
               
-              <TabsContent value="outreach" className="mt-2">
+              <TabsContent value="outreach" className="mt-2 space-y-4">
                 <OutreachGenerator prospect={prospect} />
+                <LinkedInOutreachGenerator prospect={prospect} />
               </TabsContent>
             </Tabs>
 

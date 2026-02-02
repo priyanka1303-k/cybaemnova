@@ -26,6 +26,7 @@ import {
   GitCompare,
   Bell,
   FlaskConical,
+  Linkedin,
 } from 'lucide-react';
 import { useAIProspects, AIProspect, AIProspectFilters } from '@/hooks/useAIProspects';
 import { useAIAccessControl } from '@/hooks/useAIAccessControl';
@@ -47,6 +48,7 @@ import WorkflowBuilder from '@/components/ai-prospects/WorkflowBuilder';
 import LookalikesCard from '@/components/ai-prospects/LookalikesCard';
 import ResearchAgentCard from '@/components/ai-prospects/ResearchAgentCard';
 import ITSignalsCard from '@/components/ai-prospects/ITSignalsCard';
+import SalesNavigatorImport from '@/components/ai-prospects/SalesNavigatorImport';
 
 const AIProspects: React.FC = () => {
   const { hasAIProspectingAccess, isLoading: accessLoading } = useAIAccessControl();
@@ -194,10 +196,14 @@ const AIProspects: React.FC = () => {
 
         {/* Main Tabbed Interface */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-grid">
+          <TabsList className="grid w-full grid-cols-6 lg:w-auto lg:inline-grid">
             <TabsTrigger value="prospects" className="flex items-center gap-2">
               <Users className="w-4 h-4" />
               <span className="hidden sm:inline">Prospects</span>
+            </TabsTrigger>
+            <TabsTrigger value="import" className="flex items-center gap-2">
+              <Linkedin className="w-4 h-4" />
+              <span className="hidden sm:inline">LinkedIn Import</span>
             </TabsTrigger>
             <TabsTrigger value="search" className="flex items-center gap-2">
               <SearchIcon className="w-4 h-4" />
@@ -216,6 +222,59 @@ const AIProspects: React.FC = () => {
               <span className="hidden sm:inline">Workflows</span>
             </TabsTrigger>
           </TabsList>
+
+          {/* Tab: LinkedIn Import / Sales Navigator */}
+          <TabsContent value="import" className="space-y-6">
+            <div className="grid lg:grid-cols-2 gap-6">
+              <SalesNavigatorImport 
+                onProspectCreated={(id) => {
+                  refetch();
+                  const prospect = prospects?.find(p => p.id === id);
+                  if (prospect) setSelectedProspect(prospect);
+                }}
+              />
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Brain className="w-5 h-5 text-primary" />
+                    How It Works
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-3">
+                    <div className="flex items-start gap-3">
+                      <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold shrink-0">1</div>
+                      <div>
+                        <p className="font-medium text-sm">Find in Sales Navigator</p>
+                        <p className="text-xs text-muted-foreground">Search for companies or leads in LinkedIn Sales Navigator</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold shrink-0">2</div>
+                      <div>
+                        <p className="font-medium text-sm">Copy the URL</p>
+                        <p className="text-xs text-muted-foreground">Copy the company page or profile URL from your browser</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold shrink-0">3</div>
+                      <div>
+                        <p className="font-medium text-sm">Paste & Import</p>
+                        <p className="text-xs text-muted-foreground">Paste the URL and let Cybaem AI do the rest</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold shrink-0">4</div>
+                      <div>
+                        <p className="font-medium text-sm">Get AI Insights</p>
+                        <p className="text-xs text-muted-foreground">Receive intent scoring, service recommendations, and outreach templates</p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
 
           {/* Tab: Prospects Directory */}
           <TabsContent value="prospects" className="space-y-6">
