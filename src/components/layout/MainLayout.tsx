@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import Sidebar from './Sidebar';
-import { Loader2, AlertTriangle, Clock, User, Keyboard } from 'lucide-react';
+import { Loader2, AlertTriangle, Clock, User, Keyboard, Sparkles } from 'lucide-react';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { AppRole } from '@/types/crm';
 import { Badge } from '@/components/ui/badge';
@@ -21,6 +21,9 @@ import { GlobalSearchDialog } from '@/components/search/GlobalSearchDialog';
 import { KeyboardShortcutsHelp } from '@/components/shortcuts/KeyboardShortcutsHelp';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { VoiceCommandButton } from '@/components/voice/VoiceCommandButton';
+import { DailyActionPlanner } from '@/components/planner/DailyActionPlanner';
+import { MobileQuickActionBar } from '@/components/mobile/MobileQuickActionBar';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -30,6 +33,7 @@ interface MainLayoutProps {
 const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
   const { user, role, isActive, lifecycleState, loading } = useAuth();
   const { helpModalOpen, setHelpModalOpen } = useKeyboardShortcuts();
+  const [plannerOpen, setPlannerOpen] = useState(false);
 
   if (loading) {
     return (
@@ -90,7 +94,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
   return (
     <div className="min-h-screen bg-background">
       <Sidebar />
-      <main className="ml-64 min-h-screen">
+      <main className="ml-64 min-h-screen max-md:ml-0">
         <div className="flex items-center justify-between p-4 border-b border-border">
           {lifecycleWarning && (
             <div className="flex items-center gap-2">
@@ -103,6 +107,29 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
           {!lifecycleWarning && <div />}
           <div className="flex items-center gap-2">
             <GlobalSearchTrigger />
+            
+            {/* AI Daily Planner Button */}
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-9 w-9"
+                    onClick={() => setPlannerOpen(true)}
+                  >
+                    <Sparkles className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>AI Daily Planner</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            
+            {/* Voice Commands */}
+            <VoiceCommandButton />
+            
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -152,6 +179,8 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
         </div>
         <GlobalSearchDialog />
         <KeyboardShortcutsHelp open={helpModalOpen} onOpenChange={setHelpModalOpen} />
+        <DailyActionPlanner asSheet isOpen={plannerOpen} onOpenChange={setPlannerOpen} />
+        <MobileQuickActionBar />
       </main>
     </div>
   );
