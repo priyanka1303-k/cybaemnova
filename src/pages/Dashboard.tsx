@@ -18,6 +18,7 @@ import { AIPredictionCard } from '@/components/dashboard/AIPredictionCard';
 import { AICoachingCard } from '@/components/dashboard/AICoachingCard';
 import { SlaAlertsCard } from '@/components/dashboard/SlaAlertsCard';
 import { CommissionSummaryCard, CSATNPSSummaryCard } from '@/components/dashboard/CommissionAndCSATCards';
+import ProfileCompletionWidget from '@/components/dashboard/ProfileCompletionWidget';
 import { 
   Briefcase, 
   IndianRupee, 
@@ -51,7 +52,7 @@ const Dashboard: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="mb-8">
+      <div className="mb-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold">Dashboard</h1>
@@ -62,6 +63,11 @@ const Dashboard: React.FC = () => {
             Cybaem Tech CRM
           </Badge>
         </div>
+      </div>
+
+      {/* Profile Completion Widget - shows for all users if incomplete */}
+      <div className="mb-6">
+        <ProfileCompletionWidget />
       </div>
 
       {role === 'sales_executive' && (
