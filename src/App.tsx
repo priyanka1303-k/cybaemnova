@@ -39,6 +39,7 @@ import AIResearch from "./pages/AIResearch";
 import Tasks from "./pages/Tasks";
 import Documents from "./pages/Documents";
 import Support from "./pages/Support";
+import MyProfile from "./pages/MyProfile";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -76,6 +77,7 @@ const App = () => (
                   <Route path="/tasks" element={<Tasks />} />
                   <Route path="/documents" element={<Documents />} />
                   <Route path="/support" element={<Support />} />
+                  <Route path="/profile" element={<MyProfile />} />
                   {/* Founder Control Routes */}
                   <Route path="/founder" element={<FounderDashboard />} />
                   <Route path="/founder/team" element={<FounderTeam />} />

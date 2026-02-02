@@ -1,11 +1,21 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import Sidebar from './Sidebar';
-import { Loader2, AlertTriangle, Clock } from 'lucide-react';
+import { Loader2, AlertTriangle, Clock, User } from 'lucide-react';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { AppRole } from '@/types/crm';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -85,7 +95,33 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
             </div>
           )}
           {!lifecycleWarning && <div />}
-          <NotificationBell />
+          <div className="flex items-center gap-3">
+            <NotificationBell />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="rounded-full">
+                  <Avatar className="h-8 w-8">
+                    <AvatarFallback className="text-xs bg-primary text-primary-foreground">
+                      <User className="h-4 w-4" />
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuLabel>
+                  <div className="text-sm font-medium">{user?.email}</div>
+                  <div className="text-xs text-muted-foreground capitalize">{role?.replace('_', ' ')}</div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/profile" className="cursor-pointer">
+                    <User className="h-4 w-4 mr-2" />
+                    My Profile
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
         <div className="p-6 lg:p-8 animate-fade-in">
           {children}
