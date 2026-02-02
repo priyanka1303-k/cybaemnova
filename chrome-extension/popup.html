@@ -89,6 +89,9 @@
           <button id="capture-btn" class="btn btn-primary btn-full">
             ➕ Add as New Prospect
           </button>
+          <button id="hot-lead-btn" class="btn btn-danger btn-full" onclick="addToHotLeads()">
+            🔥 Add to HOT Leads
+          </button>
         </div>
 
         <div id="capture-status" class="status-msg hidden"></div>
@@ -96,12 +99,17 @@
 
       <!-- AI Assist -->
       <div class="ai-section">
-        <h3>🧠 Ask AI</h3>
+        <h3>🧠 AI Features</h3>
         <div class="ai-quick-actions">
-          <button class="ai-chip" data-query="needs">Does this company need IT services?</button>
-          <button class="ai-chip" data-query="service">What service fits here?</button>
-          <button class="ai-chip" data-query="linkedin">Generate LinkedIn message</button>
-          <button class="ai-chip" data-query="email">Generate cold email</button>
+          <button class="ai-chip" data-query="needs">IT Services Need?</button>
+          <button class="ai-chip" data-query="service">Best Service Fit</button>
+          <button class="ai-chip" data-query="linkedin">LinkedIn Message</button>
+          <button class="ai-chip" data-query="email">Cold Email</button>
+        </div>
+        <div class="ai-quick-actions" style="margin-top: 8px;">
+          <button class="ai-chip ai-chip-primary" onclick="runDeepResearch()">🔬 Deep Research</button>
+          <button class="ai-chip ai-chip-primary" onclick="findLookalikes()">🔗 Find Lookalikes</button>
+          <button class="ai-chip ai-chip-secondary" onclick="detectJobChanges()">👤 Job Changes</button>
         </div>
         <div id="ai-response" class="ai-response hidden">
           <div class="ai-response-content"></div>
