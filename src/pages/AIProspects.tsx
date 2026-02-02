@@ -49,6 +49,7 @@ import LookalikesCard from '@/components/ai-prospects/LookalikesCard';
 import ResearchAgentCard from '@/components/ai-prospects/ResearchAgentCard';
 import ITSignalsCard from '@/components/ai-prospects/ITSignalsCard';
 import SalesNavigatorImport from '@/components/ai-prospects/SalesNavigatorImport';
+import ConvertToLeadDialog from '@/components/ai-prospects/ConvertToLeadDialog';
 
 const AIProspects: React.FC = () => {
   const { hasAIProspectingAccess, isLoading: accessLoading } = useAIAccessControl();
@@ -60,6 +61,7 @@ const AIProspects: React.FC = () => {
   const [selectedProspect, setSelectedProspect] = useState<AIProspect | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('prospects');
+  const [convertDialogProspect, setConvertDialogProspect] = useState<AIProspect | null>(null);
 
   const { 
     prospects, 
@@ -109,12 +111,10 @@ const AIProspects: React.FC = () => {
     );
   }
 
-  const handleConvertToLead = async (prospectId: string) => {
-    try {
-      await convertToLeadAsync(prospectId);
-      setSelectedProspect(null);
-    } catch (error) {
-      // Error is handled by the mutation
+  const handleConvertToLead = (prospectId: string) => {
+    const prospect = prospects?.find(p => p.id === prospectId);
+    if (prospect) {
+      setConvertDialogProspect(prospect);
     }
   };
 
@@ -817,6 +817,15 @@ const AIProspects: React.FC = () => {
         <AddAIProspectDialog 
           open={showAddDialog} 
           onOpenChange={setShowAddDialog} 
+        />
+        <ConvertToLeadDialog
+          prospect={convertDialogProspect}
+          open={!!convertDialogProspect}
+          onOpenChange={(open) => !open && setConvertDialogProspect(null)}
+          onSuccess={() => {
+            setConvertDialogProspect(null);
+            setSelectedProspect(null);
+          }}
         />
       </div>
     </MainLayout>

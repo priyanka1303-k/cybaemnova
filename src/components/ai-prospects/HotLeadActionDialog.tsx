@@ -70,8 +70,8 @@ const HotLeadActionDialog: React.FC<HotLeadActionDialogProps> = ({
     if (!selectedOutcome) return;
 
     if (selectedOutcome === 'converted') {
-      // Convert to lead
-      await convertToLeadAsync(lead.id);
+      // Convert to lead using the new RPC format
+      await convertToLeadAsync({ prospectId: lead.id });
       onOpenChange(false);
       return;
     }
