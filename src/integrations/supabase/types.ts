@@ -9049,6 +9049,153 @@ export type Database = {
           },
         ]
       }
+      service_work_items: {
+        Row: {
+          assigned_at: string | null
+          assigned_by: string | null
+          assigned_team: string | null
+          assigned_to: string | null
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          escalated_at: string | null
+          escalated_by: string | null
+          escalation_reason: string | null
+          id: string
+          is_escalated: boolean | null
+          linked_client_id: string | null
+          linked_deal_id: string | null
+          linked_delivery_id: string | null
+          linked_entity_id: string | null
+          linked_entity_type: string | null
+          priority: Database["public"]["Enums"]["work_item_priority"]
+          resolution_notes: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          service_id: string | null
+          sla_breached: boolean | null
+          sla_deadline: string | null
+          sla_hours: number | null
+          sla_risk: Database["public"]["Enums"]["sla_risk_level"] | null
+          source_id: string | null
+          source_type: string | null
+          status: Database["public"]["Enums"]["work_item_status"]
+          tenant_id: string | null
+          title: string
+          updated_at: string | null
+          work_item_number: string
+          work_item_type: Database["public"]["Enums"]["work_item_type"]
+        }
+        Insert: {
+          assigned_at?: string | null
+          assigned_by?: string | null
+          assigned_team?: string | null
+          assigned_to?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          escalated_at?: string | null
+          escalated_by?: string | null
+          escalation_reason?: string | null
+          id?: string
+          is_escalated?: boolean | null
+          linked_client_id?: string | null
+          linked_deal_id?: string | null
+          linked_delivery_id?: string | null
+          linked_entity_id?: string | null
+          linked_entity_type?: string | null
+          priority?: Database["public"]["Enums"]["work_item_priority"]
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          service_id?: string | null
+          sla_breached?: boolean | null
+          sla_deadline?: string | null
+          sla_hours?: number | null
+          sla_risk?: Database["public"]["Enums"]["sla_risk_level"] | null
+          source_id?: string | null
+          source_type?: string | null
+          status?: Database["public"]["Enums"]["work_item_status"]
+          tenant_id?: string | null
+          title: string
+          updated_at?: string | null
+          work_item_number: string
+          work_item_type?: Database["public"]["Enums"]["work_item_type"]
+        }
+        Update: {
+          assigned_at?: string | null
+          assigned_by?: string | null
+          assigned_team?: string | null
+          assigned_to?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          escalated_at?: string | null
+          escalated_by?: string | null
+          escalation_reason?: string | null
+          id?: string
+          is_escalated?: boolean | null
+          linked_client_id?: string | null
+          linked_deal_id?: string | null
+          linked_delivery_id?: string | null
+          linked_entity_id?: string | null
+          linked_entity_type?: string | null
+          priority?: Database["public"]["Enums"]["work_item_priority"]
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          service_id?: string | null
+          sla_breached?: boolean | null
+          sla_deadline?: string | null
+          sla_hours?: number | null
+          sla_risk?: Database["public"]["Enums"]["sla_risk_level"] | null
+          source_id?: string | null
+          source_type?: string | null
+          status?: Database["public"]["Enums"]["work_item_status"]
+          tenant_id?: string | null
+          title?: string
+          updated_at?: string | null
+          work_item_number?: string
+          work_item_type?: Database["public"]["Enums"]["work_item_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_work_items_linked_client_id_fkey"
+            columns: ["linked_client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_work_items_linked_deal_id_fkey"
+            columns: ["linked_deal_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_work_items_linked_delivery_id_fkey"
+            columns: ["linked_delivery_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_sla"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_work_items_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_work_items_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       services: {
         Row: {
           created_at: string
@@ -10522,6 +10669,54 @@ export type Database = {
         }
         Relationships: []
       }
+      work_item_comments: {
+        Row: {
+          attachments: Json | null
+          author_id: string
+          content: string
+          created_at: string | null
+          id: string
+          is_internal: boolean | null
+          tenant_id: string | null
+          work_item_id: string
+        }
+        Insert: {
+          attachments?: Json | null
+          author_id: string
+          content: string
+          created_at?: string | null
+          id?: string
+          is_internal?: boolean | null
+          tenant_id?: string | null
+          work_item_id: string
+        }
+        Update: {
+          attachments?: Json | null
+          author_id?: string
+          content?: string
+          created_at?: string | null
+          id?: string
+          is_internal?: boolean | null
+          tenant_id?: string | null
+          work_item_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_item_comments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_item_comments_work_item_id_fkey"
+            columns: ["work_item_id"]
+            isOneToOne: false
+            referencedRelation: "service_work_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       zoho_settings: {
         Row: {
           access_token: string | null
@@ -10756,6 +10951,8 @@ export type Database = {
         }
         Returns: string
       }
+      migrate_support_tickets_to_work_items: { Args: never; Returns: undefined }
+      migrate_tasks_to_work_items: { Args: never; Returns: undefined }
       parse_ai_search_query: { Args: { p_query: string }; Returns: Json }
       reset_automation_daily_counts: { Args: never; Returns: undefined }
       tenant_has_feature: {
@@ -10934,6 +11131,7 @@ export type Database = {
       sequence_status: "active" | "paused" | "completed" | "stopped"
       service_status_tag: "kill" | "scale" | "maintain"
       sidebar_mode: "compact" | "expanded"
+      sla_risk_level: "on_track" | "at_risk" | "breached"
       sla_status: "pending" | "on_time" | "delayed"
       target_level: "person" | "service" | "pod"
       target_type:
@@ -10961,6 +11159,20 @@ export type Database = {
         | "waiting_customer"
         | "resolved"
         | "closed"
+      work_item_priority: "low" | "medium" | "high" | "critical"
+      work_item_status:
+        | "open"
+        | "in_progress"
+        | "waiting"
+        | "escalated"
+        | "completed"
+        | "cancelled"
+      work_item_type:
+        | "support_issue"
+        | "delivery_task"
+        | "sla_milestone"
+        | "client_request"
+        | "internal_followup"
       workflow_execution_status:
         | "running"
         | "completed"
@@ -11282,6 +11494,7 @@ export const Constants = {
       sequence_status: ["active", "paused", "completed", "stopped"],
       service_status_tag: ["kill", "scale", "maintain"],
       sidebar_mode: ["compact", "expanded"],
+      sla_risk_level: ["on_track", "at_risk", "breached"],
       sla_status: ["pending", "on_time", "delayed"],
       target_level: ["person", "service", "pod"],
       target_type: [
@@ -11311,6 +11524,22 @@ export const Constants = {
         "waiting_customer",
         "resolved",
         "closed",
+      ],
+      work_item_priority: ["low", "medium", "high", "critical"],
+      work_item_status: [
+        "open",
+        "in_progress",
+        "waiting",
+        "escalated",
+        "completed",
+        "cancelled",
+      ],
+      work_item_type: [
+        "support_issue",
+        "delivery_task",
+        "sla_milestone",
+        "client_request",
+        "internal_followup",
       ],
       workflow_execution_status: [
         "running",
