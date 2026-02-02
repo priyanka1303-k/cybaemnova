@@ -83,7 +83,7 @@ const Support = () => {
     searchQuery,
   });
   
-  const { clients } = useClients();
+  const { clients = [] } = useClients();
   const { users } = useUsers();
   const { services } = useServices();
   const { comments, addComment } = useWorkItemComments(selectedItem?.id || '');
