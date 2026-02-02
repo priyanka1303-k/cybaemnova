@@ -603,6 +603,70 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_prospect_conversion_logs: {
+        Row: {
+          conversion_status: string
+          converted_by: string | null
+          created_at: string | null
+          duplicate_lead_id: string | null
+          error_code: string | null
+          error_message: string | null
+          field_mappings: Json | null
+          id: string
+          lead_id: string | null
+          prospect_id: string
+          tenant_id: string | null
+        }
+        Insert: {
+          conversion_status: string
+          converted_by?: string | null
+          created_at?: string | null
+          duplicate_lead_id?: string | null
+          error_code?: string | null
+          error_message?: string | null
+          field_mappings?: Json | null
+          id?: string
+          lead_id?: string | null
+          prospect_id: string
+          tenant_id?: string | null
+        }
+        Update: {
+          conversion_status?: string
+          converted_by?: string | null
+          created_at?: string | null
+          duplicate_lead_id?: string | null
+          error_code?: string | null
+          error_message?: string | null
+          field_mappings?: Json | null
+          id?: string
+          lead_id?: string | null
+          prospect_id?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_prospect_conversion_logs_converted_by_fkey"
+            columns: ["converted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_prospect_conversion_logs_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_prospect_conversion_logs_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_prospect_decision_makers: {
         Row: {
           created_at: string | null
@@ -11272,6 +11336,26 @@ export type Database = {
       check_tenant_user_limit: {
         Args: { p_tenant_id: string }
         Returns: boolean
+      }
+      convert_ai_prospect_to_lead: {
+        Args: {
+          p_business_name: string
+          p_city?: string
+          p_client_category?: string
+          p_contact_person: string
+          p_email?: string
+          p_expected_amount?: number
+          p_force_convert?: boolean
+          p_industry_id?: string
+          p_interested_services?: string[]
+          p_lead_score?: number
+          p_lead_source?: string
+          p_mobile: string
+          p_prospect_id: string
+          p_remarks?: string
+          p_user_id: string
+        }
+        Returns: Json
       }
       convert_prospect_to_lead: {
         Args: { p_prospect_id: string; p_user_id: string }

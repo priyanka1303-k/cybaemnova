@@ -210,56 +210,87 @@ export const useAIProspects = (filters?: AIProspectFilters) => {
     },
   });
 
-  // Convert prospect to lead
+  // Convert prospect to lead using the robust RPC function
   const convertToLead = useMutation({
-    mutationFn: async (prospectId: string) => {
-      const prospect = prospects?.find(p => p.id === prospectId);
+    mutationFn: async (params: {
+      prospectId: string;
+      formData?: {
+        business_name?: string;
+        contact_person?: string;
+        mobile?: string;
+        email?: string;
+        city?: string;
+        industry_id?: string;
+        lead_source?: string;
+        client_category?: string;
+        remarks?: string;
+        lead_score?: number;
+        interested_services?: string[];
+        expected_amount?: number;
+      };
+      forceConvert?: boolean;
+    }) => {
+      const prospect = prospects?.find(p => p.id === params.prospectId);
       if (!prospect) throw new Error('Prospect not found');
 
-      // Create lead from prospect - get current user for sales_executive_id
+      // Get current user
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
-      const leadInsertData = {
-        business_name: prospect.company_name,
-        contact_person: prospect.primary_contact_name || '',
-        mobile: prospect.primary_contact_phone || '',
-        client_email: prospect.primary_contact_email,
-        city: prospect.city,
-        lead_source: 'telecalling' as const,
-        client_category: 'local_service' as const, // Default category
-        sales_executive_id: user.id,
-        source_channel_detail: `AI Prospect - Score: ${prospect.lead_score}`,
-        remarks: prospect.ai_research_summary,
+      // Use the RPC function for atomic conversion
+      const { data, error } = await supabase.rpc('convert_ai_prospect_to_lead', {
+        p_prospect_id: params.prospectId,
+        p_user_id: user.id,
+        p_business_name: params.formData?.business_name || prospect.company_name,
+        p_contact_person: params.formData?.contact_person || prospect.primary_contact_name || 'Unknown',
+        p_mobile: params.formData?.mobile || prospect.primary_contact_phone || '',
+        p_email: params.formData?.email || prospect.primary_contact_email || null,
+        p_city: params.formData?.city || prospect.city || 'Unknown',
+        p_industry_id: params.formData?.industry_id || null,
+        p_lead_source: params.formData?.lead_source || 'telecalling',
+        p_client_category: params.formData?.client_category || 'local_service',
+        p_remarks: params.formData?.remarks || prospect.ai_research_summary || null,
+        p_lead_score: params.formData?.lead_score || prospect.lead_score || null,
+        p_interested_services: params.formData?.interested_services || null,
+        p_expected_amount: params.formData?.expected_amount || null,
+        p_force_convert: params.forceConvert || false,
+      });
+
+      if (error) throw error;
+
+      const result = data as unknown as {
+        success: boolean;
+        error?: string;
+        message?: string;
+        lead_id?: string;
+        duplicate_lead_id?: string;
+        duplicate_type?: string;
       };
 
-      const { data: lead, error: leadError } = await supabase
-        .from('leads')
-        .insert([leadInsertData])
-        .select()
-        .single();
+      if (!result.success) {
+        const customError = new Error(result.message || 'Conversion failed') as Error & {
+          code?: string;
+          duplicateLeadId?: string;
+          duplicateType?: string;
+        };
+        customError.code = result.error;
+        customError.duplicateLeadId = result.duplicate_lead_id;
+        customError.duplicateType = result.duplicate_type;
+        throw customError;
+      }
 
-      if (leadError) throw leadError;
-
-      // Update prospect status
-      await supabase
-        .from('ai_prospects')
-        .update({ 
-          status: 'converted' as const,
-          converted_lead_id: lead.id,
-          converted_at: new Date().toISOString(),
-        })
-        .eq('id', prospectId);
-
-      return lead;
+      return { leadId: result.lead_id, prospectId: params.prospectId };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ai-prospects'] });
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       toast({ title: 'Prospect converted to Lead' });
     },
-    onError: (error: Error) => {
-      toast({ title: 'Failed to convert prospect', description: error.message, variant: 'destructive' });
+    onError: (error: Error & { code?: string }) => {
+      // Don't show toast for duplicate errors - let the dialog handle it
+      if (error.code !== 'DUPLICATE_MOBILE' && error.code !== 'DUPLICATE_EMAIL') {
+        toast({ title: 'Failed to convert prospect', description: error.message, variant: 'destructive' });
+      }
     },
   });
 
