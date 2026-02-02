@@ -299,8 +299,47 @@ export const useChatMessages = (roomId: string | null) => {
 
       return data;
     },
-    onError: (error: Error) => {
+    onMutate: async (messageData) => {
+      // Cancel outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ['chat_messages', roomId] });
+      
+      // Get current user for optimistic update
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user || !roomId) return;
+
+      // Create optimistic message
+      const optimisticMessage: ChatMessage = {
+        id: `temp-${Date.now()}`,
+        room_id: roomId,
+        sender_id: userData.user.id,
+        message_type: messageData.message_type || 'text',
+        content: messageData.content,
+        file_url: messageData.file_url || null,
+        file_name: messageData.file_name || null,
+        is_ai_response: false,
+        read_by: [],
+        created_at: new Date().toISOString(),
+        sender: { full_name: 'You' },
+      };
+
+      // Snapshot previous state
+      const previousMessages = queryClient.getQueryData<ChatMessage[]>(['chat_messages', roomId]);
+
+      // Optimistically add message
+      queryClient.setQueryData<ChatMessage[]>(['chat_messages', roomId], (old = []) => [...old, optimisticMessage]);
+
+      return { previousMessages };
+    },
+    onError: (error: Error, _variables, context) => {
+      // Rollback on error
+      if (context?.previousMessages) {
+        queryClient.setQueryData(['chat_messages', roomId], context.previousMessages);
+      }
       toast({ title: 'Failed to send message', description: error.message, variant: 'destructive' });
+    },
+    onSuccess: () => {
+      // Refetch to get the real message with correct ID
+      queryClient.invalidateQueries({ queryKey: ['chat_messages', roomId] });
     },
   });
 

@@ -397,6 +397,19 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isOwn, compact =
     });
   };
 
+  // Bubble styling with proper contrast for light/dark modes
+  const getBubbleStyles = () => {
+    if (isAI) {
+      return 'bg-primary/10 border border-primary/20 text-foreground';
+    }
+    if (isOwn) {
+      // Own messages: primary background with white text
+      return 'bg-primary text-primary-foreground';
+    }
+    // Received messages: light gray in light mode, darker gray in dark mode, always readable
+    return 'bg-secondary text-secondary-foreground';
+  };
+
   return (
     <div className={cn('flex gap-2', isOwn && 'flex-row-reverse')}>
       {!compact && (
@@ -409,7 +422,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isOwn, compact =
       <div className={cn('max-w-[80%]', isOwn && 'items-end')}>
         {!compact && (
           <div className="flex items-center gap-1 mb-0.5">
-            <span className="text-[10px] font-medium">
+            <span className="text-[11px] font-medium text-foreground">
               {isAI ? 'AI' : (message.sender?.full_name?.split(' ')[0] || 'Unknown')}
             </span>
             <span className="text-[10px] text-muted-foreground">
@@ -419,9 +432,9 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isOwn, compact =
           </div>
         )}
         <div className={cn(
-          'rounded-lg text-sm',
+          'rounded-lg shadow-sm',
           compact ? 'px-2.5 py-1.5' : 'px-3 py-2',
-          isAI ? 'bg-primary/10 border border-primary/20' : (isOwn ? 'bg-primary text-primary-foreground' : 'bg-muted')
+          getBubbleStyles()
         )}>
           {isAI && (
             <div className="flex items-center gap-1 text-[10px] text-primary mb-0.5">
@@ -429,7 +442,10 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isOwn, compact =
               AI
             </div>
           )}
-          <p className={cn("whitespace-pre-wrap", compact ? "text-[13px] leading-snug" : "text-sm")}>
+          <p className={cn(
+            "whitespace-pre-wrap leading-relaxed",
+            compact ? "text-[13px]" : "text-sm"
+          )}>
             {renderContent(message.content)}
           </p>
           {hasFile && (
