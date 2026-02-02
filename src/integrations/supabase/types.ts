@@ -2625,6 +2625,152 @@ export type Database = {
           },
         ]
       }
+      chat_attachments: {
+        Row: {
+          created_at: string | null
+          file_name: string
+          file_size: number | null
+          file_type: string | null
+          file_url: string
+          id: string
+          message_id: string
+          room_id: string
+          tenant_id: string | null
+          uploaded_by: string
+        }
+        Insert: {
+          created_at?: string | null
+          file_name: string
+          file_size?: number | null
+          file_type?: string | null
+          file_url: string
+          id?: string
+          message_id: string
+          room_id: string
+          tenant_id?: string | null
+          uploaded_by: string
+        }
+        Update: {
+          created_at?: string | null
+          file_name?: string
+          file_size?: number | null
+          file_type?: string | null
+          file_url?: string
+          id?: string
+          message_id?: string
+          room_id?: string
+          tenant_id?: string | null
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_attachments_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "chat_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_attachments_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "chat_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_audit_log: {
+        Row: {
+          action_type: string
+          actor_id: string
+          created_at: string | null
+          details: Json | null
+          id: string
+          ip_address: string | null
+          message_id: string | null
+          room_id: string | null
+          tenant_id: string | null
+        }
+        Insert: {
+          action_type: string
+          actor_id: string
+          created_at?: string | null
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          message_id?: string | null
+          room_id?: string | null
+          tenant_id?: string | null
+        }
+        Update: {
+          action_type?: string
+          actor_id?: string
+          created_at?: string | null
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          message_id?: string | null
+          room_id?: string | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_audit_log_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "chat_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_mentions: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_read: boolean | null
+          mentioned_by: string
+          mentioned_user_id: string
+          message_id: string
+          room_id: string
+          tenant_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          mentioned_by: string
+          mentioned_user_id: string
+          message_id: string
+          room_id: string
+          tenant_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          mentioned_by?: string
+          mentioned_user_id?: string
+          message_id?: string
+          room_id?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_mentions_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "chat_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_mentions_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "chat_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           content: string
@@ -2683,6 +2829,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      chat_notification_prefs: {
+        Row: {
+          actions_created: boolean | null
+          client_replies: boolean | null
+          created_at: string | null
+          id: string
+          mentions: boolean | null
+          new_message: boolean | null
+          tenant_id: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          actions_created?: boolean | null
+          client_replies?: boolean | null
+          created_at?: string | null
+          id?: string
+          mentions?: boolean | null
+          new_message?: boolean | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          actions_created?: boolean | null
+          client_replies?: boolean | null
+          created_at?: string | null
+          id?: string
+          mentions?: boolean | null
+          new_message?: boolean | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       chat_participants: {
         Row: {
@@ -9582,6 +9764,15 @@ export type Database = {
         Returns: boolean
       }
       is_super_admin: { Args: { p_user_id: string }; Returns: boolean }
+      log_chat_action: {
+        Args: {
+          p_action_type: string
+          p_details?: Json
+          p_message_id: string
+          p_room_id: string
+        }
+        Returns: string
+      }
       log_tenant_event: {
         Args: {
           p_action: string

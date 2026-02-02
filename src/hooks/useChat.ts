@@ -269,7 +269,8 @@ export const useChatMessages = (roomId: string | null) => {
       message_type?: string;
       file_url?: string;
       file_name?: string;
-    }) => {
+      is_internal?: boolean;
+    }): Promise<{ id: string } | null> => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
       if (!roomId) throw new Error('No room selected');
@@ -283,8 +284,9 @@ export const useChatMessages = (roomId: string | null) => {
           message_type: messageData.message_type || 'text',
           file_url: messageData.file_url,
           file_name: messageData.file_name,
+          is_internal: messageData.is_internal ?? true,
         })
-        .select()
+        .select('id')
         .single();
 
       if (error) throw error;
