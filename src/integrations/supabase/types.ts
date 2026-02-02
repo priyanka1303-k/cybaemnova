@@ -6443,6 +6443,56 @@ export type Database = {
           },
         ]
       }
+      itil_escalation_matrix: {
+        Row: {
+          created_at: string | null
+          escalate_after_minutes: number
+          escalate_to_role: string
+          escalation_level: number
+          id: string
+          is_active: boolean | null
+          notify_via_chat: boolean | null
+          notify_via_email: boolean | null
+          severity: Database["public"]["Enums"]["itil_severity"]
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          escalate_after_minutes: number
+          escalate_to_role: string
+          escalation_level?: number
+          id?: string
+          is_active?: boolean | null
+          notify_via_chat?: boolean | null
+          notify_via_email?: boolean | null
+          severity: Database["public"]["Enums"]["itil_severity"]
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          escalate_after_minutes?: number
+          escalate_to_role?: string
+          escalation_level?: number
+          id?: string
+          is_active?: boolean | null
+          notify_via_chat?: boolean | null
+          notify_via_email?: boolean | null
+          severity?: Database["public"]["Enums"]["itil_severity"]
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "itil_escalation_matrix_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lead_assignment_tracker: {
         Row: {
           id: string
@@ -8594,6 +8644,76 @@ export type Database = {
         }
         Relationships: []
       }
+      renewal_blocks: {
+        Row: {
+          approval_notes: string | null
+          approved_at: string | null
+          approved_by: string | null
+          block_details: Json | null
+          block_reason: string
+          client_id: string
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          requires_approval_from: string | null
+          service_id: string | null
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          approval_notes?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          block_details?: Json | null
+          block_reason: string
+          client_id: string
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          requires_approval_from?: string | null
+          service_id?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          approval_notes?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          block_details?: Json | null
+          block_reason?: string
+          client_id?: string
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          requires_approval_from?: string | null
+          service_id?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "renewal_blocks_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "renewal_blocks_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "renewal_blocks_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       role_feature_permissions: {
         Row: {
           can_approve: boolean | null
@@ -9057,22 +9177,30 @@ export type Database = {
           assigned_to: string | null
           created_at: string | null
           created_by: string | null
+          csat_sent: boolean | null
+          csat_sent_at: string | null
           description: string | null
           escalated_at: string | null
           escalated_by: string | null
           escalation_reason: string | null
           id: string
           is_escalated: boolean | null
+          last_escalation_level: number | null
           linked_client_id: string | null
           linked_deal_id: string | null
           linked_delivery_id: string | null
           linked_entity_id: string | null
           linked_entity_type: string | null
+          next_escalation_at: string | null
           priority: Database["public"]["Enums"]["work_item_priority"]
+          rca_completed: boolean | null
+          requires_rca: boolean | null
           resolution_notes: string | null
           resolved_at: string | null
           resolved_by: string | null
           service_id: string | null
+          severity: Database["public"]["Enums"]["itil_severity"] | null
+          severity_sla_hours: number | null
           sla_breached: boolean | null
           sla_deadline: string | null
           sla_hours: number | null
@@ -9093,22 +9221,30 @@ export type Database = {
           assigned_to?: string | null
           created_at?: string | null
           created_by?: string | null
+          csat_sent?: boolean | null
+          csat_sent_at?: string | null
           description?: string | null
           escalated_at?: string | null
           escalated_by?: string | null
           escalation_reason?: string | null
           id?: string
           is_escalated?: boolean | null
+          last_escalation_level?: number | null
           linked_client_id?: string | null
           linked_deal_id?: string | null
           linked_delivery_id?: string | null
           linked_entity_id?: string | null
           linked_entity_type?: string | null
+          next_escalation_at?: string | null
           priority?: Database["public"]["Enums"]["work_item_priority"]
+          rca_completed?: boolean | null
+          requires_rca?: boolean | null
           resolution_notes?: string | null
           resolved_at?: string | null
           resolved_by?: string | null
           service_id?: string | null
+          severity?: Database["public"]["Enums"]["itil_severity"] | null
+          severity_sla_hours?: number | null
           sla_breached?: boolean | null
           sla_deadline?: string | null
           sla_hours?: number | null
@@ -9129,22 +9265,30 @@ export type Database = {
           assigned_to?: string | null
           created_at?: string | null
           created_by?: string | null
+          csat_sent?: boolean | null
+          csat_sent_at?: string | null
           description?: string | null
           escalated_at?: string | null
           escalated_by?: string | null
           escalation_reason?: string | null
           id?: string
           is_escalated?: boolean | null
+          last_escalation_level?: number | null
           linked_client_id?: string | null
           linked_deal_id?: string | null
           linked_delivery_id?: string | null
           linked_entity_id?: string | null
           linked_entity_type?: string | null
+          next_escalation_at?: string | null
           priority?: Database["public"]["Enums"]["work_item_priority"]
+          rca_completed?: boolean | null
+          requires_rca?: boolean | null
           resolution_notes?: string | null
           resolved_at?: string | null
           resolved_by?: string | null
           service_id?: string | null
+          severity?: Database["public"]["Enums"]["itil_severity"] | null
+          severity_sla_hours?: number | null
           sla_breached?: boolean | null
           sla_deadline?: string | null
           sla_hours?: number | null
@@ -9231,6 +9375,95 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      severity_change_log: {
+        Row: {
+          change_reason: string | null
+          changed_by: string | null
+          created_at: string | null
+          id: string
+          new_severity: Database["public"]["Enums"]["itil_severity"]
+          old_severity: Database["public"]["Enums"]["itil_severity"] | null
+          tenant_id: string | null
+          work_item_id: string | null
+        }
+        Insert: {
+          change_reason?: string | null
+          changed_by?: string | null
+          created_at?: string | null
+          id?: string
+          new_severity: Database["public"]["Enums"]["itil_severity"]
+          old_severity?: Database["public"]["Enums"]["itil_severity"] | null
+          tenant_id?: string | null
+          work_item_id?: string | null
+        }
+        Update: {
+          change_reason?: string | null
+          changed_by?: string | null
+          created_at?: string | null
+          id?: string
+          new_severity?: Database["public"]["Enums"]["itil_severity"]
+          old_severity?: Database["public"]["Enums"]["itil_severity"] | null
+          tenant_id?: string | null
+          work_item_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "severity_change_log_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "severity_change_log_work_item_id_fkey"
+            columns: ["work_item_id"]
+            isOneToOne: false
+            referencedRelation: "service_work_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      severity_sla_config: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          severity: Database["public"]["Enums"]["itil_severity"]
+          sla_hours: number
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          severity: Database["public"]["Enums"]["itil_severity"]
+          sla_hours: number
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          severity?: Database["public"]["Enums"]["itil_severity"]
+          sla_hours?: number
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "severity_sla_config_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sla_alerts: {
         Row: {
@@ -10717,6 +10950,196 @@ export type Database = {
           },
         ]
       }
+      work_item_escalations: {
+        Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          created_at: string | null
+          escalated_at: string | null
+          escalated_to_role: string
+          escalated_to_user_id: string | null
+          escalation_level: number
+          id: string
+          notes: string | null
+          tenant_id: string | null
+          work_item_id: string | null
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          created_at?: string | null
+          escalated_at?: string | null
+          escalated_to_role: string
+          escalated_to_user_id?: string | null
+          escalation_level: number
+          id?: string
+          notes?: string | null
+          tenant_id?: string | null
+          work_item_id?: string | null
+        }
+        Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          created_at?: string | null
+          escalated_at?: string | null
+          escalated_to_role?: string
+          escalated_to_user_id?: string | null
+          escalation_level?: number
+          id?: string
+          notes?: string | null
+          tenant_id?: string | null
+          work_item_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_item_escalations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_item_escalations_work_item_id_fkey"
+            columns: ["work_item_id"]
+            isOneToOne: false
+            referencedRelation: "service_work_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      work_item_rca: {
+        Row: {
+          completed_at: string | null
+          corrective_action: string
+          created_at: string | null
+          created_by: string | null
+          id: string
+          preventive_action: string | null
+          rca_owner_id: string | null
+          root_cause_category: Database["public"]["Enums"]["rca_category"]
+          root_cause_description: string
+          status: string | null
+          target_completion_date: string | null
+          tenant_id: string | null
+          updated_at: string | null
+          work_item_id: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          corrective_action: string
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          preventive_action?: string | null
+          rca_owner_id?: string | null
+          root_cause_category: Database["public"]["Enums"]["rca_category"]
+          root_cause_description: string
+          status?: string | null
+          target_completion_date?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          work_item_id?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          corrective_action?: string
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          preventive_action?: string | null
+          rca_owner_id?: string | null
+          root_cause_category?: Database["public"]["Enums"]["rca_category"]
+          root_cause_description?: string
+          status?: string | null
+          target_completion_date?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          work_item_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_item_rca_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_item_rca_work_item_id_fkey"
+            columns: ["work_item_id"]
+            isOneToOne: true
+            referencedRelation: "service_work_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      work_item_satisfaction: {
+        Row: {
+          client_id: string | null
+          created_at: string | null
+          csat_score: number | null
+          feedback_comment: string | null
+          follow_up_created: boolean | null
+          id: string
+          nps_score: number | null
+          sent_at: string | null
+          submitted_at: string | null
+          survey_token: string | null
+          tenant_id: string | null
+          work_item_id: string | null
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string | null
+          csat_score?: number | null
+          feedback_comment?: string | null
+          follow_up_created?: boolean | null
+          id?: string
+          nps_score?: number | null
+          sent_at?: string | null
+          submitted_at?: string | null
+          survey_token?: string | null
+          tenant_id?: string | null
+          work_item_id?: string | null
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string | null
+          csat_score?: number | null
+          feedback_comment?: string | null
+          follow_up_created?: boolean | null
+          id?: string
+          nps_score?: number | null
+          sent_at?: string | null
+          submitted_at?: string | null
+          survey_token?: string | null
+          tenant_id?: string | null
+          work_item_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_item_satisfaction_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_item_satisfaction_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_item_satisfaction_work_item_id_fkey"
+            columns: ["work_item_id"]
+            isOneToOne: true
+            referencedRelation: "service_work_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       zoho_settings: {
         Row: {
           access_token: string | null
@@ -10833,6 +11256,10 @@ export type Database = {
           p_window_seconds: number
         }
         Returns: boolean
+      }
+      check_renewal_blocks: {
+        Args: { p_client_id: string; p_tenant_id: string }
+        Returns: Json
       }
       check_service_dependencies: {
         Args: { p_service_id: string }
@@ -10954,6 +11381,10 @@ export type Database = {
       migrate_support_tickets_to_work_items: { Args: never; Returns: undefined }
       migrate_tasks_to_work_items: { Args: never; Returns: undefined }
       parse_ai_search_query: { Args: { p_query: string }; Returns: Json }
+      process_work_item_escalation: {
+        Args: { p_work_item_id: string }
+        Returns: Json
+      }
       reset_automation_daily_counts: { Args: never; Returns: undefined }
       tenant_has_feature: {
         Args: { p_feature_key: string; p_tenant_id: string }
@@ -11079,6 +11510,7 @@ export type Database = {
         | "it_manager_hiring"
         | "office_expansion"
         | "tech_migration"
+      itil_severity: "sev_1" | "sev_2" | "sev_3" | "sev_4"
       lead_classification: "cold" | "warm" | "hot"
       lead_source:
         | "google_ads"
@@ -11118,6 +11550,7 @@ export type Database = {
         | "callback_scheduled"
         | "converted_to_lead"
         | "do_not_call"
+      rca_category: "process" | "technology" | "people" | "external"
       reference_type:
         | "existing_client"
         | "employee"
@@ -11437,6 +11870,7 @@ export const Constants = {
         "office_expansion",
         "tech_migration",
       ],
+      itil_severity: ["sev_1", "sev_2", "sev_3", "sev_4"],
       lead_classification: ["cold", "warm", "hot"],
       lead_source: [
         "google_ads",
@@ -11480,6 +11914,7 @@ export const Constants = {
         "converted_to_lead",
         "do_not_call",
       ],
+      rca_category: ["process", "technology", "people", "external"],
       reference_type: [
         "existing_client",
         "employee",
