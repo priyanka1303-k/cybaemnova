@@ -6,11 +6,15 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useChatMessages, ChatMessage, useChatRooms } from '@/hooks/useChat';
 import { useUserStatus } from '@/hooks/useUserStatus';
+import { useEntityChat, EntityType } from '@/hooks/useEntityChat';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Send, Paperclip, Bot, Phone, Loader2, ArrowLeft, Circle } from 'lucide-react';
+import { Send, Paperclip, Bot, Phone, Loader2, ArrowLeft, Circle, Building2, User, Briefcase, Truck, Ticket, ListTodo } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
+import ChatActionButtons from './ChatActionButtons';
+import InternalExternalToggle, { MessageVisibilityBadge } from './InternalExternalToggle';
+import { Badge } from '@/components/ui/badge';
 
 interface ChatWindowProps {
   roomId: string | null;
@@ -23,11 +27,14 @@ interface ChatWindowProps {
 const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCall, compact = false }) => {
   const [message, setMessage] = useState('');
   const [isAskingAI, setIsAskingAI] = useState(false);
+  const [isInternal, setIsInternal] = useState(true);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [entityInfo, setEntityInfo] = useState<{ type: EntityType; id: string; name: string } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { messages, isLoading, sendMessage, markAsRead } = useChatMessages(roomId);
   const { rooms } = useChatRooms();
   const { getStatusForUser, getStatusColor } = useUserStatus();
+  const { getEntityInfo } = useEntityChat();
   const { toast } = useToast();
 
   // Get the other participant for direct chats (exclude current user)
@@ -40,6 +47,19 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
       setCurrentUserId(data.user?.id || null);
     });
   }, []);
+
+  // Fetch entity info when room changes
+  useEffect(() => {
+    if (roomId) {
+      getEntityInfo(roomId).then((info) => {
+        if (info) {
+          setEntityInfo({ type: info.entityType, id: info.entityId, name: info.entityName });
+        } else {
+          setEntityInfo(null);
+        }
+      });
+    }
+  }, [roomId]);
 
   useEffect(() => {
     // Scroll to bottom on new messages
@@ -61,7 +81,10 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
       const question = trimmedMessage.replace(/^(@ai |\/ai )/i, '');
       await handleAIQuestion(question);
     } else {
-      await sendMessage.mutateAsync({ content: trimmedMessage });
+      await sendMessage.mutateAsync({ 
+        content: trimmedMessage,
+        // Note: is_internal would be passed here once types are updated
+      });
     }
   };
 
@@ -108,6 +131,21 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
     }
   };
 
+  const getEntityIcon = (type: EntityType) => {
+    switch (type) {
+      case 'client': return Building2;
+      case 'prospect': return User;
+      case 'lead': return User;
+      case 'closure': return Briefcase;
+      case 'delivery': return Truck;
+      case 'ticket': return Ticket;
+      case 'task': return ListTodo;
+      default: return null;
+    }
+  };
+
+  const EntityIcon = entityInfo ? getEntityIcon(entityInfo.type) : null;
+
   if (!roomId) {
     return (
       <div className="flex-1 flex items-center justify-center bg-muted/30">
@@ -123,50 +161,72 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
     <div className="flex-1 flex flex-col bg-background">
       {/* Compact Header */}
       <div className={cn("border-b flex items-center justify-between bg-muted/30", compact ? "px-2 py-1.5" : "p-4")}>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-1 min-w-0">
           {onBack && (
-            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={onBack}>
+            <Button size="icon" variant="ghost" className="h-7 w-7 flex-shrink-0" onClick={onBack}>
               <ArrowLeft className="w-4 h-4" />
             </Button>
           )}
-          <div className="flex items-center gap-2">
-            <div className="relative">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="relative flex-shrink-0">
               <Avatar className={cn(compact ? "w-7 h-7" : "w-8 h-8")}>
-                <AvatarFallback className="text-xs">{roomName?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+                <AvatarFallback className="text-xs">
+                  {EntityIcon ? <EntityIcon className="w-3.5 h-3.5" /> : (roomName?.[0]?.toUpperCase() || '?')}
+                </AvatarFallback>
               </Avatar>
-              {otherParticipant && (
+              {otherParticipant && !entityInfo && (
                 <div className={cn(
                   'absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-background',
                   getStatusColor(otherParticipantStatus)
                 )} />
               )}
             </div>
-            <div>
-              <div className={cn("font-medium leading-tight", compact ? "text-sm" : "")}>{roomName || 'Chat'}</div>
-              {otherParticipant && (
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Circle className={cn('w-1.5 h-1.5 fill-current', getStatusColor(otherParticipantStatus).replace('bg-', 'text-'))} />
-                  <span className="capitalize">{otherParticipantStatus}</span>
-                </div>
-              )}
+            <div className="min-w-0">
+              <div className={cn("font-medium leading-tight truncate", compact ? "text-sm" : "")}>{roomName || 'Chat'}</div>
+              <div className="flex items-center gap-1">
+                {entityInfo && entityInfo.type !== 'direct' && entityInfo.type !== 'group' && (
+                  <Badge variant="outline" className="text-[9px] h-4 px-1 capitalize">
+                    {entityInfo.type}
+                  </Badge>
+                )}
+                {otherParticipant && !entityInfo && (
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <Circle className={cn('w-1.5 h-1.5 fill-current', getStatusColor(otherParticipantStatus).replace('bg-', 'text-'))} />
+                    <span className="capitalize">{otherParticipantStatus}</span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
-        {onCall && otherParticipant && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button 
-                size="icon" 
-                variant="ghost" 
-                className={cn("text-primary hover:text-primary hover:bg-primary/10", compact ? "h-7 w-7" : "")}
-                onClick={handleCallClick}
-              >
-                <Phone className="w-4 h-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Start Call</TooltipContent>
-          </Tooltip>
-        )}
+        
+        <div className="flex items-center gap-1 flex-shrink-0">
+          {/* Chat Actions Dropdown */}
+          <ChatActionButtons
+            roomId={roomId}
+            entityType={entityInfo?.type}
+            entityId={entityInfo?.id}
+            entityName={entityInfo?.name}
+            compact
+            onAskAI={() => setMessage('@ai ')}
+          />
+          
+          {onCall && otherParticipant && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button 
+                  size="icon" 
+                  variant="ghost" 
+                  className={cn("text-primary hover:text-primary hover:bg-primary/10", compact ? "h-7 w-7" : "")}
+                  onClick={handleCallClick}
+                >
+                  <Phone className="w-4 h-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Start Call</TooltipContent>
+            </Tooltip>
+          )}
+        </div>
       </div>
 
       {/* Messages - Compact styling */}
@@ -198,6 +258,20 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ roomId, roomName, onBack, onCal
 
       {/* Compact Input */}
       <div className={cn("border-t", compact ? "p-2" : "p-4")}>
+        {/* Internal/External toggle for entity chats */}
+        {entityInfo && entityInfo.type !== 'direct' && entityInfo.type !== 'group' && (
+          <div className="flex items-center justify-between mb-2">
+            <InternalExternalToggle
+              isInternal={isInternal}
+              onToggle={setIsInternal}
+              compact
+            />
+            <span className="text-[10px] text-muted-foreground">
+              {isInternal ? 'Team only' : 'Client will see this'}
+            </span>
+          </div>
+        )}
+        
         <div className="flex gap-1.5">
           <Tooltip>
             <TooltipTrigger asChild>
@@ -253,6 +327,8 @@ interface MessageBubbleProps {
 
 const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isOwn, compact = false }) => {
   const isAI = message.is_ai_response || message.message_type === 'ai_response';
+  // Check if message has is_internal property (new schema)
+  const isInternal = (message as any).is_internal !== false;
 
   return (
     <div className={cn('flex gap-2', isOwn && 'flex-row-reverse')}>
@@ -272,6 +348,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isOwn, compact =
             <span className="text-[10px] text-muted-foreground">
               {formatDistanceToNow(new Date(message.created_at), { addSuffix: true })}
             </span>
+            {!isInternal && <MessageVisibilityBadge isInternal={false} />}
           </div>
         )}
         <div className={cn(
