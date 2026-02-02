@@ -1,7 +1,7 @@
 import React from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield, Palette, Chrome, Sparkles } from 'lucide-react';
+import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield, Palette, Chrome, Sparkles, Linkedin } from 'lucide-react';
 import { OrganizationSettingsTab } from '@/components/settings/OrganizationSettingsTab';
 import { ServicesSettingsTab } from '@/components/settings/ServicesSettingsTab';
 import { IndustriesSettingsTab } from '@/components/settings/IndustriesSettingsTab';
@@ -14,6 +14,7 @@ import AccessControlTab from '@/components/settings/AccessControlTab';
 import UserManagementTab from '@/components/settings/UserManagementTab';
 import AppearanceSettingsTab from '@/components/settings/AppearanceSettingsTab';
 import ExtensionSettingsTab from '@/components/settings/ExtensionSettingsTab';
+import LinkedInSettingsTab from '@/components/settings/LinkedInSettingsTab';
 
 const Settings = () => {
   return (
@@ -59,6 +60,10 @@ const Settings = () => {
             <TabsTrigger value="extension" className="flex items-center gap-2">
               <Chrome className="h-4 w-4" />
               Chrome Extension
+            </TabsTrigger>
+            <TabsTrigger value="linkedin" className="flex items-center gap-2">
+              <Linkedin className="h-4 w-4" />
+              LinkedIn
             </TabsTrigger>
             <TabsTrigger value="custom-fields" className="flex items-center gap-2">
               <FormInput className="h-4 w-4" />
@@ -108,6 +113,10 @@ const Settings = () => {
 
           <TabsContent value="extension">
             <ExtensionSettingsTab />
+          </TabsContent>
+
+          <TabsContent value="linkedin">
+            <LinkedInSettingsTab />
           </TabsContent>
 
           <TabsContent value="custom-fields">

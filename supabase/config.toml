@@ -83,3 +83,6 @@ verify_jwt = false
 
 [functions.extension-ai]
 verify_jwt = false
+
+[functions.linkedin-enrichment]
+verify_jwt = false
