@@ -2,7 +2,7 @@ import React from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import Sidebar from './Sidebar';
-import { Loader2, AlertTriangle, Clock, User } from 'lucide-react';
+import { Loader2, AlertTriangle, Clock, User, Keyboard } from 'lucide-react';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { AppRole } from '@/types/crm';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +18,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { GlobalSearchTrigger } from '@/components/search/GlobalSearchTrigger';
 import { GlobalSearchDialog } from '@/components/search/GlobalSearchDialog';
+import { KeyboardShortcutsHelp } from '@/components/shortcuts/KeyboardShortcutsHelp';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -26,6 +29,7 @@ interface MainLayoutProps {
 
 const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
   const { user, role, isActive, lifecycleState, loading } = useAuth();
+  const { helpModalOpen, setHelpModalOpen } = useKeyboardShortcuts();
 
   if (loading) {
     return (
@@ -97,8 +101,25 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
             </div>
           )}
           {!lifecycleWarning && <div />}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <GlobalSearchTrigger />
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-9 w-9"
+                    onClick={() => setHelpModalOpen(true)}
+                  >
+                    <Keyboard className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Keyboard Shortcuts (⌘/)</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
             <NotificationBell />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -130,6 +151,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
           {children}
         </div>
         <GlobalSearchDialog />
+        <KeyboardShortcutsHelp open={helpModalOpen} onOpenChange={setHelpModalOpen} />
       </main>
     </div>
   );

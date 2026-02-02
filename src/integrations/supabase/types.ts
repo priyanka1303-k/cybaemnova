@@ -1866,6 +1866,51 @@ export type Database = {
           },
         ]
       }
+      ai_smart_filters: {
+        Row: {
+          ai_criteria: Json
+          allowed_roles: string[] | null
+          created_at: string
+          description: string | null
+          display_order: number | null
+          filter_key: string
+          filter_name: string
+          id: string
+          is_enabled: boolean | null
+          module: string
+          tenant_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          ai_criteria?: Json
+          allowed_roles?: string[] | null
+          created_at?: string
+          description?: string | null
+          display_order?: number | null
+          filter_key: string
+          filter_name: string
+          id?: string
+          is_enabled?: boolean | null
+          module: string
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ai_criteria?: Json
+          allowed_roles?: string[] | null
+          created_at?: string
+          description?: string | null
+          display_order?: number | null
+          filter_key?: string
+          filter_name?: string
+          id?: string
+          is_enabled?: boolean | null
+          module?: string
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ai_team_access: {
         Row: {
           ai_prospecting_enabled: boolean | null
@@ -9951,6 +9996,117 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_views: {
+        Row: {
+          created_at: string
+          filters: Json
+          id: string
+          is_default: boolean | null
+          is_global: boolean | null
+          module: string
+          sort_config: Json | null
+          tenant_id: string | null
+          updated_at: string
+          user_id: string
+          view_name: string
+        }
+        Insert: {
+          created_at?: string
+          filters?: Json
+          id?: string
+          is_default?: boolean | null
+          is_global?: boolean | null
+          module: string
+          sort_config?: Json | null
+          tenant_id?: string | null
+          updated_at?: string
+          user_id: string
+          view_name: string
+        }
+        Update: {
+          created_at?: string
+          filters?: Json
+          id?: string
+          is_default?: boolean | null
+          is_global?: boolean | null
+          module?: string
+          sort_config?: Json | null
+          tenant_id?: string | null
+          updated_at?: string
+          user_id?: string
+          view_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_views_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "saved_views_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      search_analytics: {
+        Row: {
+          created_at: string
+          filters_applied: Json | null
+          id: string
+          no_results: boolean | null
+          result_count: number | null
+          search_module: string | null
+          search_query: string
+          search_type: string | null
+          tenant_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          filters_applied?: Json | null
+          id?: string
+          no_results?: boolean | null
+          result_count?: number | null
+          search_module?: string | null
+          search_query: string
+          search_type?: string | null
+          tenant_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          filters_applied?: Json | null
+          id?: string
+          no_results?: boolean | null
+          result_count?: number | null
+          search_module?: string | null
+          search_query?: string
+          search_type?: string | null
+          tenant_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "search_analytics_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "search_analytics_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       security_audit_logs: {
         Row: {
           created_at: string | null
@@ -11477,6 +11633,51 @@ export type Database = {
             columns: ["role_id"]
             isOneToOne: false
             referencedRelation: "custom_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_shortcut_preferences: {
+        Row: {
+          created_at: string
+          custom_shortcuts: Json | null
+          id: string
+          shortcuts_enabled: boolean | null
+          tenant_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          custom_shortcuts?: Json | null
+          id?: string
+          shortcuts_enabled?: boolean | null
+          tenant_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          custom_shortcuts?: Json | null
+          id?: string
+          shortcuts_enabled?: boolean | null
+          tenant_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_shortcut_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "user_shortcut_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]

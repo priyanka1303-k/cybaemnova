@@ -1,7 +1,7 @@
 import React from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield, Palette, Chrome, Sparkles, Linkedin, Database } from 'lucide-react';
+import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield, Palette, Chrome, Sparkles, Linkedin, Database, Search } from 'lucide-react';
 import { OrganizationSettingsTab } from '@/components/settings/OrganizationSettingsTab';
 import { ServicesSettingsTab } from '@/components/settings/ServicesSettingsTab';
 import { IndustriesSettingsTab } from '@/components/settings/IndustriesSettingsTab';
@@ -16,6 +16,7 @@ import AppearanceSettingsTab from '@/components/settings/AppearanceSettingsTab';
 import ExtensionSettingsTab from '@/components/settings/ExtensionSettingsTab';
 import LinkedInSettingsTab from '@/components/settings/LinkedInSettingsTab';
 import DataManagementTab from '@/components/settings/DataManagementTab';
+import { SearchAnalyticsTab } from '@/components/settings/SearchAnalyticsTab';
 
 const Settings = () => {
   return (
@@ -86,6 +87,10 @@ const Settings = () => {
               <Database className="h-4 w-4" />
               Data Management
             </TabsTrigger>
+            <TabsTrigger value="search-analytics" className="flex items-center gap-2">
+              <Search className="h-4 w-4" />
+              Search Analytics
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="organization">
@@ -142,6 +147,10 @@ const Settings = () => {
 
           <TabsContent value="data-management">
             <DataManagementTab />
+          </TabsContent>
+
+          <TabsContent value="search-analytics">
+            <SearchAnalyticsTab />
           </TabsContent>
         </Tabs>
       </div>
