@@ -11,6 +11,7 @@ import { Separator } from '@/components/ui/separator';
 import { Camera, Trash2, Save, Loader2, Linkedin, ExternalLink, Check, X } from 'lucide-react';
 import { useUserProfile, TIMEZONES, LANGUAGES, validateLinkedInUrl } from '@/hooks/useUserProfile';
 import { format } from 'date-fns';
+import ProfileCompletionCard from './ProfileCompletionCard';
 
 const ProfileOverview = () => {
   const {
@@ -112,7 +113,11 @@ const ProfileOverview = () => {
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-3">
+    <div className="space-y-6">
+      {/* Profile Completion Score */}
+      <ProfileCompletionCard variant="full" />
+
+      <div className="grid gap-6 md:grid-cols-3">
       {/* Profile Card */}
       <Card className="md:col-span-1">
         <CardHeader className="text-center">
@@ -365,6 +370,7 @@ const ProfileOverview = () => {
           </div>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 };

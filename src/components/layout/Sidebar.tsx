@@ -52,6 +52,7 @@ const allNavItems: NavItem[] = [
   { path: '/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'leads' },
   { path: '/documents', label: 'Documents', icon: FolderOpen, moduleKey: 'settings' },
   { path: '/support', label: 'Support', icon: Headphones, moduleKey: 'settings' },
+  { path: '/team-directory', label: 'Team Directory', icon: Users, moduleKey: 'dashboard' },
   { path: '/performance', label: 'Performance', icon: TrendingUp, moduleKey: 'targets' },
   { path: '/incentives', label: 'Incentives', icon: Award, moduleKey: 'incentives' },
   { path: '/investor', label: 'Investor View', icon: BarChart3, moduleKey: 'board_dashboard' },
@@ -66,9 +67,9 @@ const allNavItems: NavItem[] = [
 // Role-based default nav items (fallback if access control not loaded)
 const defaultNavByRole: Record<string, string[]> = {
   admin: allNavItems.map(i => i.path),
-  branch_manager: ['/dashboard', '/prospects', '/calling', '/leads', '/closures', '/clients', '/delivery', '/performance', '/incentives'],
-  delivery: ['/dashboard', '/delivery'],
-  sales_executive: ['/dashboard', '/prospects', '/calling', '/leads', '/closures', '/clients', '/tasks'],
+  branch_manager: ['/dashboard', '/prospects', '/calling', '/leads', '/closures', '/clients', '/delivery', '/performance', '/incentives', '/team-directory'],
+  delivery: ['/dashboard', '/delivery', '/team-directory'],
+  sales_executive: ['/dashboard', '/prospects', '/calling', '/leads', '/closures', '/clients', '/tasks', '/team-directory'],
   client: ['/dashboard'],
 };
 
