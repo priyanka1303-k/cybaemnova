@@ -6736,6 +6736,315 @@ export type Database = {
           },
         ]
       }
+      linkedin_company_cache: {
+        Row: {
+          company_name: string | null
+          description: string | null
+          employee_count_max: number | null
+          employee_count_min: number | null
+          employee_size_range: string | null
+          expires_at: string | null
+          fetched_at: string | null
+          founded_year: number | null
+          id: string
+          industry: string | null
+          linkedin_url: string
+          location: string | null
+          open_jobs_count: number | null
+          raw_data: Json | null
+          specialties: string[] | null
+          tenant_id: string | null
+          website: string | null
+        }
+        Insert: {
+          company_name?: string | null
+          description?: string | null
+          employee_count_max?: number | null
+          employee_count_min?: number | null
+          employee_size_range?: string | null
+          expires_at?: string | null
+          fetched_at?: string | null
+          founded_year?: number | null
+          id?: string
+          industry?: string | null
+          linkedin_url: string
+          location?: string | null
+          open_jobs_count?: number | null
+          raw_data?: Json | null
+          specialties?: string[] | null
+          tenant_id?: string | null
+          website?: string | null
+        }
+        Update: {
+          company_name?: string | null
+          description?: string | null
+          employee_count_max?: number | null
+          employee_count_min?: number | null
+          employee_size_range?: string | null
+          expires_at?: string | null
+          fetched_at?: string | null
+          founded_year?: number | null
+          id?: string
+          industry?: string | null
+          linkedin_url?: string
+          location?: string | null
+          open_jobs_count?: number | null
+          raw_data?: Json | null
+          specialties?: string[] | null
+          tenant_id?: string | null
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "linkedin_company_cache_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      linkedin_decision_makers: {
+        Row: {
+          company_name: string | null
+          created_at: string | null
+          full_name: string
+          id: string
+          is_primary_contact: boolean | null
+          job_change_date: string | null
+          job_change_detected: boolean | null
+          last_verified_at: string | null
+          linkedin_url: string | null
+          previous_company: string | null
+          previous_title: string | null
+          prospect_id: string | null
+          role_category: string | null
+          tenant_id: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          company_name?: string | null
+          created_at?: string | null
+          full_name: string
+          id?: string
+          is_primary_contact?: boolean | null
+          job_change_date?: string | null
+          job_change_detected?: boolean | null
+          last_verified_at?: string | null
+          linkedin_url?: string | null
+          previous_company?: string | null
+          previous_title?: string | null
+          prospect_id?: string | null
+          role_category?: string | null
+          tenant_id?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          company_name?: string | null
+          created_at?: string | null
+          full_name?: string
+          id?: string
+          is_primary_contact?: boolean | null
+          job_change_date?: string | null
+          job_change_detected?: boolean | null
+          last_verified_at?: string | null
+          linkedin_url?: string | null
+          previous_company?: string | null
+          previous_title?: string | null
+          prospect_id?: string | null
+          role_category?: string | null
+          tenant_id?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "linkedin_decision_makers_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "linkedin_decision_makers_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      linkedin_integration_settings: {
+        Row: {
+          allowed_roles: string[] | null
+          company_fetch_enabled: boolean | null
+          compliance_disclaimer: string | null
+          created_at: string | null
+          daily_request_limit: number | null
+          decision_maker_fetch_enabled: boolean | null
+          id: string
+          is_enabled: boolean | null
+          job_change_detection: boolean | null
+          job_signal_enabled: boolean | null
+          requests_per_minute: number | null
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          allowed_roles?: string[] | null
+          company_fetch_enabled?: boolean | null
+          compliance_disclaimer?: string | null
+          created_at?: string | null
+          daily_request_limit?: number | null
+          decision_maker_fetch_enabled?: boolean | null
+          id?: string
+          is_enabled?: boolean | null
+          job_change_detection?: boolean | null
+          job_signal_enabled?: boolean | null
+          requests_per_minute?: number | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          allowed_roles?: string[] | null
+          company_fetch_enabled?: boolean | null
+          compliance_disclaimer?: string | null
+          created_at?: string | null
+          daily_request_limit?: number | null
+          decision_maker_fetch_enabled?: boolean | null
+          id?: string
+          is_enabled?: boolean | null
+          job_change_detection?: boolean | null
+          job_signal_enabled?: boolean | null
+          requests_per_minute?: number | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "linkedin_integration_settings_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      linkedin_job_signals: {
+        Row: {
+          created_at: string | null
+          detected_at: string | null
+          expires_at: string | null
+          id: string
+          intent_weight: number | null
+          is_active: boolean | null
+          job_category: string | null
+          job_location: string | null
+          job_title: string
+          job_url: string | null
+          prospect_id: string | null
+          tenant_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          detected_at?: string | null
+          expires_at?: string | null
+          id?: string
+          intent_weight?: number | null
+          is_active?: boolean | null
+          job_category?: string | null
+          job_location?: string | null
+          job_title: string
+          job_url?: string | null
+          prospect_id?: string | null
+          tenant_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          detected_at?: string | null
+          expires_at?: string | null
+          id?: string
+          intent_weight?: number | null
+          is_active?: boolean | null
+          job_category?: string | null
+          job_location?: string | null
+          job_title?: string
+          job_url?: string | null
+          prospect_id?: string | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "linkedin_job_signals_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "linkedin_job_signals_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      linkedin_usage_logs: {
+        Row: {
+          action_type: string
+          company_name: string | null
+          created_at: string | null
+          credits_used: number | null
+          data_fetched: Json | null
+          error_message: string | null
+          id: string
+          linkedin_url: string | null
+          request_source: string | null
+          success: boolean | null
+          tenant_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action_type: string
+          company_name?: string | null
+          created_at?: string | null
+          credits_used?: number | null
+          data_fetched?: Json | null
+          error_message?: string | null
+          id?: string
+          linkedin_url?: string | null
+          request_source?: string | null
+          success?: boolean | null
+          tenant_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action_type?: string
+          company_name?: string | null
+          created_at?: string | null
+          credits_used?: number | null
+          data_fetched?: Json | null
+          error_message?: string | null
+          id?: string
+          linkedin_url?: string | null
+          request_source?: string | null
+          success?: boolean | null
+          tenant_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "linkedin_usage_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       message_templates: {
         Row: {
           created_at: string
@@ -9995,6 +10304,10 @@ export type Database = {
           entity_type: string
           sample_ids: string[]
         }[]
+      }
+      check_linkedin_rate_limit: {
+        Args: { p_tenant_id: string; p_user_id: string }
+        Returns: Json
       }
       check_rate_limit: {
         Args: {

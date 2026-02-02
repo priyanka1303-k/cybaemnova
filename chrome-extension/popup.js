@@ -1,15 +1,18 @@
 // Cybaem AI Chrome Extension - Popup Script
+// Enhanced with LinkedIn-specific features
 
 const API_BASE_URL = 'https://pkwlgywowvyztnbsvjff.supabase.co/functions/v1';
 
 // DOM Elements
 let authScreen, mainScreen, loadingState, captureView;
 let authError, captureStatus;
+let linkedInPanel;
 
 // State
 let authToken = null;
 let currentUser = null;
 let extractedData = {};
+let isLinkedInPage = false;
 
 // Initialize
 document.addEventListener('DOMContentLoaded', async () => {
@@ -20,12 +23,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   captureView = document.getElementById('capture-view');
   authError = document.getElementById('auth-error');
   captureStatus = document.getElementById('capture-status');
+  linkedInPanel = document.getElementById('linkedin-panel');
 
   // Event listeners
   document.getElementById('login-btn').addEventListener('click', handleLogin);
   document.getElementById('logout-btn').addEventListener('click', handleLogout);
   document.getElementById('capture-btn').addEventListener('click', handleCapture);
   document.getElementById('copy-ai-btn').addEventListener('click', copyAIResponse);
+
+  // LinkedIn-specific buttons
+  const captureJobsBtn = document.getElementById('capture-jobs-btn');
+  const captureDmBtn = document.getElementById('capture-dm-btn');
+  const enrichLinkedInBtn = document.getElementById('enrich-linkedin-btn');
+  
+  if (captureJobsBtn) captureJobsBtn.addEventListener('click', captureLinkedInJobs);
+  if (captureDmBtn) captureDmBtn.addEventListener('click', captureDecisionMaker);
+  if (enrichLinkedInBtn) enrichLinkedInBtn.addEventListener('click', enrichFromLinkedIn);
 
   // AI Quick Actions
   document.querySelectorAll('.ai-chip').forEach(chip => {
@@ -119,9 +132,16 @@ async function extractPageData() {
     
     // Update page info
     const pageType = detectPageType(tab.url);
+    isLinkedInPage = tab.url.includes('linkedin.com');
+    
     document.getElementById('page-type').textContent = pageType.label;
     document.getElementById('page-type').className = `badge ${pageType.badgeClass}`;
     document.getElementById('page-url').textContent = tab.url.substring(0, 40) + '...';
+
+    // Show/hide LinkedIn-specific panel
+    if (linkedInPanel) {
+      linkedInPanel.classList.toggle('hidden', !isLinkedInPage);
+    }
 
     // Extract data from page via content script
     const response = await chrome.tabs.sendMessage(tab.id, { action: 'extract' });
@@ -130,6 +150,11 @@ async function extractPageData() {
       extractedData = response.data;
       populateForm(extractedData);
       updateSignals(extractedData.signals || []);
+      
+      // Update LinkedIn-specific UI
+      if (isLinkedInPage && extractedData.pageType) {
+        updateLinkedInUI(extractedData);
+      }
     }
 
   } catch (error) {
@@ -142,7 +167,13 @@ async function extractPageData() {
 }
 
 function detectPageType(url) {
-  if (url.includes('linkedin.com')) {
+  if (url.includes('linkedin.com/company')) {
+    return { label: 'LinkedIn Company', badgeClass: 'badge-linkedin' };
+  } else if (url.includes('linkedin.com/in/')) {
+    return { label: 'LinkedIn Profile', badgeClass: 'badge-linkedin' };
+  } else if (url.includes('linkedin.com/jobs')) {
+    return { label: 'LinkedIn Jobs', badgeClass: 'badge-linkedin' };
+  } else if (url.includes('linkedin.com')) {
     return { label: 'LinkedIn', badgeClass: 'badge-linkedin' };
   } else if (url.includes('indeed.com') || url.includes('naukri.com')) {
     return { label: 'Job Portal', badgeClass: 'badge-job' };
@@ -186,6 +217,46 @@ function getSignalClass(type) {
     case 'funding': return 'signal-funding';
     default: return 'signal-none';
   }
+}
+
+// LinkedIn-specific UI updates
+function updateLinkedInUI(data) {
+  const linkedInInfo = document.getElementById('linkedin-info');
+  if (!linkedInInfo) return;
+
+  let html = '';
+  
+  if (data.pageType === 'company') {
+    html = `
+      <div class="linkedin-detail">
+        <span class="label">📊 Company Page</span>
+        ${data.openJobsCount ? `<span class="value">${data.openJobsCount} open jobs</span>` : ''}
+      </div>
+    `;
+    if (data.foundedYear) {
+      html += `<div class="linkedin-detail"><span class="label">Founded:</span> ${data.foundedYear}</div>`;
+    }
+  } else if (data.pageType === 'profile') {
+    html = `
+      <div class="linkedin-detail">
+        <span class="label">👤 ${data.roleCategory === 'c_level' ? 'C-Level' : data.roleCategory || 'Profile'}</span>
+        ${data.isDecisionMaker ? '<span class="badge badge-hot">Decision Maker</span>' : ''}
+      </div>
+    `;
+    if (data.itRole) {
+      html += `<div class="linkedin-detail"><span class="label">IT Role:</span> ${data.itRole}</div>`;
+    }
+  } else if (data.pageType === 'jobs' && data.jobs) {
+    const itJobs = data.jobs.filter(j => j.isItRelevant);
+    html = `
+      <div class="linkedin-detail">
+        <span class="label">💼 ${data.jobs.length} jobs found</span>
+        <span class="value">${itJobs.length} IT-relevant</span>
+      </div>
+    `;
+  }
+  
+  linkedInInfo.innerHTML = html;
 }
 
 // Capture Prospect
@@ -234,6 +305,11 @@ async function handleCapture() {
 
     showCaptureStatus('success', `✓ Prospect saved! Score: ${data.lead_score || 'N/A'}`);
 
+    // If LinkedIn data, also enrich via LinkedIn endpoint
+    if (isLinkedInPage && extractedData.linkedinUrl) {
+      await enrichFromLinkedIn(data.prospect_id);
+    }
+
     // Clear form after success
     setTimeout(() => {
       document.querySelectorAll('.input').forEach(input => {
@@ -256,6 +332,133 @@ function showCaptureStatus(type, message) {
   captureStatus.classList.remove('hidden');
 }
 
+// LinkedIn-specific: Enrich company from current page
+async function enrichFromLinkedIn(prospectId) {
+  try {
+    if (!extractedData.isLinkedIn) return;
+
+    const companyData = {
+      name: extractedData.companyName,
+      industry: extractedData.industry,
+      location: extractedData.location,
+      employeeSize: extractedData.employeeSize,
+      website: extractedData.website,
+      description: extractedData.description,
+      openJobsCount: extractedData.openJobsCount,
+      foundedYear: extractedData.foundedYear,
+      specialties: extractedData.specialties,
+      linkedinUrl: extractedData.linkedinUrl,
+    };
+
+    const response = await fetch(`${API_BASE_URL}/linkedin-enrichment`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify({
+        action: 'enrich_company',
+        linkedinUrl: extractedData.linkedinUrl,
+        companyData,
+        prospectId,
+        source: 'extension'
+      })
+    });
+
+    const data = await response.json();
+    
+    if (response.ok) {
+      console.log('LinkedIn enrichment successful:', data);
+    }
+  } catch (error) {
+    console.log('LinkedIn enrichment error:', error);
+  }
+}
+
+// LinkedIn-specific: Capture job listings
+async function captureLinkedInJobs() {
+  const btn = document.getElementById('capture-jobs-btn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Scanning...';
+  }
+
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    
+    // Get job listings from content script
+    const response = await chrome.tabs.sendMessage(tab.id, { action: 'extractLinkedInJobs' });
+    
+    if (!response || !response.jobs || response.jobs.length === 0) {
+      showCaptureStatus('error', 'No jobs found on this page');
+      return;
+    }
+
+    const jobs = response.jobs;
+    
+    // Get prospect ID if we have a company
+    const companyName = document.getElementById('company-name').value;
+    if (!companyName) {
+      showCaptureStatus('error', 'First capture the company as a prospect');
+      return;
+    }
+
+    // TODO: Find or create prospect by company name, then bulk add jobs
+    // For now, show the count
+    const itJobs = jobs.filter(j => j.isItRelevant);
+    showCaptureStatus('success', `Found ${jobs.length} jobs (${itJobs.length} IT-relevant)`);
+
+  } catch (error) {
+    showCaptureStatus('error', error.message);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '📋 Capture Jobs';
+    }
+  }
+}
+
+// LinkedIn-specific: Capture decision maker from profile
+async function captureDecisionMaker() {
+  const btn = document.getElementById('capture-dm-btn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Adding...';
+  }
+
+  try {
+    if (!extractedData.pageType || extractedData.pageType !== 'profile') {
+      showCaptureStatus('error', 'Navigate to a LinkedIn profile first');
+      return;
+    }
+
+    const dmData = {
+      name: extractedData.contactName,
+      title: extractedData.contactTitle,
+      linkedinUrl: extractedData.contactLinkedin,
+      company: extractedData.companyName,
+    };
+
+    if (!dmData.name || !dmData.title) {
+      showCaptureStatus('error', 'Could not extract profile data');
+      return;
+    }
+
+    // For now, add to AI assist with context
+    showCaptureStatus('success', 
+      `${extractedData.isDecisionMaker ? '🎯 Decision Maker: ' : '👤 '}${dmData.name} - ${dmData.title}`
+    );
+
+  } catch (error) {
+    showCaptureStatus('error', error.message);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '👤 Add Decision Maker';
+    }
+  }
+}
+
 // AI Assist
 async function handleAIQuery(queryType) {
   const aiLoading = document.getElementById('ai-loading');
@@ -270,7 +473,11 @@ async function handleAIQuery(queryType) {
       companyName: document.getElementById('company-name').value,
       industry: document.getElementById('industry').value,
       location: document.getElementById('location').value,
-      signals: extractedData.signals || []
+      signals: extractedData.signals || [],
+      contactName: extractedData.contactName,
+      contactTitle: extractedData.contactTitle,
+      isLinkedIn: isLinkedInPage,
+      linkedInPageType: extractedData.pageType,
     };
 
     const response = await fetch(`${API_BASE_URL}/extension-ai`, {
@@ -308,7 +515,7 @@ function copyAIResponse() {
   }, 1500);
 }
 
-// NEW: Deep AI Research - triggers comprehensive company analysis
+// Deep AI Research - triggers comprehensive company analysis
 async function runDeepResearch() {
   const companyName = document.getElementById('company-name').value;
   if (!companyName) {
@@ -319,7 +526,7 @@ async function runDeepResearch() {
   handleAIQuery('deep_research');
 }
 
-// NEW: Find Similar Companies (Lookalikes)
+// Find Similar Companies (Lookalikes)
 async function findLookalikes() {
   const companyName = document.getElementById('company-name').value;
   const industry = document.getElementById('industry').value;
@@ -332,7 +539,7 @@ async function findLookalikes() {
   handleAIQuery('find_lookalikes');
 }
 
-// NEW: Add directly to HOT leads queue
+// Add directly to HOT leads queue
 async function addToHotLeads() {
   const captureBtn = document.getElementById('capture-btn');
   captureBtn.disabled = true;
@@ -379,7 +586,7 @@ async function addToHotLeads() {
   }
 }
 
-// NEW: Detect LinkedIn job changes
+// Detect LinkedIn job changes
 async function detectJobChanges() {
   handleAIQuery('job_change_detection');
 }

@@ -1,5 +1,5 @@
 // Cybaem AI Chrome Extension - Content Script
-// Extracts data from supported platforms
+// Extracts data from supported platforms with enhanced LinkedIn support
 
 (function() {
   'use strict';
@@ -9,6 +9,12 @@
     if (request.action === 'extract') {
       const data = extractPageData();
       sendResponse({ data });
+    } else if (request.action === 'extractLinkedInJobs') {
+      const jobs = extractLinkedInJobListings();
+      sendResponse({ jobs });
+    } else if (request.action === 'extractLinkedInPeople') {
+      const people = extractLinkedInPeople();
+      sendResponse({ people });
     }
     return true;
   });
@@ -74,68 +80,274 @@
     }
   }
 
-  // LinkedIn Extraction
+  // Enhanced LinkedIn Company Extraction
   function extractLinkedIn() {
     const data = {
-      signals: []
+      signals: [],
+      isLinkedIn: true,
+      pageType: 'unknown'
     };
 
     // Company page
     if (window.location.pathname.includes('/company/')) {
-      data.companyName = getTextContent('.org-top-card-summary__title');
-      data.industry = getTextContent('.org-top-card-summary-info-list__info-item');
-      data.location = getTextContent('.org-top-card-summary-info-list__info-item:nth-child(2)');
-      data.website = getTextContent('a[data-control-name="top_card_website"]', 'href');
+      data.pageType = 'company';
       
-      // Employee size
-      const sizeText = getTextContent('.org-top-card-summary-info-list');
-      if (sizeText) {
-        if (sizeText.includes('1-10')) data.employeeSize = '1-10';
-        else if (sizeText.includes('11-50')) data.employeeSize = '11-50';
-        else if (sizeText.includes('51-200')) data.employeeSize = '51-200';
-        else if (sizeText.includes('201-500')) data.employeeSize = '201-500';
-        else if (sizeText.includes('501-1000')) data.employeeSize = '501-1000';
-        else if (sizeText.includes('1001')) data.employeeSize = '1001+';
+      // Multiple selector fallbacks for different LinkedIn layouts
+      data.companyName = getTextContent('.org-top-card-summary__title') ||
+                         getTextContent('h1.ember-view') ||
+                         getTextContent('[data-test-id="org-info-card-name"]') ||
+                         getTextContent('h1');
+      
+      // Industry
+      data.industry = getTextContent('.org-top-card-summary-info-list__info-item') ||
+                      getTextContent('[data-test-id="org-info-card-industry"]');
+      
+      // Location
+      const infoItems = document.querySelectorAll('.org-top-card-summary-info-list__info-item');
+      if (infoItems.length >= 2) {
+        data.location = infoItems[1]?.textContent?.trim();
+      }
+      
+      // Website from company about section
+      data.website = getTextContent('a[data-control-name="top_card_website"]', 'href') ||
+                     getTextContent('.link-without-visited-state[href*="http"]', 'href');
+      
+      // Employee size - enhanced detection
+      const pageText = document.body.innerText;
+      const sizePatterns = [
+        { pattern: /(\d{1,3}[,.]?\d{3})\+?\s*employees/i, extract: (m) => m[1] },
+        { pattern: /1-10\s*employees/i, size: '1-10' },
+        { pattern: /11-50\s*employees/i, size: '11-50' },
+        { pattern: /51-200\s*employees/i, size: '51-200' },
+        { pattern: /201-500\s*employees/i, size: '201-500' },
+        { pattern: /501-1,?000\s*employees/i, size: '501-1000' },
+        { pattern: /1,?001-5,?000\s*employees/i, size: '1001-5000' },
+        { pattern: /5,?001-10,?000\s*employees/i, size: '5001-10000' },
+        { pattern: /10,?001\+?\s*employees/i, size: '10001+' },
+      ];
+      
+      for (const p of sizePatterns) {
+        const match = pageText.match(p.pattern);
+        if (match) {
+          data.employeeSize = p.size || match[1];
+          break;
+        }
       }
 
-      // Detect hiring signals from jobs tab or hiring banner
-      if (document.querySelector('[href*="/jobs"]') || 
-          document.body.innerText.includes('hiring')) {
-        data.signals.push({ type: 'hiring', label: '🔥 Hiring' });
+      // Description
+      data.description = getTextContent('.org-about-us-organization-description__text') ||
+                         getTextContent('[data-test-id="about-us__description"]');
+
+      // Open jobs count
+      const jobsLink = document.querySelector('a[href*="/jobs"]');
+      if (jobsLink) {
+        const jobsText = jobsLink.textContent;
+        const jobMatch = jobsText?.match(/(\d+)\s*jobs?/i);
+        if (jobMatch) {
+          data.openJobsCount = parseInt(jobMatch[1]);
+          if (data.openJobsCount > 0) {
+            data.signals.push({ type: 'hiring', label: `🔥 ${data.openJobsCount} Open Jobs` });
+          }
+        }
       }
+
+      // Founded year
+      const foundedMatch = pageText.match(/Founded\s*:?\s*(\d{4})/i);
+      if (foundedMatch) {
+        data.foundedYear = parseInt(foundedMatch[1]);
+      }
+
+      // Specialties
+      const specialtiesEl = document.querySelector('.org-about-us-organization-description__specialties');
+      if (specialtiesEl) {
+        data.specialties = specialtiesEl.textContent.split(',').map(s => s.trim()).filter(Boolean);
+      }
+
+      // Detect IT/Tech signals from specialties or about
+      const descLower = (data.description || '').toLowerCase();
+      const techSignals = [
+        { keywords: ['cloud', 'aws', 'azure', 'gcp'], label: '☁️ Cloud Services' },
+        { keywords: ['cybersecurity', 'security', 'infosec'], label: '🔒 Security Focus' },
+        { keywords: ['saas', 'software as a service'], label: '💻 SaaS Company' },
+        { keywords: ['it services', 'managed services', 'outsourcing'], label: '🖥️ IT Services' },
+        { keywords: ['devops', 'automation', 'ci/cd'], label: '🔧 DevOps Focus' },
+      ];
+      
+      techSignals.forEach(({ keywords, label }) => {
+        if (keywords.some(kw => descLower.includes(kw))) {
+          data.signals.push({ type: 'tech', label });
+        }
+      });
+
+      // LinkedIn URL for the company
+      data.linkedinUrl = window.location.href.split('?')[0];
     }
 
     // Person profile
     if (window.location.pathname.includes('/in/')) {
-      data.contactName = getTextContent('h1.text-heading-xlarge');
-      data.contactTitle = getTextContent('.text-body-medium');
+      data.pageType = 'profile';
+      
+      data.contactName = getTextContent('h1.text-heading-xlarge') ||
+                         getTextContent('h1.inline') ||
+                         getTextContent('h1');
+      
+      data.contactTitle = getTextContent('.text-body-medium.break-words') ||
+                          getTextContent('.pv-top-card--list .text-body-medium') ||
+                          getTextContent('.pv-top-card-profile-picture + div .text-body-medium');
+      
       data.contactLinkedin = window.location.href.split('?')[0];
       
-      // Get current company
-      const experience = document.querySelector('.experience-section li, [data-field="experience_company_logo"]');
-      if (experience) {
-        const companyLink = experience.querySelector('a[href*="/company/"]');
-        if (companyLink) {
-          data.companyName = companyLink.textContent?.trim();
+      // Get current company from experience section
+      const experienceSection = document.querySelector('#experience') ||
+                               document.querySelector('[data-field="experience"]') ||
+                               document.querySelector('.experience-section');
+      
+      if (experienceSection) {
+        const firstExperience = experienceSection.querySelector('li');
+        if (firstExperience) {
+          const companyLink = firstExperience.querySelector('a[href*="/company/"]');
+          if (companyLink) {
+            data.companyName = companyLink.textContent?.trim();
+            data.companyLinkedin = companyLink.href;
+          }
         }
       }
 
-      // Check for relevant titles
-      const title = data.contactTitle?.toLowerCase() || '';
-      if (title.includes('devops') || title.includes('cloud') || title.includes('sre')) {
+      // Role categorization for decision maker identification
+      const title = (data.contactTitle || '').toLowerCase();
+      
+      // C-Level detection
+      if (title.match(/\b(ceo|cto|cio|cfo|coo|chief|founder|co-founder)\b/)) {
+        data.roleCategory = 'c_level';
+        data.signals.push({ type: 'tech', label: '👔 C-Level Executive' });
+        data.isDecisionMaker = true;
+      }
+      // VP detection
+      else if (title.match(/\b(vp|vice president|svp|evp)\b/)) {
+        data.roleCategory = 'vp';
+        data.signals.push({ type: 'tech', label: '💼 VP Level' });
+        data.isDecisionMaker = true;
+      }
+      // Director detection
+      else if (title.match(/\b(director|head of)\b/)) {
+        data.roleCategory = 'director';
+        data.signals.push({ type: 'tech', label: '📊 Director Level' });
+        data.isDecisionMaker = true;
+      }
+      // Manager detection
+      else if (title.match(/\b(manager|lead|supervisor)\b/)) {
+        data.roleCategory = 'manager';
+        data.signals.push({ type: 'tech', label: '👤 Manager Level' });
+      }
+
+      // IT-specific role detection
+      if (title.match(/\b(devops|cloud|sre|infrastructure|platform)\b/)) {
         data.signals.push({ type: 'tech', label: '☁️ Cloud/DevOps' });
+        data.itRole = 'cloud_devops';
       }
-      if (title.includes('it manager') || title.includes('it director') || title.includes('cto')) {
-        data.signals.push({ type: 'tech', label: '💼 IT Decision Maker' });
+      if (title.match(/\b(security|cybersecurity|infosec|soc)\b/)) {
+        data.signals.push({ type: 'tech', label: '🔒 Security' });
+        data.itRole = 'security';
       }
+      if (title.match(/\b(it manager|it director|systems|network)\b/)) {
+        data.signals.push({ type: 'tech', label: '🖥️ IT Operations' });
+        data.itRole = 'it_ops';
+      }
+    }
+
+    // Jobs page
+    if (window.location.pathname.includes('/jobs/')) {
+      data.pageType = 'jobs';
+      data.jobs = extractLinkedInJobListings();
     }
 
     return data;
   }
 
+  // Extract job listings from LinkedIn Jobs page
+  function extractLinkedInJobListings() {
+    const jobs = [];
+    const jobCards = document.querySelectorAll('.jobs-search-results__list-item, .job-card-container');
+    
+    jobCards.forEach(card => {
+      const title = card.querySelector('.job-card-list__title, .job-card-container__link')?.textContent?.trim();
+      const company = card.querySelector('.job-card-container__company-name, .job-card-container__primary-description')?.textContent?.trim();
+      const location = card.querySelector('.job-card-container__metadata-item, .job-card-container__metadata-wrapper')?.textContent?.trim();
+      const link = card.querySelector('a[href*="/jobs/view/"]')?.href;
+      
+      if (title) {
+        // Categorize the job
+        const titleLower = title.toLowerCase();
+        let category = 'other';
+        
+        if (titleLower.match(/devops|cloud|aws|azure|gcp|sre|infrastructure|platform engineer|kubernetes/)) {
+          category = 'cloud_devops';
+        } else if (titleLower.match(/security|cybersecurity|infosec|soc|penetration/)) {
+          category = 'cybersecurity';
+        } else if (titleLower.match(/it manager|it director|head of it|vp of it|cto|cio|technology director/)) {
+          category = 'it_manager';
+        } else if (titleLower.match(/software|developer|engineer|full stack|backend|frontend/)) {
+          category = 'engineering';
+        }
+        
+        jobs.push({
+          title,
+          company,
+          location,
+          url: link,
+          category,
+          isItRelevant: category !== 'other'
+        });
+      }
+    });
+    
+    return jobs;
+  }
+
+  // Extract people from LinkedIn search or company employees page
+  function extractLinkedInPeople() {
+    const people = [];
+    const personCards = document.querySelectorAll('.entity-result, .reusable-search__result-container');
+    
+    personCards.forEach(card => {
+      const name = card.querySelector('.entity-result__title-text a, .app-aware-link span[aria-hidden="true"]')?.textContent?.trim();
+      const title = card.querySelector('.entity-result__primary-subtitle, .entity-result__summary')?.textContent?.trim();
+      const link = card.querySelector('a[href*="/in/"]')?.href?.split('?')[0];
+      
+      if (name && title) {
+        const titleLower = title.toLowerCase();
+        let roleCategory = 'other';
+        let isDecisionMaker = false;
+        
+        if (titleLower.match(/\b(ceo|cto|cio|cfo|coo|chief|founder)\b/)) {
+          roleCategory = 'c_level';
+          isDecisionMaker = true;
+        } else if (titleLower.match(/\b(vp|vice president)\b/)) {
+          roleCategory = 'vp';
+          isDecisionMaker = true;
+        } else if (titleLower.match(/\b(director|head of)\b/)) {
+          roleCategory = 'director';
+          isDecisionMaker = true;
+        } else if (titleLower.match(/\b(manager|lead)\b/)) {
+          roleCategory = 'manager';
+        }
+        
+        people.push({
+          name,
+          title,
+          linkedinUrl: link,
+          roleCategory,
+          isDecisionMaker
+        });
+      }
+    });
+    
+    return people;
+  }
+
   // Indeed Extraction
   function extractIndeed() {
-    const data = { signals: [] };
+    const data = { signals: [], isLinkedIn: false };
     
     data.companyName = getTextContent('[data-testid="inlineHeader-companyName"]');
     data.location = getTextContent('[data-testid="inlineHeader-companyLocation"]');
@@ -160,7 +372,7 @@
 
   // Naukri Extraction
   function extractNaukri() {
-    const data = { signals: [] };
+    const data = { signals: [], isLinkedIn: false };
     
     data.companyName = getTextContent('.comp-name');
     data.location = getTextContent('.loc');
@@ -178,7 +390,7 @@
 
   // Crunchbase Extraction
   function extractCrunchbase() {
-    const data = { signals: [] };
+    const data = { signals: [], isLinkedIn: false };
     
     data.companyName = getTextContent('h1.profile-name');
     data.industry = getTextContent('.field-type-enum_list');
@@ -202,7 +414,7 @@
 
   // AngelList Extraction
   function extractAngelList() {
-    const data = { signals: [] };
+    const data = { signals: [], isLinkedIn: false };
     
     data.companyName = getTextContent('h1');
     data.industry = getTextContent('.market');
@@ -215,7 +427,7 @@
 
   // Google Maps Extraction
   function extractGoogleMaps() {
-    const data = { signals: [] };
+    const data = { signals: [], isLinkedIn: false };
     
     data.companyName = getTextContent('[data-item-id="title"]') || 
                        getTextContent('.fontHeadlineLarge') ||
@@ -229,7 +441,7 @@
 
   // Generic Website Extraction
   function extractGenericWebsite() {
-    const data = { signals: [] };
+    const data = { signals: [], isLinkedIn: false };
     
     // Try to get company name from title or headers
     data.companyName = document.title.split(' - ')[0].split(' | ')[0].trim();
