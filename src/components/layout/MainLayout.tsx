@@ -16,6 +16,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { GlobalSearchTrigger } from '@/components/search/GlobalSearchTrigger';
+import { GlobalSearchDialog } from '@/components/search/GlobalSearchDialog';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -96,6 +98,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
           )}
           {!lifecycleWarning && <div />}
           <div className="flex items-center gap-3">
+            <GlobalSearchTrigger />
             <NotificationBell />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -126,6 +129,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
         <div className="p-6 lg:p-8 animate-fade-in">
           {children}
         </div>
+        <GlobalSearchDialog />
       </main>
     </div>
   );

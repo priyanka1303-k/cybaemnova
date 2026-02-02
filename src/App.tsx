@@ -7,6 +7,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ClientProvider } from "@/contexts/ClientContext";
 import { AppModeProvider } from "@/contexts/AppModeContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { GlobalSearchProvider } from "@/contexts/GlobalSearchContext";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Leads from "./pages/Leads";
@@ -50,10 +51,11 @@ const App = () => (
       <ThemeProvider>
         <AppModeProvider>
           <ClientProvider>
-            <TooltipProvider>
-              <Toaster />
-              <Sonner />
-              <BrowserRouter>
+            <GlobalSearchProvider>
+              <TooltipProvider>
+                <Toaster />
+                <Sonner />
+                <BrowserRouter>
                 <Routes>
                   <Route path="/" element={<Navigate to="/dashboard" replace />} />
                   <Route path="/auth" element={<Auth />} />
@@ -95,11 +97,12 @@ const App = () => (
                 <ChatPanel />
               </BrowserRouter>
             </TooltipProvider>
-          </ClientProvider>
-        </AppModeProvider>
-      </ThemeProvider>
-    </AuthProvider>
-  </QueryClientProvider>
+          </GlobalSearchProvider>
+        </ClientProvider>
+      </AppModeProvider>
+    </ThemeProvider>
+  </AuthProvider>
+</QueryClientProvider>
 );
 
 export default App;
