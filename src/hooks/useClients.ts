@@ -82,7 +82,7 @@ export const useClients = () => {
   const queryClient = useQueryClient();
 
   // Fetch all clients
-  const { data: clients, isLoading } = useQuery({
+  const { data: clients = [], isLoading } = useQuery({
     queryKey: ['clients'],
     queryFn: async () => {
       const { data, error } = await supabase
