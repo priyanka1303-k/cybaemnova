@@ -2109,6 +2109,349 @@ export type Database = {
         }
         Relationships: []
       }
+      automation_actions: {
+        Row: {
+          action_category: string
+          action_config: Json
+          action_order: number
+          action_type: string
+          automation_id: string
+          created_at: string | null
+          delay_minutes: number | null
+          id: string
+          stop_on_failure: boolean | null
+        }
+        Insert: {
+          action_category: string
+          action_config?: Json
+          action_order?: number
+          action_type: string
+          automation_id: string
+          created_at?: string | null
+          delay_minutes?: number | null
+          id?: string
+          stop_on_failure?: boolean | null
+        }
+        Update: {
+          action_category?: string
+          action_config?: Json
+          action_order?: number
+          action_type?: string
+          automation_id?: string
+          created_at?: string | null
+          delay_minutes?: number | null
+          id?: string
+          stop_on_failure?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_actions_automation_id_fkey"
+            columns: ["automation_id"]
+            isOneToOne: false
+            referencedRelation: "automations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automation_conditions: {
+        Row: {
+          automation_id: string
+          condition_group: number | null
+          created_at: string | null
+          field_path: string
+          id: string
+          logic_operator: string | null
+          operator: string
+          value: Json
+        }
+        Insert: {
+          automation_id: string
+          condition_group?: number | null
+          created_at?: string | null
+          field_path: string
+          id?: string
+          logic_operator?: string | null
+          operator: string
+          value: Json
+        }
+        Update: {
+          automation_id?: string
+          condition_group?: number | null
+          created_at?: string | null
+          field_path?: string
+          id?: string
+          logic_operator?: string | null
+          operator?: string
+          value?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_conditions_automation_id_fkey"
+            columns: ["automation_id"]
+            isOneToOne: false
+            referencedRelation: "automations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automation_conflicts: {
+        Row: {
+          automation_a_id: string | null
+          automation_b_id: string | null
+          conflict_type: string
+          created_at: string | null
+          id: string
+          resolution: string
+          resolved_by: string | null
+          tenant_id: string | null
+        }
+        Insert: {
+          automation_a_id?: string | null
+          automation_b_id?: string | null
+          conflict_type: string
+          created_at?: string | null
+          id?: string
+          resolution: string
+          resolved_by?: string | null
+          tenant_id?: string | null
+        }
+        Update: {
+          automation_a_id?: string | null
+          automation_b_id?: string | null
+          conflict_type?: string
+          created_at?: string | null
+          id?: string
+          resolution?: string
+          resolved_by?: string | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_conflicts_automation_a_id_fkey"
+            columns: ["automation_a_id"]
+            isOneToOne: false
+            referencedRelation: "automations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_conflicts_automation_b_id_fkey"
+            columns: ["automation_b_id"]
+            isOneToOne: false
+            referencedRelation: "automations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automation_executions: {
+        Row: {
+          actions_executed: Json | null
+          affected_user_id: string | null
+          automation_id: string | null
+          automation_name: string
+          conditions_result: Json | null
+          created_at: string | null
+          entity_id: string
+          entity_type: string
+          error_message: string | null
+          executed_by: string | null
+          execution_time_ms: number | null
+          id: string
+          status: string
+          tenant_id: string | null
+          trigger_event: string
+        }
+        Insert: {
+          actions_executed?: Json | null
+          affected_user_id?: string | null
+          automation_id?: string | null
+          automation_name: string
+          conditions_result?: Json | null
+          created_at?: string | null
+          entity_id: string
+          entity_type: string
+          error_message?: string | null
+          executed_by?: string | null
+          execution_time_ms?: number | null
+          id?: string
+          status: string
+          tenant_id?: string | null
+          trigger_event: string
+        }
+        Update: {
+          actions_executed?: Json | null
+          affected_user_id?: string | null
+          automation_id?: string | null
+          automation_name?: string
+          conditions_result?: Json | null
+          created_at?: string | null
+          entity_id?: string
+          entity_type?: string
+          error_message?: string | null
+          executed_by?: string | null
+          execution_time_ms?: number | null
+          id?: string
+          status?: string
+          tenant_id?: string | null
+          trigger_event?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_executions_automation_id_fkey"
+            columns: ["automation_id"]
+            isOneToOne: false
+            referencedRelation: "automations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automation_templates: {
+        Row: {
+          actions_config: Json
+          category: string
+          conditions_config: Json
+          created_at: string | null
+          description: string | null
+          id: string
+          is_system: boolean | null
+          module: string
+          name: string
+          trigger_config: Json
+          usage_count: number | null
+        }
+        Insert: {
+          actions_config: Json
+          category: string
+          conditions_config?: Json
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_system?: boolean | null
+          module: string
+          name: string
+          trigger_config: Json
+          usage_count?: number | null
+        }
+        Update: {
+          actions_config?: Json
+          category?: string
+          conditions_config?: Json
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_system?: boolean | null
+          module?: string
+          name?: string
+          trigger_config?: Json
+          usage_count?: number | null
+        }
+        Relationships: []
+      }
+      automation_triggers: {
+        Row: {
+          automation_id: string
+          created_at: string | null
+          id: string
+          trigger_config: Json | null
+          trigger_event: string
+          trigger_type: string
+        }
+        Insert: {
+          automation_id: string
+          created_at?: string | null
+          id?: string
+          trigger_config?: Json | null
+          trigger_event: string
+          trigger_type: string
+        }
+        Update: {
+          automation_id?: string
+          created_at?: string | null
+          id?: string
+          trigger_config?: Json | null
+          trigger_event?: string
+          trigger_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_triggers_automation_id_fkey"
+            columns: ["automation_id"]
+            isOneToOne: false
+            referencedRelation: "automations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automations: {
+        Row: {
+          created_at: string | null
+          created_by: string
+          daily_limit: number | null
+          description: string | null
+          executions_today: number | null
+          id: string
+          is_template: boolean | null
+          last_executed_at: string | null
+          module: string
+          name: string
+          priority: string
+          scope: string
+          scope_id: string | null
+          status: string
+          template_id: string | null
+          tenant_id: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by: string
+          daily_limit?: number | null
+          description?: string | null
+          executions_today?: number | null
+          id?: string
+          is_template?: boolean | null
+          last_executed_at?: string | null
+          module: string
+          name: string
+          priority?: string
+          scope?: string
+          scope_id?: string | null
+          status?: string
+          template_id?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string
+          daily_limit?: number | null
+          description?: string | null
+          executions_today?: number | null
+          id?: string
+          is_template?: boolean | null
+          last_executed_at?: string | null
+          module?: string
+          name?: string
+          priority?: string
+          scope?: string
+          scope_id?: string | null
+          status?: string
+          template_id?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automations_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "automations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       background_jobs: {
         Row: {
           attempts: number | null
@@ -9628,6 +9971,10 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
         Returns: boolean
       }
+      can_manage_automations: {
+        Args: { p_scope: string; p_scope_id?: string; p_user_id: string }
+        Returns: boolean
+      }
       check_ai_access: {
         Args: { p_access_type: string; p_user_id: string }
         Returns: boolean
@@ -9785,6 +10132,7 @@ export type Database = {
         Returns: string
       }
       parse_ai_search_query: { Args: { p_query: string }; Returns: Json }
+      reset_automation_daily_counts: { Args: never; Returns: undefined }
       tenant_has_feature: {
         Args: { p_feature_key: string; p_tenant_id: string }
         Returns: boolean

@@ -23,6 +23,7 @@ import {
   FolderOpen,
   Headphones,
   Brain,
+  Zap,
   type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -60,6 +61,7 @@ const allNavItems: NavItem[] = [
   { path: '/templates', label: 'Templates', icon: MessageSquare, moduleKey: 'settings' },
   { path: '/integrations', label: 'Integrations', icon: Plug, moduleKey: 'integrations' },
   { path: '/lead-integrations', label: 'Lead Integrations', icon: Link2, moduleKey: 'integrations' },
+  { path: '/automations', label: 'Automations', icon: Zap, moduleKey: 'settings' },
   { path: '/audit-logs', label: 'Audit Logs', icon: FileText, moduleKey: 'audit_logs' },
   { path: '/settings', label: 'Settings', icon: Settings, moduleKey: 'settings' },
 ];

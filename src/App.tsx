@@ -41,6 +41,7 @@ import Documents from "./pages/Documents";
 import Support from "./pages/Support";
 import MyProfile from "./pages/MyProfile";
 import TeamDirectory from "./pages/TeamDirectory";
+import Automations from "./pages/Automations";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -80,6 +81,7 @@ const App = () => (
                   <Route path="/support" element={<Support />} />
                   <Route path="/profile" element={<MyProfile />} />
                   <Route path="/team-directory" element={<TeamDirectory />} />
+                  <Route path="/automations" element={<Automations />} />
                   {/* Founder Control Routes */}
                   <Route path="/founder" element={<FounderDashboard />} />
                   <Route path="/founder/team" element={<FounderTeam />} />
