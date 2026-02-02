@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { useLeads } from '@/hooks/useLeads';
 import { useOwnershipAccess } from '@/hooks/useOwnershipAccess';
+import { useServices } from '@/hooks/useServices';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import StatusBadge from '@/components/common/StatusBadge';
+import TableSearchFilter, { FilterConfig, ActiveFilter } from '@/components/common/TableSearchFilter';
 import { formatDate, formatPhone } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CLIENT_CATEGORY_LABELS, CALL_STATUS_LABELS } from '@/types/crm';
-import { Loader2, Pencil, ArrowRightCircle, Lock } from 'lucide-react';
+import { Loader2, Pencil, ArrowRightCircle, Lock, ChevronUp, ChevronDown } from 'lucide-react';
 import AddLeadDialog from '@/components/leads/AddLeadDialog';
 import EditLeadDialog from '@/components/leads/EditLeadDialog';
 import ConvertToClosureDialog from '@/components/leads/ConvertToClosureDialog';
@@ -15,8 +17,131 @@ import ConvertToClosureDialog from '@/components/leads/ConvertToClosureDialog';
 const Leads: React.FC = () => {
   const { leads, isLoading, updateLead } = useLeads();
   const { getLeadsPageTitle, canViewAllData } = useOwnershipAccess();
+  const { services } = useServices();
   const [editingLead, setEditingLead] = useState<any>(null);
   const [convertingLead, setConvertingLead] = useState<any>(null);
+  
+  // Search and filter state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
+  const [sortField, setSortField] = useState<string>('created_at');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+
+  // Filter configuration
+  const filterConfigs: FilterConfig[] = useMemo(() => [
+    {
+      id: 'call_status',
+      label: 'Status',
+      type: 'multiselect',
+      options: Object.entries(CALL_STATUS_LABELS).map(([value, label]) => ({ value, label })),
+    },
+    {
+      id: 'lead_source',
+      label: 'Source',
+      type: 'multiselect',
+      options: Object.entries(LEAD_SOURCE_LABELS).map(([value, label]) => ({ value, label })),
+    },
+    {
+      id: 'client_category',
+      label: 'Category',
+      type: 'select',
+      options: Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
+    },
+  ], []);
+
+  // Handle filter changes
+  const handleFilterChange = useCallback((filterId: string, value: any) => {
+    if (value === null || (Array.isArray(value) && value.length === 0)) {
+      setActiveFilters(prev => prev.filter(f => f.id !== filterId));
+    } else {
+      const config = filterConfigs.find(f => f.id === filterId);
+      const label = Array.isArray(value) 
+        ? `${config?.label}: ${value.length} selected`
+        : `${config?.label}: ${value}`;
+      
+      setActiveFilters(prev => {
+        const existing = prev.find(f => f.id === filterId);
+        if (existing) {
+          return prev.map(f => f.id === filterId ? { ...f, value, label } : f);
+        }
+        return [...prev, { id: filterId, value, label }];
+      });
+    }
+  }, [filterConfigs]);
+
+  const handleClearFilter = useCallback((filterId: string) => {
+    setActiveFilters(prev => prev.filter(f => f.id !== filterId));
+  }, []);
+
+  const handleClearAll = useCallback(() => {
+    setActiveFilters([]);
+    setSearchQuery('');
+  }, []);
+
+  // Toggle sort
+  const handleSort = useCallback((field: string) => {
+    if (sortField === field) {
+      setSortDir(prev => prev === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortDir('asc');
+    }
+  }, [sortField]);
+
+  // Filter and sort data
+  const filteredLeads = useMemo(() => {
+    if (!leads) return [];
+
+    let result = [...leads];
+
+    // Apply search
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      result = result.filter(lead =>
+        lead.business_name?.toLowerCase().includes(query) ||
+        lead.contact_person?.toLowerCase().includes(query) ||
+        lead.mobile?.toLowerCase().includes(query) ||
+        lead.city?.toLowerCase().includes(query) ||
+        lead.email?.toLowerCase().includes(query)
+      );
+    }
+
+    // Apply filters
+    activeFilters.forEach(filter => {
+      if (filter.id === 'call_status' && Array.isArray(filter.value)) {
+        result = result.filter(lead => (filter.value as string[]).includes(lead.call_status));
+      }
+      if (filter.id === 'lead_source' && Array.isArray(filter.value)) {
+        result = result.filter(lead => (filter.value as string[]).includes(lead.lead_source));
+      }
+      if (filter.id === 'client_category' && typeof filter.value === 'string') {
+        result = result.filter(lead => lead.client_category === filter.value);
+      }
+    });
+
+    // Apply sort
+    result.sort((a, b) => {
+      let aVal = a[sortField as keyof typeof a];
+      let bVal = b[sortField as keyof typeof b];
+      
+      if (aVal === null || aVal === undefined) return sortDir === 'asc' ? 1 : -1;
+      if (bVal === null || bVal === undefined) return sortDir === 'asc' ? -1 : 1;
+      
+      if (typeof aVal === 'string' && typeof bVal === 'string') {
+        return sortDir === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+      }
+      
+      if (aVal instanceof Date || (typeof aVal === 'string' && !isNaN(Date.parse(aVal)))) {
+        const aDate = new Date(aVal).getTime();
+        const bDate = new Date(bVal as string).getTime();
+        return sortDir === 'asc' ? aDate - bDate : bDate - aDate;
+      }
+      
+      return 0;
+    });
+
+    return result;
+  }, [leads, searchQuery, activeFilters, sortField, sortDir]);
 
   const getStatusVariant = (status: string) => {
     switch (status) {
@@ -29,7 +154,6 @@ const Leads: React.FC = () => {
   };
 
   const handleConversionComplete = async () => {
-    // Mark lead as converted when successfully converted to closure
     if (convertingLead) {
       await updateLead.mutateAsync({
         id: convertingLead.id,
@@ -41,8 +165,22 @@ const Leads: React.FC = () => {
     setConvertingLead(null);
   };
 
+  const SortableHeader: React.FC<{ field: string; children: React.ReactNode }> = ({ field, children }) => (
+    <TableHead 
+      className="table-header cursor-pointer hover:bg-muted/50 select-none"
+      onClick={() => handleSort(field)}
+    >
+      <div className="flex items-center gap-1">
+        {children}
+        {sortField === field && (
+          sortDir === 'asc' ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />
+        )}
+      </div>
+    </TableHead>
+  );
+
   return (
-    <MainLayout allowedRoles={['admin', 'sales_executive']}>
+    <MainLayout allowedRoles={['admin', 'sales_executive', 'branch_manager']}>
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="page-header flex items-center gap-2">
@@ -56,6 +194,20 @@ const Leads: React.FC = () => {
         <AddLeadDialog />
       </div>
 
+      {/* Search and Filters */}
+      <div className="mb-6">
+        <TableSearchFilter
+          searchPlaceholder="Search by business, contact, phone, city..."
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+          filters={filterConfigs}
+          activeFilters={activeFilters}
+          onFilterChange={handleFilterChange}
+          onClearFilter={handleClearFilter}
+          onClearAll={handleClearAll}
+        />
+      </div>
+
       {isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
       ) : (
@@ -63,18 +215,18 @@ const Leads: React.FC = () => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="table-header">ID</TableHead>
-                <TableHead className="table-header">Date</TableHead>
-                <TableHead className="table-header">Business</TableHead>
-                <TableHead className="table-header">Contact</TableHead>
-                <TableHead className="table-header">Source</TableHead>
-                <TableHead className="table-header">Category</TableHead>
-                <TableHead className="table-header">Status</TableHead>
+                <SortableHeader field="lead_number">ID</SortableHeader>
+                <SortableHeader field="created_at">Date</SortableHeader>
+                <SortableHeader field="business_name">Business</SortableHeader>
+                <SortableHeader field="contact_person">Contact</SortableHeader>
+                <SortableHeader field="lead_source">Source</SortableHeader>
+                <SortableHeader field="client_category">Category</SortableHeader>
+                <SortableHeader field="call_status">Status</SortableHeader>
                 <TableHead className="table-header">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {leads.map((lead) => (
+              {filteredLeads.map((lead) => (
                 <TableRow key={lead.id}>
                   <TableCell className="font-medium">#{lead.lead_number}</TableCell>
                   <TableCell>{formatDate(lead.created_at)}</TableCell>
@@ -116,11 +268,24 @@ const Leads: React.FC = () => {
                   </TableCell>
                 </TableRow>
               ))}
-              {leads.length === 0 && (
-                <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">No leads yet. Add your first lead!</TableCell></TableRow>
+              {filteredLeads.length === 0 && !isLoading && (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                    {searchQuery || activeFilters.length > 0 
+                      ? 'No matching leads found. Try adjusting your filters.'
+                      : 'No leads yet. Add your first lead!'}
+                  </TableCell>
+                </TableRow>
               )}
             </TableBody>
           </Table>
+        </div>
+      )}
+
+      {/* Results count */}
+      {!isLoading && (
+        <div className="mt-4 text-sm text-muted-foreground">
+          Showing {filteredLeads.length} of {leads?.length || 0} leads
         </div>
       )}
 

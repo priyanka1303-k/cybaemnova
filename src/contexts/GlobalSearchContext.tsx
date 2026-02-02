@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
 
 interface GlobalSearchContextValue {
   isOpen: boolean;
@@ -15,6 +15,13 @@ export const GlobalSearchProvider: React.FC<{ children: ReactNode }> = ({ childr
   const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => setIsOpen(false), []);
   const toggle = useCallback(() => setIsOpen(prev => !prev), []);
+
+  // Listen for custom event to open search
+  useEffect(() => {
+    const handleOpen = () => open();
+    window.addEventListener('open-global-search', handleOpen);
+    return () => window.removeEventListener('open-global-search', handleOpen);
+  }, [open]);
 
   return (
     <GlobalSearchContext.Provider value={{ isOpen, open, close, toggle }}>
