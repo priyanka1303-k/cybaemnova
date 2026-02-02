@@ -1,0 +1,68 @@
+import { useAuth } from '@/contexts/AuthContext';
+
+/**
+ * Hook to determine ownership-based access controls
+ * Implements: Data is Private, Performance is Public
+ */
+export const useOwnershipAccess = () => {
+  const { user, role } = useAuth();
+
+  // Check if user can view ALL data (not just assigned)
+  const canViewAllData = role === 'admin';
+  
+  // Check if user is a founder (same access as admin for viewing)
+  const isFounder = role === 'admin'; // Founder role maps to admin
+  
+  // Check if user is branch manager
+  const isBranchManager = role === 'branch_manager';
+  
+  // Check if user is sales executive
+  const isSalesExecutive = role === 'sales_executive';
+  
+  // Check if user is delivery
+  const isDelivery = role === 'delivery';
+  
+  // Check if user can export data
+  const canExportData = role === 'admin';
+  
+  // Check if user can see revenue amounts
+  const canSeeRevenue = role === 'admin' || role === 'branch_manager';
+  
+  // Check if user can see global performance (leaderboard)
+  const canSeeLeaderboard = true; // Everyone can see leaderboard
+  
+  // Check if user can see detailed client information
+  const canSeeAllClients = role === 'admin';
+  
+  // Get page title based on role
+  const getLeadsPageTitle = () => {
+    if (canViewAllData) return 'All Leads';
+    return 'My Leads';
+  };
+  
+  const getClosuresPageTitle = () => {
+    if (canViewAllData) return 'All Deals';
+    return 'My Deals';
+  };
+  
+  const getClientsPageTitle = () => {
+    if (canViewAllData) return 'All Clients';
+    return 'My Clients';
+  };
+
+  return {
+    canViewAllData,
+    isFounder,
+    isBranchManager,
+    isSalesExecutive,
+    isDelivery,
+    canExportData,
+    canSeeRevenue,
+    canSeeLeaderboard,
+    canSeeAllClients,
+    getLeadsPageTitle,
+    getClosuresPageTitle,
+    getClientsPageTitle,
+    userId: user?.id,
+  };
+};
