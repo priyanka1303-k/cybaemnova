@@ -40,6 +40,7 @@ interface NavItem {
 }
 
 // All navigation items with their module access keys
+// Labels are dynamic based on role (handled in getVisibleLinks)
 const allNavItems: NavItem[] = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, moduleKey: 'dashboard' },
   { path: '/ai-research', label: 'AI Research', icon: Brain, moduleKey: 'ai_insights' },
@@ -47,14 +48,14 @@ const allNavItems: NavItem[] = [
   { path: '/prospects', label: 'Prospect List', icon: ClipboardList, moduleKey: 'calling_tracker' },
   { path: '/calling', label: 'Calling Tracker', icon: PhoneCall, moduleKey: 'calling_tracker' },
   { path: '/leads', label: 'Leads', icon: Users, moduleKey: 'leads' },
-  { path: '/closures', label: 'Closures', icon: Handshake, moduleKey: 'deals' },
+  { path: '/closures', label: 'Deals', icon: Handshake, moduleKey: 'deals' },
   { path: '/clients', label: 'Clients', icon: UserCircle, moduleKey: 'leads' },
   { path: '/delivery', label: 'Delivery SLA', icon: Clock, moduleKey: 'delivery' },
   { path: '/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'leads' },
   { path: '/documents', label: 'Documents', icon: FolderOpen, moduleKey: 'settings' },
   { path: '/support', label: 'Support', icon: Headphones, moduleKey: 'settings' },
   { path: '/team-directory', label: 'Team Directory', icon: Users, moduleKey: 'dashboard' },
-  { path: '/performance', label: 'Performance', icon: TrendingUp, moduleKey: 'targets' },
+  { path: '/performance', label: 'Leaderboard', icon: TrendingUp, moduleKey: 'targets' },
   { path: '/incentives', label: 'Incentives', icon: Award, moduleKey: 'incentives' },
   { path: '/investor', label: 'Investor View', icon: BarChart3, moduleKey: 'board_dashboard' },
   { path: '/branches', label: 'Branches', icon: Building2, moduleKey: 'settings' },

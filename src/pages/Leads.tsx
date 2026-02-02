@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { useLeads } from '@/hooks/useLeads';
+import { useOwnershipAccess } from '@/hooks/useOwnershipAccess';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import StatusBadge from '@/components/common/StatusBadge';
 import { formatDate, formatPhone } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CLIENT_CATEGORY_LABELS, CALL_STATUS_LABELS } from '@/types/crm';
-import { Loader2, Pencil, ArrowRightCircle } from 'lucide-react';
+import { Loader2, Pencil, ArrowRightCircle, Lock } from 'lucide-react';
 import AddLeadDialog from '@/components/leads/AddLeadDialog';
 import EditLeadDialog from '@/components/leads/EditLeadDialog';
 import ConvertToClosureDialog from '@/components/leads/ConvertToClosureDialog';
 
 const Leads: React.FC = () => {
   const { leads, isLoading, updateLead } = useLeads();
+  const { getLeadsPageTitle, canViewAllData } = useOwnershipAccess();
   const [editingLead, setEditingLead] = useState<any>(null);
   const [convertingLead, setConvertingLead] = useState<any>(null);
 
@@ -43,8 +45,13 @@ const Leads: React.FC = () => {
     <MainLayout allowedRoles={['admin', 'sales_executive']}>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="page-header">Leads</h1>
-          <p className="page-subtitle">Manage your sales leads</p>
+          <h1 className="page-header flex items-center gap-2">
+            {getLeadsPageTitle()}
+            {!canViewAllData && <Lock className="w-4 h-4 text-muted-foreground" />}
+          </h1>
+          <p className="page-subtitle">
+            {canViewAllData ? 'Manage all sales leads' : 'Leads assigned to you'}
+          </p>
         </div>
         <AddLeadDialog />
       </div>

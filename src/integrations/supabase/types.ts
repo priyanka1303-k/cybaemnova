@@ -648,6 +648,13 @@ export type Database = {
             foreignKeyName: "ai_prospect_conversion_logs_converted_by_fkey"
             columns: ["converted_by"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "ai_prospect_conversion_logs_converted_by_fkey"
+            columns: ["converted_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -1178,6 +1185,13 @@ export type Database = {
             foreignKeyName: "ai_prospect_outreach_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "ai_prospect_outreach_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -1234,6 +1248,13 @@ export type Database = {
           usage_count?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "ai_prospect_saved_filters_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
           {
             foreignKeyName: "ai_prospect_saved_filters_created_by_fkey"
             columns: ["created_by"]
@@ -1373,6 +1394,13 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "ai_prospect_segments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
           {
             foreignKeyName: "ai_prospect_segments_created_by_fkey"
             columns: ["created_by"]
@@ -1628,6 +1656,13 @@ export type Database = {
             foreignKeyName: "ai_prospects_assigned_to_fkey"
             columns: ["assigned_to"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "ai_prospects_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -1637,6 +1672,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "leads"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_prospects_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "ai_prospects_created_by_fkey"
@@ -2185,6 +2227,13 @@ export type Database = {
             foreignKeyName: "anonymization_logs_anonymized_by_fkey"
             columns: ["anonymized_by"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "anonymization_logs_anonymized_by_fkey"
+            columns: ["anonymized_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -2683,6 +2732,13 @@ export type Database = {
             foreignKeyName: "backup_jobs_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "backup_jobs_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -2729,6 +2785,13 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "backup_schedules_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
           {
             foreignKeyName: "backup_schedules_created_by_fkey"
             columns: ["created_by"]
@@ -2842,6 +2905,20 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "branch_incentive_rules_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: true
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["branch_id"]
+          },
+          {
+            foreignKeyName: "branch_incentive_rules_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
             foreignKeyName: "branch_incentive_rules_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
@@ -2951,8 +3028,22 @@ export type Database = {
             foreignKeyName: "call_lists_assigned_to_fkey"
             columns: ["assigned_to"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "call_lists_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "call_lists_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "call_lists_created_by_fkey"
@@ -3715,6 +3806,13 @@ export type Database = {
             foreignKeyName: "client_ai_recommendations_actioned_by_fkey"
             columns: ["actioned_by"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "client_ai_recommendations_actioned_by_fkey"
+            columns: ["actioned_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -3962,6 +4060,13 @@ export type Database = {
             foreignKeyName: "client_merge_history_merged_by_fkey"
             columns: ["merged_by"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "client_merge_history_merged_by_fkey"
+            columns: ["merged_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -3971,6 +4076,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "clients"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_merge_history_rolled_back_by_fkey"
+            columns: ["rolled_back_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "client_merge_history_rolled_back_by_fkey"
@@ -4107,6 +4219,13 @@ export type Database = {
             foreignKeyName: "clients_assigned_relationship_manager_id_fkey"
             columns: ["assigned_relationship_manager_id"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "clients_assigned_relationship_manager_id_fkey"
+            columns: ["assigned_relationship_manager_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -4121,6 +4240,13 @@ export type Database = {
             foreignKeyName: "clients_merged_by_fkey"
             columns: ["merged_by"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "clients_merged_by_fkey"
+            columns: ["merged_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -4130,6 +4256,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "clients"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clients_primary_sales_executive_id_fkey"
+            columns: ["primary_sales_executive_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "clients_primary_sales_executive_id_fkey"
@@ -4310,6 +4443,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "branches"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "closures_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["branch_id"]
           },
           {
             foreignKeyName: "closures_client_id_fkey"
@@ -4605,6 +4745,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "backup_jobs"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cross_env_restore_logs_restored_by_fkey"
+            columns: ["restored_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "cross_env_restore_logs_restored_by_fkey"
@@ -4961,6 +5108,13 @@ export type Database = {
             foreignKeyName: "data_clear_logs_cleared_by_fkey"
             columns: ["cleared_by"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "data_clear_logs_cleared_by_fkey"
+            columns: ["cleared_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -5056,6 +5210,13 @@ export type Database = {
             foreignKeyName: "deal_bonus_applications_approved_by_fkey"
             columns: ["approved_by"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "deal_bonus_applications_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -5072,6 +5233,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "deal_bonus_rules"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deal_bonus_applications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "deal_bonus_applications_user_id_fkey"
@@ -5139,6 +5307,13 @@ export type Database = {
             foreignKeyName: "deal_bonus_rules_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "deal_bonus_rules_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -5182,6 +5357,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "delivery_sla"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_assignment_logs_performed_by_fkey"
+            columns: ["performed_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "delivery_assignment_logs_performed_by_fkey"
@@ -5305,6 +5487,13 @@ export type Database = {
             foreignKeyName: "delivery_sla_assigned_by_fkey"
             columns: ["assigned_by"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "delivery_sla_assigned_by_fkey"
+            columns: ["assigned_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -5370,6 +5559,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "backup_jobs"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "demo_reset_logs_reset_by_fkey"
+            columns: ["reset_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "demo_reset_logs_reset_by_fkey"
@@ -5944,6 +6140,13 @@ export type Database = {
             foreignKeyName: "founder_pipeline_owner_id_fkey"
             columns: ["owner_id"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "founder_pipeline_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -6114,6 +6317,13 @@ export type Database = {
             foreignKeyName: "incentive_approval_flow_approver_id_fkey"
             columns: ["approver_id"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "incentive_approval_flow_approver_id_fkey"
+            columns: ["approver_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -6255,6 +6465,13 @@ export type Database = {
             foreignKeyName: "incentive_calculations_approved_by_fkey"
             columns: ["approved_by"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "incentive_calculations_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -6266,11 +6483,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "incentive_calculations_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["branch_id"]
+          },
+          {
             foreignKeyName: "incentive_calculations_plan_id_fkey"
             columns: ["plan_id"]
             isOneToOne: false
             referencedRelation: "incentive_plans"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incentive_calculations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "incentive_calculations_user_id_fkey"
@@ -6322,6 +6553,13 @@ export type Database = {
           tenant_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "incentive_change_logs_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
           {
             foreignKeyName: "incentive_change_logs_changed_by_fkey"
             columns: ["changed_by"]
@@ -6426,6 +6664,13 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "incentive_plans_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
           {
             foreignKeyName: "incentive_plans_created_by_fkey"
             columns: ["created_by"]
@@ -7350,6 +7595,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "leads_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["branch_id"]
+          },
+          {
             foreignKeyName: "leads_client_id_fkey"
             columns: ["client_id"]
             isOneToOne: false
@@ -8241,6 +8493,13 @@ export type Database = {
             foreignKeyName: "performance_targets_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "performance_targets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -8287,6 +8546,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "pip_records"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "performance_warnings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "performance_warnings_user_id_fkey"
@@ -8503,6 +8769,13 @@ export type Database = {
             foreignKeyName: "pip_records_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "pip_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -8675,11 +8948,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "profiles_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["branch_id"]
+          },
+          {
             foreignKeyName: "profiles_primary_team_id_fkey"
             columns: ["primary_team_id"]
             isOneToOne: false
             referencedRelation: "sales_teams"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_reports_to_fkey"
+            columns: ["reports_to"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "profiles_reports_to_fkey"
@@ -8788,6 +9075,13 @@ export type Database = {
             foreignKeyName: "prospect_audit_logs_performed_by_fkey"
             columns: ["performed_by"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "prospect_audit_logs_performed_by_fkey"
+            columns: ["performed_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -8837,6 +9131,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "daily_call_logs"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_call_history_called_by_fkey"
+            columns: ["called_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "prospect_call_history_called_by_fkey"
@@ -9009,6 +9310,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "prospects_assigned_sales_executive_id_fkey"
+            columns: ["assigned_sales_executive_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
           {
             foreignKeyName: "prospects_assigned_sales_executive_id_fkey"
             columns: ["assigned_sales_executive_id"]
@@ -9270,6 +9578,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "backup_jobs"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "restore_logs_restored_by_fkey"
+            columns: ["restored_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "restore_logs_restored_by_fkey"
@@ -9719,6 +10034,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "service_performance_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
           {
             foreignKeyName: "service_performance_owner_id_fkey"
             columns: ["owner_id"]
@@ -10936,6 +11258,13 @@ export type Database = {
             foreignKeyName: "user_incentive_assignments_assigned_by_fkey"
             columns: ["assigned_by"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "user_incentive_assignments_assigned_by_fkey"
+            columns: ["assigned_by"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -10945,6 +11274,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "incentive_plans"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_incentive_assignments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "user_incentive_assignments_user_id_fkey"
@@ -11348,6 +11684,13 @@ export type Database = {
             foreignKeyName: "weekly_action_items_owner_id_fkey"
             columns: ["owner_id"]
             isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "weekly_action_items_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -11416,6 +11759,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "services"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_performance_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "weekly_performance_user_id_fkey"
@@ -11744,7 +12094,22 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      performance_leaderboard: {
+        Row: {
+          avatar_url: string | null
+          branch_id: string | null
+          branch_name: string | null
+          daily_target_met: boolean | null
+          full_name: string | null
+          monthly_deals_count: number | null
+          monthly_leads_count: number | null
+          role: Database["public"]["Enums"]["app_role"] | null
+          today_calls_count: number | null
+          today_deals_count: number | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       archive_entity: {
@@ -11772,6 +12137,26 @@ export type Database = {
         Args: { p_prospect_id: string }
         Returns: Json
       }
+      can_access_client: {
+        Args: { p_client_id: string; p_user_id: string }
+        Returns: boolean
+      }
+      can_access_closure: {
+        Args: {
+          p_closure_delivery_owner_id?: string
+          p_closure_sales_exec_id: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
+      can_access_lead: {
+        Args: {
+          p_lead_sales_exec_id: string
+          p_lead_secondary_user_id?: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
       can_edit_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
         Returns: boolean
@@ -11780,6 +12165,7 @@ export type Database = {
         Args: { p_scope: string; p_scope_id?: string; p_user_id: string }
         Returns: boolean
       }
+      can_view_all_data: { Args: { p_user_id: string }; Returns: boolean }
       check_ai_access: {
         Args: { p_access_type: string; p_user_id: string }
         Returns: boolean
@@ -11902,6 +12288,7 @@ export type Database = {
         Returns: string
       }
       get_tenant_data_counts: { Args: { p_tenant_id?: string }; Returns: Json }
+      get_user_branch_id: { Args: { p_user_id: string }; Returns: string }
       get_user_effective_role: { Args: { p_user_id: string }; Returns: string }
       get_user_role: {
         Args: { _user_id: string }
@@ -11932,6 +12319,7 @@ export type Database = {
         Returns: boolean
       }
       increment_ai_usage: { Args: { p_user_id: string }; Returns: boolean }
+      is_branch_manager_role: { Args: { p_user_id: string }; Returns: boolean }
       is_chat_participant: {
         Args: { _room_id: string; _user_id: string }
         Returns: boolean
