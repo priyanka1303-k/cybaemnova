@@ -2134,6 +2134,62 @@ export type Database = {
         }
         Relationships: []
       }
+      anonymization_logs: {
+        Row: {
+          anonymization_scope: string
+          anonymized_by: string
+          completed_at: string | null
+          error_message: string | null
+          id: string
+          mask_financials: boolean | null
+          preserve_relationships: boolean | null
+          preserve_structure: boolean | null
+          records_anonymized: Json | null
+          started_at: string | null
+          status: string
+          tables_processed: Json
+          tenant_id: string | null
+        }
+        Insert: {
+          anonymization_scope: string
+          anonymized_by: string
+          completed_at?: string | null
+          error_message?: string | null
+          id?: string
+          mask_financials?: boolean | null
+          preserve_relationships?: boolean | null
+          preserve_structure?: boolean | null
+          records_anonymized?: Json | null
+          started_at?: string | null
+          status?: string
+          tables_processed: Json
+          tenant_id?: string | null
+        }
+        Update: {
+          anonymization_scope?: string
+          anonymized_by?: string
+          completed_at?: string | null
+          error_message?: string | null
+          id?: string
+          mask_financials?: boolean | null
+          preserve_relationships?: boolean | null
+          preserve_structure?: boolean | null
+          records_anonymized?: Json | null
+          started_at?: string | null
+          status?: string
+          tables_processed?: Json
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "anonymization_logs_anonymized_by_fkey"
+            columns: ["anonymized_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -4278,6 +4334,51 @@ export type Database = {
           },
         ]
       }
+      cloud_backup_config: {
+        Row: {
+          bucket_name: string | null
+          created_at: string | null
+          encrypt_before_upload: boolean | null
+          id: string
+          is_enabled: boolean | null
+          keep_local_copy: boolean | null
+          last_sync_at: string | null
+          path_prefix: string | null
+          provider: string
+          region: string | null
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          bucket_name?: string | null
+          created_at?: string | null
+          encrypt_before_upload?: boolean | null
+          id?: string
+          is_enabled?: boolean | null
+          keep_local_copy?: boolean | null
+          last_sync_at?: string | null
+          path_prefix?: string | null
+          provider: string
+          region?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          bucket_name?: string | null
+          created_at?: string | null
+          encrypt_before_upload?: boolean | null
+          id?: string
+          is_enabled?: boolean | null
+          keep_local_copy?: boolean | null
+          last_sync_at?: string | null
+          path_prefix?: string | null
+          provider?: string
+          region?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       commission_records: {
         Row: {
           adjustment_reason: string | null
@@ -4443,6 +4544,76 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      cross_env_restore_logs: {
+        Row: {
+          backup_id: string | null
+          completed_at: string | null
+          error_message: string | null
+          id: string
+          modules_restored: Json | null
+          pre_restore_backup_id: string | null
+          restore_mode: string
+          restored_by: string
+          source_environment: string
+          started_at: string | null
+          status: string
+          target_environment: string
+          tenant_id: string | null
+        }
+        Insert: {
+          backup_id?: string | null
+          completed_at?: string | null
+          error_message?: string | null
+          id?: string
+          modules_restored?: Json | null
+          pre_restore_backup_id?: string | null
+          restore_mode: string
+          restored_by: string
+          source_environment: string
+          started_at?: string | null
+          status?: string
+          target_environment: string
+          tenant_id?: string | null
+        }
+        Update: {
+          backup_id?: string | null
+          completed_at?: string | null
+          error_message?: string | null
+          id?: string
+          modules_restored?: Json | null
+          pre_restore_backup_id?: string | null
+          restore_mode?: string
+          restored_by?: string
+          source_environment?: string
+          started_at?: string | null
+          status?: string
+          target_environment?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cross_env_restore_logs_backup_id_fkey"
+            columns: ["backup_id"]
+            isOneToOne: false
+            referencedRelation: "backup_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cross_env_restore_logs_pre_restore_backup_id_fkey"
+            columns: ["pre_restore_backup_id"]
+            isOneToOne: false
+            referencedRelation: "backup_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cross_env_restore_logs_restored_by_fkey"
+            columns: ["restored_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       custom_field_definitions: {
         Row: {
@@ -5146,6 +5317,69 @@ export type Database = {
           },
         ]
       }
+      demo_reset_logs: {
+        Row: {
+          backup_created_before: boolean | null
+          backup_id: string | null
+          created_at: string | null
+          duration_seconds: number | null
+          error_message: string | null
+          id: string
+          modules_cleared: Json
+          records_deleted: Json | null
+          reset_by: string
+          reset_type: string
+          sample_data_loaded: boolean | null
+          status: string
+          tenant_id: string | null
+        }
+        Insert: {
+          backup_created_before?: boolean | null
+          backup_id?: string | null
+          created_at?: string | null
+          duration_seconds?: number | null
+          error_message?: string | null
+          id?: string
+          modules_cleared?: Json
+          records_deleted?: Json | null
+          reset_by: string
+          reset_type: string
+          sample_data_loaded?: boolean | null
+          status?: string
+          tenant_id?: string | null
+        }
+        Update: {
+          backup_created_before?: boolean | null
+          backup_id?: string | null
+          created_at?: string | null
+          duration_seconds?: number | null
+          error_message?: string | null
+          id?: string
+          modules_cleared?: Json
+          records_deleted?: Json | null
+          reset_by?: string
+          reset_type?: string
+          sample_data_loaded?: boolean | null
+          status?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demo_reset_logs_backup_id_fkey"
+            columns: ["backup_id"]
+            isOneToOne: false
+            referencedRelation: "backup_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "demo_reset_logs_reset_by_fkey"
+            columns: ["reset_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_access_logs: {
         Row: {
           action: string
@@ -5449,6 +5683,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      environment_config: {
+        Row: {
+          allow_restore_from: string[] | null
+          allow_restore_to: string[] | null
+          created_at: string | null
+          environment_label: string
+          id: string
+          is_current: boolean | null
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          allow_restore_from?: string[] | null
+          allow_restore_to?: string[] | null
+          created_at?: string | null
+          environment_label: string
+          id?: string
+          is_current?: boolean | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          allow_restore_from?: string[] | null
+          allow_restore_to?: string[] | null
+          created_at?: string | null
+          environment_label?: string
+          id?: string
+          is_current?: boolean | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       exchange_rate_cache: {
         Row: {

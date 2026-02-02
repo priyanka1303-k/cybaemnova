@@ -26,12 +26,22 @@ import {
   RefreshCw,
   FileArchive,
   History,
+  RotateCcw,
+  Cloud,
+  EyeOff,
+  Server,
+  Sparkles,
 } from 'lucide-react';
 import { useBackupManagement, BackupJob } from '@/hooks/useBackupManagement';
+import { useAdvancedDataOperations } from '@/hooks/useAdvancedDataOperations';
 import { format, formatDistanceToNow } from 'date-fns';
 import ClearDataDialog from './ClearDataDialog';
 import RestoreDataDialog from './RestoreDataDialog';
 import CreateBackupDialog from './CreateBackupDialog';
+import DemoResetDialog from './DemoResetDialog';
+import AnonymizeDataDialog from './AnonymizeDataDialog';
+import CloudBackupConfig from './CloudBackupConfig';
+import EnvironmentConfig from './EnvironmentConfig';
 
 const formatBytes = (bytes: number | null): string => {
   if (!bytes) return 'N/A';
@@ -72,9 +82,13 @@ export default function DataManagementTab() {
     deleteBackup,
   } = useBackupManagement();
 
+  const { demoResetLogs, anonymizationLogs, envConfig } = useAdvancedDataOperations();
+  
   const [showCreateBackup, setShowCreateBackup] = useState(false);
   const [showClearData, setShowClearData] = useState(false);
   const [showRestore, setShowRestore] = useState(false);
+  const [showDemoReset, setShowDemoReset] = useState(false);
+  const [showAnonymize, setShowAnonymize] = useState(false);
   const [selectedBackup, setSelectedBackup] = useState<BackupJob | null>(null);
 
   const handleRestoreClick = (backup: BackupJob) => {
@@ -160,7 +174,7 @@ export default function DataManagementTab() {
       </div>
 
       <Tabs defaultValue="backups" className="space-y-4">
-        <TabsList>
+        <TabsList className="flex-wrap h-auto gap-1">
           <TabsTrigger value="backups" className="gap-2">
             <Database className="h-4 w-4" />
             Backups
@@ -168,6 +182,22 @@ export default function DataManagementTab() {
           <TabsTrigger value="schedule" className="gap-2">
             <Calendar className="h-4 w-4" />
             Schedule
+          </TabsTrigger>
+          <TabsTrigger value="demo" className="gap-2">
+            <RotateCcw className="h-4 w-4" />
+            Demo Reset
+          </TabsTrigger>
+          <TabsTrigger value="anonymize" className="gap-2">
+            <EyeOff className="h-4 w-4" />
+            Anonymize
+          </TabsTrigger>
+          <TabsTrigger value="cloud" className="gap-2">
+            <Cloud className="h-4 w-4" />
+            Cloud
+          </TabsTrigger>
+          <TabsTrigger value="environment" className="gap-2">
+            <Server className="h-4 w-4" />
+            Environment
           </TabsTrigger>
           <TabsTrigger value="clear" className="gap-2">
             <Trash2 className="h-4 w-4" />
@@ -395,6 +425,175 @@ export default function DataManagementTab() {
           </Card>
         </TabsContent>
 
+        {/* Demo Reset Tab */}
+        <TabsContent value="demo" className="space-y-4">
+          <Alert>
+            <Sparkles className="h-4 w-4" />
+            <AlertTitle>One-Click Demo Reset</AlertTitle>
+            <AlertDescription>
+              Instantly reset the system to a clean, demo-ready state. This clears transactional data while preserving configuration.
+            </AlertDescription>
+          </Alert>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <RotateCcw className="h-5 w-5" />
+                  Demo Reset Mode
+                </CardTitle>
+                <CardDescription>
+                  Clear all transactional data and prepare for demo
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="rounded-lg border p-4 space-y-2">
+                  <h4 className="font-medium text-sm">What gets cleared:</h4>
+                  <ul className="text-xs text-muted-foreground space-y-1">
+                    <li>• Prospects & AI Prospects</li>
+                    <li>• Leads & Deals</li>
+                    <li>• Tasks, Support, SLA Items</li>
+                    <li>• Chat messages & Call logs</li>
+                    <li>• Incentive records</li>
+                  </ul>
+                </div>
+                <div className="rounded-lg border p-4 space-y-2 bg-muted/50">
+                  <h4 className="font-medium text-sm text-primary">What stays:</h4>
+                  <ul className="text-xs text-muted-foreground space-y-1">
+                    <li>• Users, Roles, Permissions</li>
+                    <li>• Services & Workflows</li>
+                    <li>• Integrations & Settings</li>
+                    <li>• Theme & Branding</li>
+                  </ul>
+                </div>
+                <Button className="w-full" onClick={() => setShowDemoReset(true)}>
+                  <RotateCcw className="h-4 w-4 mr-2" />
+                  Start Demo Reset
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Recent Demo Resets</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ScrollArea className="h-[250px]">
+                  <div className="space-y-3">
+                    {demoResetLogs.length === 0 ? (
+                      <p className="text-sm text-muted-foreground text-center py-4">
+                        No demo resets yet
+                      </p>
+                    ) : (
+                      demoResetLogs.slice(0, 5).map((log) => (
+                        <div key={log.id} className="flex items-center gap-3 p-2 rounded-lg border">
+                          <RotateCcw className="h-4 w-4 text-primary" />
+                          <div className="flex-1">
+                            <p className="text-sm font-medium">{log.reset_type.replace('_', ' ')}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {format(new Date(log.created_at), 'MMM d, yyyy h:mm a')}
+                            </p>
+                          </div>
+                          <Badge variant="outline">{log.duration_seconds}s</Badge>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </ScrollArea>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        {/* Anonymize Tab */}
+        <TabsContent value="anonymize" className="space-y-4">
+          <Alert>
+            <EyeOff className="h-4 w-4" />
+            <AlertTitle>Data Anonymization</AlertTitle>
+            <AlertDescription>
+              Replace real PII with safe demo placeholders for training, demos, and partner previews.
+            </AlertDescription>
+          </Alert>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <EyeOff className="h-5 w-5" />
+                  Anonymize Data
+                </CardTitle>
+                <CardDescription>
+                  Replace real data with safe demo placeholders
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="rounded-lg border p-4 space-y-2">
+                  <h4 className="font-medium text-sm">Fields anonymized:</h4>
+                  <div className="grid grid-cols-2 gap-1 text-xs text-muted-foreground">
+                    <span>• Company names</span>
+                    <span>• Contact names</span>
+                    <span>• Email addresses</span>
+                    <span>• Phone numbers</span>
+                    <span>• Addresses</span>
+                    <span>• Notes & remarks</span>
+                  </div>
+                </div>
+                <div className="rounded-lg border p-4 space-y-2 bg-muted/50">
+                  <h4 className="font-medium text-sm">Example transformation:</h4>
+                  <div className="text-xs space-y-1">
+                    <p><span className="text-muted-foreground">ABC Pvt Ltd</span> → <span className="text-primary">Demo Company 01</span></p>
+                    <p><span className="text-muted-foreground">john@company.com</span> → <span className="text-primary">user01@demo.com</span></p>
+                  </div>
+                </div>
+                <Button className="w-full" onClick={() => setShowAnonymize(true)}>
+                  <EyeOff className="h-4 w-4 mr-2" />
+                  Anonymize Data
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Recent Anonymizations</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ScrollArea className="h-[250px]">
+                  <div className="space-y-3">
+                    {anonymizationLogs.length === 0 ? (
+                      <p className="text-sm text-muted-foreground text-center py-4">
+                        No anonymizations yet
+                      </p>
+                    ) : (
+                      anonymizationLogs.slice(0, 5).map((log) => (
+                        <div key={log.id} className="flex items-center gap-3 p-2 rounded-lg border">
+                          <EyeOff className="h-4 w-4 text-primary" />
+                          <div className="flex-1">
+                            <p className="text-sm font-medium">{log.anonymization_scope} scope</p>
+                            <p className="text-xs text-muted-foreground">
+                              {format(new Date(log.started_at), 'MMM d, yyyy h:mm a')}
+                            </p>
+                          </div>
+                          <Badge variant="outline">{log.status}</Badge>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </ScrollArea>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        {/* Cloud Backup Tab */}
+        <TabsContent value="cloud" className="space-y-4">
+          <CloudBackupConfig />
+        </TabsContent>
+
+        {/* Environment Tab */}
+        <TabsContent value="environment" className="space-y-4">
+          <EnvironmentConfig />
+        </TabsContent>
+
         {/* Clear Data Tab */}
         <TabsContent value="clear" className="space-y-4">
           <Alert variant="destructive">
@@ -529,6 +728,14 @@ export default function DataManagementTab() {
         open={showRestore}
         onOpenChange={setShowRestore}
         backup={selectedBackup}
+      />
+      <DemoResetDialog
+        open={showDemoReset}
+        onOpenChange={setShowDemoReset}
+      />
+      <AnonymizeDataDialog
+        open={showAnonymize}
+        onOpenChange={setShowAnonymize}
       />
     </div>
   );
