@@ -220,6 +220,59 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_form_abandonments: {
+        Row: {
+          abandoned_at: string | null
+          created_at: string | null
+          fields_filled: Json | null
+          form_id: string
+          form_name: string | null
+          id: string
+          page_url: string | null
+          prospect_id: string | null
+          recovered: boolean | null
+          recovery_attempted: boolean | null
+          recovery_email_sent_at: string | null
+          tenant_id: string | null
+        }
+        Insert: {
+          abandoned_at?: string | null
+          created_at?: string | null
+          fields_filled?: Json | null
+          form_id: string
+          form_name?: string | null
+          id?: string
+          page_url?: string | null
+          prospect_id?: string | null
+          recovered?: boolean | null
+          recovery_attempted?: boolean | null
+          recovery_email_sent_at?: string | null
+          tenant_id?: string | null
+        }
+        Update: {
+          abandoned_at?: string | null
+          created_at?: string | null
+          fields_filled?: Json | null
+          form_id?: string
+          form_name?: string | null
+          id?: string
+          page_url?: string | null
+          prospect_id?: string | null
+          recovered?: boolean | null
+          recovery_attempted?: boolean | null
+          recovery_email_sent_at?: string | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_form_abandonments_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_global_settings: {
         Row: {
           ai_enabled: boolean | null
@@ -385,6 +438,45 @@ export type Database = {
           updated_at?: string
           viewed_at?: string | null
           viewed_by?: string | null
+        }
+        Relationships: []
+      }
+      ai_outreach_sequences: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          sequence_name: string
+          sequence_type: string | null
+          steps: Json
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          sequence_name: string
+          sequence_type?: string | null
+          steps?: Json
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          sequence_name?: string
+          sequence_type?: string | null
+          steps?: Json
+          tenant_id?: string | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -821,6 +913,135 @@ export type Database = {
           },
         ]
       }
+      ai_prospect_job_changes: {
+        Row: {
+          change_type: string | null
+          created_at: string | null
+          detected_at: string | null
+          id: string
+          is_decision_maker: boolean | null
+          is_processed: boolean | null
+          new_company: string
+          new_role: string
+          person_linkedin_url: string | null
+          person_name: string
+          previous_company: string | null
+          previous_role: string | null
+          prospect_id: string | null
+          score_impact: number | null
+          signal_source: string | null
+          tenant_id: string | null
+        }
+        Insert: {
+          change_type?: string | null
+          created_at?: string | null
+          detected_at?: string | null
+          id?: string
+          is_decision_maker?: boolean | null
+          is_processed?: boolean | null
+          new_company: string
+          new_role: string
+          person_linkedin_url?: string | null
+          person_name: string
+          previous_company?: string | null
+          previous_role?: string | null
+          prospect_id?: string | null
+          score_impact?: number | null
+          signal_source?: string | null
+          tenant_id?: string | null
+        }
+        Update: {
+          change_type?: string | null
+          created_at?: string | null
+          detected_at?: string | null
+          id?: string
+          is_decision_maker?: boolean | null
+          is_processed?: boolean | null
+          new_company?: string
+          new_role?: string
+          person_linkedin_url?: string | null
+          person_name?: string
+          previous_company?: string | null
+          previous_role?: string | null
+          prospect_id?: string | null
+          score_impact?: number | null
+          signal_source?: string | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_prospect_job_changes_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_prospect_lookalikes: {
+        Row: {
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          matching_factors: Json | null
+          similarity_reasons: Json | null
+          similarity_score: number
+          source_client_id: string | null
+          source_prospect_id: string | null
+          target_prospect_id: string | null
+          tenant_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          matching_factors?: Json | null
+          similarity_reasons?: Json | null
+          similarity_score: number
+          source_client_id?: string | null
+          source_prospect_id?: string | null
+          target_prospect_id?: string | null
+          tenant_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          matching_factors?: Json | null
+          similarity_reasons?: Json | null
+          similarity_score?: number
+          source_client_id?: string | null
+          source_prospect_id?: string | null
+          target_prospect_id?: string | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_prospect_lookalikes_source_client_id_fkey"
+            columns: ["source_client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_prospect_lookalikes_source_prospect_id_fkey"
+            columns: ["source_prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_prospect_lookalikes_target_prospect_id_fkey"
+            columns: ["target_prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_prospect_outreach: {
         Row: {
           ai_generated_content: Json | null
@@ -958,6 +1179,95 @@ export type Database = {
           },
         ]
       }
+      ai_prospect_score_history: {
+        Row: {
+          budget_likelihood: number | null
+          calculated_at: string | null
+          confidence_percent: number | null
+          engagement_score: number | null
+          firmographic_score: number | null
+          id: string
+          intent_score: number | null
+          overall_score: number
+          prospect_id: string
+          score_breakdown: Json | null
+          score_reason: string | null
+          tenant_id: string | null
+          urgency_score: number | null
+        }
+        Insert: {
+          budget_likelihood?: number | null
+          calculated_at?: string | null
+          confidence_percent?: number | null
+          engagement_score?: number | null
+          firmographic_score?: number | null
+          id?: string
+          intent_score?: number | null
+          overall_score: number
+          prospect_id: string
+          score_breakdown?: Json | null
+          score_reason?: string | null
+          tenant_id?: string | null
+          urgency_score?: number | null
+        }
+        Update: {
+          budget_likelihood?: number | null
+          calculated_at?: string | null
+          confidence_percent?: number | null
+          engagement_score?: number | null
+          firmographic_score?: number | null
+          id?: string
+          intent_score?: number | null
+          overall_score?: number
+          prospect_id?: string
+          score_breakdown?: Json | null
+          score_reason?: string | null
+          tenant_id?: string | null
+          urgency_score?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_prospect_score_history_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_prospect_search_history: {
+        Row: {
+          ai_explanation: string | null
+          created_at: string | null
+          id: string
+          natural_query: string
+          parsed_filters: Json
+          result_count: number | null
+          tenant_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          ai_explanation?: string | null
+          created_at?: string | null
+          id?: string
+          natural_query: string
+          parsed_filters?: Json
+          result_count?: number | null
+          tenant_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          ai_explanation?: string | null
+          created_at?: string | null
+          id?: string
+          natural_query?: string
+          parsed_filters?: Json
+          result_count?: number | null
+          tenant_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       ai_prospect_segments: {
         Row: {
           created_at: string | null
@@ -1023,6 +1333,7 @@ export type Database = {
           ai_whatsapp_template: string | null
           assigned_at: string | null
           assigned_to: string | null
+          budget_likelihood: number | null
           business_keywords: Json | null
           call_immediately: boolean | null
           city: string | null
@@ -1046,20 +1357,25 @@ export type Database = {
           employee_size_label: string | null
           employee_size_max: number | null
           employee_size_min: number | null
+          firmographic_score: number | null
           founding_year: number | null
           has_security_concern: boolean | null
+          hot_reason: string | null
           id: string
           industry: string | null
           intent_level: Database["public"]["Enums"]["intent_level"] | null
+          intent_strength_score: number | null
           is_duplicate: boolean | null
           is_outsourcing_friendly: boolean | null
           is_verified: boolean | null
           last_activity_at: string | null
           last_enriched_at: string | null
+          last_research_at: string | null
           lead_classification:
             | Database["public"]["Enums"]["lead_classification"]
             | null
           lead_score: number | null
+          lookalike_source_id: string | null
           next_refresh_at: string | null
           primary_contact_email: string | null
           primary_contact_linkedin: string | null
@@ -1070,6 +1386,7 @@ export type Database = {
           revenue_range_label: string | null
           revenue_range_max: number | null
           revenue_range_min: number | null
+          score_confidence: number | null
           social_presence: Json | null
           source_details: string | null
           status: Database["public"]["Enums"]["ai_prospect_status"] | null
@@ -1078,7 +1395,9 @@ export type Database = {
           tech_stack: Json | null
           tenant_id: string | null
           updated_at: string | null
+          urgency_score: number | null
           website: string | null
+          website_visits_count: number | null
         }
         Insert: {
           address?: string | null
@@ -1094,6 +1413,7 @@ export type Database = {
           ai_whatsapp_template?: string | null
           assigned_at?: string | null
           assigned_to?: string | null
+          budget_likelihood?: number | null
           business_keywords?: Json | null
           call_immediately?: boolean | null
           city?: string | null
@@ -1117,20 +1437,25 @@ export type Database = {
           employee_size_label?: string | null
           employee_size_max?: number | null
           employee_size_min?: number | null
+          firmographic_score?: number | null
           founding_year?: number | null
           has_security_concern?: boolean | null
+          hot_reason?: string | null
           id?: string
           industry?: string | null
           intent_level?: Database["public"]["Enums"]["intent_level"] | null
+          intent_strength_score?: number | null
           is_duplicate?: boolean | null
           is_outsourcing_friendly?: boolean | null
           is_verified?: boolean | null
           last_activity_at?: string | null
           last_enriched_at?: string | null
+          last_research_at?: string | null
           lead_classification?:
             | Database["public"]["Enums"]["lead_classification"]
             | null
           lead_score?: number | null
+          lookalike_source_id?: string | null
           next_refresh_at?: string | null
           primary_contact_email?: string | null
           primary_contact_linkedin?: string | null
@@ -1141,6 +1466,7 @@ export type Database = {
           revenue_range_label?: string | null
           revenue_range_max?: number | null
           revenue_range_min?: number | null
+          score_confidence?: number | null
           social_presence?: Json | null
           source_details?: string | null
           status?: Database["public"]["Enums"]["ai_prospect_status"] | null
@@ -1149,7 +1475,9 @@ export type Database = {
           tech_stack?: Json | null
           tenant_id?: string | null
           updated_at?: string | null
+          urgency_score?: number | null
           website?: string | null
+          website_visits_count?: number | null
         }
         Update: {
           address?: string | null
@@ -1165,6 +1493,7 @@ export type Database = {
           ai_whatsapp_template?: string | null
           assigned_at?: string | null
           assigned_to?: string | null
+          budget_likelihood?: number | null
           business_keywords?: Json | null
           call_immediately?: boolean | null
           city?: string | null
@@ -1188,20 +1517,25 @@ export type Database = {
           employee_size_label?: string | null
           employee_size_max?: number | null
           employee_size_min?: number | null
+          firmographic_score?: number | null
           founding_year?: number | null
           has_security_concern?: boolean | null
+          hot_reason?: string | null
           id?: string
           industry?: string | null
           intent_level?: Database["public"]["Enums"]["intent_level"] | null
+          intent_strength_score?: number | null
           is_duplicate?: boolean | null
           is_outsourcing_friendly?: boolean | null
           is_verified?: boolean | null
           last_activity_at?: string | null
           last_enriched_at?: string | null
+          last_research_at?: string | null
           lead_classification?:
             | Database["public"]["Enums"]["lead_classification"]
             | null
           lead_score?: number | null
+          lookalike_source_id?: string | null
           next_refresh_at?: string | null
           primary_contact_email?: string | null
           primary_contact_linkedin?: string | null
@@ -1212,6 +1546,7 @@ export type Database = {
           revenue_range_label?: string | null
           revenue_range_max?: number | null
           revenue_range_min?: number | null
+          score_confidence?: number | null
           social_presence?: Json | null
           source_details?: string | null
           status?: Database["public"]["Enums"]["ai_prospect_status"] | null
@@ -1220,7 +1555,9 @@ export type Database = {
           tech_stack?: Json | null
           tenant_id?: string | null
           updated_at?: string | null
+          urgency_score?: number | null
           website?: string | null
+          website_visits_count?: number | null
         }
         Relationships: [
           {
@@ -1247,6 +1584,80 @@ export type Database = {
           {
             foreignKeyName: "ai_prospects_duplicate_of_id_fkey"
             columns: ["duplicate_of_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_research_jobs: {
+        Row: {
+          completed_at: string | null
+          created_at: string | null
+          error_message: string | null
+          id: string
+          job_analysis: Json | null
+          news_analysis: Json | null
+          outreach_pitch: string | null
+          pain_points_detected: Json | null
+          progress_percent: number | null
+          prospect_id: string
+          requested_by: string | null
+          research_depth: Database["public"]["Enums"]["research_depth"] | null
+          research_output: Json | null
+          service_recommendations: Json | null
+          started_at: string | null
+          status: Database["public"]["Enums"]["research_job_status"] | null
+          tenant_id: string | null
+          updated_at: string | null
+          website_analysis: Json | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          job_analysis?: Json | null
+          news_analysis?: Json | null
+          outreach_pitch?: string | null
+          pain_points_detected?: Json | null
+          progress_percent?: number | null
+          prospect_id: string
+          requested_by?: string | null
+          research_depth?: Database["public"]["Enums"]["research_depth"] | null
+          research_output?: Json | null
+          service_recommendations?: Json | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["research_job_status"] | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          website_analysis?: Json | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          job_analysis?: Json | null
+          news_analysis?: Json | null
+          outreach_pitch?: string | null
+          pain_points_detected?: Json | null
+          progress_percent?: number | null
+          prospect_id?: string
+          requested_by?: string | null
+          research_depth?: Database["public"]["Enums"]["research_depth"] | null
+          research_output?: Json | null
+          service_recommendations?: Json | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["research_job_status"] | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          website_analysis?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_research_jobs_prospect_id_fkey"
+            columns: ["prospect_id"]
             isOneToOne: false
             referencedRelation: "ai_prospects"
             referencedColumns: ["id"]
@@ -1285,6 +1696,69 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: []
+      }
+      ai_sequence_enrollments: {
+        Row: {
+          completed_at: string | null
+          created_at: string | null
+          current_step: number | null
+          enrolled_by: string | null
+          id: string
+          next_action_at: string | null
+          paused_at: string | null
+          prospect_id: string
+          reply_detected_at: string | null
+          sequence_id: string
+          status: Database["public"]["Enums"]["sequence_status"] | null
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string | null
+          current_step?: number | null
+          enrolled_by?: string | null
+          id?: string
+          next_action_at?: string | null
+          paused_at?: string | null
+          prospect_id: string
+          reply_detected_at?: string | null
+          sequence_id: string
+          status?: Database["public"]["Enums"]["sequence_status"] | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string | null
+          current_step?: number | null
+          enrolled_by?: string | null
+          id?: string
+          next_action_at?: string | null
+          paused_at?: string | null
+          prospect_id?: string
+          reply_detected_at?: string | null
+          sequence_id?: string
+          status?: Database["public"]["Enums"]["sequence_status"] | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_sequence_enrollments_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_sequence_enrollments_sequence_id_fkey"
+            columns: ["sequence_id"]
+            isOneToOne: false
+            referencedRelation: "ai_outreach_sequences"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ai_team_access: {
         Row: {
@@ -1412,6 +1886,187 @@ export type Database = {
           tenant_id?: string | null
           updated_at?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      ai_website_visits: {
+        Row: {
+          created_at: string | null
+          first_visit_at: string | null
+          id: string
+          intent_score_boost: number | null
+          ip_location: Json | null
+          is_return_visitor: boolean | null
+          last_visit_at: string | null
+          page_type: string | null
+          page_url: string
+          prospect_id: string | null
+          referrer_source: string | null
+          tenant_id: string | null
+          total_time_seconds: number | null
+          visit_count: number | null
+          visitor_company_name: string | null
+          visitor_domain: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          first_visit_at?: string | null
+          id?: string
+          intent_score_boost?: number | null
+          ip_location?: Json | null
+          is_return_visitor?: boolean | null
+          last_visit_at?: string | null
+          page_type?: string | null
+          page_url: string
+          prospect_id?: string | null
+          referrer_source?: string | null
+          tenant_id?: string | null
+          total_time_seconds?: number | null
+          visit_count?: number | null
+          visitor_company_name?: string | null
+          visitor_domain?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          first_visit_at?: string | null
+          id?: string
+          intent_score_boost?: number | null
+          ip_location?: Json | null
+          is_return_visitor?: boolean | null
+          last_visit_at?: string | null
+          page_type?: string | null
+          page_url?: string
+          prospect_id?: string | null
+          referrer_source?: string | null
+          tenant_id?: string | null
+          total_time_seconds?: number | null
+          visit_count?: number | null
+          visitor_company_name?: string | null
+          visitor_domain?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_website_visits_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_workflow_executions: {
+        Row: {
+          completed_at: string | null
+          created_at: string | null
+          entity_id: string | null
+          entity_type: string | null
+          error_message: string | null
+          id: string
+          node_results: Json | null
+          started_at: string | null
+          status:
+            | Database["public"]["Enums"]["workflow_execution_status"]
+            | null
+          tenant_id: string | null
+          trigger_data: Json
+          workflow_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          error_message?: string | null
+          id?: string
+          node_results?: Json | null
+          started_at?: string | null
+          status?:
+            | Database["public"]["Enums"]["workflow_execution_status"]
+            | null
+          tenant_id?: string | null
+          trigger_data?: Json
+          workflow_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          error_message?: string | null
+          id?: string
+          node_results?: Json | null
+          started_at?: string | null
+          status?:
+            | Database["public"]["Enums"]["workflow_execution_status"]
+            | null
+          tenant_id?: string | null
+          trigger_data?: Json
+          workflow_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_workflow_executions_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "ai_workflows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_workflows: {
+        Row: {
+          assigned_roles: string[] | null
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          edges: Json
+          id: string
+          is_system_default: boolean | null
+          last_triggered_at: string | null
+          nodes: Json
+          status: Database["public"]["Enums"]["workflow_status"] | null
+          tenant_id: string | null
+          trigger_config: Json
+          trigger_count: number | null
+          trigger_type: string
+          updated_at: string | null
+          workflow_name: string
+        }
+        Insert: {
+          assigned_roles?: string[] | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          edges?: Json
+          id?: string
+          is_system_default?: boolean | null
+          last_triggered_at?: string | null
+          nodes?: Json
+          status?: Database["public"]["Enums"]["workflow_status"] | null
+          tenant_id?: string | null
+          trigger_config?: Json
+          trigger_count?: number | null
+          trigger_type: string
+          updated_at?: string | null
+          workflow_name: string
+        }
+        Update: {
+          assigned_roles?: string[] | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          edges?: Json
+          id?: string
+          is_system_default?: boolean | null
+          last_triggered_at?: string | null
+          nodes?: Json
+          status?: Database["public"]["Enums"]["workflow_status"] | null
+          tenant_id?: string | null
+          trigger_config?: Json
+          trigger_count?: number | null
+          trigger_type?: string
+          updated_at?: string | null
+          workflow_name?: string
         }
         Relationships: []
       }
@@ -8678,6 +9333,19 @@ export type Database = {
       }
       expire_old_invite_tokens: { Args: never; Returns: undefined }
       expire_temporary_roles: { Args: never; Returns: undefined }
+      find_lookalike_prospects: {
+        Args: {
+          p_limit?: number
+          p_source_client_id?: string
+          p_source_prospect_id?: string
+        }
+        Returns: {
+          company_name: string
+          prospect_id: string
+          similarity_reasons: Json
+          similarity_score: number
+        }[]
+      }
       get_ai_usage_status: { Args: { p_user_id: string }; Returns: Json }
       get_next_sales_executive: { Args: never; Returns: string }
       get_user_effective_role: { Args: { p_user_id: string }; Returns: string }
@@ -8734,6 +9402,7 @@ export type Database = {
         }
         Returns: string
       }
+      parse_ai_search_query: { Args: { p_query: string }; Returns: Json }
       tenant_has_feature: {
         Args: { p_feature_key: string; p_tenant_id: string }
         Returns: boolean
@@ -8905,6 +9574,9 @@ export type Database = {
         | "friend_personal"
         | "marketing_campaign"
         | "other"
+      research_depth: "quick" | "deep"
+      research_job_status: "queued" | "processing" | "completed" | "failed"
+      sequence_status: "active" | "paused" | "completed" | "stopped"
       service_status_tag: "kill" | "scale" | "maintain"
       sidebar_mode: "compact" | "expanded"
       sla_status: "pending" | "on_time" | "delayed"
@@ -8934,6 +9606,12 @@ export type Database = {
         | "waiting_customer"
         | "resolved"
         | "closed"
+      workflow_execution_status:
+        | "running"
+        | "completed"
+        | "failed"
+        | "cancelled"
+      workflow_status: "draft" | "active" | "paused" | "archived"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -9244,6 +9922,9 @@ export const Constants = {
         "marketing_campaign",
         "other",
       ],
+      research_depth: ["quick", "deep"],
+      research_job_status: ["queued", "processing", "completed", "failed"],
+      sequence_status: ["active", "paused", "completed", "stopped"],
       service_status_tag: ["kill", "scale", "maintain"],
       sidebar_mode: ["compact", "expanded"],
       sla_status: ["pending", "on_time", "delayed"],
@@ -9276,6 +9957,13 @@ export const Constants = {
         "resolved",
         "closed",
       ],
+      workflow_execution_status: [
+        "running",
+        "completed",
+        "failed",
+        "cancelled",
+      ],
+      workflow_status: ["draft", "active", "paused", "archived"],
     },
   },
 } as const

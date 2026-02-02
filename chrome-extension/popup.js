@@ -307,3 +307,79 @@ function copyAIResponse() {
     document.getElementById('copy-ai-btn').textContent = '📋 Copy';
   }, 1500);
 }
+
+// NEW: Deep AI Research - triggers comprehensive company analysis
+async function runDeepResearch() {
+  const companyName = document.getElementById('company-name').value;
+  if (!companyName) {
+    showCaptureStatus('error', 'Enter company name first');
+    return;
+  }
+  
+  handleAIQuery('deep_research');
+}
+
+// NEW: Find Similar Companies (Lookalikes)
+async function findLookalikes() {
+  const companyName = document.getElementById('company-name').value;
+  const industry = document.getElementById('industry').value;
+  
+  if (!companyName) {
+    showCaptureStatus('error', 'Enter company name first');
+    return;
+  }
+  
+  handleAIQuery('find_lookalikes');
+}
+
+// NEW: Add directly to HOT leads queue
+async function addToHotLeads() {
+  const captureBtn = document.getElementById('capture-btn');
+  captureBtn.disabled = true;
+  captureBtn.textContent = '🔥 Adding to HOT...';
+  
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    
+    const prospectData = {
+      company_name: document.getElementById('company-name').value,
+      website: document.getElementById('website').value,
+      industry: document.getElementById('industry').value,
+      city: document.getElementById('location').value,
+      employee_size_label: document.getElementById('employee-size').value,
+      primary_contact_name: document.getElementById('contact-name').value,
+      primary_contact_title: document.getElementById('contact-title').value,
+      primary_contact_linkedin: document.getElementById('contact-linkedin').value,
+      primary_contact_email: document.getElementById('contact-email').value,
+      source_url: tab.url,
+      source_type: 'chrome_extension',
+      signals: extractedData.signals || [],
+      call_immediately: true,
+      lead_classification: 'hot'
+    };
+
+    const response = await fetch(`${API_BASE_URL}/extension-capture`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(prospectData)
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Failed');
+
+    showCaptureStatus('success', '🔥 Added to HOT Leads Queue!');
+  } catch (error) {
+    showCaptureStatus('error', error.message);
+  } finally {
+    captureBtn.disabled = false;
+    captureBtn.textContent = '➕ Add as New Prospect';
+  }
+}
+
+// NEW: Detect LinkedIn job changes
+async function detectJobChanges() {
+  handleAIQuery('job_change_detection');
+}

@@ -36,10 +36,13 @@ import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ImportAIProspectsDialog from '@/components/ai-prospects/ImportAIProspectsDialog';
 import AddAIProspectDialog from '@/components/ai-prospects/AddAIProspectDialog';
 import AIProspectDetailPanel from '@/components/ai-prospects/AIProspectDetailPanel';
 import DailyHotLeadsQueue from '@/components/ai-prospects/DailyHotLeadsQueue';
+import AISearchBar from '@/components/ai-prospects/AISearchBar';
+import WorkflowBuilder from '@/components/ai-prospects/WorkflowBuilder';
 
 const AIProspects: React.FC = () => {
   const { hasAIProspectingAccess, isLoading: accessLoading } = useAIAccessControl();
@@ -50,6 +53,7 @@ const AIProspects: React.FC = () => {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [selectedProspect, setSelectedProspect] = useState<AIProspect | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('prospects');
 
   const { 
     prospects, 
@@ -183,6 +187,14 @@ const AIProspects: React.FC = () => {
             </Button>
           </div>
         </div>
+
+        {/* AI Search Bar - New Feature */}
+        <AISearchBar 
+          onResultSelect={(id) => {
+            const prospect = prospects?.find(p => p.id === id);
+            if (prospect) setSelectedProspect(prospect);
+          }}
+        />
 
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
