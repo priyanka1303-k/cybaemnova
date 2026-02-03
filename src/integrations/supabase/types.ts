@@ -14823,6 +14823,14 @@ export type Database = {
         Returns: boolean
       }
       is_super_admin: { Args: { p_user_id: string }; Returns: boolean }
+      is_team_lead: {
+        Args: { _team_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_team_member: {
+        Args: { _team_id: string; _user_id: string }
+        Returns: boolean
+      }
       log_chat_action: {
         Args: {
           p_action_type: string
