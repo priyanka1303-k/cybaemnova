@@ -4,8 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FileText, Loader2, Send } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import { FileText, Loader2, Send, Eye, Globe, Lock, AlertCircle } from 'lucide-react';
 import { useInvoices } from '@/hooks/useInvoices';
+import { useUsers } from '@/hooks/useUsers';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency, formatDate } from '@/lib/formatters';
@@ -25,12 +29,18 @@ const InvoiceDialog: React.FC<InvoiceDialogProps> = ({ closure, trigger }) => {
   const [amount, setAmount] = useState(closure.amount.toString());
   const [taxAmount, setTaxAmount] = useState('0');
   const [notes, setNotes] = useState('');
+  const [internalNotes, setInternalNotes] = useState('');
   const [dueDate, setDueDate] = useState('');
+  const [shareWithClient, setShareWithClient] = useState(false);
+  const [invoiceOwnerId, setInvoiceOwnerId] = useState('');
   const { invoices, isLoading, createInvoice, markAsSent } = useInvoices(closure.id);
+  const { users } = useUsers();
   const { toast } = useToast();
 
   const handleCreate = async () => {
     try {
+      const { data: userData } = await supabase.auth.getUser();
+      
       await createInvoice.mutateAsync({
         closure_id: closure.id,
         amount: parseInt(amount),
@@ -38,20 +48,83 @@ const InvoiceDialog: React.FC<InvoiceDialogProps> = ({ closure, trigger }) => {
         due_date: dueDate || undefined,
         notes: notes || undefined,
       });
+
+      // Update invoice with sharing settings
+      if (invoiceOwnerId || !shareWithClient) {
+        const { data: latestInvoice } = await supabase
+          .from('invoices')
+          .select('id')
+          .eq('closure_id', closure.id)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .single();
+
+        if (latestInvoice) {
+          await supabase
+            .from('invoices')
+            .update({
+              share_with_client: shareWithClient,
+              invoice_owner_id: invoiceOwnerId || userData?.user?.id,
+              internal_notes: internalNotes || null,
+            })
+            .eq('id', latestInvoice.id);
+
+          // Log audit
+          await supabase.from('invoice_audit_log').insert({
+            invoice_id: latestInvoice.id,
+            action_type: 'created',
+            action_by: userData?.user?.id,
+            new_values: {
+              amount: parseInt(amount),
+              share_with_client: shareWithClient,
+              invoice_owner_id: invoiceOwnerId,
+            },
+          });
+        }
+      }
+
       setOpen(false);
+      resetForm();
     } catch (error) {
       // Error handled by hook
     }
   };
 
+  const resetForm = () => {
+    setAmount(closure.amount.toString());
+    setTaxAmount('0');
+    setNotes('');
+    setInternalNotes('');
+    setDueDate('');
+    setShareWithClient(false);
+    setInvoiceOwnerId('');
+  };
+
   const handleSendInvoice = async (invoiceId: string) => {
+    // Check if sharing is allowed
+    const invoice = invoices.find(i => i.id === invoiceId);
+    if (!invoice) return;
+
+    // Check share_with_client flag
+    const { data: invoiceData } = await supabase
+      .from('invoices')
+      .select('share_with_client')
+      .eq('id', invoiceId)
+      .single();
+
+    if (!invoiceData?.share_with_client) {
+      toast({ 
+        title: 'Sharing not allowed', 
+        description: 'Please enable "Share with Client" before sending', 
+        variant: 'destructive' 
+      });
+      return;
+    }
+
     if (!closure.client_email) {
       toast({ title: 'No email address', description: 'Client email is required', variant: 'destructive' });
       return;
     }
-
-    const invoice = invoices.find(i => i.id === invoiceId);
-    if (!invoice) return;
 
     try {
       // Send email with invoice
@@ -88,11 +161,52 @@ const InvoiceDialog: React.FC<InvoiceDialogProps> = ({ closure, trigger }) => {
         },
       });
 
-      // Mark as sent
+      // Mark as sent and update shared status
+      await supabase
+        .from('invoices')
+        .update({
+          status: 'sent',
+          sent_at: new Date().toISOString(),
+          shared_at: new Date().toISOString(),
+          shared_via: 'email',
+        })
+        .eq('id', invoiceId);
+
+      // Log audit
+      const { data: userData } = await supabase.auth.getUser();
+      await supabase.from('invoice_audit_log').insert({
+        invoice_id: invoiceId,
+        action_type: 'sent',
+        action_by: userData?.user?.id,
+        notes: `Invoice sent to ${closure.client_email}`,
+      });
+
       await markAsSent.mutateAsync(invoiceId);
       toast({ title: 'Invoice sent successfully' });
     } catch (error: any) {
       toast({ title: 'Failed to send invoice', description: error.message, variant: 'destructive' });
+    }
+  };
+
+  const toggleShareStatus = async (invoiceId: string, currentStatus: boolean) => {
+    try {
+      await supabase
+        .from('invoices')
+        .update({ share_with_client: !currentStatus })
+        .eq('id', invoiceId);
+
+      const { data: userData } = await supabase.auth.getUser();
+      await supabase.from('invoice_audit_log').insert({
+        invoice_id: invoiceId,
+        action_type: 'updated',
+        action_by: userData?.user?.id,
+        new_values: { share_with_client: !currentStatus },
+        notes: `Sharing ${!currentStatus ? 'enabled' : 'disabled'}`,
+      });
+
+      toast({ title: `Sharing ${!currentStatus ? 'enabled' : 'disabled'}` });
+    } catch (error: any) {
+      toast({ title: 'Failed to update', description: error.message, variant: 'destructive' });
     }
   };
 
@@ -129,7 +243,7 @@ const InvoiceDialog: React.FC<InvoiceDialogProps> = ({ closure, trigger }) => {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText className="w-5 h-5" />
@@ -146,13 +260,36 @@ const InvoiceDialog: React.FC<InvoiceDialogProps> = ({ closure, trigger }) => {
                 {invoices.map((inv) => (
                   <div key={inv.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
                     <div>
-                      <div className="font-medium">Invoice #{inv.invoice_number}</div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium">Invoice #{inv.invoice_number}</span>
+                        <Badge variant="outline" className="text-xs">
+                          {inv.status}
+                        </Badge>
+                        {(inv as any).share_with_client ? (
+                          <Badge variant="outline" className="text-xs text-green-600 border-green-300">
+                            <Globe className="w-3 h-3 mr-1" />
+                            Shareable
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="text-xs text-orange-600 border-orange-300">
+                            <Lock className="w-3 h-3 mr-1" />
+                            Internal
+                          </Badge>
+                        )}
+                      </div>
                       <div className="text-sm text-muted-foreground">
-                        {formatCurrency(inv.total_amount)} • {inv.status}
+                        {formatCurrency(inv.total_amount)}
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      {inv.status === 'draft' && (
+                      <Button 
+                        size="sm" 
+                        variant="ghost"
+                        onClick={() => toggleShareStatus(inv.id, (inv as any).share_with_client || false)}
+                      >
+                        {(inv as any).share_with_client ? <Lock className="w-3 h-3" /> : <Globe className="w-3 h-3" />}
+                      </Button>
+                      {inv.status === 'draft' && (inv as any).share_with_client && (
                         <Button size="sm" variant="outline" onClick={() => handleSendInvoice(inv.id)}>
                           <Send className="w-3 h-3 mr-1" />
                           Send
@@ -193,17 +330,34 @@ const InvoiceDialog: React.FC<InvoiceDialogProps> = ({ closure, trigger }) => {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label>Due Date</Label>
-              <Input
-                type="date"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-              />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Due Date</Label>
+                <Input
+                  type="date"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Invoice Owner</Label>
+                <Select value={invoiceOwnerId} onValueChange={setInvoiceOwnerId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Assign to..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {users.map((user) => (
+                      <SelectItem key={user.id} value={user.id}>
+                        {user.full_name || user.email}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
             <div className="space-y-2">
-              <Label>Notes</Label>
+              <Label>Notes (visible to client)</Label>
               <Textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
@@ -211,6 +365,39 @@ const InvoiceDialog: React.FC<InvoiceDialogProps> = ({ closure, trigger }) => {
                 rows={2}
               />
             </div>
+
+            <div className="space-y-2">
+              <Label>Internal Notes (not visible to client)</Label>
+              <Textarea
+                value={internalNotes}
+                onChange={(e) => setInternalNotes(e.target.value)}
+                placeholder="Internal notes..."
+                rows={2}
+              />
+            </div>
+
+            {/* Share Control - CRITICAL */}
+            <div className="flex items-center justify-between p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+              <div>
+                <Label className="text-base font-medium">Share with Client?</Label>
+                <p className="text-sm text-muted-foreground">
+                  If disabled, invoice remains internal only
+                </p>
+              </div>
+              <Switch
+                checked={shareWithClient}
+                onCheckedChange={setShareWithClient}
+              />
+            </div>
+
+            {!shareWithClient && (
+              <div className="flex items-start gap-2 p-3 bg-muted border rounded-lg">
+                <AlertCircle className="w-4 h-4 text-muted-foreground mt-0.5" />
+                <p className="text-sm text-muted-foreground">
+                  Invoice will be created but NOT shared with the client until you explicitly enable sharing.
+                </p>
+              </div>
+            )}
 
             <div className="bg-muted p-3 rounded-lg">
               <div className="flex justify-between font-medium">

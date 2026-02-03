@@ -1,0 +1,215 @@
+import React from 'react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { 
+  Building2, 
+  Phone, 
+  Mail, 
+  Calendar, 
+  FileText,
+  CreditCard,
+  Pencil,
+  Truck,
+  DollarSign,
+} from 'lucide-react';
+import { formatDate, formatPhone, formatCurrency } from '@/lib/formatters';
+import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS } from '@/types/crm';
+import StatusBadge from '@/components/common/StatusBadge';
+import QuotationListCard from '@/components/quotations/QuotationListCard';
+import InvoiceDialog from '@/components/invoices/InvoiceDialog';
+import PaymentDialog from '@/components/payments/PaymentDialog';
+
+interface ClosureDetailSheetProps {
+  closure: any;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onEdit: () => void;
+  isDeliveryRole?: boolean;
+}
+
+const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
+  closure,
+  open,
+  onOpenChange,
+  onEdit,
+  isDeliveryRole = false,
+}) => {
+  if (!closure) return null;
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
+        <SheetHeader className="pb-4">
+          <div className="flex items-center justify-between">
+            <SheetTitle className="flex items-center gap-2">
+              <Building2 className="w-5 h-5" />
+              Deal #{closure.deal_number}
+            </SheetTitle>
+            <StatusBadge 
+              status={PAYMENT_STATUS_LABELS[closure.payment_status as keyof typeof PAYMENT_STATUS_LABELS]} 
+              variant={closure.payment_status === 'received' ? 'success' : 'warning'} 
+            />
+          </div>
+        </SheetHeader>
+
+        <div className="space-y-6">
+          {/* Quick Actions */}
+          {!isDeliveryRole && (
+            <div className="flex gap-2 flex-wrap">
+              <Button variant="outline" size="sm" onClick={onEdit}>
+                <Pencil className="w-4 h-4 mr-2" />
+                Edit
+              </Button>
+              <PaymentDialog closure={closure} trigger={
+                <Button variant="outline" size="sm">
+                  <CreditCard className="w-4 h-4 mr-2" />
+                  Payment
+                </Button>
+              } />
+              <InvoiceDialog closure={closure} trigger={
+                <Button variant="outline" size="sm">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Invoice
+                </Button>
+              } />
+            </div>
+          )}
+
+          <Tabs defaultValue="details">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="details">Details</TabsTrigger>
+              <TabsTrigger value="quotations">Quotations</TabsTrigger>
+              <TabsTrigger value="invoices">Invoices</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="details" className="space-y-4 mt-4">
+              {/* Business Info */}
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-medium">Business Information</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <Building2 className="w-4 h-4 text-muted-foreground" />
+                    <span className="font-medium">{closure.business_name}</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Phone className="w-4 h-4 text-muted-foreground" />
+                    <span>{formatPhone(closure.mobile)}</span>
+                  </div>
+                  {closure.client_email && (
+                    <div className="flex items-center gap-3">
+                      <Mail className="w-4 h-4 text-muted-foreground" />
+                      <span>{closure.client_email}</span>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Deal Details - Hidden for delivery */}
+              {!isDeliveryRole && (
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm font-medium">Deal Details</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <span className="text-muted-foreground">Category</span>
+                        <p className="font-medium">
+                          {CLIENT_CATEGORY_LABELS[closure.client_category as keyof typeof CLIENT_CATEGORY_LABELS]}
+                        </p>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Created</span>
+                        <p className="font-medium">{formatDate(closure.created_at)}</p>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Amount</span>
+                        <p className="font-medium text-lg">{formatCurrency(closure.amount)}</p>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Payment Status</span>
+                        <p className="font-medium">
+                          {PAYMENT_STATUS_LABELS[closure.payment_status as keyof typeof PAYMENT_STATUS_LABELS]}
+                        </p>
+                      </div>
+                    </div>
+                    {closure.remarks && (
+                      <div className="pt-2 border-t">
+                        <span className="text-sm text-muted-foreground">Remarks</span>
+                        <p className="mt-1 text-sm">{closure.remarks}</p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Delivery Status */}
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-medium flex items-center gap-2">
+                    <Truck className="w-4 h-4" />
+                    Delivery Status
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {closure.delivery_owner_id ? (
+                    <Badge className="bg-green-100 text-green-700">
+                      Delivery Assigned
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline">
+                      Pending Assignment
+                    </Badge>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="quotations" className="mt-4">
+              <QuotationListCard
+                closureId={closure.id}
+                businessName={closure.business_name}
+                contactEmail={closure.client_email}
+                contactPhone={closure.mobile}
+                expectedAmount={closure.amount}
+                canCreate={!isDeliveryRole}
+              />
+            </TabsContent>
+
+            <TabsContent value="invoices" className="mt-4">
+              {isDeliveryRole ? (
+                <Card>
+                  <CardContent className="py-8 text-center text-muted-foreground">
+                    <FileText className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                    <p>Invoice access restricted</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <Card>
+                  <CardContent className="py-4">
+                    <InvoiceDialog 
+                      closure={closure} 
+                      trigger={
+                        <Button className="w-full">
+                          <FileText className="w-4 h-4 mr-2" />
+                          Manage Invoices
+                        </Button>
+                      }
+                    />
+                  </CardContent>
+                </Card>
+              )}
+            </TabsContent>
+          </Tabs>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+};
+
+export default ClosureDetailSheet;

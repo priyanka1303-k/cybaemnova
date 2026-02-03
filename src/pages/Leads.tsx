@@ -5,14 +5,16 @@ import { useOwnershipAccess } from '@/hooks/useOwnershipAccess';
 import { useServices } from '@/hooks/useServices';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import StatusBadge from '@/components/common/StatusBadge';
 import TableSearchFilter, { FilterConfig, ActiveFilter } from '@/components/common/TableSearchFilter';
 import { formatDate, formatPhone } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CLIENT_CATEGORY_LABELS, CALL_STATUS_LABELS } from '@/types/crm';
-import { Loader2, Pencil, ArrowRightCircle, Lock, ChevronUp, ChevronDown } from 'lucide-react';
+import { Loader2, Pencil, ArrowRightCircle, Lock, ChevronUp, ChevronDown, FileText, Eye } from 'lucide-react';
 import AddLeadDialog from '@/components/leads/AddLeadDialog';
 import EditLeadDialog from '@/components/leads/EditLeadDialog';
 import ConvertToClosureDialog from '@/components/leads/ConvertToClosureDialog';
+import LeadDetailSheet from '@/components/leads/LeadDetailSheet';
 
 const Leads: React.FC = () => {
   const { leads, isLoading, updateLead } = useLeads();
@@ -20,6 +22,7 @@ const Leads: React.FC = () => {
   const { services } = useServices();
   const [editingLead, setEditingLead] = useState<any>(null);
   const [convertingLead, setConvertingLead] = useState<any>(null);
+  const [selectedLead, setSelectedLead] = useState<any>(null);
   
   // Search and filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -220,23 +223,35 @@ const Leads: React.FC = () => {
                 <SortableHeader field="business_name">Business</SortableHeader>
                 <SortableHeader field="contact_person">Contact</SortableHeader>
                 <SortableHeader field="lead_source">Source</SortableHeader>
-                <SortableHeader field="client_category">Category</SortableHeader>
                 <SortableHeader field="call_status">Status</SortableHeader>
                 <TableHead className="table-header">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredLeads.map((lead) => (
-                <TableRow key={lead.id}>
+                <TableRow 
+                  key={lead.id} 
+                  className="cursor-pointer hover:bg-muted/50"
+                  onClick={() => setSelectedLead(lead)}
+                >
                   <TableCell className="font-medium">#{lead.lead_number}</TableCell>
                   <TableCell>{formatDate(lead.created_at)}</TableCell>
-                  <TableCell>{lead.business_name}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      {lead.business_name}
+                      {lead.quotation_requested && (
+                        <Badge variant="outline" className="text-xs">
+                          <FileText className="w-3 h-3 mr-1" />
+                          Quotation
+                        </Badge>
+                      )}
+                    </div>
+                  </TableCell>
                   <TableCell>
                     <div>{lead.contact_person}</div>
                     <div className="text-xs text-muted-foreground">{formatPhone(lead.mobile)}</div>
                   </TableCell>
                   <TableCell>{LEAD_SOURCE_LABELS[lead.lead_source as keyof typeof LEAD_SOURCE_LABELS]}</TableCell>
-                  <TableCell>{CLIENT_CATEGORY_LABELS[lead.client_category as keyof typeof CLIENT_CATEGORY_LABELS]}</TableCell>
                   <TableCell>
                     <StatusBadge 
                       status={CALL_STATUS_LABELS[lead.call_status as keyof typeof CALL_STATUS_LABELS]} 
@@ -244,7 +259,15 @@ const Leads: React.FC = () => {
                     />
                   </TableCell>
                   <TableCell>
-                    <div className="flex gap-2">
+                    <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        onClick={() => setSelectedLead(lead)}
+                        title="View Details"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </Button>
                       <Button 
                         size="sm" 
                         variant="ghost" 
@@ -257,7 +280,7 @@ const Leads: React.FC = () => {
                         <Button 
                           size="sm" 
                           variant="ghost"
-                          className="text-success hover:text-success"
+                          className="text-green-600 hover:text-green-700"
                           onClick={() => setConvertingLead(lead)}
                           title="Convert to Deal"
                         >
@@ -270,7 +293,7 @@ const Leads: React.FC = () => {
               ))}
               {filteredLeads.length === 0 && !isLoading && (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                     {searchQuery || activeFilters.length > 0 
                       ? 'No matching leads found. Try adjusting your filters.'
                       : 'No leads yet. Add your first lead!'}
@@ -288,6 +311,21 @@ const Leads: React.FC = () => {
           Showing {filteredLeads.length} of {leads?.length || 0} leads
         </div>
       )}
+
+      {/* Lead Detail Sheet */}
+      <LeadDetailSheet
+        lead={selectedLead}
+        open={!!selectedLead}
+        onOpenChange={(open) => !open && setSelectedLead(null)}
+        onEdit={() => {
+          setEditingLead(selectedLead);
+          setSelectedLead(null);
+        }}
+        onConvert={() => {
+          setConvertingLead(selectedLead);
+          setSelectedLead(null);
+        }}
+      />
 
       {editingLead && (
         <EditLeadDialog 
