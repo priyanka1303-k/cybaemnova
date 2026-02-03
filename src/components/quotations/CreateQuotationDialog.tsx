@@ -6,13 +6,15 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { Loader2, FileText, Plus, Trash2 } from 'lucide-react';
+import { Loader2, FileText, Plus, Trash2, Sparkles } from 'lucide-react';
 import { useQuotations, QuotationLineItem } from '@/hooks/useQuotations';
 import { useUsers } from '@/hooks/useUsers';
 import { useServices } from '@/hooks/useServices';
+import { useAIPricing } from '@/hooks/useAIPricing';
 import { CURRENCY_OPTIONS } from '@/types/crm';
 import { formatCurrency } from '@/lib/formatters';
 import { MultiSelect } from '@/components/ui/multi-select';
+import AIPricingAdvisor from './AIPricingAdvisor';
 
 interface CreateQuotationDialogProps {
   open: boolean;
