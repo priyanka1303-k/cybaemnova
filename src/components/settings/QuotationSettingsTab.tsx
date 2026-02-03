@@ -7,7 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Loader2, Save, Hash, Building2, FileText } from 'lucide-react';
+import { Loader2, Save, Hash, Building2, FileText, LayoutTemplate } from 'lucide-react';
 import { useQuotationNumberConfig, useDiscountMatrix, DiscountRule } from '@/hooks/useQuotationGovernance';
 import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -16,6 +16,8 @@ import QuotationSlaSettings from '@/components/quotations/QuotationSlaSettings';
 import PricingGuardrailsConfig from '@/components/quotations/PricingGuardrailsConfig';
 import RevenueLeakagePanel from '@/components/quotations/RevenueLeakagePanel';
 import TCTemplatesConfig from '@/components/quotations/TCTemplatesConfig';
+import ServiceTemplatesConfig from '@/components/quotations/ServiceTemplatesConfig';
+import QuotationApprovalQueue from '@/components/quotations/QuotationApprovalQueue';
 
 const ROLE_OPTIONS = [
   { value: 'sales_executive', label: 'Sales Executive' },
@@ -125,20 +127,30 @@ const QuotationSettingsTab: React.FC = () => {
   }
 
   return (
-    <Tabs defaultValue="numbering" className="space-y-6">
-      <TabsList className="grid w-full grid-cols-6">
-        <TabsTrigger value="numbering">Numbering</TabsTrigger>
-        <TabsTrigger value="discounts">Discounts</TabsTrigger>
-        <TabsTrigger value="sla">SLA</TabsTrigger>
-        <TabsTrigger value="pricing">Pricing</TabsTrigger>
-        <TabsTrigger value="terms">T&C Templates</TabsTrigger>
-        <TabsTrigger value="leakage">Revenue Alerts</TabsTrigger>
-      </TabsList>
+    <div className="space-y-6">
+      {/* Pending Approvals Card at top */}
+      <QuotationApprovalQueue />
 
-      {/* T&C Templates Tab */}
-      <TabsContent value="terms">
-        <TCTemplatesConfig />
-      </TabsContent>
+      <Tabs defaultValue="numbering" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-7">
+          <TabsTrigger value="numbering">Numbering</TabsTrigger>
+          <TabsTrigger value="discounts">Discounts</TabsTrigger>
+          <TabsTrigger value="sla">SLA</TabsTrigger>
+          <TabsTrigger value="pricing">Pricing</TabsTrigger>
+          <TabsTrigger value="terms">T&C</TabsTrigger>
+          <TabsTrigger value="templates">Templates</TabsTrigger>
+          <TabsTrigger value="leakage">Revenue</TabsTrigger>
+        </TabsList>
+
+        {/* Service Templates Tab */}
+        <TabsContent value="templates">
+          <ServiceTemplatesConfig />
+        </TabsContent>
+
+        {/* T&C Templates Tab */}
+        <TabsContent value="terms">
+          <TCTemplatesConfig />
+        </TabsContent>
 
       {/* Numbering Tab */}
       <TabsContent value="numbering" className="space-y-6">
@@ -415,7 +427,8 @@ const QuotationSettingsTab: React.FC = () => {
       <TabsContent value="leakage">
         <RevenueLeakagePanel />
       </TabsContent>
-    </Tabs>
+      </Tabs>
+    </div>
   );
 };
 
