@@ -1,8 +1,9 @@
-import { formatCurrency, formatDate } from './formatters';
+import { formatDate } from './formatters';
 
 export interface QuotationPdfData {
   quotationNumber: string;
   title?: string;
+  subject?: string;
   createdAt: string;
   validTill?: string;
   status: string;
@@ -19,6 +20,7 @@ export interface QuotationPdfData {
   contactEmail?: string;
   contactPhone?: string;
   clientAddress?: string;
+  clientCountry?: string;
   clientGst?: string;
   
   // Pricing
@@ -29,8 +31,11 @@ export interface QuotationPdfData {
     unit_price: number;
     total: number;
   }>;
-  amount: number;
+  subtotal: number;
+  discountPercent?: number;
   discountAmount: number;
+  taxPercent?: number;
+  taxType?: string;
   taxAmount: number;
   totalAmount: number;
   currency: string;
@@ -60,20 +65,15 @@ export const formatCurrencyWithSymbol = (amount: number, currency: string): stri
 };
 
 export const generateQuotationHtml = (data: QuotationPdfData): string => {
-  const symbol = getCurrencySymbol(data.currency);
-  
-  const lineItemsHtml = data.lineItems.map(item => `
+  const lineItemsHtml = data.lineItems.map((item, index) => `
     <tr>
-      <td style="padding: 12px; border-bottom: 1px solid #e5e7eb;">${item.description}</td>
-      <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: center;">${item.quantity}</td>
-      <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: right;">${formatCurrencyWithSymbol(item.unit_price, data.currency)}</td>
-      <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: right; font-weight: 500;">${formatCurrencyWithSymbol(item.total, data.currency)}</td>
+      <td style="padding: 14px 12px; border-bottom: 1px solid #e5e7eb; color: #374151;">${index + 1}</td>
+      <td style="padding: 14px 12px; border-bottom: 1px solid #e5e7eb; color: #1f2937;">${item.description}</td>
+      <td style="padding: 14px 12px; border-bottom: 1px solid #e5e7eb; text-align: center; color: #374151;">${item.quantity}</td>
+      <td style="padding: 14px 12px; border-bottom: 1px solid #e5e7eb; text-align: right; color: #374151;">${formatCurrencyWithSymbol(item.unit_price, data.currency)}</td>
+      <td style="padding: 14px 12px; border-bottom: 1px solid #e5e7eb; text-align: right; font-weight: 600; color: #1f2937;">${formatCurrencyWithSymbol(item.total, data.currency)}</td>
     </tr>
   `).join('');
-
-  const servicesHtml = data.services.length > 0 
-    ? `<p style="margin: 0; color: #6b7280;"><strong>Services:</strong> ${data.services.join(', ')}</p>` 
-    : '';
 
   return `
 <!DOCTYPE html>
@@ -226,12 +226,11 @@ export const generateQuotationHtml = (data: QuotationPdfData): string => {
     ${data.clientGst ? `<p style="margin: 5px 0;"><strong>GST:</strong> ${data.clientGst}</p>` : ''}
   </div>
 
-  ${servicesHtml}
-
   ${data.lineItems.length > 0 ? `
   <table>
     <thead>
       <tr>
+        <th style="width: 40px;">#</th>
         <th>Description</th>
         <th style="text-align: center; width: 80px;">Qty</th>
         <th style="text-align: right; width: 120px;">Unit Price</th>
@@ -247,7 +246,7 @@ export const generateQuotationHtml = (data: QuotationPdfData): string => {
   <div class="totals">
     <div class="total-row">
       <span class="total-label">Subtotal:</span>
-      <span class="total-value">${formatCurrencyWithSymbol(data.amount, data.currency)}</span>
+      <span class="total-value">${formatCurrencyWithSymbol(data.subtotal, data.currency)}</span>
     </div>
     ${data.discountAmount > 0 ? `
     <div class="total-row" style="color: #16a34a;">

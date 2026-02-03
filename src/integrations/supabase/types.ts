@@ -4168,6 +4168,166 @@ export type Database = {
           },
         ]
       }
+      client_data_audit_log: {
+        Row: {
+          change_reason: string | null
+          change_source: string
+          change_type: string
+          changed_by: string
+          client_id: string
+          created_at: string
+          id: string
+          ip_address: string | null
+          new_values: Json
+          old_values: Json
+          source_entity_id: string | null
+          tenant_id: string | null
+        }
+        Insert: {
+          change_reason?: string | null
+          change_source: string
+          change_type: string
+          changed_by: string
+          client_id: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          new_values?: Json
+          old_values?: Json
+          source_entity_id?: string | null
+          tenant_id?: string | null
+        }
+        Update: {
+          change_reason?: string | null
+          change_source?: string
+          change_type?: string
+          changed_by?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          new_values?: Json
+          old_values?: Json
+          source_entity_id?: string | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_data_audit_log_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "client_data_audit_log_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_data_audit_log_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_data_update_requests: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          client_id: string
+          created_at: string
+          id: string
+          new_values: Json
+          old_values: Json
+          rejection_reason: string | null
+          request_type: string
+          requested_by: string | null
+          source_entity_id: string | null
+          source_entity_type: string
+          status: string
+          tenant_id: string | null
+          update_scope: string
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          client_id: string
+          created_at?: string
+          id?: string
+          new_values?: Json
+          old_values?: Json
+          rejection_reason?: string | null
+          request_type?: string
+          requested_by?: string | null
+          source_entity_id?: string | null
+          source_entity_type: string
+          status?: string
+          tenant_id?: string | null
+          update_scope?: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          client_id?: string
+          created_at?: string
+          id?: string
+          new_values?: Json
+          old_values?: Json
+          rejection_reason?: string | null
+          request_type?: string
+          requested_by?: string | null
+          source_entity_id?: string | null
+          source_entity_type?: string
+          status?: string
+          tenant_id?: string | null
+          update_scope?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_data_update_requests_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "client_data_update_requests_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_data_update_requests_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_data_update_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "client_data_update_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_details: {
         Row: {
           business_description: string | null
@@ -4393,6 +4553,7 @@ export type Database = {
       }
       clients: {
         Row: {
+          address: string | null
           assigned_relationship_manager_id: string | null
           average_deal_size: number | null
           avg_payment_delay_days: number | null
@@ -4416,6 +4577,7 @@ export type Database = {
           merged_into_client_id: string | null
           mobile: string
           payment_reliability_score: number | null
+          postal_code: string | null
           preferred_currency: string | null
           primary_sales_executive_id: string | null
           purchase_frequency_per_year: number | null
@@ -4430,6 +4592,7 @@ export type Database = {
           website_url: string | null
         }
         Insert: {
+          address?: string | null
           assigned_relationship_manager_id?: string | null
           average_deal_size?: number | null
           avg_payment_delay_days?: number | null
@@ -4453,6 +4616,7 @@ export type Database = {
           merged_into_client_id?: string | null
           mobile: string
           payment_reliability_score?: number | null
+          postal_code?: string | null
           preferred_currency?: string | null
           primary_sales_executive_id?: string | null
           purchase_frequency_per_year?: number | null
@@ -4467,6 +4631,7 @@ export type Database = {
           website_url?: string | null
         }
         Update: {
+          address?: string | null
           assigned_relationship_manager_id?: string | null
           average_deal_size?: number | null
           avg_payment_delay_days?: number | null
@@ -4490,6 +4655,7 @@ export type Database = {
           merged_into_client_id?: string | null
           mobile?: string
           payment_reliability_score?: number | null
+          postal_code?: string | null
           preferred_currency?: string | null
           primary_sales_executive_id?: string | null
           purchase_frequency_per_year?: number | null
@@ -10505,6 +10671,60 @@ export type Database = {
         }
         Relationships: []
       }
+      quotation_tc_templates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          is_default: boolean
+          template_content: string
+          template_name: string
+          tenant_id: string | null
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          template_content: string
+          template_name: string
+          tenant_id?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          template_content?: string
+          template_name?: string
+          tenant_id?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotation_tc_templates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "quotation_tc_templates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quotation_versions: {
         Row: {
           change_summary: string | null
@@ -10569,9 +10789,17 @@ export type Database = {
           approval_required_reason: string | null
           approval_status: string | null
           business_name: string
+          client_address: string | null
+          client_country: string | null
           client_id: string | null
           client_notes: string | null
+          client_tax_id: string | null
+          client_tax_type: string | null
           closure_id: string | null
+          company_address: string | null
+          company_gst: string | null
+          company_logo_url: string | null
+          company_name: string | null
           contact_email: string | null
           contact_person: string | null
           contact_phone: string | null
@@ -10588,8 +10816,11 @@ export type Database = {
           formatted_number: string | null
           id: string
           internal_notes: string | null
+          is_client_data_local_copy: boolean | null
           lead_id: string | null
           line_items: Json | null
+          line_items_total: number | null
+          local_client_snapshot: Json | null
           payment_link: string | null
           payment_link_type: string | null
           quotation_number: number
@@ -10604,7 +10835,11 @@ export type Database = {
           sla_status: string | null
           sla_warning_sent: boolean | null
           status: Database["public"]["Enums"]["quotation_status"] | null
+          subject: string | null
+          subtotal_amount: number | null
           tax_amount: number | null
+          tc_template_id: string | null
+          tc_version: number | null
           tenant_id: string | null
           terms_conditions: string | null
           title: string | null
@@ -10618,9 +10853,17 @@ export type Database = {
           approval_required_reason?: string | null
           approval_status?: string | null
           business_name: string
+          client_address?: string | null
+          client_country?: string | null
           client_id?: string | null
           client_notes?: string | null
+          client_tax_id?: string | null
+          client_tax_type?: string | null
           closure_id?: string | null
+          company_address?: string | null
+          company_gst?: string | null
+          company_logo_url?: string | null
+          company_name?: string | null
           contact_email?: string | null
           contact_person?: string | null
           contact_phone?: string | null
@@ -10637,8 +10880,11 @@ export type Database = {
           formatted_number?: string | null
           id?: string
           internal_notes?: string | null
+          is_client_data_local_copy?: boolean | null
           lead_id?: string | null
           line_items?: Json | null
+          line_items_total?: number | null
+          local_client_snapshot?: Json | null
           payment_link?: string | null
           payment_link_type?: string | null
           quotation_number?: number
@@ -10653,7 +10899,11 @@ export type Database = {
           sla_status?: string | null
           sla_warning_sent?: boolean | null
           status?: Database["public"]["Enums"]["quotation_status"] | null
+          subject?: string | null
+          subtotal_amount?: number | null
           tax_amount?: number | null
+          tc_template_id?: string | null
+          tc_version?: number | null
           tenant_id?: string | null
           terms_conditions?: string | null
           title?: string | null
@@ -10667,9 +10917,17 @@ export type Database = {
           approval_required_reason?: string | null
           approval_status?: string | null
           business_name?: string
+          client_address?: string | null
+          client_country?: string | null
           client_id?: string | null
           client_notes?: string | null
+          client_tax_id?: string | null
+          client_tax_type?: string | null
           closure_id?: string | null
+          company_address?: string | null
+          company_gst?: string | null
+          company_logo_url?: string | null
+          company_name?: string | null
           contact_email?: string | null
           contact_person?: string | null
           contact_phone?: string | null
@@ -10686,8 +10944,11 @@ export type Database = {
           formatted_number?: string | null
           id?: string
           internal_notes?: string | null
+          is_client_data_local_copy?: boolean | null
           lead_id?: string | null
           line_items?: Json | null
+          line_items_total?: number | null
+          local_client_snapshot?: Json | null
           payment_link?: string | null
           payment_link_type?: string | null
           quotation_number?: number
@@ -10702,7 +10963,11 @@ export type Database = {
           sla_status?: string | null
           sla_warning_sent?: boolean | null
           status?: Database["public"]["Enums"]["quotation_status"] | null
+          subject?: string | null
+          subtotal_amount?: number | null
           tax_amount?: number | null
+          tc_template_id?: string | null
+          tc_version?: number | null
           tenant_id?: string | null
           terms_conditions?: string | null
           title?: string | null
@@ -10773,6 +11038,13 @@ export type Database = {
             columns: ["quotation_owner_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotations_tc_template_id_fkey"
+            columns: ["tc_template_id"]
+            isOneToOne: false
+            referencedRelation: "quotation_tc_templates"
             referencedColumns: ["id"]
           },
         ]
