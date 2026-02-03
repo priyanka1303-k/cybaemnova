@@ -28,6 +28,7 @@ import {
   GitBranch,
   AlertTriangle,
   FileCheck,
+  Download,
 } from 'lucide-react';
 import { useQuotations, Quotation, QuotationStatus } from '@/hooks/useQuotations';
 import { useQuotationApprovals } from '@/hooks/useQuotationGovernance';
@@ -37,6 +38,8 @@ import CreateQuotationDialog from './CreateQuotationDialog';
 import QuotationAuditDialog from './QuotationAuditDialog';
 import QuotationVersionHistory from './QuotationVersionHistory';
 import ProformaInvoiceList from './ProformaInvoiceList';
+import QuotationSlaBadge from './QuotationSlaBadge';
+import QuotationPdfActions from './QuotationPdfActions';
 
 interface QuotationListCardProps {
   leadId?: string;
@@ -221,6 +224,15 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
                       </Badge>
                     )}
                     
+                    {/* SLA Badge */}
+                    {quotation.sla_deadline && (
+                      <QuotationSlaBadge
+                        slaStatus={quotation.sla_status as any}
+                        slaDeadline={quotation.sla_deadline}
+                        currentStageEnteredAt={quotation.current_stage_entered_at}
+                      />
+                    )}
+                    
                     {quotation.discount_percent > 0 && (
                       <Badge 
                         variant="outline" 
@@ -256,6 +268,9 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2">
+                  {/* PDF Actions */}
+                  <QuotationPdfActions quotation={quotation} compact />
+                  
                   {/* Quick assign */}
                   <Select
                     value={quotation.quotation_owner_id || ''}

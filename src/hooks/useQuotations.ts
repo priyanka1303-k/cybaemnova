@@ -56,6 +56,12 @@ export interface Quotation {
   terms_conditions: string | null;
   created_at: string;
   updated_at: string;
+  // SLA fields
+  sla_status: string | null;
+  current_stage_entered_at: string | null;
+  sla_deadline: string | null;
+  sla_warning_sent: boolean | null;
+  sla_breach_sent: boolean | null;
   // Joined data
   quotation_owner?: { id: string; full_name: string; email: string } | null;
   creator?: { id: string; full_name: string; email: string } | null;

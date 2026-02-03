@@ -2888,6 +2888,95 @@ export type Database = {
         }
         Relationships: []
       }
+      billing_sop_checklist: {
+        Row: {
+          closure_id: string | null
+          created_at: string | null
+          deal_financially_closed: boolean | null
+          deal_financially_closed_at: string | null
+          deal_financially_closed_by: string | null
+          id: string
+          invoice_generated: boolean | null
+          invoice_generated_at: string | null
+          invoice_status_updated: boolean | null
+          invoice_status_updated_at: string | null
+          invoice_status_updated_by: string | null
+          invoice_system: string | null
+          notes: string | null
+          payment_amount: number | null
+          payment_collected: boolean | null
+          payment_collected_at: string | null
+          proforma_issued: boolean | null
+          proforma_issued_at: string | null
+          proforma_issued_by: string | null
+          quotation_approved: boolean | null
+          quotation_approved_at: string | null
+          quotation_approved_by: string | null
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          closure_id?: string | null
+          created_at?: string | null
+          deal_financially_closed?: boolean | null
+          deal_financially_closed_at?: string | null
+          deal_financially_closed_by?: string | null
+          id?: string
+          invoice_generated?: boolean | null
+          invoice_generated_at?: string | null
+          invoice_status_updated?: boolean | null
+          invoice_status_updated_at?: string | null
+          invoice_status_updated_by?: string | null
+          invoice_system?: string | null
+          notes?: string | null
+          payment_amount?: number | null
+          payment_collected?: boolean | null
+          payment_collected_at?: string | null
+          proforma_issued?: boolean | null
+          proforma_issued_at?: string | null
+          proforma_issued_by?: string | null
+          quotation_approved?: boolean | null
+          quotation_approved_at?: string | null
+          quotation_approved_by?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          closure_id?: string | null
+          created_at?: string | null
+          deal_financially_closed?: boolean | null
+          deal_financially_closed_at?: string | null
+          deal_financially_closed_by?: string | null
+          id?: string
+          invoice_generated?: boolean | null
+          invoice_generated_at?: string | null
+          invoice_status_updated?: boolean | null
+          invoice_status_updated_at?: string | null
+          invoice_status_updated_by?: string | null
+          invoice_system?: string | null
+          notes?: string | null
+          payment_amount?: number | null
+          payment_collected?: boolean | null
+          payment_collected_at?: string | null
+          proforma_issued?: boolean | null
+          proforma_issued_at?: string | null
+          proforma_issued_by?: string | null
+          quotation_approved?: boolean | null
+          quotation_approved_at?: string | null
+          quotation_approved_by?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_sop_checklist_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: true
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       branch_incentive_rules: {
         Row: {
           base_plan_id: string | null
@@ -4170,6 +4259,7 @@ export type Database = {
           assigned_relationship_manager_id: string | null
           average_deal_size: number | null
           avg_payment_delay_days: number | null
+          billing_address: Json | null
           business_name: string
           city: string | null
           client_age_months: number | null
@@ -4177,6 +4267,7 @@ export type Database = {
           clv_trend: string | null
           company_size: string | null
           contact_person: string | null
+          country: string | null
           created_at: string | null
           email: string | null
           first_purchase_date: string | null
@@ -4188,9 +4279,13 @@ export type Database = {
           merged_into_client_id: string | null
           mobile: string
           payment_reliability_score: number | null
+          preferred_currency: string | null
           primary_sales_executive_id: string | null
           purchase_frequency_per_year: number | null
+          state_province: string | null
           status: string | null
+          tax_id: string | null
+          tax_type: string | null
           tenant_id: string | null
           total_deals_count: number | null
           total_revenue_collected: number | null
@@ -4201,6 +4296,7 @@ export type Database = {
           assigned_relationship_manager_id?: string | null
           average_deal_size?: number | null
           avg_payment_delay_days?: number | null
+          billing_address?: Json | null
           business_name: string
           city?: string | null
           client_age_months?: number | null
@@ -4208,6 +4304,7 @@ export type Database = {
           clv_trend?: string | null
           company_size?: string | null
           contact_person?: string | null
+          country?: string | null
           created_at?: string | null
           email?: string | null
           first_purchase_date?: string | null
@@ -4219,9 +4316,13 @@ export type Database = {
           merged_into_client_id?: string | null
           mobile: string
           payment_reliability_score?: number | null
+          preferred_currency?: string | null
           primary_sales_executive_id?: string | null
           purchase_frequency_per_year?: number | null
+          state_province?: string | null
           status?: string | null
+          tax_id?: string | null
+          tax_type?: string | null
           tenant_id?: string | null
           total_deals_count?: number | null
           total_revenue_collected?: number | null
@@ -4232,6 +4333,7 @@ export type Database = {
           assigned_relationship_manager_id?: string | null
           average_deal_size?: number | null
           avg_payment_delay_days?: number | null
+          billing_address?: Json | null
           business_name?: string
           city?: string | null
           client_age_months?: number | null
@@ -4239,6 +4341,7 @@ export type Database = {
           clv_trend?: string | null
           company_size?: string | null
           contact_person?: string | null
+          country?: string | null
           created_at?: string | null
           email?: string | null
           first_purchase_date?: string | null
@@ -4250,9 +4353,13 @@ export type Database = {
           merged_into_client_id?: string | null
           mobile?: string
           payment_reliability_score?: number | null
+          preferred_currency?: string | null
           primary_sales_executive_id?: string | null
           purchase_frequency_per_year?: number | null
+          state_province?: string | null
           status?: string | null
+          tax_id?: string | null
+          tax_type?: string | null
           tenant_id?: string | null
           total_deals_count?: number | null
           total_revenue_collected?: number | null
@@ -4806,6 +4913,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      currency_exchange_rates: {
+        Row: {
+          base_currency: string
+          created_at: string | null
+          exchange_rate: number
+          fetched_at: string | null
+          id: string
+          source: string | null
+          target_currency: string
+          tenant_id: string | null
+        }
+        Insert: {
+          base_currency?: string
+          created_at?: string | null
+          exchange_rate: number
+          fetched_at?: string | null
+          id?: string
+          source?: string | null
+          target_currency: string
+          tenant_id?: string | null
+        }
+        Update: {
+          base_currency?: string
+          created_at?: string | null
+          exchange_rate?: number
+          fetched_at?: string | null
+          id?: string
+          source?: string | null
+          target_currency?: string
+          tenant_id?: string | null
+        }
+        Relationships: []
       }
       custom_field_definitions: {
         Row: {
@@ -9981,6 +10121,108 @@ export type Database = {
         }
         Relationships: []
       }
+      quotation_pricing_violations: {
+        Row: {
+          approval_status: string | null
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string | null
+          guardrail_price: number | null
+          id: string
+          notes: string | null
+          quotation_id: string | null
+          quoted_price: number | null
+          requires_approval: boolean | null
+          service_id: string | null
+          tenant_id: string | null
+          variance_percent: number | null
+          violation_type: string
+        }
+        Insert: {
+          approval_status?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string | null
+          guardrail_price?: number | null
+          id?: string
+          notes?: string | null
+          quotation_id?: string | null
+          quoted_price?: number | null
+          requires_approval?: boolean | null
+          service_id?: string | null
+          tenant_id?: string | null
+          variance_percent?: number | null
+          violation_type: string
+        }
+        Update: {
+          approval_status?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string | null
+          guardrail_price?: number | null
+          id?: string
+          notes?: string | null
+          quotation_id?: string | null
+          quoted_price?: number | null
+          requires_approval?: boolean | null
+          service_id?: string | null
+          tenant_id?: string | null
+          variance_percent?: number | null
+          violation_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotation_pricing_violations_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "quotations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotation_pricing_violations_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quotation_sla_config: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          sla_hours: number
+          stage_from: string
+          stage_to: string
+          tenant_id: string | null
+          updated_at: string | null
+          warning_hours: number
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          sla_hours?: number
+          stage_from: string
+          stage_to: string
+          tenant_id?: string | null
+          updated_at?: string | null
+          warning_hours?: number
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          sla_hours?: number
+          stage_from?: string
+          stage_to?: string
+          tenant_id?: string | null
+          updated_at?: string | null
+          warning_hours?: number
+        }
+        Relationships: []
+      }
       quotation_versions: {
         Row: {
           change_summary: string | null
@@ -10054,6 +10296,7 @@ export type Database = {
           created_at: string | null
           created_by: string
           currency: string | null
+          current_stage_entered_at: string | null
           current_version: number | null
           discount_amount: number | null
           discount_approved: boolean | null
@@ -10074,6 +10317,10 @@ export type Database = {
           share_with_client: boolean | null
           shared_at: string | null
           shared_via: string | null
+          sla_breach_sent: boolean | null
+          sla_deadline: string | null
+          sla_status: string | null
+          sla_warning_sent: boolean | null
           status: Database["public"]["Enums"]["quotation_status"] | null
           tax_amount: number | null
           tenant_id: string | null
@@ -10098,6 +10345,7 @@ export type Database = {
           created_at?: string | null
           created_by: string
           currency?: string | null
+          current_stage_entered_at?: string | null
           current_version?: number | null
           discount_amount?: number | null
           discount_approved?: boolean | null
@@ -10118,6 +10366,10 @@ export type Database = {
           share_with_client?: boolean | null
           shared_at?: string | null
           shared_via?: string | null
+          sla_breach_sent?: boolean | null
+          sla_deadline?: string | null
+          sla_status?: string | null
+          sla_warning_sent?: boolean | null
           status?: Database["public"]["Enums"]["quotation_status"] | null
           tax_amount?: number | null
           tenant_id?: string | null
@@ -10142,6 +10394,7 @@ export type Database = {
           created_at?: string | null
           created_by?: string
           currency?: string | null
+          current_stage_entered_at?: string | null
           current_version?: number | null
           discount_amount?: number | null
           discount_approved?: boolean | null
@@ -10162,6 +10415,10 @@ export type Database = {
           share_with_client?: boolean | null
           shared_at?: string | null
           shared_via?: string | null
+          sla_breach_sent?: boolean | null
+          sla_deadline?: string | null
+          sla_status?: string | null
+          sla_warning_sent?: boolean | null
           status?: Database["public"]["Enums"]["quotation_status"] | null
           tax_amount?: number | null
           tenant_id?: string | null
@@ -10485,6 +10742,78 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      revenue_leakage_alerts: {
+        Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          alert_type: string
+          created_at: string | null
+          currency: string | null
+          details: Json | null
+          entity_id: string
+          entity_reference: string | null
+          entity_type: string
+          estimated_value: number | null
+          id: string
+          is_acknowledged: boolean | null
+          is_resolved: boolean | null
+          message: string
+          owner_user_id: string | null
+          resolution_notes: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          severity: string
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type: string
+          created_at?: string | null
+          currency?: string | null
+          details?: Json | null
+          entity_id: string
+          entity_reference?: string | null
+          entity_type: string
+          estimated_value?: number | null
+          id?: string
+          is_acknowledged?: boolean | null
+          is_resolved?: boolean | null
+          message: string
+          owner_user_id?: string | null
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type?: string
+          created_at?: string | null
+          currency?: string | null
+          details?: Json | null
+          entity_id?: string
+          entity_reference?: string | null
+          entity_type?: string
+          estimated_value?: number | null
+          id?: string
+          is_acknowledged?: boolean | null
+          is_resolved?: boolean | null
+          message?: string
+          owner_user_id?: string | null
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       role_feature_permissions: {
         Row: {
@@ -11052,6 +11381,62 @@ export type Database = {
           },
           {
             foreignKeyName: "service_performance_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_pricing_guardrails: {
+        Row: {
+          approval_role: string | null
+          created_at: string | null
+          currency: string
+          id: string
+          is_active: boolean | null
+          maximum_price: number | null
+          minimum_price: number
+          recommended_max: number | null
+          recommended_min: number | null
+          requires_approval_below_min: boolean | null
+          service_id: string | null
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          approval_role?: string | null
+          created_at?: string | null
+          currency?: string
+          id?: string
+          is_active?: boolean | null
+          maximum_price?: number | null
+          minimum_price: number
+          recommended_max?: number | null
+          recommended_min?: number | null
+          requires_approval_below_min?: boolean | null
+          service_id?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          approval_role?: string | null
+          created_at?: string | null
+          currency?: string
+          id?: string
+          is_active?: boolean | null
+          maximum_price?: number | null
+          minimum_price?: number
+          recommended_max?: number | null
+          recommended_min?: number | null
+          requires_approval_below_min?: boolean | null
+          service_id?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_pricing_guardrails_service_id_fkey"
             columns: ["service_id"]
             isOneToOne: false
             referencedRelation: "services"
@@ -13269,6 +13654,7 @@ export type Database = {
         Args: { p_client_id: string; p_tenant_id: string }
         Returns: Json
       }
+      check_revenue_leakage: { Args: never; Returns: undefined }
       check_service_dependencies: {
         Args: { p_service_id: string }
         Returns: {
