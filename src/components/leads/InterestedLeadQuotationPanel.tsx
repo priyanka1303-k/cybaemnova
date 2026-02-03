@@ -5,12 +5,11 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
 import { FileText, User, Calendar, Sparkles, AlertCircle } from 'lucide-react';
 import { useUsers } from '@/hooks/useUsers';
 import { useLeads } from '@/hooks/useLeads';
-import CreateQuotationDialog from '@/components/quotations/CreateQuotationDialog';
 import QuotationListCard from '@/components/quotations/QuotationListCard';
+import QuotationApprovalQueue from '@/components/quotations/QuotationApprovalQueue';
 
 interface InterestedLeadQuotationPanelProps {
   lead: {
@@ -37,7 +36,6 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
   const [quotationRequested, setQuotationRequested] = useState(lead.quotation_requested || false);
   const [quotationOwnerId, setQuotationOwnerId] = useState(lead.quotation_owner_id || '');
   const [expectedQuotationDate, setExpectedQuotationDate] = useState(lead.expected_quotation_date || '');
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   // Only show this panel for "interested" leads
@@ -163,33 +161,23 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
 
       {/* Quotation List */}
       {quotationRequested && (
-        <QuotationListCard
-          leadId={lead.id}
-          businessName={lead.business_name}
-          contactPerson={lead.contact_person}
-          contactEmail={lead.email}
-          contactPhone={lead.mobile}
-          expectedAmount={lead.expected_amount}
-          expectedCurrency={lead.expected_currency}
-          interestedServices={lead.interested_services}
-          canCreate={true}
-        />
+        <>
+          <QuotationListCard
+            leadId={lead.id}
+            businessName={lead.business_name}
+            contactPerson={lead.contact_person}
+            contactEmail={lead.email}
+            contactPhone={lead.mobile}
+            expectedAmount={lead.expected_amount}
+            expectedCurrency={lead.expected_currency}
+            interestedServices={lead.interested_services}
+            canCreate={true}
+          />
+          
+          {/* Pending Approvals */}
+          <QuotationApprovalQueue />
+        </>
       )}
-
-      <CreateQuotationDialog
-        open={createDialogOpen}
-        onOpenChange={setCreateDialogOpen}
-        leadId={lead.id}
-        defaultData={{
-          business_name: lead.business_name,
-          contact_person: lead.contact_person,
-          contact_email: lead.email,
-          contact_phone: lead.mobile,
-          expected_amount: lead.expected_amount,
-          expected_currency: lead.expected_currency,
-          interested_services: lead.interested_services,
-        }}
-      />
     </div>
   );
 };

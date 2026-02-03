@@ -1,7 +1,7 @@
 import React from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield, Palette, Chrome, Sparkles, Linkedin, Database, Search } from 'lucide-react';
+import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield, Palette, Chrome, Sparkles, Linkedin, Database, Search, FileText } from 'lucide-react';
 import { OrganizationSettingsTab } from '@/components/settings/OrganizationSettingsTab';
 import { ServicesSettingsTab } from '@/components/settings/ServicesSettingsTab';
 import { IndustriesSettingsTab } from '@/components/settings/IndustriesSettingsTab';
@@ -17,6 +17,7 @@ import ExtensionSettingsTab from '@/components/settings/ExtensionSettingsTab';
 import LinkedInSettingsTab from '@/components/settings/LinkedInSettingsTab';
 import DataManagementTab from '@/components/settings/DataManagementTab';
 import { SearchAnalyticsTab } from '@/components/settings/SearchAnalyticsTab';
+import QuotationSettingsTab from '@/components/settings/QuotationSettingsTab';
 
 const Settings = () => {
   return (
@@ -91,6 +92,10 @@ const Settings = () => {
               <Search className="h-4 w-4" />
               Search Analytics
             </TabsTrigger>
+            <TabsTrigger value="quotations" className="flex items-center gap-2">
+              <FileText className="h-4 w-4" />
+              Quotations
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="organization">
@@ -151,6 +156,10 @@ const Settings = () => {
 
           <TabsContent value="search-analytics">
             <SearchAnalyticsTab />
+          </TabsContent>
+
+          <TabsContent value="quotations">
+            <QuotationSettingsTab />
           </TabsContent>
         </Tabs>
       </div>

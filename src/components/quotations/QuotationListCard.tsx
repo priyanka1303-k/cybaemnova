@@ -25,12 +25,18 @@ import {
   Clock,
   Eye,
   History,
+  GitBranch,
+  AlertTriangle,
+  FileCheck,
 } from 'lucide-react';
 import { useQuotations, Quotation, QuotationStatus } from '@/hooks/useQuotations';
+import { useQuotationApprovals } from '@/hooks/useQuotationGovernance';
 import { useUsers } from '@/hooks/useUsers';
 import { formatCurrency, formatDate } from '@/lib/formatters';
 import CreateQuotationDialog from './CreateQuotationDialog';
 import QuotationAuditDialog from './QuotationAuditDialog';
+import QuotationVersionHistory from './QuotationVersionHistory';
+import ProformaInvoiceList from './ProformaInvoiceList';
 
 interface QuotationListCardProps {
   leadId?: string;
@@ -44,15 +50,27 @@ interface QuotationListCardProps {
   expectedCurrency?: string;
   interestedServices?: string[];
   canCreate?: boolean;
+  showProformas?: boolean;
 }
 
 const STATUS_CONFIG: Record<QuotationStatus, { label: string; color: string; icon: React.ReactNode }> = {
-  draft: { label: 'Draft', color: 'bg-gray-100 text-gray-700', icon: <FileText className="w-3 h-3" /> },
-  sent: { label: 'Sent', color: 'bg-blue-100 text-blue-700', icon: <Send className="w-3 h-3" /> },
-  revised: { label: 'Revised', color: 'bg-amber-100 text-amber-700', icon: <Clock className="w-3 h-3" /> },
-  approved: { label: 'Approved', color: 'bg-green-100 text-green-700', icon: <CheckCircle className="w-3 h-3" /> },
-  rejected: { label: 'Rejected', color: 'bg-red-100 text-red-700', icon: <XCircle className="w-3 h-3" /> },
-  expired: { label: 'Expired', color: 'bg-gray-100 text-gray-500', icon: <Clock className="w-3 h-3" /> },
+  draft: { label: 'Draft', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300', icon: <FileText className="w-3 h-3" /> },
+  sent: { label: 'Sent', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300', icon: <Send className="w-3 h-3" /> },
+  revised: { label: 'Revised', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300', icon: <Clock className="w-3 h-3" /> },
+  approved: { label: 'Approved', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300', icon: <CheckCircle className="w-3 h-3" /> },
+  rejected: { label: 'Rejected', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300', icon: <XCircle className="w-3 h-3" /> },
+  expired: { label: 'Expired', color: 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400', icon: <Clock className="w-3 h-3" /> },
+};
+
+const APPROVAL_STATUS_CONFIG: Record<string, { label: string; color: string }> = {
+  draft: { label: 'Draft', color: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' },
+  pending_approval: { label: 'Pending Approval', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300' },
+  approved: { label: 'Approved', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' },
+  rejected: { label: 'Rejected', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' },
+  sent_to_client: { label: 'Sent to Client', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300' },
+  revised: { label: 'Revised', color: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300' },
+  expired: { label: 'Expired', color: 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400' },
+  converted: { label: 'Converted', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' },
 };
 
 const QuotationListCard: React.FC<QuotationListCardProps> = ({
@@ -67,18 +85,25 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
   expectedCurrency,
   interestedServices,
   canCreate = true,
+  showProformas = false,
 }) => {
   const { quotations, isLoading, shareQuotation, updateStatus, assignQuotation } = useQuotations(
     leadId,
     closureId,
     clientId
   );
+  const { requestApproval } = useQuotationApprovals();
   const { users } = useUsers();
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [auditDialogOpen, setAuditDialogOpen] = useState(false);
+  const [versionDialogOpen, setVersionDialogOpen] = useState(false);
   const [selectedQuotationId, setSelectedQuotationId] = useState<string | null>(null);
 
   const handleShare = async (quotation: Quotation, channel: 'email' | 'portal' | 'whatsapp') => {
+    // Check if quotation requires approval and is not approved
+    if (quotation.requires_approval && quotation.approval_status !== 'approved') {
+      return; // Cannot share unapproved quotation
+    }
     await shareQuotation.mutateAsync({ id: quotation.id, channel });
   };
 
@@ -90,9 +115,24 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
     await assignQuotation.mutateAsync({ id: quotationId, ownerId });
   };
 
+  const handleRequestApproval = async (quotation: Quotation, type: 'quotation' | 'discount') => {
+    await requestApproval.mutateAsync({
+      quotation_id: quotation.id,
+      approval_type: type,
+      discount_percent: type === 'discount' ? quotation.discount_percent : undefined,
+      original_amount: quotation.amount,
+      discounted_amount: quotation.total_amount,
+    });
+  };
+
   const openAuditLog = (quotationId: string) => {
     setSelectedQuotationId(quotationId);
     setAuditDialogOpen(true);
+  };
+
+  const openVersionHistory = (quotationId: string) => {
+    setSelectedQuotationId(quotationId);
+    setVersionDialogOpen(true);
   };
 
   if (isLoading) {
@@ -138,31 +178,64 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
             quotations.map((quotation) => (
               <div
                 key={quotation.id}
-                className="flex items-center justify-between p-4 bg-muted/50 rounded-lg border"
+                className="flex flex-col md:flex-row md:items-center justify-between p-4 bg-muted/50 rounded-lg border gap-3"
               >
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium">#{quotation.quotation_number}</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium font-mono">
+                      {quotation.formatted_number || `#${quotation.quotation_number}`}
+                    </span>
                     {quotation.title && (
                       <span className="text-muted-foreground">- {quotation.title}</span>
                     )}
-                    <Badge className={STATUS_CONFIG[quotation.status].color}>
-                      {STATUS_CONFIG[quotation.status].icon}
-                      <span className="ml-1">{STATUS_CONFIG[quotation.status].label}</span>
+                    {quotation.current_version > 1 && (
+                      <Badge variant="outline" className="text-xs">
+                        <GitBranch className="w-3 h-3 mr-1" />
+                        v{quotation.current_version}
+                      </Badge>
+                    )}
+                  </div>
+                  
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge className={STATUS_CONFIG[quotation.status]?.color || 'bg-muted'}>
+                      {STATUS_CONFIG[quotation.status]?.icon}
+                      <span className="ml-1">{STATUS_CONFIG[quotation.status]?.label}</span>
                     </Badge>
+                    
+                    {quotation.approval_status && quotation.approval_status !== 'draft' && (
+                      <Badge className={APPROVAL_STATUS_CONFIG[quotation.approval_status]?.color || 'bg-muted'}>
+                        {quotation.approval_status === 'pending_approval' && <AlertTriangle className="w-3 h-3 mr-1" />}
+                        {APPROVAL_STATUS_CONFIG[quotation.approval_status]?.label}
+                      </Badge>
+                    )}
+                    
                     {quotation.share_with_client ? (
-                      <Badge variant="outline" className="text-green-600 border-green-300">
+                      <Badge variant="outline" className="text-green-600 border-green-300 dark:text-green-400 dark:border-green-700">
                         <Globe className="w-3 h-3 mr-1" />
                         Shared
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="text-amber-600 border-amber-300">
+                      <Badge variant="outline" className="text-amber-600 border-amber-300 dark:text-amber-400 dark:border-amber-700">
                         <Eye className="w-3 h-3 mr-1" />
                         Internal Only
                       </Badge>
                     )}
+                    
+                    {quotation.discount_percent > 0 && (
+                      <Badge 
+                        variant="outline" 
+                        className={quotation.discount_approved 
+                          ? 'text-green-600 border-green-300 dark:text-green-400 dark:border-green-700' 
+                          : 'text-red-600 border-red-300 dark:text-red-400 dark:border-red-700'
+                        }
+                      >
+                        {quotation.discount_percent}% off
+                        {quotation.discount_approved && <CheckCircle className="w-3 h-3 ml-1" />}
+                      </Badge>
+                    )}
                   </div>
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                  
+                  <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                     <span className="font-medium text-foreground">
                       {formatCurrency(quotation.total_amount)}
                     </span>
@@ -207,8 +280,26 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      {/* Share options - only if not already shared */}
-                      {!quotation.share_with_client && (
+                      {/* Approval Actions */}
+                      {quotation.approval_status === 'draft' && (
+                        <>
+                          <DropdownMenuItem onClick={() => handleRequestApproval(quotation, 'quotation')}>
+                            <FileCheck className="w-4 h-4 mr-2" />
+                            Request Approval
+                          </DropdownMenuItem>
+                          {quotation.discount_percent > 0 && !quotation.discount_approved && (
+                            <DropdownMenuItem onClick={() => handleRequestApproval(quotation, 'discount')}>
+                              <AlertTriangle className="w-4 h-4 mr-2" />
+                              Request Discount Approval
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuSeparator />
+                        </>
+                      )}
+                      
+                      {/* Share options - only if approved or no approval required */}
+                      {!quotation.share_with_client && 
+                       (quotation.approval_status === 'approved' || !quotation.requires_approval) && (
                         <>
                           <DropdownMenuItem onClick={() => handleShare(quotation, 'email')}>
                             <Mail className="w-4 h-4 mr-2" />
@@ -247,6 +338,10 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
                       )}
                       
                       <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={() => openVersionHistory(quotation.id)}>
+                        <GitBranch className="w-4 h-4 mr-2" />
+                        Version History
+                      </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => openAuditLog(quotation.id)}>
                         <History className="w-4 h-4 mr-2" />
                         View Audit Log
@@ -259,6 +354,15 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
           )}
         </CardContent>
       </Card>
+
+      {/* Proforma Invoices Section */}
+      {showProformas && quotations.some(q => q.approval_status === 'approved') && (
+        <ProformaInvoiceList
+          quotationId={quotations.find(q => q.approval_status === 'approved')?.id}
+          closureId={closureId}
+          canCreateFromQuotation={true}
+        />
+      )}
 
       <CreateQuotationDialog
         open={createDialogOpen}
@@ -280,6 +384,12 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
       <QuotationAuditDialog
         open={auditDialogOpen}
         onOpenChange={setAuditDialogOpen}
+        quotationId={selectedQuotationId}
+      />
+
+      <QuotationVersionHistory
+        open={versionDialogOpen}
+        onOpenChange={setVersionDialogOpen}
         quotationId={selectedQuotationId}
       />
     </>
