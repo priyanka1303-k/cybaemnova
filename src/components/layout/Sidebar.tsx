@@ -68,11 +68,14 @@ const allNavItems: NavItem[] = [
 ];
 
 // Role-based default nav items (fallback if access control not loaded)
-// SECURITY: Clients hidden from Sales/Branch Manager - they only see clients linked to their deals
+// SECURITY FIX: Clients menu is HIDDEN from Sales and Branch Manager
+// They can ONLY see client details via assigned leads, deals, or deliveries
 const defaultNavByRole: Record<string, string[]> = {
   admin: allNavItems.map(i => i.path),
+  // REMOVED: '/clients' from branch_manager - they should NOT see global client list
   branch_manager: ['/dashboard', '/prospects', '/calling', '/leads', '/closures', '/delivery', '/performance', '/incentives', '/team-directory'],
   delivery: ['/dashboard', '/delivery', '/team-directory'],
+  // REMOVED: '/clients' from sales_executive - they should NOT see global client list
   sales_executive: ['/dashboard', '/prospects', '/calling', '/leads', '/closures', '/tasks', '/team-directory'],
   client: ['/dashboard'],
 };
@@ -102,6 +105,13 @@ const Sidebar: React.FC = () => {
     return allNavItems.filter(item => {
       // Always show dashboard
       if (item.path === '/dashboard') return true;
+      
+      // SECURITY FIX: Explicitly hide Clients from non-admin roles
+      // Sales and Branch Manager can ONLY see clients via their assigned deals/leads
+      if (item.path === '/clients') {
+        // Only admin can see clients list
+        return false; // Will be handled by admin check above
+      }
       
       // Check AI-specific access control
       if (item.path === '/ai-research') {

@@ -11,6 +11,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import {
   FileText,
   Plus,
   MoreHorizontal,
@@ -29,12 +35,14 @@ import {
   AlertTriangle,
   FileCheck,
   Download,
+  Edit,
 } from 'lucide-react';
 import { useQuotations, Quotation, QuotationStatus } from '@/hooks/useQuotations';
 import { useQuotationApprovals } from '@/hooks/useQuotationGovernance';
 import { useUsers } from '@/hooks/useUsers';
 import { formatCurrency, formatDate } from '@/lib/formatters';
 import CreateQuotationDialog from './CreateQuotationDialog';
+import EditQuotationDialog from './EditQuotationDialog';
 import QuotationAuditDialog from './QuotationAuditDialog';
 import QuotationVersionHistory from './QuotationVersionHistory';
 import ProformaInvoiceList from './ProformaInvoiceList';
@@ -98,9 +106,25 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
   const { requestApproval } = useQuotationApprovals();
   const { users } = useUsers();
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editingQuotation, setEditingQuotation] = useState<Quotation | null>(null);
   const [auditDialogOpen, setAuditDialogOpen] = useState(false);
   const [versionDialogOpen, setVersionDialogOpen] = useState(false);
   const [selectedQuotationId, setSelectedQuotationId] = useState<string | null>(null);
+
+  // Check if quotation can be edited
+  // Editable if: Draft, Rejected, or Revision Requested
+  // NOT editable if: Approved, Accepted by Client
+  const canEditQuotation = (q: Quotation) => {
+    const editableStatuses: QuotationStatus[] = ['draft', 'rejected', 'revised'];
+    const isApprovedOrAccepted = q.approval_status === 'approved' || q.approval_status === 'sent_to_client';
+    return editableStatuses.includes(q.status) && !isApprovedOrAccepted;
+  };
+
+  const openEditDialog = (quotation: Quotation) => {
+    setEditingQuotation(quotation);
+    setEditDialogOpen(true);
+  };
 
   const handleShare = async (quotation: Quotation, channel: 'email' | 'portal' | 'whatsapp') => {
     // Check if quotation requires approval and is not approved
@@ -268,6 +292,29 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2">
+                  {/* Edit Button - visible when editable */}
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => openEditDialog(quotation)}
+                          disabled={!canEditQuotation(quotation)}
+                        >
+                          <Edit className="w-4 h-4 mr-1" />
+                          Edit
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        {canEditQuotation(quotation) 
+                          ? 'Edit quotation details' 
+                          : `Cannot edit - ${quotation.status === 'approved' ? 'Quotation is approved' : 'Quotation is ' + quotation.status}`
+                        }
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                  
                   {/* PDF Actions */}
                   <QuotationPdfActions quotation={quotation} compact />
                   
@@ -395,6 +442,18 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
           interested_services: interestedServices,
         }}
       />
+
+      {/* Edit Quotation Dialog */}
+      {editingQuotation && (
+        <EditQuotationDialog
+          open={editDialogOpen}
+          onOpenChange={(open) => {
+            setEditDialogOpen(open);
+            if (!open) setEditingQuotation(null);
+          }}
+          quotation={editingQuotation}
+        />
+      )}
 
       <QuotationAuditDialog
         open={auditDialogOpen}

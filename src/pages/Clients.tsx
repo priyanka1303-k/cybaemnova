@@ -41,14 +41,7 @@ const Clients: React.FC = () => {
   const { role, user } = useAuth();
   const navigate = useNavigate();
   
-  // SECURITY: Only Admin can see global client list
-  // Sales and Branch Manager are redirected
-  React.useEffect(() => {
-    if (role && role !== 'admin') {
-      navigate('/dashboard');
-    }
-  }, [role, navigate]);
-  
+  // All hooks must be called before any conditional returns
   const { 
     clients, 
     isLoading, 
@@ -68,6 +61,20 @@ const Clients: React.FC = () => {
     clientB: Client | null;
     matchReason: string;
   }>({ open: false, clientA: null, clientB: null, matchReason: '' });
+  
+  // SECURITY FIX: Only Admin/Founder can see global client list
+  // Sales, Branch Manager, and Delivery are strictly blocked
+  // They can ONLY see client details via assigned leads, deals, or deliveries
+  React.useEffect(() => {
+    if (role && role !== 'admin') {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [role, navigate]);
+  
+  // Don't render anything for non-admin (extra protection)
+  if (role && role !== 'admin') {
+    return null;
+  }
 
   // Filter clients
   const filteredClients = clients?.filter((client) => {
