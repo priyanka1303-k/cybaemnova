@@ -1,9 +1,18 @@
-export const formatCurrency = (amount: number): string => {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
+export const formatCurrency = (amount: number, currency: string = 'INR'): string => {
+  const currencySymbols: Record<string, string> = {
+    INR: '₹',
+    USD: '$',
+    EUR: '€',
+    GBP: '£',
+    AED: 'AED ',
+  };
+  
+  const symbol = currencySymbols[currency] || currency + ' ';
+  const formatted = new Intl.NumberFormat('en-IN', {
     maximumFractionDigits: 0,
   }).format(amount);
+  
+  return `${symbol}${formatted}`;
 };
 
 export const formatDate = (date: string | Date): string => {

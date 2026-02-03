@@ -25,6 +25,7 @@ import Settings from "./pages/Settings";
 import ClientLogin from "./pages/client/ClientLogin";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import ClientSubmitDetails from "./pages/client/ClientSubmitDetails";
+import ClientAcceptQuotation from "./pages/client/ClientAcceptQuotation";
 import NotFound from "./pages/NotFound";
 import ChatPanel from "./components/chat/ChatPanel";
 import DailyCallingTracker from "./pages/DailyCallingTracker";
@@ -92,6 +93,7 @@ const App = () => (
                   <Route path="/client/login" element={<ClientLogin />} />
                   <Route path="/client/dashboard" element={<ClientDashboard />} />
                   <Route path="/client/submit-details" element={<ClientSubmitDetails />} />
+                  <Route path="/client/accept/:token" element={<ClientAcceptQuotation />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
                 <ChatPanel />

@@ -4551,6 +4551,86 @@ export type Database = {
         }
         Relationships: []
       }
+      client_pricing_history: {
+        Row: {
+          approved_discount_percent: number | null
+          client_id: string
+          created_at: string | null
+          currency: string | null
+          deal_id: string | null
+          deal_won: boolean | null
+          final_deal_price: number | null
+          id: string
+          quotation_id: string | null
+          quoted_at: string | null
+          quoted_price: number
+          service_id: string | null
+          service_name: string
+          tenant_id: string | null
+        }
+        Insert: {
+          approved_discount_percent?: number | null
+          client_id: string
+          created_at?: string | null
+          currency?: string | null
+          deal_id?: string | null
+          deal_won?: boolean | null
+          final_deal_price?: number | null
+          id?: string
+          quotation_id?: string | null
+          quoted_at?: string | null
+          quoted_price: number
+          service_id?: string | null
+          service_name: string
+          tenant_id?: string | null
+        }
+        Update: {
+          approved_discount_percent?: number | null
+          client_id?: string
+          created_at?: string | null
+          currency?: string | null
+          deal_id?: string | null
+          deal_won?: boolean | null
+          final_deal_price?: number | null
+          id?: string
+          quotation_id?: string | null
+          quoted_at?: string | null
+          quoted_price?: number
+          service_id?: string | null
+          service_name?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_pricing_history_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_pricing_history_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_pricing_history_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "quotations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_pricing_history_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clients: {
         Row: {
           address: string | null
@@ -10373,6 +10453,182 @@ export type Database = {
           },
         ]
       }
+      quotation_acceptance_audit: {
+        Row: {
+          acceptance_id: string | null
+          action_type: string
+          actor_id: string | null
+          actor_name: string | null
+          actor_type: string | null
+          created_at: string | null
+          details: Json | null
+          id: string
+          ip_address: string | null
+          new_status: string | null
+          old_status: string | null
+          quotation_id: string
+          tenant_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          acceptance_id?: string | null
+          action_type: string
+          actor_id?: string | null
+          actor_name?: string | null
+          actor_type?: string | null
+          created_at?: string | null
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          new_status?: string | null
+          old_status?: string | null
+          quotation_id: string
+          tenant_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          acceptance_id?: string | null
+          action_type?: string
+          actor_id?: string | null
+          actor_name?: string | null
+          actor_type?: string | null
+          created_at?: string | null
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          new_status?: string | null
+          old_status?: string | null
+          quotation_id?: string
+          tenant_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotation_acceptance_audit_acceptance_id_fkey"
+            columns: ["acceptance_id"]
+            isOneToOne: false
+            referencedRelation: "quotation_acceptances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotation_acceptance_audit_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "quotations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quotation_acceptances: {
+        Row: {
+          acceptance_token: string
+          accepted_at: string | null
+          change_request_details: string | null
+          client_action: string | null
+          client_comments: string | null
+          client_email: string | null
+          client_ip: string | null
+          client_name: string | null
+          created_at: string | null
+          id: string
+          last_reminder_at: string | null
+          proposal_id: string | null
+          quotation_id: string
+          rejected_at: string | null
+          rejection_reason: string | null
+          reminder_count: number | null
+          sent_at: string | null
+          sent_by: string | null
+          sent_via: string | null
+          status: string | null
+          tenant_id: string | null
+          token_expires_at: string | null
+          updated_at: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          acceptance_token?: string
+          accepted_at?: string | null
+          change_request_details?: string | null
+          client_action?: string | null
+          client_comments?: string | null
+          client_email?: string | null
+          client_ip?: string | null
+          client_name?: string | null
+          created_at?: string | null
+          id?: string
+          last_reminder_at?: string | null
+          proposal_id?: string | null
+          quotation_id: string
+          rejected_at?: string | null
+          rejection_reason?: string | null
+          reminder_count?: number | null
+          sent_at?: string | null
+          sent_by?: string | null
+          sent_via?: string | null
+          status?: string | null
+          tenant_id?: string | null
+          token_expires_at?: string | null
+          updated_at?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          acceptance_token?: string
+          accepted_at?: string | null
+          change_request_details?: string | null
+          client_action?: string | null
+          client_comments?: string | null
+          client_email?: string | null
+          client_ip?: string | null
+          client_name?: string | null
+          created_at?: string | null
+          id?: string
+          last_reminder_at?: string | null
+          proposal_id?: string | null
+          quotation_id?: string
+          rejected_at?: string | null
+          rejection_reason?: string | null
+          reminder_count?: number | null
+          sent_at?: string | null
+          sent_by?: string | null
+          sent_via?: string | null
+          status?: string | null
+          tenant_id?: string | null
+          token_expires_at?: string | null
+          updated_at?: string | null
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotation_acceptances_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "sales_proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotation_acceptances_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "quotations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotation_acceptances_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "quotation_acceptances_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quotation_approvals: {
         Row: {
           approval_status: string | null
@@ -10635,6 +10891,79 @@ export type Database = {
           },
         ]
       }
+      quotation_service_templates: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          default_line_items: Json | null
+          default_subject: string | null
+          default_terms: string | null
+          default_validity_days: number | null
+          id: string
+          is_active: boolean | null
+          is_locked: boolean | null
+          scope_wording: string | null
+          service_id: string | null
+          template_name: string
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          default_line_items?: Json | null
+          default_subject?: string | null
+          default_terms?: string | null
+          default_validity_days?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_locked?: boolean | null
+          scope_wording?: string | null
+          service_id?: string | null
+          template_name: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          default_line_items?: Json | null
+          default_subject?: string | null
+          default_terms?: string | null
+          default_validity_days?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_locked?: boolean | null
+          scope_wording?: string | null
+          service_id?: string | null
+          template_name?: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotation_service_templates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "quotation_service_templates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotation_service_templates_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quotation_sla_config: {
         Row: {
           created_at: string | null
@@ -10785,6 +11114,9 @@ export type Database = {
       }
       quotations: {
         Row: {
+          acceptance_status: string | null
+          accepted_at: string | null
+          accepted_by_name: string | null
           amount: number
           approval_required_reason: string | null
           approval_status: string | null
@@ -10825,7 +11157,9 @@ export type Database = {
           payment_link_type: string | null
           quotation_number: number
           quotation_owner_id: string | null
+          rejection_reason: string | null
           requires_approval: boolean | null
+          service_template_id: string | null
           services: Json | null
           share_with_client: boolean | null
           shared_at: string | null
@@ -10849,6 +11183,9 @@ export type Database = {
           valid_till: string | null
         }
         Insert: {
+          acceptance_status?: string | null
+          accepted_at?: string | null
+          accepted_by_name?: string | null
           amount?: number
           approval_required_reason?: string | null
           approval_status?: string | null
@@ -10889,7 +11226,9 @@ export type Database = {
           payment_link_type?: string | null
           quotation_number?: number
           quotation_owner_id?: string | null
+          rejection_reason?: string | null
           requires_approval?: boolean | null
+          service_template_id?: string | null
           services?: Json | null
           share_with_client?: boolean | null
           shared_at?: string | null
@@ -10913,6 +11252,9 @@ export type Database = {
           valid_till?: string | null
         }
         Update: {
+          acceptance_status?: string | null
+          accepted_at?: string | null
+          accepted_by_name?: string | null
           amount?: number
           approval_required_reason?: string | null
           approval_status?: string | null
@@ -10953,7 +11295,9 @@ export type Database = {
           payment_link_type?: string | null
           quotation_number?: number
           quotation_owner_id?: string | null
+          rejection_reason?: string | null
           requires_approval?: boolean | null
+          service_template_id?: string | null
           services?: Json | null
           share_with_client?: boolean | null
           shared_at?: string | null
@@ -11038,6 +11382,13 @@ export type Database = {
             columns: ["quotation_owner_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotations_service_template_id_fkey"
+            columns: ["service_template_id"]
+            isOneToOne: false
+            referencedRelation: "quotation_service_templates"
             referencedColumns: ["id"]
           },
           {
