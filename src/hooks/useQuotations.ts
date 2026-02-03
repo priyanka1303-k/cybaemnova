@@ -4,6 +4,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Json } from '@/integrations/supabase/types';
 
 export type QuotationStatus = 'draft' | 'sent' | 'revised' | 'approved' | 'rejected' | 'expired';
+export type ApprovalStatus = 'draft' | 'pending_approval' | 'approved' | 'rejected' | 'sent_to_client' | 'revised' | 'expired' | 'converted';
 
 export interface QuotationLineItem {
   description: string;
@@ -15,6 +16,7 @@ export interface QuotationLineItem {
 export interface Quotation {
   id: string;
   quotation_number: number;
+  formatted_number: string | null;
   tenant_id: string | null;
   lead_id: string | null;
   closure_id: string | null;
@@ -28,15 +30,25 @@ export interface Quotation {
   line_items: Json;
   amount: number;
   discount_amount: number;
+  discount_percent: number;
+  discount_approved: boolean;
+  discount_approved_by: string | null;
+  discount_approved_at: string | null;
   tax_amount: number;
   total_amount: number;
   currency: string;
   status: QuotationStatus;
+  approval_status: ApprovalStatus;
+  current_version: number;
+  requires_approval: boolean;
+  approval_required_reason: string | null;
   quotation_owner_id: string | null;
   created_by: string;
   share_with_client: boolean;
   shared_at: string | null;
   shared_via: string | null;
+  payment_link: string | null;
+  payment_link_type: string | null;
   valid_from: string | null;
   valid_till: string | null;
   internal_notes: string | null;
@@ -62,6 +74,7 @@ export interface CreateQuotationData {
   line_items?: QuotationLineItem[];
   amount: number;
   discount_amount?: number;
+  discount_percent?: number;
   tax_amount?: number;
   currency?: string;
   quotation_owner_id?: string;
@@ -70,6 +83,8 @@ export interface CreateQuotationData {
   internal_notes?: string;
   client_notes?: string;
   terms_conditions?: string;
+  payment_link?: string;
+  payment_link_type?: string;
 }
 
 export const useQuotations = (leadId?: string, closureId?: string, clientId?: string) => {

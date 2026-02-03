@@ -14,12 +14,14 @@ import {
   Pencil,
   Truck,
   DollarSign,
+  ExternalLink,
 } from 'lucide-react';
 import { formatDate, formatPhone, formatCurrency } from '@/lib/formatters';
 import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS } from '@/types/crm';
 import StatusBadge from '@/components/common/StatusBadge';
 import QuotationListCard from '@/components/quotations/QuotationListCard';
-import InvoiceDialog from '@/components/invoices/InvoiceDialog';
+import ProformaInvoiceList from '@/components/quotations/ProformaInvoiceList';
+import ExternalInvoiceStatusCard from '@/components/closures/ExternalInvoiceStatusCard';
 import PaymentDialog from '@/components/payments/PaymentDialog';
 
 interface ClosureDetailSheetProps {
@@ -69,20 +71,15 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                   Payment
                 </Button>
               } />
-              <InvoiceDialog closure={closure} trigger={
-                <Button variant="outline" size="sm">
-                  <FileText className="w-4 h-4 mr-2" />
-                  Invoice
-                </Button>
-              } />
             </div>
           )}
 
           <Tabs defaultValue="details">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="details">Details</TabsTrigger>
               <TabsTrigger value="quotations">Quotations</TabsTrigger>
-              <TabsTrigger value="invoices">Invoices</TabsTrigger>
+              <TabsTrigger value="proformas">Proformas</TabsTrigger>
+              <TabsTrigger value="invoices">Invoice Status</TabsTrigger>
             </TabsList>
 
             <TabsContent value="details" className="space-y-4 mt-4">
@@ -178,32 +175,34 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 contactPhone={closure.mobile}
                 expectedAmount={closure.amount}
                 canCreate={!isDeliveryRole}
+                showProformas={false}
               />
             </TabsContent>
 
-            <TabsContent value="invoices" className="mt-4">
+            <TabsContent value="proformas" className="mt-4">
               {isDeliveryRole ? (
                 <Card>
                   <CardContent className="py-8 text-center text-muted-foreground">
                     <FileText className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                    <p>Invoice access restricted</p>
+                    <p>Proforma access restricted</p>
+                    <p className="text-sm">Financial documents are not visible to your role</p>
                   </CardContent>
                 </Card>
               ) : (
-                <Card>
-                  <CardContent className="py-4">
-                    <InvoiceDialog 
-                      closure={closure} 
-                      trigger={
-                        <Button className="w-full">
-                          <FileText className="w-4 h-4 mr-2" />
-                          Manage Invoices
-                        </Button>
-                      }
-                    />
-                  </CardContent>
-                </Card>
+                <ProformaInvoiceList
+                  closureId={closure.id}
+                  canCreateFromQuotation={true}
+                />
               )}
+            </TabsContent>
+
+            <TabsContent value="invoices" className="mt-4">
+              <ExternalInvoiceStatusCard
+                closureId={closure.id}
+                dealAmount={closure.amount}
+                currency={closure.currency}
+                isDeliveryRole={isDeliveryRole}
+              />
             </TabsContent>
           </Tabs>
         </div>

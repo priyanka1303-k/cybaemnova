@@ -5621,6 +5621,42 @@ export type Database = {
           },
         ]
       }
+      discount_approval_matrix: {
+        Row: {
+          approver_role: string
+          auto_approve: boolean | null
+          created_at: string | null
+          id: string
+          max_discount_percent: number
+          min_discount_percent: number
+          requires_justification: boolean | null
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          approver_role: string
+          auto_approve?: boolean | null
+          created_at?: string | null
+          id?: string
+          max_discount_percent: number
+          min_discount_percent?: number
+          requires_justification?: boolean | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          approver_role?: string
+          auto_approve?: boolean | null
+          created_at?: string | null
+          id?: string
+          max_discount_percent?: number
+          min_discount_percent?: number
+          requires_justification?: boolean | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       document_access_logs: {
         Row: {
           action: string
@@ -5990,6 +6026,104 @@ export type Database = {
           tenant_id?: string | null
         }
         Relationships: []
+      }
+      external_invoice_status: {
+        Row: {
+          closure_id: string
+          created_at: string | null
+          currency: string | null
+          external_invoice_date: string | null
+          external_invoice_number: string | null
+          external_system: string | null
+          id: string
+          invoice_amount: number | null
+          invoice_generated: boolean | null
+          last_payment_date: string | null
+          last_sync_at: string | null
+          notes: string | null
+          payment_received: number | null
+          payment_status: string | null
+          proforma_id: string | null
+          sync_error: string | null
+          sync_status: string | null
+          tenant_id: string | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        Insert: {
+          closure_id: string
+          created_at?: string | null
+          currency?: string | null
+          external_invoice_date?: string | null
+          external_invoice_number?: string | null
+          external_system?: string | null
+          id?: string
+          invoice_amount?: number | null
+          invoice_generated?: boolean | null
+          last_payment_date?: string | null
+          last_sync_at?: string | null
+          notes?: string | null
+          payment_received?: number | null
+          payment_status?: string | null
+          proforma_id?: string | null
+          sync_error?: string | null
+          sync_status?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          closure_id?: string
+          created_at?: string | null
+          currency?: string | null
+          external_invoice_date?: string | null
+          external_invoice_number?: string | null
+          external_system?: string | null
+          id?: string
+          invoice_amount?: number | null
+          invoice_generated?: boolean | null
+          last_payment_date?: string | null
+          last_sync_at?: string | null
+          notes?: string | null
+          payment_received?: number | null
+          payment_status?: string | null
+          proforma_id?: string | null
+          sync_error?: string | null
+          sync_status?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "external_invoice_status_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: true
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "external_invoice_status_proforma_id_fkey"
+            columns: ["proforma_id"]
+            isOneToOne: false
+            referencedRelation: "proforma_invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "external_invoice_status_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "external_invoice_status_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       faq_knowledge: {
         Row: {
@@ -9132,6 +9266,155 @@ export type Database = {
           },
         ]
       }
+      proforma_invoices: {
+        Row: {
+          amount: number
+          business_name: string
+          client_id: string | null
+          closure_id: string | null
+          contact_email: string | null
+          contact_person: string | null
+          contact_phone: string | null
+          created_at: string | null
+          created_by: string
+          currency: string | null
+          discount_amount: number | null
+          id: string
+          line_items: Json | null
+          notes: string | null
+          payment_link: string | null
+          payment_link_type: string | null
+          payment_received: number | null
+          payment_status: string | null
+          pdf_url: string | null
+          proforma_number: number
+          proforma_owner_id: string | null
+          quotation_id: string | null
+          share_with_client: boolean | null
+          shared_at: string | null
+          shared_via: string | null
+          tax_amount: number | null
+          tenant_id: string | null
+          total_amount: number
+          updated_at: string | null
+          valid_till: string | null
+        }
+        Insert: {
+          amount?: number
+          business_name: string
+          client_id?: string | null
+          closure_id?: string | null
+          contact_email?: string | null
+          contact_person?: string | null
+          contact_phone?: string | null
+          created_at?: string | null
+          created_by: string
+          currency?: string | null
+          discount_amount?: number | null
+          id?: string
+          line_items?: Json | null
+          notes?: string | null
+          payment_link?: string | null
+          payment_link_type?: string | null
+          payment_received?: number | null
+          payment_status?: string | null
+          pdf_url?: string | null
+          proforma_number?: number
+          proforma_owner_id?: string | null
+          quotation_id?: string | null
+          share_with_client?: boolean | null
+          shared_at?: string | null
+          shared_via?: string | null
+          tax_amount?: number | null
+          tenant_id?: string | null
+          total_amount?: number
+          updated_at?: string | null
+          valid_till?: string | null
+        }
+        Update: {
+          amount?: number
+          business_name?: string
+          client_id?: string | null
+          closure_id?: string | null
+          contact_email?: string | null
+          contact_person?: string | null
+          contact_phone?: string | null
+          created_at?: string | null
+          created_by?: string
+          currency?: string | null
+          discount_amount?: number | null
+          id?: string
+          line_items?: Json | null
+          notes?: string | null
+          payment_link?: string | null
+          payment_link_type?: string | null
+          payment_received?: number | null
+          payment_status?: string | null
+          pdf_url?: string | null
+          proforma_number?: number
+          proforma_owner_id?: string | null
+          quotation_id?: string | null
+          share_with_client?: boolean | null
+          shared_at?: string | null
+          shared_via?: string | null
+          tax_amount?: number | null
+          tenant_id?: string | null
+          total_amount?: number
+          updated_at?: string | null
+          valid_till?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proforma_invoices_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proforma_invoices_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proforma_invoices_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "proforma_invoices_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proforma_invoices_proforma_owner_id_fkey"
+            columns: ["proforma_owner_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "proforma_invoices_proforma_owner_id_fkey"
+            columns: ["proforma_owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proforma_invoices_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "quotations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       proposals: {
         Row: {
           accepted_at: string | null
@@ -9502,6 +9785,99 @@ export type Database = {
           },
         ]
       }
+      quotation_approvals: {
+        Row: {
+          approval_status: string | null
+          approval_type: string
+          approved_at: string | null
+          approver_id: string | null
+          created_at: string | null
+          discount_percent: number | null
+          discounted_amount: number | null
+          id: string
+          notes: string | null
+          original_amount: number | null
+          quotation_id: string
+          rejection_reason: string | null
+          requested_at: string | null
+          requested_by: string | null
+          tenant_id: string | null
+          version_number: number | null
+        }
+        Insert: {
+          approval_status?: string | null
+          approval_type: string
+          approved_at?: string | null
+          approver_id?: string | null
+          created_at?: string | null
+          discount_percent?: number | null
+          discounted_amount?: number | null
+          id?: string
+          notes?: string | null
+          original_amount?: number | null
+          quotation_id: string
+          rejection_reason?: string | null
+          requested_at?: string | null
+          requested_by?: string | null
+          tenant_id?: string | null
+          version_number?: number | null
+        }
+        Update: {
+          approval_status?: string | null
+          approval_type?: string
+          approved_at?: string | null
+          approver_id?: string | null
+          created_at?: string | null
+          discount_percent?: number | null
+          discounted_amount?: number | null
+          id?: string
+          notes?: string | null
+          original_amount?: number | null
+          quotation_id?: string
+          rejection_reason?: string | null
+          requested_at?: string | null
+          requested_by?: string | null
+          tenant_id?: string | null
+          version_number?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotation_approvals_approver_id_fkey"
+            columns: ["approver_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "quotation_approvals_approver_id_fkey"
+            columns: ["approver_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotation_approvals_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "quotations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotation_approvals_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "quotation_approvals_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quotation_audit_log: {
         Row: {
           action_by: string
@@ -9560,9 +9936,114 @@ export type Database = {
           },
         ]
       }
+      quotation_number_config: {
+        Row: {
+          company_code: string | null
+          created_at: string | null
+          id: string
+          include_year: boolean | null
+          is_active: boolean | null
+          min_digits: number | null
+          next_sequence: number | null
+          prefix: string | null
+          separator: string | null
+          tenant_id: string | null
+          updated_at: string | null
+          year_format: string | null
+        }
+        Insert: {
+          company_code?: string | null
+          created_at?: string | null
+          id?: string
+          include_year?: boolean | null
+          is_active?: boolean | null
+          min_digits?: number | null
+          next_sequence?: number | null
+          prefix?: string | null
+          separator?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          year_format?: string | null
+        }
+        Update: {
+          company_code?: string | null
+          created_at?: string | null
+          id?: string
+          include_year?: boolean | null
+          is_active?: boolean | null
+          min_digits?: number | null
+          next_sequence?: number | null
+          prefix?: string | null
+          separator?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          year_format?: string | null
+        }
+        Relationships: []
+      }
+      quotation_versions: {
+        Row: {
+          change_summary: string | null
+          created_at: string | null
+          created_by: string | null
+          id: string
+          is_current: boolean | null
+          quotation_id: string
+          snapshot_data: Json
+          tenant_id: string | null
+          version_number: number
+        }
+        Insert: {
+          change_summary?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          is_current?: boolean | null
+          quotation_id: string
+          snapshot_data: Json
+          tenant_id?: string | null
+          version_number?: number
+        }
+        Update: {
+          change_summary?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          is_current?: boolean | null
+          quotation_id?: string
+          snapshot_data?: Json
+          tenant_id?: string | null
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotation_versions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "quotation_versions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotation_versions_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "quotations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quotations: {
         Row: {
           amount: number
+          approval_required_reason: string | null
+          approval_status: string | null
           business_name: string
           client_id: string | null
           client_notes: string | null
@@ -9573,13 +10054,22 @@ export type Database = {
           created_at: string | null
           created_by: string
           currency: string | null
+          current_version: number | null
           discount_amount: number | null
+          discount_approved: boolean | null
+          discount_approved_at: string | null
+          discount_approved_by: string | null
+          discount_percent: number | null
+          formatted_number: string | null
           id: string
           internal_notes: string | null
           lead_id: string | null
           line_items: Json | null
+          payment_link: string | null
+          payment_link_type: string | null
           quotation_number: number
           quotation_owner_id: string | null
+          requires_approval: boolean | null
           services: Json | null
           share_with_client: boolean | null
           shared_at: string | null
@@ -9596,6 +10086,8 @@ export type Database = {
         }
         Insert: {
           amount?: number
+          approval_required_reason?: string | null
+          approval_status?: string | null
           business_name: string
           client_id?: string | null
           client_notes?: string | null
@@ -9606,13 +10098,22 @@ export type Database = {
           created_at?: string | null
           created_by: string
           currency?: string | null
+          current_version?: number | null
           discount_amount?: number | null
+          discount_approved?: boolean | null
+          discount_approved_at?: string | null
+          discount_approved_by?: string | null
+          discount_percent?: number | null
+          formatted_number?: string | null
           id?: string
           internal_notes?: string | null
           lead_id?: string | null
           line_items?: Json | null
+          payment_link?: string | null
+          payment_link_type?: string | null
           quotation_number?: number
           quotation_owner_id?: string | null
+          requires_approval?: boolean | null
           services?: Json | null
           share_with_client?: boolean | null
           shared_at?: string | null
@@ -9629,6 +10130,8 @@ export type Database = {
         }
         Update: {
           amount?: number
+          approval_required_reason?: string | null
+          approval_status?: string | null
           business_name?: string
           client_id?: string | null
           client_notes?: string | null
@@ -9639,13 +10142,22 @@ export type Database = {
           created_at?: string | null
           created_by?: string
           currency?: string | null
+          current_version?: number | null
           discount_amount?: number | null
+          discount_approved?: boolean | null
+          discount_approved_at?: string | null
+          discount_approved_by?: string | null
+          discount_percent?: number | null
+          formatted_number?: string | null
           id?: string
           internal_notes?: string | null
           lead_id?: string | null
           line_items?: Json | null
+          payment_link?: string | null
+          payment_link_type?: string | null
           quotation_number?: number
           quotation_owner_id?: string | null
+          requires_approval?: boolean | null
           services?: Json | null
           share_with_client?: boolean | null
           shared_at?: string | null
@@ -9685,6 +10197,20 @@ export type Database = {
           {
             foreignKeyName: "quotations_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotations_discount_approved_by_fkey"
+            columns: ["discount_approved_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "quotations_discount_approved_by_fkey"
+            columns: ["discount_approved_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -12695,6 +13221,15 @@ export type Database = {
         Args: { p_call_log_id: string; p_is_admin: boolean; p_user_id: string }
         Returns: Json
       }
+      check_discount_approval: {
+        Args: { p_discount_percent: number; p_tenant_id: string }
+        Returns: {
+          approver_role: string
+          auto_approve: boolean
+          requires_approval: boolean
+          requires_justification: boolean
+        }[]
+      }
       check_duplicate_lead: { Args: { mobile_number: string }; Returns: string }
       check_duplicate_prospect: {
         Args: { p_call_list_id: string; p_mobile: string }
@@ -13049,6 +13584,15 @@ export type Database = {
         | "callback_scheduled"
         | "converted_to_lead"
         | "do_not_call"
+      quotation_approval_status:
+        | "draft"
+        | "pending_approval"
+        | "approved"
+        | "rejected"
+        | "sent_to_client"
+        | "revised"
+        | "expired"
+        | "converted"
       quotation_status:
         | "draft"
         | "sent"
@@ -13423,6 +13967,16 @@ export const Constants = {
         "callback_scheduled",
         "converted_to_lead",
         "do_not_call",
+      ],
+      quotation_approval_status: [
+        "draft",
+        "pending_approval",
+        "approved",
+        "rejected",
+        "sent_to_client",
+        "revised",
+        "expired",
+        "converted",
       ],
       quotation_status: [
         "draft",
