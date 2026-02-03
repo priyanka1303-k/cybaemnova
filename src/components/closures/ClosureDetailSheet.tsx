@@ -13,8 +13,7 @@ import {
   CreditCard,
   Pencil,
   Truck,
-  DollarSign,
-  ExternalLink,
+  ClipboardList,
 } from 'lucide-react';
 import { formatDate, formatPhone, formatCurrency } from '@/lib/formatters';
 import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS } from '@/types/crm';
@@ -22,6 +21,7 @@ import StatusBadge from '@/components/common/StatusBadge';
 import QuotationListCard from '@/components/quotations/QuotationListCard';
 import ProformaInvoiceList from '@/components/quotations/ProformaInvoiceList';
 import ExternalInvoiceStatusCard from '@/components/closures/ExternalInvoiceStatusCard';
+import BillingSopChecklist from '@/components/quotations/BillingSopChecklist';
 import PaymentDialog from '@/components/payments/PaymentDialog';
 
 interface ClosureDetailSheetProps {
@@ -75,11 +75,12 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
           )}
 
           <Tabs defaultValue="details">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-5">
               <TabsTrigger value="details">Details</TabsTrigger>
               <TabsTrigger value="quotations">Quotations</TabsTrigger>
               <TabsTrigger value="proformas">Proformas</TabsTrigger>
-              <TabsTrigger value="invoices">Invoice Status</TabsTrigger>
+              <TabsTrigger value="invoices">Invoice</TabsTrigger>
+              <TabsTrigger value="sop">Billing SOP</TabsTrigger>
             </TabsList>
 
             <TabsContent value="details" className="space-y-4 mt-4">
@@ -201,6 +202,13 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 closureId={closure.id}
                 dealAmount={closure.amount}
                 currency={closure.currency}
+                isDeliveryRole={isDeliveryRole}
+              />
+            </TabsContent>
+
+            <TabsContent value="sop" className="mt-4">
+              <BillingSopChecklist
+                closureId={closure.id}
                 isDeliveryRole={isDeliveryRole}
               />
             </TabsContent>
