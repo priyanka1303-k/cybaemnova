@@ -552,6 +552,143 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_pricing_history: {
+        Row: {
+          client_country: string | null
+          client_industry: string | null
+          created_at: string | null
+          currency: string | null
+          deal_size: string | null
+          deal_won: boolean | null
+          discount_applied_percent: number | null
+          final_deal_price: number | null
+          id: string
+          quoted_price: number
+          service_id: string
+          service_name: string
+          tenant_id: string | null
+        }
+        Insert: {
+          client_country?: string | null
+          client_industry?: string | null
+          created_at?: string | null
+          currency?: string | null
+          deal_size?: string | null
+          deal_won?: boolean | null
+          discount_applied_percent?: number | null
+          final_deal_price?: number | null
+          id?: string
+          quoted_price: number
+          service_id: string
+          service_name: string
+          tenant_id?: string | null
+        }
+        Update: {
+          client_country?: string | null
+          client_industry?: string | null
+          created_at?: string | null
+          currency?: string | null
+          deal_size?: string | null
+          deal_won?: boolean | null
+          discount_applied_percent?: number | null
+          final_deal_price?: number | null
+          id?: string
+          quoted_price?: number
+          service_id?: string
+          service_name?: string
+          tenant_id?: string | null
+        }
+        Relationships: []
+      }
+      ai_pricing_suggestions: {
+        Row: {
+          avg_historical_price: number | null
+          client_country: string | null
+          client_industry: string | null
+          confidence_percent: number | null
+          created_at: string | null
+          currency: string | null
+          deal_size: string | null
+          id: string
+          margin_target_percent: number | null
+          price_ideal: number
+          price_max: number
+          price_min: number
+          pricing_risk_level: string | null
+          quotation_id: string | null
+          reasoning: string | null
+          recommended_price: number
+          service_id: string
+          service_name: string
+          similar_deals_count: number | null
+          tenant_id: string | null
+          updated_at: string | null
+          user_accepted_suggestion: boolean | null
+          user_entered_price: number | null
+          win_rate_at_price: number | null
+        }
+        Insert: {
+          avg_historical_price?: number | null
+          client_country?: string | null
+          client_industry?: string | null
+          confidence_percent?: number | null
+          created_at?: string | null
+          currency?: string | null
+          deal_size?: string | null
+          id?: string
+          margin_target_percent?: number | null
+          price_ideal: number
+          price_max: number
+          price_min: number
+          pricing_risk_level?: string | null
+          quotation_id?: string | null
+          reasoning?: string | null
+          recommended_price: number
+          service_id: string
+          service_name: string
+          similar_deals_count?: number | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          user_accepted_suggestion?: boolean | null
+          user_entered_price?: number | null
+          win_rate_at_price?: number | null
+        }
+        Update: {
+          avg_historical_price?: number | null
+          client_country?: string | null
+          client_industry?: string | null
+          confidence_percent?: number | null
+          created_at?: string | null
+          currency?: string | null
+          deal_size?: string | null
+          id?: string
+          margin_target_percent?: number | null
+          price_ideal?: number
+          price_max?: number
+          price_min?: number
+          pricing_risk_level?: string | null
+          quotation_id?: string | null
+          reasoning?: string | null
+          recommended_price?: number
+          service_id?: string
+          service_name?: string
+          similar_deals_count?: number | null
+          tenant_id?: string | null
+          updated_at?: string | null
+          user_accepted_suggestion?: boolean | null
+          user_entered_price?: number | null
+          win_rate_at_price?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_pricing_suggestions_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "quotations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_prospect_api_configs: {
         Row: {
           api_key_configured: boolean | null
@@ -9555,6 +9692,151 @@ export type Database = {
           },
         ]
       }
+      proposal_audit_log: {
+        Row: {
+          action_by: string | null
+          action_type: string
+          created_at: string | null
+          id: string
+          new_values: Json | null
+          notes: string | null
+          old_values: Json | null
+          proposal_id: string
+          tenant_id: string | null
+        }
+        Insert: {
+          action_by?: string | null
+          action_type: string
+          created_at?: string | null
+          id?: string
+          new_values?: Json | null
+          notes?: string | null
+          old_values?: Json | null
+          proposal_id: string
+          tenant_id?: string | null
+        }
+        Update: {
+          action_by?: string | null
+          action_type?: string
+          created_at?: string | null
+          id?: string
+          new_values?: Json | null
+          notes?: string | null
+          old_values?: Json | null
+          proposal_id?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_audit_log_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "sales_proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposal_templates: {
+        Row: {
+          about_company_template: string | null
+          accent_color: string | null
+          cover_template: string | null
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          executive_summary_template: string | null
+          id: string
+          is_active: boolean | null
+          is_default: boolean | null
+          primary_color: string | null
+          scope_template: string | null
+          template_name: string
+          tenant_id: string | null
+          terms_template: string | null
+          updated_at: string | null
+          why_us_template: string | null
+        }
+        Insert: {
+          about_company_template?: string | null
+          accent_color?: string | null
+          cover_template?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          executive_summary_template?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_default?: boolean | null
+          primary_color?: string | null
+          scope_template?: string | null
+          template_name: string
+          tenant_id?: string | null
+          terms_template?: string | null
+          updated_at?: string | null
+          why_us_template?: string | null
+        }
+        Update: {
+          about_company_template?: string | null
+          accent_color?: string | null
+          cover_template?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          executive_summary_template?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_default?: boolean | null
+          primary_color?: string | null
+          scope_template?: string | null
+          template_name?: string
+          tenant_id?: string | null
+          terms_template?: string | null
+          updated_at?: string | null
+          why_us_template?: string | null
+        }
+        Relationships: []
+      }
+      proposal_versions: {
+        Row: {
+          change_summary: string | null
+          content_snapshot: Json
+          created_at: string | null
+          created_by: string | null
+          id: string
+          proposal_id: string
+          tenant_id: string | null
+          version_number: number
+        }
+        Insert: {
+          change_summary?: string | null
+          content_snapshot: Json
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          proposal_id: string
+          tenant_id?: string | null
+          version_number: number
+        }
+        Update: {
+          change_summary?: string | null
+          content_snapshot?: Json
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          proposal_id?: string
+          tenant_id?: string | null
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_versions_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "sales_proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       proposals: {
         Row: {
           accepted_at: string | null
@@ -11090,6 +11372,149 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      sales_proposals: {
+        Row: {
+          about_company: string | null
+          approved_at: string | null
+          approved_by: string | null
+          client_country: string | null
+          client_id: string | null
+          client_industry: string | null
+          client_name: string
+          closure_id: string | null
+          commercials_summary: string | null
+          contact_email: string | null
+          contact_person: string | null
+          cover_title: string | null
+          created_at: string | null
+          created_by: string | null
+          currency: string | null
+          current_version: number | null
+          custom_logo_url: string | null
+          deliverables: string | null
+          executive_summary: string | null
+          id: string
+          lead_id: string | null
+          proposal_number: string
+          quotation_id: string | null
+          scope_of_services: string | null
+          sent_at: string | null
+          sent_via: string | null
+          status: string | null
+          tenant_id: string | null
+          terms_and_next_steps: string | null
+          timeline: string | null
+          total_amount: number | null
+          updated_at: string | null
+          use_company_branding: boolean | null
+          valid_till: string | null
+          why_us: string | null
+        }
+        Insert: {
+          about_company?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          client_country?: string | null
+          client_id?: string | null
+          client_industry?: string | null
+          client_name: string
+          closure_id?: string | null
+          commercials_summary?: string | null
+          contact_email?: string | null
+          contact_person?: string | null
+          cover_title?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          currency?: string | null
+          current_version?: number | null
+          custom_logo_url?: string | null
+          deliverables?: string | null
+          executive_summary?: string | null
+          id?: string
+          lead_id?: string | null
+          proposal_number: string
+          quotation_id?: string | null
+          scope_of_services?: string | null
+          sent_at?: string | null
+          sent_via?: string | null
+          status?: string | null
+          tenant_id?: string | null
+          terms_and_next_steps?: string | null
+          timeline?: string | null
+          total_amount?: number | null
+          updated_at?: string | null
+          use_company_branding?: boolean | null
+          valid_till?: string | null
+          why_us?: string | null
+        }
+        Update: {
+          about_company?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          client_country?: string | null
+          client_id?: string | null
+          client_industry?: string | null
+          client_name?: string
+          closure_id?: string | null
+          commercials_summary?: string | null
+          contact_email?: string | null
+          contact_person?: string | null
+          cover_title?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          currency?: string | null
+          current_version?: number | null
+          custom_logo_url?: string | null
+          deliverables?: string | null
+          executive_summary?: string | null
+          id?: string
+          lead_id?: string | null
+          proposal_number?: string
+          quotation_id?: string | null
+          scope_of_services?: string | null
+          sent_at?: string | null
+          sent_via?: string | null
+          status?: string | null
+          tenant_id?: string | null
+          terms_and_next_steps?: string | null
+          timeline?: string | null
+          total_amount?: number | null
+          updated_at?: string | null
+          use_company_branding?: boolean | null
+          valid_till?: string | null
+          why_us?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_proposals_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_proposals_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_proposals_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_proposals_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "quotations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sales_team_members: {
         Row: {
