@@ -58,7 +58,7 @@ const QuotationPdfActions: React.FC<QuotationPdfActionsProps> = ({
       
       services,
       lineItems,
-      amount: quotation.amount,
+      subtotal: quotation.amount,
       discountAmount: quotation.discount_amount,
       taxAmount: quotation.tax_amount,
       totalAmount: quotation.total_amount,

@@ -15,6 +15,7 @@ import { Trash2, Plus, Edit2 } from 'lucide-react';
 import QuotationSlaSettings from '@/components/quotations/QuotationSlaSettings';
 import PricingGuardrailsConfig from '@/components/quotations/PricingGuardrailsConfig';
 import RevenueLeakagePanel from '@/components/quotations/RevenueLeakagePanel';
+import TCTemplatesConfig from '@/components/quotations/TCTemplatesConfig';
 
 const ROLE_OPTIONS = [
   { value: 'sales_executive', label: 'Sales Executive' },
@@ -125,13 +126,19 @@ const QuotationSettingsTab: React.FC = () => {
 
   return (
     <Tabs defaultValue="numbering" className="space-y-6">
-      <TabsList className="grid w-full grid-cols-5">
+      <TabsList className="grid w-full grid-cols-6">
         <TabsTrigger value="numbering">Numbering</TabsTrigger>
         <TabsTrigger value="discounts">Discounts</TabsTrigger>
         <TabsTrigger value="sla">SLA</TabsTrigger>
         <TabsTrigger value="pricing">Pricing</TabsTrigger>
+        <TabsTrigger value="terms">T&C Templates</TabsTrigger>
         <TabsTrigger value="leakage">Revenue Alerts</TabsTrigger>
       </TabsList>
+
+      {/* T&C Templates Tab */}
+      <TabsContent value="terms">
+        <TCTemplatesConfig />
+      </TabsContent>
 
       {/* Numbering Tab */}
       <TabsContent value="numbering" className="space-y-6">
