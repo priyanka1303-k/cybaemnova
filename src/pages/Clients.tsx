@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -37,7 +38,17 @@ import { InlineAIButton } from '@/components/ai/InlineAIButton';
 import { format } from 'date-fns';
 
 const Clients: React.FC = () => {
-  const { role } = useAuth();
+  const { role, user } = useAuth();
+  const navigate = useNavigate();
+  
+  // SECURITY: Only Admin can see global client list
+  // Sales and Branch Manager are redirected
+  React.useEffect(() => {
+    if (role && role !== 'admin') {
+      navigate('/dashboard');
+    }
+  }, [role, navigate]);
+  
   const { 
     clients, 
     isLoading, 
