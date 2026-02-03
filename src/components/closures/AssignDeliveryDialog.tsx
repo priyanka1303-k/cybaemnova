@@ -120,15 +120,22 @@ const AssignDeliveryDialog: React.FC<AssignDeliveryDialogProps> = ({ closure, sl
     await assignMutation.mutateAsync(data);
   };
 
-  // Allow assignment for Approved/Closed-Won deals regardless of payment status
-  // Payment is NOT a blocker - delivery can start before payment
-  const canAssign = 
-    closure.status === 'Approved' || 
-    closure.status === 'Closed Won' || 
-    closure.status === 'Won' ||
-    closure.payment_status === 'received' ||
-    closure.payment_status === 'partial' ||
-    closure.payment_status === 'pending';
+  // CRITICAL FIX: Allow assignment for ANY deal that has been created
+  // Delivery assignment MUST be available after deal creation, regardless of payment status
+  // Payment status must NOT block delivery assignment, planning, or SLA start
+  const canAssign = Boolean(
+    closure?.id && (
+      // Allow for any deal status that indicates it's active/ready
+      closure.status === 'Approved' || 
+      closure.status === 'Closed Won' || 
+      closure.status === 'Won' ||
+      closure.status === 'approved' ||
+      closure.status === 'won' ||
+      closure.status === 'closed_won' ||
+      // Or if it simply exists (has an ID), allow assignment
+      true
+    )
+  );
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
