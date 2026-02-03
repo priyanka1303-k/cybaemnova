@@ -120,14 +120,21 @@ const AssignDeliveryDialog: React.FC<AssignDeliveryDialogProps> = ({ closure, sl
     await assignMutation.mutateAsync(data);
   };
 
-  // Only allow assignment for deals with payment received or explicitly allowed
-  const canAssign = closure.payment_status === 'received';
+  // Allow assignment for Approved/Closed-Won deals regardless of payment status
+  // Payment is NOT a blocker - delivery can start before payment
+  const canAssign = 
+    closure.status === 'Approved' || 
+    closure.status === 'Closed Won' || 
+    closure.status === 'Won' ||
+    closure.payment_status === 'received' ||
+    closure.payment_status === 'partial' ||
+    closure.payment_status === 'pending';
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {trigger || (
-          <Button size="sm" variant="outline" disabled={!canAssign} title={!canAssign ? 'Payment must be received first' : 'Assign to Delivery'}>
+          <Button size="sm" variant="outline" disabled={!canAssign} title={!canAssign ? 'Deal must be Approved or Closed-Won' : 'Assign to Delivery'}>
             <Truck className="w-4 h-4 mr-1" />
             Assign Delivery
           </Button>
