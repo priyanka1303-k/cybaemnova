@@ -7147,6 +7147,64 @@ export type Database = {
         }
         Relationships: []
       }
+      invoice_audit_log: {
+        Row: {
+          action_by: string
+          action_type: string
+          created_at: string | null
+          id: string
+          invoice_id: string
+          new_values: Json | null
+          notes: string | null
+          old_values: Json | null
+          tenant_id: string | null
+        }
+        Insert: {
+          action_by: string
+          action_type: string
+          created_at?: string | null
+          id?: string
+          invoice_id: string
+          new_values?: Json | null
+          notes?: string | null
+          old_values?: Json | null
+          tenant_id?: string | null
+        }
+        Update: {
+          action_by?: string
+          action_type?: string
+          created_at?: string | null
+          id?: string
+          invoice_id?: string
+          new_values?: Json | null
+          notes?: string | null
+          old_values?: Json | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_audit_log_action_by_fkey"
+            columns: ["action_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "invoice_audit_log_action_by_fkey"
+            columns: ["action_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoice_audit_log_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoices: {
         Row: {
           amount: number
@@ -7158,7 +7216,9 @@ export type Database = {
           currency: string | null
           due_date: string | null
           id: string
+          internal_notes: string | null
           invoice_number: number
+          invoice_owner_id: string | null
           is_locked: boolean | null
           locked_at: string | null
           locked_reason: string | null
@@ -7166,6 +7226,9 @@ export type Database = {
           paid_at: string | null
           pdf_url: string | null
           sent_at: string | null
+          share_with_client: boolean | null
+          shared_at: string | null
+          shared_via: string | null
           status: string
           tax_amount: number | null
           tenant_id: string | null
@@ -7185,7 +7248,9 @@ export type Database = {
           currency?: string | null
           due_date?: string | null
           id?: string
+          internal_notes?: string | null
           invoice_number?: number
+          invoice_owner_id?: string | null
           is_locked?: boolean | null
           locked_at?: string | null
           locked_reason?: string | null
@@ -7193,6 +7258,9 @@ export type Database = {
           paid_at?: string | null
           pdf_url?: string | null
           sent_at?: string | null
+          share_with_client?: boolean | null
+          shared_at?: string | null
+          shared_via?: string | null
           status?: string
           tax_amount?: number | null
           tenant_id?: string | null
@@ -7212,7 +7280,9 @@ export type Database = {
           currency?: string | null
           due_date?: string | null
           id?: string
+          internal_notes?: string | null
           invoice_number?: number
+          invoice_owner_id?: string | null
           is_locked?: boolean | null
           locked_at?: string | null
           locked_reason?: string | null
@@ -7220,6 +7290,9 @@ export type Database = {
           paid_at?: string | null
           pdf_url?: string | null
           sent_at?: string | null
+          share_with_client?: boolean | null
+          shared_at?: string | null
+          shared_via?: string | null
           status?: string
           tax_amount?: number | null
           tenant_id?: string | null
@@ -7235,6 +7308,20 @@ export type Database = {
             columns: ["closure_id"]
             isOneToOne: false
             referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_invoice_owner_id_fkey"
+            columns: ["invoice_owner_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "invoices_invoice_owner_id_fkey"
+            columns: ["invoice_owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -7494,6 +7581,7 @@ export type Database = {
           expected_amount: number | null
           expected_close_date: string | null
           expected_currency: string | null
+          expected_quotation_date: string | null
           external_lead_id: string | null
           id: string
           industry_id: string | null
@@ -7509,6 +7597,8 @@ export type Database = {
           lead_source: Database["public"]["Enums"]["lead_source"]
           mobile: string
           next_followup_date: string | null
+          quotation_owner_id: string | null
+          quotation_requested: boolean | null
           raw_source_payload: Json | null
           reference_company: string | null
           reference_email: string | null
@@ -7547,6 +7637,7 @@ export type Database = {
           expected_amount?: number | null
           expected_close_date?: string | null
           expected_currency?: string | null
+          expected_quotation_date?: string | null
           external_lead_id?: string | null
           id?: string
           industry_id?: string | null
@@ -7562,6 +7653,8 @@ export type Database = {
           lead_source: Database["public"]["Enums"]["lead_source"]
           mobile: string
           next_followup_date?: string | null
+          quotation_owner_id?: string | null
+          quotation_requested?: boolean | null
           raw_source_payload?: Json | null
           reference_company?: string | null
           reference_email?: string | null
@@ -7600,6 +7693,7 @@ export type Database = {
           expected_amount?: number | null
           expected_close_date?: string | null
           expected_currency?: string | null
+          expected_quotation_date?: string | null
           external_lead_id?: string | null
           id?: string
           industry_id?: string | null
@@ -7615,6 +7709,8 @@ export type Database = {
           lead_source?: Database["public"]["Enums"]["lead_source"]
           mobile?: string
           next_followup_date?: string | null
+          quotation_owner_id?: string | null
+          quotation_requested?: boolean | null
           raw_source_payload?: Json | null
           reference_company?: string | null
           reference_email?: string | null
@@ -7665,6 +7761,20 @@ export type Database = {
             columns: ["industry_id"]
             isOneToOne: false
             referencedRelation: "industries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_quotation_owner_id_fkey"
+            columns: ["quotation_owner_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "leads_quotation_owner_id_fkey"
+            columns: ["quotation_owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -9388,6 +9498,216 @@ export type Database = {
             columns: ["industry_id"]
             isOneToOne: false
             referencedRelation: "industries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quotation_audit_log: {
+        Row: {
+          action_by: string
+          action_type: string
+          created_at: string | null
+          id: string
+          new_values: Json | null
+          notes: string | null
+          old_values: Json | null
+          quotation_id: string
+          tenant_id: string | null
+        }
+        Insert: {
+          action_by: string
+          action_type: string
+          created_at?: string | null
+          id?: string
+          new_values?: Json | null
+          notes?: string | null
+          old_values?: Json | null
+          quotation_id: string
+          tenant_id?: string | null
+        }
+        Update: {
+          action_by?: string
+          action_type?: string
+          created_at?: string | null
+          id?: string
+          new_values?: Json | null
+          notes?: string | null
+          old_values?: Json | null
+          quotation_id?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotation_audit_log_action_by_fkey"
+            columns: ["action_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "quotation_audit_log_action_by_fkey"
+            columns: ["action_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotation_audit_log_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "quotations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quotations: {
+        Row: {
+          amount: number
+          business_name: string
+          client_id: string | null
+          client_notes: string | null
+          closure_id: string | null
+          contact_email: string | null
+          contact_person: string | null
+          contact_phone: string | null
+          created_at: string | null
+          created_by: string
+          currency: string | null
+          discount_amount: number | null
+          id: string
+          internal_notes: string | null
+          lead_id: string | null
+          line_items: Json | null
+          quotation_number: number
+          quotation_owner_id: string | null
+          services: Json | null
+          share_with_client: boolean | null
+          shared_at: string | null
+          shared_via: string | null
+          status: Database["public"]["Enums"]["quotation_status"] | null
+          tax_amount: number | null
+          tenant_id: string | null
+          terms_conditions: string | null
+          title: string | null
+          total_amount: number
+          updated_at: string | null
+          valid_from: string | null
+          valid_till: string | null
+        }
+        Insert: {
+          amount?: number
+          business_name: string
+          client_id?: string | null
+          client_notes?: string | null
+          closure_id?: string | null
+          contact_email?: string | null
+          contact_person?: string | null
+          contact_phone?: string | null
+          created_at?: string | null
+          created_by: string
+          currency?: string | null
+          discount_amount?: number | null
+          id?: string
+          internal_notes?: string | null
+          lead_id?: string | null
+          line_items?: Json | null
+          quotation_number?: number
+          quotation_owner_id?: string | null
+          services?: Json | null
+          share_with_client?: boolean | null
+          shared_at?: string | null
+          shared_via?: string | null
+          status?: Database["public"]["Enums"]["quotation_status"] | null
+          tax_amount?: number | null
+          tenant_id?: string | null
+          terms_conditions?: string | null
+          title?: string | null
+          total_amount?: number
+          updated_at?: string | null
+          valid_from?: string | null
+          valid_till?: string | null
+        }
+        Update: {
+          amount?: number
+          business_name?: string
+          client_id?: string | null
+          client_notes?: string | null
+          closure_id?: string | null
+          contact_email?: string | null
+          contact_person?: string | null
+          contact_phone?: string | null
+          created_at?: string | null
+          created_by?: string
+          currency?: string | null
+          discount_amount?: number | null
+          id?: string
+          internal_notes?: string | null
+          lead_id?: string | null
+          line_items?: Json | null
+          quotation_number?: number
+          quotation_owner_id?: string | null
+          services?: Json | null
+          share_with_client?: boolean | null
+          shared_at?: string | null
+          shared_via?: string | null
+          status?: Database["public"]["Enums"]["quotation_status"] | null
+          tax_amount?: number | null
+          tenant_id?: string | null
+          terms_conditions?: string | null
+          title?: string | null
+          total_amount?: number
+          updated_at?: string | null
+          valid_from?: string | null
+          valid_till?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotations_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotations_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotations_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "quotations_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotations_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotations_quotation_owner_id_fkey"
+            columns: ["quotation_owner_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "quotations_quotation_owner_id_fkey"
+            columns: ["quotation_owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -12729,6 +13049,13 @@ export type Database = {
         | "callback_scheduled"
         | "converted_to_lead"
         | "do_not_call"
+      quotation_status:
+        | "draft"
+        | "sent"
+        | "revised"
+        | "approved"
+        | "rejected"
+        | "expired"
       rca_category: "process" | "technology" | "people" | "external"
       reference_type:
         | "existing_client"
@@ -13096,6 +13423,14 @@ export const Constants = {
         "callback_scheduled",
         "converted_to_lead",
         "do_not_call",
+      ],
+      quotation_status: [
+        "draft",
+        "sent",
+        "revised",
+        "approved",
+        "rejected",
+        "expired",
       ],
       rca_category: ["process", "technology", "people", "external"],
       reference_type: [

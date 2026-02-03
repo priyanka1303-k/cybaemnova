@@ -8,18 +8,20 @@ import StatusBadge from '@/components/common/StatusBadge';
 import TableSearchFilter, { FilterConfig, ActiveFilter } from '@/components/common/TableSearchFilter';
 import { formatDate, formatCurrency, formatPhone } from '@/lib/formatters';
 import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS } from '@/types/crm';
-import { Loader2, Pencil, CreditCard, Mail, FileText, Truck, ChevronUp, ChevronDown } from 'lucide-react';
+import { Loader2, Pencil, CreditCard, Mail, FileText, Truck, ChevronUp, ChevronDown, Eye } from 'lucide-react';
 import AddClosureDialog from '@/components/closures/AddClosureDialog';
 import EditClosureDialog from '@/components/closures/EditClosureDialog';
 import AssignDeliveryDialog from '@/components/closures/AssignDeliveryDialog';
 import PaymentDialog from '@/components/payments/PaymentDialog';
 import EmailComposer from '@/components/email/EmailComposer';
 import InvoiceDialog from '@/components/invoices/InvoiceDialog';
+import ClosureDetailSheet from '@/components/closures/ClosureDetailSheet';
 
 const Closures: React.FC = () => {
   const { closures, isLoading } = useClosures();
   const { role } = useAuth();
   const [editingClosure, setEditingClosure] = useState<any>(null);
+  const [selectedClosure, setSelectedClosure] = useState<any>(null);
   
   // Search and filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -214,7 +216,11 @@ const Closures: React.FC = () => {
             </TableHeader>
             <TableBody>
               {filteredClosures.map((closure) => (
-                <TableRow key={closure.id}>
+                <TableRow 
+                  key={closure.id}
+                  className="cursor-pointer hover:bg-muted/50"
+                  onClick={() => setSelectedClosure(closure)}
+                >
                   <TableCell className="font-medium">#{closure.deal_number}</TableCell>
                   <TableCell>{formatDate(closure.created_at)}</TableCell>
                   <TableCell>
@@ -235,7 +241,16 @@ const Closures: React.FC = () => {
                     </TableCell>
                   )}
                   <TableCell>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                      {/* View Details */}
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        onClick={() => setSelectedClosure(closure)}
+                        title="View Details"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </Button>
                       {/* Payment - hidden for delivery */}
                       {!isDeliveryRole && (
                         <PaymentDialog closure={closure} trigger={
@@ -307,6 +322,18 @@ const Closures: React.FC = () => {
           Showing {filteredClosures.length} of {closures?.length || 0} closures
         </div>
       )}
+
+      {/* Closure Detail Sheet */}
+      <ClosureDetailSheet
+        closure={selectedClosure}
+        open={!!selectedClosure}
+        onOpenChange={(open) => !open && setSelectedClosure(null)}
+        onEdit={() => {
+          setEditingClosure(selectedClosure);
+          setSelectedClosure(null);
+        }}
+        isDeliveryRole={isDeliveryRole}
+      />
 
       {editingClosure && (
         <EditClosureDialog 
