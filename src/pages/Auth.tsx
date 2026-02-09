@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -159,6 +159,12 @@ const Auth: React.FC = () => {
                   'Sign In'
                 )}
               </Button>
+              <p className="text-sm text-center text-muted-foreground mt-3">
+                New company?{' '}
+                <Link to="/register" className="text-primary hover:underline font-medium">
+                  Register for free trial
+                </Link>
+              </p>
             </form>
           </CardContent>
         </Card>

@@ -8,7 +8,9 @@ import { ClientProvider } from "@/contexts/ClientContext";
 import { AppModeProvider } from "@/contexts/AppModeContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { GlobalSearchProvider } from "@/contexts/GlobalSearchContext";
+import { TenantProvider } from "@/contexts/TenantContext";
 import Auth from "./pages/Auth";
+import SaaSRegister from "./pages/SaaSRegister";
 import Dashboard from "./pages/Dashboard";
 import Leads from "./pages/Leads";
 import Closures from "./pages/Closures";
@@ -21,6 +23,7 @@ import InvestorDashboard from "./pages/InvestorDashboard";
 import Branches from "./pages/Branches";
 import AuditLogs from "./pages/AuditLogs";
 import Settings from "./pages/Settings";
+import Billing from "./pages/Billing";
 
 import ClientLogin from "./pages/client/ClientLogin";
 import ClientDashboard from "./pages/client/ClientDashboard";
@@ -29,6 +32,7 @@ import ClientAcceptQuotation from "./pages/client/ClientAcceptQuotation";
 import NotFound from "./pages/NotFound";
 import ChatPanel from "./components/chat/ChatPanel";
 import OfflineStatusIndicator from "./components/common/OfflineStatusIndicator";
+import TrialBanner from "./components/saas/TrialBanner";
 import DailyCallingTracker from "./pages/DailyCallingTracker";
 import LeadIntegrations from "./pages/LeadIntegrations";
 import ProspectList from "./pages/ProspectList";
@@ -53,55 +57,60 @@ const App = () => (
       <ThemeProvider>
         <AppModeProvider>
           <ClientProvider>
-            <GlobalSearchProvider>
-              <TooltipProvider>
-                <Toaster />
-                <Sonner />
-                <BrowserRouter>
-                <Routes>
-                  <Route path="/" element={<Navigate to="/dashboard" replace />} />
-                  <Route path="/auth" element={<Auth />} />
-                  <Route path="/dashboard" element={<Dashboard />} />
-                  <Route path="/leads" element={<Leads />} />
-                  <Route path="/closures" element={<Closures />} />
-                  <Route path="/delivery" element={<Delivery />} />
-                  <Route path="/performance" element={<Performance />} />
-                  <Route path="/incentives" element={<Incentives />} />
-                  <Route path="/templates" element={<Templates />} />
-                  <Route path="/integrations" element={<Integrations />} />
-                  <Route path="/investor" element={<InvestorDashboard />} />
-                  <Route path="/branches" element={<Branches />} />
-                  <Route path="/audit-logs" element={<AuditLogs />} />
-                  <Route path="/settings" element={<Settings />} />
-                  
-                  <Route path="/calling" element={<DailyCallingTracker />} />
-                  <Route path="/prospects" element={<ProspectList />} />
-                  <Route path="/clients" element={<Clients />} />
-                  <Route path="/lead-integrations" element={<LeadIntegrations />} />
-                  <Route path="/ai-prospects" element={<AIProspects />} />
-                  <Route path="/ai-research" element={<AIResearch />} />
-                  <Route path="/tasks" element={<Tasks />} />
-                  <Route path="/documents" element={<Documents />} />
-                  <Route path="/support" element={<Support />} />
-                  <Route path="/profile" element={<MyProfile />} />
-                  <Route path="/team-directory" element={<TeamDirectory />} />
-                  <Route path="/automations" element={<Automations />} />
-                  {/* Founder Control Routes */}
-                  <Route path="/founder" element={<FounderDashboard />} />
-                  <Route path="/founder/team" element={<FounderTeam />} />
-                  <Route path="/founder/targets" element={<FounderTargets />} />
-                  {/* Client Portal Routes */}
-                  <Route path="/client/login" element={<ClientLogin />} />
-                  <Route path="/client/dashboard" element={<ClientDashboard />} />
-                  <Route path="/client/submit-details" element={<ClientSubmitDetails />} />
-                  <Route path="/client/accept/:token" element={<ClientAcceptQuotation />} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-                <ChatPanel />
-                <OfflineStatusIndicator />
-              </BrowserRouter>
-            </TooltipProvider>
-          </GlobalSearchProvider>
+            <TenantProvider>
+              <GlobalSearchProvider>
+                <TooltipProvider>
+                  <Toaster />
+                  <Sonner />
+                  <BrowserRouter>
+                  <TrialBanner />
+                  <Routes>
+                    <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                    <Route path="/register" element={<SaaSRegister />} />
+                    <Route path="/auth" element={<Auth />} />
+                    <Route path="/dashboard" element={<Dashboard />} />
+                    <Route path="/leads" element={<Leads />} />
+                    <Route path="/closures" element={<Closures />} />
+                    <Route path="/delivery" element={<Delivery />} />
+                    <Route path="/performance" element={<Performance />} />
+                    <Route path="/incentives" element={<Incentives />} />
+                    <Route path="/templates" element={<Templates />} />
+                    <Route path="/integrations" element={<Integrations />} />
+                    <Route path="/investor" element={<InvestorDashboard />} />
+                    <Route path="/branches" element={<Branches />} />
+                    <Route path="/audit-logs" element={<AuditLogs />} />
+                    <Route path="/settings" element={<Settings />} />
+                    <Route path="/billing" element={<Billing />} />
+                    
+                    <Route path="/calling" element={<DailyCallingTracker />} />
+                    <Route path="/prospects" element={<ProspectList />} />
+                    <Route path="/clients" element={<Clients />} />
+                    <Route path="/lead-integrations" element={<LeadIntegrations />} />
+                    <Route path="/ai-prospects" element={<AIProspects />} />
+                    <Route path="/ai-research" element={<AIResearch />} />
+                    <Route path="/tasks" element={<Tasks />} />
+                    <Route path="/documents" element={<Documents />} />
+                    <Route path="/support" element={<Support />} />
+                    <Route path="/profile" element={<MyProfile />} />
+                    <Route path="/team-directory" element={<TeamDirectory />} />
+                    <Route path="/automations" element={<Automations />} />
+                    {/* Founder Control Routes */}
+                    <Route path="/founder" element={<FounderDashboard />} />
+                    <Route path="/founder/team" element={<FounderTeam />} />
+                    <Route path="/founder/targets" element={<FounderTargets />} />
+                    {/* Client Portal Routes */}
+                    <Route path="/client/login" element={<ClientLogin />} />
+                    <Route path="/client/dashboard" element={<ClientDashboard />} />
+                    <Route path="/client/submit-details" element={<ClientSubmitDetails />} />
+                    <Route path="/client/accept/:token" element={<ClientAcceptQuotation />} />
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                  <ChatPanel />
+                  <OfflineStatusIndicator />
+                </BrowserRouter>
+              </TooltipProvider>
+            </GlobalSearchProvider>
+          </TenantProvider>
         </ClientProvider>
       </AppModeProvider>
     </ThemeProvider>
