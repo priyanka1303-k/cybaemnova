@@ -19,6 +19,10 @@ import DataManagementTab from '@/components/settings/DataManagementTab';
 import { SearchAnalyticsTab } from '@/components/settings/SearchAnalyticsTab';
 import QuotationSettingsTab from '@/components/settings/QuotationSettingsTab';
 import AutoDiscoverySettingsTab from '@/components/settings/AutoDiscoverySettingsTab';
+import DataExportTab from '@/components/settings/DataExportTab';
+import AccountDeletionCard from '@/components/settings/AccountDeletionCard';
+import AICreditsUsageCard from '@/components/settings/AICreditsUsageCard';
+import SessionSecurityCard from '@/components/settings/SessionSecurityCard';
 
 const Settings = () => {
   return (
@@ -156,7 +160,13 @@ const Settings = () => {
           </TabsContent>
 
           <TabsContent value="data-management">
-            <DataManagementTab />
+            <div className="space-y-6">
+              <DataManagementTab />
+              <DataExportTab />
+              <AICreditsUsageCard />
+              <SessionSecurityCard />
+              <AccountDeletionCard />
+            </div>
           </TabsContent>
 
           <TabsContent value="search-analytics">
