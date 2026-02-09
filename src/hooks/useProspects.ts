@@ -15,7 +15,7 @@ export type ProspectStatus =
   | 'do_not_call';
 
 export type CallListPriority = 'low' | 'medium' | 'high' | 'urgent';
-export type ProspectSource = 'excel_upload' | 'manual' | 'campaign' | 'api';
+export type ProspectSource = 'excel_upload' | 'manual' | 'campaign' | 'api' | 'ai_auto_discovery' | 'chrome_extension' | 'csv_upload';
 
 export interface CallList {
   id: string;
@@ -40,7 +40,7 @@ export interface Prospect {
   id: string;
   tenant_id: string;
   prospect_number: number;
-  call_list_id: string;
+  call_list_id: string | null;
   business_name: string;
   contact_person: string | null;
   mobile: string;
@@ -114,6 +114,9 @@ export const PROSPECT_SOURCE_LABELS: Record<ProspectSource, string> = {
   manual: 'Manual Entry',
   campaign: 'Campaign',
   api: 'API',
+  ai_auto_discovery: 'AI Auto Discovery',
+  chrome_extension: 'Chrome Extension',
+  csv_upload: 'CSV Upload',
 };
 
 export const useCallLists = () => {
@@ -247,6 +250,8 @@ export const useProspects = (callListId?: string) => {
         .select('*')
         .order('created_at', { ascending: false });
 
+      // When filtering by call list, only show that list's prospects
+      // When no list selected (null), show ALL prospects including AI-discovered ones with null call_list_id
       if (callListId) {
         query = query.eq('call_list_id', callListId);
       }

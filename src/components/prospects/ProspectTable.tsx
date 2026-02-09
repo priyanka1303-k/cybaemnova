@@ -36,11 +36,15 @@ import {
   Calendar,
   AlertTriangle,
   Lock,
-  History
+  History,
+  Bot,
+  Search as SearchIcon,
 } from 'lucide-react';
 import { 
   type Prospect, 
-  PROSPECT_STATUS_LABELS, 
+  PROSPECT_STATUS_LABELS,
+  PROSPECT_SOURCE_LABELS,
+  type ProspectSource,
   useProspects 
 } from '@/hooks/useProspects';
 import { ClickToCallButton } from '@/components/calling/ClickToCallButton';
@@ -121,10 +125,10 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
     return (
       <Card>
         <CardContent className="flex flex-col items-center justify-center py-12">
-          <Phone className="w-12 h-12 text-muted-foreground mb-4" />
+          <SearchIcon className="w-12 h-12 text-muted-foreground mb-4" />
           <h3 className="text-lg font-medium mb-2">No Prospects Found</h3>
-          <p className="text-muted-foreground">
-            Add prospects to your list or adjust your filters
+          <p className="text-muted-foreground text-center max-w-md">
+            No prospects match your current filters. Try adjusting your search, or add prospects manually, import from Excel, or enable AI Auto Discovery in Settings.
           </p>
         </CardContent>
       </Card>
@@ -142,6 +146,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                 <TableHead>Contact</TableHead>
                 <TableHead>Mobile</TableHead>
                 <TableHead>City</TableHead>
+                <TableHead>Source</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Attempts</TableHead>
                 <TableHead>Last Call</TableHead>
@@ -163,6 +168,12 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                     <ClickToCallButton mobile={prospect.mobile} size="sm" />
                   </TableCell>
                   <TableCell>{prospect.city || '-'}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="text-xs whitespace-nowrap">
+                      {prospect.source === 'ai_auto_discovery' && <Bot className="w-3 h-3 mr-1 inline" />}
+                      {PROSPECT_SOURCE_LABELS[prospect.source as ProspectSource] || prospect.source}
+                    </Badge>
+                  </TableCell>
                   <TableCell>
                     <Badge variant={statusVariants[prospect.status] || 'secondary'}>
                       {PROSPECT_STATUS_LABELS[prospect.status]}
