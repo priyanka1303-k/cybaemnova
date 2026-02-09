@@ -1,12 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Globe, Loader2, ArrowLeft, CheckCircle, XCircle, Eye, EyeOff } from 'lucide-react';
+import { Globe, Loader2, ArrowLeft, CheckCircle, XCircle, Eye, EyeOff, Check, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+
+const PASSWORD_RULES = [
+  { label: 'At least 8 characters', test: (p: string) => p.length >= 8 },
+  { label: 'Uppercase letter (A-Z)', test: (p: string) => /[A-Z]/.test(p) },
+  { label: 'Lowercase letter (a-z)', test: (p: string) => /[a-z]/.test(p) },
+  { label: 'Number (0-9)', test: (p: string) => /[0-9]/.test(p) },
+  { label: 'Special character (!@#$...)', test: (p: string) => /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(p) },
+];
 
 const ResetPassword: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -22,6 +30,10 @@ const ResetPassword: React.FC = () => {
   const [isComplete, setIsComplete] = useState(false);
   const [error, setError] = useState('');
   const [email, setEmail] = useState('');
+
+  const ruleResults = useMemo(() => PASSWORD_RULES.map(r => r.test(password)), [password]);
+  const allRulesPassed = ruleResults.every(Boolean);
+  const passwordsMatch = password === confirmPassword && confirmPassword.length > 0;
 
   useEffect(() => {
     validateToken();
@@ -58,13 +70,13 @@ const ResetPassword: React.FC = () => {
     e.preventDefault();
     setError('');
 
-    if (password !== confirmPassword) {
-      setError('Passwords do not match');
+    if (!allRulesPassed) {
+      setError('Password does not meet all requirements');
       return;
     }
 
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters');
+    if (!passwordsMatch) {
+      setError('Passwords do not match');
       return;
     }
 
@@ -78,6 +90,8 @@ const ResetPassword: React.FC = () => {
       if (fnError) throw fnError;
 
       if (data.success) {
+        // Sign out locally since all sessions were invalidated server-side
+        await supabase.auth.signOut();
         setIsComplete(true);
       } else {
         setError(data.error || 'Failed to reset password');
@@ -118,11 +132,11 @@ const ResetPassword: React.FC = () => {
               </div>
               <CardTitle>Password Reset Complete</CardTitle>
               <CardDescription>
-                Your password has been successfully updated.
+                Your password has been successfully updated. All previous sessions have been signed out for security.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Button className="w-full" onClick={() => navigate('/')}>
+              <Button className="w-full" onClick={() => navigate('/auth')}>
                 Sign In with New Password
               </Button>
             </CardContent>
@@ -156,7 +170,7 @@ const ResetPassword: React.FC = () => {
                 <Button>Request New Reset Link</Button>
               </Link>
               <div className="mt-4">
-                <Link to="/" className="text-primary hover:underline inline-flex items-center gap-2 text-sm">
+                <Link to="/auth" className="text-primary hover:underline inline-flex items-center gap-2 text-sm">
                   <ArrowLeft className="w-4 h-4" />
                   Back to Sign In
                 </Link>
@@ -204,7 +218,6 @@ const ResetPassword: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    minLength={8}
                     disabled={isSubmitting}
                     className="pr-10"
                   />
@@ -218,7 +231,24 @@ const ResetPassword: React.FC = () => {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </Button>
                 </div>
-                <p className="text-xs text-muted-foreground">Must be at least 8 characters</p>
+
+                {/* Password strength rules */}
+                {password.length > 0 && (
+                  <div className="space-y-1 mt-2">
+                    {PASSWORD_RULES.map((rule, i) => (
+                      <div key={rule.label} className="flex items-center gap-2 text-xs">
+                        {ruleResults[i] ? (
+                          <Check className="h-3 w-3 text-green-600 shrink-0" />
+                        ) : (
+                          <X className="h-3 w-3 text-muted-foreground shrink-0" />
+                        )}
+                        <span className={ruleResults[i] ? 'text-green-600' : 'text-muted-foreground'}>
+                          {rule.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -232,9 +262,16 @@ const ResetPassword: React.FC = () => {
                   required
                   disabled={isSubmitting}
                 />
+                {confirmPassword.length > 0 && !passwordsMatch && (
+                  <p className="text-xs text-destructive">Passwords do not match</p>
+                )}
               </div>
 
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={isSubmitting || !allRulesPassed || !passwordsMatch}
+              >
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />

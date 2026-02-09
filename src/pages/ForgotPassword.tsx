@@ -59,7 +59,7 @@ const ForgotPassword: React.FC = () => {
               <Alert>
                 <CheckCircle className="h-4 w-4" />
                 <AlertDescription>
-                  The link expires in 1 hour. If you don't see the email, check your spam folder.
+                  The link expires in 15 minutes. If you don't see the email, check your spam folder.
                 </AlertDescription>
               </Alert>
               <div className="text-center pt-4">
