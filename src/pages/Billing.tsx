@@ -5,11 +5,14 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useTenant } from '@/contexts/TenantContext';
 import { supabase } from '@/integrations/supabase/client';
-import { CreditCard, Users, Calendar, Receipt, AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
+import { CreditCard, Users, Calendar, Receipt, AlertTriangle, CheckCircle2, Loader2, ArrowRight, Percent } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import PricingComparison from '@/components/saas/PricingComparison';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { calculateMonthlyTotal, calculateYearlyTotal, YEARLY_DISCOUNT_PERCENT } from '@/lib/addonDefinitions';
+import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 interface Invoice {
   id: string;
@@ -23,14 +26,17 @@ interface Invoice {
 
 const Billing: React.FC = () => {
   const { tenant, subscription, isTrial, trialDaysLeft, isOwner, refreshTenant } = useTenant();
+  const { enabledAddonKeys } = useFeatureAccess();
   const { toast } = useToast();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [memberCount, setMemberCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>(
+    subscription?.billing_interval === 'yearly' ? 'yearly' : 'monthly'
+  );
 
   useEffect(() => {
     if (!tenant) return;
-
     const fetchData = async () => {
       const [invoiceRes, memberRes] = await Promise.all([
         supabase
@@ -45,21 +51,25 @@ const Billing: React.FC = () => {
           .eq('tenant_id', tenant.id)
           .eq('is_active', true),
       ]);
-
       if (invoiceRes.data) setInvoices(invoiceRes.data as unknown as Invoice[]);
       setMemberCount(memberRes.count || 0);
     };
-
     fetchData();
   }, [tenant]);
+
+  const users = memberCount || 1;
+  const monthly = calculateMonthlyTotal(enabledAddonKeys, users);
+  const yearly = calculateYearlyTotal(enabledAddonKeys, users);
+
+  const displayTotal = billingCycle === 'yearly' ? yearly.yearlyAfterDiscount : monthly.total;
+  const displayPeriod = billingCycle === 'yearly' ? '/year' : '/month';
 
   const handleSubscribe = async () => {
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke('saas-subscribe', {
-        body: { tenantId: tenant?.id, users: memberCount || 1 },
+        body: { tenantId: tenant?.id, users, billingInterval: billingCycle },
       });
-
       if (error || data?.error) {
         toast({ title: 'Error', description: data?.error || error?.message, variant: 'destructive' });
       } else if (data?.url) {
@@ -68,7 +78,7 @@ const Billing: React.FC = () => {
         toast({ title: 'Subscription activated!' });
         refreshTenant();
       }
-    } catch (err) {
+    } catch {
       toast({ title: 'Error', description: 'Failed to process subscription', variant: 'destructive' });
     } finally {
       setLoading(false);
@@ -77,18 +87,13 @@ const Billing: React.FC = () => {
 
   const statusBadge = (status: string) => {
     const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-      trial: 'outline',
-      active: 'default',
-      past_due: 'destructive',
-      locked: 'destructive',
-      cancelled: 'secondary',
+      trial: 'outline', active: 'default', past_due: 'destructive',
+      locked: 'destructive', cancelled: 'secondary',
     };
     return <Badge variant={variants[status] || 'outline'}>{status?.toUpperCase()}</Badge>;
   };
 
   if (!tenant) return null;
-
-  const monthlyTotal = (subscription?.price_per_user || 1999) * memberCount;
 
   return (
     <MainLayout>
@@ -98,21 +103,27 @@ const Billing: React.FC = () => {
           <p className="text-muted-foreground">Manage your plan, users, and payment history</p>
         </div>
 
+        {/* Billing Cycle Toggle */}
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-medium">Billing cycle:</span>
+          <ToggleGroup type="single" value={billingCycle} onValueChange={(v) => v && setBillingCycle(v as 'monthly' | 'yearly')}>
+            <ToggleGroupItem value="monthly" className="text-sm">Monthly</ToggleGroupItem>
+            <ToggleGroupItem value="yearly" className="text-sm">
+              Yearly
+              <Badge variant="secondary" className="ml-2 text-xs">Save {YEARLY_DISCOUNT_PERCENT}%</Badge>
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </div>
+
         {/* Plan Overview */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Plan Status</CardDescription>
-              <CardTitle className="flex items-center gap-2">
-                {statusBadge(tenant.status)}
-              </CardTitle>
+              <CardTitle className="flex items-center gap-2">{statusBadge(tenant.status)}</CardTitle>
             </CardHeader>
             <CardContent>
-              {isTrial && (
-                <p className="text-sm text-muted-foreground">
-                  {trialDaysLeft} days remaining
-                </p>
-              )}
+              {isTrial && <p className="text-sm text-muted-foreground">{trialDaysLeft} days remaining</p>}
             </CardContent>
           </Card>
 
@@ -120,29 +131,35 @@ const Billing: React.FC = () => {
             <CardHeader className="pb-2">
               <CardDescription>Active Users</CardDescription>
               <CardTitle className="flex items-center gap-2">
-                <Users className="h-5 w-5" />
-                {memberCount}
+                <Users className="h-5 w-5" />{users}
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Max {tenant.max_users || tenant.user_limit} users
-              </p>
+              <p className="text-sm text-muted-foreground">Max {tenant.max_users || tenant.user_limit} users</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="pb-2">
-              <CardDescription>Monthly Cost</CardDescription>
+              <CardDescription>{billingCycle === 'yearly' ? 'Annual Cost' : 'Monthly Cost'}</CardDescription>
               <CardTitle className="flex items-center gap-2">
                 <CreditCard className="h-5 w-5" />
-                ₹{monthlyTotal.toLocaleString()}
+                ₹{displayTotal.toLocaleString()}
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">
-                ₹1,999 × {memberCount} users
-              </p>
+              {billingCycle === 'yearly' ? (
+                <div className="space-y-0.5">
+                  <p className="text-xs text-muted-foreground line-through">₹{yearly.yearlyBeforeDiscount.toLocaleString()}/yr</p>
+                  <p className="text-xs text-[hsl(var(--success))] font-medium flex items-center gap-1">
+                    <Percent className="h-3 w-3" /> You save ₹{yearly.discount.toLocaleString()} annually
+                  </p>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Core ₹{monthly.coreCost.toLocaleString()} + Add-ons ₹{monthly.addonCost.toLocaleString()}
+                </p>
+              )}
             </CardContent>
           </Card>
 
@@ -157,29 +174,48 @@ const Billing: React.FC = () => {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">
-                {subscription?.billing_interval || 'Monthly'}
-              </p>
+              <p className="text-sm text-muted-foreground capitalize">{subscription?.billing_interval || billingCycle}</p>
             </CardContent>
           </Card>
         </div>
+
+        {/* Yearly savings highlight */}
+        {billingCycle === 'yearly' && (
+          <Card className="border-[hsl(var(--success))]/30 bg-[hsl(var(--success))]/5">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-3">
+                <Percent className="h-5 w-5 text-[hsl(var(--success))]" />
+                <div>
+                  <p className="font-semibold">Yearly Plan — {YEARLY_DISCOUNT_PERCENT}% Discount Applied</p>
+                  <p className="text-sm text-muted-foreground">
+                    You save ₹{yearly.discount.toLocaleString()} per year (₹{yearly.monthlySavings.toLocaleString()}/mo equivalent)
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Upgrade CTA */}
         {(isTrial || tenant.status === 'locked' || tenant.status === 'past_due') && isOwner && (
           <Card className="border-primary/30 bg-primary/5">
             <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between flex-wrap gap-4">
                 <div className="space-y-1">
                   <h3 className="text-lg font-semibold">
                     {isTrial ? 'Upgrade to Paid Plan' : 'Reactivate Subscription'}
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    ₹1,999 per active user / month • Billed monthly • Cancel anytime
+                    {billingCycle === 'yearly'
+                      ? `₹${yearly.yearlyAfterDiscount.toLocaleString()}/year (${YEARLY_DISCOUNT_PERCENT}% off) • ${users} user${users > 1 ? 's' : ''}`
+                      : `₹${monthly.total.toLocaleString()}/month • ${users} user${users > 1 ? 's' : ''}`
+                    }
                   </p>
                 </div>
                 <Button onClick={handleSubscribe} disabled={loading}>
-                  {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                  {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                   {isTrial ? 'Subscribe Now' : 'Reactivate'}
+                  <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </div>
             </CardContent>
@@ -189,10 +225,7 @@ const Billing: React.FC = () => {
         {/* Payment History */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Receipt className="h-5 w-5" />
-              Payment History
-            </CardTitle>
+            <CardTitle className="flex items-center gap-2"><Receipt className="h-5 w-5" /> Payment History</CardTitle>
           </CardHeader>
           <CardContent>
             {invoices.length === 0 ? (
@@ -203,9 +236,7 @@ const Billing: React.FC = () => {
                   <div key={inv.id} className="flex items-center justify-between p-3 border rounded-lg">
                     <div>
                       <p className="font-medium text-sm">{inv.invoice_number}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {format(new Date(inv.invoice_date), 'MMM dd, yyyy')}
-                      </p>
+                      <p className="text-xs text-muted-foreground">{format(new Date(inv.invoice_date), 'MMM dd, yyyy')}</p>
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="font-medium">
@@ -232,7 +263,7 @@ const Billing: React.FC = () => {
             <TabsTrigger value="addons">Plans & Add-Ons</TabsTrigger>
           </TabsList>
           <TabsContent value="addons">
-            <PricingComparison userCount={memberCount || 1} />
+            <PricingComparison userCount={users} billingCycle={billingCycle} />
           </TabsContent>
         </Tabs>
       </div>

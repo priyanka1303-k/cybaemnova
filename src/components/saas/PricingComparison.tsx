@@ -4,17 +4,18 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
-import { Check, X, Sparkles, Calculator } from 'lucide-react';
-import { CORE_PLAN, ADDON_DEFINITIONS, calculateMonthlyTotal } from '@/lib/addonDefinitions';
+import { Check, X, Sparkles, Calculator, Percent } from 'lucide-react';
+import { CORE_PLAN, ADDON_DEFINITIONS, calculateMonthlyTotal, calculateYearlyTotal, YEARLY_DISCOUNT_PERCENT } from '@/lib/addonDefinitions';
 import { useTenant } from '@/contexts/TenantContext';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { useToast } from '@/hooks/use-toast';
 
 interface PricingComparisonProps {
   userCount?: number;
+  billingCycle?: 'monthly' | 'yearly';
 }
 
-const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUserCount }) => {
+const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUserCount, billingCycle = 'monthly' }) => {
   const { tenant, isOwner, isTrial } = useTenant();
   const { enabledAddonKeys, toggleAddon } = useFeatureAccess();
   const { toast } = useToast();
@@ -23,19 +24,14 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUs
   const [saving, setSaving] = useState<string | null>(null);
 
   const userCount = propUserCount || 1;
-  const { coreCost, addonCost, total } = calculateMonthlyTotal(
-    Array.from(selectedAddons), userCount
-  );
+  const monthly = calculateMonthlyTotal(Array.from(selectedAddons), userCount);
+  const yearly = calculateYearlyTotal(Array.from(selectedAddons), userCount);
+  const isYearly = billingCycle === 'yearly';
 
   const handleToggle = async (addonKey: string) => {
     const newSet = new Set(selectedAddons);
     const enable = !newSet.has(addonKey);
-
-    if (enable) {
-      newSet.add(addonKey);
-    } else {
-      newSet.delete(addonKey);
-    }
+    if (enable) newSet.add(addonKey); else newSet.delete(addonKey);
     setSelectedAddons(newSet);
 
     if (isOwner && tenant) {
@@ -44,9 +40,7 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUs
       setSaving(null);
       toast({
         title: enable ? 'Add-on enabled' : 'Add-on disabled',
-        description: enable
-          ? 'Feature activated immediately.'
-          : 'Feature will be disabled at next billing cycle.',
+        description: enable ? 'Feature activated immediately.' : 'Feature will be disabled at next billing cycle.',
       });
     }
   };
@@ -60,22 +54,32 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUs
             <div className="flex items-center gap-3">
               <Calculator className="h-6 w-6 text-primary" />
               <div>
-                <p className="text-sm text-muted-foreground">Monthly Total ({userCount} user{userCount > 1 ? 's' : ''})</p>
-                <p className="text-3xl font-bold">₹{total.toLocaleString()}<span className="text-sm font-normal text-muted-foreground">/mo</span></p>
+                <p className="text-sm text-muted-foreground">
+                  {isYearly ? 'Annual' : 'Monthly'} Total ({userCount} user{userCount > 1 ? 's' : ''})
+                </p>
+                <p className="text-3xl font-bold">
+                  ₹{(isYearly ? yearly.yearlyAfterDiscount : monthly.total).toLocaleString()}
+                  <span className="text-sm font-normal text-muted-foreground">{isYearly ? '/yr' : '/mo'}</span>
+                </p>
+                {isYearly && (
+                  <p className="text-xs text-[hsl(var(--success))] font-medium flex items-center gap-1 mt-0.5">
+                    <Percent className="h-3 w-3" /> Save ₹{yearly.discount.toLocaleString()}/yr ({YEARLY_DISCOUNT_PERCENT}% off)
+                  </p>
+                )}
               </div>
             </div>
             <div className="flex gap-6 text-sm">
               <div>
                 <p className="text-muted-foreground">Core CRM</p>
-                <p className="font-semibold">₹{coreCost.toLocaleString()}</p>
+                <p className="font-semibold">₹{monthly.coreCost.toLocaleString()}/mo</p>
               </div>
               <div>
                 <p className="text-muted-foreground">Add-ons</p>
-                <p className="font-semibold">₹{addonCost.toLocaleString()}</p>
+                <p className="font-semibold">₹{monthly.addonCost.toLocaleString()}/mo</p>
               </div>
               <div>
-                <p className="text-muted-foreground">Per User</p>
-                <p className="font-semibold">₹{(total / userCount).toLocaleString()}</p>
+                <p className="text-muted-foreground">Per User/mo</p>
+                <p className="font-semibold">₹{(monthly.total / userCount).toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -114,14 +118,12 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUs
       {/* Add-ons */}
       <div>
         <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-          <Sparkles className="h-5 w-5" />
-          Add-Ons
+          <Sparkles className="h-5 w-5" /> Add-Ons
         </h2>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {ADDON_DEFINITIONS.map((addon) => {
             const isActive = selectedAddons.has(addon.key);
             const isSaving = saving === addon.key;
-
             return (
               <Card key={addon.key} className={isActive ? 'border-primary/40 bg-primary/5' : ''}>
                 <CardHeader className="pb-3">
@@ -151,23 +153,13 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUs
                   </div>
                   <div className="flex items-center justify-between pt-3 border-t">
                     <div className="flex items-center gap-2">
-                      {addon.trialIncluded && (
-                        <Badge variant="outline" className="text-xs">Trial included</Badge>
-                      )}
-                      {isTrial && addon.trialIncluded && (
-                        <Badge variant="secondary" className="text-xs">Active in trial</Badge>
-                      )}
+                      {addon.trialIncluded && <Badge variant="outline" className="text-xs">Trial included</Badge>}
+                      {isTrial && addon.trialIncluded && <Badge variant="secondary" className="text-xs">Active in trial</Badge>}
                     </div>
                     {isOwner ? (
-                      <Switch
-                        checked={isActive}
-                        onCheckedChange={() => handleToggle(addon.key)}
-                        disabled={isSaving}
-                      />
+                      <Switch checked={isActive} onCheckedChange={() => handleToggle(addon.key)} disabled={isSaving} />
                     ) : (
-                      <Badge variant={isActive ? 'default' : 'secondary'}>
-                        {isActive ? 'Active' : 'Inactive'}
-                      </Badge>
+                      <Badge variant={isActive ? 'default' : 'secondary'}>{isActive ? 'Active' : 'Inactive'}</Badge>
                     )}
                   </div>
                 </CardContent>
@@ -188,7 +180,7 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUs
             <thead>
               <tr className="border-b">
                 <th className="text-left py-2 px-3 font-medium">Plan / Add-on</th>
-                <th className="text-right py-2 px-3 font-medium">Price / User</th>
+                <th className="text-right py-2 px-3 font-medium">Price / User / Mo</th>
                 <th className="text-center py-2 px-3 font-medium">Status</th>
                 <th className="text-center py-2 px-3 font-medium">Features</th>
               </tr>
@@ -197,9 +189,7 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUs
               <tr className="border-b bg-muted/30">
                 <td className="py-2 px-3 font-medium">{CORE_PLAN.name}</td>
                 <td className="py-2 px-3 text-right">₹{CORE_PLAN.pricePerUser.toLocaleString()}</td>
-                <td className="py-2 px-3 text-center">
-                  <Badge variant="default">Included</Badge>
-                </td>
+                <td className="py-2 px-3 text-center"><Badge variant="default">Included</Badge></td>
                 <td className="py-2 px-3 text-center">{CORE_PLAN.features.length} features</td>
               </tr>
               {ADDON_DEFINITIONS.map(addon => (
@@ -207,26 +197,20 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUs
                   <td className="py-2 px-3">{addon.name}</td>
                   <td className="py-2 px-3 text-right">₹{addon.pricePerUser.toLocaleString()}</td>
                   <td className="py-2 px-3 text-center">
-                    {selectedAddons.has(addon.key) ? (
-                      <Badge variant="default">Active</Badge>
-                    ) : (
-                      <Badge variant="secondary">Inactive</Badge>
-                    )}
+                    {selectedAddons.has(addon.key) ? <Badge variant="default">Active</Badge> : <Badge variant="secondary">Inactive</Badge>}
                   </td>
                   <td className="py-2 px-3 text-center">{addon.features.length} features</td>
                 </tr>
               ))}
               <tr className="bg-primary/5 font-bold">
-                <td className="py-3 px-3">Total per user</td>
+                <td className="py-3 px-3">Total per user / mo</td>
                 <td className="py-3 px-3 text-right">
                   ₹{(CORE_PLAN.pricePerUser + Array.from(selectedAddons).reduce((s, k) => {
                     const a = ADDON_DEFINITIONS.find(d => d.key === k);
                     return s + (a?.pricePerUser || 0);
                   }, 0)).toLocaleString()}
                 </td>
-                <td className="py-3 px-3 text-center">
-                  {1 + selectedAddons.size} active
-                </td>
+                <td className="py-3 px-3 text-center">{1 + selectedAddons.size} active</td>
                 <td className="py-3 px-3 text-center">
                   {CORE_PLAN.features.length + Array.from(selectedAddons).reduce((s, k) => {
                     const a = ADDON_DEFINITIONS.find(d => d.key === k);

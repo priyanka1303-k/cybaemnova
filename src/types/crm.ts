@@ -1,4 +1,4 @@
-export type AppRole = 'admin' | 'sales_executive' | 'delivery' | 'branch_manager' | 'client';
+export type AppRole = 'admin' | 'sales_executive' | 'delivery' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts';
 
 export type LeadSource = 'google_ads' | 'meta' | 'telecalling' | 'whatsapp' | 'referral' | 'calling';
 
@@ -147,6 +147,9 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   delivery: 'Delivery Team',
   branch_manager: 'Branch Manager',
   client: 'Client',
+  super_admin: 'Super Admin',
+  founder: 'Founder',
+  accounts: 'Accounts',
 };
 
 // WEBSITE_PRICE removed - amount must be user-entered

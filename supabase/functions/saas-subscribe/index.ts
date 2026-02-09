@@ -24,17 +24,16 @@ Deno.serve(async (req) => {
       { global: { headers: { Authorization: authHeader } } }
     )
 
-    const { data: claims, error: claimsError } = await supabase.auth.getClaims(
-      authHeader.replace('Bearer ', '')
-    )
-    if (claimsError || !claims?.claims) {
+    const { data: { user }, error: userError } = await supabase.auth.getUser()
+    if (userError || !user) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       })
     }
 
-    const userId = claims.claims.sub
-    const { tenantId, users } = await req.json()
+    const userId = user.id
+    const { tenantId, users, billingInterval } = await req.json()
+    const interval = billingInterval === 'yearly' ? 'yearly' : 'monthly'
 
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL')!,
@@ -56,11 +55,34 @@ Deno.serve(async (req) => {
       })
     }
 
+    // Get platform pricing config
+    const { data: pricingConfig } = await supabaseAdmin
+      .from('platform_pricing_config')
+      .select('base_price_per_user, yearly_discount_percent')
+      .limit(1)
+      .maybeSingle()
+
+    const pricePerUser = pricingConfig?.base_price_per_user || 1999
+    const yearlyDiscountPercent = pricingConfig?.yearly_discount_percent || 5
     const userCount = Math.max(1, users || 1)
-    const pricePerUser = 1999
-    const totalAmount = pricePerUser * userCount
+
+    // Calculate amount
+    let totalAmount: number
+    let periodDays: number
+
+    if (interval === 'yearly') {
+      const monthlyTotal = pricePerUser * userCount
+      const yearlyBeforeDiscount = monthlyTotal * 12
+      const discount = Math.round(yearlyBeforeDiscount * yearlyDiscountPercent / 100)
+      totalAmount = yearlyBeforeDiscount - discount
+      periodDays = 365
+    } else {
+      totalAmount = pricePerUser * userCount
+      periodDays = 30
+    }
+
     const now = new Date()
-    const periodEnd = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000)
+    const periodEnd = new Date(now.getTime() + periodDays * 24 * 60 * 60 * 1000)
 
     // Create or update subscription
     const { data: existingSub } = await supabaseAdmin
@@ -75,6 +97,8 @@ Deno.serve(async (req) => {
         .update({
           is_active: true,
           active_users: userCount,
+          price_per_user: pricePerUser,
+          billing_interval: interval,
           current_period_start: now.toISOString(),
           current_period_end: periodEnd.toISOString(),
           cancelled_at: null,
@@ -89,7 +113,7 @@ Deno.serve(async (req) => {
           plan_name: 'standard',
           price_per_user: pricePerUser,
           currency: 'INR',
-          billing_interval: 'monthly',
+          billing_interval: interval,
           active_users: userCount,
           is_active: true,
           current_period_start: now.toISOString(),
@@ -111,6 +135,10 @@ Deno.serve(async (req) => {
 
     // Create invoice
     const invoiceNumber = `INV-${Date.now().toString(36).toUpperCase()}`
+    const lineDescription = interval === 'yearly'
+      ? `${userCount} user(s) × ₹${pricePerUser}/mo × 12mo – ${yearlyDiscountPercent}% discount`
+      : `${userCount} user(s) × ₹${pricePerUser}/mo`
+
     await supabaseAdmin
       .from('tenant_invoices')
       .insert({
@@ -122,7 +150,7 @@ Deno.serve(async (req) => {
         payment_provider: 'manual',
         invoice_date: now.toISOString(),
         paid_at: now.toISOString(),
-        line_items: [{ description: `${userCount} user(s) × ₹${pricePerUser}/mo`, amount: totalAmount }],
+        line_items: [{ description: lineDescription, amount: totalAmount }],
       })
 
     return new Response(JSON.stringify({
@@ -130,6 +158,7 @@ Deno.serve(async (req) => {
       message: 'Subscription activated',
       invoiceNumber,
       amount: totalAmount,
+      billingInterval: interval,
     }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
