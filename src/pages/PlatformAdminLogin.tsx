@@ -112,7 +112,12 @@ const PlatformAdminLogin: React.FC = () => {
                     <Input id="sa-email" type="email" placeholder="admin@cybaemtech.com" value={loginForm.email} onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })} required />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="sa-password">Password</Label>
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="sa-password">Password</Label>
+                      <a href="/forgot-password" className="text-xs text-primary hover:underline">
+                        Forgot Password?
+                      </a>
+                    </div>
                     <Input id="sa-password" type="password" placeholder="••••••••" value={loginForm.password} onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })} required />
                   </div>
                   <Button type="submit" className="w-full" variant="destructive" disabled={isSubmitting}>

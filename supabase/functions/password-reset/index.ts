@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
 interface ResetRequest {
@@ -166,7 +166,7 @@ async function handleRequestReset(supabase: any, email: string | undefined, clie
   // Generate new token
   const rawToken = generateToken();
   const tokenHash = await hashToken(rawToken);
-  const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
 
   // Create reset token
   const { error: tokenError } = await supabase
@@ -210,7 +210,7 @@ async function handleRequestReset(supabase: any, email: string | undefined, clie
             Reset Password
           </a>
         </p>
-        <p><strong>This link expires in 1 hour.</strong></p>
+        <p><strong>This link expires in 15 minutes.</strong></p>
         <p>If you didn't request this, you can safely ignore this email. Your password will remain unchanged.</p>
         <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
         <p style="color: #666; font-size: 12px;">
@@ -293,6 +293,18 @@ async function handleResetPassword(supabase: any, token: string | undefined, pas
     );
   }
 
+  const hasUppercase = /[A-Z]/.test(password);
+  const hasLowercase = /[a-z]/.test(password);
+  const hasNumber = /[0-9]/.test(password);
+  const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+
+  if (!hasUppercase || !hasLowercase || !hasNumber || !hasSpecial) {
+    return new Response(
+      JSON.stringify({ error: 'Password must contain uppercase, lowercase, number, and special character' }),
+      { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+
   const tokenHash = await hashToken(token);
 
   // Find and validate token
@@ -350,6 +362,13 @@ async function handleResetPassword(supabase: any, token: string | undefined, pas
     .from('password_reset_tokens')
     .update({ is_used: true, used_at: new Date().toISOString() })
     .eq('id', resetToken.id);
+
+  // Invalidate all active sessions for the user
+  try {
+    await supabase.auth.admin.signOut(resetToken.user_id, 'global');
+  } catch (signOutErr) {
+    console.warn('Session invalidation warning:', signOutErr);
+  }
 
   // Log success
   await supabase.from('security_audit_logs').insert({

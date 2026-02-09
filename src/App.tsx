@@ -19,6 +19,8 @@ import Contact from "./pages/public/Contact";
 import Pricing from "./pages/Pricing";
 import Auth from "./pages/Auth";
 import SaaSRegister from "./pages/SaaSRegister";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 // App pages
 import Dashboard from "./pages/Dashboard";
@@ -87,6 +89,8 @@ const App = () => (
                     <Route path="/contact" element={<Contact />} />
                     <Route path="/auth" element={<Auth />} />
                     <Route path="/register" element={<SaaSRegister />} />
+                    <Route path="/forgot-password" element={<ForgotPassword />} />
+                    <Route path="/reset-password" element={<ResetPassword />} />
 
                     {/* App routes */}
                     <Route path="/dashboard" element={<Dashboard />} />

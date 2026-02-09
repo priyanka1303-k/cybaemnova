@@ -86,3 +86,42 @@ verify_jwt = false
 
 [functions.linkedin-enrichment]
 verify_jwt = false
+
+[functions.password-reset]
+verify_jwt = false
+
+[functions.ai-pricing-advisor]
+verify_jwt = false
+
+[functions.ai-daily-planner]
+verify_jwt = false
+
+[functions.process-email-queue]
+verify_jwt = false
+
+[functions.backup-export]
+verify_jwt = false
+
+[functions.data-anonymize]
+verify_jwt = false
+
+[functions.data-clear]
+verify_jwt = false
+
+[functions.data-restore]
+verify_jwt = false
+
+[functions.user-invite]
+verify_jwt = false
+
+[functions.saas-register]
+verify_jwt = false
+
+[functions.saas-subscribe]
+verify_jwt = false
+
+[functions.automation-engine]
+verify_jwt = false
+
+[functions.admin-reset-password]
+verify_jwt = false
