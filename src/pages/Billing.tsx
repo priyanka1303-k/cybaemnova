@@ -1,0 +1,231 @@
+import React, { useState, useEffect } from 'react';
+import MainLayout from '@/components/layout/MainLayout';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { useTenant } from '@/contexts/TenantContext';
+import { supabase } from '@/integrations/supabase/client';
+import { CreditCard, Users, Calendar, Receipt, AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { format } from 'date-fns';
+
+interface Invoice {
+  id: string;
+  invoice_number: string;
+  amount: number;
+  currency: string;
+  status: string;
+  invoice_date: string;
+  paid_at: string | null;
+}
+
+const Billing: React.FC = () => {
+  const { tenant, subscription, isTrial, trialDaysLeft, isOwner, refreshTenant } = useTenant();
+  const { toast } = useToast();
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [memberCount, setMemberCount] = useState(0);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!tenant) return;
+
+    const fetchData = async () => {
+      const [invoiceRes, memberRes] = await Promise.all([
+        supabase
+          .from('tenant_invoices')
+          .select('*')
+          .eq('tenant_id', tenant.id)
+          .order('invoice_date', { ascending: false })
+          .limit(20),
+        supabase
+          .from('tenant_memberships')
+          .select('id', { count: 'exact' })
+          .eq('tenant_id', tenant.id)
+          .eq('is_active', true),
+      ]);
+
+      if (invoiceRes.data) setInvoices(invoiceRes.data as unknown as Invoice[]);
+      setMemberCount(memberRes.count || 0);
+    };
+
+    fetchData();
+  }, [tenant]);
+
+  const handleSubscribe = async () => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('saas-subscribe', {
+        body: { tenantId: tenant?.id, users: memberCount || 1 },
+      });
+
+      if (error || data?.error) {
+        toast({ title: 'Error', description: data?.error || error?.message, variant: 'destructive' });
+      } else if (data?.url) {
+        window.location.href = data.url;
+      } else {
+        toast({ title: 'Subscription activated!' });
+        refreshTenant();
+      }
+    } catch (err) {
+      toast({ title: 'Error', description: 'Failed to process subscription', variant: 'destructive' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const statusBadge = (status: string) => {
+    const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+      trial: 'outline',
+      active: 'default',
+      past_due: 'destructive',
+      locked: 'destructive',
+      cancelled: 'secondary',
+    };
+    return <Badge variant={variants[status] || 'outline'}>{status?.toUpperCase()}</Badge>;
+  };
+
+  if (!tenant) return null;
+
+  const monthlyTotal = (subscription?.price_per_user || 1999) * memberCount;
+
+  return (
+    <MainLayout>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold">Billing & Subscription</h1>
+          <p className="text-muted-foreground">Manage your plan, users, and payment history</p>
+        </div>
+
+        {/* Plan Overview */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription>Plan Status</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                {statusBadge(tenant.status)}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {isTrial && (
+                <p className="text-sm text-muted-foreground">
+                  {trialDaysLeft} days remaining
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription>Active Users</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="h-5 w-5" />
+                {memberCount}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Max {tenant.max_users || tenant.user_limit} users
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription>Monthly Cost</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <CreditCard className="h-5 w-5" />
+                ₹{monthlyTotal.toLocaleString()}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                ₹1,999 × {memberCount} users
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription>Billing Cycle</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="h-5 w-5" />
+                {subscription?.current_period_end
+                  ? format(new Date(subscription.current_period_end), 'MMM dd, yyyy')
+                  : 'Not started'}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                {subscription?.billing_interval || 'Monthly'}
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Upgrade CTA */}
+        {(isTrial || tenant.status === 'locked' || tenant.status === 'past_due') && isOwner && (
+          <Card className="border-primary/30 bg-primary/5">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <h3 className="text-lg font-semibold">
+                    {isTrial ? 'Upgrade to Paid Plan' : 'Reactivate Subscription'}
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    ₹1,999 per active user / month • Billed monthly • Cancel anytime
+                  </p>
+                </div>
+                <Button onClick={handleSubscribe} disabled={loading}>
+                  {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                  {isTrial ? 'Subscribe Now' : 'Reactivate'}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Payment History */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Receipt className="h-5 w-5" />
+              Payment History
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {invoices.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-8">No invoices yet</p>
+            ) : (
+              <div className="space-y-2">
+                {invoices.map((inv) => (
+                  <div key={inv.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div>
+                      <p className="font-medium text-sm">{inv.invoice_number}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {format(new Date(inv.invoice_date), 'MMM dd, yyyy')}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="font-medium">
+                        {inv.currency === 'INR' ? '₹' : inv.currency} {inv.amount.toLocaleString()}
+                      </span>
+                      <Badge variant={inv.status === 'paid' ? 'default' : 'destructive'}>
+                        {inv.status === 'paid' ? (
+                          <><CheckCircle2 className="h-3 w-3 mr-1" />Paid</>
+                        ) : (
+                          <><AlertTriangle className="h-3 w-3 mr-1" />{inv.status}</>
+                        )}
+                      </Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </MainLayout>
+  );
+};
+
+export default Billing;

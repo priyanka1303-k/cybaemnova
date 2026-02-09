@@ -13392,11 +13392,185 @@ export type Database = {
           },
         ]
       }
+      tenant_invoices: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          due_date: string
+          id: string
+          invoice_date: string
+          invoice_number: string
+          invoice_pdf_url: string | null
+          line_items: Json | null
+          paid_at: string | null
+          payment_id: string | null
+          payment_provider: string | null
+          status: string
+          subscription_id: string | null
+          tenant_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          due_date?: string
+          id?: string
+          invoice_date?: string
+          invoice_number: string
+          invoice_pdf_url?: string | null
+          line_items?: Json | null
+          paid_at?: string | null
+          payment_id?: string | null
+          payment_provider?: string | null
+          status?: string
+          subscription_id?: string | null
+          tenant_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          due_date?: string
+          id?: string
+          invoice_date?: string
+          invoice_number?: string
+          invoice_pdf_url?: string | null
+          line_items?: Json | null
+          paid_at?: string | null
+          payment_id?: string | null
+          payment_provider?: string | null
+          status?: string
+          subscription_id?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_invoices_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_subscriptions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tenant_invoices_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_memberships: {
+        Row: {
+          id: string
+          is_active: boolean
+          is_owner: boolean
+          joined_at: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          is_active?: boolean
+          is_owner?: boolean
+          joined_at?: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          is_active?: boolean
+          is_owner?: boolean
+          joined_at?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_memberships_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_subscriptions: {
+        Row: {
+          active_users: number
+          billing_interval: Database["public"]["Enums"]["billing_interval"]
+          cancelled_at: string | null
+          created_at: string
+          currency: string
+          current_period_end: string | null
+          current_period_start: string | null
+          grace_period_days: number
+          id: string
+          is_active: boolean
+          plan_name: string
+          price_per_user: number
+          razorpay_subscription_id: string | null
+          stripe_subscription_id: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          active_users?: number
+          billing_interval?: Database["public"]["Enums"]["billing_interval"]
+          cancelled_at?: string | null
+          created_at?: string
+          currency?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          grace_period_days?: number
+          id?: string
+          is_active?: boolean
+          plan_name?: string
+          price_per_user?: number
+          razorpay_subscription_id?: string | null
+          stripe_subscription_id?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          active_users?: number
+          billing_interval?: Database["public"]["Enums"]["billing_interval"]
+          cancelled_at?: string | null
+          created_at?: string
+          currency?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          grace_period_days?: number
+          id?: string
+          is_active?: boolean
+          plan_name?: string
+          price_per_user?: number
+          razorpay_subscription_id?: string | null
+          stripe_subscription_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_subscriptions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenants: {
         Row: {
+          company_domain: string | null
+          country: string
           created_at: string | null
+          currency: string
           id: string
+          is_read_only: boolean
           logo_url: string | null
+          max_users: number
           name: string
           plan: Database["public"]["Enums"]["tenant_plan"] | null
           primary_admin_id: string | null
@@ -13405,13 +13579,19 @@ export type Database = {
           status: Database["public"]["Enums"]["tenant_status"] | null
           subdomain: string | null
           trial_expires_at: string | null
+          trial_starts_at: string | null
           updated_at: string | null
           user_limit: number | null
         }
         Insert: {
+          company_domain?: string | null
+          country?: string
           created_at?: string | null
+          currency?: string
           id?: string
+          is_read_only?: boolean
           logo_url?: string | null
+          max_users?: number
           name: string
           plan?: Database["public"]["Enums"]["tenant_plan"] | null
           primary_admin_id?: string | null
@@ -13420,13 +13600,19 @@ export type Database = {
           status?: Database["public"]["Enums"]["tenant_status"] | null
           subdomain?: string | null
           trial_expires_at?: string | null
+          trial_starts_at?: string | null
           updated_at?: string | null
           user_limit?: number | null
         }
         Update: {
+          company_domain?: string | null
+          country?: string
           created_at?: string | null
+          currency?: string
           id?: string
+          is_read_only?: boolean
           logo_url?: string | null
+          max_users?: number
           name?: string
           plan?: Database["public"]["Enums"]["tenant_plan"] | null
           primary_admin_id?: string | null
@@ -13435,6 +13621,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["tenant_status"] | null
           subdomain?: string | null
           trial_expires_at?: string | null
+          trial_starts_at?: string | null
           updated_at?: string | null
           user_limit?: number | null
         }
@@ -14831,6 +15018,14 @@ export type Database = {
         Args: { _team_id: string; _user_id: string }
         Returns: boolean
       }
+      is_tenant_member: {
+        Args: { _tenant_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_tenant_owner: {
+        Args: { _tenant_id: string; _user_id: string }
+        Returns: boolean
+      }
       log_chat_action: {
         Args: {
           p_action_type: string
@@ -14905,6 +15100,7 @@ export type Database = {
         | "team_player"
         | "milestone"
         | "custom"
+      billing_interval: "monthly" | "yearly"
       business_pod: "india" | "global"
       button_style: "rounded" | "sharp"
       call_conversion_status:
@@ -15076,7 +15272,14 @@ export type Database = {
         | "website_live"
         | "interested_followup"
       tenant_plan: "free" | "starter" | "professional" | "enterprise"
-      tenant_status: "active" | "suspended" | "trial" | "churned"
+      tenant_status:
+        | "active"
+        | "suspended"
+        | "trial"
+        | "churned"
+        | "past_due"
+        | "locked"
+        | "cancelled"
       theme_mode: "light" | "dark" | "system"
       ticket_priority: "low" | "medium" | "high" | "critical"
       ticket_status:
@@ -15276,6 +15479,7 @@ export const Constants = {
         "milestone",
         "custom",
       ],
+      billing_interval: ["monthly", "yearly"],
       business_pod: ["india", "global"],
       button_style: ["rounded", "sharp"],
       call_conversion_status: [
@@ -15465,7 +15669,15 @@ export const Constants = {
         "interested_followup",
       ],
       tenant_plan: ["free", "starter", "professional", "enterprise"],
-      tenant_status: ["active", "suspended", "trial", "churned"],
+      tenant_status: [
+        "active",
+        "suspended",
+        "trial",
+        "churned",
+        "past_due",
+        "locked",
+        "cancelled",
+      ],
       theme_mode: ["light", "dark", "system"],
       ticket_priority: ["low", "medium", "high", "critical"],
       ticket_status: [

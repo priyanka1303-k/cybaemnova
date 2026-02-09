@@ -24,6 +24,7 @@ import {
   Headphones,
   Brain,
   Zap,
+  CreditCard,
   type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -65,6 +66,7 @@ const allNavItems: NavItem[] = [
   { path: '/automations', label: 'Automations', icon: Zap, moduleKey: 'settings' },
   { path: '/audit-logs', label: 'Audit Logs', icon: FileText, moduleKey: 'audit_logs' },
   { path: '/settings', label: 'Settings', icon: Settings, moduleKey: 'settings' },
+  { path: '/billing', label: 'Billing', icon: CreditCard, moduleKey: 'settings' },
 ];
 
 // Role-based default nav items (fallback if access control not loaded)
