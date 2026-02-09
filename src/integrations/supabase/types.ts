@@ -13291,6 +13291,53 @@ export type Database = {
           },
         ]
       }
+      tenant_addons: {
+        Row: {
+          addon_key: string
+          created_at: string
+          disabled_at: string | null
+          enabled_at: string | null
+          id: string
+          is_enabled: boolean
+          price_per_user: number
+          tenant_id: string
+          trial_included: boolean
+          updated_at: string
+        }
+        Insert: {
+          addon_key: string
+          created_at?: string
+          disabled_at?: string | null
+          enabled_at?: string | null
+          id?: string
+          is_enabled?: boolean
+          price_per_user?: number
+          tenant_id: string
+          trial_included?: boolean
+          updated_at?: string
+        }
+        Update: {
+          addon_key?: string
+          created_at?: string
+          disabled_at?: string | null
+          enabled_at?: string | null
+          id?: string
+          is_enabled?: boolean
+          price_per_user?: number
+          tenant_id?: string
+          trial_included?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_addons_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenant_api_keys: {
         Row: {
           api_key_hash: string
@@ -15054,6 +15101,10 @@ export type Database = {
         Returns: Json
       }
       reset_automation_daily_counts: { Args: never; Returns: undefined }
+      tenant_has_addon: {
+        Args: { _addon_key: string; _tenant_id: string }
+        Returns: boolean
+      }
       tenant_has_feature: {
         Args: { p_feature_key: string; p_tenant_id: string }
         Returns: boolean

@@ -24,6 +24,7 @@ import Branches from "./pages/Branches";
 import AuditLogs from "./pages/AuditLogs";
 import Settings from "./pages/Settings";
 import Billing from "./pages/Billing";
+import Pricing from "./pages/Pricing";
 
 import ClientLogin from "./pages/client/ClientLogin";
 import ClientDashboard from "./pages/client/ClientDashboard";
@@ -67,6 +68,7 @@ const App = () => (
                   <Routes>
                     <Route path="/" element={<Navigate to="/dashboard" replace />} />
                     <Route path="/register" element={<SaaSRegister />} />
+                    <Route path="/pricing" element={<Pricing />} />
                     <Route path="/auth" element={<Auth />} />
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/leads" element={<Leads />} />

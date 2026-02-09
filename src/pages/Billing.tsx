@@ -8,6 +8,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { CreditCard, Users, Calendar, Receipt, AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
+import PricingComparison from '@/components/saas/PricingComparison';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface Invoice {
   id: string;
@@ -223,6 +225,16 @@ const Billing: React.FC = () => {
             )}
           </CardContent>
         </Card>
+
+        {/* Plans & Add-ons Tab */}
+        <Tabs defaultValue="addons" className="mt-6">
+          <TabsList>
+            <TabsTrigger value="addons">Plans & Add-Ons</TabsTrigger>
+          </TabsList>
+          <TabsContent value="addons">
+            <PricingComparison userCount={memberCount || 1} />
+          </TabsContent>
+        </Tabs>
       </div>
     </MainLayout>
   );
