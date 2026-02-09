@@ -42,6 +42,7 @@ import DemoResetDialog from './DemoResetDialog';
 import AnonymizeDataDialog from './AnonymizeDataDialog';
 import CloudBackupConfig from './CloudBackupConfig';
 import EnvironmentConfig from './EnvironmentConfig';
+import JsonDataManager from './JsonDataManager';
 
 const formatBytes = (bytes: number | null): string => {
   if (!bytes) return 'N/A';
@@ -202,6 +203,10 @@ export default function DataManagementTab() {
           <TabsTrigger value="clear" className="gap-2">
             <Trash2 className="h-4 w-4" />
             Clear Data
+          </TabsTrigger>
+          <TabsTrigger value="json" className="gap-2">
+            <Download className="h-4 w-4" />
+            JSON Export
           </TabsTrigger>
           <TabsTrigger value="audit" className="gap-2">
             <History className="h-4 w-4" />
@@ -639,6 +644,11 @@ export default function DataManagementTab() {
               </Button>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* JSON Export/Import Tab */}
+        <TabsContent value="json" className="space-y-4">
+          <JsonDataManager />
         </TabsContent>
 
         {/* Audit Log Tab */}
