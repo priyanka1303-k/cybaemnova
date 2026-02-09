@@ -1,19 +1,10 @@
 import React, { useState } from 'react';
-import { format } from 'date-fns';
 import MainLayout from '@/components/layout/MainLayout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import {
   Select,
   SelectContent,
@@ -24,44 +15,48 @@ import {
 import { 
   Plus, 
   Upload, 
-  Phone, 
   UserPlus, 
   Search,
   List,
   Users,
   PhoneCall,
   CheckCircle,
-  AlertTriangle,
-  Filter
+  Bot,
+  RefreshCw,
 } from 'lucide-react';
-import { useCallLists, useProspects, PROSPECT_STATUS_LABELS, CALL_LIST_PRIORITY_LABELS, type Prospect } from '@/hooks/useProspects';
+import { useCallLists, useProspects, PROSPECT_STATUS_LABELS, PROSPECT_SOURCE_LABELS, type ProspectSource } from '@/hooks/useProspects';
 import { CreateCallListDialog } from '@/components/prospects/CreateCallListDialog';
 import { AddProspectDialog } from '@/components/prospects/AddProspectDialog';
 import { ImportProspectsDialog } from '@/components/prospects/ImportProspectsDialog';
 import { ProspectTable } from '@/components/prospects/ProspectTable';
 import { CallListCard } from '@/components/prospects/CallListCard';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAIDiscoverySync } from '@/hooks/useAIDiscoverySync';
+import { getDiscoveryConfig } from '@/lib/discoveryStorage';
 
 const ProspectList: React.FC = () => {
   const { role } = useAuth();
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [sourceFilter, setSourceFilter] = useState<string>('all');
   const [showCreateList, setShowCreateList] = useState(false);
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
 
   const { callLists, isLoading: listsLoading } = useCallLists();
   const { prospects, isLoading: prospectsLoading } = useProspects(selectedListId || undefined);
+  const { syncNow } = useAIDiscoverySync();
 
   const isAdmin = role === 'admin' || role === 'branch_manager';
+  const discoveryConfig = getDiscoveryConfig();
 
   // Calculate stats
   const stats = {
     totalLists: callLists.length,
-    totalProspects: callLists.reduce((acc, list) => acc + list.total_prospects, 0),
-    totalCalled: callLists.reduce((acc, list) => acc + list.called_count, 0),
-    totalConverted: callLists.reduce((acc, list) => acc + list.converted_count, 0),
+    totalProspects: prospects.length,
+    aiProspects: prospects.filter(p => p.source === 'ai_auto_discovery').length,
+    totalConverted: prospects.filter(p => p.status === 'converted_to_lead').length,
   };
 
   // Filter prospects
@@ -72,8 +67,9 @@ const ProspectList: React.FC = () => {
       prospect.contact_person?.toLowerCase().includes(searchQuery.toLowerCase());
     
     const matchesStatus = statusFilter === 'all' || prospect.status === statusFilter;
+    const matchesSource = sourceFilter === 'all' || prospect.source === sourceFilter;
     
-    return matchesSearch && matchesStatus;
+    return matchesSearch && matchesStatus && matchesSource;
   });
 
   return (
@@ -85,18 +81,24 @@ const ProspectList: React.FC = () => {
             <h1 className="text-2xl font-bold text-foreground">Prospect List</h1>
             <p className="text-muted-foreground">Pre-calling management and list control</p>
           </div>
-          {isAdmin && (
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setShowImport(true)}>
-                <Upload className="w-4 h-4 mr-2" />
-                Import Excel
-              </Button>
-              <Button onClick={() => setShowCreateList(true)}>
-                <Plus className="w-4 h-4 mr-2" />
-                Create List
-              </Button>
-            </div>
-          )}
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => syncNow()}>
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Sync AI
+            </Button>
+            {isAdmin && (
+              <>
+                <Button variant="outline" onClick={() => setShowImport(true)}>
+                  <Upload className="w-4 h-4 mr-2" />
+                  Import Excel
+                </Button>
+                <Button onClick={() => setShowCreateList(true)}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Create List
+                </Button>
+              </>
+            )}
+          </div>
         </div>
 
         {/* Stats Cards */}
@@ -130,12 +132,12 @@ const ProspectList: React.FC = () => {
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-yellow-500/10">
-                  <PhoneCall className="w-5 h-5 text-yellow-500" />
+                <div className="p-2 rounded-lg bg-purple-500/10">
+                  <Bot className="w-5 h-5 text-purple-500" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Calls Made</p>
-                  <p className="text-2xl font-bold">{stats.totalCalled}</p>
+                  <p className="text-sm text-muted-foreground">AI Discovered</p>
+                  <p className="text-2xl font-bold">{stats.aiProspects}</p>
                 </div>
               </div>
             </CardContent>
@@ -155,12 +157,104 @@ const ProspectList: React.FC = () => {
           </Card>
         </div>
 
+        {/* AI Discovery Status Banner */}
+        {discoveryConfig.enabled && (
+          <Card className="border-purple-200 bg-purple-50/50 dark:border-purple-800 dark:bg-purple-950/20">
+            <CardContent className="p-3 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Bot className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                <div className="text-sm">
+                  <span className="font-medium text-purple-700 dark:text-purple-300">AI Auto Discovery: </span>
+                  <Badge variant={discoveryConfig.status === 'running' ? 'default' : 'secondary'} className="ml-1">
+                    {discoveryConfig.status === 'running' ? 'Running' : discoveryConfig.status === 'error' ? 'Error' : 'Active'}
+                  </Badge>
+                  {discoveryConfig.lastRunAt && (
+                    <span className="text-muted-foreground ml-3">
+                      Last run: {new Date(discoveryConfig.lastRunAt).toLocaleString()}
+                    </span>
+                  )}
+                  <span className="text-muted-foreground ml-3">
+                    Today: {discoveryConfig.totalDiscoveredToday}/{discoveryConfig.dailyCap}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Main Content */}
-        <Tabs defaultValue="lists" className="space-y-4">
+        <Tabs defaultValue="prospects" className="space-y-4">
           <TabsList>
-            <TabsTrigger value="lists">Call Lists</TabsTrigger>
             <TabsTrigger value="prospects">All Prospects</TabsTrigger>
+            <TabsTrigger value="lists">Call Lists</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="prospects" className="space-y-4">
+            {/* Filters */}
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <div className="flex-1">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        placeholder="Search by name, mobile, or contact..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                  </div>
+                  <Select value={sourceFilter} onValueChange={setSourceFilter}>
+                    <SelectTrigger className="w-[200px]">
+                      <SelectValue placeholder="All Sources" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Sources</SelectItem>
+                      {Object.entries(PROSPECT_SOURCE_LABELS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>{label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="All Statuses" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Statuses</SelectItem>
+                      {Object.entries(PROSPECT_STATUS_LABELS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>{label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select value={selectedListId || 'all'} onValueChange={(v) => setSelectedListId(v === 'all' ? null : v)}>
+                    <SelectTrigger className="w-[200px]">
+                      <SelectValue placeholder="All Lists" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Lists</SelectItem>
+                      {callLists.map(list => (
+                        <SelectItem key={list.id} value={list.id}>{list.list_name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {selectedListId && (
+                    <Button onClick={() => setShowAddProspect(true)}>
+                      <UserPlus className="w-4 h-4 mr-2" />
+                      Add Prospect
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Prospects Table */}
+            <ProspectTable 
+              prospects={filteredProspects} 
+              isLoading={prospectsLoading}
+              isAdmin={isAdmin}
+            />
+          </TabsContent>
 
           <TabsContent value="lists" className="space-y-4">
             {listsLoading ? (
@@ -197,62 +291,6 @@ const ProspectList: React.FC = () => {
                 ))}
               </div>
             )}
-          </TabsContent>
-
-          <TabsContent value="prospects" className="space-y-4">
-            {/* Filters */}
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <div className="flex-1">
-                    <div className="relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input
-                        placeholder="Search by name, mobile, or contact..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10"
-                      />
-                    </div>
-                  </div>
-                  <Select value={selectedListId || 'all'} onValueChange={(v) => setSelectedListId(v === 'all' ? null : v)}>
-                    <SelectTrigger className="w-[200px]">
-                      <SelectValue placeholder="All Lists" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Lists</SelectItem>
-                      {callLists.map(list => (
-                        <SelectItem key={list.id} value={list.id}>{list.list_name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="w-[180px]">
-                      <SelectValue placeholder="All Statuses" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Statuses</SelectItem>
-                      {Object.entries(PROSPECT_STATUS_LABELS).map(([value, label]) => (
-                        <SelectItem key={value} value={value}>{label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {selectedListId && (
-                    <Button onClick={() => setShowAddProspect(true)}>
-                      <UserPlus className="w-4 h-4 mr-2" />
-                      Add Prospect
-                    </Button>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Prospects Table */}
-            <ProspectTable 
-              prospects={filteredProspects} 
-              isLoading={prospectsLoading}
-              isAdmin={isAdmin}
-            />
           </TabsContent>
         </Tabs>
       </div>

@@ -10409,7 +10409,7 @@ export type Database = {
           assigned_sales_executive_id: string | null
           business_name: string
           call_attempt_count: number
-          call_list_id: string
+          call_list_id: string | null
           city: string | null
           contact_person: string | null
           converted_at: string | null
@@ -10434,7 +10434,7 @@ export type Database = {
           assigned_sales_executive_id?: string | null
           business_name: string
           call_attempt_count?: number
-          call_list_id: string
+          call_list_id?: string | null
           city?: string | null
           contact_person?: string | null
           converted_at?: string | null
@@ -10459,7 +10459,7 @@ export type Database = {
           assigned_sales_executive_id?: string | null
           business_name?: string
           call_attempt_count?: number
-          call_list_id?: string
+          call_list_id?: string | null
           city?: string | null
           contact_person?: string | null
           converted_at?: string | null
@@ -15415,7 +15415,14 @@ export type Database = {
         | "web_search"
         | "api_enrichment"
         | "ai_discovery"
-      prospect_source: "excel_upload" | "manual" | "campaign" | "api"
+      prospect_source:
+        | "excel_upload"
+        | "manual"
+        | "campaign"
+        | "api"
+        | "ai_auto_discovery"
+        | "chrome_extension"
+        | "csv_upload"
       prospect_status:
         | "not_called"
         | "call_attempted"
@@ -15806,7 +15813,15 @@ export const Constants = {
         "api_enrichment",
         "ai_discovery",
       ],
-      prospect_source: ["excel_upload", "manual", "campaign", "api"],
+      prospect_source: [
+        "excel_upload",
+        "manual",
+        "campaign",
+        "api",
+        "ai_auto_discovery",
+        "chrome_extension",
+        "csv_upload",
+      ],
       prospect_status: [
         "not_called",
         "call_attempted",
