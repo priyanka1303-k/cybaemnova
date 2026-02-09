@@ -220,6 +220,44 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_credit_usage: {
+        Row: {
+          action_type: string
+          created_at: string
+          credits_used: number
+          id: string
+          metadata: Json | null
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          action_type: string
+          created_at?: string
+          credits_used?: number
+          id?: string
+          metadata?: Json | null
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          action_type?: string
+          created_at?: string
+          credits_used?: number
+          id?: string
+          metadata?: Json | null
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_credit_usage_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_form_abandonments: {
         Row: {
           abandoned_at: string | null
@@ -12956,6 +12994,47 @@ export type Database = {
           },
         ]
       }
+      system_error_logs: {
+        Row: {
+          created_at: string
+          error_details: Json | null
+          error_message: string
+          id: string
+          module: string
+          resolved: boolean | null
+          severity: string
+          tenant_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          error_details?: Json | null
+          error_message: string
+          id?: string
+          module: string
+          resolved?: boolean | null
+          severity?: string
+          tenant_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          error_details?: Json | null
+          error_message?: string
+          id?: string
+          module?: string
+          resolved?: boolean | null
+          severity?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "system_error_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       target_audit_log: {
         Row: {
           change_reason: string | null
@@ -13459,6 +13538,53 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "tenant_audit_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_deletion_requests: {
+        Row: {
+          cancelled_at: string | null
+          created_at: string
+          grace_period_days: number
+          id: string
+          purged_at: string | null
+          reason: string | null
+          requested_by: string
+          scheduled_purge_at: string | null
+          status: string
+          tenant_id: string
+        }
+        Insert: {
+          cancelled_at?: string | null
+          created_at?: string
+          grace_period_days?: number
+          id?: string
+          purged_at?: string | null
+          reason?: string | null
+          requested_by: string
+          scheduled_purge_at?: string | null
+          status?: string
+          tenant_id: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          created_at?: string
+          grace_period_days?: number
+          id?: string
+          purged_at?: string | null
+          reason?: string | null
+          requested_by?: string
+          scheduled_purge_at?: string | null
+          status?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_deletion_requests_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
