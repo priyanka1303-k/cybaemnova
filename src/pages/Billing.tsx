@@ -25,7 +25,7 @@ interface Invoice {
 }
 
 const Billing: React.FC = () => {
-  const { tenant, subscription, isTrial, trialDaysLeft, isOwner, refreshTenant } = useTenant();
+  const { tenant, subscription, isTrial, trialDaysLeft, isOwner, refreshTenant, loading: tenantLoading } = useTenant();
   const { enabledAddonKeys } = useFeatureAccess();
   const { toast } = useToast();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -93,7 +93,42 @@ const Billing: React.FC = () => {
     return <Badge variant={variants[status] || 'outline'}>{status?.toUpperCase()}</Badge>;
   };
 
-  if (!tenant) return null;
+  if (tenantLoading) {
+    return (
+      <MainLayout>
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (!tenant) {
+    return (
+      <MainLayout>
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-3xl font-bold">Billing & Subscription</h1>
+            <p className="text-muted-foreground">Manage your plan, users, and payment history</p>
+          </div>
+          <Card>
+            <CardContent className="pt-6">
+              <div className="text-center py-8 space-y-3">
+                <AlertTriangle className="h-10 w-10 mx-auto text-muted-foreground" />
+                <h3 className="text-lg font-semibold">No Active Subscription</h3>
+                <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                  Your account is not linked to an organization yet. Please register your company or contact your administrator.
+                </p>
+                <Button onClick={() => window.location.href = '/register'}>
+                  Register Your Company
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
