@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { User, Shield, Bell, History } from 'lucide-react';
+import { User, Shield, Bell, History, Palette } from 'lucide-react';
 import ProfileOverview from '@/components/profile/ProfileOverview';
 import ProfileSecurityTab from '@/components/profile/ProfileSecurityTab';
 import ProfileNotificationsTab from '@/components/profile/ProfileNotificationsTab';
 import ProfileActivityTab from '@/components/profile/ProfileActivityTab';
+import ProfileAppearanceTab from '@/components/profile/ProfileAppearanceTab';
 
 const MyProfile = () => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -21,10 +22,14 @@ const MyProfile = () => {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-          <TabsList className="grid w-full max-w-md grid-cols-4">
+          <TabsList className="grid w-full max-w-lg grid-cols-5">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <User className="h-4 w-4" />
               <span className="hidden sm:inline">Profile</span>
+            </TabsTrigger>
+            <TabsTrigger value="appearance" className="flex items-center gap-2">
+              <Palette className="h-4 w-4" />
+              <span className="hidden sm:inline">Theme</span>
             </TabsTrigger>
             <TabsTrigger value="security" className="flex items-center gap-2">
               <Shield className="h-4 w-4" />
@@ -42,6 +47,10 @@ const MyProfile = () => {
 
           <TabsContent value="overview" className="space-y-6">
             <ProfileOverview />
+          </TabsContent>
+
+          <TabsContent value="appearance" className="space-y-6">
+            <ProfileAppearanceTab />
           </TabsContent>
 
           <TabsContent value="security" className="space-y-6">

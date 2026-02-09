@@ -77,22 +77,31 @@ const defaultPermissions: RoleThemePermissions = {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'cybaem-theme-preferences';
+const STORAGE_KEY_PREFIX = 'cybaem-theme-';
+
+const getStorageKey = (userId?: string) => userId ? `${STORAGE_KEY_PREFIX}${userId}` : null;
+
+const loadFromStorage = (userId?: string): UserThemePreferences => {
+  const key = getStorageKey(userId);
+  if (!key) return defaultPreferences;
+  const stored = localStorage.getItem(key);
+  if (stored) {
+    try {
+      return { ...defaultPreferences, ...JSON.parse(stored) };
+    } catch {
+      return defaultPreferences;
+    }
+  }
+  return defaultPreferences;
+};
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, role } = useAuth();
   const queryClient = useQueryClient();
   
   const [preferences, setPreferences] = useState<UserThemePreferences>(() => {
-    // Initialize from localStorage for immediate render (no FOUC)
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        return { ...defaultPreferences, ...JSON.parse(stored) };
-      } catch {
-        return defaultPreferences;
-      }
-    }
+    // On initial load, try to read from any cached user key
+    // The correct user-scoped key will be applied once auth resolves
     return defaultPreferences;
   });
   
@@ -153,10 +162,24 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [resolvedTheme, preferences]);
 
-  // Persist to localStorage
+  // Persist to user-scoped localStorage
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
-  }, [preferences]);
+    const key = getStorageKey(user?.id);
+    if (key) {
+      localStorage.setItem(key, JSON.stringify(preferences));
+    }
+  }, [preferences, user?.id]);
+
+  // Load user-scoped preferences from localStorage when user changes
+  useEffect(() => {
+    if (user?.id) {
+      const cached = loadFromStorage(user.id);
+      setPreferences(cached);
+    } else {
+      // User logged out — reset to defaults
+      setPreferences(defaultPreferences);
+    }
+  }, [user?.id]);
 
   // Fetch preferences from database
   useEffect(() => {
