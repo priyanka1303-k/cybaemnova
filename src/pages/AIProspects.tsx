@@ -50,6 +50,8 @@ import ResearchAgentCard from '@/components/ai-prospects/ResearchAgentCard';
 import ITSignalsCard from '@/components/ai-prospects/ITSignalsCard';
 import SalesNavigatorImport from '@/components/ai-prospects/SalesNavigatorImport';
 import ConvertToLeadDialog from '@/components/ai-prospects/ConvertToLeadDialog';
+import AutoDiscoveryStatusBadge from '@/components/ai-prospects/AutoDiscoveryStatusBadge';
+import { useAutoDiscoveryEngine } from '@/hooks/useAutoDiscoveryEngine';
 
 const AIProspects: React.FC = () => {
   const { hasAIProspectingAccess, isLoading: accessLoading } = useAIAccessControl();
@@ -63,6 +65,14 @@ const AIProspects: React.FC = () => {
   const [activeTab, setActiveTab] = useState('prospects');
   const [convertDialogProspect, setConvertDialogProspect] = useState<AIProspect | null>(null);
 
+  // Auto Discovery Engine (JSON/localStorage based)
+  const {
+    config: discoveryConfig,
+    prospects: discoveredProspects,
+    isRunning: discoveryRunning,
+    forceRun: forceDiscovery,
+  } = useAutoDiscoveryEngine();
+
   const { 
     prospects, 
     isLoading, 
@@ -73,6 +83,34 @@ const AIProspects: React.FC = () => {
     refetch,
     convertToLeadAsync,
   } = useAIProspects(filters);
+
+  // Merge discovered (localStorage) prospects with DB prospects for display
+  const mergedProspects = React.useMemo(() => {
+    const dbProspects = prospects || [];
+    const dbIds = new Set(dbProspects.map(p => p.company_name?.toLowerCase()));
+    // Add localStorage prospects that aren't already in DB
+    const uniqueDiscovered = discoveredProspects
+      .filter(dp => !dbIds.has(dp.company_name.toLowerCase()))
+      .map(dp => ({
+        ...dp,
+        id: dp.id,
+        tenant_id: null,
+        assigned_to: null,
+        assigned_at: null,
+        primary_contact_linkedin: null,
+        company_linkedin_url: null,
+        domain: dp.website,
+        enrichment_status: null,
+        last_enriched_at: null,
+        created_at: dp.discovered_at,
+        updated_at: dp.updated_at,
+        created_by: null,
+        tags: null,
+        notes: dp.ai_research_summary,
+        data_sources: dp.discovery_signals,
+      } as unknown as AIProspect));
+    return [...dbProspects, ...uniqueDiscovered];
+  }, [prospects, discoveredProspects]);
 
   // Show loading while checking access
   if (accessLoading) {
@@ -112,7 +150,7 @@ const AIProspects: React.FC = () => {
   }
 
   const handleConvertToLead = (prospectId: string) => {
-    const prospect = prospects?.find(p => p.id === prospectId);
+    const prospect = mergedProspects?.find(p => p.id === prospectId);
     if (prospect) {
       setConvertDialogProspect(prospect);
     }
@@ -120,7 +158,7 @@ const AIProspects: React.FC = () => {
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
-      setSelectedProspects(prospects?.map(p => p.id) || []);
+      setSelectedProspects(mergedProspects?.map(p => p.id) || []);
     } else {
       setSelectedProspects([]);
     }
@@ -194,6 +232,14 @@ const AIProspects: React.FC = () => {
           </div>
         </div>
 
+        {/* Auto Discovery Status */}
+        <AutoDiscoveryStatusBadge
+          config={discoveryConfig}
+          isRunning={discoveryRunning}
+          onForceRun={forceDiscovery}
+          prospectCount={discoveredProspects.length}
+        />
+
         {/* Main Tabbed Interface */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-6 lg:w-auto lg:inline-grid">
@@ -229,7 +275,7 @@ const AIProspects: React.FC = () => {
               <SalesNavigatorImport 
                 onProspectCreated={(id) => {
                   refetch();
-                  const prospect = prospects?.find(p => p.id === id);
+                  const prospect = mergedProspects?.find(p => p.id === id);
                   if (prospect) setSelectedProspect(prospect);
                 }}
               />
@@ -281,7 +327,7 @@ const AIProspects: React.FC = () => {
             {/* AI Search Bar */}
             <AISearchBar 
               onResultSelect={(id) => {
-                const prospect = prospects?.find(p => p.id === id);
+                const prospect = mergedProspects?.find(p => p.id === id);
                 if (prospect) setSelectedProspect(prospect);
               }}
             />
@@ -543,7 +589,7 @@ const AIProspects: React.FC = () => {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {prospects?.map((prospect) => (
+                          {mergedProspects?.map((prospect) => (
                             <TableRow 
                               key={prospect.id}
                               className="cursor-pointer hover:bg-muted/50"
@@ -651,7 +697,7 @@ const AIProspects: React.FC = () => {
               <CardContent>
                 <AISearchBar 
                   onResultSelect={(id) => {
-                    const prospect = prospects?.find(p => p.id === id);
+                    const prospect = mergedProspects?.find(p => p.id === id);
                     if (prospect) {
                       setSelectedProspect(prospect);
                       setActiveTab('prospects');
@@ -692,7 +738,7 @@ const AIProspects: React.FC = () => {
                   <LookalikesCard 
                     sourceProspectId={selectedProspect.id}
                     onViewProspect={(id) => {
-                      const prospect = prospects?.find(p => p.id === id);
+                      const prospect = mergedProspects?.find(p => p.id === id);
                       if (prospect) setSelectedProspect(prospect);
                     }}
                   />
