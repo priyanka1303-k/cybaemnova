@@ -9593,6 +9593,33 @@ export type Database = {
           },
         ]
       }
+      platform_pricing_config: {
+        Row: {
+          base_price_per_user: number
+          currency: string
+          id: string
+          updated_at: string
+          updated_by: string | null
+          yearly_discount_percent: number
+        }
+        Insert: {
+          base_price_per_user?: number
+          currency?: string
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+          yearly_discount_percent?: number
+        }
+        Update: {
+          base_price_per_user?: number
+          currency?: string
+          id?: string
+          updated_at?: string
+          updated_by?: string | null
+          yearly_discount_percent?: number
+        }
+        Relationships: []
+      }
       profile_audit_logs: {
         Row: {
           action: string

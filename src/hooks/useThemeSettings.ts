@@ -34,7 +34,7 @@ export interface ThemePreset {
   created_by: string | null;
 }
 
-export type AppRoleType = 'admin' | 'sales_executive' | 'delivery' | 'branch_manager' | 'client';
+export type AppRoleType = 'admin' | 'sales_executive' | 'delivery' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts';
 
 export interface RoleThemePermission {
   id: string;

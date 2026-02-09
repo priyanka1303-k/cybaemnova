@@ -16,6 +16,8 @@ export interface AddonDefinition {
   trialIncluded: boolean;
 }
 
+export const YEARLY_DISCOUNT_PERCENT = 5;
+
 export const CORE_PLAN = {
   key: 'core',
   name: 'Core CRM',
@@ -196,4 +198,20 @@ export const calculateMonthlyTotal = (enabledAddonKeys: string[], userCount: num
     return sum + (addon?.pricePerUser || 0) * userCount;
   }, 0);
   return { coreCost, addonCost, total: coreCost + addonCost };
+};
+
+/** Calculate yearly price with discount */
+export const calculateYearlyTotal = (enabledAddonKeys: string[], userCount: number, discountPercent: number = YEARLY_DISCOUNT_PERCENT) => {
+  const monthly = calculateMonthlyTotal(enabledAddonKeys, userCount);
+  const yearlyBeforeDiscount = monthly.total * 12;
+  const discount = Math.round(yearlyBeforeDiscount * discountPercent / 100);
+  const yearlyAfterDiscount = yearlyBeforeDiscount - discount;
+  return {
+    ...monthly,
+    yearlyBeforeDiscount,
+    discount,
+    yearlyAfterDiscount,
+    discountPercent,
+    monthlySavings: Math.round(discount / 12),
+  };
 };

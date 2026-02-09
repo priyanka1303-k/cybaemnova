@@ -25,6 +25,7 @@ import AuditLogs from "./pages/AuditLogs";
 import Settings from "./pages/Settings";
 import Billing from "./pages/Billing";
 import Pricing from "./pages/Pricing";
+import SuperAdminDashboard from "./pages/SuperAdminDashboard";
 
 import ClientLogin from "./pages/client/ClientLogin";
 import ClientDashboard from "./pages/client/ClientDashboard";
@@ -83,6 +84,7 @@ const App = () => (
                     <Route path="/audit-logs" element={<AuditLogs />} />
                     <Route path="/settings" element={<Settings />} />
                     <Route path="/billing" element={<Billing />} />
+                    <Route path="/super-admin" element={<SuperAdminDashboard />} />
                     
                     <Route path="/calling" element={<DailyCallingTracker />} />
                     <Route path="/prospects" element={<ProspectList />} />
