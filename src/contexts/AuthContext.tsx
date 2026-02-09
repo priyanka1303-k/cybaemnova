@@ -28,15 +28,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [lifecycleState, setLifecycleState] = useState<LifecycleState>(null);
 
   const fetchUserRole = async (userId: string) => {
-    // Fetch role from separate user_roles table
+    // Fetch all roles from separate user_roles table
     const { data: roleData, error: roleError } = await supabase
       .from('user_roles')
       .select('role')
-      .eq('user_id', userId)
-      .maybeSingle();
+      .eq('user_id', userId);
 
-    if (!roleError && roleData) {
-      setRole(roleData.role as AppRole);
+    if (!roleError && roleData && roleData.length > 0) {
+      // Prioritize super_admin if user has multiple roles
+      const hasSuperAdmin = roleData.some((r: any) => r.role === 'super_admin');
+      if (hasSuperAdmin) {
+        setRole('super_admin' as AppRole);
+      } else {
+        setRole(roleData[0].role as AppRole);
+      }
     }
 
     // Fetch active status and lifecycle state

@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Shield, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { z } from 'zod';
 
 const loginSchema = z.object({
@@ -14,18 +15,23 @@ const loginSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
+const signupSchema = z.object({
+  email: z.string().email('Invalid email address'),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
+  fullName: z.string().min(2, 'Name is required'),
+});
+
 const PlatformAdminLogin: React.FC = () => {
-  const { user, role, signIn, loading } = useAuth();
+  const { user, role, signIn, signUp, loading } = useAuth();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [loginForm, setLoginForm] = useState({ email: '', password: '' });
+  const [signupForm, setSignupForm] = useState({ email: '', password: '', fullName: '' });
 
-  // Already logged in as super_admin → redirect to dashboard
   if (user && role === 'super_admin') {
     return <Navigate to="/super-admin" replace />;
   }
 
-  // Logged in but NOT super_admin → redirect to tenant dashboard
   if (user && role && role !== 'super_admin') {
     return <Navigate to="/dashboard" replace />;
   }
@@ -33,27 +39,35 @@ const PlatformAdminLogin: React.FC = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-
     try {
-      const validated = loginSchema.parse(form);
+      const validated = loginSchema.parse(loginForm);
       const { error } = await signIn(validated.email, validated.password);
-
       if (error) {
-        toast({
-          title: 'Login Failed',
-          description: error.message,
-          variant: 'destructive',
-        });
+        toast({ title: 'Login Failed', description: error.message, variant: 'destructive' });
       }
-      // After login, the auth state change will trigger re-render and the redirect logic above will handle it.
-      // If the user is not super_admin, they'll be redirected to /dashboard.
     } catch (err) {
       if (err instanceof z.ZodError) {
-        toast({
-          title: 'Validation Error',
-          description: err.errors[0].message,
-          variant: 'destructive',
-        });
+        toast({ title: 'Validation Error', description: err.errors[0].message, variant: 'destructive' });
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      const validated = signupSchema.parse(signupForm);
+      const { error } = await signUp(validated.email, validated.password, validated.fullName, 'super_admin');
+      if (error) {
+        toast({ title: 'Signup Failed', description: error.message, variant: 'destructive' });
+      } else {
+        toast({ title: 'Account Created', description: 'Please check your email to verify, then log in.' });
+      }
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        toast({ title: 'Validation Error', description: err.errors[0].message, variant: 'destructive' });
       }
     } finally {
       setIsSubmitting(false);
@@ -81,51 +95,57 @@ const PlatformAdminLogin: React.FC = () => {
 
         <Card className="border-border/50 shadow-xl">
           <CardHeader className="pb-2">
-            <CardTitle>Super Admin Login</CardTitle>
-            <CardDescription>This login is restricted to platform administrators only.</CardDescription>
+            <CardTitle>Super Admin Portal</CardTitle>
+            <CardDescription>Restricted to platform administrators only.</CardDescription>
           </CardHeader>
-
           <CardContent className="pt-4">
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="sa-email">Email</Label>
-                <Input
-                  id="sa-email"
-                  type="email"
-                  placeholder="admin@cybaemtech.com"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="sa-password">Password</Label>
-                <Input
-                  id="sa-password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  required
-                />
-              </div>
-              <Button type="submit" className="w-full" variant="destructive" disabled={isSubmitting}>
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Authenticating...
-                  </>
-                ) : (
-                  'Sign In as Super Admin'
-                )}
-              </Button>
-              <p className="text-xs text-center text-muted-foreground mt-3">
-                Not a platform admin?{' '}
-                <a href="/auth" className="text-primary hover:underline font-medium">
-                  Go to tenant login
-                </a>
-              </p>
-            </form>
+            <Tabs defaultValue="login">
+              <TabsList className="grid w-full grid-cols-2 mb-4">
+                <TabsTrigger value="login">Login</TabsTrigger>
+                <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="login">
+                <form onSubmit={handleLogin} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="sa-email">Email</Label>
+                    <Input id="sa-email" type="email" placeholder="admin@cybaemtech.com" value={loginForm.email} onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })} required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="sa-password">Password</Label>
+                    <Input id="sa-password" type="password" placeholder="••••••••" value={loginForm.password} onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })} required />
+                  </div>
+                  <Button type="submit" className="w-full" variant="destructive" disabled={isSubmitting}>
+                    {isSubmitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Authenticating...</> : 'Sign In as Super Admin'}
+                  </Button>
+                </form>
+              </TabsContent>
+
+              <TabsContent value="signup">
+                <form onSubmit={handleSignup} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="sa-name">Full Name</Label>
+                    <Input id="sa-name" placeholder="Platform Admin" value={signupForm.fullName} onChange={(e) => setSignupForm({ ...signupForm, fullName: e.target.value })} required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="sa-signup-email">Email</Label>
+                    <Input id="sa-signup-email" type="email" placeholder="admin@cybaemtech.com" value={signupForm.email} onChange={(e) => setSignupForm({ ...signupForm, email: e.target.value })} required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="sa-signup-password">Password</Label>
+                    <Input id="sa-signup-password" type="password" placeholder="Min 8 characters" value={signupForm.password} onChange={(e) => setSignupForm({ ...signupForm, password: e.target.value })} required />
+                  </div>
+                  <Button type="submit" className="w-full" variant="destructive" disabled={isSubmitting}>
+                    {isSubmitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Creating...</> : 'Create Super Admin Account'}
+                  </Button>
+                </form>
+              </TabsContent>
+            </Tabs>
+
+            <p className="text-xs text-center text-muted-foreground mt-4">
+              Not a platform admin?{' '}
+              <a href="/auth" className="text-primary hover:underline font-medium">Go to tenant login</a>
+            </p>
           </CardContent>
         </Card>
       </div>
