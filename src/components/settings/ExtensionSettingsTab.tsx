@@ -25,9 +25,9 @@ import {
   Check,
   AlertTriangle
 } from 'lucide-react';
-import { ROLE_LABELS, AppRole } from '@/types/crm';
+import { TENANT_ROLE_LABELS, AppRole } from '@/types/crm';
 
-const roleOptions = Object.entries(ROLE_LABELS).map(([value, label]) => ({
+const roleOptions = Object.entries(TENANT_ROLE_LABELS).map(([value, label]) => ({
   value,
   label,
 }));

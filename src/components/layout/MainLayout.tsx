@@ -47,6 +47,11 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
     return <Navigate to="/auth" replace />;
   }
 
+  // Super Admin should use their dedicated layout
+  if (role === 'super_admin') {
+    return <Navigate to="/super-admin" replace />;
+  }
+
   // Block deactivated users
   if (!isActive) {
     return (

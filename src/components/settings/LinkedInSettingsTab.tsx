@@ -29,11 +29,11 @@ import {
   TrendingUp,
   Clock
 } from 'lucide-react';
-import { ROLE_LABELS } from '@/types/crm';
+import { TENANT_ROLE_LABELS } from '@/types/crm';
 import IntentScoringConfigPanel from '@/components/ai-prospects/IntentScoringConfigPanel';
 import LinkedInComplianceNote from '@/components/ai-prospects/LinkedInComplianceNote';
 
-const roleOptions = Object.entries(ROLE_LABELS).map(([value, label]) => ({
+const roleOptions = Object.entries(TENANT_ROLE_LABELS).map(([value, label]) => ({
   value,
   label,
 }));

@@ -23,7 +23,7 @@ const signupSchema = loginSchema.extend({
 });
 
 const Auth: React.FC = () => {
-  const { user, signIn, signUp, loading } = useAuth();
+  const { user, role, signIn, signUp, loading } = useAuth();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -36,6 +36,9 @@ const Auth: React.FC = () => {
   });
 
   if (user) {
+    if (role === 'super_admin') {
+      return <Navigate to="/super-admin" replace />;
+    }
     return <Navigate to="/dashboard" replace />;
   }
 
