@@ -28,6 +28,7 @@ import ClientSubmitDetails from "./pages/client/ClientSubmitDetails";
 import ClientAcceptQuotation from "./pages/client/ClientAcceptQuotation";
 import NotFound from "./pages/NotFound";
 import ChatPanel from "./components/chat/ChatPanel";
+import OfflineStatusIndicator from "./components/common/OfflineStatusIndicator";
 import DailyCallingTracker from "./pages/DailyCallingTracker";
 import LeadIntegrations from "./pages/LeadIntegrations";
 import ProspectList from "./pages/ProspectList";
@@ -97,6 +98,7 @@ const App = () => (
                   <Route path="*" element={<NotFound />} />
                 </Routes>
                 <ChatPanel />
+                <OfflineStatusIndicator />
               </BrowserRouter>
             </TooltipProvider>
           </GlobalSearchProvider>
