@@ -9,8 +9,18 @@ import { AppModeProvider } from "@/contexts/AppModeContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { GlobalSearchProvider } from "@/contexts/GlobalSearchContext";
 import { TenantProvider } from "@/contexts/TenantContext";
+
+// Public pages
+import Home from "./pages/public/Home";
+import Product from "./pages/public/Product";
+import Features from "./pages/public/Features";
+import About from "./pages/public/About";
+import Contact from "./pages/public/Contact";
+import Pricing from "./pages/Pricing";
 import Auth from "./pages/Auth";
 import SaaSRegister from "./pages/SaaSRegister";
+
+// App pages
 import Dashboard from "./pages/Dashboard";
 import Leads from "./pages/Leads";
 import Closures from "./pages/Closures";
@@ -24,9 +34,7 @@ import Branches from "./pages/Branches";
 import AuditLogs from "./pages/AuditLogs";
 import Settings from "./pages/Settings";
 import Billing from "./pages/Billing";
-import Pricing from "./pages/Pricing";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
-
 import ClientLogin from "./pages/client/ClientLogin";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import ClientSubmitDetails from "./pages/client/ClientSubmitDetails";
@@ -39,7 +47,6 @@ import DailyCallingTracker from "./pages/DailyCallingTracker";
 import LeadIntegrations from "./pages/LeadIntegrations";
 import ProspectList from "./pages/ProspectList";
 import Clients from "./pages/Clients";
-// Founder pages
 import FounderDashboard from "./pages/founder/FounderDashboard";
 import FounderTeam from "./pages/founder/FounderTeam";
 import FounderTargets from "./pages/founder/FounderTargets";
@@ -51,6 +58,7 @@ import Support from "./pages/Support";
 import MyProfile from "./pages/MyProfile";
 import TeamDirectory from "./pages/TeamDirectory";
 import Automations from "./pages/Automations";
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -67,10 +75,17 @@ const App = () => (
                   <BrowserRouter>
                   <TrialBanner />
                   <Routes>
-                    <Route path="/" element={<Navigate to="/dashboard" replace />} />
-                    <Route path="/register" element={<SaaSRegister />} />
+                    {/* Public marketing pages */}
+                    <Route path="/" element={<Home />} />
+                    <Route path="/product" element={<Product />} />
+                    <Route path="/features" element={<Features />} />
                     <Route path="/pricing" element={<Pricing />} />
+                    <Route path="/about" element={<About />} />
+                    <Route path="/contact" element={<Contact />} />
                     <Route path="/auth" element={<Auth />} />
+                    <Route path="/register" element={<SaaSRegister />} />
+
+                    {/* App routes */}
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/leads" element={<Leads />} />
                     <Route path="/closures" element={<Closures />} />
@@ -85,7 +100,6 @@ const App = () => (
                     <Route path="/settings" element={<Settings />} />
                     <Route path="/billing" element={<Billing />} />
                     <Route path="/super-admin" element={<SuperAdminDashboard />} />
-                    
                     <Route path="/calling" element={<DailyCallingTracker />} />
                     <Route path="/prospects" element={<ProspectList />} />
                     <Route path="/clients" element={<Clients />} />
@@ -98,15 +112,18 @@ const App = () => (
                     <Route path="/profile" element={<MyProfile />} />
                     <Route path="/team-directory" element={<TeamDirectory />} />
                     <Route path="/automations" element={<Automations />} />
-                    {/* Founder Control Routes */}
+
+                    {/* Founder routes */}
                     <Route path="/founder" element={<FounderDashboard />} />
                     <Route path="/founder/team" element={<FounderTeam />} />
                     <Route path="/founder/targets" element={<FounderTargets />} />
-                    {/* Client Portal Routes */}
+
+                    {/* Client portal */}
                     <Route path="/client/login" element={<ClientLogin />} />
                     <Route path="/client/dashboard" element={<ClientDashboard />} />
                     <Route path="/client/submit-details" element={<ClientSubmitDetails />} />
                     <Route path="/client/accept/:token" element={<ClientAcceptQuotation />} />
+
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                   <ChatPanel />
