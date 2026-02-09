@@ -6,10 +6,11 @@ const corsHeaders = {
 };
 
 interface ResetRequest {
-  action: 'request' | 'verify' | 'reset';
+  action: 'request' | 'verify' | 'reset' | 'admin_reset';
   email?: string;
   token?: string;
   password?: string;
+  user_id?: string;
 }
 
 // Generate secure token
@@ -40,7 +41,8 @@ Deno.serve(async (req) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    const { action, email, token, password }: ResetRequest = await req.json();
+    const body = await req.json();
+    const { action, email, token, password, user_id } = body as ResetRequest;
     const clientIp = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown';
 
     switch (action) {
@@ -50,6 +52,37 @@ Deno.serve(async (req) => {
         return await handleVerifyToken(supabase, token);
       case 'reset':
         return await handleResetPassword(supabase, token, password, clientIp);
+      case 'admin_reset': {
+        // Admin-only: verify caller is admin/super_admin
+        const authHeader = req.headers.get('Authorization');
+        if (authHeader) {
+          const callerToken = authHeader.replace('Bearer ', '');
+          const { data: { user: caller } } = await supabase.auth.getUser(callerToken);
+          if (caller) {
+            const { data: roles } = await supabase.from('user_roles').select('role').eq('user_id', caller.id);
+            const callerRoles = roles?.map((r: any) => r.role) || [];
+            if (callerRoles.includes('admin') || callerRoles.includes('super_admin')) {
+              if (!user_id || !password || password.length < 8) {
+                return new Response(JSON.stringify({ error: 'user_id and password (min 8 chars) required' }), {
+                  status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+                });
+              }
+              const { error } = await supabase.auth.admin.updateUserById(user_id, { password });
+              if (error) {
+                return new Response(JSON.stringify({ error: error.message }), {
+                  status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+                });
+              }
+              return new Response(JSON.stringify({ success: true }), {
+                headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+              });
+            }
+          }
+        }
+        return new Response(JSON.stringify({ error: 'Forbidden' }), {
+          status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
       default:
         return new Response(
           JSON.stringify({ error: 'Invalid action' }),

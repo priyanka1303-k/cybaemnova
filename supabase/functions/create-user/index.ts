@@ -38,6 +38,7 @@ serve(async (req) => {
     });
 
     // Verify the requesting user is an admin
+    // Verify the requesting user is an admin
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
       return new Response(
@@ -56,7 +57,6 @@ serve(async (req) => {
       );
     }
 
-    // Check if requesting user is admin
     const { data: roleData } = await supabaseAdmin
       .from("user_roles")
       .select("role")
@@ -69,8 +69,6 @@ serve(async (req) => {
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-
-    const payload: CreateUserPayload = await req.json();
 
     console.log("Received create user payload:", { ...payload, password: "[REDACTED]" });
 
