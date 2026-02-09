@@ -11,9 +11,9 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import {
   Building2, Users, CreditCard, TrendingUp, Shield,
-  Search, Filter, Globe, LogOut, Settings2
+  Search, Filter, Globe, Settings2
 } from 'lucide-react';
-import { Navigate } from 'react-router-dom';
+import SuperAdminLayout from '@/components/layout/SuperAdminLayout';
 
 interface TenantRow {
   id: string;
@@ -47,8 +47,8 @@ interface MemberCount {
   count: number;
 }
 
-const SuperAdminDashboard: React.FC = () => {
-  const { role, signOut } = useAuth();
+const SuperAdminDashboardContent: React.FC = () => {
+  const { role } = useAuth();
   const { toast } = useToast();
   const [tenants, setTenants] = useState<TenantRow[]>([]);
   const [subs, setSubs] = useState<SubRow[]>([]);
@@ -123,9 +123,7 @@ const SuperAdminDashboard: React.FC = () => {
     setSavingConfig(false);
   };
 
-  if (role !== 'super_admin') {
-    return <Navigate to="/dashboard" replace />;
-  }
+  // Role guard is now handled by SuperAdminLayout
 
   const getSubForTenant = (tenantId: string) => subs.find(s => s.tenant_id === tenantId);
   const getMemberCount = (tenantId: string) => memberCounts.find(m => m.tenant_id === tenantId)?.count || 0;
@@ -166,22 +164,13 @@ const SuperAdminDashboard: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b bg-card px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Shield className="h-6 w-6 text-primary" />
-          <div>
-            <h1 className="text-lg font-bold">Super Admin — Platform Control</h1>
-            <p className="text-xs text-muted-foreground">Cybaem Tech CRM SaaS Management</p>
-          </div>
-        </div>
-        <Button variant="ghost" size="sm" onClick={signOut}>
-          <LogOut className="h-4 w-4 mr-2" /> Sign Out
-        </Button>
-      </header>
+    <div className="space-y-6 max-w-7xl mx-auto">
+      <div>
+        <h1 className="text-2xl font-bold">Platform Overview</h1>
+        <p className="text-muted-foreground text-sm">Cybaem Tech CRM SaaS Management</p>
+      </div>
 
-      <div className="p-6 space-y-6 max-w-7xl mx-auto">
+      <div className="space-y-6">
         {/* KPI Cards */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           <Card>
@@ -347,5 +336,11 @@ const SuperAdminDashboard: React.FC = () => {
     </div>
   );
 };
+
+const SuperAdminDashboard: React.FC = () => (
+  <SuperAdminLayout>
+    <SuperAdminDashboardContent />
+  </SuperAdminLayout>
+);
 
 export default SuperAdminDashboard;

@@ -35,6 +35,7 @@ import AuditLogs from "./pages/AuditLogs";
 import Settings from "./pages/Settings";
 import Billing from "./pages/Billing";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
+import PlatformAdminLogin from "./pages/PlatformAdminLogin";
 import SystemHealth from "./pages/SystemHealth";
 import GoLiveChecklist from "./pages/GoLiveChecklist";
 import ClientLogin from "./pages/client/ClientLogin";
@@ -101,7 +102,11 @@ const App = () => (
                     <Route path="/audit-logs" element={<AuditLogs />} />
                     <Route path="/settings" element={<Settings />} />
                     <Route path="/billing" element={<Billing />} />
+                    {/* Super Admin / Platform routes */}
+                    <Route path="/platform-admin" element={<PlatformAdminLogin />} />
                     <Route path="/super-admin" element={<SuperAdminDashboard />} />
+                    <Route path="/super-admin/system-health" element={<SystemHealth />} />
+                    <Route path="/super-admin/go-live" element={<GoLiveChecklist />} />
                     <Route path="/system-health" element={<SystemHealth />} />
                     <Route path="/go-live" element={<GoLiveChecklist />} />
                     <Route path="/calling" element={<DailyCallingTracker />} />

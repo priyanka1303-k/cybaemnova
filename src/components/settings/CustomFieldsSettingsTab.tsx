@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCustomFields, useFieldPermissions, FIELD_TYPE_LABELS, ENTITY_TYPE_LABELS, CustomFieldType, CustomizableEntity } from '@/hooks/useCustomFields';
 import { Loader2, Plus, Edit2, Trash2, Shield } from 'lucide-react';
-import { ROLE_LABELS, AppRole } from '@/types/crm';
+import { TENANT_ROLE_LABELS, AppRole } from '@/types/crm';
 
 const CustomFieldsSettingsTab: React.FC = () => {
   const [selectedEntity, setSelectedEntity] = useState<CustomizableEntity>('lead');
@@ -292,7 +292,7 @@ const CustomFieldsSettingsTab: React.FC = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {Object.entries(ROLE_LABELS).map(([role, label]) => {
+                {Object.entries(TENANT_ROLE_LABELS).map(([role, label]) => {
                   const perm = permissions.find(
                     p => p.field_definition_id === permissionsFieldId && p.role === role
                   );

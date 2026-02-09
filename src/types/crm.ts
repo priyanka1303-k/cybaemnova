@@ -152,6 +152,17 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   accounts: 'Accounts',
 };
 
+/** Roles visible to tenants — excludes platform-level super_admin */
+export const TENANT_ROLE_LABELS: Partial<Record<AppRole, string>> = {
+  admin: 'Admin / Manager',
+  sales_executive: 'Sales Executive',
+  delivery: 'Delivery Team',
+  branch_manager: 'Branch Manager',
+  client: 'Client',
+  founder: 'Founder',
+  accounts: 'Accounts',
+};
+
 // WEBSITE_PRICE removed - amount must be user-entered
 export const INCENTIVE_PER_DEAL = 500;
 export const DAILY_TARGET = 4;

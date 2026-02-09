@@ -29,6 +29,17 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   accounts: 'Accounts',
 };
 
+/** Tenant-visible roles (excludes super_admin) */
+export const TENANT_ROLE_OPTIONS: Partial<Record<AppRole, string>> = {
+  admin: 'Admin',
+  sales_executive: 'Sales Executive',
+  delivery: 'Delivery Team',
+  branch_manager: 'Branch Manager',
+  client: 'Client',
+  founder: 'Founder',
+  accounts: 'Accounts',
+};
+
 export const useUsers = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
