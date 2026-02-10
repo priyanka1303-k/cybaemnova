@@ -9,7 +9,7 @@ import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Settings2, Save, Shield, Clock, Users, Zap, AlertTriangle } from 'lucide-react';
+import { Settings2, Save, Shield, Clock, Users, Zap, AlertTriangle, KeyRound } from 'lucide-react';
 
 interface PlatformSettings {
   trial_duration_days: number;
@@ -33,14 +33,25 @@ const defaults: PlatformSettings = {
   allow_public_signup: true,
 };
 
+interface SocialProvider {
+  id: string;
+  provider: string;
+  is_enabled: boolean;
+  display_name: string;
+  display_order: number;
+}
+
 const SAPlatformSettings: React.FC = () => {
   const { toast } = useToast();
   const [settings, setSettings] = useState<PlatformSettings>(defaults);
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [socialProviders, setSocialProviders] = useState<SocialProvider[]>([]);
+  const [savingProviders, setSavingProviders] = useState(false);
 
   useEffect(() => {
-    const fetch = async () => {
+    const fetchAll = async () => {
+      // Fetch platform settings
       const { data } = await (supabase as any)
         .from('platform_settings')
         .select('*')
@@ -59,9 +70,19 @@ const SAPlatformSettings: React.FC = () => {
           allow_public_signup: d.allow_public_signup ?? defaults.allow_public_signup,
         });
       }
+
+      // Fetch social provider settings
+      const { data: provData } = await (supabase as any)
+        .from('social_provider_settings')
+        .select('*')
+        .order('display_order');
+      if (provData) {
+        setSocialProviders(provData);
+      }
+
       setLoaded(true);
     };
-    fetch();
+    fetchAll();
   }, []);
 
   const handleSave = async () => {
@@ -81,6 +102,24 @@ const SAPlatformSettings: React.FC = () => {
       toast({ title: 'Platform settings saved' });
     }
     setSaving(false);
+  };
+
+  const toggleProvider = async (providerId: string, enabled: boolean) => {
+    setSavingProviders(true);
+    const { error } = await (supabase as any)
+      .from('social_provider_settings')
+      .update({ is_enabled: enabled, updated_at: new Date().toISOString() })
+      .eq('id', providerId);
+
+    if (error) {
+      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+    } else {
+      setSocialProviders(prev =>
+        prev.map(p => p.id === providerId ? { ...p, is_enabled: enabled } : p)
+      );
+      toast({ title: `${enabled ? 'Enabled' : 'Disabled'} provider` });
+    }
+    setSavingProviders(false);
   };
 
   const update = (key: keyof PlatformSettings, value: any) => {
@@ -191,6 +230,42 @@ const SAPlatformSettings: React.FC = () => {
               </div>
               <Switch checked={settings.maintenance_mode} onCheckedChange={v => update('maintenance_mode', v)} />
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Social Login Providers */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2"><KeyRound className="h-4 w-4" /> Social Login Providers</CardTitle>
+            <CardDescription>Enable or disable OAuth login providers globally across the platform</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {socialProviders.map((p, i) => (
+              <React.Fragment key={p.id}>
+                {i > 0 && <Separator />}
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium text-sm">{p.display_name || p.provider}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Allow users to sign in with {p.display_name || p.provider}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={p.is_enabled ? 'default' : 'secondary'} className="text-xs">
+                      {p.is_enabled ? 'Enabled' : 'Disabled'}
+                    </Badge>
+                    <Switch
+                      checked={p.is_enabled}
+                      onCheckedChange={v => toggleProvider(p.id, v)}
+                      disabled={savingProviders}
+                    />
+                  </div>
+                </div>
+              </React.Fragment>
+            ))}
+            {socialProviders.length === 0 && (
+              <p className="text-sm text-muted-foreground">No social login providers configured.</p>
+            )}
           </CardContent>
         </Card>
 

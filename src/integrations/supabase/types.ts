@@ -9118,6 +9118,48 @@ export type Database = {
         }
         Relationships: []
       }
+      oauth_login_audit: {
+        Row: {
+          created_at: string
+          email: string | null
+          error_message: string | null
+          event_type: string
+          id: string
+          ip_address: string | null
+          metadata: Json | null
+          provider: string
+          tenant_id: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          error_message?: string | null
+          event_type?: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          provider: string
+          tenant_id?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          error_message?: string | null
+          event_type?: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          provider?: string
+          tenant_id?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       organization_settings: {
         Row: {
           created_at: string
@@ -12944,6 +12986,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      social_provider_settings: {
+        Row: {
+          display_name: string | null
+          display_order: number | null
+          id: string
+          is_enabled: boolean
+          provider: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          display_name?: string | null
+          display_order?: number | null
+          id: string
+          is_enabled?: boolean
+          provider: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          display_name?: string | null
+          display_order?: number | null
+          id?: string
+          is_enabled?: boolean
+          provider?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
       }
       support_tickets: {
         Row: {

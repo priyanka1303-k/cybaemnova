@@ -9,6 +9,7 @@ import { Shield, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { z } from 'zod';
+import SocialLoginButtons from '@/components/auth/SocialLoginButtons';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -120,9 +121,11 @@ const PlatformAdminLogin: React.FC = () => {
                     </div>
                     <Input id="sa-password" type="password" placeholder="••••••••" value={loginForm.password} onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })} required />
                   </div>
-                  <Button type="submit" className="w-full" variant="destructive" disabled={isSubmitting}>
+                   <Button type="submit" className="w-full" variant="destructive" disabled={isSubmitting}>
                     {isSubmitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Authenticating...</> : 'Sign In as Super Admin'}
                   </Button>
+
+                  <SocialLoginButtons disabled={isSubmitting} />
                 </form>
               </TabsContent>
 
