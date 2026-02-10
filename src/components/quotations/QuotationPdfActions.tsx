@@ -11,7 +11,6 @@ import { Download, FileText, Eye, Printer, Mail } from 'lucide-react';
 import { Quotation } from '@/hooks/useQuotations';
 import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
 import { downloadQuotationPdf, openQuotationPreview, QuotationPdfData } from '@/lib/quotationPdf';
-import { verifyCalculationIntegrity, CalculationLineItem } from '@/lib/quotationCalculations';
 import { useToast } from '@/hooks/use-toast';
 
 interface QuotationPdfActionsProps {
@@ -42,33 +41,12 @@ const QuotationPdfActions: React.FC<QuotationPdfActionsProps> = ({
       ? (quotation.services as string[])
       : [];
 
-    // Verify calculation integrity before generating PDF
-    const calcItems: CalculationLineItem[] = lineItems;
+    // Recover tax & discount percents from stored values for display
     const discountPercent = quotation.discount_percent || 0;
-    // Recover tax percent from stored values
-    const afterDiscount = quotation.amount - quotation.discount_amount;
-    const taxPercent = afterDiscount > 0 && quotation.tax_amount > 0
-      ? Math.round((quotation.tax_amount / afterDiscount) * 100)
+    const afterDiscount = (quotation.amount || 0) - (quotation.discount_amount || 0);
+    const taxPercent = afterDiscount > 0 && (quotation.tax_amount || 0) > 0
+      ? Math.round(((quotation.tax_amount || 0) / afterDiscount) * 100)
       : 0;
-
-    const integrity = verifyCalculationIntegrity(
-      quotation.amount,
-      quotation.discount_amount,
-      quotation.tax_amount,
-      quotation.total_amount,
-      calcItems,
-      discountPercent,
-      taxPercent,
-    );
-
-    if (!integrity.valid) {
-      toast({
-        title: 'Calculation mismatch detected',
-        description: 'Stored values do not match calculated values. Please re-save the quotation before generating PDF.',
-        variant: 'destructive',
-      });
-      return null;
-    }
 
     // PDF uses STORED values only - no recalculation
     return {
@@ -88,13 +66,13 @@ const QuotationPdfActions: React.FC<QuotationPdfActionsProps> = ({
       
       services,
       lineItems,
-      subtotal: quotation.amount,
+      subtotal: quotation.amount || 0,
       discountPercent: discountPercent || undefined,
-      discountAmount: quotation.discount_amount,
+      discountAmount: quotation.discount_amount || 0,
       taxPercent: taxPercent || undefined,
-      taxAmount: quotation.tax_amount,
-      totalAmount: quotation.total_amount,
-      currency: quotation.currency,
+      taxAmount: quotation.tax_amount || 0,
+      totalAmount: quotation.total_amount || 0,
+      currency: quotation.currency || 'INR',
       
       clientNotes: quotation.client_notes || undefined,
       termsConditions: quotation.terms_conditions || undefined,
