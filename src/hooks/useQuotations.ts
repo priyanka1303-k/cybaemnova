@@ -82,6 +82,8 @@ export interface CreateQuotationData {
   discount_amount?: number;
   discount_percent?: number;
   tax_amount?: number;
+  tax_percent?: number;
+  total_amount?: number;
   currency?: string;
   quotation_owner_id?: string;
   share_with_client?: boolean;

@@ -11,13 +11,18 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2, FileText, Plus, Trash2, Edit, Building2, User, MapPin, Receipt, AlertTriangle, GitBranch } from 'lucide-react';
+import { Loader2, FileText, Plus, Trash2, Edit, Building2, User, Receipt, AlertTriangle, GitBranch, Lock } from 'lucide-react';
 import { useQuotations, Quotation, QuotationLineItem, QuotationStatus } from '@/hooks/useQuotations';
 import { useUsers } from '@/hooks/useUsers';
 import { useServices } from '@/hooks/useServices';
 import { useQuotationTemplates } from '@/hooks/useQuotationTemplates';
 import { CURRENCY_OPTIONS } from '@/types/crm';
 import { formatCurrency } from '@/lib/formatters';
+import {
+  calculateQuotationTotals,
+  updateLineItemWithTotal,
+  validateQuotationData,
+} from '@/lib/quotationCalculations';
 
 interface EditQuotationDialogProps {
   open: boolean;
@@ -40,24 +45,23 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
 
   const activeServices = services.filter(s => s.is_active);
 
-  // Check if quotation can be edited
   const canEdit = EDITABLE_STATUSES.includes(quotation.status);
   const isApprovedOrAccepted = quotation.status === 'approved' || quotation.approval_status === 'approved';
 
-  // Form state - Client Info
+  // Client Info - LOCKED after creation (read-only)
   const [businessName, setBusinessName] = useState('');
   const [contactPerson, setContactPerson] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   
-  // Form state - Quotation Details
+  // Quotation Details
   const [subject, setSubject] = useState('');
   const [currency, setCurrency] = useState('INR');
   const [quotationOwnerId, setQuotationOwnerId] = useState('');
   const [shareWithClient, setShareWithClient] = useState(false);
   const [validTill, setValidTill] = useState('');
   
-  // Line items (main pricing)
+  // Line items
   const [lineItems, setLineItems] = useState<QuotationLineItem[]>([]);
   
   // Additional amounts
@@ -69,6 +73,9 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
   const [clientNotes, setClientNotes] = useState('');
   const [termsConditions, setTermsConditions] = useState('');
   const [selectedTcTemplate, setSelectedTcTemplate] = useState('');
+
+  // Validation
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
 
   // Load quotation data
   useEffect(() => {
@@ -87,19 +94,19 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
       setClientNotes(quotation.client_notes || '');
       setTermsConditions(quotation.terms_conditions || '');
       
-      // Parse line items
       const items = quotation.line_items as unknown as QuotationLineItem[];
       setLineItems(Array.isArray(items) ? items : []);
       
-      // Calculate tax percent from existing data
+      // Recover tax percent from stored data
       if (quotation.amount > 0 && quotation.tax_amount > 0) {
         const afterDiscount = quotation.amount - quotation.discount_amount;
-        setTaxPercent(Math.round((quotation.tax_amount / afterDiscount) * 100));
+        if (afterDiscount > 0) {
+          setTaxPercent(Math.round((quotation.tax_amount / afterDiscount) * 100));
+        }
       }
     }
   }, [open, quotation]);
 
-  // Handle TC template selection
   const handleTcTemplateChange = (templateId: string) => {
     setSelectedTcTemplate(templateId);
     const template = templates.find(t => t.id === templateId);
@@ -108,12 +115,10 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
     }
   };
 
-  // Add line item
   const addLineItem = () => {
     setLineItems([...lineItems, { description: '', quantity: 1, unit_price: 0, total: 0 }]);
   };
 
-  // Add from service catalog
   const addServiceItem = (serviceId: string) => {
     const service = activeServices.find(s => s.id === serviceId);
     if (service) {
@@ -126,41 +131,32 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
     }
   };
 
-  // Update line item
-  const updateLineItem = (index: number, field: keyof QuotationLineItem, value: string | number) => {
+  const handleUpdateLineItem = (index: number, field: keyof QuotationLineItem, value: string | number) => {
     const updated = [...lineItems];
-    updated[index] = { ...updated[index], [field]: value };
-    updated[index].total = updated[index].quantity * updated[index].unit_price;
+    updated[index] = updateLineItemWithTotal(updated[index], field, value);
     setLineItems(updated);
   };
 
-  // Remove line item
   const removeLineItem = (index: number) => {
     setLineItems(lineItems.filter((_, i) => i !== index));
   };
 
-  // Calculate totals
+  // Use shared calculation engine
   const calculations = useMemo(() => {
-    const subtotal = lineItems.reduce((sum, item) => sum + item.total, 0);
-    const discountAmount = subtotal * (discountPercent / 100);
-    const afterDiscount = subtotal - discountAmount;
-    const taxAmount = afterDiscount * (taxPercent / 100);
-    const grandTotal = afterDiscount + taxAmount;
-    
-    return {
-      subtotal,
-      discountAmount,
-      afterDiscount,
-      taxAmount,
-      grandTotal,
-    };
+    return calculateQuotationTotals(lineItems, discountPercent, taxPercent);
   }, [lineItems, discountPercent, taxPercent]);
 
   const handleSubmit = async () => {
     if (!canEdit) return;
-    if (!businessName || lineItems.length === 0) return;
+    if (!businessName) return;
 
-    // Update creates a new version (handled by DB trigger if exists)
+    const errors = validateQuotationData(lineItems, discountPercent, taxPercent);
+    if (errors.length > 0) {
+      setValidationErrors(errors);
+      return;
+    }
+    setValidationErrors([]);
+
     await updateQuotation.mutateAsync({
       id: quotation.id,
       business_name: businessName,
@@ -174,6 +170,8 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
       discount_amount: calculations.discountAmount,
       discount_percent: discountPercent,
       tax_amount: calculations.taxAmount,
+      tax_percent: taxPercent,
+      total_amount: calculations.grandTotal,
       currency,
       quotation_owner_id: quotationOwnerId || undefined,
       share_with_client: shareWithClient,
@@ -204,7 +202,6 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
           </DialogTitle>
         </DialogHeader>
 
-        {/* Warning if not editable */}
         {!canEdit && (
           <Alert variant="destructive" className="mb-4">
             <AlertTriangle className="h-4 w-4" />
@@ -215,12 +212,24 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
           </Alert>
         )}
 
-        {/* Versioning notice */}
         {canEdit && quotation.current_version >= 1 && (
           <Alert className="mb-4">
             <GitBranch className="h-4 w-4" />
             <AlertDescription>
               Editing will save changes. Previous versions are preserved in history.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {validationErrors.length > 0 && (
+          <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertDescription>
+              <ul className="list-disc pl-4 space-y-1">
+                {validationErrors.map((err, i) => (
+                  <li key={i} className="text-sm">{err}</li>
+                ))}
+              </ul>
             </AlertDescription>
           </Alert>
         )}
@@ -246,59 +255,44 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
           </TabsList>
 
           <div className="flex-1 overflow-y-auto">
-            {/* Client Tab */}
+            {/* Client Tab - LOCKED after creation */}
             <TabsContent value="client" className="space-y-4 p-1">
               <Card>
                 <CardContent className="pt-4 space-y-4">
+                  <div className="flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+                    <Lock className="w-4 h-4 text-amber-600" />
+                    <p className="text-sm text-amber-800 dark:text-amber-200">
+                      Client details are locked after quotation creation to ensure financial integrity.
+                    </p>
+                  </div>
+
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Subject *</Label>
+                      <Label>Subject</Label>
                       <Input
                         value={subject}
                         onChange={(e) => setSubject(e.target.value)}
-                        placeholder="e.g., Quotation for Website Development"
                         disabled={!canEdit}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Business Name *</Label>
-                      <Input
-                        value={businessName}
-                        onChange={(e) => setBusinessName(e.target.value)}
-                        placeholder="Client business name"
-                        disabled={!canEdit}
-                      />
+                      <Label>Business Name</Label>
+                      <Input value={businessName} disabled className="bg-muted" />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-3 gap-4">
                     <div className="space-y-2">
                       <Label>Contact Person</Label>
-                      <Input
-                        value={contactPerson}
-                        onChange={(e) => setContactPerson(e.target.value)}
-                        placeholder="Contact name"
-                        disabled={!canEdit}
-                      />
+                      <Input value={contactPerson} disabled className="bg-muted" />
                     </div>
                     <div className="space-y-2">
                       <Label>Email</Label>
-                      <Input
-                        type="email"
-                        value={contactEmail}
-                        onChange={(e) => setContactEmail(e.target.value)}
-                        placeholder="Email address"
-                        disabled={!canEdit}
-                      />
+                      <Input value={contactEmail} disabled className="bg-muted" />
                     </div>
                     <div className="space-y-2">
                       <Label>Phone</Label>
-                      <Input
-                        value={contactPhone}
-                        onChange={(e) => setContactPhone(e.target.value)}
-                        placeholder="Phone number"
-                        disabled={!canEdit}
-                      />
+                      <Input value={contactPhone} disabled className="bg-muted" />
                     </div>
                   </div>
                 </CardContent>
@@ -309,7 +303,6 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
             <TabsContent value="items" className="space-y-4 p-1">
               <Card>
                 <CardContent className="pt-4 space-y-4">
-                  {/* Quick add from services */}
                   <div className="flex items-center justify-between">
                     <Label className="text-base font-medium">Line Items</Label>
                     {canEdit && (
@@ -334,14 +327,13 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
                     )}
                   </div>
 
-                  {/* Line items table */}
                   <div className="space-y-2">
                     {lineItems.map((item, index) => (
                       <div key={index} className="grid grid-cols-12 gap-2 items-center p-2 border rounded-lg">
                         <div className="col-span-5">
                           <Input
                             value={item.description}
-                            onChange={(e) => updateLineItem(index, 'description', e.target.value)}
+                            onChange={(e) => handleUpdateLineItem(index, 'description', e.target.value)}
                             placeholder="Description"
                             disabled={!canEdit}
                           />
@@ -351,7 +343,7 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
                             type="number"
                             min={1}
                             value={item.quantity}
-                            onChange={(e) => updateLineItem(index, 'quantity', parseInt(e.target.value) || 1)}
+                            onChange={(e) => handleUpdateLineItem(index, 'quantity', Math.max(1, parseInt(e.target.value) || 1))}
                             placeholder="Qty"
                             disabled={!canEdit}
                           />
@@ -361,7 +353,7 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
                             type="number"
                             min={0}
                             value={item.unit_price}
-                            onChange={(e) => updateLineItem(index, 'unit_price', parseFloat(e.target.value) || 0)}
+                            onChange={(e) => handleUpdateLineItem(index, 'unit_price', Math.max(0, parseFloat(e.target.value) || 0))}
                             placeholder="Unit Price"
                             disabled={!canEdit}
                           />
@@ -394,7 +386,7 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
 
                   <Separator />
 
-                  {/* Totals section */}
+                  {/* Totals */}
                   <div className="space-y-2 max-w-sm ml-auto">
                     <div className="flex justify-between text-sm">
                       <span>Subtotal</span>
@@ -408,7 +400,7 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
                         min={0}
                         max={100}
                         value={discountPercent}
-                        onChange={(e) => setDiscountPercent(parseFloat(e.target.value) || 0)}
+                        onChange={(e) => setDiscountPercent(Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)))}
                         className="w-20 h-8"
                         disabled={!canEdit}
                       />
@@ -424,7 +416,7 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
                         min={0}
                         max={100}
                         value={taxPercent}
-                        onChange={(e) => setTaxPercent(parseFloat(e.target.value) || 0)}
+                        onChange={(e) => setTaxPercent(Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)))}
                         className="w-20 h-8"
                         disabled={!canEdit}
                       />
@@ -507,18 +499,8 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>Currency</Label>
-                      <Select value={currency} onValueChange={setCurrency} disabled={!canEdit}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {CURRENCY_OPTIONS.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Input value={currency} disabled className="bg-muted" />
+                      <p className="text-xs text-muted-foreground">Currency is locked after creation</p>
                     </div>
                     <div className="space-y-2">
                       <Label>Valid Till</Label>
@@ -570,6 +552,7 @@ const EditQuotationDialog: React.FC<EditQuotationDialogProps> = ({
         <div className="flex justify-between items-center pt-4 border-t">
           <div className="text-sm text-muted-foreground">
             Status: <Badge variant="outline">{quotation.status}</Badge>
+            {' | '}Total: <strong>{formatCurrency(calculations.grandTotal, currency)}</strong>
           </div>
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => onOpenChange(false)}>

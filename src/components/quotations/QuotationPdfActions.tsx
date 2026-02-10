@@ -11,6 +11,7 @@ import { Download, FileText, Eye, Printer, Mail } from 'lucide-react';
 import { Quotation } from '@/hooks/useQuotations';
 import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
 import { downloadQuotationPdf, openQuotationPreview, QuotationPdfData } from '@/lib/quotationPdf';
+import { verifyCalculationIntegrity, CalculationLineItem } from '@/lib/quotationCalculations';
 import { useToast } from '@/hooks/use-toast';
 
 interface QuotationPdfActionsProps {
@@ -25,7 +26,7 @@ const QuotationPdfActions: React.FC<QuotationPdfActionsProps> = ({
   const { companyInfo } = useOrganizationSettings();
   const { toast } = useToast();
 
-  const buildPdfData = (): QuotationPdfData => {
+  const buildPdfData = (): QuotationPdfData | null => {
     // Parse line items
     const lineItems = Array.isArray(quotation.line_items) 
       ? (quotation.line_items as any[]).map(item => ({
@@ -41,6 +42,35 @@ const QuotationPdfActions: React.FC<QuotationPdfActionsProps> = ({
       ? (quotation.services as string[])
       : [];
 
+    // Verify calculation integrity before generating PDF
+    const calcItems: CalculationLineItem[] = lineItems;
+    const discountPercent = quotation.discount_percent || 0;
+    // Recover tax percent from stored values
+    const afterDiscount = quotation.amount - quotation.discount_amount;
+    const taxPercent = afterDiscount > 0 && quotation.tax_amount > 0
+      ? Math.round((quotation.tax_amount / afterDiscount) * 100)
+      : 0;
+
+    const integrity = verifyCalculationIntegrity(
+      quotation.amount,
+      quotation.discount_amount,
+      quotation.tax_amount,
+      quotation.total_amount,
+      calcItems,
+      discountPercent,
+      taxPercent,
+    );
+
+    if (!integrity.valid) {
+      toast({
+        title: 'Calculation mismatch detected',
+        description: 'Stored values do not match calculated values. Please re-save the quotation before generating PDF.',
+        variant: 'destructive',
+      });
+      return null;
+    }
+
+    // PDF uses STORED values only - no recalculation
     return {
       quotationNumber: quotation.formatted_number || `#${quotation.quotation_number}`,
       title: quotation.title || undefined,
@@ -59,7 +89,9 @@ const QuotationPdfActions: React.FC<QuotationPdfActionsProps> = ({
       services,
       lineItems,
       subtotal: quotation.amount,
+      discountPercent: discountPercent || undefined,
       discountAmount: quotation.discount_amount,
+      taxPercent: taxPercent || undefined,
       taxAmount: quotation.tax_amount,
       totalAmount: quotation.total_amount,
       currency: quotation.currency,
@@ -72,6 +104,7 @@ const QuotationPdfActions: React.FC<QuotationPdfActionsProps> = ({
   const handlePreview = () => {
     try {
       const data = buildPdfData();
+      if (!data) return; // Integrity check failed
       openQuotationPreview(data);
     } catch (error) {
       toast({
@@ -85,6 +118,7 @@ const QuotationPdfActions: React.FC<QuotationPdfActionsProps> = ({
   const handleDownload = () => {
     try {
       const data = buildPdfData();
+      if (!data) return; // Integrity check failed
       downloadQuotationPdf(data);
       toast({
         title: 'PDF generated',
