@@ -40,6 +40,13 @@ import SuperAdminDashboard from "./pages/SuperAdminDashboard";
 import PlatformAdminLogin from "./pages/PlatformAdminLogin";
 import SystemHealth from "./pages/SystemHealth";
 import GoLiveChecklist from "./pages/GoLiveChecklist";
+import SASubscriptions from "./pages/super-admin/SASubscriptions";
+import SAPricingConfig from "./pages/super-admin/SAPricingConfig";
+import SATenantOverrides from "./pages/super-admin/SATenantOverrides";
+import SAPlatformSettings from "./pages/super-admin/SAPlatformSettings";
+import SAErrorLogs from "./pages/super-admin/SAErrorLogs";
+import SASystemHealth from "./pages/super-admin/SASystemHealth";
+import SAEmailPlatform from "./pages/super-admin/SAEmailPlatform";
 import ClientLogin from "./pages/client/ClientLogin";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import ClientSubmitDetails from "./pages/client/ClientSubmitDetails";
@@ -109,8 +116,14 @@ const App = () => (
                     {/* Super Admin / Platform routes */}
                     <Route path="/platform-admin" element={<PlatformAdminLogin />} />
                     <Route path="/super-admin" element={<SuperAdminDashboard />} />
-                    <Route path="/super-admin/system-health" element={<SystemHealth />} />
+                    <Route path="/super-admin/subscriptions" element={<SASubscriptions />} />
+                    <Route path="/super-admin/pricing" element={<SAPricingConfig />} />
+                    <Route path="/super-admin/overrides" element={<SATenantOverrides />} />
+                    <Route path="/super-admin/system-health" element={<SASystemHealth />} />
+                    <Route path="/super-admin/error-logs" element={<SAErrorLogs />} />
+                    <Route path="/super-admin/email" element={<SAEmailPlatform />} />
                     <Route path="/super-admin/go-live" element={<GoLiveChecklist />} />
+                    <Route path="/super-admin/settings" element={<SAPlatformSettings />} />
                     <Route path="/system-health" element={<SystemHealth />} />
                     <Route path="/go-live" element={<GoLiveChecklist />} />
                     <Route path="/calling" element={<DailyCallingTracker />} />

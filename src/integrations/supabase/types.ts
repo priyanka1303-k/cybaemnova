@@ -9633,6 +9633,7 @@ export type Database = {
       }
       platform_pricing_config: {
         Row: {
+          addon_prices: Json | null
           base_price_per_user: number
           currency: string
           id: string
@@ -9641,6 +9642,7 @@ export type Database = {
           yearly_discount_percent: number
         }
         Insert: {
+          addon_prices?: Json | null
           base_price_per_user?: number
           currency?: string
           id?: string
@@ -9649,12 +9651,55 @@ export type Database = {
           yearly_discount_percent?: number
         }
         Update: {
+          addon_prices?: Json | null
           base_price_per_user?: number
           currency?: string
           id?: string
           updated_at?: string
           updated_by?: string | null
           yearly_discount_percent?: number
+        }
+        Relationships: []
+      }
+      platform_settings: {
+        Row: {
+          allow_public_signup: boolean | null
+          auto_suspend_after_days: number | null
+          created_at: string | null
+          default_addon_visibility: boolean | null
+          grace_period_days: number | null
+          id: string
+          maintenance_mode: boolean | null
+          max_ai_credits_per_tenant: number | null
+          max_users_per_plan: number | null
+          trial_duration_days: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          allow_public_signup?: boolean | null
+          auto_suspend_after_days?: number | null
+          created_at?: string | null
+          default_addon_visibility?: boolean | null
+          grace_period_days?: number | null
+          id?: string
+          maintenance_mode?: boolean | null
+          max_ai_credits_per_tenant?: number | null
+          max_users_per_plan?: number | null
+          trial_duration_days?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          allow_public_signup?: boolean | null
+          auto_suspend_after_days?: number | null
+          created_at?: string | null
+          default_addon_visibility?: boolean | null
+          grace_period_days?: number | null
+          id?: string
+          maintenance_mode?: boolean | null
+          max_ai_credits_per_tenant?: number | null
+          max_users_per_plan?: number | null
+          trial_duration_days?: number | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -13691,6 +13736,50 @@ export type Database = {
             foreignKeyName: "tenant_memberships_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_pricing_overrides: {
+        Row: {
+          addon_price_overrides: Json | null
+          core_price_override: number | null
+          created_at: string | null
+          discount_override: number | null
+          id: string
+          is_locked: boolean | null
+          reason: string | null
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          addon_price_overrides?: Json | null
+          core_price_override?: number | null
+          created_at?: string | null
+          discount_override?: number | null
+          id?: string
+          is_locked?: boolean | null
+          reason?: string | null
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          addon_price_overrides?: Json | null
+          core_price_override?: number | null
+          created_at?: string | null
+          discount_override?: number | null
+          id?: string
+          is_locked?: boolean | null
+          reason?: string | null
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_pricing_overrides_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
             referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
