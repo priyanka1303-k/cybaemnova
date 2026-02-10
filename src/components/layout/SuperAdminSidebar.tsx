@@ -10,6 +10,8 @@ import {
   Shield,
   LogOut,
   BarChart3,
+  Mail,
+  Tag,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -24,8 +26,10 @@ const SuperAdminSidebar: React.FC = () => {
     { path: '/super-admin', label: 'Tenants & Overview', icon: Building2 },
     { path: '/super-admin/subscriptions', label: 'Subscriptions', icon: CreditCard },
     { path: '/super-admin/pricing', label: 'Pricing Config', icon: BarChart3 },
+    { path: '/super-admin/overrides', label: 'Tenant Overrides', icon: Tag },
     { path: '/super-admin/system-health', label: 'System Health', icon: Activity },
     { path: '/super-admin/error-logs', label: 'Error Logs', icon: AlertTriangle },
+    { path: '/super-admin/email', label: 'Email Platform', icon: Mail },
     { path: '/super-admin/go-live', label: 'Go-Live Checklist', icon: Rocket },
     { path: '/super-admin/settings', label: 'Platform Settings', icon: Settings2 },
   ];
