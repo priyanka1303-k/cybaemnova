@@ -4,6 +4,12 @@ import { Loader2 } from 'lucide-react';
 import { lovable } from '@/integrations/lovable/index';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 interface SocialLoginButtonsProps {
   disabled?: boolean;
@@ -31,28 +37,48 @@ const AppleIcon = () => (
   </svg>
 );
 
-const providerIcons: Record<string, React.FC> = {
-  google: GoogleIcon,
-  apple: AppleIcon,
-};
+const MicrosoftIcon = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5 mr-2" aria-hidden="true">
+    <path d="M1 1h10v10H1z" fill="#F25022" />
+    <path d="M13 1h10v10H13z" fill="#7FBA00" />
+    <path d="M1 13h10v10H1z" fill="#00A4EF" />
+    <path d="M13 13h10v10H13z" fill="#FFB900" />
+  </svg>
+);
+
+const LinkedInIcon = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5 mr-2" aria-hidden="true">
+    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" fill="#0A66C2" />
+  </svg>
+);
+
+const ALL_PROVIDERS = [
+  { key: 'google', label: 'Google', Icon: GoogleIcon, supported: true },
+  { key: 'apple', label: 'Apple', Icon: AppleIcon, supported: true },
+  { key: 'microsoft', label: 'Microsoft', Icon: MicrosoftIcon, supported: false },
+  { key: 'linkedin', label: 'LinkedIn', Icon: LinkedInIcon, supported: false },
+];
 
 const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({ disabled = false }) => {
   const { toast } = useToast();
   const [loadingProvider, setLoadingProvider] = useState<string | null>(null);
-  const [providers, setProviders] = useState<ProviderConfig[]>([]);
+  const [enabledProviders, setEnabledProviders] = useState<Record<string, boolean>>({});
   const [loadingProviders, setLoadingProviders] = useState(true);
 
   useEffect(() => {
     const fetchProviders = async () => {
       const { data } = await (supabase as any)
         .from('social_provider_settings')
-        .select('provider, is_enabled, display_name, display_order')
-        .eq('is_enabled', true)
+        .select('provider, is_enabled')
         .order('display_order');
-      
+
+      const map: Record<string, boolean> = {};
       if (data) {
-        setProviders(data);
+        for (const row of data) {
+          map[row.provider] = row.is_enabled;
+        }
       }
+      setEnabledProviders(map);
       setLoadingProviders(false);
     };
     fetchProviders();
@@ -66,7 +92,6 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({ disabled = fals
       });
 
       if (error) {
-        // Log failure
         await (supabase as any).from('oauth_login_audit').insert({
           provider,
           event_type: 'login_failure',
@@ -90,42 +115,68 @@ const SocialLoginButtons: React.FC<SocialLoginButtonsProps> = ({ disabled = fals
     }
   };
 
-  if (loadingProviders || providers.length === 0) {
+  const getTooltip = (provider: typeof ALL_PROVIDERS[number]): string | null => {
+    if (!provider.supported) return 'This login method is not yet available';
+    if (!enabledProviders[provider.key]) return 'Admin needs to configure this login method';
     return null;
-  }
+  };
+
+  const isClickable = (provider: typeof ALL_PROVIDERS[number]): boolean => {
+    return provider.supported && enabledProviders[provider.key] === true;
+  };
 
   return (
-    <div className="space-y-3">
-      <div className="relative my-4">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-border" />
+    <TooltipProvider delayDuration={300}>
+      <div className="space-y-3">
+        <div className="relative my-4">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t border-border" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
+          </div>
         </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
-        </div>
-      </div>
 
-      {providers.map((p) => {
-        const Icon = providerIcons[p.provider];
-        return (
-          <Button
-            key={p.provider}
-            type="button"
-            variant="outline"
-            className="w-full"
-            onClick={() => handleSocialLogin(p.provider as 'google' | 'apple')}
-            disabled={disabled || loadingProvider !== null}
-          >
-            {loadingProvider === p.provider ? (
-              <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-            ) : Icon ? (
-              <Icon />
-            ) : null}
-            Continue with {p.display_name || p.provider}
-          </Button>
-        );
-      })}
-    </div>
+        {ALL_PROVIDERS.map((p) => {
+          const tooltip = getTooltip(p);
+          const clickable = isClickable(p);
+          const isLoading = loadingProvider === p.key;
+
+          const button = (
+            <Button
+              key={p.key}
+              type="button"
+              variant="outline"
+              className={`w-full ${!clickable ? 'opacity-50 cursor-not-allowed' : ''}`}
+              onClick={() => clickable && handleSocialLogin(p.key as 'google' | 'apple')}
+              disabled={disabled || !clickable || loadingProvider !== null || loadingProviders}
+            >
+              {isLoading ? (
+                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+              ) : (
+                <p.Icon />
+              )}
+              Continue with {p.label}
+            </Button>
+          );
+
+          if (tooltip) {
+            return (
+              <Tooltip key={p.key}>
+                <TooltipTrigger asChild>
+                  <span className="w-full block">{button}</span>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{tooltip}</p>
+                </TooltipContent>
+              </Tooltip>
+            );
+          }
+
+          return button;
+        })}
+      </div>
+    </TooltipProvider>
   );
 };
 
