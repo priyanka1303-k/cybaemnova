@@ -8,9 +8,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Loader2, FileText, Plus, Trash2, RefreshCw, Building2, User, MapPin, Receipt } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Loader2, FileText, Plus, Trash2, Building2, User, MapPin, Receipt, AlertTriangle } from 'lucide-react';
 import { useQuotations, QuotationLineItem } from '@/hooks/useQuotations';
 import { useUsers } from '@/hooks/useUsers';
 import { useServices } from '@/hooks/useServices';
@@ -18,8 +18,13 @@ import { useQuotationTemplates } from '@/hooks/useQuotationTemplates';
 import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
 import { useClients } from '@/hooks/useClients';
 import { CURRENCY_OPTIONS } from '@/types/crm';
-import { formatCurrency } from '@/lib/formatters';
 import { GlobalClientSelector } from '@/components/clients/GlobalClientSelector';
+import {
+  calculateQuotationTotals,
+  updateLineItemWithTotal,
+  validateQuotationData,
+} from '@/lib/quotationCalculations';
+
 
 interface CreateQuotationDialogProps {
   open: boolean;
@@ -74,18 +79,21 @@ const CreateQuotationDialog: React.FC<CreateQuotationDialogProps> = ({
   const [shareWithClient, setShareWithClient] = useState(false);
   const [validTill, setValidTill] = useState('');
   
-  // Line items (main pricing)
+  // Line items
   const [lineItems, setLineItems] = useState<QuotationLineItem[]>([]);
   
   // Additional amounts
   const [discountPercent, setDiscountPercent] = useState(0);
-  const [taxPercent, setTaxPercent] = useState(18); // Default GST
+  const [taxPercent, setTaxPercent] = useState(18);
   
   // Notes
   const [internalNotes, setInternalNotes] = useState('');
   const [clientNotes, setClientNotes] = useState('');
   const [termsConditions, setTermsConditions] = useState('');
   const [selectedTcTemplate, setSelectedTcTemplate] = useState('');
+  
+  // Validation
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
 
   // Auto-populate from lead/deal services
   useEffect(() => {
@@ -96,12 +104,10 @@ const CreateQuotationDialog: React.FC<CreateQuotationDialogProps> = ({
       setContactPhone(defaultData.contact_phone || '');
       setCurrency(defaultData.expected_currency || 'INR');
       
-      // Auto-generate subject from business name
       if (defaultData.business_name) {
         setSubject(`Quotation for ${defaultData.business_name}`);
       }
       
-      // Auto-add line items from interested services
       if (defaultData.interested_services && defaultData.interested_services.length > 0) {
         const serviceItems: QuotationLineItem[] = defaultData.interested_services.map(serviceId => {
           const service = activeServices.find(s => s.id === serviceId);
@@ -125,7 +131,6 @@ const CreateQuotationDialog: React.FC<CreateQuotationDialogProps> = ({
     }
   }, [defaultTemplate]);
 
-  // Handle client selection
   const handleClientSelect = (selectedClientId: string | null, clientData?: any) => {
     setClientId(selectedClientId || '');
     if (clientData) {
@@ -143,7 +148,6 @@ const CreateQuotationDialog: React.FC<CreateQuotationDialogProps> = ({
     }
   };
 
-  // Handle TC template selection
   const handleTcTemplateChange = (templateId: string) => {
     setSelectedTcTemplate(templateId);
     const template = templates.find(t => t.id === templateId);
@@ -152,12 +156,10 @@ const CreateQuotationDialog: React.FC<CreateQuotationDialogProps> = ({
     }
   };
 
-  // Add line item
   const addLineItem = () => {
     setLineItems([...lineItems, { description: '', quantity: 1, unit_price: 0, total: 0 }]);
   };
 
-  // Add from service catalog
   const addServiceItem = (serviceId: string) => {
     const service = activeServices.find(s => s.id === serviceId);
     if (service) {
@@ -170,39 +172,34 @@ const CreateQuotationDialog: React.FC<CreateQuotationDialogProps> = ({
     }
   };
 
-  // Update line item
-  const updateLineItem = (index: number, field: keyof QuotationLineItem, value: string | number) => {
+  // Use shared calculation engine for line item updates
+  const handleUpdateLineItem = (index: number, field: keyof QuotationLineItem, value: string | number) => {
     const updated = [...lineItems];
-    updated[index] = { ...updated[index], [field]: value };
-    updated[index].total = updated[index].quantity * updated[index].unit_price;
+    updated[index] = updateLineItemWithTotal(updated[index], field, value);
     setLineItems(updated);
   };
 
-  // Remove line item
   const removeLineItem = (index: number) => {
     setLineItems(lineItems.filter((_, i) => i !== index));
   };
 
-  // Calculate totals
+  // Use shared calculation engine
   const calculations = useMemo(() => {
-    const subtotal = lineItems.reduce((sum, item) => sum + item.total, 0);
-    const discountAmount = subtotal * (discountPercent / 100);
-    const afterDiscount = subtotal - discountAmount;
-    const taxAmount = afterDiscount * (taxPercent / 100);
-    const grandTotal = afterDiscount + taxAmount;
-    
-    return {
-      subtotal,
-      discountAmount,
-      afterDiscount,
-      taxAmount,
-      grandTotal,
-    };
+    return calculateQuotationTotals(lineItems, discountPercent, taxPercent);
   }, [lineItems, discountPercent, taxPercent]);
 
   const handleSubmit = async () => {
-    if (!businessName || lineItems.length === 0) return;
+    if (!businessName) return;
 
+    // Validate before save
+    const errors = validateQuotationData(lineItems, discountPercent, taxPercent);
+    if (errors.length > 0) {
+      setValidationErrors(errors);
+      return;
+    }
+    setValidationErrors([]);
+
+    // Save ALL calculated values explicitly - single source of truth
     await createQuotation.mutateAsync({
       lead_id: leadId,
       closure_id: closureId,
@@ -218,6 +215,8 @@ const CreateQuotationDialog: React.FC<CreateQuotationDialogProps> = ({
       discount_amount: calculations.discountAmount,
       discount_percent: discountPercent,
       tax_amount: calculations.taxAmount,
+      tax_percent: taxPercent,
+      total_amount: calculations.grandTotal,
       currency,
       quotation_owner_id: quotationOwnerId || undefined,
       share_with_client: shareWithClient,
@@ -253,6 +252,7 @@ const CreateQuotationDialog: React.FC<CreateQuotationDialogProps> = ({
     setInternalNotes('');
     setClientNotes('');
     setTermsConditions(defaultTemplate?.template_content || '');
+    setValidationErrors([]);
   };
 
   const currencySymbol = CURRENCY_OPTIONS.find(c => c.value === currency)?.symbol || '₹';
@@ -266,6 +266,20 @@ const CreateQuotationDialog: React.FC<CreateQuotationDialogProps> = ({
             Create Professional Quotation
           </DialogTitle>
         </DialogHeader>
+
+        {/* Validation Errors */}
+        {validationErrors.length > 0 && (
+          <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertDescription>
+              <ul className="list-disc pl-4 space-y-1">
+                {validationErrors.map((err, i) => (
+                  <li key={i} className="text-sm">{err}</li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
+        )}
 
         <Tabs defaultValue="client" className="flex-1 overflow-hidden flex flex-col">
           <TabsList className="grid w-full grid-cols-4">
@@ -467,7 +481,7 @@ const CreateQuotationDialog: React.FC<CreateQuotationDialogProps> = ({
                           <div className="col-span-5">
                             <Input
                               value={item.description}
-                              onChange={(e) => updateLineItem(index, 'description', e.target.value)}
+                              onChange={(e) => handleUpdateLineItem(index, 'description', e.target.value)}
                               placeholder="Item description"
                             />
                           </div>
@@ -475,7 +489,7 @@ const CreateQuotationDialog: React.FC<CreateQuotationDialogProps> = ({
                             <Input
                               type="number"
                               value={item.quantity}
-                              onChange={(e) => updateLineItem(index, 'quantity', parseInt(e.target.value) || 0)}
+                              onChange={(e) => handleUpdateLineItem(index, 'quantity', Math.max(1, parseInt(e.target.value) || 1))}
                               className="text-center"
                               min={1}
                             />
@@ -484,9 +498,10 @@ const CreateQuotationDialog: React.FC<CreateQuotationDialogProps> = ({
                             <Input
                               type="number"
                               value={item.unit_price}
-                              onChange={(e) => updateLineItem(index, 'unit_price', parseFloat(e.target.value) || 0)}
+                              onChange={(e) => handleUpdateLineItem(index, 'unit_price', Math.max(0, parseFloat(e.target.value) || 0))}
                               className="text-right"
                               placeholder="0"
+                              min={0}
                             />
                           </div>
                           <div className="col-span-2 text-right font-medium">
@@ -507,7 +522,7 @@ const CreateQuotationDialog: React.FC<CreateQuotationDialogProps> = ({
                     )}
                   </div>
 
-                  {/* Totals section */}
+                  {/* Totals section - Sticky summary */}
                   <div className="border rounded-lg p-4 bg-muted/50 space-y-3">
                     <div className="flex justify-between items-center">
                       <span className="text-muted-foreground">Subtotal</span>
@@ -520,7 +535,7 @@ const CreateQuotationDialog: React.FC<CreateQuotationDialogProps> = ({
                         <Input
                           type="number"
                           value={discountPercent}
-                          onChange={(e) => setDiscountPercent(parseFloat(e.target.value) || 0)}
+                          onChange={(e) => setDiscountPercent(Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)))}
                           className="w-20 h-8 text-center"
                           max={100}
                           min={0}
@@ -538,7 +553,7 @@ const CreateQuotationDialog: React.FC<CreateQuotationDialogProps> = ({
                         <Input
                           type="number"
                           value={taxPercent}
-                          onChange={(e) => setTaxPercent(parseFloat(e.target.value) || 0)}
+                          onChange={(e) => setTaxPercent(Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)))}
                           className="w-20 h-8 text-center"
                           max={100}
                           min={0}
