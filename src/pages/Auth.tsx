@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Globe, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { AppRole, ROLE_LABELS } from '@/types/crm';
+import SocialLoginButtons from '@/components/auth/SocialLoginButtons';
 import { z } from 'zod';
 
 const loginSchema = z.object({
@@ -167,6 +168,9 @@ const Auth: React.FC = () => {
                   'Sign In'
                 )}
               </Button>
+
+              <SocialLoginButtons disabled={isSubmitting} />
+
               <p className="text-sm text-center text-muted-foreground mt-3">
                 New company?{' '}
                 <Link to="/register" className="text-primary hover:underline font-medium">
