@@ -10090,6 +10090,109 @@ export type Database = {
           },
         ]
       }
+      projects: {
+        Row: {
+          billable_type: Database["public"]["Enums"]["project_billable_type"]
+          budget: number | null
+          client_id: string
+          created_at: string
+          created_by: string | null
+          currency: string | null
+          deal_id: string | null
+          description: string | null
+          end_date: string | null
+          estimated_hours: number | null
+          id: string
+          project_manager_id: string
+          project_name: string
+          start_date: string | null
+          status: Database["public"]["Enums"]["project_status"]
+          tenant_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          billable_type?: Database["public"]["Enums"]["project_billable_type"]
+          budget?: number | null
+          client_id: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          deal_id?: string | null
+          description?: string | null
+          end_date?: string | null
+          estimated_hours?: number | null
+          id?: string
+          project_manager_id: string
+          project_name: string
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["project_status"]
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          billable_type?: Database["public"]["Enums"]["project_billable_type"]
+          budget?: number | null
+          client_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          deal_id?: string | null
+          description?: string | null
+          end_date?: string | null
+          estimated_hours?: number | null
+          id?: string
+          project_manager_id?: string
+          project_name?: string
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["project_status"]
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "projects_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_project_manager_id_fkey"
+            columns: ["project_manager_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "projects_project_manager_id_fkey"
+            columns: ["project_manager_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       proposal_audit_log: {
         Row: {
           action_by: string | null
@@ -13223,6 +13326,58 @@ export type Database = {
         }
         Relationships: []
       }
+      task_comments: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          task_id: string
+          tenant_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          task_id: string
+          tenant_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          task_id?: string
+          tenant_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_comments_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_comments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "task_comments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tasks: {
         Row: {
           assigned_by: string | null
@@ -13231,13 +13386,18 @@ export type Database = {
           created_at: string | null
           description: string | null
           due_date: string | null
+          estimated_hours: number | null
           id: string
           is_auto_created: boolean | null
+          is_billable: boolean | null
           linked_entity_id: string | null
           linked_entity_type: string | null
           notes: string | null
           owner_id: string
+          parent_task_id: string | null
           priority: Database["public"]["Enums"]["task_priority"] | null
+          project_id: string | null
+          sort_order: number | null
           status: Database["public"]["Enums"]["task_status"] | null
           tenant_id: string | null
           title: string
@@ -13250,13 +13410,18 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           due_date?: string | null
+          estimated_hours?: number | null
           id?: string
           is_auto_created?: boolean | null
+          is_billable?: boolean | null
           linked_entity_id?: string | null
           linked_entity_type?: string | null
           notes?: string | null
           owner_id: string
+          parent_task_id?: string | null
           priority?: Database["public"]["Enums"]["task_priority"] | null
+          project_id?: string | null
+          sort_order?: number | null
           status?: Database["public"]["Enums"]["task_status"] | null
           tenant_id?: string | null
           title: string
@@ -13269,19 +13434,39 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           due_date?: string | null
+          estimated_hours?: number | null
           id?: string
           is_auto_created?: boolean | null
+          is_billable?: boolean | null
           linked_entity_id?: string | null
           linked_entity_type?: string | null
           notes?: string | null
           owner_id?: string
+          parent_task_id?: string | null
           priority?: Database["public"]["Enums"]["task_priority"] | null
+          project_id?: string | null
+          sort_order?: number | null
           status?: Database["public"]["Enums"]["task_status"] | null
           tenant_id?: string | null
           title?: string
           updated_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "tasks_parent_task_id_fkey"
+            columns: ["parent_task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       team_incentive_records: {
         Row: {
@@ -14073,6 +14258,144 @@ export type Database = {
             columns: ["ticket_id"]
             isOneToOne: false
             referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      time_entries: {
+        Row: {
+          created_at: string
+          duration_minutes: number | null
+          end_time: string | null
+          id: string
+          is_billable: boolean | null
+          is_manual: boolean | null
+          is_running: boolean | null
+          manual_reason: string | null
+          notes: string | null
+          project_id: string
+          start_time: string
+          task_id: string | null
+          tenant_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          duration_minutes?: number | null
+          end_time?: string | null
+          id?: string
+          is_billable?: boolean | null
+          is_manual?: boolean | null
+          is_running?: boolean | null
+          manual_reason?: string | null
+          notes?: string | null
+          project_id: string
+          start_time: string
+          task_id?: string | null
+          tenant_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          duration_minutes?: number | null
+          end_time?: string | null
+          id?: string
+          is_billable?: boolean | null
+          is_manual?: boolean | null
+          is_running?: boolean | null
+          manual_reason?: string | null
+          notes?: string | null
+          project_id?: string
+          start_time?: string
+          task_id?: string | null
+          tenant_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "time_entries_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "time_entries_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "time_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "time_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      time_entry_audit: {
+        Row: {
+          action: string
+          changed_by: string
+          created_at: string
+          id: string
+          new_values: Json | null
+          old_values: Json | null
+          tenant_id: string | null
+          time_entry_id: string
+        }
+        Insert: {
+          action: string
+          changed_by: string
+          created_at?: string
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          tenant_id?: string | null
+          time_entry_id: string
+        }
+        Update: {
+          action?: string
+          changed_by?: string
+          created_at?: string
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          tenant_id?: string | null
+          time_entry_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "time_entry_audit_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "time_entry_audit_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "time_entry_audit_time_entry_id_fkey"
+            columns: ["time_entry_id"]
+            isOneToOne: false
+            referencedRelation: "time_entries"
             referencedColumns: ["id"]
           },
         ]
@@ -15571,6 +15894,8 @@ export type Database = {
       payment_status: "pending" | "received"
       performance_status: "green" | "amber" | "red"
       pip_status: "active" | "completed" | "extended" | "exit_approved"
+      project_billable_type: "fixed" | "time_and_material"
+      project_status: "active" | "on_hold" | "completed" | "cancelled"
       prospect_data_source:
         | "manual_import"
         | "web_search"
@@ -15968,6 +16293,8 @@ export const Constants = {
       payment_status: ["pending", "received"],
       performance_status: ["green", "amber", "red"],
       pip_status: ["active", "completed", "extended", "exit_approved"],
+      project_billable_type: ["fixed", "time_and_material"],
+      project_status: ["active", "on_hold", "completed", "cancelled"],
       prospect_data_source: [
         "manual_import",
         "web_search",
