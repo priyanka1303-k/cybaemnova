@@ -12,11 +12,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { useTasks, TaskStatus, TaskPriority } from '@/hooks/useTasks';
 import { useUsers } from '@/hooks/useUsers';
 import { useProjects } from '@/hooks/useProjects';
-import { Plus, CheckCircle2, Clock, AlertTriangle, ListTodo, Search, Calendar, FolderOpen } from 'lucide-react';
+import TaskKanbanBoard from '@/components/tasks/TaskKanbanBoard';
+import { Plus, CheckCircle2, Clock, AlertTriangle, ListTodo, Search, Calendar, FolderOpen, LayoutGrid, List } from 'lucide-react';
 import { format } from 'date-fns';
 
 const Tasks = () => {
   const navigate = useNavigate();
+  const [viewMode, setViewMode] = useState<'list' | 'kanban'>('kanban');
   const [statusFilter, setStatusFilter] = useState<TaskStatus[]>([]);
   const [priorityFilter, setPriorityFilter] = useState<TaskPriority[]>([]);
   const [projectFilter, setProjectFilter] = useState<string>('all');
@@ -85,102 +87,124 @@ const Tasks = () => {
             <h1 className="text-3xl font-bold">Tasks</h1>
             <p className="text-muted-foreground">Manage your tasks and activities</p>
           </div>
-          <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-            <DialogTrigger asChild>
-              <Button>
-                <Plus className="h-4 w-4 mr-2" /> New Task
+          <div className="flex items-center gap-2">
+            {/* View Toggle */}
+            <div className="flex border rounded-md">
+              <Button
+                variant={viewMode === 'kanban' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode('kanban')}
+                className="rounded-r-none"
+              >
+                <LayoutGrid className="h-4 w-4" />
               </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Create New Task</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4">
-                <div>
-                  <Label>Title</Label>
-                  <Input
-                    value={newTask.title}
-                    onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
-                    placeholder="Task title"
-                  />
-                </div>
-                <div>
-                  <Label>Description</Label>
-                  <Textarea
-                    value={newTask.description}
-                    onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
-                    placeholder="Task description"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
+              <Button
+                variant={viewMode === 'list' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode('list')}
+                className="rounded-l-none"
+              >
+                <List className="h-4 w-4" />
+              </Button>
+            </div>
+
+            <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+              <DialogTrigger asChild>
+                <Button>
+                  <Plus className="h-4 w-4 mr-2" /> New Task
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Create New Task</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
                   <div>
-                    <Label>Due Date</Label>
+                    <Label>Title</Label>
                     <Input
-                      type="datetime-local"
-                      value={newTask.due_date}
-                      onChange={(e) => setNewTask({ ...newTask, due_date: e.target.value })}
+                      value={newTask.title}
+                      onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
+                      placeholder="Task title"
                     />
                   </div>
                   <div>
-                    <Label>Priority</Label>
+                    <Label>Description</Label>
+                    <Textarea
+                      value={newTask.description}
+                      onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
+                      placeholder="Task description"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label>Due Date</Label>
+                      <Input
+                        type="datetime-local"
+                        value={newTask.due_date}
+                        onChange={(e) => setNewTask({ ...newTask, due_date: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label>Priority</Label>
+                      <Select
+                        value={newTask.priority}
+                        onValueChange={(v) => setNewTask({ ...newTask, priority: v as TaskPriority })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="low">Low</SelectItem>
+                          <SelectItem value="medium">Medium</SelectItem>
+                          <SelectItem value="high">High</SelectItem>
+                          <SelectItem value="urgent">Urgent</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div>
+                    <Label>Assign To</Label>
                     <Select
-                      value={newTask.priority}
-                      onValueChange={(v) => setNewTask({ ...newTask, priority: v as TaskPriority })}
+                      value={newTask.owner_id}
+                      onValueChange={(v) => setNewTask({ ...newTask, owner_id: v })}
                     >
                       <SelectTrigger>
-                        <SelectValue />
+                        <SelectValue placeholder="Select user" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="low">Low</SelectItem>
-                        <SelectItem value="medium">Medium</SelectItem>
-                        <SelectItem value="high">High</SelectItem>
-                        <SelectItem value="urgent">Urgent</SelectItem>
+                        {users.map((user) => (
+                          <SelectItem key={user.id} value={user.id}>
+                            {user.full_name}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
+                  <div>
+                    <Label>Project</Label>
+                    <Select
+                      value={newTask.project_id}
+                      onValueChange={(v) => setNewTask({ ...newTask, project_id: v })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select project (optional)" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {projects.map((p) => (
+                          <SelectItem key={p.id} value={p.id}>
+                            {p.project_name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Button onClick={handleCreateTask} disabled={!newTask.title || createTask.isPending}>
+                    Create Task
+                  </Button>
                 </div>
-                <div>
-                  <Label>Assign To</Label>
-                  <Select
-                    value={newTask.owner_id}
-                    onValueChange={(v) => setNewTask({ ...newTask, owner_id: v })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select user" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {users.map((user) => (
-                        <SelectItem key={user.id} value={user.id}>
-                          {user.full_name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>Project</Label>
-                  <Select
-                    value={newTask.project_id}
-                    onValueChange={(v) => setNewTask({ ...newTask, project_id: v })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select project (optional)" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {projects.map((p) => (
-                        <SelectItem key={p.id} value={p.id}>
-                          {p.project_name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <Button onClick={handleCreateTask} disabled={!newTask.title || createTask.isPending}>
-                  Create Task
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         {/* Stats Cards */}
@@ -228,21 +252,23 @@ const Tasks = () => {
               className="pl-10"
             />
           </div>
-          <Select
-            value={statusFilter[0] || 'all'}
-            onValueChange={(v) => setStatusFilter(v === 'all' ? [] : [v as TaskStatus])}
-          >
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="open">Open</SelectItem>
-              <SelectItem value="in_progress">In Progress</SelectItem>
-              <SelectItem value="done">Done</SelectItem>
-              <SelectItem value="overdue">Overdue</SelectItem>
-            </SelectContent>
-          </Select>
+          {viewMode === 'list' && (
+            <Select
+              value={statusFilter[0] || 'all'}
+              onValueChange={(v) => setStatusFilter(v === 'all' ? [] : [v as TaskStatus])}
+            >
+              <SelectTrigger className="w-40">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="open">Open</SelectItem>
+                <SelectItem value="in_progress">In Progress</SelectItem>
+                <SelectItem value="done">Done</SelectItem>
+                <SelectItem value="overdue">Overdue</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
           <Select
             value={projectFilter}
             onValueChange={(v) => setProjectFilter(v)}
@@ -274,82 +300,86 @@ const Tasks = () => {
           </Select>
         </div>
 
-        {/* Task List */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Task List</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <div className="text-center py-8 text-muted-foreground">Loading tasks...</div>
-            ) : filteredTasks.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">No tasks found</div>
-            ) : (
-              <div className="space-y-3">
-                {filteredTasks.map((task) => (
-                  <div
-                    key={task.id}
-                    className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors"
-                  >
-                    <div className="flex items-center gap-4">
-                      {getStatusIcon(task.status)}
-                      <div>
-                        <h3
-                          className="font-medium cursor-pointer hover:underline"
-                          onClick={() => navigate(`/tasks/${task.id}`)}
-                        >
-                          {task.title}
-                        </h3>
-                        {task.description && (
-                          <p className="text-sm text-muted-foreground line-clamp-1">
-                            {task.description}
-                          </p>
-                        )}
-                        <div className="flex items-center gap-2 mt-1">
-                          <Badge variant={getPriorityColor(task.priority)}>{task.priority}</Badge>
-                          {task.project && (
-                            <Badge variant="outline" className="text-xs flex items-center gap-1">
-                              <FolderOpen className="h-3 w-3" />
-                              {task.project.project_name}
-                            </Badge>
+        {/* Kanban or List View */}
+        {isLoading ? (
+          <div className="text-center py-8 text-muted-foreground">Loading tasks...</div>
+        ) : viewMode === 'kanban' ? (
+          <TaskKanbanBoard tasks={filteredTasks} onStatusChange={handleStatusChange} />
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle>Task List</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {filteredTasks.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">No tasks found</div>
+              ) : (
+                <div className="space-y-3">
+                  {filteredTasks.map((task) => (
+                    <div
+                      key={task.id}
+                      className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors"
+                    >
+                      <div className="flex items-center gap-4">
+                        {getStatusIcon(task.status)}
+                        <div>
+                          <h3
+                            className="font-medium cursor-pointer hover:underline"
+                            onClick={() => navigate(`/tasks/${task.id}`)}
+                          >
+                            {task.title}
+                          </h3>
+                          {task.description && (
+                            <p className="text-sm text-muted-foreground line-clamp-1">
+                              {task.description}
+                            </p>
                           )}
-                          {task.is_auto_created && (
-                            <Badge variant="outline" className="text-xs">Auto</Badge>
-                          )}
-                          {task.due_date && (
-                            <span className="text-xs text-muted-foreground flex items-center gap-1">
-                              <Calendar className="h-3 w-3" />
-                              {format(new Date(task.due_date), 'MMM d, h:mm a')}
-                            </span>
-                          )}
-                          {task.owner && (
-                            <span className="text-xs text-muted-foreground">
-                              → {task.owner.full_name}
-                            </span>
-                          )}
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge variant={getPriorityColor(task.priority)}>{task.priority}</Badge>
+                            {task.project && (
+                              <Badge variant="outline" className="text-xs flex items-center gap-1">
+                                <FolderOpen className="h-3 w-3" />
+                                {task.project.project_name}
+                              </Badge>
+                            )}
+                            {task.is_auto_created && (
+                              <Badge variant="outline" className="text-xs">Auto</Badge>
+                            )}
+                            {task.due_date && (
+                              <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                <Calendar className="h-3 w-3" />
+                                {format(new Date(task.due_date), 'MMM d, h:mm a')}
+                              </span>
+                            )}
+                            {task.owner && (
+                              <span className="text-xs text-muted-foreground">
+                                → {task.owner.full_name}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
+                      <Select
+                        value={task.status}
+                        onValueChange={(v) => handleStatusChange(task.id, v as TaskStatus)}
+                      >
+                        <SelectTrigger className="w-32">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="open">Open</SelectItem>
+                          <SelectItem value="in_progress">In Progress</SelectItem>
+                          <SelectItem value="done">Done</SelectItem>
+                          <SelectItem value="cancelled">Cancelled</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
-                    <Select
-                      value={task.status}
-                      onValueChange={(v) => handleStatusChange(task.id, v as TaskStatus)}
-                    >
-                      <SelectTrigger className="w-32">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="open">Open</SelectItem>
-                        <SelectItem value="in_progress">In Progress</SelectItem>
-                        <SelectItem value="done">Done</SelectItem>
-                        <SelectItem value="cancelled">Cancelled</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
       </div>
     </MainLayout>
   );
