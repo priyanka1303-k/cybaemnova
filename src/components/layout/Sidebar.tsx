@@ -25,6 +25,8 @@ import {
   Brain,
   Zap,
   CreditCard,
+  FolderKanban,
+  Timer,
   type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -52,7 +54,9 @@ const allNavItems: NavItem[] = [
   { path: '/closures', label: 'Deals', icon: Handshake, moduleKey: 'deals' },
   { path: '/clients', label: 'Clients', icon: UserCircle, moduleKey: 'clients' },
   { path: '/delivery', label: 'Delivery SLA', icon: Clock, moduleKey: 'delivery' },
+  { path: '/projects', label: 'Projects', icon: FolderKanban, moduleKey: 'leads' },
   { path: '/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'leads' },
+  { path: '/time-tracking', label: 'Time Tracking', icon: Timer, moduleKey: 'leads' },
   { path: '/documents', label: 'Documents', icon: FolderOpen, moduleKey: 'settings' },
   { path: '/support', label: 'Support', icon: Headphones, moduleKey: 'settings' },
   { path: '/team-directory', label: 'Team Directory', icon: Users, moduleKey: 'dashboard' },

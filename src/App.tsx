@@ -65,6 +65,9 @@ import FounderTargets from "./pages/founder/FounderTargets";
 import AIProspects from "./pages/AIProspects";
 import AIResearch from "./pages/AIResearch";
 import Tasks from "./pages/Tasks";
+import Projects from "./pages/Projects";
+import ProjectDetail from "./pages/ProjectDetail";
+import TimeTracking from "./pages/TimeTracking";
 import Documents from "./pages/Documents";
 import Support from "./pages/Support";
 import MyProfile from "./pages/MyProfile";
@@ -133,6 +136,9 @@ const App = () => (
                     <Route path="/ai-prospects" element={<AIProspects />} />
                     <Route path="/ai-research" element={<AIResearch />} />
                     <Route path="/tasks" element={<Tasks />} />
+                    <Route path="/projects" element={<Projects />} />
+                    <Route path="/projects/:id" element={<ProjectDetail />} />
+                    <Route path="/time-tracking" element={<TimeTracking />} />
                     <Route path="/documents" element={<Documents />} />
                     <Route path="/support" element={<Support />} />
                     <Route path="/profile" element={<MyProfile />} />
