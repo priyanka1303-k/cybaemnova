@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,7 @@ import { Plus, CheckCircle2, Clock, AlertTriangle, ListTodo, Search, Calendar } 
 import { format } from 'date-fns';
 
 const Tasks = () => {
+  const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState<TaskStatus[]>([]);
   const [priorityFilter, setPriorityFilter] = useState<TaskPriority[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -252,7 +254,12 @@ const Tasks = () => {
                     <div className="flex items-center gap-4">
                       {getStatusIcon(task.status)}
                       <div>
-                        <h3 className="font-medium">{task.title}</h3>
+                        <h3
+                          className="font-medium cursor-pointer hover:underline"
+                          onClick={() => navigate(`/tasks/${task.id}`)}
+                        >
+                          {task.title}
+                        </h3>
                         {task.description && (
                           <p className="text-sm text-muted-foreground line-clamp-1">
                             {task.description}

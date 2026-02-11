@@ -13120,6 +13120,71 @@ export type Database = {
         }
         Relationships: []
       }
+      subtasks: {
+        Row: {
+          assigned_to: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          due_date: string | null
+          estimated_hours: number | null
+          id: string
+          is_billable: boolean | null
+          priority: string
+          sort_order: number | null
+          status: string
+          task_id: string
+          tenant_id: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          estimated_hours?: number | null
+          id?: string
+          is_billable?: boolean | null
+          priority?: string
+          sort_order?: number | null
+          status?: string
+          task_id: string
+          tenant_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          estimated_hours?: number | null
+          id?: string
+          is_billable?: boolean | null
+          priority?: string
+          sort_order?: number | null
+          status?: string
+          task_id?: string
+          tenant_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subtasks_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       support_tickets: {
         Row: {
           assigned_to: string | null
@@ -13296,6 +13361,63 @@ export type Database = {
           },
         ]
       }
+      task_activity: {
+        Row: {
+          action_type: string
+          created_at: string
+          field_name: string | null
+          id: string
+          metadata: Json | null
+          new_value: string | null
+          old_value: string | null
+          subtask_id: string | null
+          task_id: string
+          tenant_id: string | null
+          user_id: string
+        }
+        Insert: {
+          action_type: string
+          created_at?: string
+          field_name?: string | null
+          id?: string
+          metadata?: Json | null
+          new_value?: string | null
+          old_value?: string | null
+          subtask_id?: string | null
+          task_id: string
+          tenant_id?: string | null
+          user_id: string
+        }
+        Update: {
+          action_type?: string
+          created_at?: string
+          field_name?: string | null
+          id?: string
+          metadata?: Json | null
+          new_value?: string | null
+          old_value?: string | null
+          subtask_id?: string | null
+          task_id?: string
+          tenant_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_activity_subtask_id_fkey"
+            columns: ["subtask_id"]
+            isOneToOne: false
+            referencedRelation: "subtasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_activity_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       task_automation_rules: {
         Row: {
           created_at: string | null
@@ -13330,7 +13452,10 @@ export type Database = {
         Row: {
           content: string
           created_at: string
+          edited_at: string | null
           id: string
+          is_edited: boolean | null
+          subtask_id: string | null
           task_id: string
           tenant_id: string | null
           updated_at: string
@@ -13339,7 +13464,10 @@ export type Database = {
         Insert: {
           content: string
           created_at?: string
+          edited_at?: string | null
           id?: string
+          is_edited?: boolean | null
+          subtask_id?: string | null
           task_id: string
           tenant_id?: string | null
           updated_at?: string
@@ -13348,13 +13476,23 @@ export type Database = {
         Update: {
           content?: string
           created_at?: string
+          edited_at?: string | null
           id?: string
+          is_edited?: boolean | null
+          subtask_id?: string | null
           task_id?: string
           tenant_id?: string | null
           updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "task_comments_subtask_id_fkey"
+            columns: ["subtask_id"]
+            isOneToOne: false
+            referencedRelation: "subtasks"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "task_comments_task_id_fkey"
             columns: ["task_id"]
@@ -13378,6 +13516,51 @@ export type Database = {
           },
         ]
       }
+      task_dependencies: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          dependency_type: string
+          depends_on_task_id: string
+          id: string
+          task_id: string
+          tenant_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          dependency_type?: string
+          depends_on_task_id: string
+          id?: string
+          task_id: string
+          tenant_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          dependency_type?: string
+          depends_on_task_id?: string
+          id?: string
+          task_id?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_dependencies_depends_on_task_id_fkey"
+            columns: ["depends_on_task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_dependencies_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tasks: {
         Row: {
           assigned_by: string | null
@@ -13396,6 +13579,7 @@ export type Database = {
           owner_id: string
           parent_task_id: string | null
           priority: Database["public"]["Enums"]["task_priority"] | null
+          progress_percent: number | null
           project_id: string | null
           sort_order: number | null
           status: Database["public"]["Enums"]["task_status"] | null
@@ -13420,6 +13604,7 @@ export type Database = {
           owner_id: string
           parent_task_id?: string | null
           priority?: Database["public"]["Enums"]["task_priority"] | null
+          progress_percent?: number | null
           project_id?: string | null
           sort_order?: number | null
           status?: Database["public"]["Enums"]["task_status"] | null
@@ -13444,6 +13629,7 @@ export type Database = {
           owner_id?: string
           parent_task_id?: string | null
           priority?: Database["public"]["Enums"]["task_priority"] | null
+          progress_percent?: number | null
           project_id?: string | null
           sort_order?: number | null
           status?: Database["public"]["Enums"]["task_status"] | null
@@ -14264,6 +14450,9 @@ export type Database = {
       }
       time_entries: {
         Row: {
+          approval_status: string | null
+          approved_at: string | null
+          approved_by: string | null
           created_at: string
           duration_minutes: number | null
           end_time: string | null
@@ -14274,13 +14463,18 @@ export type Database = {
           manual_reason: string | null
           notes: string | null
           project_id: string
+          rejection_reason: string | null
           start_time: string
+          subtask_id: string | null
           task_id: string | null
           tenant_id: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          approval_status?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
           duration_minutes?: number | null
           end_time?: string | null
@@ -14291,13 +14485,18 @@ export type Database = {
           manual_reason?: string | null
           notes?: string | null
           project_id: string
+          rejection_reason?: string | null
           start_time: string
+          subtask_id?: string | null
           task_id?: string | null
           tenant_id?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          approval_status?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
           duration_minutes?: number | null
           end_time?: string | null
@@ -14308,7 +14507,9 @@ export type Database = {
           manual_reason?: string | null
           notes?: string | null
           project_id?: string
+          rejection_reason?: string | null
           start_time?: string
+          subtask_id?: string | null
           task_id?: string | null
           tenant_id?: string | null
           updated_at?: string
@@ -14320,6 +14521,13 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "time_entries_subtask_id_fkey"
+            columns: ["subtask_id"]
+            isOneToOne: false
+            referencedRelation: "subtasks"
             referencedColumns: ["id"]
           },
           {
