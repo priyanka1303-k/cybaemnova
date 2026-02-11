@@ -85,7 +85,7 @@ export const useTaskDetail = (taskId: string) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('subtasks')
-        .select('*, assignee:profiles!subtasks_assigned_to_fkey(full_name)')
+        .select('*, assignee:profiles!subtasks_assigned_to_profiles_fkey(full_name)')
         .eq('task_id', taskId)
         .order('sort_order', { ascending: true, nullsFirst: false });
       if (error) throw error;
@@ -115,7 +115,7 @@ export const useTaskDetail = (taskId: string) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('task_activity')
-        .select('*, user:profiles!task_activity_user_id_fkey(full_name)')
+        .select('*, user:profiles!task_activity_user_id_profiles_fkey(full_name)')
         .eq('task_id', taskId)
         .order('created_at', { ascending: false })
         .limit(50);

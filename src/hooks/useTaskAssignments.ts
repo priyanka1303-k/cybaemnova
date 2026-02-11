@@ -23,7 +23,7 @@ export const useTaskAssignments = (taskId?: string) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('task_assignments')
-        .select('*, user:profiles!task_assignments_user_id_fkey(full_name)')
+        .select('*, user:profiles!task_assignments_user_id_profiles_fkey(full_name)')
         .eq('task_id', taskId!);
       if (error) throw error;
       return (data as any[]).map((a) => ({
