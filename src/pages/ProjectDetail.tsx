@@ -22,7 +22,7 @@ const ProjectDetail = () => {
   const navigate = useNavigate();
   const { projects } = useProjects();
   const project = projects.find(p => p.id === id);
-  const { tasks, createTask, updateTask } = useTasks({ linkedEntityType: 'project', linkedEntityId: id });
+  const { tasks, createTask, updateTask } = useTasks({ projectId: id });
   const { timeEntries, activeTimer, startTimer, stopTimer, createManualEntry, stats } = useTimeEntries({ projectId: id });
   const { activeUsers } = useUsers();
 
@@ -52,9 +52,8 @@ const ProjectDetail = () => {
       due_date: newTask.due_date || undefined,
       priority: newTask.priority,
       owner_id: newTask.owner_id,
-      linked_entity_type: 'project',
-      linked_entity_id: id,
-    }, {
+      project_id: id,
+    } as any, {
       onSuccess: () => {
         setIsAddTaskOpen(false);
         setNewTask({ title: '', description: '', due_date: '', priority: 'medium', owner_id: '', estimated_hours: '', is_billable: true });
@@ -196,16 +195,19 @@ const ProjectDetail = () => {
             ) : (
               <div className="space-y-2">
                 {projectTasks.map(task => (
-                  <div key={task.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50">
+                  <div key={task.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 cursor-pointer" onClick={() => navigate(`/tasks/${task.id}`)}>
                     <div className="flex items-center gap-3">
                       {getStatusIcon(task.status)}
                       <div>
-                        <p className="font-medium text-sm">{task.title}</p>
-                        {task.due_date && <p className="text-xs text-muted-foreground">{format(new Date(task.due_date), 'MMM d, h:mm a')}</p>}
+                        <p className="font-medium text-sm hover:underline">{task.title}</p>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          {task.due_date && <p className="text-xs text-muted-foreground">{format(new Date(task.due_date), 'MMM d, h:mm a')}</p>}
+                          {task.owner && <span className="text-xs text-muted-foreground">→ {task.owner.full_name}</span>}
+                        </div>
                       </div>
                     </div>
                     <Select value={task.status} onValueChange={v => updateTask.mutate({ id: task.id, status: v as TaskStatus })}>
-                      <SelectTrigger className="w-28 h-8 text-xs"><SelectValue /></SelectTrigger>
+                      <SelectTrigger className="w-28 h-8 text-xs" onClick={e => e.stopPropagation()}><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="open">Open</SelectItem>
                         <SelectItem value="in_progress">In Progress</SelectItem>

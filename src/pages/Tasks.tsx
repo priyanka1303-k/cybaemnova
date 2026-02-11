@@ -11,13 +11,15 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useTasks, TaskStatus, TaskPriority } from '@/hooks/useTasks';
 import { useUsers } from '@/hooks/useUsers';
-import { Plus, CheckCircle2, Clock, AlertTriangle, ListTodo, Search, Calendar } from 'lucide-react';
+import { useProjects } from '@/hooks/useProjects';
+import { Plus, CheckCircle2, Clock, AlertTriangle, ListTodo, Search, Calendar, FolderOpen } from 'lucide-react';
 import { format } from 'date-fns';
 
 const Tasks = () => {
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState<TaskStatus[]>([]);
   const [priorityFilter, setPriorityFilter] = useState<TaskPriority[]>([]);
+  const [projectFilter, setProjectFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [newTask, setNewTask] = useState({
@@ -26,23 +28,29 @@ const Tasks = () => {
     due_date: '',
     priority: 'medium' as TaskPriority,
     owner_id: '',
+    project_id: '',
   });
 
   const { tasks, isLoading, createTask, updateTask, taskStats } = useTasks({
     status: statusFilter.length > 0 ? statusFilter : undefined,
     priority: priorityFilter.length > 0 ? priorityFilter : undefined,
+    projectId: projectFilter !== 'all' ? projectFilter : undefined,
   });
   const { users } = useUsers();
+  const { projects } = useProjects();
 
   const filteredTasks = tasks.filter(task =>
     task.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleCreateTask = () => {
-    createTask.mutate(newTask, {
+    createTask.mutate({
+      ...newTask,
+      project_id: newTask.project_id || undefined,
+    } as any, {
       onSuccess: () => {
         setIsCreateOpen(false);
-        setNewTask({ title: '', description: '', due_date: '', priority: 'medium', owner_id: '' });
+        setNewTask({ title: '', description: '', due_date: '', priority: 'medium', owner_id: '', project_id: '' });
       },
     });
   };
@@ -149,6 +157,24 @@ const Tasks = () => {
                     </SelectContent>
                   </Select>
                 </div>
+                <div>
+                  <Label>Project</Label>
+                  <Select
+                    value={newTask.project_id}
+                    onValueChange={(v) => setNewTask({ ...newTask, project_id: v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select project (optional)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {projects.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.project_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 <Button onClick={handleCreateTask} disabled={!newTask.title || createTask.isPending}>
                   Create Task
                 </Button>
@@ -218,6 +244,20 @@ const Tasks = () => {
             </SelectContent>
           </Select>
           <Select
+            value={projectFilter}
+            onValueChange={(v) => setProjectFilter(v)}
+          >
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder="Project" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Projects</SelectItem>
+              {projects.map((p) => (
+                <SelectItem key={p.id} value={p.id}>{p.project_name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
             value={priorityFilter[0] || 'all'}
             onValueChange={(v) => setPriorityFilter(v === 'all' ? [] : [v as TaskPriority])}
           >
@@ -267,6 +307,12 @@ const Tasks = () => {
                         )}
                         <div className="flex items-center gap-2 mt-1">
                           <Badge variant={getPriorityColor(task.priority)}>{task.priority}</Badge>
+                          {task.project && (
+                            <Badge variant="outline" className="text-xs flex items-center gap-1">
+                              <FolderOpen className="h-3 w-3" />
+                              {task.project.project_name}
+                            </Badge>
+                          )}
                           {task.is_auto_created && (
                             <Badge variant="outline" className="text-xs">Auto</Badge>
                           )}
@@ -274,6 +320,11 @@ const Tasks = () => {
                             <span className="text-xs text-muted-foreground flex items-center gap-1">
                               <Calendar className="h-3 w-3" />
                               {format(new Date(task.due_date), 'MMM d, h:mm a')}
+                            </span>
+                          )}
+                          {task.owner && (
+                            <span className="text-xs text-muted-foreground">
+                              → {task.owner.full_name}
                             </span>
                           )}
                         </div>
