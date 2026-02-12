@@ -12,6 +12,7 @@ import {
   BarChart3,
   Mail,
   Tag,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -31,6 +32,7 @@ const SuperAdminSidebar: React.FC = () => {
     { path: '/super-admin/error-logs', label: 'Error Logs', icon: AlertTriangle },
     { path: '/super-admin/email', label: 'Email Platform', icon: Mail },
     { path: '/super-admin/go-live', label: 'Go-Live Checklist', icon: Rocket },
+    { path: '/super-admin/audit', label: 'System Audit', icon: ShieldCheck },
     { path: '/super-admin/settings', label: 'Platform Settings', icon: Settings2 },
   ];
 
