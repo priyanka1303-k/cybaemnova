@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import CreateTenantDialog from '@/components/saas/CreateTenantDialog';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -56,6 +57,7 @@ const SuperAdminDashboardContent: React.FC = () => {
   const [filter, setFilter] = useState<string>('all');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [showCreateTenant, setShowCreateTenant] = useState(false);
 
   // Pricing config
   const [basePrice, setBasePrice] = useState(1999);
@@ -165,10 +167,21 @@ const SuperAdminDashboardContent: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold">Platform Overview</h1>
-        <p className="text-muted-foreground text-sm">Cybaem Tech CRM SaaS Management</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Platform Overview</h1>
+          <p className="text-muted-foreground text-sm">Cybaem Tech CRM SaaS Management</p>
+        </div>
+        <Button onClick={() => setShowCreateTenant(true)}>
+          <Building2 className="h-4 w-4 mr-2" /> Create Tenant
+        </Button>
       </div>
+
+      <CreateTenantDialog
+        open={showCreateTenant}
+        onOpenChange={setShowCreateTenant}
+        onSuccess={fetchData}
+      />
 
       <div className="space-y-6">
         {/* KPI Cards */}

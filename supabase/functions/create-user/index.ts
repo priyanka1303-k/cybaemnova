@@ -162,7 +162,7 @@ serve(async (req) => {
     const newUserId = authData.user.id;
     console.log("Created auth user with ID:", newUserId);
 
-    // Update profile with additional fields
+    // Update profile with additional fields + tenant_id
     const profileUpdate: Record<string, any> = {
       mobile: payload.mobile || null,
       branch_id: payload.branch_id || null,
@@ -170,6 +170,11 @@ serve(async (req) => {
       is_active: true,
       user_status: 'active',
     };
+
+    // Set tenant_id from requesting admin's tenant
+    if (membership?.tenant_id) {
+      profileUpdate.tenant_id = membership.tenant_id;
+    }
 
     if (payload.pod) profileUpdate.pod = payload.pod;
     if (payload.reports_to) profileUpdate.reports_to = payload.reports_to;
@@ -197,6 +202,21 @@ serve(async (req) => {
         .from("user_roles")
         .insert({ user_id: newUserId, role: roleToSet });
       if (roleInsertError) console.error("Role insert error:", roleInsertError);
+    }
+
+    // Create tenant membership for new user
+    if (membership?.tenant_id) {
+      const { error: membershipError } = await supabaseAdmin
+        .from("tenant_memberships")
+        .insert({
+          tenant_id: membership.tenant_id,
+          user_id: newUserId,
+          is_owner: false,
+          is_active: true,
+        });
+      if (membershipError) {
+        console.error("Membership creation error:", membershipError);
+      }
     }
 
     // Create audit log

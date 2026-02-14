@@ -300,6 +300,106 @@ serve(async (req) => {
         return respond({ success: true });
       }
 
+      // ===== CREATE TENANT =====
+      case "create_tenant": {
+        const { company_name, admin_name, admin_email, admin_password, plan, user_limit, trial_days, country, currency } = body;
+
+        if (!company_name || !admin_name || !admin_email || !admin_password) {
+          return respond({ error: "Company name, admin name, email and password are required" }, 400);
+        }
+        if (admin_password.length < 8) return respond({ error: "Password must be at least 8 characters" }, 400);
+
+        // Check email uniqueness
+        const { data: emailCheck } = await supabaseAdmin.from("profiles").select("id").eq("email", admin_email.toLowerCase()).maybeSingle();
+        if (emailCheck) return respond({ error: "Email already exists" }, 400);
+
+        const slug = company_name.toLowerCase().trim().replace(/[^a-z0-9]/g, "-").replace(/-+/g, "-");
+        const now = new Date();
+        const trialEnd = new Date(now.getTime() + (trial_days || 7) * 24 * 60 * 60 * 1000);
+
+        // Create tenant
+        const { data: newTenant, error: tenantErr } = await supabaseAdmin
+          .from("tenants")
+          .insert({
+            name: company_name.trim(),
+            slug,
+            company_domain: slug,
+            country: country || "India",
+            currency: currency || "INR",
+            status: plan === "trial" || !plan ? "trial" : "active",
+            plan: plan || "trial",
+            max_users: user_limit || 5,
+            user_limit: user_limit || 5,
+            trial_starts_at: now.toISOString(),
+            trial_expires_at: trialEnd.toISOString(),
+            is_read_only: false,
+          })
+          .select()
+          .single();
+
+        if (tenantErr) return respond({ error: "Failed to create tenant: " + tenantErr.message }, 500);
+
+        // Create admin auth user
+        const { data: newAuthData, error: newAuthErr } = await supabaseAdmin.auth.admin.createUser({
+          email: admin_email.toLowerCase().trim(),
+          password: admin_password,
+          email_confirm: true,
+          user_metadata: { full_name: admin_name.trim(), role: "admin", tenant_id: newTenant.id },
+        });
+
+        if (newAuthErr) {
+          await supabaseAdmin.from("tenants").delete().eq("id", newTenant.id);
+          return respond({ error: "Failed to create admin: " + newAuthErr.message }, 400);
+        }
+
+        const newAdminId = newAuthData.user.id;
+
+        // Set tenant primary admin
+        await supabaseAdmin.from("tenants").update({ primary_admin_id: newAdminId }).eq("id", newTenant.id);
+
+        // Update profile
+        await supabaseAdmin.from("profiles").upsert({
+          id: newAdminId,
+          email: admin_email.toLowerCase().trim(),
+          full_name: admin_name.trim(),
+          tenant_id: newTenant.id,
+          is_active: true,
+          lifecycle_state: "active",
+        });
+
+        // Create membership
+        await supabaseAdmin.from("tenant_memberships").insert({
+          tenant_id: newTenant.id,
+          user_id: newAdminId,
+          is_owner: true,
+          is_active: true,
+        });
+
+        // Set role
+        await supabaseAdmin.from("user_roles").upsert({ user_id: newAdminId, role: "admin" }, { onConflict: "user_id" });
+
+        // Create subscription record
+        await supabaseAdmin.from("tenant_subscriptions").insert({
+          tenant_id: newTenant.id,
+          plan_name: plan || "trial",
+          price_per_user: 0,
+          currency: currency || "INR",
+          billing_interval: "monthly",
+          active_users: 1,
+          is_active: true,
+        });
+
+        await auditLog("tenant_create", newTenant.id, newAdminId, null, {
+          company_name,
+          admin_email,
+          plan: plan || "trial",
+          user_limit: user_limit || 5,
+          trial_days: trial_days || 7,
+        });
+
+        return respond({ success: true, tenant_id: newTenant.id });
+      }
+
       default:
         return respond({ error: `Unknown action: ${action}` }, 400);
     }
