@@ -19,6 +19,7 @@ import { AICoachingCard } from '@/components/dashboard/AICoachingCard';
 import { SlaAlertsCard } from '@/components/dashboard/SlaAlertsCard';
 import { CommissionSummaryCard, CSATNPSSummaryCard } from '@/components/dashboard/CommissionAndCSATCards';
 import ProfileCompletionWidget from '@/components/dashboard/ProfileCompletionWidget';
+import { FocusTodayWidget } from '@/components/dashboard/FocusTodayWidget';
 import { 
   Briefcase, 
   IndianRupee, 
@@ -63,6 +64,11 @@ const Dashboard: React.FC = () => {
             Cybaem Tech CRM
           </Badge>
         </div>
+      </div>
+
+      {/* Focus Today - AI Smart Widget */}
+      <div className="mb-6">
+        <FocusTodayWidget />
       </div>
 
       {/* Profile Completion Widget - shows for all users if incomplete */}
