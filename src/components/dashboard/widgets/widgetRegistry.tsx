@@ -38,7 +38,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     title: 'Focus Today',
     icon: Zap,
     component: FocusTodayWidgetWrapper,
-    defaultSize: { w: 12, h: 4 },
+    defaultSize: { w: 12, h: 5 },
     minSize: { w: 6, h: 3 },
     allowedRoles: ['admin', 'sales_executive', 'delivery', 'founder'],
     category: 'productivity',
@@ -48,7 +48,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     title: 'Revenue Summary',
     icon: IndianRupee,
     component: RevenueSummaryWidget,
-    defaultSize: { w: 3, h: 3 },
+    defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
     allowedRoles: ['admin', 'founder', 'sales_executive'],
     category: 'finance',
@@ -58,7 +58,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     title: 'Active Deals',
     icon: Target,
     component: ActiveDealsWidget,
-    defaultSize: { w: 3, h: 3 },
+    defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
     allowedRoles: ['admin', 'founder', 'sales_executive'],
     category: 'sales',
@@ -68,7 +68,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     title: 'Hot Prospects',
     icon: TrendingUp,
     component: HotProspectsWidget,
-    defaultSize: { w: 3, h: 3 },
+    defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
     allowedRoles: ['admin', 'founder', 'sales_executive'],
     category: 'sales',
@@ -78,7 +78,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     title: 'Overdue Tasks',
     icon: AlertTriangle,
     component: OverdueTasksWidget,
-    defaultSize: { w: 3, h: 3 },
+    defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
     allowedRoles: ['admin', 'founder', 'sales_executive', 'delivery'],
     category: 'productivity',
@@ -88,7 +88,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     title: 'SLA Alerts',
     icon: Shield,
     component: SlaAlertsWidgetWrapper,
-    defaultSize: { w: 6, h: 4 },
+    defaultSize: { w: 6, h: 5 },
     minSize: { w: 4, h: 3 },
     allowedRoles: ['admin', 'founder', 'delivery'],
     category: 'delivery',
@@ -98,7 +98,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     title: 'My Tasks',
     icon: ListTodo,
     component: MyTasksWidget,
-    defaultSize: { w: 6, h: 4 },
+    defaultSize: { w: 6, h: 5 },
     minSize: { w: 4, h: 3 },
     allowedRoles: ['admin', 'founder', 'sales_executive', 'delivery'],
     category: 'productivity',
@@ -108,7 +108,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     title: 'Revenue Risk',
     icon: AlertTriangle,
     component: RevenueRiskWidgetWrapper,
-    defaultSize: { w: 12, h: 4 },
+    defaultSize: { w: 12, h: 5 },
     minSize: { w: 6, h: 3 },
     allowedRoles: ['admin', 'founder'],
     category: 'finance',
@@ -118,7 +118,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     title: 'Team Performance',
     icon: Users,
     component: TeamPerformanceWidget,
-    defaultSize: { w: 6, h: 4 },
+    defaultSize: { w: 6, h: 5 },
     minSize: { w: 4, h: 3 },
     allowedRoles: ['admin', 'founder'],
     category: 'productivity',
@@ -128,7 +128,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     title: 'AI Insights',
     icon: Zap,
     component: AIInsightsWidgetWrapper,
-    defaultSize: { w: 6, h: 4 },
+    defaultSize: { w: 6, h: 5 },
     minSize: { w: 4, h: 3 },
     allowedRoles: ['admin', 'founder'],
     category: 'ai',
@@ -138,7 +138,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     title: 'Recent Activity',
     icon: History,
     component: RecentActivityWidget,
-    defaultSize: { w: 6, h: 4 },
+    defaultSize: { w: 6, h: 5 },
     minSize: { w: 4, h: 3 },
     allowedRoles: ['admin', 'founder', 'sales_executive', 'delivery'],
     category: 'productivity',
@@ -148,7 +148,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     title: 'Time Logged',
     icon: Clock,
     component: TimeLoggedWidget,
-    defaultSize: { w: 3, h: 3 },
+    defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
     allowedRoles: ['admin', 'founder', 'delivery'],
     category: 'productivity',
@@ -158,7 +158,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     title: 'Utilization',
     icon: Activity,
     component: UtilizationWidget,
-    defaultSize: { w: 3, h: 3 },
+    defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
     allowedRoles: ['admin', 'founder', 'delivery'],
     category: 'delivery',
@@ -190,17 +190,21 @@ export function getDefaultLayout(role: AppRole | null): DashboardLayout {
   const positions: Record<string, { x: number; y: number; w: number; h: number }> = {};
   let y = 0;
   let x = 0;
+  let rowMaxH = 0;
 
   widgets.forEach((w) => {
     if (x + w.defaultSize.w > 12) {
       x = 0;
-      y += 4;
+      y += rowMaxH;
+      rowMaxH = 0;
     }
     positions[w.id] = { x, y, w: w.defaultSize.w, h: w.defaultSize.h };
     x += w.defaultSize.w;
+    rowMaxH = Math.max(rowMaxH, w.defaultSize.h);
     if (x >= 12) {
       x = 0;
-      y += w.defaultSize.h;
+      y += rowMaxH;
+      rowMaxH = 0;
     }
   });
 
@@ -211,3 +215,6 @@ export function getDefaultLayout(role: AppRole | null): DashboardLayout {
     positions,
   };
 }
+
+// Version to detect stale layouts
+export const LAYOUT_VERSION = 4;
