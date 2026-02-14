@@ -16190,6 +16190,10 @@ export type Database = {
           requires_justification: boolean
         }[]
       }
+      check_downgrade_eligibility: {
+        Args: { _target_plan: string; _tenant_id: string }
+        Returns: Json
+      }
       check_duplicate_lead: { Args: { mobile_number: string }; Returns: string }
       check_duplicate_prospect: {
         Args: { p_call_list_id: string; p_mobile: string }
@@ -16243,6 +16247,7 @@ export type Database = {
         }[]
       }
       check_tenant_user_limit: { Args: { _tenant_id: string }; Returns: Json }
+      check_trial_expiry_and_grace: { Args: never; Returns: undefined }
       convert_ai_prospect_to_lead: {
         Args: {
           p_business_name: string

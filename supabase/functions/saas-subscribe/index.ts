@@ -32,8 +32,9 @@ Deno.serve(async (req) => {
     }
 
     const userId = user.id
-    const { tenantId, users, billingInterval } = await req.json()
+    const { tenantId, users, billingInterval, targetPlan } = await req.json()
     const interval = billingInterval === 'yearly' ? 'yearly' : 'monthly'
+    const planName = targetPlan || 'standard'
 
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL')!,
@@ -64,7 +65,15 @@ Deno.serve(async (req) => {
 
     const pricePerUser = pricingConfig?.base_price_per_user || 1999
     const yearlyDiscountPercent = pricingConfig?.yearly_discount_percent || 5
-    const userCount = Math.max(1, users || 1)
+
+    // Get actual active user count from memberships for accuracy
+    const { count: actualUserCount } = await supabaseAdmin
+      .from('tenant_memberships')
+      .select('id', { count: 'exact', head: true })
+      .eq('tenant_id', tenantId)
+      .eq('is_active', true)
+
+    const userCount = Math.max(1, actualUserCount || users || 1)
 
     // Calculate amount
     let totalAmount: number
@@ -96,6 +105,7 @@ Deno.serve(async (req) => {
         .from('tenant_subscriptions')
         .update({
           is_active: true,
+          plan_name: planName,
           active_users: userCount,
           price_per_user: pricePerUser,
           billing_interval: interval,
@@ -110,7 +120,7 @@ Deno.serve(async (req) => {
         .from('tenant_subscriptions')
         .insert({
           tenant_id: tenantId,
-          plan_name: 'standard',
+          plan_name: planName,
           price_per_user: pricePerUser,
           currency: 'INR',
           billing_interval: interval,
@@ -126,7 +136,7 @@ Deno.serve(async (req) => {
       .from('tenants')
       .update({
         status: 'active',
-        plan: 'standard',
+        plan: planName,
         is_read_only: false,
         max_users: Math.max(userCount, 5),
         user_limit: Math.max(userCount, 5),

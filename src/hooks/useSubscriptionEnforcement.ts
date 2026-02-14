@@ -23,7 +23,7 @@ interface UserLimitInfo {
 export type SubscriptionStatus = 'trial' | 'active' | 'past_due' | 'suspended' | 'cancelled' | 'locked' | 'grace_period';
 
 export const useSubscriptionEnforcement = () => {
-  const { tenant, isTrial, trialDaysLeft, isReadOnly, isLocked } = useTenant();
+  const { tenant, isTrial, trialDaysLeft, isReadOnly, isLocked, isGracePeriod, graceDaysLeft } = useTenant();
   const [featureFlags, setFeatureFlags] = useState<FeatureFlag[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -43,11 +43,13 @@ export const useSubscriptionEnforcement = () => {
     if (!tenant) return 'cancelled';
     const status = tenant.status;
     if (status === 'trial') return isTrial && trialDaysLeft <= 0 ? 'past_due' : 'trial';
+    if (isGracePeriod) return 'grace_period';
     if (status === 'active') return 'active';
+    if (status === 'past_due') return 'past_due';
     if (status === 'suspended') return 'suspended';
     if (status === 'locked') return 'locked';
     return 'cancelled';
-  }, [tenant, isTrial, trialDaysLeft]);
+  }, [tenant, isTrial, trialDaysLeft, isGracePeriod]);
 
   /** Check if a specific feature is available for the current plan */
   const hasFeature = useCallback((featureKey: string): boolean => {
@@ -67,8 +69,21 @@ export const useSubscriptionEnforcement = () => {
     if (!tenant) return false;
     if (isLocked || isReadOnly) return false;
     const status = getSubscriptionStatus();
+    // Grace period allows writes, past_due restricts new writes
+    if (status === 'past_due') return false;
     return status !== 'suspended' && status !== 'cancelled' && status !== 'locked';
   }, [tenant, isLocked, isReadOnly, getSubscriptionStatus]);
+
+  /** Check if a downgrade is safe */
+  const checkDowngradeEligibility = useCallback(async (targetPlan: string) => {
+    if (!tenant) return { allowed: false, warnings: ['No tenant'] };
+    const { data, error } = await supabase.rpc('check_downgrade_eligibility', {
+      _tenant_id: tenant.id,
+      _target_plan: targetPlan,
+    });
+    if (error) return { allowed: false, warnings: ['Check failed'] };
+    return data as unknown as { allowed: boolean; active_users: number; max_users_for_plan: number; warnings: string[] };
+  }, [tenant]);
 
   /** Check user limit before creating users */
   const checkUserLimit = useCallback(async (): Promise<UserLimitInfo> => {
@@ -108,10 +123,13 @@ export const useSubscriptionEnforcement = () => {
     hasFeature,
     canWrite,
     checkUserLimit,
+    checkDowngradeEligibility,
     getSubscriptionStatus,
     getFeaturesByCategory,
     getRequiredPlan,
     featureFlags,
+    isGracePeriod,
+    graceDaysLeft,
     loading,
   };
 };

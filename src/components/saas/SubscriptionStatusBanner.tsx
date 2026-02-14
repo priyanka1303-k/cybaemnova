@@ -6,7 +6,7 @@ import { AlertTriangle, Clock, Ban, CreditCard, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const SubscriptionStatusBanner: React.FC = () => {
-  const { tenant, isTrial, trialDaysLeft } = useTenant();
+  const { tenant, isTrial, trialDaysLeft, isGracePeriod, graceDaysLeft } = useTenant();
   const { getSubscriptionStatus } = useSubscriptionEnforcement();
   const navigate = useNavigate();
 
@@ -48,7 +48,7 @@ const SubscriptionStatusBanner: React.FC = () => {
     },
     grace_period: {
       icon: CreditCard,
-      message: 'Payment overdue. Please update your billing to avoid service interruption.',
+      message: `Grace period: ${graceDaysLeft} day${graceDaysLeft !== 1 ? 's' : ''} remaining. Subscribe now to avoid account suspension.`,
       variant: 'bg-warning/10 border-warning text-warning-foreground',
       showUpgrade: true,
     },
