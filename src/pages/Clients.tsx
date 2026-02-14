@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Checkbox } from '@/components/ui/checkbox';
+import { UnifiedListToolbar } from '@/components/common/UnifiedListToolbar';
+import { useTableFilters } from '@/hooks/useTableFilters';
+import type { FilterConfig } from '@/hooks/useTableFilters';
 import {
   Table,
   TableBody,
@@ -17,7 +19,6 @@ import {
 } from '@/components/ui/table';
 import {
   Users,
-  Search,
   TrendingUp,
   TrendingDown,
   Minus,
@@ -59,8 +60,35 @@ const Clients: React.FC = () => {
   const [dependencies, setDependencies] = useState<any[]>([]);
   const [blockers, setBlockers] = useState<string[]>([]);
   
-  const [searchQuery, setSearchQuery] = useState('');
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+
+  const filters = useTableFilters({
+    defaultSort: { field: 'business_name', direction: 'asc' },
+    searchableFields: ['business_name', 'mobile', 'email', 'contact_person'],
+  });
+
+  const filterConfigs: FilterConfig[] = useMemo(() => [
+    {
+      field: 'clv_trend',
+      label: 'CLV Trend',
+      type: 'select',
+      options: [
+        { value: 'up', label: 'Trending Up' },
+        { value: 'down', label: 'Trending Down' },
+        { value: 'stable', label: 'Stable' },
+      ],
+    },
+    {
+      field: 'total_revenue_collected',
+      label: 'Revenue',
+      type: 'number',
+    },
+    {
+      field: 'created_at',
+      label: 'Created',
+      type: 'date',
+    },
+  ], []);
   const [mergeDialog, setMergeDialog] = useState<{
     open: boolean;
     clientA: Client | null;
@@ -77,22 +105,16 @@ const Clients: React.FC = () => {
     }
   }, [role, navigate]);
   
+  // Filter clients using unified filters
+  const filteredClients = useMemo(() => {
+    if (!clients) return [];
+    return filters.filterData(clients as any[]) as Client[];
+  }, [clients, filters]);
+
   // Don't render anything for non-admin (extra protection)
   if (role && role !== 'admin') {
     return null;
   }
-
-  // Filter clients
-  const filteredClients = clients?.filter((client) => {
-    if (!searchQuery) return true;
-    const query = searchQuery.toLowerCase();
-    return (
-      client.business_name.toLowerCase().includes(query) ||
-      client.mobile.includes(query) ||
-      client.email?.toLowerCase().includes(query) ||
-      client.contact_person?.toLowerCase().includes(query)
-    );
-  }) || [];
 
   const getTrendIcon = (trend: string) => {
     switch (trend) {
@@ -240,16 +262,14 @@ const Clients: React.FC = () => {
             )}
           </TabsList>
 
-          {/* Search */}
-          <div className="relative max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              placeholder="Search clients..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9"
-            />
-          </div>
+          {/* Unified Filters */}
+          <UnifiedListToolbar
+            filters={filters}
+            filterConfigs={filterConfigs}
+            searchPlaceholder="Search clients..."
+            module="clients"
+            showSavedViews
+          />
 
           <TabsContent value="all">
             {isLoading ? (

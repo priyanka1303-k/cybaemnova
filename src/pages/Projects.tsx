@@ -1,46 +1,48 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useProjects, ProjectStatus, ProjectBillableType } from '@/hooks/useProjects';
 import { useUsers } from '@/hooks/useUsers';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Plus, Search, FolderKanban, Pause, CheckCircle2, XCircle } from 'lucide-react';
+import { UnifiedListToolbar } from '@/components/common/UnifiedListToolbar';
+import { useTableFilters } from '@/hooks/useTableFilters';
+import type { FilterConfig } from '@/hooks/useTableFilters';
+import { Plus, FolderKanban, Pause, CheckCircle2, XCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 
 const Projects = () => {
-  const [statusFilter, setStatusFilter] = useState<ProjectStatus[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const navigate = useNavigate();
   const [newProject, setNewProject] = useState({
-    project_name: '',
-    client_id: '',
-    deal_id: '',
-    start_date: '',
-    end_date: '',
-    project_manager_id: '',
-    billable_type: 'fixed' as ProjectBillableType,
-    budget: '',
-    estimated_hours: '',
-    currency: 'INR',
-    description: '',
+    project_name: '', client_id: '', deal_id: '', start_date: '', end_date: '',
+    project_manager_id: '', billable_type: 'fixed' as ProjectBillableType,
+    budget: '', estimated_hours: '', currency: 'INR', description: '',
   });
 
+  const filters = useTableFilters({
+    defaultSort: { field: 'created_at', direction: 'desc' },
+    searchableFields: ['project_name'],
+  });
+
+  const statusFilter = useMemo(() => {
+    const f = filters.state.filters.find(f => f.field === 'status');
+    return f ? (Array.isArray(f.value) ? f.value as ProjectStatus[] : [f.value as ProjectStatus]) : undefined;
+  }, [filters.state.filters]);
+
   const { projects, isLoading, createProject, projectStats } = useProjects({
-    status: statusFilter.length > 0 ? statusFilter : undefined,
+    status: statusFilter,
   });
   const { activeUsers } = useUsers();
 
-  // Fetch clients for dropdown
   const { data: clients = [] } = useQuery({
     queryKey: ['clients_list'],
     queryFn: async () => {
@@ -50,9 +52,37 @@ const Projects = () => {
     },
   });
 
-  const filteredProjects = projects.filter(p =>
-    p.project_name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredProjects = useMemo(() => {
+    return filters.filterData(projects as any[]) as any[];
+  }, [projects, filters]);
+
+  const filterConfigs: FilterConfig[] = useMemo(() => [
+    {
+      field: 'status',
+      label: 'Status',
+      type: 'multiselect',
+      options: [
+        { value: 'active', label: 'Active' },
+        { value: 'on_hold', label: 'On Hold' },
+        { value: 'completed', label: 'Completed' },
+        { value: 'cancelled', label: 'Cancelled' },
+      ],
+    },
+    {
+      field: 'billable_type',
+      label: 'Billable Type',
+      type: 'select',
+      options: [
+        { value: 'fixed', label: 'Fixed' },
+        { value: 'time_and_material', label: 'Time & Material' },
+      ],
+    },
+    {
+      field: 'start_date',
+      label: 'Start Date',
+      type: 'date',
+    },
+  ], []);
 
   const handleCreate = () => {
     createProject.mutate({
@@ -99,83 +129,49 @@ const Projects = () => {
               <Button><Plus className="h-4 w-4 mr-2" /> New Project</Button>
             </DialogTrigger>
             <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Create New Project</DialogTitle>
-              </DialogHeader>
+              <DialogHeader><DialogTitle>Create New Project</DialogTitle></DialogHeader>
               <div className="space-y-4">
-                <div>
-                  <Label>Project Name *</Label>
-                  <Input value={newProject.project_name} onChange={e => setNewProject({ ...newProject, project_name: e.target.value })} placeholder="Project name" />
-                </div>
+                <div><Label>Project Name *</Label><Input value={newProject.project_name} onChange={e => setNewProject({ ...newProject, project_name: e.target.value })} placeholder="Project name" /></div>
                 <div>
                   <Label>Client *</Label>
                   <Select value={newProject.client_id} onValueChange={v => setNewProject({ ...newProject, client_id: v })}>
                     <SelectTrigger><SelectValue placeholder="Select client" /></SelectTrigger>
-                    <SelectContent>
-                      {clients.map(c => <SelectItem key={c.id} value={c.id}>{c.business_name}</SelectItem>)}
-                    </SelectContent>
+                    <SelectContent>{clients.map(c => <SelectItem key={c.id} value={c.id}>{c.business_name}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div>
                   <Label>Project Manager *</Label>
                   <Select value={newProject.project_manager_id} onValueChange={v => setNewProject({ ...newProject, project_manager_id: v })}>
                     <SelectTrigger><SelectValue placeholder="Select manager" /></SelectTrigger>
-                    <SelectContent>
-                      {activeUsers.map(u => <SelectItem key={u.id} value={u.id}>{u.full_name}</SelectItem>)}
-                    </SelectContent>
+                    <SelectContent>{activeUsers.map(u => <SelectItem key={u.id} value={u.id}>{u.full_name}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label>Start Date</Label>
-                    <Input type="date" value={newProject.start_date} onChange={e => setNewProject({ ...newProject, start_date: e.target.value })} />
-                  </div>
-                  <div>
-                    <Label>End Date</Label>
-                    <Input type="date" value={newProject.end_date} onChange={e => setNewProject({ ...newProject, end_date: e.target.value })} />
-                  </div>
+                  <div><Label>Start Date</Label><Input type="date" value={newProject.start_date} onChange={e => setNewProject({ ...newProject, start_date: e.target.value })} /></div>
+                  <div><Label>End Date</Label><Input type="date" value={newProject.end_date} onChange={e => setNewProject({ ...newProject, end_date: e.target.value })} /></div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label>Billable Type</Label>
                     <Select value={newProject.billable_type} onValueChange={v => setNewProject({ ...newProject, billable_type: v as ProjectBillableType })}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="fixed">Fixed</SelectItem>
-                        <SelectItem value="time_and_material">Time & Material</SelectItem>
-                      </SelectContent>
+                      <SelectContent><SelectItem value="fixed">Fixed</SelectItem><SelectItem value="time_and_material">Time & Material</SelectItem></SelectContent>
                     </Select>
                   </div>
                   <div>
                     <Label>Currency</Label>
                     <Select value={newProject.currency} onValueChange={v => setNewProject({ ...newProject, currency: v })}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="INR">INR</SelectItem>
-                        <SelectItem value="USD">USD</SelectItem>
-                        <SelectItem value="EUR">EUR</SelectItem>
-                        <SelectItem value="GBP">GBP</SelectItem>
-                      </SelectContent>
+                      <SelectContent><SelectItem value="INR">INR</SelectItem><SelectItem value="USD">USD</SelectItem><SelectItem value="EUR">EUR</SelectItem><SelectItem value="GBP">GBP</SelectItem></SelectContent>
                     </Select>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label>Budget</Label>
-                    <Input type="number" value={newProject.budget} onChange={e => setNewProject({ ...newProject, budget: e.target.value })} placeholder="0.00" />
-                  </div>
-                  <div>
-                    <Label>Estimated Hours</Label>
-                    <Input type="number" value={newProject.estimated_hours} onChange={e => setNewProject({ ...newProject, estimated_hours: e.target.value })} placeholder="0" />
-                  </div>
+                  <div><Label>Budget</Label><Input type="number" value={newProject.budget} onChange={e => setNewProject({ ...newProject, budget: e.target.value })} placeholder="0.00" /></div>
+                  <div><Label>Estimated Hours</Label><Input type="number" value={newProject.estimated_hours} onChange={e => setNewProject({ ...newProject, estimated_hours: e.target.value })} placeholder="0" /></div>
                 </div>
-                <div>
-                  <Label>Description</Label>
-                  <Textarea value={newProject.description} onChange={e => setNewProject({ ...newProject, description: e.target.value })} placeholder="Project description" />
-                </div>
-                <Button onClick={handleCreate} disabled={!newProject.project_name || !newProject.client_id || !newProject.project_manager_id || createProject.isPending} className="w-full">
-                  Create Project
-                </Button>
+                <div><Label>Description</Label><Textarea value={newProject.description} onChange={e => setNewProject({ ...newProject, description: e.target.value })} placeholder="Project description" /></div>
+                <Button onClick={handleCreate} disabled={!newProject.project_name || !newProject.client_id || !newProject.project_manager_id || createProject.isPending} className="w-full">Create Project</Button>
               </div>
             </DialogContent>
           </Dialog>
@@ -198,23 +194,14 @@ const Projects = () => {
           ))}
         </div>
 
-        {/* Filters */}
-        <div className="flex gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search projects..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-10" />
-          </div>
-          <Select value={statusFilter[0] || 'all'} onValueChange={v => setStatusFilter(v === 'all' ? [] : [v as ProjectStatus])}>
-            <SelectTrigger className="w-40"><SelectValue placeholder="Status" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="on_hold">On Hold</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
-              <SelectItem value="cancelled">Cancelled</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        {/* Unified Filters */}
+        <UnifiedListToolbar
+          filters={filters}
+          filterConfigs={filterConfigs}
+          searchPlaceholder="Search projects..."
+          module="projects"
+          showSavedViews
+        />
 
         {/* Project List */}
         <Card>
@@ -223,10 +210,12 @@ const Projects = () => {
             {isLoading ? (
               <div className="text-center py-8 text-muted-foreground">Loading projects...</div>
             ) : filteredProjects.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">No projects found. Create your first project.</div>
+              <div className="text-center py-8 text-muted-foreground">
+                {filters.hasActiveFilters ? 'No projects match your filters.' : 'No projects found. Create your first project.'}
+              </div>
             ) : (
               <div className="space-y-3">
-                {filteredProjects.map(project => (
+                {filteredProjects.map((project: any) => (
                   <div
                     key={project.id}
                     className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
@@ -239,10 +228,7 @@ const Projects = () => {
                         <span>•</span>
                         <span>PM: {project.manager?.full_name || 'Unassigned'}</span>
                         {project.start_date && (
-                          <>
-                            <span>•</span>
-                            <span>{format(new Date(project.start_date), 'MMM d, yyyy')}</span>
-                          </>
+                          <><span>•</span><span>{format(new Date(project.start_date), 'MMM d, yyyy')}</span></>
                         )}
                       </div>
                     </div>
