@@ -20,6 +20,7 @@ import { SlaAlertsCard } from '@/components/dashboard/SlaAlertsCard';
 import { CommissionSummaryCard, CSATNPSSummaryCard } from '@/components/dashboard/CommissionAndCSATCards';
 import ProfileCompletionWidget from '@/components/dashboard/ProfileCompletionWidget';
 import { FocusTodayWidget } from '@/components/dashboard/FocusTodayWidget';
+import { RevenueGuardianWidget } from '@/components/dashboard/RevenueGuardianWidget';
 import { 
   Briefcase, 
   IndianRupee, 
@@ -69,6 +70,11 @@ const Dashboard: React.FC = () => {
       {/* Focus Today - AI Smart Widget */}
       <div className="mb-6">
         <FocusTodayWidget />
+      </div>
+
+      {/* Revenue Guardian - AI Revenue Risk Monitor */}
+      <div className="mb-6">
+        <RevenueGuardianWidget />
       </div>
 
       {/* Profile Completion Widget - shows for all users if incomplete */}

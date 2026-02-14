@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import Sidebar from './Sidebar';
 import { Loader2, AlertTriangle, Clock, User, Keyboard, Sparkles } from 'lucide-react';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { AIAlertCenter } from '@/components/ai/AIAlertCenter';
 import { AppRole } from '@/types/crm';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -152,6 +153,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
+            <AIAlertCenter />
             <NotificationBell />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
