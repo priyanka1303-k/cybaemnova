@@ -16,16 +16,20 @@ import { useProjects } from '@/hooks/useProjects';
 import { UnifiedListToolbar } from '@/components/common/UnifiedListToolbar';
 import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
+import { SmartFilterBar, getTaskSmartFilters } from '@/components/common/SmartFilterBar';
+import { BulkActionBar } from '@/components/common/BulkActionBar';
+import { TagBadge } from '@/components/tags/TagBadge';
+import { useEntityTags } from '@/hooks/useTags';
 import TaskKanbanBoard from '@/components/tasks/TaskKanbanBoard';
-import { Plus, CheckCircle2, Clock, AlertTriangle, ListTodo, Calendar, FolderOpen, LayoutGrid, List } from 'lucide-react';
+import { Plus, CheckCircle2, Clock, AlertTriangle, ListTodo, Calendar, FolderOpen, LayoutGrid, List, UserPlus } from 'lucide-react';
 import { format } from 'date-fns';
 import { useBulkDelete } from '@/hooks/useBulkDelete';
-import { BulkDeleteBar } from '@/components/common/BulkDeleteBar';
 
 const Tasks = () => {
   const navigate = useNavigate();
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('kanban');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
   const [newTask, setNewTask] = useState({
     title: '',
     description: '',
@@ -40,7 +44,6 @@ const Tasks = () => {
     searchableFields: ['title', 'description'],
   });
 
-  // Extract filter values for the hook
   const statusFilter = useMemo(() => {
     const f = filters.state.filters.find(f => f.field === 'status');
     return f ? (Array.isArray(f.value) ? f.value as TaskStatus[] : [f.value as TaskStatus]) : undefined;
@@ -64,12 +67,37 @@ const Tasks = () => {
   const { users } = useUsers();
   const { projects } = useProjects();
   const bulkDelete = useBulkDelete('tasks');
-  const [bulkDeps, setBulkDeps] = useState<any[]>([]);
-  const [bulkBlockers, setBulkBlockers] = useState<string[]>([]);
+  const { tagsByEntity } = useEntityTags('tasks');
+
+  // Smart filter counts
+  const smartCounts = useMemo(() => {
+    const now = new Date();
+    const today = now.toISOString().split('T')[0];
+    return {
+      overdue: tasks.filter((t: any) => t.status === 'overdue' || (t.due_date && new Date(t.due_date) < now && t.status !== 'done')).length,
+      today: tasks.filter((t: any) => t.due_date?.startsWith(today)).length,
+      highPriority: tasks.filter((t: any) => t.priority === 'urgent' || t.priority === 'high').length,
+    };
+  }, [tasks]);
+
+  const smartFilters = getTaskSmartFilters(smartCounts, (type) => {
+    setSmartFilterType(prev => prev === type ? null : type);
+  });
 
   const filteredTasks = useMemo(() => {
-    return filters.filterData(tasks as any[]) as any[];
-  }, [tasks, filters]);
+    let data = filters.filterData(tasks as any[]) as any[];
+    
+    if (smartFilterType === 'overdue') {
+      data = data.filter((t: any) => t.status === 'overdue' || (t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done'));
+    } else if (smartFilterType === 'today') {
+      const today = new Date().toISOString().split('T')[0];
+      data = data.filter((t: any) => t.due_date?.startsWith(today));
+    } else if (smartFilterType === 'high_priority') {
+      data = data.filter((t: any) => t.priority === 'urgent' || t.priority === 'high');
+    }
+    
+    return data;
+  }, [tasks, filters, smartFilterType]);
 
   const filterConfigs: FilterConfig[] = useMemo(() => [
     {
@@ -100,11 +128,7 @@ const Tasks = () => {
       type: 'select',
       options: projects.map(p => ({ value: p.id, label: p.project_name })),
     },
-    {
-      field: 'due_date',
-      label: 'Due Date',
-      type: 'date',
-    },
+    { field: 'due_date', label: 'Due Date', type: 'date' },
   ], [projects]);
 
   const handleCreateTask = () => {
@@ -141,9 +165,45 @@ const Tasks = () => {
     }
   };
 
+  const bulkActions = useMemo(() => [
+    {
+      key: 'status',
+      label: 'Change Status',
+      icon: CheckCircle2,
+      field: 'status',
+      type: 'select' as const,
+      options: [
+        { value: 'open', label: 'Open' },
+        { value: 'in_progress', label: 'In Progress' },
+        { value: 'done', label: 'Done' },
+        { value: 'cancelled', label: 'Cancelled' },
+      ],
+    },
+    {
+      key: 'priority',
+      label: 'Priority',
+      icon: AlertTriangle,
+      field: 'priority',
+      type: 'select' as const,
+      options: [
+        { value: 'urgent', label: 'Urgent' },
+        { value: 'high', label: 'High' },
+        { value: 'medium', label: 'Medium' },
+        { value: 'low', label: 'Low' },
+      ],
+    },
+    {
+      key: 'owner',
+      label: 'Assign To',
+      icon: UserPlus,
+      field: 'owner_id',
+      type: 'user' as const,
+    },
+  ], []);
+
   return (
     <MainLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-3xl font-bold">Tasks</h1>
@@ -221,6 +281,9 @@ const Tasks = () => {
           ))}
         </div>
 
+        {/* Smart Filters */}
+        <SmartFilterBar filters={smartFilters} />
+
         {/* Unified Filters */}
         <UnifiedListToolbar
           filters={filters}
@@ -249,9 +312,7 @@ const Tasks = () => {
                       className={`flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors ${bulkDelete.isSelected(task.id) ? 'bg-muted/50' : ''}`}
                     >
                       <div className="flex items-center gap-4">
-                        {bulkDelete.canDelete && (
-                          <Checkbox checked={bulkDelete.isSelected(task.id)} onCheckedChange={() => bulkDelete.toggleSelection(task.id)} />
-                        )}
+                        <Checkbox checked={bulkDelete.isSelected(task.id)} onCheckedChange={() => bulkDelete.toggleSelection(task.id)} />
                         {getStatusIcon(task.status)}
                         <div>
                           <h3 className="font-medium cursor-pointer hover:underline" onClick={() => navigate(`/tasks/${task.id}`)}>{task.title}</h3>
@@ -270,6 +331,9 @@ const Tasks = () => {
                               </span>
                             )}
                             {task.owner && <span className="text-xs text-muted-foreground">→ {task.owner.full_name}</span>}
+                            {tagsByEntity[task.id]?.map(tag => (
+                              <TagBadge key={tag.id} name={tag.name} color={tag.color} />
+                            ))}
                           </div>
                         </div>
                       </div>
@@ -290,16 +354,16 @@ const Tasks = () => {
           </Card>
         )}
 
-        <BulkDeleteBar
-          selectedCount={bulkDelete.selectedCount} entityLabel={bulkDelete.entityLabel}
+        <BulkActionBar
+          selectedIds={bulkDelete.selectedIds}
+          entityType="tasks"
+          tableName="tasks"
+          onClear={bulkDelete.clearSelection}
           onDelete={() => bulkDelete.softDelete.mutate(Array.from(bulkDelete.selectedIds))}
-          onClear={bulkDelete.clearSelection} isDeleting={bulkDelete.softDelete.isPending}
-          canDelete={bulkDelete.canDelete} dependencies={bulkDeps} blockers={bulkBlockers}
-          onCheckDependencies={async () => {
-            const result = await bulkDelete.checkDependencies(Array.from(bulkDelete.selectedIds));
-            setBulkDeps(result.dependencies);
-            setBulkBlockers(result.blockers);
-          }}
+          isDeleting={bulkDelete.softDelete.isPending}
+          canDelete={bulkDelete.canDelete}
+          actions={bulkActions}
+          queryKeyToInvalidate={['tasks']}
         />
       </div>
     </MainLayout>
