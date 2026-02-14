@@ -1,17 +1,19 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { useLeads } from '@/hooks/useLeads';
 import { useOwnershipAccess } from '@/hooks/useOwnershipAccess';
-import { useServices } from '@/hooks/useServices';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import StatusBadge from '@/components/common/StatusBadge';
-import TableSearchFilter, { FilterConfig, ActiveFilter } from '@/components/common/TableSearchFilter';
+import { UnifiedListToolbar } from '@/components/common/UnifiedListToolbar';
+import { SortableTableHead } from '@/components/common/SortableTableHead';
+import { useTableFilters } from '@/hooks/useTableFilters';
+import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatPhone } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CLIENT_CATEGORY_LABELS, CALL_STATUS_LABELS } from '@/types/crm';
-import { Loader2, Pencil, ArrowRightCircle, Lock, ChevronUp, ChevronDown, FileText, Eye } from 'lucide-react';
+import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye } from 'lucide-react';
 import AddLeadDialog from '@/components/leads/AddLeadDialog';
 import EditLeadDialog from '@/components/leads/EditLeadDialog';
 import ConvertToClosureDialog from '@/components/leads/ConvertToClosureDialog';
@@ -22,135 +24,53 @@ import { BulkDeleteBar } from '@/components/common/BulkDeleteBar';
 const Leads: React.FC = () => {
   const { leads, isLoading, updateLead } = useLeads();
   const { getLeadsPageTitle, canViewAllData } = useOwnershipAccess();
-  const { services } = useServices();
   const bulkDelete = useBulkDelete('leads');
   const [bulkDeps, setBulkDeps] = useState<any[]>([]);
   const [bulkBlockers, setBulkBlockers] = useState<string[]>([]);
   const [editingLead, setEditingLead] = useState<any>(null);
   const [convertingLead, setConvertingLead] = useState<any>(null);
   const [selectedLead, setSelectedLead] = useState<any>(null);
-  
-  // Search and filter state
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([]);
-  const [sortField, setSortField] = useState<string>('created_at');
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
-  // Filter configuration
+  const filters = useTableFilters({
+    defaultSort: { field: 'created_at', direction: 'desc' },
+    searchableFields: ['business_name', 'contact_person', 'mobile', 'city', 'email'],
+  });
+
   const filterConfigs: FilterConfig[] = useMemo(() => [
     {
-      id: 'call_status',
+      field: 'call_status',
       label: 'Status',
       type: 'multiselect',
       options: Object.entries(CALL_STATUS_LABELS).map(([value, label]) => ({ value, label })),
     },
     {
-      id: 'lead_source',
+      field: 'lead_source',
       label: 'Source',
       type: 'multiselect',
       options: Object.entries(LEAD_SOURCE_LABELS).map(([value, label]) => ({ value, label })),
     },
     {
-      id: 'client_category',
+      field: 'client_category',
       label: 'Category',
       type: 'select',
       options: Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
     },
+    {
+      field: 'created_at',
+      label: 'Created',
+      type: 'date',
+    },
   ], []);
 
-  // Handle filter changes
-  const handleFilterChange = useCallback((filterId: string, value: any) => {
-    if (value === null || (Array.isArray(value) && value.length === 0)) {
-      setActiveFilters(prev => prev.filter(f => f.id !== filterId));
-    } else {
-      const config = filterConfigs.find(f => f.id === filterId);
-      const label = Array.isArray(value) 
-        ? `${config?.label}: ${value.length} selected`
-        : `${config?.label}: ${value}`;
-      
-      setActiveFilters(prev => {
-        const existing = prev.find(f => f.id === filterId);
-        if (existing) {
-          return prev.map(f => f.id === filterId ? { ...f, value, label } : f);
-        }
-        return [...prev, { id: filterId, value, label }];
-      });
-    }
-  }, [filterConfigs]);
-
-  const handleClearFilter = useCallback((filterId: string) => {
-    setActiveFilters(prev => prev.filter(f => f.id !== filterId));
-  }, []);
-
-  const handleClearAll = useCallback(() => {
-    setActiveFilters([]);
-    setSearchQuery('');
-  }, []);
-
-  // Toggle sort
-  const handleSort = useCallback((field: string) => {
-    if (sortField === field) {
-      setSortDir(prev => prev === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortField(field);
-      setSortDir('asc');
-    }
-  }, [sortField]);
-
-  // Filter and sort data
   const filteredLeads = useMemo(() => {
     if (!leads) return [];
+    return filters.paginateData(filters.filterData(leads as any[])) as any[];
+  }, [leads, filters]);
 
-    let result = [...leads];
-
-    // Apply search
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      result = result.filter(lead =>
-        lead.business_name?.toLowerCase().includes(query) ||
-        lead.contact_person?.toLowerCase().includes(query) ||
-        lead.mobile?.toLowerCase().includes(query) ||
-        lead.city?.toLowerCase().includes(query) ||
-        lead.email?.toLowerCase().includes(query)
-      );
-    }
-
-    // Apply filters
-    activeFilters.forEach(filter => {
-      if (filter.id === 'call_status' && Array.isArray(filter.value)) {
-        result = result.filter(lead => (filter.value as string[]).includes(lead.call_status));
-      }
-      if (filter.id === 'lead_source' && Array.isArray(filter.value)) {
-        result = result.filter(lead => (filter.value as string[]).includes(lead.lead_source));
-      }
-      if (filter.id === 'client_category' && typeof filter.value === 'string') {
-        result = result.filter(lead => lead.client_category === filter.value);
-      }
-    });
-
-    // Apply sort
-    result.sort((a, b) => {
-      let aVal = a[sortField as keyof typeof a];
-      let bVal = b[sortField as keyof typeof b];
-      
-      if (aVal === null || aVal === undefined) return sortDir === 'asc' ? 1 : -1;
-      if (bVal === null || bVal === undefined) return sortDir === 'asc' ? -1 : 1;
-      
-      if (typeof aVal === 'string' && typeof bVal === 'string') {
-        return sortDir === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
-      }
-      
-      if (aVal instanceof Date || (typeof aVal === 'string' && !isNaN(Date.parse(aVal)))) {
-        const aDate = new Date(aVal).getTime();
-        const bDate = new Date(bVal as string).getTime();
-        return sortDir === 'asc' ? aDate - bDate : bDate - aDate;
-      }
-      
-      return 0;
-    });
-
-    return result;
-  }, [leads, searchQuery, activeFilters, sortField, sortDir]);
+  const totalFiltered = useMemo(() => {
+    if (!leads) return 0;
+    return filters.filterData(leads as any[]).length;
+  }, [leads, filters]);
 
   const getStatusVariant = (status: string) => {
     switch (status) {
@@ -174,20 +94,6 @@ const Leads: React.FC = () => {
     setConvertingLead(null);
   };
 
-  const SortableHeader: React.FC<{ field: string; children: React.ReactNode }> = ({ field, children }) => (
-    <TableHead 
-      className="table-header cursor-pointer hover:bg-muted/50 select-none"
-      onClick={() => handleSort(field)}
-    >
-      <div className="flex items-center gap-1">
-        {children}
-        {sortField === field && (
-          sortDir === 'asc' ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />
-        )}
-      </div>
-    </TableHead>
-  );
-
   return (
     <MainLayout allowedRoles={['admin', 'sales_executive', 'branch_manager']}>
       <div className="flex justify-between items-center mb-6">
@@ -203,17 +109,13 @@ const Leads: React.FC = () => {
         <AddLeadDialog />
       </div>
 
-      {/* Search and Filters */}
       <div className="mb-6">
-        <TableSearchFilter
+        <UnifiedListToolbar
+          filters={filters}
+          filterConfigs={filterConfigs}
           searchPlaceholder="Search by business, contact, phone, city..."
-          searchValue={searchQuery}
-          onSearchChange={setSearchQuery}
-          filters={filterConfigs}
-          activeFilters={activeFilters}
-          onFilterChange={handleFilterChange}
-          onClearFilter={handleClearFilter}
-          onClearAll={handleClearAll}
+          module="leads"
+          showSavedViews
         />
       </div>
 
@@ -229,23 +131,23 @@ const Leads: React.FC = () => {
                     <Checkbox
                       checked={filteredLeads.length > 0 && bulkDelete.selectedCount === filteredLeads.length}
                       onCheckedChange={(checked) => {
-                        if (checked) bulkDelete.selectAll(filteredLeads.map(l => l.id));
+                        if (checked) bulkDelete.selectAll(filteredLeads.map((l: any) => l.id));
                         else bulkDelete.clearSelection();
                       }}
                     />
                   </TableHead>
                 )}
-                <SortableHeader field="lead_number">ID</SortableHeader>
-                <SortableHeader field="created_at">Date</SortableHeader>
-                <SortableHeader field="business_name">Business</SortableHeader>
-                <SortableHeader field="contact_person">Contact</SortableHeader>
-                <SortableHeader field="lead_source">Source</SortableHeader>
-                <SortableHeader field="call_status">Status</SortableHeader>
-                <TableHead className="table-header">Actions</TableHead>
+                <SortableTableHead field="lead_number" currentSort={filters.state.sort} onSort={filters.toggleSort}>ID</SortableTableHead>
+                <SortableTableHead field="created_at" currentSort={filters.state.sort} onSort={filters.toggleSort}>Date</SortableTableHead>
+                <SortableTableHead field="business_name" currentSort={filters.state.sort} onSort={filters.toggleSort}>Business</SortableTableHead>
+                <SortableTableHead field="contact_person" currentSort={filters.state.sort} onSort={filters.toggleSort}>Contact</SortableTableHead>
+                <SortableTableHead field="lead_source" currentSort={filters.state.sort} onSort={filters.toggleSort}>Source</SortableTableHead>
+                <SortableTableHead field="call_status" currentSort={filters.state.sort} onSort={filters.toggleSort}>Status</SortableTableHead>
+                <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredLeads.map((lead) => (
+              {filteredLeads.map((lead: any) => (
                 <TableRow 
                   key={lead.id} 
                   className={`cursor-pointer hover:bg-muted/50 ${bulkDelete.isSelected(lead.id) ? 'bg-muted/50' : ''}`}
@@ -285,29 +187,17 @@ const Leads: React.FC = () => {
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-                      <Button 
-                        size="sm" 
-                        variant="ghost" 
-                        onClick={() => setSelectedLead(lead)}
-                        title="View Details"
-                      >
+                      <Button size="sm" variant="ghost" onClick={() => setSelectedLead(lead)} title="View Details">
                         <Eye className="w-4 h-4" />
                       </Button>
-                      <Button 
-                        size="sm" 
-                        variant="ghost" 
-                        onClick={() => setEditingLead(lead)}
-                        title="Edit Lead"
-                      >
+                      <Button size="sm" variant="ghost" onClick={() => setEditingLead(lead)} title="Edit Lead">
                         <Pencil className="w-4 h-4" />
                       </Button>
                       {lead.call_status !== 'closed' && lead.call_status !== 'lost' && (
                         <Button 
-                          size="sm" 
-                          variant="ghost"
+                          size="sm" variant="ghost"
                           className="text-green-600 hover:text-green-700"
-                          onClick={() => setConvertingLead(lead)}
-                          title="Convert to Deal"
+                          onClick={() => setConvertingLead(lead)} title="Convert to Deal"
                         >
                           <ArrowRightCircle className="w-4 h-4" />
                         </Button>
@@ -319,7 +209,7 @@ const Leads: React.FC = () => {
               {filteredLeads.length === 0 && !isLoading && (
                 <TableRow>
                   <TableCell colSpan={bulkDelete.canDelete ? 8 : 7} className="text-center py-8 text-muted-foreground">
-                    {searchQuery || activeFilters.length > 0 
+                    {filters.hasActiveFilters
                       ? 'No matching leads found. Try adjusting your filters.'
                       : 'No leads yet. Add your first lead!'}
                   </TableCell>
@@ -330,54 +220,40 @@ const Leads: React.FC = () => {
         </div>
       )}
 
-      {/* Results count */}
       {!isLoading && (
-        <div className="mt-4 text-sm text-muted-foreground">
-          Showing {filteredLeads.length} of {leads?.length || 0} leads
+        <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
+          <span>Showing {filteredLeads.length} of {totalFiltered} filtered ({leads?.length || 0} total)</span>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" disabled={filters.state.page <= 1} onClick={() => filters.setPage(filters.state.page - 1)}>Previous</Button>
+            <Button variant="outline" size="sm" disabled={filteredLeads.length < filters.state.pageSize} onClick={() => filters.setPage(filters.state.page + 1)}>Next</Button>
+          </div>
         </div>
       )}
 
-      {/* Lead Detail Sheet */}
       <LeadDetailSheet
-        lead={selectedLead}
-        open={!!selectedLead}
+        lead={selectedLead} open={!!selectedLead}
         onOpenChange={(open) => !open && setSelectedLead(null)}
-        onEdit={() => {
-          setEditingLead(selectedLead);
-          setSelectedLead(null);
-        }}
-        onConvert={() => {
-          setConvertingLead(selectedLead);
-          setSelectedLead(null);
-        }}
+        onEdit={() => { setEditingLead(selectedLead); setSelectedLead(null); }}
+        onConvert={() => { setConvertingLead(selectedLead); setSelectedLead(null); }}
       />
 
       {editingLead && (
-        <EditLeadDialog 
-          lead={editingLead} 
-          open={!!editingLead} 
-          onOpenChange={(open) => !open && setEditingLead(null)} 
-        />
+        <EditLeadDialog lead={editingLead} open={!!editingLead} onOpenChange={(open) => !open && setEditingLead(null)} />
       )}
 
       {convertingLead && (
         <ConvertToClosureDialog
-          lead={convertingLead}
-          open={!!convertingLead}
+          lead={convertingLead} open={!!convertingLead}
           onOpenChange={(open) => !open && setConvertingLead(null)}
           onSuccess={handleConversionComplete}
         />
       )}
 
       <BulkDeleteBar
-        selectedCount={bulkDelete.selectedCount}
-        entityLabel={bulkDelete.entityLabel}
+        selectedCount={bulkDelete.selectedCount} entityLabel={bulkDelete.entityLabel}
         onDelete={() => bulkDelete.softDelete.mutate(Array.from(bulkDelete.selectedIds))}
-        onClear={bulkDelete.clearSelection}
-        isDeleting={bulkDelete.softDelete.isPending}
-        canDelete={bulkDelete.canDelete}
-        dependencies={bulkDeps}
-        blockers={bulkBlockers}
+        onClear={bulkDelete.clearSelection} isDeleting={bulkDelete.softDelete.isPending}
+        canDelete={bulkDelete.canDelete} dependencies={bulkDeps} blockers={bulkBlockers}
         onCheckDependencies={async () => {
           const result = await bulkDelete.checkDependencies(Array.from(bulkDelete.selectedIds));
           setBulkDeps(result.dependencies);
