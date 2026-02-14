@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { GridLayout, useContainerWidth, type LayoutItem, type Layout } from 'react-grid-layout';
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
@@ -13,11 +13,14 @@ import {
 import { DashboardCustomizePanel } from './DashboardCustomizePanel';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Settings2, RotateCcw, Zap, GripVertical } from 'lucide-react';
+import { Settings2, RotateCcw, Zap, GripVertical, Minimize2, Maximize2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const STORAGE_KEY = 'cybaem_dashboard_layout';
 const VIEWS_KEY = 'cybaem_dashboard_views';
+const DENSITY_KEY = 'cybaem_dashboard_density';
+
+type DensityMode = 'comfortable' | 'compact';
 
 function loadLayout(userId: string): DashboardLayout | null {
   try {
@@ -41,6 +44,16 @@ function saveViews(userId: string, views: DashboardLayout[]) {
   localStorage.setItem(`${VIEWS_KEY}_${userId}`, JSON.stringify(views));
 }
 
+function loadDensity(userId: string): DensityMode {
+  try {
+    return (localStorage.getItem(`${DENSITY_KEY}_${userId}`) as DensityMode) || 'comfortable';
+  } catch { return 'comfortable'; }
+}
+
+function saveDensity(userId: string, mode: DensityMode) {
+  localStorage.setItem(`${DENSITY_KEY}_${userId}`, mode);
+}
+
 export const DashboardGrid: React.FC = () => {
   const { role, user } = useAuth();
   const userId = user?.id || 'anon';
@@ -49,25 +62,32 @@ export const DashboardGrid: React.FC = () => {
   const availableWidgets = useMemo(() => getWidgetsForRole(role), [role]);
   const defaultLayout = useMemo(() => getDefaultLayout(role), [role]);
 
+  const [density, setDensity] = useState<DensityMode>(() => loadDensity(userId));
   const [currentLayout, setCurrentLayout] = useState<DashboardLayout>(() => {
     const saved = loadLayout(userId);
-    // If saved layout has widgets, use it; otherwise fall back to default
     if (saved && saved.widgets && saved.widgets.length > 0) return saved;
     return defaultLayout;
   });
-  const [savedViews, setSavedViews] = useState<DashboardLayout[]>(
-    () => loadViews(userId)
-  );
+  const [savedViews, setSavedViews] = useState<DashboardLayout[]>(() => loadViews(userId));
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
-  // When role changes (e.g., from null to 'admin'), re-derive layout if current is empty
+  const isCompact = density === 'compact';
+
   React.useEffect(() => {
     if (currentLayout.widgets.length === 0 && defaultLayout.widgets.length > 0) {
       setCurrentLayout(defaultLayout);
       saveLayout(userId, defaultLayout);
     }
   }, [role, defaultLayout]);
+
+  const toggleDensity = useCallback(() => {
+    setDensity(prev => {
+      const next = prev === 'comfortable' ? 'compact' : 'comfortable';
+      saveDensity(userId, next);
+      return next;
+    });
+  }, [userId]);
 
   const activeWidgets = useMemo(() => {
     return currentLayout.widgets
@@ -91,8 +111,8 @@ export const DashboardGrid: React.FC = () => {
   }, [activeWidgets, currentLayout.positions]);
 
   const cols = width >= 1200 ? 12 : width >= 996 ? 8 : width >= 768 ? 6 : 4;
-
-  
+  const rowHeight = isCompact ? 60 : 80;
+  const margin: [number, number] = isCompact ? [8, 8] : [16, 16];
 
   const handleLayoutChange = useCallback((layout: Layout) => {
     setCurrentLayout(prev => {
@@ -111,7 +131,6 @@ export const DashboardGrid: React.FC = () => {
       const widgets = enabled
         ? [...prev.widgets, widgetId]
         : prev.widgets.filter(id => id !== widgetId);
-      
       const positions = { ...prev.positions };
       if (enabled) {
         const config = WIDGET_REGISTRY.find(w => w.id === widgetId);
@@ -119,7 +138,6 @@ export const DashboardGrid: React.FC = () => {
           positions[widgetId] = { x: 0, y: Infinity, w: config.defaultSize.w, h: config.defaultSize.h };
         }
       }
-      
       const updated = { ...prev, widgets, positions };
       saveLayout(userId, updated);
       return updated;
@@ -150,46 +168,54 @@ export const DashboardGrid: React.FC = () => {
   }, [savedViews, userId]);
 
   return (
-    <div ref={containerRef}>
+    <div ref={containerRef} className={cn(isCompact && 'dashboard-compact')}>
       {/* Toolbar */}
-      <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="text-sm">
-            <Zap className="h-3 w-3 mr-1" />
-            {currentLayout.name} View
+      <div className={cn('flex items-center justify-between flex-wrap gap-1.5', isCompact ? 'mb-2' : 'mb-4')}>
+        <div className="flex items-center gap-1.5">
+          <Badge variant="outline" className={cn(isCompact ? 'text-[10px] h-5 px-1.5' : 'text-sm')}>
+            <Zap className={cn(isCompact ? 'h-2.5 w-2.5 mr-0.5' : 'h-3 w-3 mr-1')} />
+            {currentLayout.name}
           </Badge>
           {savedViews.length > 0 && (
-            <div className="flex gap-1">
+            <div className="flex gap-0.5">
               {savedViews.map(v => (
-                <Button
-                  key={v.id}
-                  variant="ghost"
-                  size="sm"
-                  className="text-xs h-7"
+                <Button key={v.id} variant="ghost" size="sm"
+                  className={cn(isCompact ? 'text-[10px] h-5 px-1.5' : 'text-xs h-7')}
                   onClick={() => handleLoadView(v)}
-                >
-                  {v.name}
-                </Button>
+                >{v.name}</Button>
               ))}
             </div>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
+          <Button variant="outline" size="sm"
+            className={cn(isCompact ? 'h-6 text-[10px] px-2' : 'h-8')}
+            onClick={toggleDensity}
+            title={isCompact ? 'Switch to Comfortable' : 'Switch to Compact'}
+          >
+            {isCompact ? <Maximize2 className="h-3 w-3 mr-1" /> : <Minimize2 className="h-3 w-3 mr-1" />}
+            {isCompact ? 'Comfortable' : 'Compact'}
+          </Button>
           <Button
-            variant={isEditing ? 'default' : 'outline'}
-            size="sm"
+            variant={isEditing ? 'default' : 'outline'} size="sm"
+            className={cn(isCompact ? 'h-6 text-[10px] px-2' : 'h-8')}
             onClick={() => setIsEditing(!isEditing)}
           >
-            <GripVertical className="h-4 w-4 mr-1" />
-            {isEditing ? 'Lock Layout' : 'Edit Layout'}
+            <GripVertical className="h-3 w-3 mr-0.5" />
+            {isEditing ? 'Lock' : 'Edit'}
           </Button>
-          <Button variant="outline" size="sm" onClick={() => setCustomizeOpen(true)}>
-            <Settings2 className="h-4 w-4 mr-1" />
+          <Button variant="outline" size="sm"
+            className={cn(isCompact ? 'h-6 text-[10px] px-2' : 'h-8')}
+            onClick={() => setCustomizeOpen(true)}
+          >
+            <Settings2 className="h-3 w-3 mr-0.5" />
             Customize
           </Button>
-          <Button variant="ghost" size="sm" onClick={handleReset}>
-            <RotateCcw className="h-4 w-4 mr-1" />
-            Reset
+          <Button variant="ghost" size="sm"
+            className={cn(isCompact ? 'h-6 text-[10px] px-2' : 'h-8')}
+            onClick={handleReset}
+          >
+            <RotateCcw className="h-3 w-3" />
           </Button>
         </div>
       </div>
@@ -199,28 +225,19 @@ export const DashboardGrid: React.FC = () => {
         <GridLayout
           width={width}
           layout={gridLayout}
-          gridConfig={{
-            cols,
-            rowHeight: 80,
-            margin: [16, 16] as [number, number],
-          }}
-          dragConfig={{
-            enabled: isEditing,
-            handle: '.widget-drag-handle',
-          }}
-          resizeConfig={{
-            enabled: isEditing,
-          }}
+          gridConfig={{ cols, rowHeight, margin }}
+          dragConfig={{ enabled: isEditing, handle: '.widget-drag-handle' }}
+          resizeConfig={{ enabled: isEditing }}
           onLayoutChange={handleLayoutChange}
           autoSize
         >
           {activeWidgets.map(widget => {
             const WidgetComponent = widget.component;
             return (
-              <div key={widget.id} className={cn('relative group', isEditing && 'ring-1 ring-primary/20 rounded-xl')}>
+              <div key={widget.id} className={cn('relative group', isEditing && 'ring-1 ring-primary/20 rounded-lg')}>
                 {isEditing && (
-                  <div className="widget-drag-handle absolute top-2 right-2 z-10 cursor-grab active:cursor-grabbing bg-background/80 backdrop-blur-sm rounded-md p-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <GripVertical className="h-4 w-4 text-muted-foreground" />
+                  <div className="widget-drag-handle absolute top-1 right-1 z-10 cursor-grab active:cursor-grabbing bg-background/80 backdrop-blur-sm rounded p-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <GripVertical className="h-3 w-3 text-muted-foreground" />
                   </div>
                 )}
                 <div className="h-full overflow-auto">
@@ -234,7 +251,6 @@ export const DashboardGrid: React.FC = () => {
         </GridLayout>
       )}
 
-      {/* Customize Panel */}
       <DashboardCustomizePanel
         open={customizeOpen}
         onOpenChange={setCustomizeOpen}

@@ -1,13 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import {
-  Sparkles, AlertTriangle, Phone, Clock, Target,
-  TrendingUp, RefreshCw, Flame, Mail, CheckCircle2
+  Sparkles, AlertTriangle, Clock, Target,
+  TrendingUp, RefreshCw, Flame, Mail, CheckCircle2,
+  ChevronRight, ExternalLink, BellOff, IndianRupee, Shield
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
@@ -20,6 +22,7 @@ interface FocusItem {
   suggestedAction: string;
   severity: 'critical' | 'high' | 'medium' | 'low';
   link?: string;
+  group: 'sales' | 'delivery' | 'finance';
 }
 
 const typeConfig: Record<FocusItem['type'], { icon: React.ElementType; color: string; bgColor: string }> = {
@@ -30,7 +33,19 @@ const typeConfig: Record<FocusItem['type'], { icon: React.ElementType; color: st
   follow_up: { icon: Mail, color: 'text-primary', bgColor: 'bg-primary/10' },
 };
 
+const groupConfig: Record<string, { label: string; icon: React.ElementType }> = {
+  sales: { label: 'Sales', icon: Target },
+  delivery: { label: 'Delivery', icon: Shield },
+  finance: { label: 'Finance', icon: IndianRupee },
+};
+
 const severityOrder: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
+
+function getGroup(type: FocusItem['type']): FocusItem['group'] {
+  if (type === 'hot_lead' || type === 'stalled_deal') return 'sales';
+  if (type === 'overdue_task' || type === 'sla_risk' || type === 'follow_up') return 'delivery';
+  return 'finance';
+}
 
 export const FocusTodayWidget: React.FC = () => {
   const { user, role } = useAuth();
@@ -38,6 +53,15 @@ export const FocusTodayWidget: React.FC = () => {
   const [items, setItems] = useState<FocusItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+
+  const toggleGroup = useCallback((group: string) => {
+    setExpandedGroups(prev => {
+      const next = new Set(prev);
+      next.has(group) ? next.delete(group) : next.add(group);
+      return next;
+    });
+  }, []);
 
   const fetchFocusItems = async () => {
     if (!user?.id) return;
@@ -47,7 +71,6 @@ export const FocusTodayWidget: React.FC = () => {
       const focusItems: FocusItem[] = [];
       const today = new Date().toISOString().split('T')[0];
 
-      // 1. Overdue tasks (owner_id)
       const { data: overdueTasks } = await supabase
         .from('tasks')
         .select('id, title, due_date, priority, status')
@@ -59,17 +82,15 @@ export const FocusTodayWidget: React.FC = () => {
 
       overdueTasks?.forEach(t => {
         focusItems.push({
-          id: `task-${t.id}`,
-          type: 'overdue_task',
+          id: `task-${t.id}`, type: 'overdue_task',
           title: t.title || 'Untitled Task',
-          reason: `Due date passed (${t.due_date ? new Date(t.due_date).toLocaleDateString() : 'unknown'})`,
-          suggestedAction: 'Complete or reschedule this task',
+          reason: `Due ${t.due_date ? new Date(t.due_date).toLocaleDateString() : '?'}`,
+          suggestedAction: 'Complete or reschedule',
           severity: t.priority === 'high' || t.priority === 'urgent' ? 'critical' : 'high',
-          link: `/tasks/${t.id}`,
+          link: `/tasks/${t.id}`, group: getGroup('overdue_task'),
         });
       });
 
-      // 2. Leads with next_followup_date overdue (sales roles)
       if (['sales_executive', 'branch_manager', 'admin', 'founder'].includes(role || '')) {
         const { data: overdueLeads } = await supabase
           .from('leads')
@@ -82,21 +103,18 @@ export const FocusTodayWidget: React.FC = () => {
 
         overdueLeads?.forEach(l => {
           const daysSince = l.next_followup_date
-            ? Math.floor((Date.now() - new Date(l.next_followup_date).getTime()) / 86400000)
-            : 0;
+            ? Math.floor((Date.now() - new Date(l.next_followup_date).getTime()) / 86400000) : 0;
           focusItems.push({
-            id: `lead-${l.id}`,
-            type: 'hot_lead',
-            title: `${l.business_name} – ${l.contact_person}`,
-            reason: `Follow-up overdue by ${daysSince} day${daysSince !== 1 ? 's' : ''}`,
-            suggestedAction: 'Call or send follow-up immediately',
+            id: `lead-${l.id}`, type: 'hot_lead',
+            title: `${l.business_name}`,
+            reason: `${daysSince}d overdue`,
+            suggestedAction: 'Follow up now',
             severity: daysSince > 5 ? 'critical' : 'high',
-            link: '/leads',
+            link: '/leads', group: getGroup('hot_lead'),
           });
         });
       }
 
-      // 3. SLA risks (delivery / admin)
       if (['delivery', 'admin', 'founder'].includes(role || '')) {
         const { data: slaRisks } = await supabase
           .from('sla_alerts')
@@ -106,18 +124,16 @@ export const FocusTodayWidget: React.FC = () => {
 
         slaRisks?.forEach(a => {
           focusItems.push({
-            id: `sla-${a.id}`,
-            type: 'sla_risk',
+            id: `sla-${a.id}`, type: 'sla_risk',
             title: a.message || 'SLA Alert',
-            reason: `Unacknowledged ${a.severity} SLA alert`,
-            suggestedAction: 'Review and acknowledge alert',
+            reason: `${a.severity} SLA`,
+            suggestedAction: 'Acknowledge alert',
             severity: a.severity === 'critical' ? 'critical' : 'high',
-            link: '/delivery',
+            link: '/delivery', group: getGroup('sla_risk'),
           });
         });
       }
 
-      // 4. Stalled closures (no update in 7+ days with pending payment)
       if (['sales_executive', 'branch_manager', 'admin', 'founder'].includes(role || '')) {
         const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString();
         const { data: stalledDeals } = await supabase
@@ -132,18 +148,16 @@ export const FocusTodayWidget: React.FC = () => {
 
         stalledDeals?.forEach(d => {
           focusItems.push({
-            id: `deal-${d.id}`,
-            type: 'stalled_deal',
-            title: `${d.business_name} – ₹${(d.amount || 0).toLocaleString()}`,
-            reason: 'No update in 7+ days, payment pending',
-            suggestedAction: 'Follow up on payment or delivery',
+            id: `deal-${d.id}`, type: 'stalled_deal',
+            title: `${d.business_name}`,
+            reason: `₹${(d.amount || 0).toLocaleString()} pending`,
+            suggestedAction: 'Follow up on payment',
             severity: 'medium',
-            link: '/closures',
+            link: '/closures', group: getGroup('stalled_deal'),
           });
         });
       }
 
-      // 5. Tasks due today
       const { data: dueTodayTasks } = await supabase
         .from('tasks')
         .select('id, title, priority')
@@ -155,13 +169,12 @@ export const FocusTodayWidget: React.FC = () => {
 
       dueTodayTasks?.forEach(t => {
         focusItems.push({
-          id: `due-${t.id}`,
-          type: 'follow_up',
+          id: `due-${t.id}`, type: 'follow_up',
           title: t.title || 'Untitled Task',
-          reason: 'Due today – complete before EOD',
-          suggestedAction: 'Prioritize and complete this task',
+          reason: 'Due today',
+          suggestedAction: 'Complete before EOD',
           severity: t.priority === 'high' || t.priority === 'urgent' ? 'high' : 'medium',
-          link: `/tasks/${t.id}`,
+          link: `/tasks/${t.id}`, group: getGroup('follow_up'),
         });
       });
 
@@ -174,32 +187,30 @@ export const FocusTodayWidget: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    fetchFocusItems();
-  }, [user?.id, role]);
+  useEffect(() => { fetchFocusItems(); }, [user?.id, role]);
 
   const visibleItems = items.filter(i => !dismissed.has(i.id));
   const criticalCount = visibleItems.filter(i => i.severity === 'critical').length;
 
+  // Group items
+  const grouped = visibleItems.reduce((acc, item) => {
+    if (!acc[item.group]) acc[item.group] = [];
+    acc[item.group].push(item);
+    return acc;
+  }, {} as Record<string, FocusItem[]>);
+
   if (loading) {
     return (
-      <Card className="border-primary/20">
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Sparkles className="h-5 w-5 text-primary" />
-            Focus Today
+      <Card className="border-border/50">
+        <CardHeader className="py-2.5 px-3">
+          <CardTitle className="flex items-center gap-2 text-sm">
+            <Sparkles className="h-4 w-4 text-primary" /> Focus Today
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
-          {[1, 2, 3].map(i => (
-            <div key={i} className="flex gap-3 items-start">
-              <Skeleton className="h-9 w-9 rounded-lg shrink-0" />
-              <div className="flex-1 space-y-2">
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-3 w-1/2" />
-              </div>
-            </div>
-          ))}
+        <CardContent className="px-3 pb-3">
+          <div className="grid grid-cols-2 gap-2">
+            {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-12 rounded-lg" />)}
+          </div>
         </CardContent>
       </Card>
     );
@@ -207,84 +218,95 @@ export const FocusTodayWidget: React.FC = () => {
 
   if (visibleItems.length === 0) {
     return (
-      <Card className="border-success/30">
-        <CardContent className="py-6 flex items-center gap-3 justify-center text-center">
-          <CheckCircle2 className="h-5 w-5 text-success" />
-          <div>
-            <p className="font-medium text-sm">All caught up!</p>
-            <p className="text-xs text-muted-foreground">No urgent items need your attention right now.</p>
-          </div>
+      <Card className="border-success/20">
+        <CardContent className="py-4 flex items-center gap-2 justify-center">
+          <CheckCircle2 className="h-4 w-4 text-success" />
+          <p className="text-sm font-medium">All caught up! No items need attention.</p>
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <Card className={cn(
-      'transition-all duration-200',
-      criticalCount > 0 ? 'border-destructive/30' : 'border-primary/20'
-    )}>
-      <CardHeader className="pb-3 flex flex-row items-center justify-between">
-        <div>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Sparkles className="h-5 w-5 text-primary" />
-            Focus Today
-            {criticalCount > 0 && (
-              <Badge variant="destructive" className="text-xs">{criticalCount} critical</Badge>
-            )}
-          </CardTitle>
-          <p className="text-xs text-muted-foreground mt-0.5">{visibleItems.length} items need attention</p>
+    <Card className="border-border/50">
+      <CardHeader className="py-2.5 px-3 flex flex-row items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Sparkles className="h-4 w-4 text-primary" />
+          <CardTitle className="text-sm font-semibold">Focus Today</CardTitle>
+          <Badge variant="secondary" className="text-[10px] h-5 px-1.5">
+            {visibleItems.length}
+          </Badge>
+          {criticalCount > 0 && (
+            <Badge variant="destructive" className="text-[10px] h-5 px-1.5">
+              {criticalCount} critical
+            </Badge>
+          )}
         </div>
-        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={fetchFocusItems}>
-          <RefreshCw className="h-4 w-4" />
+        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={fetchFocusItems}>
+          <RefreshCw className="h-3 w-3" />
         </Button>
       </CardHeader>
-      <CardContent className="space-y-2">
-        {visibleItems.slice(0, 6).map(item => {
-          const config = typeConfig[item.type];
-          const Icon = config.icon;
+      <CardContent className="px-3 pb-3 space-y-1.5">
+        {Object.entries(grouped).map(([group, groupItems]) => {
+          const config = groupConfig[group];
+          const GroupIcon = config?.icon || Target;
+          const isExpanded = expandedGroups.has(group);
 
           return (
-            <div
-              key={item.id}
-              className={cn(
-                'group flex items-start gap-3 p-3 rounded-lg border transition-all duration-150 cursor-pointer',
-                'hover:shadow-sm hover:border-border',
-                item.severity === 'critical'
-                  ? 'border-destructive/20 bg-destructive/5'
-                  : 'border-transparent bg-muted/40'
-              )}
-              onClick={() => item.link && navigate(item.link)}
-            >
-              <div className={cn('p-2 rounded-lg shrink-0', config.bgColor)}>
-                <Icon className={cn('h-4 w-4', config.color)} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{item.title}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{item.reason}</p>
-                <p className="text-xs text-primary mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  → {item.suggestedAction}
-                </p>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setDismissed(prev => new Set(prev).add(item.id));
-                }}
-              >
-                <CheckCircle2 className="h-3.5 w-3.5 text-muted-foreground" />
-              </Button>
-            </div>
+            <Collapsible key={group} open={isExpanded} onOpenChange={() => toggleGroup(group)}>
+              <CollapsibleTrigger className="flex items-center gap-1.5 w-full py-1 px-1 rounded hover:bg-muted/50 transition-colors text-left">
+                <ChevronRight className={cn('h-3 w-3 text-muted-foreground transition-transform', isExpanded && 'rotate-90')} />
+                <GroupIcon className="h-3 w-3 text-muted-foreground" />
+                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{config?.label || group}</span>
+                <Badge variant="outline" className="text-[10px] h-4 px-1 ml-auto">{groupItems.length}</Badge>
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <div className="grid grid-cols-2 gap-1.5 mt-1">
+                  {groupItems.map(item => {
+                    const tc = typeConfig[item.type];
+                    const Icon = tc.icon;
+                    return (
+                      <div
+                        key={item.id}
+                        className={cn(
+                          'group flex items-center gap-2 px-2 py-1.5 rounded-md border transition-all cursor-pointer',
+                          item.severity === 'critical'
+                            ? 'border-destructive/20 bg-destructive/5'
+                            : 'border-transparent bg-muted/30 hover:bg-muted/50'
+                        )}
+                        onClick={() => item.link && navigate(item.link)}
+                      >
+                        <div className={cn('p-1 rounded shrink-0', tc.bgColor)}>
+                          <Icon className={cn('h-3 w-3', tc.color)} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-medium truncate leading-tight">{item.title}</p>
+                          <p className="text-[10px] text-muted-foreground truncate">{item.reason}</p>
+                        </div>
+                        <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Button
+                            variant="ghost" size="icon" className="h-5 w-5"
+                            onClick={(e) => { e.stopPropagation(); setDismissed(prev => new Set(prev).add(item.id)); }}
+                            title="Dismiss"
+                          >
+                            <BellOff className="h-2.5 w-2.5 text-muted-foreground" />
+                          </Button>
+                          <Button
+                            variant="ghost" size="icon" className="h-5 w-5"
+                            onClick={(e) => { e.stopPropagation(); item.link && navigate(item.link); }}
+                            title="View"
+                          >
+                            <ExternalLink className="h-2.5 w-2.5 text-muted-foreground" />
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
           );
         })}
-        {visibleItems.length > 6 && (
-          <p className="text-xs text-center text-muted-foreground pt-1">
-            +{visibleItems.length - 6} more items
-          </p>
-        )}
       </CardContent>
     </Card>
   );
