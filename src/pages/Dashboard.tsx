@@ -10,13 +10,13 @@ const Dashboard: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="mb-6">
+      <div className="mb-3">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Dashboard</h1>
-            <p className="text-muted-foreground">Welcome back! Here is your performance overview.</p>
+            <h1 className="text-lg font-bold">Dashboard</h1>
+            <p className="text-xs text-muted-foreground">Welcome back! Here is your performance overview.</p>
           </div>
-          <Badge variant="outline" className="text-sm">
+          <Badge variant="outline" className="text-xs h-6">
             <Zap className="h-3 w-3 mr-1" />
             Cybaem Tech CRM
           </Badge>

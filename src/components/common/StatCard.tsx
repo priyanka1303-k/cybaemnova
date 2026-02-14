@@ -40,21 +40,21 @@ const StatCard: React.FC<StatCardProps> = ({
 
   return (
     <div className={cn('stat-card', variantStyles[variant], className)}>
-      <div className="flex items-start justify-between">
-        <div>
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
           <p className="stat-label">{label}</p>
-          <p className="stat-value mt-1">{value}</p>
+          <p className="stat-value mt-0.5">{value}</p>
           {trend && (
             <p className={cn(
-              'text-xs mt-2 font-medium',
+              'text-[10px] mt-1 font-medium',
               trend.isPositive ? 'text-success' : 'text-destructive'
             )}>
-              {trend.isPositive ? '+' : ''}{trend.value}% from yesterday
+              {trend.isPositive ? '↑' : '↓'} {Math.abs(trend.value)}%
             </p>
           )}
         </div>
-        <div className={cn('w-10 h-10 rounded-lg flex items-center justify-center', iconStyles[variant])}>
-          <Icon className="w-5 h-5" />
+        <div className={cn('w-8 h-8 rounded-md flex items-center justify-center shrink-0', iconStyles[variant])}>
+          <Icon className="w-4 h-4" />
         </div>
       </div>
     </div>
