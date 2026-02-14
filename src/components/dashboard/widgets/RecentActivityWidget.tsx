@@ -4,15 +4,15 @@ import { History } from 'lucide-react';
 
 const RecentActivityWidget: React.FC = () => {
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-          <History className="h-4 w-4" />
+    <Card className="h-full border-border/60">
+      <CardHeader className="py-2 px-3 pb-1">
+        <CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+          <History className="h-3.5 w-3.5" />
           Recent Activity
         </CardTitle>
       </CardHeader>
-      <CardContent>
-        <p className="text-muted-foreground text-sm">No recent activity to show.</p>
+      <CardContent className="px-3 pb-3">
+        <p className="text-xs text-muted-foreground">No recent activity.</p>
       </CardContent>
     </Card>
   );

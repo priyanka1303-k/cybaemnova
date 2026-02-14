@@ -1,21 +1,21 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { AlertTriangle } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 
 const OverdueTasksWidget: React.FC = () => {
-  // Placeholder – overdue tasks count
   return (
-    <Card className="h-full">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4" />
-          Overdue Tasks
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="text-3xl font-bold text-destructive">0</div>
-        <p className="text-xs text-muted-foreground mt-1">All tasks on track</p>
+    <Card className="h-full border-border/60">
+      <CardContent className="p-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Overdue Tasks</p>
+            <p className="text-xl font-bold mt-0.5 text-success">0</p>
+            <p className="text-[10px] text-muted-foreground">All on track</p>
+          </div>
+          <div className="w-8 h-8 rounded-md bg-destructive/10 flex items-center justify-center shrink-0">
+            <AlertTriangle className="h-4 w-4 text-destructive" />
+          </div>
+        </div>
       </CardContent>
     </Card>
   );

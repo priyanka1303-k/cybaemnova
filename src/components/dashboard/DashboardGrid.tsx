@@ -9,6 +9,7 @@ import {
   getWidgetsForRole,
   getDefaultLayout,
   DashboardLayout,
+  LAYOUT_VERSION,
 } from './widgets/widgetRegistry';
 import { DashboardCustomizePanel } from './DashboardCustomizePanel';
 import { Button } from '@/components/ui/button';
@@ -19,11 +20,14 @@ import { cn } from '@/lib/utils';
 const STORAGE_KEY = 'cybaem_dashboard_layout';
 const VIEWS_KEY = 'cybaem_dashboard_views';
 const DENSITY_KEY = 'cybaem_dashboard_density';
+const VERSION_KEY = 'cybaem_dashboard_version';
 
 type DensityMode = 'comfortable' | 'compact';
 
 function loadLayout(userId: string): DashboardLayout | null {
   try {
+    const version = localStorage.getItem(`${VERSION_KEY}_${userId}`);
+    if (version !== String(LAYOUT_VERSION)) return null; // force reset on version change
     const raw = localStorage.getItem(`${STORAGE_KEY}_${userId}`);
     return raw ? JSON.parse(raw) : null;
   } catch { return null; }
@@ -31,6 +35,7 @@ function loadLayout(userId: string): DashboardLayout | null {
 
 function saveLayout(userId: string, layout: DashboardLayout) {
   localStorage.setItem(`${STORAGE_KEY}_${userId}`, JSON.stringify(layout));
+  localStorage.setItem(`${VERSION_KEY}_${userId}`, String(LAYOUT_VERSION));
 }
 
 function loadViews(userId: string): DashboardLayout[] {
@@ -110,9 +115,9 @@ export const DashboardGrid: React.FC = () => {
     });
   }, [activeWidgets, currentLayout.positions]);
 
-  const cols = width >= 1200 ? 12 : width >= 996 ? 8 : width >= 768 ? 6 : 4;
-  const rowHeight = isCompact ? 60 : 80;
-  const margin: [number, number] = isCompact ? [8, 8] : [16, 16];
+  const cols = width >= 900 ? 12 : width >= 600 ? 8 : width >= 400 ? 6 : 4;
+  const rowHeight = isCompact ? 40 : 50;
+  const margin: [number, number] = isCompact ? [8, 8] : [12, 12];
 
   const handleLayoutChange = useCallback((layout: Layout) => {
     setCurrentLayout(prev => {
