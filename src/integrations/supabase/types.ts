@@ -13416,6 +13416,53 @@ export type Database = {
           },
         ]
       }
+      super_admin_audit_log: {
+        Row: {
+          action_type: string
+          admin_user_id: string
+          created_at: string
+          entity_type: string
+          id: string
+          metadata: Json | null
+          new_values: Json | null
+          old_values: Json | null
+          target_tenant_id: string | null
+          target_user_id: string | null
+        }
+        Insert: {
+          action_type: string
+          admin_user_id: string
+          created_at?: string
+          entity_type: string
+          id?: string
+          metadata?: Json | null
+          new_values?: Json | null
+          old_values?: Json | null
+          target_tenant_id?: string | null
+          target_user_id?: string | null
+        }
+        Update: {
+          action_type?: string
+          admin_user_id?: string
+          created_at?: string
+          entity_type?: string
+          id?: string
+          metadata?: Json | null
+          new_values?: Json | null
+          old_values?: Json | null
+          target_tenant_id?: string | null
+          target_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "super_admin_audit_log_target_tenant_id_fkey"
+            columns: ["target_tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       support_tickets: {
         Row: {
           assigned_to: string | null
@@ -14581,12 +14628,14 @@ export type Database = {
       tenant_subscriptions: {
         Row: {
           active_users: number
+          addon_keys: string[] | null
           billing_interval: Database["public"]["Enums"]["billing_interval"]
           cancelled_at: string | null
           created_at: string
           currency: string
           current_period_end: string | null
           current_period_start: string | null
+          discount_percent: number | null
           grace_period_days: number
           id: string
           is_active: boolean
@@ -14599,12 +14648,14 @@ export type Database = {
         }
         Insert: {
           active_users?: number
+          addon_keys?: string[] | null
           billing_interval?: Database["public"]["Enums"]["billing_interval"]
           cancelled_at?: string | null
           created_at?: string
           currency?: string
           current_period_end?: string | null
           current_period_start?: string | null
+          discount_percent?: number | null
           grace_period_days?: number
           id?: string
           is_active?: boolean
@@ -14617,12 +14668,14 @@ export type Database = {
         }
         Update: {
           active_users?: number
+          addon_keys?: string[] | null
           billing_interval?: Database["public"]["Enums"]["billing_interval"]
           cancelled_at?: string | null
           created_at?: string
           currency?: string
           current_period_end?: string | null
           current_period_start?: string | null
+          discount_percent?: number | null
           grace_period_days?: number
           id?: string
           is_active?: boolean

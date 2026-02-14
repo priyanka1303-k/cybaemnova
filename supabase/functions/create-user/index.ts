@@ -70,6 +70,7 @@ serve(async (req) => {
       );
     }
 
+    const payload: CreateUserPayload = await req.json();
     console.log("Received create user payload:", { ...payload, password: "[REDACTED]" });
 
     // Validate required fields

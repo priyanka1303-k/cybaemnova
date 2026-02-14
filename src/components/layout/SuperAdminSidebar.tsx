@@ -13,6 +13,7 @@ import {
   Mail,
   Tag,
   ShieldCheck,
+  FileText,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -25,6 +26,7 @@ const SuperAdminSidebar: React.FC = () => {
 
   const links = [
     { path: '/super-admin', label: 'Tenants & Overview', icon: Building2 },
+    { path: '/super-admin/tenant-admins', label: 'Admin Users', icon: Shield },
     { path: '/super-admin/subscriptions', label: 'Subscriptions', icon: CreditCard },
     { path: '/super-admin/pricing', label: 'Pricing Config', icon: BarChart3 },
     { path: '/super-admin/overrides', label: 'Tenant Overrides', icon: Tag },
@@ -33,6 +35,7 @@ const SuperAdminSidebar: React.FC = () => {
     { path: '/super-admin/email', label: 'Email Platform', icon: Mail },
     { path: '/super-admin/go-live', label: 'Go-Live Checklist', icon: Rocket },
     { path: '/super-admin/audit', label: 'System Audit', icon: ShieldCheck },
+    { path: '/super-admin/audit-logs', label: 'Audit Logs', icon: FileText },
     { path: '/super-admin/settings', label: 'Platform Settings', icon: Settings2 },
   ];
 
