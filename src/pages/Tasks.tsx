@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -15,6 +16,8 @@ import { useProjects } from '@/hooks/useProjects';
 import TaskKanbanBoard from '@/components/tasks/TaskKanbanBoard';
 import { Plus, CheckCircle2, Clock, AlertTriangle, ListTodo, Search, Calendar, FolderOpen, LayoutGrid, List } from 'lucide-react';
 import { format } from 'date-fns';
+import { useBulkDelete } from '@/hooks/useBulkDelete';
+import { BulkDeleteBar } from '@/components/common/BulkDeleteBar';
 
 const Tasks = () => {
   const navigate = useNavigate();
@@ -40,6 +43,9 @@ const Tasks = () => {
   });
   const { users } = useUsers();
   const { projects } = useProjects();
+  const bulkDelete = useBulkDelete('tasks');
+  const [bulkDeps, setBulkDeps] = useState<any[]>([]);
+  const [bulkBlockers, setBulkBlockers] = useState<string[]>([]);
 
   const filteredTasks = tasks.filter(task =>
     task.title.toLowerCase().includes(searchQuery.toLowerCase())
@@ -318,9 +324,15 @@ const Tasks = () => {
                   {filteredTasks.map((task) => (
                     <div
                       key={task.id}
-                      className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors"
+                      className={`flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors ${bulkDelete.isSelected(task.id) ? 'bg-muted/50' : ''}`}
                     >
                       <div className="flex items-center gap-4">
+                        {bulkDelete.canDelete && (
+                          <Checkbox
+                            checked={bulkDelete.isSelected(task.id)}
+                            onCheckedChange={() => bulkDelete.toggleSelection(task.id)}
+                          />
+                        )}
                         {getStatusIcon(task.status)}
                         <div>
                           <h3
@@ -380,6 +392,22 @@ const Tasks = () => {
             </CardContent>
           </Card>
         )}
+
+        <BulkDeleteBar
+          selectedCount={bulkDelete.selectedCount}
+          entityLabel={bulkDelete.entityLabel}
+          onDelete={() => bulkDelete.softDelete.mutate(Array.from(bulkDelete.selectedIds))}
+          onClear={bulkDelete.clearSelection}
+          isDeleting={bulkDelete.softDelete.isPending}
+          canDelete={bulkDelete.canDelete}
+          dependencies={bulkDeps}
+          blockers={bulkBlockers}
+          onCheckDependencies={async () => {
+            const result = await bulkDelete.checkDependencies(Array.from(bulkDelete.selectedIds));
+            setBulkDeps(result.dependencies);
+            setBulkBlockers(result.blockers);
+          }}
+        />
       </div>
     </MainLayout>
   );

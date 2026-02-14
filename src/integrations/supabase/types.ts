@@ -1617,6 +1617,8 @@ export type Database = {
             | Database["public"]["Enums"]["prospect_data_source"]
             | null
           decision_maker_roles: Json | null
+          deleted_at: string | null
+          deleted_by: string | null
           detected_cloud_platform: string | null
           detected_cms: string | null
           duplicate_of_id: string | null
@@ -1697,6 +1699,8 @@ export type Database = {
             | Database["public"]["Enums"]["prospect_data_source"]
             | null
           decision_maker_roles?: Json | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           detected_cloud_platform?: string | null
           detected_cms?: string | null
           duplicate_of_id?: string | null
@@ -1777,6 +1781,8 @@ export type Database = {
             | Database["public"]["Enums"]["prospect_data_source"]
             | null
           decision_maker_roles?: Json | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           detected_cloud_platform?: string | null
           detected_cms?: string | null
           duplicate_of_id?: string | null
@@ -4685,6 +4691,8 @@ export type Database = {
           contact_person: string | null
           country: string | null
           created_at: string | null
+          deleted_at: string | null
+          deleted_by: string | null
           email: string | null
           first_purchase_date: string | null
           id: string
@@ -4724,6 +4732,8 @@ export type Database = {
           contact_person?: string | null
           country?: string | null
           created_at?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           email?: string | null
           first_purchase_date?: string | null
           id?: string
@@ -4763,6 +4773,8 @@ export type Database = {
           contact_person?: string | null
           country?: string | null
           created_at?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           email?: string | null
           first_purchase_date?: string | null
           id?: string
@@ -4864,6 +4876,8 @@ export type Database = {
           deal_margin: number | null
           deal_number: number
           deal_probability: number | null
+          deleted_at: string | null
+          deleted_by: string | null
           delivery_owner_id: string | null
           has_partial_payment: boolean | null
           id: string
@@ -4918,6 +4932,8 @@ export type Database = {
           deal_margin?: number | null
           deal_number?: number
           deal_probability?: number | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           delivery_owner_id?: string | null
           has_partial_payment?: boolean | null
           id?: string
@@ -4972,6 +4988,8 @@ export type Database = {
           deal_margin?: number | null
           deal_number?: number
           deal_probability?: number | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           delivery_owner_id?: string | null
           has_partial_payment?: boolean | null
           id?: string
@@ -5924,6 +5942,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      deletion_audit_logs: {
+        Row: {
+          action: string
+          created_at: string
+          deletion_type: string
+          entity_id: string
+          entity_name: string | null
+          entity_type: string
+          id: string
+          metadata: Json | null
+          record_count: number | null
+          tenant_id: string | null
+          user_id: string
+        }
+        Insert: {
+          action?: string
+          created_at?: string
+          deletion_type?: string
+          entity_id: string
+          entity_name?: string | null
+          entity_type: string
+          id?: string
+          metadata?: Json | null
+          record_count?: number | null
+          tenant_id?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          deletion_type?: string
+          entity_id?: string
+          entity_name?: string | null
+          entity_type?: string
+          id?: string
+          metadata?: Json | null
+          record_count?: number | null
+          tenant_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       delivery_assignment_logs: {
         Row: {
@@ -8270,6 +8330,8 @@ export type Database = {
           converted_at: string | null
           created_at: string
           created_by: string | null
+          deleted_at: string | null
+          deleted_by: string | null
           disqualification_reason: string | null
           duplicate_of: string | null
           email: string | null
@@ -8326,6 +8388,8 @@ export type Database = {
           converted_at?: string | null
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           disqualification_reason?: string | null
           duplicate_of?: string | null
           email?: string | null
@@ -8382,6 +8446,8 @@ export type Database = {
           converted_at?: string | null
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           disqualification_reason?: string | null
           duplicate_of?: string | null
           email?: string | null
@@ -10099,6 +10165,8 @@ export type Database = {
           created_by: string | null
           currency: string | null
           deal_id: string | null
+          deleted_at: string | null
+          deleted_by: string | null
           description: string | null
           end_date: string | null
           estimated_hours: number | null
@@ -10118,6 +10186,8 @@ export type Database = {
           created_by?: string | null
           currency?: string | null
           deal_id?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           description?: string | null
           end_date?: string | null
           estimated_hours?: number | null
@@ -10137,6 +10207,8 @@ export type Database = {
           created_by?: string | null
           currency?: string | null
           deal_id?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           description?: string | null
           end_date?: string | null
           estimated_hours?: number | null
@@ -10605,6 +10677,8 @@ export type Database = {
           converted_at: string | null
           converted_lead_id: string | null
           created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
           email: string | null
           id: string
           industry_id: string | null
@@ -10630,6 +10704,8 @@ export type Database = {
           converted_at?: string | null
           converted_lead_id?: string | null
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           email?: string | null
           id?: string
           industry_id?: string | null
@@ -10655,6 +10731,8 @@ export type Database = {
           converted_at?: string | null
           converted_lead_id?: string | null
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           email?: string | null
           id?: string
           industry_id?: string | null
@@ -13644,6 +13722,8 @@ export type Database = {
           auto_trigger_type: string | null
           completed_at: string | null
           created_at: string | null
+          deleted_at: string | null
+          deleted_by: string | null
           description: string | null
           due_date: string | null
           estimated_hours: number | null
@@ -13669,6 +13749,8 @@ export type Database = {
           auto_trigger_type?: string | null
           completed_at?: string | null
           created_at?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           description?: string | null
           due_date?: string | null
           estimated_hours?: number | null
@@ -13694,6 +13776,8 @@ export type Database = {
           auto_trigger_type?: string | null
           completed_at?: string | null
           created_at?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           description?: string | null
           due_date?: string | null
           estimated_hours?: number | null

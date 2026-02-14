@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Table,
   TableBody,
@@ -36,6 +37,8 @@ import { CLVCard } from '@/components/clients/CLVCard';
 import { ClientMergeDialog } from '@/components/clients/ClientMergeDialog';
 import { InlineAIButton } from '@/components/ai/InlineAIButton';
 import { format } from 'date-fns';
+import { useBulkDelete } from '@/hooks/useBulkDelete';
+import { BulkDeleteBar } from '@/components/common/BulkDeleteBar';
 
 const Clients: React.FC = () => {
   const { role, user } = useAuth();
@@ -52,6 +55,9 @@ const Clients: React.FC = () => {
   } = useClients();
   
   const { data: duplicates } = useDuplicateClients();
+  const bulkDelete = useBulkDelete('clients');
+  const [dependencies, setDependencies] = useState<any[]>([]);
+  const [blockers, setBlockers] = useState<string[]>([]);
   
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
@@ -255,6 +261,17 @@ const Clients: React.FC = () => {
                 <Table>
                   <TableHeader>
                     <TableRow>
+                      {bulkDelete.canDelete && (
+                        <TableHead className="w-10">
+                          <Checkbox
+                            checked={filteredClients.length > 0 && bulkDelete.selectedCount === filteredClients.length}
+                            onCheckedChange={(checked) => {
+                              if (checked) bulkDelete.selectAll(filteredClients.map(c => c.id));
+                              else bulkDelete.clearSelection();
+                            }}
+                          />
+                        </TableHead>
+                      )}
                       <TableHead>Client</TableHead>
                       <TableHead>Contact</TableHead>
                       <TableHead>Industry</TableHead>
@@ -267,7 +284,15 @@ const Clients: React.FC = () => {
                   </TableHeader>
                   <TableBody>
                     {filteredClients.map((client) => (
-                      <TableRow key={client.id}>
+                      <TableRow key={client.id} className={bulkDelete.isSelected(client.id) ? 'bg-muted/50' : ''}>
+                        {bulkDelete.canDelete && (
+                          <TableCell onClick={(e) => e.stopPropagation()}>
+                            <Checkbox
+                              checked={bulkDelete.isSelected(client.id)}
+                              onCheckedChange={() => bulkDelete.toggleSelection(client.id)}
+                            />
+                          </TableCell>
+                        )}
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <Building2 className="w-4 h-4 text-muted-foreground" />
@@ -332,7 +357,7 @@ const Clients: React.FC = () => {
                     ))}
                     {filteredClients.length === 0 && (
                       <TableRow>
-                        <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                        <TableCell colSpan={bulkDelete.canDelete ? 9 : 8} className="text-center py-8 text-muted-foreground">
                           No clients found
                         </TableCell>
                       </TableRow>
@@ -451,6 +476,22 @@ const Clients: React.FC = () => {
           matchReason={mergeDialog.matchReason}
           onMerge={handleMerge}
           isLoading={updateClient.isPending}
+        />
+
+        <BulkDeleteBar
+          selectedCount={bulkDelete.selectedCount}
+          entityLabel={bulkDelete.entityLabel}
+          onDelete={() => bulkDelete.softDelete.mutate(Array.from(bulkDelete.selectedIds))}
+          onClear={bulkDelete.clearSelection}
+          isDeleting={bulkDelete.softDelete.isPending}
+          canDelete={bulkDelete.canDelete}
+          dependencies={dependencies}
+          blockers={blockers}
+          onCheckDependencies={async () => {
+            const result = await bulkDelete.checkDependencies(Array.from(bulkDelete.selectedIds));
+            setDependencies(result.dependencies);
+            setBlockers(result.blockers);
+          }}
         />
       </div>
     </MainLayout>
