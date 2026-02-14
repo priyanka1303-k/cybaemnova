@@ -6,6 +6,7 @@ import { useServices } from '@/hooks/useServices';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import StatusBadge from '@/components/common/StatusBadge';
 import TableSearchFilter, { FilterConfig, ActiveFilter } from '@/components/common/TableSearchFilter';
 import { formatDate, formatPhone } from '@/lib/formatters';
@@ -15,11 +16,16 @@ import AddLeadDialog from '@/components/leads/AddLeadDialog';
 import EditLeadDialog from '@/components/leads/EditLeadDialog';
 import ConvertToClosureDialog from '@/components/leads/ConvertToClosureDialog';
 import LeadDetailSheet from '@/components/leads/LeadDetailSheet';
+import { useBulkDelete } from '@/hooks/useBulkDelete';
+import { BulkDeleteBar } from '@/components/common/BulkDeleteBar';
 
 const Leads: React.FC = () => {
   const { leads, isLoading, updateLead } = useLeads();
   const { getLeadsPageTitle, canViewAllData } = useOwnershipAccess();
   const { services } = useServices();
+  const bulkDelete = useBulkDelete('leads');
+  const [bulkDeps, setBulkDeps] = useState<any[]>([]);
+  const [bulkBlockers, setBulkBlockers] = useState<string[]>([]);
   const [editingLead, setEditingLead] = useState<any>(null);
   const [convertingLead, setConvertingLead] = useState<any>(null);
   const [selectedLead, setSelectedLead] = useState<any>(null);
@@ -218,6 +224,17 @@ const Leads: React.FC = () => {
           <Table>
             <TableHeader>
               <TableRow>
+                {bulkDelete.canDelete && (
+                  <TableHead className="w-10">
+                    <Checkbox
+                      checked={filteredLeads.length > 0 && bulkDelete.selectedCount === filteredLeads.length}
+                      onCheckedChange={(checked) => {
+                        if (checked) bulkDelete.selectAll(filteredLeads.map(l => l.id));
+                        else bulkDelete.clearSelection();
+                      }}
+                    />
+                  </TableHead>
+                )}
                 <SortableHeader field="lead_number">ID</SortableHeader>
                 <SortableHeader field="created_at">Date</SortableHeader>
                 <SortableHeader field="business_name">Business</SortableHeader>
@@ -231,9 +248,17 @@ const Leads: React.FC = () => {
               {filteredLeads.map((lead) => (
                 <TableRow 
                   key={lead.id} 
-                  className="cursor-pointer hover:bg-muted/50"
+                  className={`cursor-pointer hover:bg-muted/50 ${bulkDelete.isSelected(lead.id) ? 'bg-muted/50' : ''}`}
                   onClick={() => setSelectedLead(lead)}
                 >
+                  {bulkDelete.canDelete && (
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      <Checkbox
+                        checked={bulkDelete.isSelected(lead.id)}
+                        onCheckedChange={() => bulkDelete.toggleSelection(lead.id)}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell className="font-medium">#{lead.lead_number}</TableCell>
                   <TableCell>{formatDate(lead.created_at)}</TableCell>
                   <TableCell>
@@ -293,7 +318,7 @@ const Leads: React.FC = () => {
               ))}
               {filteredLeads.length === 0 && !isLoading && (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={bulkDelete.canDelete ? 8 : 7} className="text-center py-8 text-muted-foreground">
                     {searchQuery || activeFilters.length > 0 
                       ? 'No matching leads found. Try adjusting your filters.'
                       : 'No leads yet. Add your first lead!'}
@@ -343,6 +368,22 @@ const Leads: React.FC = () => {
           onSuccess={handleConversionComplete}
         />
       )}
+
+      <BulkDeleteBar
+        selectedCount={bulkDelete.selectedCount}
+        entityLabel={bulkDelete.entityLabel}
+        onDelete={() => bulkDelete.softDelete.mutate(Array.from(bulkDelete.selectedIds))}
+        onClear={bulkDelete.clearSelection}
+        isDeleting={bulkDelete.softDelete.isPending}
+        canDelete={bulkDelete.canDelete}
+        dependencies={bulkDeps}
+        blockers={bulkBlockers}
+        onCheckDependencies={async () => {
+          const result = await bulkDelete.checkDependencies(Array.from(bulkDelete.selectedIds));
+          setBulkDeps(result.dependencies);
+          setBulkBlockers(result.blockers);
+        }}
+      />
     </MainLayout>
   );
 };
