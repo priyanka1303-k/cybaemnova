@@ -56,6 +56,7 @@ import NotFound from "./pages/NotFound";
 import ChatPanel from "./components/chat/ChatPanel";
 import OfflineStatusIndicator from "./components/common/OfflineStatusIndicator";
 import TrialBanner from "./components/saas/TrialBanner";
+import { AICommandBar } from "./components/ai/AICommandBar";
 import DailyCallingTracker from "./pages/DailyCallingTracker";
 import LeadIntegrations from "./pages/LeadIntegrations";
 import ProspectList from "./pages/ProspectList";
@@ -163,6 +164,7 @@ const App = () => (
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                   <ChatPanel />
+                  <AICommandBar />
                   <OfflineStatusIndicator />
                 </BrowserRouter>
               </TooltipProvider>
