@@ -16213,7 +16213,9 @@ export type Database = {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
       }
-      get_user_tenant_id: { Args: { p_user_id: string }; Returns: string }
+      get_user_tenant_id:
+        | { Args: never; Returns: string }
+        | { Args: { p_user_id: string }; Returns: string }
       has_ai_access: {
         Args: { p_ai_module: string; p_user_id: string }
         Returns: boolean
