@@ -36,6 +36,8 @@ interface TenantContextType {
   isOwner: boolean;
   isTrial: boolean;
   trialDaysLeft: number;
+  isGracePeriod: boolean;
+  graceDaysLeft: number;
   isReadOnly: boolean;
   isLocked: boolean;
   loading: boolean;
@@ -130,6 +132,13 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const trialDaysLeft = tenant?.trial_expires_at
     ? Math.max(0, Math.ceil((new Date(tenant.trial_expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
     : 0;
+  // Grace period: trial expired but within 3 days
+  const isGracePeriod = tenant?.status === 'past_due' && tenant?.trial_expires_at
+    ? (Date.now() - new Date(tenant.trial_expires_at).getTime()) < 3 * 24 * 60 * 60 * 1000
+    : false;
+  const graceDaysLeft = isGracePeriod && tenant?.trial_expires_at
+    ? Math.max(0, 3 - Math.ceil((Date.now() - new Date(tenant.trial_expires_at).getTime()) / (1000 * 60 * 60 * 24)))
+    : 0;
   const isReadOnly = tenant?.is_read_only ?? false;
   const isLocked = tenant?.status === 'locked' || tenant?.status === 'suspended';
 
@@ -140,6 +149,8 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       isOwner,
       isTrial,
       trialDaysLeft,
+      isGracePeriod,
+      graceDaysLeft,
       isReadOnly,
       isLocked,
       loading,
