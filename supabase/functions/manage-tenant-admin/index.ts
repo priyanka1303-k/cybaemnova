@@ -29,8 +29,8 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const { data: roleData } = await supabaseAdmin.from("user_roles").select("role").eq("user_id", saUser.id).single();
-    if (roleData?.role !== "super_admin") {
+    const { data: roleData } = await supabaseAdmin.from("user_roles").select("role").eq("user_id", saUser.id).eq("role", "super_admin").maybeSingle();
+    if (!roleData) {
       return new Response(JSON.stringify({ error: "Forbidden: Super Admin only" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
