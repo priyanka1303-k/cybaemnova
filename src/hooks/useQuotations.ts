@@ -135,12 +135,15 @@ export const useQuotations = (leadId?: string, closureId?: string, clientId?: st
       // Strip tax_percent as it's not a DB column - it's only used for calculation
       const { tax_percent, ...restData } = quotationData;
 
+      const { data: tenantProfile } = await supabase.from('profiles').select('tenant_id').eq('id', userData.user.id).single();
+
       const insertData = {
         ...restData,
         services: restData.services as unknown as Json,
         line_items: restData.line_items as unknown as Json,
         created_by: userData.user.id,
         quotation_owner_id: restData.quotation_owner_id || userData.user.id,
+        tenant_id: tenantProfile?.tenant_id ?? '',
       };
 
       const { data, error } = await supabase
