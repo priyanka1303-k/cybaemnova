@@ -4,7 +4,8 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAccessControl } from '@/hooks/useAccessControl';
-import { Grid3X3, Check, X, Shield, Key, Eye, Loader2 } from 'lucide-react';
+import { Grid3X3, Check, X, Shield, Key, Eye, Loader2, Lock } from 'lucide-react';
+import ModulePermissionMatrix from './ModulePermissionMatrix';
 
 export const PermissionMatrixSection: React.FC = () => {
   const { 
@@ -76,8 +77,12 @@ export const PermissionMatrixSection: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <Tabs defaultValue="modules" className="space-y-4">
+      <Tabs defaultValue="granular" className="space-y-4">
         <TabsList>
+          <TabsTrigger value="granular" className="flex items-center gap-2">
+            <Lock className="h-4 w-4" />
+            Module Permissions
+          </TabsTrigger>
           <TabsTrigger value="modules" className="flex items-center gap-2">
             <Shield className="h-4 w-4" />
             Module Access ({uniqueModules.length})
@@ -91,6 +96,11 @@ export const PermissionMatrixSection: React.FC = () => {
             Field Visibility ({fieldsByEntity.size} entities)
           </TabsTrigger>
         </TabsList>
+
+        {/* Granular Module Permission Matrix */}
+        <TabsContent value="granular">
+          <ModulePermissionMatrix />
+        </TabsContent>
 
         {/* Module Access Matrix */}
         <TabsContent value="modules">
