@@ -4,14 +4,19 @@ import { useClosures } from '@/hooks/useClosures';
 import { useAuth } from '@/contexts/AuthContext';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import StatusBadge from '@/components/common/StatusBadge';
 import { UnifiedListToolbar } from '@/components/common/UnifiedListToolbar';
 import { SortableTableHead } from '@/components/common/SortableTableHead';
+import { SmartFilterBar, getDealSmartFilters } from '@/components/common/SmartFilterBar';
+import { BulkActionBar } from '@/components/common/BulkActionBar';
+import { TagBadge } from '@/components/tags/TagBadge';
+import { useEntityTags } from '@/hooks/useTags';
 import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatCurrency, formatPhone } from '@/lib/formatters';
 import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS } from '@/types/crm';
-import { Loader2, Pencil, CreditCard, Mail, FileText, Truck, Eye } from 'lucide-react';
+import { Loader2, Pencil, CreditCard, Mail, FileText, Eye, ArrowRightCircle } from 'lucide-react';
 import AddClosureDialog from '@/components/closures/AddClosureDialog';
 import EditClosureDialog from '@/components/closures/EditClosureDialog';
 import AssignDeliveryDialog from '@/components/closures/AssignDeliveryDialog';
@@ -19,12 +24,16 @@ import PaymentDialog from '@/components/payments/PaymentDialog';
 import EmailComposer from '@/components/email/EmailComposer';
 import InvoiceDialog from '@/components/invoices/InvoiceDialog';
 import ClosureDetailSheet from '@/components/closures/ClosureDetailSheet';
+import { useBulkDelete } from '@/hooks/useBulkDelete';
 
 const Closures: React.FC = () => {
   const { closures, isLoading } = useClosures();
   const { role } = useAuth();
+  const bulkDelete = useBulkDelete('closures');
+  const { tagsByEntity } = useEntityTags('closures');
   const [editingClosure, setEditingClosure] = useState<any>(null);
   const [selectedClosure, setSelectedClosure] = useState<any>(null);
+  const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
 
   const isDeliveryRole = role === 'delivery';
   const canAssignDelivery = role === 'admin' || role === 'branch_manager' || role === 'sales_executive';
@@ -47,31 +56,63 @@ const Closures: React.FC = () => {
       type: 'select',
       options: Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
     },
-    {
-      field: 'created_at',
-      label: 'Created',
-      type: 'date',
-    },
-    {
-      field: 'amount',
-      label: 'Amount',
-      type: 'number',
-    },
+    { field: 'created_at', label: 'Created', type: 'date' },
+    { field: 'amount', label: 'Amount', type: 'number' },
   ], []);
+
+  // Smart filter counts
+  const smartCounts = useMemo(() => {
+    if (!closures) return { highValue: 0, stalled: 0, atRisk: 0 };
+    const staleDays = 14;
+    const staleDate = new Date();
+    staleDate.setDate(staleDate.getDate() - staleDays);
+    return {
+      highValue: closures.filter((c: any) => c.amount >= 100000).length,
+      stalled: closures.filter((c: any) => new Date(c.updated_at) < staleDate).length,
+      atRisk: closures.filter((c: any) => c.payment_status === 'pending' && c.amount >= 50000).length,
+    };
+  }, [closures]);
+
+  const smartFilters = getDealSmartFilters(smartCounts, (type) => {
+    setSmartFilterType(prev => prev === type ? null : type);
+  });
 
   const filteredClosures = useMemo(() => {
     if (!closures) return [];
-    return filters.paginateData(filters.filterData(closures as any[])) as any[];
-  }, [closures, filters]);
+    let data = filters.filterData(closures as any[]) as any[];
+    
+    if (smartFilterType === 'high_value') {
+      data = data.filter((c: any) => c.amount >= 100000);
+    } else if (smartFilterType === 'stalled') {
+      const staleDate = new Date();
+      staleDate.setDate(staleDate.getDate() - 14);
+      data = data.filter((c: any) => new Date(c.updated_at) < staleDate);
+    } else if (smartFilterType === 'at_risk') {
+      data = data.filter((c: any) => c.payment_status === 'pending' && c.amount >= 50000);
+    }
+    
+    return filters.paginateData(data) as any[];
+  }, [closures, filters, smartFilterType]);
 
   const totalFiltered = useMemo(() => {
     if (!closures) return 0;
     return filters.filterData(closures as any[]).length;
   }, [closures, filters]);
 
+  const bulkActions = useMemo(() => [
+    {
+      key: 'payment_status',
+      label: 'Payment Status',
+      icon: CreditCard,
+      field: 'payment_status',
+      type: 'select' as const,
+      options: Object.entries(PAYMENT_STATUS_LABELS).map(([value, label]) => ({ value, label })),
+    },
+  ], []);
+
   return (
     <MainLayout allowedRoles={['admin', 'sales_executive', 'delivery', 'branch_manager']}>
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex justify-between items-center mb-4">
         <div>
           <h1 className="page-header">Closures</h1>
           <p className="page-subtitle">Track your closed deals</p>
@@ -79,7 +120,11 @@ const Closures: React.FC = () => {
         {!isDeliveryRole && <AddClosureDialog />}
       </div>
 
-      <div className="mb-6">
+      <div className="mb-3">
+        <SmartFilterBar filters={smartFilters} />
+      </div>
+
+      <div className="mb-4">
         <UnifiedListToolbar
           filters={filters}
           filterConfigs={filterConfigs}
@@ -96,12 +141,22 @@ const Closures: React.FC = () => {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-10">
+                  <Checkbox
+                    checked={filteredClosures.length > 0 && bulkDelete.selectedCount === filteredClosures.length}
+                    onCheckedChange={(checked) => {
+                      if (checked) bulkDelete.selectAll(filteredClosures.map((c: any) => c.id));
+                      else bulkDelete.clearSelection();
+                    }}
+                  />
+                </TableHead>
                 <SortableTableHead field="deal_number" currentSort={filters.state.sort} onSort={filters.toggleSort}>Deal #</SortableTableHead>
                 <SortableTableHead field="created_at" currentSort={filters.state.sort} onSort={filters.toggleSort}>Date</SortableTableHead>
                 <SortableTableHead field="business_name" currentSort={filters.state.sort} onSort={filters.toggleSort}>Business</SortableTableHead>
                 <SortableTableHead field="client_category" currentSort={filters.state.sort} onSort={filters.toggleSort}>Category</SortableTableHead>
                 {!isDeliveryRole && <SortableTableHead field="amount" currentSort={filters.state.sort} onSort={filters.toggleSort}>Amount</SortableTableHead>}
                 {!isDeliveryRole && <SortableTableHead field="payment_status" currentSort={filters.state.sort} onSort={filters.toggleSort}>Payment</SortableTableHead>}
+                <TableHead>Tags</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -109,9 +164,15 @@ const Closures: React.FC = () => {
               {filteredClosures.map((closure: any) => (
                 <TableRow 
                   key={closure.id}
-                  className="cursor-pointer hover:bg-muted/50"
+                  className={`cursor-pointer hover:bg-muted/50 ${bulkDelete.isSelected(closure.id) ? 'bg-muted/50' : ''}`}
                   onClick={() => setSelectedClosure(closure)}
                 >
+                  <TableCell onClick={(e) => e.stopPropagation()}>
+                    <Checkbox
+                      checked={bulkDelete.isSelected(closure.id)}
+                      onCheckedChange={() => bulkDelete.toggleSelection(closure.id)}
+                    />
+                  </TableCell>
                   <TableCell className="font-medium">#{closure.deal_number}</TableCell>
                   <TableCell>{formatDate(closure.created_at)}</TableCell>
                   <TableCell>
@@ -130,6 +191,13 @@ const Closures: React.FC = () => {
                       />
                     </TableCell>
                   )}
+                  <TableCell onClick={(e) => e.stopPropagation()}>
+                    <div className="flex flex-wrap gap-1">
+                      {tagsByEntity[closure.id]?.map(tag => (
+                        <TagBadge key={tag.id} name={tag.name} color={tag.color} />
+                      ))}
+                    </div>
+                  </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                       <Button size="sm" variant="ghost" onClick={() => setSelectedClosure(closure)} title="View Details">
@@ -168,8 +236,8 @@ const Closures: React.FC = () => {
               ))}
               {filteredClosures.length === 0 && !isLoading && (
                 <TableRow>
-                  <TableCell colSpan={isDeliveryRole ? 5 : 7} className="text-center py-8 text-muted-foreground">
-                    {filters.hasActiveFilters ? 'No matching deals found. Try adjusting your filters.' : 'No closures yet.'}
+                  <TableCell colSpan={isDeliveryRole ? 7 : 9} className="text-center py-8 text-muted-foreground">
+                    {filters.hasActiveFilters || smartFilterType ? 'No matching deals found. Try adjusting your filters.' : 'No closures yet.'}
                   </TableCell>
                 </TableRow>
               )}
@@ -198,6 +266,18 @@ const Closures: React.FC = () => {
       {editingClosure && (
         <EditClosureDialog closure={editingClosure} open={!!editingClosure} onOpenChange={(open) => !open && setEditingClosure(null)} />
       )}
+
+      <BulkActionBar
+        selectedIds={bulkDelete.selectedIds}
+        entityType="closures"
+        tableName="closures"
+        onClear={bulkDelete.clearSelection}
+        onDelete={() => bulkDelete.softDelete.mutate(Array.from(bulkDelete.selectedIds))}
+        isDeleting={bulkDelete.softDelete.isPending}
+        canDelete={bulkDelete.canDelete}
+        actions={bulkActions}
+        queryKeyToInvalidate={['closures']}
+      />
     </MainLayout>
   );
 };

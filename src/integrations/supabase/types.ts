@@ -3286,6 +3286,45 @@ export type Database = {
           },
         ]
       }
+      bulk_edit_audit: {
+        Row: {
+          created_at: string | null
+          entity_ids: string[]
+          entity_type: string
+          field_changed: string
+          id: string
+          new_value: string
+          old_values: Json | null
+          record_count: number
+          tenant_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          entity_ids: string[]
+          entity_type: string
+          field_changed: string
+          id?: string
+          new_value: string
+          old_values?: Json | null
+          record_count: number
+          tenant_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          entity_ids?: string[]
+          entity_type?: string
+          field_changed?: string
+          id?: string
+          new_value?: string
+          old_values?: Json | null
+          record_count?: number
+          tenant_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       call_lists: {
         Row: {
           assigned_team_id: string | null
@@ -6578,6 +6617,44 @@ export type Database = {
             columns: ["lead_id"]
             isOneToOne: false
             referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      entity_tags: {
+        Row: {
+          created_at: string | null
+          entity_id: string
+          entity_type: string
+          id: string
+          tag_id: string
+          tagged_by: string | null
+          tenant_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          tag_id: string
+          tagged_by?: string | null
+          tenant_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          tag_id?: string
+          tagged_by?: string | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entity_tags_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
             referencedColumns: ["id"]
           },
         ]
@@ -13411,6 +13488,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      tags: {
+        Row: {
+          color: string
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          id: string
+          is_global: boolean | null
+          name: string
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          color?: string
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_global?: boolean | null
+          name: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          color?: string
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_global?: boolean | null
+          name?: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       target_audit_log: {
         Row: {
