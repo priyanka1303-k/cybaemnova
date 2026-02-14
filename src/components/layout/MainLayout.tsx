@@ -3,6 +3,7 @@ import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import Sidebar from './Sidebar';
 import { Loader2, AlertTriangle, Clock, User, Keyboard, Sparkles } from 'lucide-react';
+import SubscriptionStatusBanner from '@/components/saas/SubscriptionStatusBanner';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { AIAlertCenter } from '@/components/ai/AIAlertCenter';
 import { AppRole } from '@/types/crm';
@@ -101,6 +102,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
     <div className="min-h-screen bg-background">
       <Sidebar />
       <main className="ml-64 min-h-screen max-md:ml-0">
+        <SubscriptionStatusBanner />
         <div className="flex items-center justify-between p-4 border-b border-border">
           {lifecycleWarning && (
             <div className="flex items-center gap-2">

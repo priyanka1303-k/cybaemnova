@@ -6865,6 +6865,51 @@ export type Database = {
         }
         Relationships: []
       }
+      feature_flags: {
+        Row: {
+          addon_key: string | null
+          category: string | null
+          created_at: string | null
+          description: string | null
+          enterprise_enabled: boolean | null
+          feature_key: string
+          feature_name: string
+          growth_enabled: boolean | null
+          id: string
+          is_addon: boolean | null
+          starter_enabled: boolean | null
+          updated_at: string | null
+        }
+        Insert: {
+          addon_key?: string | null
+          category?: string | null
+          created_at?: string | null
+          description?: string | null
+          enterprise_enabled?: boolean | null
+          feature_key: string
+          feature_name: string
+          growth_enabled?: boolean | null
+          id?: string
+          is_addon?: boolean | null
+          starter_enabled?: boolean | null
+          updated_at?: string | null
+        }
+        Update: {
+          addon_key?: string | null
+          category?: string | null
+          created_at?: string | null
+          description?: string | null
+          enterprise_enabled?: boolean | null
+          feature_key?: string
+          feature_name?: string
+          growth_enabled?: boolean | null
+          id?: string
+          is_addon?: boolean | null
+          starter_enabled?: boolean | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       feature_usage_stats: {
         Row: {
           created_at: string | null
@@ -16162,6 +16207,10 @@ export type Database = {
         Args: { p_tenant_id: string; p_user_id: string }
         Returns: Json
       }
+      check_plan_feature_access: {
+        Args: { _feature_key: string; _tenant_id: string }
+        Returns: boolean
+      }
       check_rate_limit: {
         Args: {
           p_action_type: string
@@ -16193,10 +16242,7 @@ export type Database = {
           sample_ids: string[]
         }[]
       }
-      check_tenant_user_limit: {
-        Args: { p_tenant_id: string }
-        Returns: boolean
-      }
+      check_tenant_user_limit: { Args: { _tenant_id: string }; Returns: Json }
       convert_ai_prospect_to_lead: {
         Args: {
           p_business_name: string
@@ -16581,7 +16627,13 @@ export type Database = {
         | "payment_received"
         | "website_live"
         | "interested_followup"
-      tenant_plan: "free" | "starter" | "professional" | "enterprise" | "trial"
+      tenant_plan:
+        | "free"
+        | "starter"
+        | "professional"
+        | "enterprise"
+        | "trial"
+        | "growth"
       tenant_status:
         | "active"
         | "suspended"
@@ -16988,7 +17040,14 @@ export const Constants = {
         "website_live",
         "interested_followup",
       ],
-      tenant_plan: ["free", "starter", "professional", "enterprise", "trial"],
+      tenant_plan: [
+        "free",
+        "starter",
+        "professional",
+        "enterprise",
+        "trial",
+        "growth",
+      ],
       tenant_status: [
         "active",
         "suspended",

@@ -1,0 +1,184 @@
+import React, { useEffect, useState } from 'react';
+import { useTenant } from '@/contexts/TenantContext';
+import { useSubscriptionEnforcement } from '@/hooks/useSubscriptionEnforcement';
+import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
+import { 
+  CreditCard, Users, Calendar, CheckCircle, XCircle, 
+  Lock, ArrowUpCircle, Shield, Zap 
+} from 'lucide-react';
+import { format } from 'date-fns';
+
+interface SubscriptionData {
+  id: string;
+  plan_name: string;
+  price_per_user: number;
+  currency: string;
+  billing_interval: string;
+  active_users: number;
+  is_active: boolean;
+  current_period_start: string | null;
+  current_period_end: string | null;
+  addon_keys: string[];
+  discount_percent: number;
+}
+
+const TenantSubscriptionDashboard: React.FC = () => {
+  const { tenant, isTrial, trialDaysLeft, subscription } = useTenant();
+  const { hasFeature, featureFlags, getRequiredPlan } = useSubscriptionEnforcement();
+  const [subData, setSubData] = useState<SubscriptionData | null>(null);
+
+  useEffect(() => {
+    if (!tenant) return;
+    const fetchSub = async () => {
+      const { data } = await supabase
+        .from('tenant_subscriptions')
+        .select('*')
+        .eq('tenant_id', tenant.id)
+        .maybeSingle();
+      if (data) setSubData(data as unknown as SubscriptionData);
+    };
+    fetchSub();
+  }, [tenant]);
+
+  if (!tenant) return null;
+
+  const userUsagePercent = tenant.user_limit > 0
+    ? Math.round(((subData?.active_users || 0) / tenant.user_limit) * 100) : 0;
+
+  const planLabel = tenant.plan === 'trial' ? 'Trial' : 
+    tenant.plan.charAt(0).toUpperCase() + tenant.plan.slice(1);
+
+  const statusVariant = tenant.status === 'active' ? 'default' :
+    tenant.status === 'trial' ? 'secondary' : 'destructive';
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold tracking-tight">Subscription</h2>
+        <p className="text-muted-foreground">Manage your plan, billing, and feature access.</p>
+      </div>
+
+      {/* Plan Overview */}
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Current Plan</CardTitle>
+            <CreditCard className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold capitalize">{planLabel}</div>
+            <Badge variant={statusVariant} className="mt-1 capitalize">{tenant.status}</Badge>
+            {isTrial && (
+              <p className="text-xs text-muted-foreground mt-2">
+                {trialDaysLeft > 0 ? `${trialDaysLeft} days remaining` : 'Trial expired'}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Users</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {subData?.active_users || 0} / {tenant.user_limit}
+            </div>
+            <Progress value={userUsagePercent} className="h-2 mt-2" />
+            <p className="text-xs text-muted-foreground mt-1">{userUsagePercent}% used</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Billing Cycle</CardTitle>
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold capitalize">
+              {subData?.billing_interval || 'N/A'}
+            </div>
+            {subData?.current_period_end && (
+              <p className="text-xs text-muted-foreground mt-2">
+                Renews {format(new Date(subData.current_period_end), 'MMM dd, yyyy')}
+              </p>
+            )}
+            {subData && (
+              <p className="text-xs text-muted-foreground">
+                {subData.currency} {subData.price_per_user}/user/mo
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Feature Access */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Shield className="h-5 w-5" />
+            Feature Access
+          </CardTitle>
+          <CardDescription>Features available in your current plan</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
+            {featureFlags.map(flag => {
+              const available = hasFeature(flag.feature_key);
+              const requiredPlan = getRequiredPlan(flag.feature_key);
+
+              return (
+                <div key={flag.feature_key} className="flex items-center justify-between p-2 rounded-lg border">
+                  <div className="flex items-center gap-2">
+                    {available ? (
+                      <CheckCircle className="h-4 w-4 text-green-500" />
+                    ) : (
+                      <Lock className="h-4 w-4 text-muted-foreground" />
+                    )}
+                    <span className={`text-sm ${available ? '' : 'text-muted-foreground'}`}>
+                      {flag.feature_name}
+                    </span>
+                  </div>
+                  {!available && (
+                    <Badge variant="outline" className="text-xs capitalize">
+                      {requiredPlan}
+                    </Badge>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Upgrade CTA */}
+      {tenant.plan !== 'enterprise' && (
+        <Card className="border-primary/20 bg-primary/5">
+          <CardContent className="flex items-center justify-between py-6">
+            <div className="flex items-center gap-3">
+              <Zap className="h-8 w-8 text-primary" />
+              <div>
+                <h3 className="font-semibold">Unlock More Features</h3>
+                <p className="text-sm text-muted-foreground">
+                  Upgrade to access AI tools, advanced analytics, and more.
+                </p>
+              </div>
+            </div>
+            <Button className="gap-2">
+              <ArrowUpCircle className="h-4 w-4" />
+              View Plans
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+};
+
+export default TenantSubscriptionDashboard;
