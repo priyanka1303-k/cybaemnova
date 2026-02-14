@@ -48,6 +48,8 @@ import SAErrorLogs from "./pages/super-admin/SAErrorLogs";
 import SASystemHealth from "./pages/super-admin/SASystemHealth";
 import SAEmailPlatform from "./pages/super-admin/SAEmailPlatform";
 import SASystemAudit from "./pages/super-admin/SASystemAudit";
+import SATenantAdmins from "./pages/super-admin/SATenantAdmins";
+import SAAuditLogs from "./pages/super-admin/SAAuditLogs";
 import ClientLogin from "./pages/client/ClientLogin";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import ClientSubmitDetails from "./pages/client/ClientSubmitDetails";
@@ -122,6 +124,7 @@ const App = () => (
                     {/* Super Admin / Platform routes */}
                     <Route path="/platform-admin" element={<PlatformAdminLogin />} />
                     <Route path="/super-admin" element={<SuperAdminDashboard />} />
+                    <Route path="/super-admin/tenant-admins" element={<SATenantAdmins />} />
                     <Route path="/super-admin/subscriptions" element={<SASubscriptions />} />
                     <Route path="/super-admin/pricing" element={<SAPricingConfig />} />
                     <Route path="/super-admin/overrides" element={<SATenantOverrides />} />
@@ -130,6 +133,7 @@ const App = () => (
                     <Route path="/super-admin/email" element={<SAEmailPlatform />} />
                     <Route path="/super-admin/go-live" element={<GoLiveChecklist />} />
                     <Route path="/super-admin/audit" element={<SASystemAudit />} />
+                    <Route path="/super-admin/audit-logs" element={<SAAuditLogs />} />
                     <Route path="/super-admin/settings" element={<SAPlatformSettings />} />
                     <Route path="/system-health" element={<SystemHealth />} />
                     <Route path="/go-live" element={<GoLiveChecklist />} />
