@@ -12319,6 +12319,68 @@ export type Database = {
           },
         ]
       }
+      role_module_permissions: {
+        Row: {
+          can_approve: boolean
+          can_bulk_update: boolean
+          can_create: boolean
+          can_delete: boolean
+          can_edit: boolean
+          can_execute_ai: boolean
+          can_export: boolean
+          can_view: boolean
+          created_at: string
+          id: string
+          module_key: string
+          module_label: string
+          role_id: string
+          tenant_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          can_approve?: boolean
+          can_bulk_update?: boolean
+          can_create?: boolean
+          can_delete?: boolean
+          can_edit?: boolean
+          can_execute_ai?: boolean
+          can_export?: boolean
+          can_view?: boolean
+          created_at?: string
+          id?: string
+          module_key: string
+          module_label: string
+          role_id: string
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          can_approve?: boolean
+          can_bulk_update?: boolean
+          can_create?: boolean
+          can_delete?: boolean
+          can_edit?: boolean
+          can_execute_ai?: boolean
+          can_export?: boolean
+          can_view?: boolean
+          created_at?: string
+          id?: string
+          module_key?: string
+          module_label?: string
+          role_id?: string
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_module_permissions_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "custom_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       role_templates: {
         Row: {
           created_at: string | null
