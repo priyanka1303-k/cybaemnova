@@ -16528,7 +16528,7 @@ export type Database = {
         | "payment_received"
         | "website_live"
         | "interested_followup"
-      tenant_plan: "free" | "starter" | "professional" | "enterprise"
+      tenant_plan: "free" | "starter" | "professional" | "enterprise" | "trial"
       tenant_status:
         | "active"
         | "suspended"
@@ -16935,7 +16935,7 @@ export const Constants = {
         "website_live",
         "interested_followup",
       ],
-      tenant_plan: ["free", "starter", "professional", "enterprise"],
+      tenant_plan: ["free", "starter", "professional", "enterprise", "trial"],
       tenant_status: [
         "active",
         "suspended",
