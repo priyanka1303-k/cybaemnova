@@ -50,6 +50,7 @@ import SAEmailPlatform from "./pages/super-admin/SAEmailPlatform";
 import SASystemAudit from "./pages/super-admin/SASystemAudit";
 import SATenantAdmins from "./pages/super-admin/SATenantAdmins";
 import SAAuditLogs from "./pages/super-admin/SAAuditLogs";
+import TenantSubscriptionDashboard from "./pages/TenantSubscriptionDashboard";
 import ClientLogin from "./pages/client/ClientLogin";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import ClientSubmitDetails from "./pages/client/ClientSubmitDetails";
@@ -121,6 +122,7 @@ const App = () => (
                     <Route path="/audit-logs" element={<AuditLogs />} />
                     <Route path="/settings" element={<Settings />} />
                     <Route path="/billing" element={<Billing />} />
+                    <Route path="/subscription" element={<TenantSubscriptionDashboard />} />
                     {/* Super Admin / Platform routes */}
                     <Route path="/platform-admin" element={<PlatformAdminLogin />} />
                     <Route path="/super-admin" element={<SuperAdminDashboard />} />
