@@ -10016,7 +10016,7 @@ export type Database = {
           salary: number | null
           services_owned: string[] | null
           start_date: string | null
-          tenant_id: string
+          tenant_id: string | null
           timezone: string | null
           updated_at: string
           user_status: string | null
@@ -10057,7 +10057,7 @@ export type Database = {
           salary?: number | null
           services_owned?: string[] | null
           start_date?: string | null
-          tenant_id: string
+          tenant_id?: string | null
           timezone?: string | null
           updated_at?: string
           user_status?: string | null
@@ -10098,7 +10098,7 @@ export type Database = {
           salary?: number | null
           services_owned?: string[] | null
           start_date?: string | null
-          tenant_id?: string
+          tenant_id?: string | null
           timezone?: string | null
           updated_at?: string
           user_status?: string | null
