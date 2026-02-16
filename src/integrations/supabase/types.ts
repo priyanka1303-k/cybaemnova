@@ -8455,6 +8455,7 @@ export type Database = {
           converted_at: string | null
           created_at: string
           created_by: string | null
+          created_by_role: string | null
           deleted_at: string | null
           deleted_by: string | null
           disqualification_reason: string | null
@@ -8479,6 +8480,7 @@ export type Database = {
           lead_source: Database["public"]["Enums"]["lead_source"]
           mobile: string
           next_followup_date: string | null
+          partner_id: string | null
           quotation_owner_id: string | null
           quotation_requested: boolean | null
           raw_source_payload: Json | null
@@ -8513,6 +8515,7 @@ export type Database = {
           converted_at?: string | null
           created_at?: string
           created_by?: string | null
+          created_by_role?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
           disqualification_reason?: string | null
@@ -8537,6 +8540,7 @@ export type Database = {
           lead_source: Database["public"]["Enums"]["lead_source"]
           mobile: string
           next_followup_date?: string | null
+          partner_id?: string | null
           quotation_owner_id?: string | null
           quotation_requested?: boolean | null
           raw_source_payload?: Json | null
@@ -8571,6 +8575,7 @@ export type Database = {
           converted_at?: string | null
           created_at?: string
           created_by?: string | null
+          created_by_role?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
           disqualification_reason?: string | null
@@ -8595,6 +8600,7 @@ export type Database = {
           lead_source?: Database["public"]["Enums"]["lead_source"]
           mobile?: string
           next_followup_date?: string | null
+          partner_id?: string | null
           quotation_owner_id?: string | null
           quotation_requested?: boolean | null
           raw_source_payload?: Json | null
@@ -16465,6 +16471,7 @@ export type Database = {
         | "super_admin"
         | "founder"
         | "accounts"
+        | "lead_partner"
       backup_status: "pending" | "in_progress" | "completed" | "failed"
       backup_type: "manual" | "scheduled"
       badge_type:
@@ -16857,6 +16864,7 @@ export const Constants = {
         "super_admin",
         "founder",
         "accounts",
+        "lead_partner",
       ],
       backup_status: ["pending", "in_progress", "completed", "failed"],
       backup_type: ["manual", "scheduled"],

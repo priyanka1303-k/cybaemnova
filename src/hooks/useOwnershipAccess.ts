@@ -22,6 +22,9 @@ export const useOwnershipAccess = () => {
   // Check if user is delivery
   const isDelivery = role === 'delivery';
   
+  // Check if user is lead partner
+  const isLeadPartner = role === 'lead_partner';
+  
   // Check if user can export data
   const canExportData = role === 'admin';
   
@@ -56,6 +59,7 @@ export const useOwnershipAccess = () => {
     isBranchManager,
     isSalesExecutive,
     isDelivery,
+    isLeadPartner,
     canExportData,
     canSeeRevenue,
     canSeeLeaderboard,
