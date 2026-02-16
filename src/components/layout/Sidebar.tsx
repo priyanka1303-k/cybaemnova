@@ -205,51 +205,77 @@ const Sidebar: React.FC = () => {
         </Link>
       </div>
 
-      {/* Grouped Navigation */}
-      <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto">
-        {navGroups.map(group => {
-          const visibleItems = group.items.filter(isItemVisible);
-          if (visibleItems.length === 0) return null;
+      {/* Lead Partner: simplified direct links */}
+      {role === 'lead_partner' ? (
+        <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto">
+          <Link
+            to="/leads"
+            className={cn(
+              'sidebar-link',
+              isActive('/leads') && 'sidebar-link-active'
+            )}
+          >
+            <ClipboardList className="w-4 h-4" />
+            <span className="text-sm font-medium">My Leads</span>
+          </Link>
+          <Link
+            to="/leads?action=add"
+            className={cn(
+              'sidebar-link',
+              location.search === '?action=add' && isActive('/leads') && 'sidebar-link-active'
+            )}
+          >
+            <FileText className="w-4 h-4" />
+            <span className="text-sm font-medium">Add Lead</span>
+          </Link>
+        </nav>
+      ) : (
+        /* Grouped Navigation */
+        <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto">
+          {navGroups.map(group => {
+            const visibleItems = group.items.filter(isItemVisible);
+            if (visibleItems.length === 0) return null;
 
-          const isOpen = openGroups.has(group.label);
-          const hasActiveChild = visibleItems.some(i => isActive(i.path));
+            const isOpen = openGroups.has(group.label);
+            const hasActiveChild = visibleItems.some(i => isActive(i.path));
 
-          return (
-            <Collapsible key={group.label} open={isOpen} onOpenChange={() => toggleGroup(group.label)}>
-              <CollapsibleTrigger className={cn(
-                'flex items-center justify-between w-full px-3 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors',
-                hasActiveChild
-                  ? 'text-sidebar-primary'
-                  : 'text-sidebar-foreground/50 hover:text-sidebar-foreground/80'
-              )}>
-                <div className="flex items-center gap-2">
-                  <group.icon className="w-3.5 h-3.5" />
-                  <span>{group.label}</span>
-                </div>
-                <ChevronDown className={cn(
-                  'w-3 h-3 transition-transform duration-200',
-                  isOpen && 'rotate-180'
-                )} />
-              </CollapsibleTrigger>
-              <CollapsibleContent className="space-y-0.5 pb-1">
-                {visibleItems.map(item => (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className={cn(
-                      'sidebar-link pl-8 py-1.5 text-sm',
-                      isActive(item.path) && 'sidebar-link-active'
-                    )}
-                  >
-                    <item.icon className="w-4 h-4" />
-                    <span className="font-medium">{item.label}</span>
-                  </Link>
-                ))}
-              </CollapsibleContent>
-            </Collapsible>
-          );
-        })}
-      </nav>
+            return (
+              <Collapsible key={group.label} open={isOpen} onOpenChange={() => toggleGroup(group.label)}>
+                <CollapsibleTrigger className={cn(
+                  'flex items-center justify-between w-full px-3 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors',
+                  hasActiveChild
+                    ? 'text-sidebar-primary'
+                    : 'text-sidebar-foreground/50 hover:text-sidebar-foreground/80'
+                )}>
+                  <div className="flex items-center gap-2">
+                    <group.icon className="w-3.5 h-3.5" />
+                    <span>{group.label}</span>
+                  </div>
+                  <ChevronDown className={cn(
+                    'w-3 h-3 transition-transform duration-200',
+                    isOpen && 'rotate-180'
+                  )} />
+                </CollapsibleTrigger>
+                <CollapsibleContent className="space-y-0.5 pb-1">
+                  {visibleItems.map(item => (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      className={cn(
+                        'sidebar-link pl-8 py-1.5 text-sm',
+                        isActive(item.path) && 'sidebar-link-active'
+                      )}
+                    >
+                      <item.icon className="w-4 h-4" />
+                      <span className="font-medium">{item.label}</span>
+                    </Link>
+                  ))}
+                </CollapsibleContent>
+              </Collapsible>
+            );
+          })}
+        </nav>
+      )}
 
       {/* Footer */}
       <div className="px-3 py-3 border-t border-sidebar-border">
