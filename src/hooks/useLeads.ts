@@ -1,20 +1,31 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 
 export const useLeads = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { role } = useAuth();
 
   const { data: leads = [], isLoading, error } = useQuery({
     queryKey: ['leads'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from('leads')
         .select('*')
-        .eq('is_archived', false) // Filter out archived leads
+        .eq('is_archived', false)
         .order('created_at', { ascending: false });
 
+      // Lead partners only see their own leads (enforced by RLS too)
+      if (role === 'lead_partner') {
+        const { data: userData } = await supabase.auth.getUser();
+        if (userData.user) {
+          query = query.eq('partner_id', userData.user.id);
+        }
+      }
+
+      const { data, error } = await query;
       if (error) throw error;
       return data;
     },
@@ -25,11 +36,22 @@ export const useLeads = () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
 
+      // Check if user is lead_partner
+      const { data: userRoleData } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', userData.user.id)
+        .single();
+
+      const isPartner = userRoleData?.role === 'lead_partner';
+
       const { data, error } = await supabase
         .from('leads')
         .insert({ 
           ...leadData, 
-          sales_executive_id: userData.user.id,
+          sales_executive_id: isPartner ? userData.user.id : userData.user.id,
+          partner_id: isPartner ? userData.user.id : (leadData.partner_id || null),
+          created_by_role: userRoleData?.role || null,
           client_id: leadData.client_id || null,
         })
         .select()

@@ -112,6 +112,7 @@ const defaultNavByRole: Record<string, string[]> = {
   delivery: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/team-directory'],
   sales_executive: ['/dashboard', '/prospects', '/calling', '/leads', '/closures', '/tasks', '/team-directory'],
   client: ['/dashboard'],
+  lead_partner: ['/dashboard', '/leads'],
 };
 
 const Sidebar: React.FC = () => {
@@ -125,6 +126,11 @@ const Sidebar: React.FC = () => {
   const isItemVisible = (item: NavItem): boolean => {
     if (role === 'admin') {
       return true;
+    }
+
+    // SECURITY: Lead Partner can only see leads
+    if (role === 'lead_partner') {
+      return item.path === '/leads';
     }
 
     // SECURITY: Hide clients from non-admin
