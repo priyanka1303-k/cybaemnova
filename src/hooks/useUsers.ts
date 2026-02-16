@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
-export type AppRole = 'admin' | 'sales_executive' | 'delivery' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts';
+export type AppRole = 'admin' | 'sales_executive' | 'delivery' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner';
 
 export interface UserWithRole {
   id: string;
@@ -27,6 +27,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   super_admin: 'Super Admin',
   founder: 'Founder',
   accounts: 'Accounts',
+  lead_partner: 'Lead Partner',
 };
 
 /** Tenant-visible roles (excludes super_admin) */
@@ -38,6 +39,7 @@ export const TENANT_ROLE_OPTIONS: Partial<Record<AppRole, string>> = {
   client: 'Client',
   founder: 'Founder',
   accounts: 'Accounts',
+  lead_partner: 'Lead Partner',
 };
 
 export const useUsers = () => {
