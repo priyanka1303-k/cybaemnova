@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { useLeads } from '@/hooks/useLeads';
+import { useAuth } from '@/contexts/AuthContext';
 import { useOwnershipAccess } from '@/hooks/useOwnershipAccess';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,8 @@ import { useBulkDelete } from '@/hooks/useBulkDelete';
 
 const Leads: React.FC = () => {
   const { leads, isLoading, updateLead } = useLeads();
+  const { role } = useAuth();
+  const isPartner = role === 'lead_partner';
   const { getLeadsPageTitle, canViewAllData } = useOwnershipAccess();
   const bulkDelete = useBulkDelete('leads');
   const { tagsByEntity } = useEntityTags('leads');
@@ -137,7 +140,7 @@ const Leads: React.FC = () => {
   ], []);
 
   return (
-    <MainLayout allowedRoles={['admin', 'sales_executive', 'branch_manager']}>
+    <MainLayout allowedRoles={['admin', 'sales_executive', 'branch_manager', 'lead_partner']}>
       <div className="flex justify-between items-center mb-4">
         <div>
           <h1 className="page-header flex items-center gap-2">
@@ -241,10 +244,12 @@ const Leads: React.FC = () => {
                       <Button size="sm" variant="ghost" onClick={() => setSelectedLead(lead)} title="View Details">
                         <Eye className="w-4 h-4" />
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setEditingLead(lead)} title="Edit Lead">
-                        <Pencil className="w-4 h-4" />
-                      </Button>
-                      {lead.call_status !== 'closed' && lead.call_status !== 'lost' && (
+                      {!isPartner && (
+                        <Button size="sm" variant="ghost" onClick={() => setEditingLead(lead)} title="Edit Lead">
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                      )}
+                      {!isPartner && lead.call_status !== 'closed' && lead.call_status !== 'lost' && (
                         <Button 
                           size="sm" variant="ghost"
                           className="text-green-600 hover:text-green-700"
@@ -300,17 +305,19 @@ const Leads: React.FC = () => {
         />
       )}
 
-      <BulkActionBar
-        selectedIds={bulkDelete.selectedIds}
-        entityType="leads"
-        tableName="leads"
-        onClear={bulkDelete.clearSelection}
-        onDelete={() => bulkDelete.softDelete.mutate(Array.from(bulkDelete.selectedIds))}
-        isDeleting={bulkDelete.softDelete.isPending}
-        canDelete={bulkDelete.canDelete}
-        actions={bulkActions}
-        queryKeyToInvalidate={['leads']}
-      />
+      {!isPartner && (
+        <BulkActionBar
+          selectedIds={bulkDelete.selectedIds}
+          entityType="leads"
+          tableName="leads"
+          onClear={bulkDelete.clearSelection}
+          onDelete={() => bulkDelete.softDelete.mutate(Array.from(bulkDelete.selectedIds))}
+          isDeleting={bulkDelete.softDelete.isPending}
+          canDelete={bulkDelete.canDelete}
+          actions={bulkActions}
+          queryKeyToInvalidate={['leads']}
+        />
+      )}
     </MainLayout>
   );
 };
