@@ -8456,6 +8456,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           created_by_role: string | null
+          created_by_user_id: string | null
           deleted_at: string | null
           deleted_by: string | null
           disqualification_reason: string | null
@@ -8516,6 +8517,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           created_by_role?: string | null
+          created_by_user_id?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
           disqualification_reason?: string | null
@@ -8576,6 +8578,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           created_by_role?: string | null
+          created_by_user_id?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
           disqualification_reason?: string | null
