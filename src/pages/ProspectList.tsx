@@ -24,7 +24,7 @@ import {
   Bot,
   RefreshCw,
 } from 'lucide-react';
-import { useCallLists, useProspects, PROSPECT_STATUS_LABELS, PROSPECT_SOURCE_LABELS, type ProspectSource } from '@/hooks/useProspects';
+import { useCallLists, useProspects, PROSPECT_STATUS_LABELS, type ProspectSource } from '@/hooks/useProspects';
 import { CreateCallListDialog } from '@/components/prospects/CreateCallListDialog';
 import { AddProspectDialog } from '@/components/prospects/AddProspectDialog';
 import { ImportProspectsDialog } from '@/components/prospects/ImportProspectsDialog';
@@ -211,9 +211,13 @@ const ProspectList: React.FC = () => {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Sources</SelectItem>
-                      {Object.entries(PROSPECT_SOURCE_LABELS).map(([value, label]) => (
-                        <SelectItem key={value} value={value}>{label}</SelectItem>
-                      ))}
+                      <SelectItem value="manual">Manual Entry</SelectItem>
+                      <SelectItem value="ai_auto_discovery">AI Discovery</SelectItem>
+                      <SelectItem value="excel_upload">Excel Upload</SelectItem>
+                      <SelectItem value="csv_upload">CSV Upload</SelectItem>
+                      <SelectItem value="chrome_extension">Chrome Extension</SelectItem>
+                      <SelectItem value="campaign">Campaign</SelectItem>
+                      <SelectItem value="api">API</SelectItem>
                     </SelectContent>
                   </Select>
                   <Select value={statusFilter} onValueChange={setStatusFilter}>

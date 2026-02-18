@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { getDiscoveredProspects, getDiscoveryConfig, type DiscoveredProspect } from '@/lib/discoveryStorage';
+import { getDiscoveredProspects, type DiscoveredProspect } from '@/lib/discoveryStorage';
 import { useAuth } from '@/contexts/AuthContext';
 
 /**
@@ -21,20 +21,24 @@ export const useAIDiscoverySync = () => {
       const localProspects = getDiscoveredProspects();
       if (localProspects.length === 0) return;
 
-      // Get existing AI prospects from DB to avoid duplicates
+      // Get existing AI prospects from DB to avoid duplicates (check by name+city OR email)
       const { data: existing } = await supabase
         .from('prospects')
-        .select('business_name, city')
+        .select('business_name, city, email')
         .eq('source', 'ai_auto_discovery');
 
-      const existingKeys = new Set(
+      const existingNameCityKeys = new Set(
         (existing || []).map(p => `${p.business_name?.toLowerCase()}|${(p.city || '').toLowerCase()}`)
+      );
+      const existingEmails = new Set(
+        (existing || []).map(p => p.email?.toLowerCase()).filter(Boolean)
       );
 
       // Filter to only new prospects
       const newProspects = localProspects.filter(p => {
-        const key = `${p.company_name.toLowerCase()}|${(p.city || '').toLowerCase()}`;
-        return !existingKeys.has(key);
+        const nameKey = `${p.company_name.toLowerCase()}|${(p.city || '').toLowerCase()}`;
+        const emailKey = p.primary_contact_email?.toLowerCase();
+        return !existingNameCityKeys.has(nameKey) && !(emailKey && existingEmails.has(emailKey));
       });
 
       if (newProspects.length === 0) return;
@@ -56,11 +60,14 @@ export const useAIDiscoverySync = () => {
           notes: p.ai_research_summary,
           status: 'not_called' as const,
           call_list_id: null,
+          ai_score: p.lead_score,
+          intent_signal: p.intent_level,
+          created_by_user_id: user.id,
         }));
 
         const { data, error } = await supabase
           .from('prospects')
-          .insert(rows)
+          .insert(rows as any)
           .select('id');
 
         if (error) {
@@ -72,7 +79,6 @@ export const useAIDiscoverySync = () => {
 
       if (totalInserted > 0) {
         console.log(`[AIDiscoverySync] Synced ${totalInserted} AI prospects to DB`);
-        // Invalidate prospect queries to refresh UI
         queryClient.invalidateQueries({ queryKey: ['prospects'] });
         queryClient.invalidateQueries({ queryKey: ['call_lists'] });
       }
@@ -85,7 +91,7 @@ export const useAIDiscoverySync = () => {
 
   // Sync on mount
   useEffect(() => {
-    const timer = setTimeout(syncProspects, 3000); // Delay to let auth settle
+    const timer = setTimeout(syncProspects, 3000);
     return () => clearTimeout(timer);
   }, [syncProspects]);
 
