@@ -10808,6 +10808,7 @@ export type Database = {
       }
       prospects: {
         Row: {
+          ai_score: number | null
           assigned_sales_executive_id: string | null
           business_name: string
           call_attempt_count: number
@@ -10817,11 +10818,14 @@ export type Database = {
           converted_at: string | null
           converted_lead_id: string | null
           created_at: string
+          created_by_user_id: string | null
           deleted_at: string | null
           deleted_by: string | null
           email: string | null
           id: string
           industry_id: string | null
+          intent_signal: string | null
+          is_converted: boolean | null
           is_locked: boolean
           last_call_date: string | null
           mobile: string
@@ -10831,10 +10835,12 @@ export type Database = {
           source: Database["public"]["Enums"]["prospect_source"]
           source_detail: string | null
           status: Database["public"]["Enums"]["prospect_status"]
+          tags: string[] | null
           tenant_id: string
           updated_at: string
         }
         Insert: {
+          ai_score?: number | null
           assigned_sales_executive_id?: string | null
           business_name: string
           call_attempt_count?: number
@@ -10844,11 +10850,14 @@ export type Database = {
           converted_at?: string | null
           converted_lead_id?: string | null
           created_at?: string
+          created_by_user_id?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
           email?: string | null
           id?: string
           industry_id?: string | null
+          intent_signal?: string | null
+          is_converted?: boolean | null
           is_locked?: boolean
           last_call_date?: string | null
           mobile: string
@@ -10858,10 +10867,12 @@ export type Database = {
           source?: Database["public"]["Enums"]["prospect_source"]
           source_detail?: string | null
           status?: Database["public"]["Enums"]["prospect_status"]
+          tags?: string[] | null
           tenant_id?: string
           updated_at?: string
         }
         Update: {
+          ai_score?: number | null
           assigned_sales_executive_id?: string | null
           business_name?: string
           call_attempt_count?: number
@@ -10871,11 +10882,14 @@ export type Database = {
           converted_at?: string | null
           converted_lead_id?: string | null
           created_at?: string
+          created_by_user_id?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
           email?: string | null
           id?: string
           industry_id?: string | null
+          intent_signal?: string | null
+          is_converted?: boolean | null
           is_locked?: boolean
           last_call_date?: string | null
           mobile?: string
@@ -10885,6 +10899,7 @@ export type Database = {
           source?: Database["public"]["Enums"]["prospect_source"]
           source_detail?: string | null
           status?: Database["public"]["Enums"]["prospect_status"]
+          tags?: string[] | null
           tenant_id?: string
           updated_at?: string
         }

@@ -60,6 +60,12 @@ export interface Prospect {
   is_locked: boolean;
   created_at: string;
   updated_at: string;
+  deleted_at: string | null;
+  ai_score: number | null;
+  intent_signal: string | null;
+  created_by_user_id: string | null;
+  tags: string[] | null;
+  is_converted: boolean;
   call_list?: CallList;
   assigned_user?: { full_name: string };
   industry?: { name: string };
@@ -114,7 +120,7 @@ export const PROSPECT_SOURCE_LABELS: Record<ProspectSource, string> = {
   manual: 'Manual Entry',
   campaign: 'Campaign',
   api: 'API',
-  ai_auto_discovery: 'AI Auto Discovery',
+  ai_auto_discovery: 'AI Discovery',
   chrome_extension: 'Chrome Extension',
   csv_upload: 'CSV Upload',
 };
@@ -243,23 +249,25 @@ export const useProspects = (callListId?: string) => {
   const { role, user } = useAuth();
 
   const { data: prospects = [], isLoading } = useQuery({
-    queryKey: ['prospects', callListId],
+    queryKey: ['prospects', callListId, role, user?.id],
     queryFn: async () => {
       let query = supabase
         .from('prospects')
         .select('*')
+        .is('deleted_at', null)
         .order('created_at', { ascending: false });
 
-      // When filtering by call list, only show that list's prospects
-      // When no list selected (null), show ALL prospects including AI-discovered ones with null call_list_id
+      // Filter by call list when explicitly selected
       if (callListId) {
         query = query.eq('call_list_id', callListId);
       }
 
-      // Non-admin users only see their assigned prospects
-      if (role !== 'admin' && role !== 'branch_manager' && user?.id) {
-        query = query.eq('assigned_sales_executive_id', user.id);
+      // lead_partner: only see their own submitted prospects
+      if (role === 'lead_partner' && user?.id) {
+        query = query.eq('created_by_user_id', user.id);
       }
+      // Sales executive: see assigned + AI-discovered unassigned (RLS handles this)
+      // Admin/branch_manager: see all (RLS handles this)
 
       const { data, error } = await query;
       if (error) throw error;
@@ -315,6 +323,7 @@ export const useProspects = (callListId?: string) => {
         throw new Error('Prospect with this mobile number already exists in this list');
       }
 
+      const { data: authData } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from('prospects')
         .insert({
@@ -328,7 +337,8 @@ export const useProspects = (callListId?: string) => {
           assigned_sales_executive_id: prospectData.assigned_sales_executive_id,
           notes: prospectData.notes,
           source: prospectData.source || 'manual',
-        })
+          created_by_user_id: authData.user?.id || null,
+        } as any)
         .select()
         .single();
 
@@ -347,9 +357,11 @@ export const useProspects = (callListId?: string) => {
 
   const updateProspect = useMutation({
     mutationFn: async ({ id, ...prospectData }: Partial<Prospect> & { id: string }) => {
+      // Strip computed/joined fields before update
+      const { call_list, assigned_user, industry, ...updateFields } = prospectData as any;
       const { data, error } = await supabase
         .from('prospects')
-        .update(prospectData)
+        .update(updateFields as any)
         .eq('id', id)
         .select()
         .single();
@@ -386,8 +398,8 @@ export const useProspects = (callListId?: string) => {
           mobile: p.mobile,
           email: p.email,
           city: p.city,
-          source: p.source || 'excel_upload',
-        })))
+          source: (p.source || 'excel_upload') as any,
+        })) as any)
         .select();
 
       if (error) throw error;
