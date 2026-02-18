@@ -82,6 +82,8 @@ export interface CreateQuotationData {
   discount_amount?: number;
   discount_percent?: number;
   tax_amount?: number;
+  tax_percent?: number;
+  total_amount?: number;
   currency?: string;
   quotation_owner_id?: string;
   share_with_client?: boolean;
@@ -130,12 +132,18 @@ export const useQuotations = (leadId?: string, closureId?: string, clientId?: st
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
 
+      // Strip tax_percent as it's not a DB column - it's only used for calculation
+      const { tax_percent, ...restData } = quotationData;
+
+      const { data: tenantProfile } = await supabase.from('profiles').select('tenant_id').eq('id', userData.user.id).single();
+
       const insertData = {
-        ...quotationData,
-        services: quotationData.services as unknown as Json,
-        line_items: quotationData.line_items as unknown as Json,
+        ...restData,
+        services: restData.services as unknown as Json,
+        line_items: restData.line_items as unknown as Json,
         created_by: userData.user.id,
-        quotation_owner_id: quotationData.quotation_owner_id || userData.user.id,
+        quotation_owner_id: restData.quotation_owner_id || userData.user.id,
+        tenant_id: tenantProfile?.tenant_id ?? '',
       };
 
       const { data, error } = await supabase
@@ -177,10 +185,13 @@ export const useQuotations = (leadId?: string, closureId?: string, clientId?: st
         .eq('id', id)
         .single();
 
+      // Strip tax_percent as it's not a DB column
+      const { tax_percent: _tp, ...restUpdate } = updateData;
+
       const updatePayload = {
-        ...updateData,
-        services: updateData.services as unknown as Json,
-        line_items: updateData.line_items as unknown as Json,
+        ...restUpdate,
+        services: restUpdate.services as unknown as Json,
+        line_items: restUpdate.line_items as unknown as Json,
       };
 
       const { data, error } = await supabase

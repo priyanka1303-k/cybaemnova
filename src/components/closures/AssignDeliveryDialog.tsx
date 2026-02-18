@@ -66,11 +66,13 @@ const AssignDeliveryDialog: React.FC<AssignDeliveryDialogProps> = ({ closure, sl
           deliverySlaId = existingSla.id;
         } else {
           // Create new SLA record
+          const { data: tenantProfile } = await supabase.from('profiles').select('tenant_id').eq('id', (await supabase.auth.getUser()).data.user?.id ?? '').single();
           const { data: newSla, error: createError } = await supabase
             .from('delivery_sla')
             .insert({
               closure_id: closure.id,
               payment_received: closure.payment_status === 'received',
+              tenant_id: tenantProfile?.tenant_id ?? '',
             })
             .select()
             .single();

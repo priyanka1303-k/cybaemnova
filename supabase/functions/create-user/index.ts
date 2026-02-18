@@ -29,15 +29,10 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     
-    // Create admin client with service role
     const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
-      auth: {
-        autoRefreshToken: false,
-        persistSession: false,
-      },
+      auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    // Verify the requesting user is an admin
     // Verify the requesting user is an admin
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
@@ -57,19 +52,22 @@ serve(async (req) => {
       );
     }
 
+    // Check if user has admin or super_admin role
     const { data: roleData } = await supabaseAdmin
       .from("user_roles")
       .select("role")
       .eq("user_id", requestingUser.id)
-      .single();
+      .in("role", ["admin", "super_admin"]);
 
-    if (roleData?.role !== "admin") {
+    const isAdmin = roleData && roleData.length > 0;
+    if (!isAdmin) {
       return new Response(
         JSON.stringify({ error: "Only admins can create users" }),
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
+    const payload: CreateUserPayload = await req.json();
     console.log("Received create user payload:", { ...payload, password: "[REDACTED]" });
 
     // Validate required fields
@@ -80,7 +78,6 @@ serve(async (req) => {
       );
     }
 
-    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(payload.email)) {
       return new Response(
@@ -89,12 +86,44 @@ serve(async (req) => {
       );
     }
 
-    // Validate password length
     if (payload.password.length < 8) {
       return new Response(
         JSON.stringify({ error: "Password must be at least 8 characters" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
+    }
+
+    // ====================================================
+    // USER LIMIT ENFORCEMENT
+    // ====================================================
+    // Get the requesting user's tenant
+    const { data: membership } = await supabaseAdmin
+      .from("tenant_memberships")
+      .select("tenant_id")
+      .eq("user_id", requestingUser.id)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (membership?.tenant_id) {
+      // Check tenant user limit using the security definer function
+      const { data: limitCheck } = await supabaseAdmin.rpc("check_tenant_user_limit", {
+        _tenant_id: membership.tenant_id,
+      });
+
+      if (limitCheck && !limitCheck.allowed) {
+        console.log("User limit check failed:", limitCheck);
+        return new Response(
+          JSON.stringify({
+            error: limitCheck.reason || "Cannot create user",
+            code: "USER_LIMIT_EXCEEDED",
+            current_users: limitCheck.current_users,
+            max_users: limitCheck.max_users,
+            plan: limitCheck.plan,
+            status: limitCheck.status,
+          }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
     }
 
     // Check if email already exists
@@ -115,7 +144,7 @@ serve(async (req) => {
     const { data: authData, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email: payload.email.toLowerCase(),
       password: payload.password,
-      email_confirm: true, // Auto-confirm email
+      email_confirm: true,
       user_metadata: {
         full_name: payload.full_name,
         role: payload.role,
@@ -133,7 +162,7 @@ serve(async (req) => {
     const newUserId = authData.user.id;
     console.log("Created auth user with ID:", newUserId);
 
-    // Update profile with additional fields
+    // Update profile with additional fields + tenant_id
     const profileUpdate: Record<string, any> = {
       mobile: payload.mobile || null,
       branch_id: payload.branch_id || null,
@@ -142,19 +171,15 @@ serve(async (req) => {
       user_status: 'active',
     };
 
-    // Add optional fields if provided
-    if (payload.pod) {
-      profileUpdate.pod = payload.pod;
+    // Set tenant_id from requesting admin's tenant
+    if (membership?.tenant_id) {
+      profileUpdate.tenant_id = membership.tenant_id;
     }
-    if (payload.reports_to) {
-      profileUpdate.reports_to = payload.reports_to;
-    }
-    if (payload.primary_team_id) {
-      profileUpdate.primary_team_id = payload.primary_team_id;
-    }
-    if (payload.start_date) {
-      profileUpdate.start_date = payload.start_date;
-    }
+
+    if (payload.pod) profileUpdate.pod = payload.pod;
+    if (payload.reports_to) profileUpdate.reports_to = payload.reports_to;
+    if (payload.primary_team_id) profileUpdate.primary_team_id = payload.primary_team_id;
+    if (payload.start_date) profileUpdate.start_date = payload.start_date;
 
     const { error: profileError } = await supabaseAdmin
       .from("profiles")
@@ -163,10 +188,9 @@ serve(async (req) => {
 
     if (profileError) {
       console.error("Profile update error:", profileError);
-      // Don't fail the whole operation, just log it
     }
 
-    // Update user role (trigger already creates default role, we just update it)
+    // Update user role
     const roleToSet = payload.role || 'sales_executive';
     const { error: roleError } = await supabaseAdmin
       .from("user_roles")
@@ -174,14 +198,24 @@ serve(async (req) => {
       .eq("user_id", newUserId);
 
     if (roleError) {
-      console.error("Role update error:", roleError);
-      // Try to insert if update failed (race condition with trigger)
       const { error: roleInsertError } = await supabaseAdmin
         .from("user_roles")
         .insert({ user_id: newUserId, role: roleToSet });
-      
-      if (roleInsertError) {
-        console.error("Role insert error:", roleInsertError);
+      if (roleInsertError) console.error("Role insert error:", roleInsertError);
+    }
+
+    // Create tenant membership for new user
+    if (membership?.tenant_id) {
+      const { error: membershipError } = await supabaseAdmin
+        .from("tenant_memberships")
+        .insert({
+          tenant_id: membership.tenant_id,
+          user_id: newUserId,
+          is_owner: false,
+          is_active: true,
+        });
+      if (membershipError) {
+        console.error("Membership creation error:", membershipError);
       }
     }
 

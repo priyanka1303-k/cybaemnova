@@ -20,6 +20,7 @@ import { SearchAnalyticsTab } from '@/components/settings/SearchAnalyticsTab';
 import QuotationSettingsTab from '@/components/settings/QuotationSettingsTab';
 import AutoDiscoverySettingsTab from '@/components/settings/AutoDiscoverySettingsTab';
 import DataExportTab from '@/components/settings/DataExportTab';
+import DeletedRecordsRecovery from '@/components/settings/DeletedRecordsRecovery';
 import AccountDeletionCard from '@/components/settings/AccountDeletionCard';
 import AICreditsUsageCard from '@/components/settings/AICreditsUsageCard';
 import SessionSecurityCard from '@/components/settings/SessionSecurityCard';
@@ -162,6 +163,7 @@ const Settings = () => {
           <TabsContent value="data-management">
             <div className="space-y-6">
               <DataManagementTab />
+              <DeletedRecordsRecovery />
               <DataExportTab />
               <AICreditsUsageCard />
               <SessionSecurityCard />

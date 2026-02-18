@@ -1,4 +1,5 @@
 import React from 'react';
+import { AIDealCoach } from '@/components/ai/AIDealCoach';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -75,13 +76,18 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
           )}
 
           <Tabs defaultValue="details">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-6">
               <TabsTrigger value="details">Details</TabsTrigger>
+              <TabsTrigger value="ai-coach">AI Coach</TabsTrigger>
               <TabsTrigger value="quotations">Quotations</TabsTrigger>
               <TabsTrigger value="proformas">Proformas</TabsTrigger>
               <TabsTrigger value="invoices">Invoice</TabsTrigger>
               <TabsTrigger value="sop">Billing SOP</TabsTrigger>
             </TabsList>
+
+            <TabsContent value="ai-coach" className="mt-4">
+              <AIDealCoach closure={closure} />
+            </TabsContent>
 
             <TabsContent value="details" className="space-y-4 mt-4">
               {/* Business Info */}

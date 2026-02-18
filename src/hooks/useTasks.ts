@@ -24,8 +24,14 @@ export interface Task {
   tenant_id?: string;
   created_at: string;
   updated_at: string;
+  project_id?: string;
+  estimated_hours?: number;
+  is_billable?: boolean;
+  parent_task_id?: string;
+  progress_percent?: number;
   owner?: { full_name: string };
   assigner?: { full_name: string };
+  project?: { project_name: string };
 }
 
 export const useTasks = (filters?: {
@@ -33,6 +39,7 @@ export const useTasks = (filters?: {
   priority?: TaskPriority[];
   linkedEntityType?: string;
   linkedEntityId?: string;
+  projectId?: string;
 }) => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -43,7 +50,8 @@ export const useTasks = (filters?: {
     queryFn: async () => {
       let query = supabase
         .from('tasks')
-        .select('*')
+        .select('*, owner:profiles!tasks_owner_id_fkey(full_name), project:projects!tasks_project_id_fkey(project_name)')
+        .is('parent_task_id', null)
         .order('due_date', { ascending: true, nullsFirst: false });
 
       if (filters?.status?.length) {
@@ -57,6 +65,9 @@ export const useTasks = (filters?: {
       }
       if (filters?.linkedEntityId) {
         query = query.eq('linked_entity_id', filters.linkedEntityId);
+      }
+      if (filters?.projectId) {
+        query = query.eq('project_id', filters.projectId);
       }
 
       const { data, error } = await query;
@@ -81,6 +92,9 @@ export const useTasks = (filters?: {
           notes: task.notes,
           owner_id: task.owner_id || user?.id || '',
           assigned_by: user?.id,
+          project_id: task.project_id || null,
+          estimated_hours: task.estimated_hours || null,
+          is_billable: task.is_billable ?? true,
         }])
         .select()
         .single();

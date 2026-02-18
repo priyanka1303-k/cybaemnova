@@ -25,7 +25,7 @@ const QuotationPdfActions: React.FC<QuotationPdfActionsProps> = ({
   const { companyInfo } = useOrganizationSettings();
   const { toast } = useToast();
 
-  const buildPdfData = (): QuotationPdfData => {
+  const buildPdfData = (): QuotationPdfData | null => {
     // Parse line items
     const lineItems = Array.isArray(quotation.line_items) 
       ? (quotation.line_items as any[]).map(item => ({
@@ -41,6 +41,14 @@ const QuotationPdfActions: React.FC<QuotationPdfActionsProps> = ({
       ? (quotation.services as string[])
       : [];
 
+    // Recover tax & discount percents from stored values for display
+    const discountPercent = quotation.discount_percent || 0;
+    const afterDiscount = (quotation.amount || 0) - (quotation.discount_amount || 0);
+    const taxPercent = afterDiscount > 0 && (quotation.tax_amount || 0) > 0
+      ? Math.round(((quotation.tax_amount || 0) / afterDiscount) * 100)
+      : 0;
+
+    // PDF uses STORED values only - no recalculation
     return {
       quotationNumber: quotation.formatted_number || `#${quotation.quotation_number}`,
       title: quotation.title || undefined,
@@ -58,11 +66,13 @@ const QuotationPdfActions: React.FC<QuotationPdfActionsProps> = ({
       
       services,
       lineItems,
-      subtotal: quotation.amount,
-      discountAmount: quotation.discount_amount,
-      taxAmount: quotation.tax_amount,
-      totalAmount: quotation.total_amount,
-      currency: quotation.currency,
+      subtotal: quotation.amount || 0,
+      discountPercent: discountPercent || undefined,
+      discountAmount: quotation.discount_amount || 0,
+      taxPercent: taxPercent || undefined,
+      taxAmount: quotation.tax_amount || 0,
+      totalAmount: quotation.total_amount || 0,
+      currency: quotation.currency || 'INR',
       
       clientNotes: quotation.client_notes || undefined,
       termsConditions: quotation.terms_conditions || undefined,
@@ -72,6 +82,7 @@ const QuotationPdfActions: React.FC<QuotationPdfActionsProps> = ({
   const handlePreview = () => {
     try {
       const data = buildPdfData();
+      if (!data) return; // Integrity check failed
       openQuotationPreview(data);
     } catch (error) {
       toast({
@@ -85,6 +96,7 @@ const QuotationPdfActions: React.FC<QuotationPdfActionsProps> = ({
   const handleDownload = () => {
     try {
       const data = buildPdfData();
+      if (!data) return; // Integrity check failed
       downloadQuotationPdf(data);
       toast({
         title: 'PDF generated',

@@ -1,11 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Checkbox } from '@/components/ui/checkbox';
+import { UnifiedListToolbar } from '@/components/common/UnifiedListToolbar';
+import { useTableFilters } from '@/hooks/useTableFilters';
+import type { FilterConfig } from '@/hooks/useTableFilters';
 import {
   Table,
   TableBody,
@@ -16,7 +19,6 @@ import {
 } from '@/components/ui/table';
 import {
   Users,
-  Search,
   TrendingUp,
   TrendingDown,
   Minus,
@@ -36,6 +38,8 @@ import { CLVCard } from '@/components/clients/CLVCard';
 import { ClientMergeDialog } from '@/components/clients/ClientMergeDialog';
 import { InlineAIButton } from '@/components/ai/InlineAIButton';
 import { format } from 'date-fns';
+import { useBulkDelete } from '@/hooks/useBulkDelete';
+import { BulkDeleteBar } from '@/components/common/BulkDeleteBar';
 
 const Clients: React.FC = () => {
   const { role, user } = useAuth();
@@ -52,9 +56,39 @@ const Clients: React.FC = () => {
   } = useClients();
   
   const { data: duplicates } = useDuplicateClients();
+  const bulkDelete = useBulkDelete('clients');
+  const [dependencies, setDependencies] = useState<any[]>([]);
+  const [blockers, setBlockers] = useState<string[]>([]);
   
-  const [searchQuery, setSearchQuery] = useState('');
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+
+  const filters = useTableFilters({
+    defaultSort: { field: 'business_name', direction: 'asc' },
+    searchableFields: ['business_name', 'mobile', 'email', 'contact_person'],
+  });
+
+  const filterConfigs: FilterConfig[] = useMemo(() => [
+    {
+      field: 'clv_trend',
+      label: 'CLV Trend',
+      type: 'select',
+      options: [
+        { value: 'up', label: 'Trending Up' },
+        { value: 'down', label: 'Trending Down' },
+        { value: 'stable', label: 'Stable' },
+      ],
+    },
+    {
+      field: 'total_revenue_collected',
+      label: 'Revenue',
+      type: 'number',
+    },
+    {
+      field: 'created_at',
+      label: 'Created',
+      type: 'date',
+    },
+  ], []);
   const [mergeDialog, setMergeDialog] = useState<{
     open: boolean;
     clientA: Client | null;
@@ -71,22 +105,16 @@ const Clients: React.FC = () => {
     }
   }, [role, navigate]);
   
+  // Filter clients using unified filters
+  const filteredClients = useMemo(() => {
+    if (!clients) return [];
+    return filters.filterData(clients as any[]) as Client[];
+  }, [clients, filters]);
+
   // Don't render anything for non-admin (extra protection)
   if (role && role !== 'admin') {
     return null;
   }
-
-  // Filter clients
-  const filteredClients = clients?.filter((client) => {
-    if (!searchQuery) return true;
-    const query = searchQuery.toLowerCase();
-    return (
-      client.business_name.toLowerCase().includes(query) ||
-      client.mobile.includes(query) ||
-      client.email?.toLowerCase().includes(query) ||
-      client.contact_person?.toLowerCase().includes(query)
-    );
-  }) || [];
 
   const getTrendIcon = (trend: string) => {
     switch (trend) {
@@ -234,16 +262,14 @@ const Clients: React.FC = () => {
             )}
           </TabsList>
 
-          {/* Search */}
-          <div className="relative max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              placeholder="Search clients..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9"
-            />
-          </div>
+          {/* Unified Filters */}
+          <UnifiedListToolbar
+            filters={filters}
+            filterConfigs={filterConfigs}
+            searchPlaceholder="Search clients..."
+            module="clients"
+            showSavedViews
+          />
 
           <TabsContent value="all">
             {isLoading ? (
@@ -255,6 +281,17 @@ const Clients: React.FC = () => {
                 <Table>
                   <TableHeader>
                     <TableRow>
+                      {bulkDelete.canDelete && (
+                        <TableHead className="w-10">
+                          <Checkbox
+                            checked={filteredClients.length > 0 && bulkDelete.selectedCount === filteredClients.length}
+                            onCheckedChange={(checked) => {
+                              if (checked) bulkDelete.selectAll(filteredClients.map(c => c.id));
+                              else bulkDelete.clearSelection();
+                            }}
+                          />
+                        </TableHead>
+                      )}
                       <TableHead>Client</TableHead>
                       <TableHead>Contact</TableHead>
                       <TableHead>Industry</TableHead>
@@ -267,7 +304,15 @@ const Clients: React.FC = () => {
                   </TableHeader>
                   <TableBody>
                     {filteredClients.map((client) => (
-                      <TableRow key={client.id}>
+                      <TableRow key={client.id} className={bulkDelete.isSelected(client.id) ? 'bg-muted/50' : ''}>
+                        {bulkDelete.canDelete && (
+                          <TableCell onClick={(e) => e.stopPropagation()}>
+                            <Checkbox
+                              checked={bulkDelete.isSelected(client.id)}
+                              onCheckedChange={() => bulkDelete.toggleSelection(client.id)}
+                            />
+                          </TableCell>
+                        )}
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <Building2 className="w-4 h-4 text-muted-foreground" />
@@ -332,7 +377,7 @@ const Clients: React.FC = () => {
                     ))}
                     {filteredClients.length === 0 && (
                       <TableRow>
-                        <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                        <TableCell colSpan={bulkDelete.canDelete ? 9 : 8} className="text-center py-8 text-muted-foreground">
                           No clients found
                         </TableCell>
                       </TableRow>
@@ -451,6 +496,22 @@ const Clients: React.FC = () => {
           matchReason={mergeDialog.matchReason}
           onMerge={handleMerge}
           isLoading={updateClient.isPending}
+        />
+
+        <BulkDeleteBar
+          selectedCount={bulkDelete.selectedCount}
+          entityLabel={bulkDelete.entityLabel}
+          onDelete={() => bulkDelete.softDelete.mutate(Array.from(bulkDelete.selectedIds))}
+          onClear={bulkDelete.clearSelection}
+          isDeleting={bulkDelete.softDelete.isPending}
+          canDelete={bulkDelete.canDelete}
+          dependencies={dependencies}
+          blockers={blockers}
+          onCheckDependencies={async () => {
+            const result = await bulkDelete.checkDependencies(Array.from(bulkDelete.selectedIds));
+            setDependencies(result.dependencies);
+            setBlockers(result.blockers);
+          }}
         />
       </div>
     </MainLayout>

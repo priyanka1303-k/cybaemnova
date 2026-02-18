@@ -5,17 +5,26 @@ import { useQueryClient } from '@tanstack/react-query';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type SidebarMode = 'compact' | 'expanded';
+export type SidebarStyle = 'solid' | 'glass' | 'minimal';
 export type FontSize = 'small' | 'medium' | 'large';
 export type DashboardLayout = 'dense' | 'visual';
+export type DensityMode = 'compact' | 'comfortable';
+export type BorderRadiusSize = 'small' | 'medium' | 'large';
+export type UIScale = '90' | '100' | '110';
 
 export interface UserThemePreferences {
   id?: string;
   user_id?: string;
   theme_mode: ThemeMode;
   accent_color: string | null;
+  primary_color: string | null;
   sidebar_mode: SidebarMode;
+  sidebar_style: SidebarStyle;
   font_size: FontSize;
   dashboard_layout: DashboardLayout;
+  density_mode: DensityMode;
+  border_radius: BorderRadiusSize;
+  ui_scale: UIScale;
   reduced_motion: boolean;
   high_contrast: boolean;
 }
@@ -30,38 +39,40 @@ export interface RoleThemePermissions {
 }
 
 interface ThemeContextType {
-  // Current preferences
   preferences: UserThemePreferences;
   permissions: RoleThemePermissions;
-  
-  // Resolved theme (after system preference)
   resolvedTheme: 'light' | 'dark';
-  
-  // Loading state
   isLoading: boolean;
-  
-  // Update functions
   setThemeMode: (mode: ThemeMode) => Promise<void>;
   setAccentColor: (color: string | null) => Promise<void>;
+  setPrimaryColor: (color: string | null) => Promise<void>;
   setSidebarMode: (mode: SidebarMode) => Promise<void>;
+  setSidebarStyle: (style: SidebarStyle) => Promise<void>;
   setFontSize: (size: FontSize) => Promise<void>;
   setDashboardLayout: (layout: DashboardLayout) => Promise<void>;
+  setDensityMode: (mode: DensityMode) => Promise<void>;
+  setBorderRadius: (size: BorderRadiusSize) => Promise<void>;
+  setUIScale: (scale: UIScale) => Promise<void>;
   setReducedMotion: (enabled: boolean) => Promise<void>;
   setHighContrast: (enabled: boolean) => Promise<void>;
-  
-  // Bulk update
   updatePreferences: (prefs: Partial<UserThemePreferences>) => Promise<void>;
-  
-  // Reset to defaults
   resetToDefaults: () => Promise<void>;
+  // Preview mode (for live preview without saving)
+  previewPreferences: UserThemePreferences | null;
+  setPreviewPreferences: (prefs: UserThemePreferences | null) => void;
 }
 
 const defaultPreferences: UserThemePreferences = {
   theme_mode: 'system',
   accent_color: null,
+  primary_color: null,
   sidebar_mode: 'expanded',
+  sidebar_style: 'solid',
   font_size: 'medium',
   dashboard_layout: 'visual',
+  density_mode: 'comfortable',
+  border_radius: 'medium',
+  ui_scale: '100',
   reduced_motion: false,
   high_contrast: false,
 };
@@ -78,7 +89,6 @@ const defaultPermissions: RoleThemePermissions = {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 const STORAGE_KEY_PREFIX = 'cybaem-theme-';
-
 const getStorageKey = (userId?: string) => userId ? `${STORAGE_KEY_PREFIX}${userId}` : null;
 
 const loadFromStorage = (userId?: string): UserThemePreferences => {
@@ -95,74 +105,156 @@ const loadFromStorage = (userId?: string): UserThemePreferences => {
   return defaultPreferences;
 };
 
+/** Generate derived HSL values from a primary color */
+const generateColorVariants = (hsl: string) => {
+  // Parse "H S% L%" format
+  const parts = hsl.match(/([\d.]+)\s+([\d.]+)%?\s+([\d.]+)%?/);
+  if (!parts) return null;
+  const h = parseFloat(parts[1]);
+  const s = parseFloat(parts[2]);
+  const l = parseFloat(parts[3]);
+  return { h, s, l };
+};
+
+/** Apply all CSS variables based on preferences */
+const applyThemeVariables = (prefs: UserThemePreferences, isDark: boolean) => {
+  const root = document.documentElement;
+
+  // Primary color override
+  if (prefs.primary_color) {
+    const parsed = generateColorVariants(prefs.primary_color);
+    if (parsed) {
+      const { h, s, l } = parsed;
+      if (isDark) {
+        // In dark mode, use lighter version for primary
+        root.style.setProperty('--primary', `${h} ${s}% ${Math.min(l + 30, 92)}%`);
+        root.style.setProperty('--primary-foreground', `${h} ${s}% ${Math.max(l - 10, 15)}%`);
+        root.style.setProperty('--ring', `${h} ${Math.max(s - 10, 5)}% ${l + 10}%`);
+      } else {
+        root.style.setProperty('--primary', `${h} ${s}% ${l}%`);
+        root.style.setProperty('--primary-foreground', `${h} ${Math.max(s - 60, 0)}% 98%`);
+        root.style.setProperty('--ring', `${h} ${Math.max(s - 20, 5)}% ${l + 20}%`);
+      }
+      // Sidebar accent follows primary
+      root.style.setProperty('--sidebar-primary', `${h} ${s}% ${isDark ? l + 5 : l}%`);
+      root.style.setProperty('--sidebar-primary-foreground', `${h} ${Math.max(s - 60, 0)}% 98%`);
+    }
+  } else {
+    // Reset to defaults
+    root.style.removeProperty('--primary');
+    root.style.removeProperty('--primary-foreground');
+    root.style.removeProperty('--ring');
+    root.style.removeProperty('--sidebar-primary');
+    root.style.removeProperty('--sidebar-primary-foreground');
+  }
+
+  // Accent color override
+  if (prefs.accent_color) {
+    const parsed = generateColorVariants(prefs.accent_color);
+    if (parsed) {
+      const { h, s, l } = parsed;
+      if (isDark) {
+        root.style.setProperty('--accent', `${h} ${Math.max(s - 5, 5)}% ${Math.max(l - 15, 20)}%`);
+        root.style.setProperty('--accent-foreground', `${h} ${s}% 95%`);
+      } else {
+        root.style.setProperty('--accent', `${h} ${Math.max(s - 20, 10)}% 95%`);
+        root.style.setProperty('--accent-foreground', `${h} ${s}% ${l}%`);
+      }
+    }
+  } else {
+    root.style.removeProperty('--accent');
+    root.style.removeProperty('--accent-foreground');
+  }
+
+  // Border radius
+  const radiusMap: Record<BorderRadiusSize, string> = {
+    small: '0.25rem',
+    medium: '0.375rem',
+    large: '0.75rem',
+  };
+  root.style.setProperty('--radius', radiusMap[prefs.border_radius]);
+
+  // Font size
+  const fontSizeMap: Record<FontSize, string> = {
+    small: '14px',
+    medium: '16px',
+    large: '18px',
+  };
+  root.style.fontSize = fontSizeMap[prefs.font_size];
+
+  // UI Scale
+  const scaleMap: Record<UIScale, string> = {
+    '90': '0.9',
+    '100': '1',
+    '110': '1.1',
+  };
+  if (prefs.ui_scale !== '100') {
+    root.style.setProperty('--ui-scale', scaleMap[prefs.ui_scale]);
+    document.body.style.transform = `scale(${scaleMap[prefs.ui_scale]})`;
+    document.body.style.transformOrigin = 'top left';
+    document.body.style.width = `${100 / parseFloat(scaleMap[prefs.ui_scale])}%`;
+  } else {
+    root.style.removeProperty('--ui-scale');
+    document.body.style.transform = '';
+    document.body.style.transformOrigin = '';
+    document.body.style.width = '';
+  }
+
+  // Density mode
+  if (prefs.density_mode === 'compact') {
+    root.classList.add('density-compact');
+  } else {
+    root.classList.remove('density-compact');
+  }
+
+  // Sidebar style
+  root.dataset.sidebarStyle = prefs.sidebar_style;
+
+  // Reduced motion
+  root.classList.toggle('reduce-motion', prefs.reduced_motion);
+
+  // High contrast
+  root.classList.toggle('high-contrast', prefs.high_contrast);
+
+  // Dark mode
+  root.classList.toggle('dark', isDark);
+};
+
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, role } = useAuth();
   const queryClient = useQueryClient();
   
-  const [preferences, setPreferences] = useState<UserThemePreferences>(() => {
-    // On initial load, try to read from any cached user key
-    // The correct user-scoped key will be applied once auth resolves
-    return defaultPreferences;
-  });
-  
+  const [preferences, setPreferences] = useState<UserThemePreferences>(defaultPreferences);
   const [permissions, setPermissions] = useState<RoleThemePermissions>(defaultPermissions);
   const [isLoading, setIsLoading] = useState(true);
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light');
+  const [previewPreferences, setPreviewPreferences] = useState<UserThemePreferences | null>(null);
+
+  // The active prefs (preview overrides real)
+  const activePrefs = previewPreferences || preferences;
 
   // Resolve system theme
   useEffect(() => {
     const updateResolvedTheme = () => {
-      if (preferences.theme_mode === 'system') {
+      if (activePrefs.theme_mode === 'system') {
         const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         setResolvedTheme(systemDark ? 'dark' : 'light');
       } else {
-        setResolvedTheme(preferences.theme_mode);
+        setResolvedTheme(activePrefs.theme_mode);
       }
     };
-
     updateResolvedTheme();
-
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     mediaQuery.addEventListener('change', updateResolvedTheme);
     return () => mediaQuery.removeEventListener('change', updateResolvedTheme);
-  }, [preferences.theme_mode]);
+  }, [activePrefs.theme_mode]);
 
-  // Apply theme to document
+  // Apply theme to DOM
   useEffect(() => {
-    const root = document.documentElement;
-    
-    // Apply dark/light mode
-    if (resolvedTheme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    applyThemeVariables(activePrefs, resolvedTheme === 'dark');
+  }, [resolvedTheme, activePrefs]);
 
-    // Apply font size
-    root.style.fontSize = preferences.font_size === 'small' ? '14px' : 
-                          preferences.font_size === 'large' ? '18px' : '16px';
-
-    // Apply reduced motion
-    if (preferences.reduced_motion) {
-      root.classList.add('reduce-motion');
-    } else {
-      root.classList.remove('reduce-motion');
-    }
-
-    // Apply high contrast
-    if (preferences.high_contrast) {
-      root.classList.add('high-contrast');
-    } else {
-      root.classList.remove('high-contrast');
-    }
-
-    // Apply accent color if set
-    if (preferences.accent_color) {
-      root.style.setProperty('--accent-user', preferences.accent_color);
-    }
-  }, [resolvedTheme, preferences]);
-
-  // Persist to user-scoped localStorage
+  // Persist to localStorage
   useEffect(() => {
     const key = getStorageKey(user?.id);
     if (key) {
@@ -170,66 +262,58 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [preferences, user?.id]);
 
-  // Load user-scoped preferences from localStorage when user changes
+  // Load from localStorage on user change
   useEffect(() => {
     if (user?.id) {
       const cached = loadFromStorage(user.id);
       setPreferences(cached);
     } else {
-      // User logged out — reset to defaults
       setPreferences(defaultPreferences);
     }
   }, [user?.id]);
 
-  // Fetch preferences from database
+  // Fetch from DB
   useEffect(() => {
     const fetchPreferences = async () => {
-      // Only proceed if we have user data (wait for auth to resolve)
       if (!user) {
         setIsLoading(false);
         return;
       }
-
       try {
-        // Fetch user preferences
-        const { data: userPrefs, error: prefsError } = await supabase
+        const { data: userPrefs } = await supabase
           .from('user_theme_preferences')
           .select('*')
           .eq('user_id', user.id)
           .maybeSingle();
 
-        if (prefsError) {
-          console.error('Error fetching user theme prefs:', prefsError);
-        } else if (userPrefs) {
+        if (userPrefs) {
           const prefs: UserThemePreferences = {
             id: userPrefs.id,
             user_id: userPrefs.user_id,
             theme_mode: userPrefs.theme_mode as ThemeMode,
             accent_color: userPrefs.accent_color,
+            primary_color: (userPrefs as any).primary_color ?? null,
             sidebar_mode: userPrefs.sidebar_mode as SidebarMode,
+            sidebar_style: ((userPrefs as any).sidebar_style as SidebarStyle) ?? 'solid',
             font_size: userPrefs.font_size as FontSize,
             dashboard_layout: userPrefs.dashboard_layout as DashboardLayout,
+            density_mode: ((userPrefs as any).density_mode as DensityMode) ?? 'comfortable',
+            border_radius: ((userPrefs as any).border_radius as BorderRadiusSize) ?? 'medium',
+            ui_scale: ((userPrefs as any).ui_scale as UIScale) ?? '100',
             reduced_motion: userPrefs.reduced_motion,
             high_contrast: userPrefs.high_contrast,
           };
           setPreferences(prefs);
         }
 
-        // Fetch role permissions - IMPORTANT: wait for role to be available
         if (role) {
-          const { data: rolePerms, error: roleError } = await supabase
+          const { data: rolePerms } = await supabase
             .from('role_theme_permissions')
             .select('*')
             .eq('role', role)
             .maybeSingle();
 
-          if (roleError) {
-            console.error('Error fetching role theme permissions:', roleError);
-            // For admin role, ensure full permissions even if DB query fails
-            if (role === 'admin') {
-              setPermissions(defaultPermissions);
-            }
-          } else if (rolePerms) {
+          if (rolePerms) {
             setPermissions({
               can_change_theme_mode: rolePerms.can_change_theme_mode,
               can_change_accent: rolePerms.can_change_accent,
@@ -238,30 +322,22 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               can_change_dashboard_layout: rolePerms.can_change_dashboard_layout,
               can_use_presets: rolePerms.can_use_presets,
             });
-          } else {
-            // No permissions found for role - use defaults for admin, restrictive for others
-            if (role === 'admin') {
-              setPermissions(defaultPermissions);
-            }
+          } else if (role === 'admin') {
+            setPermissions(defaultPermissions);
           }
         }
       } catch (error) {
         console.error('Error fetching theme preferences:', error);
-        // Ensure admin always has permissions
-        if (role === 'admin') {
-          setPermissions(defaultPermissions);
-        }
+        if (role === 'admin') setPermissions(defaultPermissions);
       } finally {
         setIsLoading(false);
       }
     };
-
     fetchPreferences();
   }, [user, role]);
 
   const savePreferences = useCallback(async (newPrefs: Partial<UserThemePreferences>) => {
     if (!user) return;
-
     const updatedPrefs = { ...preferences, ...newPrefs };
     setPreferences(updatedPrefs);
 
@@ -278,7 +354,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           reduced_motion: updatedPrefs.reduced_motion,
           high_contrast: updatedPrefs.high_contrast,
         }, { onConflict: 'user_id' });
-
       if (error) throw error;
     } catch (error) {
       console.error('Error saving theme preferences:', error);
@@ -295,9 +370,19 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     await savePreferences({ accent_color: color });
   }, [permissions.can_change_accent, savePreferences]);
 
+  const setPrimaryColor = useCallback(async (color: string | null) => {
+    if (!permissions.can_change_accent) return;
+    await savePreferences({ primary_color: color });
+  }, [permissions.can_change_accent, savePreferences]);
+
   const setSidebarMode = useCallback(async (mode: SidebarMode) => {
     if (!permissions.can_change_sidebar) return;
     await savePreferences({ sidebar_mode: mode });
+  }, [permissions.can_change_sidebar, savePreferences]);
+
+  const setSidebarStyle = useCallback(async (style: SidebarStyle) => {
+    if (!permissions.can_change_sidebar) return;
+    await savePreferences({ sidebar_style: style });
   }, [permissions.can_change_sidebar, savePreferences]);
 
   const setFontSize = useCallback(async (size: FontSize) => {
@@ -309,6 +394,18 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!permissions.can_change_dashboard_layout) return;
     await savePreferences({ dashboard_layout: layout });
   }, [permissions.can_change_dashboard_layout, savePreferences]);
+
+  const setDensityMode = useCallback(async (mode: DensityMode) => {
+    await savePreferences({ density_mode: mode });
+  }, [savePreferences]);
+
+  const setBorderRadius = useCallback(async (size: BorderRadiusSize) => {
+    await savePreferences({ border_radius: size });
+  }, [savePreferences]);
+
+  const setUIScale = useCallback(async (scale: UIScale) => {
+    await savePreferences({ ui_scale: scale });
+  }, [savePreferences]);
 
   const setReducedMotion = useCallback(async (enabled: boolean) => {
     await savePreferences({ reduced_motion: enabled });
@@ -334,13 +431,20 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       isLoading,
       setThemeMode,
       setAccentColor,
+      setPrimaryColor,
       setSidebarMode,
+      setSidebarStyle,
       setFontSize,
       setDashboardLayout,
+      setDensityMode,
+      setBorderRadius,
+      setUIScale,
       setReducedMotion,
       setHighContrast,
       updatePreferences,
       resetToDefaults,
+      previewPreferences,
+      setPreviewPreferences,
     }}>
       {children}
     </ThemeContext.Provider>

@@ -1,18 +1,37 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 
 export const useLeads = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { role } = useAuth();
 
   const { data: leads = [], isLoading, error } = useQuery({
-    queryKey: ['leads'],
+    queryKey: ['leads', role],
     queryFn: async () => {
+      // Lead partners: filter by created_by_user_id (RLS also enforces this)
+      if (role === 'lead_partner') {
+        const { data: userData } = await supabase.auth.getUser();
+        if (!userData.user) throw new Error('Not authenticated');
+
+        const { data, error } = await supabase
+          .from('leads')
+          .select('*')
+          .eq('is_archived', false)
+          .eq('created_by_user_id', userData.user.id)
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        return data;
+      }
+
+      // Standard query for other roles
       const { data, error } = await supabase
         .from('leads')
         .select('*')
-        .eq('is_archived', false) // Filter out archived leads
+        .eq('is_archived', false)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -25,11 +44,33 @@ export const useLeads = () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
 
+      // Check if user is lead_partner
+      const { data: userRoleData } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', userData.user.id)
+        .single();
+
+      const isPartner = userRoleData?.role === 'lead_partner';
+
+      // Get tenant_id from profile
+      const { data: profileData } = await supabase
+        .from('profiles')
+        .select('tenant_id')
+        .eq('id', userData.user.id)
+        .single();
+
+      if (!profileData?.tenant_id) throw new Error('No tenant assigned to your profile');
+
       const { data, error } = await supabase
         .from('leads')
         .insert({ 
           ...leadData, 
+          tenant_id: profileData.tenant_id,
           sales_executive_id: userData.user.id,
+          partner_id: isPartner ? userData.user.id : (leadData.partner_id || null),
+          created_by_user_id: userData.user.id,
+          created_by_role: userRoleData?.role || null,
           client_id: leadData.client_id || null,
         })
         .select()
