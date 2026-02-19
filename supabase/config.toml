@@ -131,3 +131,6 @@ verify_jwt = false
 
 [functions.ai-prospect-discovery]
 verify_jwt = false
+
+[functions.api-gateway]
+verify_jwt = false
