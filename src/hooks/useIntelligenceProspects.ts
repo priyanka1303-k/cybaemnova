@@ -239,6 +239,22 @@ export const useIntelligenceProspects = (filters: IntelligenceFilters = {}) => {
     },
   });
 
+  // Hard delete
+  const deleteProspect = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('intelligence_prospects' as any)
+        .delete()
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['intelligence_prospects'] });
+      toast({ title: 'Prospect permanently deleted' });
+    },
+    onError: (e: Error) => toast({ title: 'Delete failed', description: e.message, variant: 'destructive' }),
+  });
+
   // Update outreach status
   const updateOutreach = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: OutreachStatus }) => {
@@ -262,6 +278,7 @@ export const useIntelligenceProspects = (filters: IntelligenceFilters = {}) => {
     assignToSales,
     toggleWatchlist,
     ignoreProspect,
+    deleteProspect,
     updateOutreach,
     refetch: () => queryClient.invalidateQueries({ queryKey: ['intelligence_prospects'] }),
   };
