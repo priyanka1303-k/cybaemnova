@@ -1,7 +1,7 @@
 import React from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield, Palette, Chrome, Sparkles, Linkedin, Database, Search, FileText, Zap } from 'lucide-react';
+import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield, Palette, Chrome, Sparkles, Linkedin, Database, Search, FileText, Zap, UserCog } from 'lucide-react';
 import { OrganizationSettingsTab } from '@/components/settings/OrganizationSettingsTab';
 import { ServicesSettingsTab } from '@/components/settings/ServicesSettingsTab';
 import { IndustriesSettingsTab } from '@/components/settings/IndustriesSettingsTab';
@@ -24,6 +24,38 @@ import DeletedRecordsRecovery from '@/components/settings/DeletedRecordsRecovery
 import AccountDeletionCard from '@/components/settings/AccountDeletionCard';
 import AICreditsUsageCard from '@/components/settings/AICreditsUsageCard';
 import SessionSecurityCard from '@/components/settings/SessionSecurityCard';
+
+// Unified Users & Access Control panel (Users + Access Control + AI Access Control)
+const UsersAndAccessPanel: React.FC = () => (
+  <Tabs defaultValue="users" className="space-y-4">
+    <TabsList className="bg-muted/50 border">
+      <TabsTrigger value="users" className="flex items-center gap-2">
+        <Users className="h-4 w-4" />
+        Users
+      </TabsTrigger>
+      <TabsTrigger value="access" className="flex items-center gap-2">
+        <Shield className="h-4 w-4" />
+        Access Control
+      </TabsTrigger>
+      <TabsTrigger value="ai-access" className="flex items-center gap-2">
+        <Sparkles className="h-4 w-4" />
+        AI Access Control
+      </TabsTrigger>
+    </TabsList>
+
+    <TabsContent value="users">
+      <UserManagementTab />
+    </TabsContent>
+
+    <TabsContent value="access">
+      <AccessControlTab />
+    </TabsContent>
+
+    <TabsContent value="ai-access">
+      <AIAccessControlTab />
+    </TabsContent>
+  </Tabs>
+);
 
 const Settings = () => {
   return (
@@ -78,17 +110,10 @@ const Settings = () => {
               <FormInput className="h-4 w-4" />
               Custom Fields
             </TabsTrigger>
-            <TabsTrigger value="users" className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              Users
-            </TabsTrigger>
-            <TabsTrigger value="access" className="flex items-center gap-2">
-              <Shield className="h-4 w-4" />
-              Access Control
-            </TabsTrigger>
-            <TabsTrigger value="ai-access" className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4" />
-              AI Access Control
+            {/* Combined Users & Access tab (replaces Users, Access Control, AI Access Control) */}
+            <TabsTrigger value="users-access" className="flex items-center gap-2">
+              <UserCog className="h-4 w-4" />
+              Users & Access
             </TabsTrigger>
             <TabsTrigger value="data-management" className="flex items-center gap-2">
               <Database className="h-4 w-4" />
@@ -148,16 +173,9 @@ const Settings = () => {
             <CustomFieldsSettingsTab />
           </TabsContent>
 
-          <TabsContent value="users">
-            <UserManagementTab />
-          </TabsContent>
-
-          <TabsContent value="access">
-            <AccessControlTab />
-          </TabsContent>
-
-          <TabsContent value="ai-access">
-            <AIAccessControlTab />
+          {/* Unified Users & Access Control panel */}
+          <TabsContent value="users-access">
+            <UsersAndAccessPanel />
           </TabsContent>
 
           <TabsContent value="data-management">
@@ -189,3 +207,4 @@ const Settings = () => {
 };
 
 export default Settings;
+
