@@ -10288,6 +10288,36 @@ export type Database = {
         }
         Relationships: []
       }
+      organization_change_logs: {
+        Row: {
+          changed_at: string
+          changed_by: string
+          field_changed: string
+          id: string
+          new_value: string | null
+          old_value: string | null
+          tenant_id: string
+        }
+        Insert: {
+          changed_at?: string
+          changed_by: string
+          field_changed: string
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          tenant_id: string
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string
+          field_changed?: string
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          tenant_id?: string
+        }
+        Relationships: []
+      }
       organization_settings: {
         Row: {
           created_at: string
@@ -16140,6 +16170,162 @@ export type Database = {
           },
         ]
       }
+      tenant_organization_profile: {
+        Row: {
+          address_line1: string | null
+          address_line2: string | null
+          brand_color_primary: string | null
+          brand_color_secondary: string | null
+          city: string | null
+          company_name: string
+          company_size: string | null
+          country: string | null
+          created_at: string
+          created_by: string | null
+          currency: string | null
+          fiscal_year_start_month: number | null
+          gst_number: string | null
+          id: string
+          industry: string | null
+          legal_name: string | null
+          logo_url: string | null
+          postal_code: string | null
+          primary_email: string | null
+          primary_phone: string | null
+          state: string | null
+          sub_industry: string | null
+          tax_id: string | null
+          tenant_id: string
+          time_zone: string | null
+          updated_at: string
+          updated_by: string | null
+          website: string | null
+        }
+        Insert: {
+          address_line1?: string | null
+          address_line2?: string | null
+          brand_color_primary?: string | null
+          brand_color_secondary?: string | null
+          city?: string | null
+          company_name: string
+          company_size?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          fiscal_year_start_month?: number | null
+          gst_number?: string | null
+          id?: string
+          industry?: string | null
+          legal_name?: string | null
+          logo_url?: string | null
+          postal_code?: string | null
+          primary_email?: string | null
+          primary_phone?: string | null
+          state?: string | null
+          sub_industry?: string | null
+          tax_id?: string | null
+          tenant_id: string
+          time_zone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          website?: string | null
+        }
+        Update: {
+          address_line1?: string | null
+          address_line2?: string | null
+          brand_color_primary?: string | null
+          brand_color_secondary?: string | null
+          city?: string | null
+          company_name?: string
+          company_size?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          fiscal_year_start_month?: number | null
+          gst_number?: string | null
+          id?: string
+          industry?: string | null
+          legal_name?: string | null
+          logo_url?: string | null
+          postal_code?: string | null
+          primary_email?: string | null
+          primary_phone?: string | null
+          state?: string | null
+          sub_industry?: string | null
+          tax_id?: string | null
+          tenant_id?: string
+          time_zone?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          website?: string | null
+        }
+        Relationships: []
+      }
+      tenant_organization_settings: {
+        Row: {
+          auto_assign_leads: boolean | null
+          created_at: string
+          default_currency: string | null
+          default_pipeline_id: string | null
+          default_tax_percent: number | null
+          enable_ai: boolean | null
+          enable_integrations: boolean | null
+          enable_notifications: boolean | null
+          enable_partner_portal: boolean | null
+          enable_workflows: boolean | null
+          id: string
+          invoice_prefix: string | null
+          lead_assignment_strategy: string | null
+          max_users: number | null
+          quotation_prefix: string | null
+          storage_limit_mb: number | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          auto_assign_leads?: boolean | null
+          created_at?: string
+          default_currency?: string | null
+          default_pipeline_id?: string | null
+          default_tax_percent?: number | null
+          enable_ai?: boolean | null
+          enable_integrations?: boolean | null
+          enable_notifications?: boolean | null
+          enable_partner_portal?: boolean | null
+          enable_workflows?: boolean | null
+          id?: string
+          invoice_prefix?: string | null
+          lead_assignment_strategy?: string | null
+          max_users?: number | null
+          quotation_prefix?: string | null
+          storage_limit_mb?: number | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          auto_assign_leads?: boolean | null
+          created_at?: string
+          default_currency?: string | null
+          default_pipeline_id?: string | null
+          default_tax_percent?: number | null
+          enable_ai?: boolean | null
+          enable_integrations?: boolean | null
+          enable_notifications?: boolean | null
+          enable_partner_portal?: boolean | null
+          enable_workflows?: boolean | null
+          id?: string
+          invoice_prefix?: string | null
+          lead_assignment_strategy?: string | null
+          max_users?: number | null
+          quotation_prefix?: string | null
+          storage_limit_mb?: number | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       tenant_pricing_overrides: {
         Row: {
           addon_price_overrides: Json | null
@@ -18158,6 +18344,8 @@ export type Database = {
       }
       get_ai_usage_status: { Args: { p_user_id: string }; Returns: Json }
       get_current_tenant_id: { Args: never; Returns: string }
+      get_my_app_role: { Args: never; Returns: string }
+      get_my_tenant_id: { Args: never; Returns: string }
       get_next_sales_executive: { Args: never; Returns: string }
       get_or_create_entity_chat: {
         Args: {
