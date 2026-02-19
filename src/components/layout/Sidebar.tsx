@@ -82,6 +82,7 @@ const navGroups: NavGroup[] = [
     items: [
       { path: '/ai-research', label: 'AI Research', icon: Brain, moduleKey: 'ai_insights' },
       { path: '/ai-prospects', label: 'AI Prospects', icon: TrendingUp, moduleKey: 'ai_insights' },
+      { path: '/reports', label: 'Reports & Analytics', icon: BarChart3, moduleKey: 'dashboard' },
       { path: '/investor', label: 'Investor View', icon: BarChart3, moduleKey: 'board_dashboard' },
     ],
   },
@@ -108,8 +109,8 @@ const allNavItems: NavItem[] = navGroups.flatMap(g => g.items);
 
 const defaultNavByRole: Record<string, string[]> = {
   admin: ['/dashboard', ...allNavItems.map(i => i.path)],
-  branch_manager: ['/dashboard', '/prospects', '/calling', '/leads', '/closures', '/delivery', '/performance', '/incentives', '/team-directory'],
-  delivery: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/team-directory'],
+  branch_manager: ['/dashboard', '/prospects', '/calling', '/leads', '/closures', '/delivery', '/performance', '/incentives', '/team-directory', '/reports'],
+  delivery: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/team-directory', '/reports'],
   sales_executive: ['/dashboard', '/prospects', '/calling', '/leads', '/closures', '/tasks', '/team-directory'],
   client: ['/dashboard'],
   lead_partner: ['/dashboard', '/leads'],
