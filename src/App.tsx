@@ -31,6 +31,7 @@ import Performance from "./pages/Performance";
 import Incentives from "./pages/Incentives";
 import Templates from "./pages/Templates";
 import Integrations from "./pages/Integrations";
+import IntegrationCenter from "./pages/IntegrationCenter";
 import InvestorDashboard from "./pages/InvestorDashboard";
 import Branches from "./pages/Branches";
 import AuditLogs from "./pages/AuditLogs";
@@ -119,6 +120,7 @@ const App = () => (
                     <Route path="/incentives" element={<Incentives />} />
                     <Route path="/templates" element={<Templates />} />
                     <Route path="/integrations" element={<Integrations />} />
+                    <Route path="/integration-center" element={<IntegrationCenter />} />
                     <Route path="/investor" element={<InvestorDashboard />} />
                     <Route path="/branches" element={<Branches />} />
                     <Route path="/audit-logs" element={<AuditLogs />} />

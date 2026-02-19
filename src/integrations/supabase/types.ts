@@ -7973,6 +7973,72 @@ export type Database = {
         }
         Relationships: []
       }
+      integration_logs: {
+        Row: {
+          created_at: string | null
+          duration_ms: number | null
+          entity_id: string | null
+          entity_type: string | null
+          error_message: string | null
+          event_type: string
+          id: string
+          integration_id: string | null
+          ip_address: string | null
+          request_payload: Json | null
+          response_payload: Json | null
+          status: string
+          tenant_id: string
+          tenant_integration_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          duration_ms?: number | null
+          entity_id?: string | null
+          entity_type?: string | null
+          error_message?: string | null
+          event_type: string
+          id?: string
+          integration_id?: string | null
+          ip_address?: string | null
+          request_payload?: Json | null
+          response_payload?: Json | null
+          status: string
+          tenant_id: string
+          tenant_integration_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          duration_ms?: number | null
+          entity_id?: string | null
+          entity_type?: string | null
+          error_message?: string | null
+          event_type?: string
+          id?: string
+          integration_id?: string | null
+          ip_address?: string | null
+          request_payload?: Json | null
+          response_payload?: Json | null
+          status?: string
+          tenant_id?: string
+          tenant_integration_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_logs_integration_id_fkey"
+            columns: ["integration_id"]
+            isOneToOne: false
+            referencedRelation: "integrations_master"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_logs_tenant_integration_id_fkey"
+            columns: ["tenant_integration_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_integrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       integration_settings: {
         Row: {
           allow_sales_email: boolean | null
@@ -8138,6 +8204,51 @@ export type Database = {
           request_payload?: Json | null
           response_payload?: Json | null
           status?: string
+        }
+        Relationships: []
+      }
+      integrations_master: {
+        Row: {
+          auth_type: string
+          category: string
+          created_at: string | null
+          description: string | null
+          docs_url: string | null
+          id: string
+          is_active: boolean | null
+          logo_url: string | null
+          name: string
+          required_plan: string | null
+          slug: string
+          updated_at: string | null
+        }
+        Insert: {
+          auth_type: string
+          category: string
+          created_at?: string | null
+          description?: string | null
+          docs_url?: string | null
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          name: string
+          required_plan?: string | null
+          slug: string
+          updated_at?: string | null
+        }
+        Update: {
+          auth_type?: string
+          category?: string
+          created_at?: string | null
+          description?: string | null
+          docs_url?: string | null
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          name?: string
+          required_plan?: string | null
+          slug?: string
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -15265,6 +15376,71 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_integrations: {
+        Row: {
+          access_token: string | null
+          connection_status: string | null
+          created_at: string | null
+          created_by: string | null
+          credentials: Json | null
+          error_message: string | null
+          id: string
+          integration_id: string
+          is_enabled: boolean | null
+          last_synced_at: string | null
+          refresh_token: string | null
+          sync_frequency: string | null
+          tenant_id: string
+          token_expiry: string | null
+          updated_at: string | null
+          webhook_url: string | null
+        }
+        Insert: {
+          access_token?: string | null
+          connection_status?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          credentials?: Json | null
+          error_message?: string | null
+          id?: string
+          integration_id: string
+          is_enabled?: boolean | null
+          last_synced_at?: string | null
+          refresh_token?: string | null
+          sync_frequency?: string | null
+          tenant_id: string
+          token_expiry?: string | null
+          updated_at?: string | null
+          webhook_url?: string | null
+        }
+        Update: {
+          access_token?: string | null
+          connection_status?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          credentials?: Json | null
+          error_message?: string | null
+          id?: string
+          integration_id?: string
+          is_enabled?: boolean | null
+          last_synced_at?: string | null
+          refresh_token?: string | null
+          sync_frequency?: string | null
+          tenant_id?: string
+          token_expiry?: string | null
+          updated_at?: string | null
+          webhook_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_integrations_integration_id_fkey"
+            columns: ["integration_id"]
+            isOneToOne: false
+            referencedRelation: "integrations_master"
             referencedColumns: ["id"]
           },
         ]
