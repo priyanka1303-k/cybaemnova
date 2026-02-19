@@ -57,27 +57,57 @@ serve(async (req) => {
       // ===== LIST TENANT ADMINS =====
       case "list_admins": {
         const { tenant_id } = body;
+
+        // Primary: fetch users via profiles.tenant_id (handles orgs not using memberships table)
+        const { data: profileUsers } = await supabaseAdmin
+          .from("profiles")
+          .select("id, email, full_name, mobile, is_active, created_at")
+          .eq("tenant_id", tenant_id)
+          .eq("is_active", true)
+          .eq("is_deleted", false);
+
+        // Supplemental: also check tenant_memberships for any additional users
         const { data: members } = await supabaseAdmin
           .from("tenant_memberships")
           .select("user_id, is_owner, is_active, joined_at")
           .eq("tenant_id", tenant_id)
           .eq("is_active", true);
 
-        if (!members || members.length === 0) return respond({ admins: [] });
+        // Merge: combine both sources, deduplicate by user id
+        const memberMap = new Map((members || []).map((m: any) => [m.user_id, m]));
+        const profileMap = new Map((profileUsers || []).map((p: any) => [p.id, p]));
 
-        const userIds = members.map((m: any) => m.user_id);
-        const { data: profiles } = await supabaseAdmin.from("profiles").select("id, email, full_name, mobile, is_active").in("id", userIds);
-        const { data: roles } = await supabaseAdmin.from("user_roles").select("user_id, role").in("user_id", userIds);
+        // Add membership-only users not already in profiles query
+        const memberOnlyIds = (members || [])
+          .filter((m: any) => !profileMap.has(m.user_id))
+          .map((m: any) => m.user_id);
+
+        let extraProfiles: any[] = [];
+        if (memberOnlyIds.length > 0) {
+          const { data: ep } = await supabaseAdmin
+            .from("profiles")
+            .select("id, email, full_name, mobile, is_active, created_at")
+            .in("id", memberOnlyIds);
+          extraProfiles = ep || [];
+        }
+
+        const allProfiles = [...(profileUsers || []), ...extraProfiles];
+        if (allProfiles.length === 0) return respond({ admins: [] });
+
+        const allUserIds = allProfiles.map((p: any) => p.id);
+        const { data: roles } = await supabaseAdmin
+          .from("user_roles")
+          .select("user_id, role")
+          .in("user_id", allUserIds);
 
         const roleMap = new Map((roles || []).map((r: any) => [r.user_id, r.role]));
-        const memberMap = new Map((members || []).map((m: any) => [m.user_id, m]));
 
-        const admins = (profiles || []).map((p: any) => ({
+        const admins = allProfiles.map((p: any) => ({
           ...p,
           role: roleMap.get(p.id) || "sales_executive",
           is_owner: memberMap.get(p.id)?.is_owner || false,
-          joined_at: memberMap.get(p.id)?.joined_at,
-          membership_active: memberMap.get(p.id)?.is_active || false,
+          joined_at: memberMap.get(p.id)?.joined_at || p.created_at,
+          membership_active: memberMap.has(p.id) ? memberMap.get(p.id)?.is_active : true,
         }));
 
         return respond({ admins });
