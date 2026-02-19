@@ -21,7 +21,8 @@ export const PermissionMatrixSection: React.FC = () => {
     const moduleMap = new Map<string, string>();
     moduleAccess.forEach(m => {
       if (!moduleMap.has(m.module_key)) {
-        moduleMap.set(m.module_key, m.module_name);
+        const label = m.module_key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        moduleMap.set(m.module_key, label);
       }
     });
     return Array.from(moduleMap.entries()).sort((a, b) => a[1].localeCompare(b[1]));
@@ -50,9 +51,9 @@ export const PermissionMatrixSection: React.FC = () => {
     return entityMap;
   }, [fieldVisibility]);
 
-  const getRoleModuleStatus = (roleId: string, moduleKey: string) => {
-    const access = moduleAccess.find(m => m.role_id === roleId && m.module_key === moduleKey);
-    return access?.has_access ?? false;
+  const getRoleModuleStatus = (roleKey: string, moduleKey: string) => {
+    const access = moduleAccess.find(m => m.role_key === roleKey && m.module_key === moduleKey);
+    return access?.can_view ?? false;
   };
 
   const getRoleFeaturePermission = (roleId: string, featureKey: string) => {
@@ -144,7 +145,7 @@ export const PermissionMatrixSection: React.FC = () => {
                             </div>
                           </TableCell>
                           {uniqueModules.map(([moduleKey]) => {
-                            const hasAccess = getRoleModuleStatus(role.id, moduleKey);
+                            const hasAccess = getRoleModuleStatus(role.role_key, moduleKey);
                             return (
                               <TableCell key={moduleKey} className="text-center">
                                 {hasAccess ? (

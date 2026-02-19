@@ -170,6 +170,7 @@ export const useAccessControl = () => {
 
       // Insert default module access (all disabled by default for new roles)
       const moduleAccessEntries = defaultModules.map(m => ({
+        tenant_id: user?.id || '', // will be overridden by RLS, but required for type
         role_key: role.role_key || '',
         module_key: m.module_key,
         can_view: false,
@@ -361,8 +362,8 @@ export const useAccessControl = () => {
   });
 
   // Helper functions
-  const getRoleModuleAccess = (roleId: string) => 
-    moduleAccess.filter(m => m.role_id === roleId);
+  const getRoleModuleAccess = (roleKey: string) => 
+    moduleAccess.filter(m => m.role_key === roleKey);
 
   const getRoleFeaturePermissions = (roleId: string) => 
     featurePermissions.filter(f => f.role_id === roleId);
@@ -383,8 +384,8 @@ export const useAccessControl = () => {
       return false;
     }
     
-    const access = moduleAccess.find(m => m.role_id === role.id && m.module_key === moduleKey);
-    return access?.has_access ?? false;
+    const access = moduleAccess.find(m => m.role_key === userRole && m.module_key === moduleKey);
+    return access?.can_view ?? false;
   };
 
   // Check if current user has feature permission

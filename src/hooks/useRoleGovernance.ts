@@ -193,10 +193,17 @@ export const useRoleGovernance = () => {
 
       // Create module access entries based on template
       const moduleAccessEntries = Object.entries(template.default_module_access || {}).map(([moduleKey, hasAccess]) => ({
-        role_id: newRole.id,
+        tenant_id: user?.id || '',
+        role_key: newRole.role_key,
         module_key: moduleKey,
-        module_name: moduleKey.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-        has_access: hasAccess,
+        can_view: !!hasAccess,
+        can_create: false,
+        can_edit: false,
+        can_delete: false,
+        can_approve: false,
+        can_export: false,
+        can_bulk_update: false,
+        can_execute_ai: false,
       }));
 
       if (moduleAccessEntries.length > 0) {
