@@ -94,8 +94,6 @@ const navGroups: NavGroup[] = [
       { path: '/branches', label: 'Branches', icon: Building2, moduleKey: 'settings' },
       { path: '/templates', label: 'Templates', icon: MessageSquare, moduleKey: 'settings' },
       { path: '/integration-center', label: 'Integration Center', icon: Plug, moduleKey: 'integrations' },
-      { path: '/integrations', label: 'Legacy Integrations', icon: Plug, moduleKey: 'integrations' },
-      { path: '/lead-integrations', label: 'Lead Integrations', icon: Link2, moduleKey: 'integrations' },
       { path: '/automations', label: 'Automations', icon: Zap, moduleKey: 'settings' },
       { path: '/audit-logs', label: 'Audit Logs', icon: FileText, moduleKey: 'audit_logs' },
       { path: '/support', label: 'Support', icon: Headphones, moduleKey: 'settings' },
