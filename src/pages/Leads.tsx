@@ -17,7 +17,7 @@ import { useEntityTags } from '@/hooks/useTags';
 import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatPhone } from '@/lib/formatters';
-import { LEAD_SOURCE_LABELS, CLIENT_CATEGORY_LABELS, CALL_STATUS_LABELS } from '@/types/crm';
+import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS } from '@/types/crm';
 import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye } from 'lucide-react';
 import AddLeadDialog from '@/components/leads/AddLeadDialog';
 import EditLeadDialog from '@/components/leads/EditLeadDialog';
@@ -54,12 +54,6 @@ const Leads: React.FC = () => {
       label: 'Source',
       type: 'multiselect',
       options: Object.entries(LEAD_SOURCE_LABELS).map(([value, label]) => ({ value, label })),
-    },
-    {
-      field: 'client_category',
-      label: 'Category',
-      type: 'select',
-      options: Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
     },
     {
       field: 'created_at',

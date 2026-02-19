@@ -4905,7 +4905,6 @@ export type Database = {
           archived_by: string | null
           branch_id: string | null
           business_name: string
-          client_category: Database["public"]["Enums"]["client_category"]
           client_email: string | null
           client_id: string | null
           created_at: string
@@ -4961,7 +4960,6 @@ export type Database = {
           archived_by?: string | null
           branch_id?: string | null
           business_name: string
-          client_category: Database["public"]["Enums"]["client_category"]
           client_email?: string | null
           client_id?: string | null
           created_at?: string
@@ -5017,7 +5015,6 @@ export type Database = {
           archived_by?: string | null
           branch_id?: string | null
           business_name?: string
-          client_category?: Database["public"]["Enums"]["client_category"]
           client_email?: string | null
           client_id?: string | null
           created_at?: string
@@ -8448,7 +8445,6 @@ export type Database = {
           call_status: Database["public"]["Enums"]["call_status"]
           campaign_name: string | null
           city: string
-          client_category: Database["public"]["Enums"]["client_category"]
           client_id: string | null
           consent_status: boolean | null
           contact_person: string
@@ -8509,7 +8505,6 @@ export type Database = {
           call_status?: Database["public"]["Enums"]["call_status"]
           campaign_name?: string | null
           city: string
-          client_category: Database["public"]["Enums"]["client_category"]
           client_id?: string | null
           consent_status?: boolean | null
           contact_person: string
@@ -8570,7 +8565,6 @@ export type Database = {
           call_status?: Database["public"]["Enums"]["call_status"]
           campaign_name?: string | null
           city?: string
-          client_category?: Database["public"]["Enums"]["client_category"]
           client_id?: string | null
           consent_status?: boolean | null
           contact_person?: string

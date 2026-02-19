@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useClosures } from '@/hooks/useClosures';
-import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS, CURRENCY_OPTIONS } from '@/types/crm';
+import { useIndustries } from '@/hooks/useIndustries';
+import { PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS, CURRENCY_OPTIONS } from '@/types/crm';
 import { Plus, Loader2 } from 'lucide-react';
 import { ReferenceDetailsSection } from '@/components/leads/ReferenceDetailsSection';
 import { GlobalClientSelector } from '@/components/clients/GlobalClientSelector';
@@ -20,7 +21,7 @@ const closureSchema = z.object({
   business_name: z.string().min(1, 'Business name is required').max(200),
   mobile: z.string().min(10, 'Valid mobile number required').max(15),
   client_email: z.string().email().optional().or(z.literal('')),
-  client_category: z.enum(['local_service', 'clinic', 'real_estate', 'restaurant', 'coaching', 'manufacturer']),
+  industry_id: z.string().optional(),
   amount: z.coerce.number().min(1, 'Amount must be greater than 0'),
   currency: z.string().min(1, 'Currency is required'),
   payment_status: z.enum(['pending', 'received']),
@@ -45,7 +46,7 @@ interface AddClosureDialogProps {
     lead_id: string;
     business_name: string;
     mobile: string;
-    client_category: string;
+    industry_id?: string;
     expected_amount?: number;
     expected_currency?: string;
     client_id?: string;
@@ -55,6 +56,8 @@ interface AddClosureDialogProps {
 const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }) => {
   const [open, setOpen] = React.useState(false);
   const { createClosure } = useClosures();
+  const { industries } = useIndustries();
+  const activeIndustries = industries.filter(i => i.is_active);
 
   const form = useForm<ClosureFormData>({
     resolver: zodResolver(closureSchema),
@@ -63,15 +66,13 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
       business_name: leadData?.business_name || '',
       mobile: leadData?.mobile || '',
       client_email: '',
-      client_category: (leadData?.client_category as any) || 'local_service',
-      // NO DEFAULT AMOUNT - must be user-entered
+      industry_id: leadData?.industry_id || '',
       amount: leadData?.expected_amount || undefined,
       currency: leadData?.expected_currency || 'INR',
       payment_status: 'pending',
       payment_mode: undefined,
       wrong_commitment: false,
       remarks: '',
-      // Reference fields
       reference_type: '',
       reference_name: '',
       reference_mobile: '',
@@ -89,15 +90,13 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
         business_name: leadData.business_name || '',
         mobile: leadData.mobile || '',
         client_email: '',
-        client_category: (leadData.client_category as any) || 'local_service',
-        // Carry forward expected_amount from lead - NO DEFAULT
+        industry_id: leadData.industry_id || '',
         amount: leadData.expected_amount || undefined,
         currency: leadData.expected_currency || 'INR',
         payment_status: 'pending',
         payment_mode: undefined,
         wrong_commitment: false,
         remarks: '',
-        // Reference fields
         reference_type: '',
         reference_name: '',
         reference_mobile: '',
@@ -115,6 +114,7 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
       form.setValue('business_name', clientData.business_name || '');
       form.setValue('mobile', clientData.mobile || '');
       form.setValue('client_email', clientData.email || '');
+      if (clientData.industry_id) form.setValue('industry_id', clientData.industry_id);
     }
   };
 
@@ -124,9 +124,9 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
       client_id: data.client_id || null,
       lead_id: leadData?.lead_id || null,
       client_email: data.client_email || null,
+      industry_id: data.industry_id || null,
       payment_mode: data.payment_mode || null,
       remarks: data.remarks || null,
-      // Reference fields
       reference_type: data.reference_type || null,
       reference_name: data.reference_name || null,
       reference_mobile: data.reference_mobile || null,
@@ -215,20 +215,24 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
               />
               <FormField
                 control={form.control}
-                name="client_category"
+                name="industry_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Client Category *</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormLabel>Industry</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value || ''}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select category" />
+                          <SelectValue placeholder="Select industry" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => (
-                          <SelectItem key={value} value={value}>{label}</SelectItem>
-                        ))}
+                        {activeIndustries.length === 0 ? (
+                          <SelectItem value="__none" disabled>No industries found. Add industry in Settings.</SelectItem>
+                        ) : (
+                          activeIndustries.map((industry) => (
+                            <SelectItem key={industry.id} value={industry.id}>{industry.name}</SelectItem>
+                          ))
+                        )}
                       </SelectContent>
                     </Select>
                     <FormMessage />

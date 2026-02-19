@@ -121,8 +121,6 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
       wrong_commitment: data.wrong_commitment,
       remarks: data.remarks || null,
       lead_id: lead.id,
-      // Keep client_category for backward compatibility
-      client_category: lead.client_category || 'local_service',
     });
     onSuccess?.();
     onOpenChange(false);

@@ -12,7 +12,7 @@ export const useClosures = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('closures')
-        .select('*')
+        .select('*, industries(id, name)')
         .eq('is_archived', false) // Filter out archived closures
         .order('created_at', { ascending: false });
       if (error) throw error;
