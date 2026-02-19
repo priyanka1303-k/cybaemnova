@@ -217,6 +217,84 @@ export type Database = {
           },
         ]
       }
+      ai_capabilities_master: {
+        Row: {
+          capability_key: string
+          capability_name: string
+          category: string
+          created_at: string | null
+          description: string | null
+          display_order: number | null
+          id: string
+          is_active: boolean | null
+          required_plan: string
+        }
+        Insert: {
+          capability_key: string
+          capability_name: string
+          category?: string
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          required_plan?: string
+        }
+        Update: {
+          capability_key?: string
+          capability_name?: string
+          category?: string
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          required_plan?: string
+        }
+        Relationships: []
+      }
+      ai_capability_usage_logs: {
+        Row: {
+          capability_key: string
+          created_at: string | null
+          entity_id: string | null
+          entity_type: string | null
+          id: string
+          request_payload: Json | null
+          response_summary: string | null
+          status: string | null
+          tenant_id: string
+          tokens_used: number | null
+          user_id: string
+        }
+        Insert: {
+          capability_key: string
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          request_payload?: Json | null
+          response_summary?: string | null
+          status?: string | null
+          tenant_id: string
+          tokens_used?: number | null
+          user_id: string
+        }
+        Update: {
+          capability_key?: string
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          request_payload?: Json | null
+          response_summary?: string | null
+          status?: string | null
+          tenant_id?: string
+          tokens_used?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_coaching_suggestions: {
         Row: {
           created_at: string
@@ -7170,6 +7248,42 @@ export type Database = {
         }
         Relationships: []
       }
+      features_master: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          display_order: number | null
+          feature_key: string
+          feature_name: string
+          id: string
+          is_active: boolean | null
+          module_key: string
+          required_plan: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          feature_key: string
+          feature_name: string
+          id?: string
+          is_active?: boolean | null
+          module_key: string
+          required_plan?: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          feature_key?: string
+          feature_name?: string
+          id?: string
+          is_active?: boolean | null
+          module_key?: string
+          required_plan?: string
+        }
+        Relationships: []
+      }
       field_change_log: {
         Row: {
           change_type: string
@@ -9728,6 +9842,42 @@ export type Database = {
           },
         ]
       }
+      modules_master: {
+        Row: {
+          category: string
+          created_at: string | null
+          description: string | null
+          display_order: number | null
+          icon: string | null
+          id: string
+          is_active: boolean | null
+          module_key: string
+          module_name: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean | null
+          module_key: string
+          module_name: string
+        }
+        Update: {
+          category?: string
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean | null
+          module_key?: string
+          module_name?: string
+        }
+        Relationships: []
+      }
       notification_queue: {
         Row: {
           channel: string
@@ -10295,6 +10445,48 @@ export type Database = {
           slabs?: Json | null
           target_type?: string
           updated_at?: string | null
+        }
+        Relationships: []
+      }
+      permission_change_logs: {
+        Row: {
+          change_reason: string | null
+          changed_by: string
+          created_at: string | null
+          entity_key: string | null
+          id: string
+          new_value: Json | null
+          old_value: Json | null
+          permission_type: string
+          role_key: string | null
+          tenant_id: string
+          user_id: string | null
+        }
+        Insert: {
+          change_reason?: string | null
+          changed_by: string
+          created_at?: string | null
+          entity_key?: string | null
+          id?: string
+          new_value?: Json | null
+          old_value?: Json | null
+          permission_type: string
+          role_key?: string | null
+          tenant_id: string
+          user_id?: string | null
+        }
+        Update: {
+          change_reason?: string | null
+          changed_by?: string
+          created_at?: string | null
+          entity_key?: string | null
+          id?: string
+          new_value?: Json | null
+          old_value?: Json | null
+          permission_type?: string
+          role_key?: string | null
+          tenant_id?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -12931,6 +13123,72 @@ export type Database = {
         }
         Relationships: []
       }
+      role_ai_access: {
+        Row: {
+          capability_key: string
+          created_at: string | null
+          daily_usage_limit: number | null
+          id: string
+          is_enabled: boolean | null
+          monthly_usage_limit: number | null
+          role_key: string
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          capability_key: string
+          created_at?: string | null
+          daily_usage_limit?: number | null
+          id?: string
+          is_enabled?: boolean | null
+          monthly_usage_limit?: number | null
+          role_key: string
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          capability_key?: string
+          created_at?: string | null
+          daily_usage_limit?: number | null
+          id?: string
+          is_enabled?: boolean | null
+          monthly_usage_limit?: number | null
+          role_key?: string
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      role_feature_access: {
+        Row: {
+          created_at: string | null
+          feature_key: string
+          id: string
+          is_enabled: boolean | null
+          role_key: string
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          feature_key: string
+          id?: string
+          is_enabled?: boolean | null
+          role_key: string
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          feature_key?: string
+          id?: string
+          is_enabled?: boolean | null
+          role_key?: string
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       role_feature_permissions: {
         Row: {
           can_approve: boolean | null
@@ -13081,44 +13339,54 @@ export type Database = {
       }
       role_module_access: {
         Row: {
+          can_approve: boolean | null
+          can_bulk_update: boolean | null
+          can_create: boolean | null
+          can_delete: boolean | null
+          can_edit: boolean | null
+          can_execute_ai: boolean | null
+          can_export: boolean | null
+          can_view: boolean | null
           created_at: string | null
-          has_access: boolean | null
           id: string
           module_key: string
-          module_name: string
-          role_id: string
-          tenant_id: string | null
+          role_key: string
+          tenant_id: string
           updated_at: string | null
         }
         Insert: {
+          can_approve?: boolean | null
+          can_bulk_update?: boolean | null
+          can_create?: boolean | null
+          can_delete?: boolean | null
+          can_edit?: boolean | null
+          can_execute_ai?: boolean | null
+          can_export?: boolean | null
+          can_view?: boolean | null
           created_at?: string | null
-          has_access?: boolean | null
           id?: string
           module_key: string
-          module_name: string
-          role_id: string
-          tenant_id?: string | null
+          role_key: string
+          tenant_id: string
           updated_at?: string | null
         }
         Update: {
+          can_approve?: boolean | null
+          can_bulk_update?: boolean | null
+          can_create?: boolean | null
+          can_delete?: boolean | null
+          can_edit?: boolean | null
+          can_execute_ai?: boolean | null
+          can_export?: boolean | null
+          can_view?: boolean | null
           created_at?: string | null
-          has_access?: boolean | null
           id?: string
           module_key?: string
-          module_name?: string
-          role_id?: string
-          tenant_id?: string | null
+          role_key?: string
+          tenant_id?: string
           updated_at?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "role_module_access_role_id_fkey"
-            columns: ["role_id"]
-            isOneToOne: false
-            referencedRelation: "custom_roles"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       role_module_permissions: {
         Row: {
@@ -14498,6 +14766,36 @@ export type Database = {
           },
         ]
       }
+      system_roles: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          display_order: number | null
+          id: string
+          is_editable: boolean | null
+          role_name: string
+          role_type: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_editable?: boolean | null
+          role_name: string
+          role_type?: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_editable?: boolean | null
+          role_name?: string
+          role_type?: string
+        }
+        Relationships: []
+      }
       tags: {
         Row: {
           color: string
@@ -15593,6 +15891,45 @@ export type Database = {
           },
         ]
       }
+      tenant_roles: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          display_order: number | null
+          id: string
+          is_active: boolean | null
+          is_system_role: boolean | null
+          role_key: string
+          role_name: string
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_system_role?: boolean | null
+          role_key: string
+          role_name: string
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_active?: boolean | null
+          is_system_role?: boolean | null
+          role_key?: string
+          role_name?: string
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       tenant_subscriptions: {
         Row: {
           active_users: number
@@ -16307,6 +16644,39 @@ export type Database = {
           updated_at?: string | null
           user_id?: string
           whatsapp_enabled?: boolean | null
+        }
+        Relationships: []
+      }
+      user_role_mapping: {
+        Row: {
+          assigned_at: string | null
+          assigned_by: string | null
+          id: string
+          is_active: boolean | null
+          role_key: string
+          role_source: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          assigned_at?: string | null
+          assigned_by?: string | null
+          id?: string
+          is_active?: boolean | null
+          role_key: string
+          role_source?: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string | null
+          assigned_by?: string | null
+          id?: string
+          is_active?: boolean | null
+          role_key?: string
+          role_source?: string
+          tenant_id?: string
+          user_id?: string
         }
         Relationships: []
       }

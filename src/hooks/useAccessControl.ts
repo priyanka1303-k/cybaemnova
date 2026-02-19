@@ -17,10 +17,19 @@ export interface CustomRole {
 
 export interface ModuleAccess {
   id: string;
-  role_id: string;
+  tenant_id: string;
+  role_key: string;
   module_key: string;
-  module_name: string;
-  has_access: boolean;
+  can_view: boolean;
+  can_create: boolean;
+  can_edit: boolean;
+  can_delete: boolean;
+  can_approve: boolean;
+  can_export: boolean;
+  can_bulk_update: boolean;
+  can_execute_ai: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface FeaturePermission {
@@ -161,10 +170,16 @@ export const useAccessControl = () => {
 
       // Insert default module access (all disabled by default for new roles)
       const moduleAccessEntries = defaultModules.map(m => ({
-        role_id: newRoleId,
+        role_key: role.role_key || '',
         module_key: m.module_key,
-        module_name: m.module_name,
-        has_access: false,
+        can_view: false,
+        can_create: false,
+        can_edit: false,
+        can_delete: false,
+        can_approve: false,
+        can_export: false,
+        can_bulk_update: false,
+        can_execute_ai: false,
       }));
 
       await supabase.from('role_module_access').insert(moduleAccessEntries);
