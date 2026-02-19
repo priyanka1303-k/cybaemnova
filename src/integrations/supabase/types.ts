@@ -2615,6 +2615,93 @@ export type Database = {
           },
         ]
       }
+      api_feature_flags: {
+        Row: {
+          config: Json | null
+          created_at: string
+          enabled_for_roles: string[] | null
+          feature_key: string
+          id: string
+          is_enabled: boolean
+          required_plan: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          config?: Json | null
+          created_at?: string
+          enabled_for_roles?: string[] | null
+          feature_key: string
+          id?: string
+          is_enabled?: boolean
+          required_plan?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          config?: Json | null
+          created_at?: string
+          enabled_for_roles?: string[] | null
+          feature_key?: string
+          id?: string
+          is_enabled?: boolean
+          required_plan?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      api_gateway_config: {
+        Row: {
+          ai_requests_per_day: number
+          allowed_ips: Json | null
+          blocked_ips: Json | null
+          bulk_batch_size: number
+          created_at: string
+          enable_request_logging: boolean | null
+          enable_webhook: boolean | null
+          id: string
+          requests_per_day: number
+          requests_per_hour: number
+          requests_per_minute: number
+          tenant_id: string
+          updated_at: string
+          webhook_max_count: number
+        }
+        Insert: {
+          ai_requests_per_day?: number
+          allowed_ips?: Json | null
+          blocked_ips?: Json | null
+          bulk_batch_size?: number
+          created_at?: string
+          enable_request_logging?: boolean | null
+          enable_webhook?: boolean | null
+          id?: string
+          requests_per_day?: number
+          requests_per_hour?: number
+          requests_per_minute?: number
+          tenant_id: string
+          updated_at?: string
+          webhook_max_count?: number
+        }
+        Update: {
+          ai_requests_per_day?: number
+          allowed_ips?: Json | null
+          blocked_ips?: Json | null
+          bulk_batch_size?: number
+          created_at?: string
+          enable_request_logging?: boolean | null
+          enable_webhook?: boolean | null
+          id?: string
+          requests_per_day?: number
+          requests_per_hour?: number
+          requests_per_minute?: number
+          tenant_id?: string
+          updated_at?: string
+          webhook_max_count?: number
+        }
+        Relationships: []
+      }
       api_keys: {
         Row: {
           api_key: string
@@ -2642,6 +2729,66 @@ export type Database = {
           key_name?: string | null
           tenant_id?: string
           usage_limit?: number | null
+        }
+        Relationships: []
+      }
+      api_request_logs: {
+        Row: {
+          ai_validated: boolean | null
+          created_at: string
+          endpoint: string
+          error_message: string | null
+          id: string
+          ip_address: string | null
+          method: string
+          plan_validated: boolean | null
+          rate_limited: boolean | null
+          request_payload: Json | null
+          response_summary: string | null
+          response_time_ms: number | null
+          role_validated: boolean | null
+          status_code: number | null
+          tenant_id: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          ai_validated?: boolean | null
+          created_at?: string
+          endpoint: string
+          error_message?: string | null
+          id?: string
+          ip_address?: string | null
+          method?: string
+          plan_validated?: boolean | null
+          rate_limited?: boolean | null
+          request_payload?: Json | null
+          response_summary?: string | null
+          response_time_ms?: number | null
+          role_validated?: boolean | null
+          status_code?: number | null
+          tenant_id: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          ai_validated?: boolean | null
+          created_at?: string
+          endpoint?: string
+          error_message?: string | null
+          id?: string
+          ip_address?: string | null
+          method?: string
+          plan_validated?: boolean | null
+          rate_limited?: boolean | null
+          request_payload?: Json | null
+          response_summary?: string | null
+          response_time_ms?: number | null
+          role_validated?: boolean | null
+          status_code?: number | null
+          tenant_id?: string
+          user_agent?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -3539,6 +3686,65 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      bulk_operation_logs: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          error_summary: Json | null
+          failed_records: number
+          id: string
+          job_id: string | null
+          operation_type: string
+          processed_records: number
+          started_at: string | null
+          status: string
+          success_records: number
+          tenant_id: string
+          total_records: number
+          user_id: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          error_summary?: Json | null
+          failed_records?: number
+          id?: string
+          job_id?: string | null
+          operation_type: string
+          processed_records?: number
+          started_at?: string | null
+          status?: string
+          success_records?: number
+          tenant_id: string
+          total_records?: number
+          user_id?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          error_summary?: Json | null
+          failed_records?: number
+          id?: string
+          job_id?: string | null
+          operation_type?: string
+          processed_records?: number
+          started_at?: string | null
+          status?: string
+          success_records?: number
+          tenant_id?: string
+          total_records?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bulk_operation_logs_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "background_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       call_lists: {
         Row: {
@@ -7212,6 +7418,51 @@ export type Database = {
           is_addon?: boolean | null
           starter_enabled?: boolean | null
           updated_at?: string | null
+        }
+        Relationships: []
+      }
+      feature_link_events: {
+        Row: {
+          created_at: string
+          error_message: string | null
+          event_type: string
+          id: string
+          payload: Json | null
+          processed_at: string | null
+          source_entity_id: string | null
+          source_entity_type: string | null
+          source_module: string
+          status: string | null
+          target_modules: Json | null
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          error_message?: string | null
+          event_type: string
+          id?: string
+          payload?: Json | null
+          processed_at?: string | null
+          source_entity_id?: string | null
+          source_entity_type?: string | null
+          source_module: string
+          status?: string | null
+          target_modules?: Json | null
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          error_message?: string | null
+          event_type?: string
+          id?: string
+          payload?: Json | null
+          processed_at?: string | null
+          source_entity_id?: string | null
+          source_entity_type?: string | null
+          source_module?: string
+          status?: string | null
+          target_modules?: Json | null
+          tenant_id?: string
         }
         Relationships: []
       }
@@ -12773,6 +13024,48 @@ export type Database = {
           },
         ]
       }
+      rate_limit_buckets: {
+        Row: {
+          bucket_key: string
+          id: string
+          last_refill_at: string
+          max_tokens: number
+          refill_rate: number
+          request_count: number
+          tenant_id: string
+          tokens_remaining: number
+          updated_at: string
+          user_id: string | null
+          window_start: string
+        }
+        Insert: {
+          bucket_key: string
+          id?: string
+          last_refill_at?: string
+          max_tokens?: number
+          refill_rate?: number
+          request_count?: number
+          tenant_id: string
+          tokens_remaining?: number
+          updated_at?: string
+          user_id?: string | null
+          window_start?: string
+        }
+        Update: {
+          bucket_key?: string
+          id?: string
+          last_refill_at?: string
+          max_tokens?: number
+          refill_rate?: number
+          request_count?: number
+          tenant_id?: string
+          tokens_remaining?: number
+          updated_at?: string
+          user_id?: string | null
+          window_start?: string
+        }
+        Relationships: []
+      }
       rate_limits: {
         Row: {
           action_count: number | null
@@ -15891,6 +16184,69 @@ export type Database = {
           },
         ]
       }
+      tenant_rate_limits: {
+        Row: {
+          ai_rpm: number
+          ai_this_minute: number
+          ai_this_month: number
+          ai_tpm: number
+          api_rpd: number
+          api_rpm: number
+          api_this_minute: number
+          api_today: number
+          day_window_start: string | null
+          id: string
+          max_bulk_records: number
+          max_integrations: number
+          max_webhooks: number
+          minute_window_start: string | null
+          month_window_start: string | null
+          plan: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          ai_rpm?: number
+          ai_this_minute?: number
+          ai_this_month?: number
+          ai_tpm?: number
+          api_rpd?: number
+          api_rpm?: number
+          api_this_minute?: number
+          api_today?: number
+          day_window_start?: string | null
+          id?: string
+          max_bulk_records?: number
+          max_integrations?: number
+          max_webhooks?: number
+          minute_window_start?: string | null
+          month_window_start?: string | null
+          plan?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          ai_rpm?: number
+          ai_this_minute?: number
+          ai_this_month?: number
+          ai_tpm?: number
+          api_rpd?: number
+          api_rpm?: number
+          api_this_minute?: number
+          api_today?: number
+          day_window_start?: string | null
+          id?: string
+          max_bulk_records?: number
+          max_integrations?: number
+          max_webhooks?: number
+          minute_window_start?: string | null
+          month_window_start?: string | null
+          plan?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       tenant_roles: {
         Row: {
           created_at: string | null
@@ -16880,6 +17236,56 @@ export type Database = {
         }
         Relationships: []
       }
+      webhook_delivery_logs: {
+        Row: {
+          attempt_number: number
+          created_at: string
+          delivered_at: string | null
+          error_message: string | null
+          event_type: string
+          id: string
+          payload: Json | null
+          response_body: string | null
+          response_status: number | null
+          tenant_id: string
+          webhook_id: string | null
+        }
+        Insert: {
+          attempt_number?: number
+          created_at?: string
+          delivered_at?: string | null
+          error_message?: string | null
+          event_type: string
+          id?: string
+          payload?: Json | null
+          response_body?: string | null
+          response_status?: number | null
+          tenant_id: string
+          webhook_id?: string | null
+        }
+        Update: {
+          attempt_number?: number
+          created_at?: string
+          delivered_at?: string | null
+          error_message?: string | null
+          event_type?: string
+          id?: string
+          payload?: Json | null
+          response_body?: string | null
+          response_status?: number | null
+          tenant_id?: string
+          webhook_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_delivery_logs_webhook_id_fkey"
+            columns: ["webhook_id"]
+            isOneToOne: false
+            referencedRelation: "webhook_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       webhook_logs: {
         Row: {
           attempt_number: number | null
@@ -17644,15 +18050,26 @@ export type Database = {
         Args: { _feature_key: string; _tenant_id: string }
         Returns: boolean
       }
-      check_rate_limit: {
-        Args: {
-          p_action_type: string
-          p_max_requests: number
-          p_user_id: string
-          p_window_seconds: number
-        }
-        Returns: boolean
-      }
+      check_rate_limit:
+        | {
+            Args: {
+              _bucket_key: string
+              _max_tokens?: number
+              _refill_rate?: number
+              _tenant_id: string
+              _user_id: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_action_type: string
+              p_max_requests: number
+              p_user_id: string
+              p_window_seconds: number
+            }
+            Returns: boolean
+          }
       check_rate_limit_v2: {
         Args: {
           p_action_type: string
@@ -17711,6 +18128,18 @@ export type Database = {
           confidence: number
           match_reason: string
         }[]
+      }
+      dispatch_feature_event: {
+        Args: {
+          _event_type: string
+          _payload?: Json
+          _source_entity_id?: string
+          _source_entity_type?: string
+          _source_module: string
+          _target_modules?: Json
+          _tenant_id: string
+        }
+        Returns: string
       }
       expire_old_invite_tokens: { Args: never; Returns: undefined }
       expire_temporary_roles: { Args: never; Returns: undefined }
