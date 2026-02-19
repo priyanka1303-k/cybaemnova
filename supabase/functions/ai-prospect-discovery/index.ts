@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
       targetCity,
       employeeRange,
       signalTypes,
-      count = 5,
+      count = 3,
       tenantId,
       userId,
     } = body;
@@ -94,7 +94,8 @@ RULES:
 - Never repeat company names across the batch
 - Domain must be realistic (e.g., "zenithtech.in", "bluepeak.co.in", "credenceanalytics.com")`;
 
-    const userPrompt = `Generate exactly ${count} B2B company prospects matching these targeting criteria:
+    const safeCount = Math.min(count, 5); // cap to prevent JSON truncation
+    const userPrompt = `Generate exactly ${safeCount} B2B company prospects matching these targeting criteria:
 
 TARGET:
 - Industries: ${industryContext}
@@ -186,7 +187,7 @@ Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
               { role: 'user', content: userPrompt },
             ],
             temperature: 0.6,
-            max_tokens: 4000,
+            max_tokens: 6000,
           }),
         });
 
@@ -226,15 +227,48 @@ Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
 
     let rawProspects: any[] = [];
     try {
-      const jsonMatch = rawContent.match(/\[[\s\S]*\]/);
-      if (jsonMatch) {
-        rawProspects = JSON.parse(jsonMatch[0]);
-      } else {
-        throw new Error('No JSON array in AI response');
+      // Clean markdown code fences if present
+      let cleaned = rawContent
+        .replace(/```json\s*/gi, '')
+        .replace(/```\s*/g, '')
+        .trim();
+
+      // Extract the JSON array portion
+      const arrayStart = cleaned.indexOf('[');
+      let arrayEnd = cleaned.lastIndexOf(']');
+
+      if (arrayStart === -1) {
+        throw new Error('No JSON array found in AI response');
       }
+
+      // If truncated (no closing bracket or brace mismatch), attempt repair
+      if (arrayEnd === -1 || arrayEnd < arrayStart) {
+        console.warn('Response appears truncated — attempting repair');
+        cleaned = cleaned.slice(arrayStart);
+        // Remove the last incomplete object by finding the last complete one
+        const lastComplete = cleaned.lastIndexOf('},');
+        if (lastComplete !== -1) {
+          cleaned = cleaned.slice(0, lastComplete + 1) + ']';
+        } else {
+          const lastObj = cleaned.lastIndexOf('{');
+          cleaned = cleaned.slice(0, lastObj) + ']';
+        }
+      } else {
+        cleaned = cleaned.slice(arrayStart, arrayEnd + 1);
+      }
+
+      // Fix common JSON issues (trailing commas, control chars)
+      cleaned = cleaned
+        .replace(/,\s*}/g, '}')
+        .replace(/,\s*]/g, ']')
+        .replace(/[\x00-\x1F\x7F]/g, ' ');
+
+      rawProspects = JSON.parse(cleaned);
+      if (!Array.isArray(rawProspects)) throw new Error('Parsed result is not an array');
+      console.log(`Parsed ${rawProspects.length} prospects successfully`);
     } catch (e) {
       console.error('Parse error:', e, rawContent.slice(0, 500));
-      return new Response(JSON.stringify({ error: 'Failed to parse AI response' }), {
+      return new Response(JSON.stringify({ error: 'Failed to parse AI response', details: String(e) }), {
         status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
