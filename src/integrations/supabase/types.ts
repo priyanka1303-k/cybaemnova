@@ -4512,6 +4512,47 @@ export type Database = {
         }
         Relationships: []
       }
+      cities_master: {
+        Row: {
+          city_name: string
+          country_id: string
+          display_order: number | null
+          id: string
+          is_major: boolean
+          latitude: number | null
+          longitude: number | null
+          state: string | null
+        }
+        Insert: {
+          city_name: string
+          country_id: string
+          display_order?: number | null
+          id?: string
+          is_major?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          state?: string | null
+        }
+        Update: {
+          city_name?: string
+          country_id?: string
+          display_order?: number | null
+          id?: string
+          is_major?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          state?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cities_master_country_id_fkey"
+            columns: ["country_id"]
+            isOneToOne: false
+            referencedRelation: "countries_master"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_ai_recommendations: {
         Row: {
           action_notes: string | null
@@ -5787,6 +5828,39 @@ export type Database = {
         }
         Relationships: []
       }
+      countries_master: {
+        Row: {
+          country_name: string
+          display_order: number | null
+          flag_emoji: string | null
+          id: string
+          is_active: boolean
+          iso_code_2: string
+          iso_code_3: string
+          region: string | null
+        }
+        Insert: {
+          country_name: string
+          display_order?: number | null
+          flag_emoji?: string | null
+          id?: string
+          is_active?: boolean
+          iso_code_2: string
+          iso_code_3: string
+          region?: string | null
+        }
+        Update: {
+          country_name?: string
+          display_order?: number | null
+          flag_emoji?: string | null
+          id?: string
+          is_active?: boolean
+          iso_code_2?: string
+          iso_code_3?: string
+          region?: string | null
+        }
+        Relationships: []
+      }
       cross_env_restore_logs: {
         Row: {
           backup_id: string | null
@@ -6819,6 +6893,71 @@ export type Database = {
         }
         Relationships: []
       }
+      discovery_criteria: {
+        Row: {
+          city_ids: string[] | null
+          country_ids: string[] | null
+          created_at: string
+          daily_cap: number
+          employee_range_id: string | null
+          frequency_hours: number
+          id: string
+          industry_ids: string[] | null
+          is_auto_enabled: boolean
+          last_error: string | null
+          last_run_at: string | null
+          next_run_at: string | null
+          signal_type_ids: string[] | null
+          tenant_id: string
+          total_discovered_today: number
+          updated_at: string
+        }
+        Insert: {
+          city_ids?: string[] | null
+          country_ids?: string[] | null
+          created_at?: string
+          daily_cap?: number
+          employee_range_id?: string | null
+          frequency_hours?: number
+          id?: string
+          industry_ids?: string[] | null
+          is_auto_enabled?: boolean
+          last_error?: string | null
+          last_run_at?: string | null
+          next_run_at?: string | null
+          signal_type_ids?: string[] | null
+          tenant_id: string
+          total_discovered_today?: number
+          updated_at?: string
+        }
+        Update: {
+          city_ids?: string[] | null
+          country_ids?: string[] | null
+          created_at?: string
+          daily_cap?: number
+          employee_range_id?: string | null
+          frequency_hours?: number
+          id?: string
+          industry_ids?: string[] | null
+          is_auto_enabled?: boolean
+          last_error?: string | null
+          last_run_at?: string | null
+          next_run_at?: string | null
+          signal_type_ids?: string[] | null
+          tenant_id?: string
+          total_discovered_today?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discovery_criteria_employee_range_id_fkey"
+            columns: ["employee_range_id"]
+            isOneToOne: false
+            referencedRelation: "employee_ranges_master"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_access_logs: {
         Row: {
           action: string
@@ -7131,6 +7270,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      employee_ranges_master: {
+        Row: {
+          apollo_filter: string | null
+          display_order: number
+          id: string
+          max_value: number | null
+          min_value: number
+          range_label: string
+          segment_type: string
+        }
+        Insert: {
+          apollo_filter?: string | null
+          display_order: number
+          id?: string
+          max_value?: number | null
+          min_value: number
+          range_label: string
+          segment_type: string
+        }
+        Update: {
+          apollo_filter?: string | null
+          display_order?: number
+          id?: string
+          max_value?: number | null
+          min_value?: number
+          range_label?: string
+          segment_type?: string
+        }
+        Relationships: []
       }
       entity_tags: {
         Row: {
@@ -8335,6 +8504,39 @@ export type Database = {
           name?: string
           tenant_id?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      industries_master: {
+        Row: {
+          ai_weight: number | null
+          category: string
+          display_order: number | null
+          id: string
+          industry_code: string
+          industry_name: string
+          is_active: boolean
+          parent_industry: string | null
+        }
+        Insert: {
+          ai_weight?: number | null
+          category: string
+          display_order?: number | null
+          id?: string
+          industry_code: string
+          industry_name: string
+          is_active?: boolean
+          parent_industry?: string | null
+        }
+        Update: {
+          ai_weight?: number | null
+          category?: string
+          display_order?: number | null
+          id?: string
+          industry_code?: string
+          industry_name?: string
+          is_active?: boolean
+          parent_industry?: string | null
         }
         Relationships: []
       }
@@ -14678,6 +14880,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      signal_types_master: {
+        Row: {
+          ai_category: string
+          color: string | null
+          display_order: number | null
+          icon: string | null
+          id: string
+          is_active: boolean
+          signal_description: string | null
+          signal_key: string
+          signal_name: string
+          weight: number
+        }
+        Insert: {
+          ai_category: string
+          color?: string | null
+          display_order?: number | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          signal_description?: string | null
+          signal_key: string
+          signal_name: string
+          weight?: number
+        }
+        Update: {
+          ai_category?: string
+          color?: string | null
+          display_order?: number | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          signal_description?: string | null
+          signal_key?: string
+          signal_name?: string
+          weight?: number
+        }
+        Relationships: []
       }
       sla_alerts: {
         Row: {
