@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
       targetCity,
       employeeRange,
       signalTypes,
-      count = 8,
+      count = 5,
       tenantId,
       userId,
     } = body;
@@ -160,38 +160,69 @@ Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
   }
 ]`;
 
-    const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        temperature: 0.65,
-        max_tokens: 6000,
-      }),
-    });
+    // Try models in order — fallback on 5xx errors
+    const MODELS = [
+      'google/gemini-2.5-flash-lite',
+      'google/gemini-2.5-flash',
+      'openai/gpt-5-nano',
+    ];
 
-    if (!aiResponse.ok) {
-      const errText = await aiResponse.text();
-      console.error('AI error:', aiResponse.status, errText);
-      if (aiResponse.status === 429) {
-        return new Response(JSON.stringify({ error: 'Rate limit exceeded. Please try again shortly.' }), {
-          status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    let rawContent = '';
+    let lastError = '';
+
+    for (const model of MODELS) {
+      try {
+        console.log(`Trying model: ${model}`);
+        const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt },
+            ],
+            temperature: 0.6,
+            max_tokens: 4000,
+          }),
         });
+
+        if (!aiResponse.ok) {
+          const errText = await aiResponse.text();
+          console.error(`AI error (${model}):`, aiResponse.status, errText);
+
+          if (aiResponse.status === 429) {
+            return new Response(JSON.stringify({ error: 'Rate limit exceeded. Please try again shortly.' }), {
+              status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            });
+          }
+          // On 5xx, try next model
+          lastError = errText;
+          continue;
+        }
+
+        const aiData = await aiResponse.json();
+        rawContent = aiData.choices?.[0]?.message?.content || '';
+        if (rawContent) {
+          console.log(`Success with model: ${model}`);
+          break;
+        }
+        lastError = 'Empty response from model';
+      } catch (modelErr) {
+        lastError = modelErr instanceof Error ? modelErr.message : 'Unknown model error';
+        console.error(`Model ${model} threw:`, lastError);
+        continue;
       }
-      return new Response(JSON.stringify({ error: 'AI service error', details: errText }), {
+    }
+
+    if (!rawContent) {
+      return new Response(JSON.stringify({ error: 'AI service error', details: lastError }), {
         status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-
-    const aiData = await aiResponse.json();
-    const rawContent = aiData.choices?.[0]?.message?.content || '';
 
     let rawProspects: any[] = [];
     try {
