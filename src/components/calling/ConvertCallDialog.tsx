@@ -32,7 +32,7 @@ import { useLeads } from '@/hooks/useLeads';
 import { useClosures } from '@/hooks/useClosures';
 import { useServices } from '@/hooks/useServices';
 import { useIndustries } from '@/hooks/useIndustries';
-import { CLIENT_CATEGORY_LABELS, CURRENCY_OPTIONS } from '@/types/crm';
+import { CURRENCY_OPTIONS } from '@/types/crm';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { supabase } from '@/integrations/supabase/client';
 import { ReferenceDetailsSection } from '@/components/leads/ReferenceDetailsSection';
@@ -53,11 +53,10 @@ interface ConvertCallDialogProps {
 }
 
 const leadSchema = z.object({
-  client_category: z.enum(['local_service', 'clinic', 'real_estate', 'restaurant', 'coaching', 'manufacturer'] as const),
+  industry_id: z.string().optional(),
   interested_services: z.array(z.string()).min(1, 'Select at least one service'),
   expected_amount: z.coerce.number().min(0).optional(),
   expected_currency: z.string().optional(),
-  industry_id: z.string().optional(),
   // Reference fields
   reference_type: z.string().optional(),
   reference_name: z.string().optional(),
@@ -69,12 +68,11 @@ const leadSchema = z.object({
 });
 
 const dealSchema = z.object({
-  client_category: z.enum(['local_service', 'clinic', 'real_estate', 'restaurant', 'coaching', 'manufacturer'] as const),
+  industry_id: z.string().optional(),
   selected_services: z.array(z.string()).min(1, 'Select at least one service'),
   amount: z.coerce.number().min(1, 'Deal amount is required'),
   currency: z.string().default('INR'),
   payment_status: z.enum(['pending', 'received'] as const).default('pending'),
-  industry_id: z.string().optional(),
   // Reference fields
   reference_type: z.string().optional(),
   reference_name: z.string().optional(),
@@ -106,11 +104,10 @@ export const ConvertCallDialog: React.FC<ConvertCallDialogProps> = ({
   const leadForm = useForm<LeadFormData>({
     resolver: zodResolver(leadSchema),
     defaultValues: {
-      client_category: 'local_service',
+      industry_id: '',
       interested_services: [],
       expected_amount: 0,
       expected_currency: 'INR',
-      industry_id: '',
       reference_type: '',
       reference_name: '',
       reference_mobile: '',
@@ -124,12 +121,11 @@ export const ConvertCallDialog: React.FC<ConvertCallDialogProps> = ({
   const dealForm = useForm<DealFormData>({
     resolver: zodResolver(dealSchema),
     defaultValues: {
-      client_category: 'local_service',
+      industry_id: '',
       selected_services: [],
       amount: 0,
       currency: 'INR',
       payment_status: 'pending',
-      industry_id: '',
       reference_type: '',
       reference_name: '',
       reference_mobile: '',
@@ -193,7 +189,6 @@ export const ConvertCallDialog: React.FC<ConvertCallDialogProps> = ({
         mobile: callData.mobile,
         city: callData.city || 'Unknown',
         lead_source: 'telecalling' as const,
-        client_category: data.client_category,
         interested_services: data.interested_services,
         expected_amount: data.expected_amount,
         expected_currency: data.expected_currency,
@@ -226,7 +221,6 @@ export const ConvertCallDialog: React.FC<ConvertCallDialogProps> = ({
       const dealData = {
         business_name: callData.business_name,
         mobile: callData.mobile,
-        client_category: data.client_category,
         selected_services: data.selected_services,
         amount: data.amount,
         currency: data.currency,
@@ -296,20 +290,20 @@ export const ConvertCallDialog: React.FC<ConvertCallDialogProps> = ({
             <form onSubmit={leadForm.handleSubmit(onSubmitLead)} className="space-y-4">
               <FormField
                 control={leadForm.control}
-                name="client_category"
+                name="industry_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Client Category *</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormLabel>Industry</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value || ''}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue />
+                          <SelectValue placeholder="Select industry" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => (
-                          <SelectItem key={value} value={value}>
-                            {label}
+                        {industries.filter(i => i.is_active).map((industry) => (
+                          <SelectItem key={industry.id} value={industry.id}>
+                            {industry.name}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -424,20 +418,20 @@ export const ConvertCallDialog: React.FC<ConvertCallDialogProps> = ({
             <form onSubmit={dealForm.handleSubmit(onSubmitDeal)} className="space-y-4">
               <FormField
                 control={dealForm.control}
-                name="client_category"
+                name="industry_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Client Category *</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormLabel>Industry</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value || ''}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue />
+                          <SelectValue placeholder="Select industry" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => (
-                          <SelectItem key={value} value={value}>
-                            {label}
+                        {industries.filter(i => i.is_active).map((industry) => (
+                          <SelectItem key={industry.id} value={industry.id}>
+                            {industry.name}
                           </SelectItem>
                         ))}
                       </SelectContent>

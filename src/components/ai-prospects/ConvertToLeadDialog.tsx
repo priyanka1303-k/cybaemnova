@@ -55,7 +55,6 @@ interface LeadFormData {
   city: string;
   industry_id: string;
   lead_source: string;
-  client_category: string;
   remarks: string;
   lead_score: number;
   interested_services: string[];
@@ -75,15 +74,8 @@ const LEAD_SOURCES = [
   { value: 'partner', label: 'Partner' },
 ];
 
-const CLIENT_CATEGORIES = [
-  { value: 'local_service', label: 'Local Service' },
-  { value: 'small_business', label: 'Small Business' },
-  { value: 'medium_enterprise', label: 'Medium Enterprise' },
-  { value: 'large_enterprise', label: 'Large Enterprise' },
-  { value: 'startup', label: 'Startup' },
-  { value: 'government', label: 'Government' },
-  { value: 'nonprofit', label: 'Non-Profit' },
-];
+
+
 
 export default function ConvertToLeadDialog({ 
   prospect, 
@@ -112,7 +104,6 @@ export default function ConvertToLeadDialog({
     city: '',
     industry_id: '',
     lead_source: 'telecalling',
-    client_category: 'local_service',
     remarks: '',
     lead_score: 0,
     interested_services: [],
@@ -128,9 +119,8 @@ export default function ConvertToLeadDialog({
         mobile: prospect.primary_contact_phone || '',
         email: prospect.primary_contact_email || '',
         city: prospect.city || '',
-        industry_id: '', // Would need industry mapping
+        industry_id: '',
         lead_source: 'telecalling',
-        client_category: mapCompanyTypeToCategory(prospect.company_type),
         remarks: prospect.ai_research_summary || '',
         lead_score: prospect.lead_score || 0,
         interested_services: (prospect.ai_recommended_services as string[] | null) || [],
@@ -141,16 +131,6 @@ export default function ConvertToLeadDialog({
       setConversionSuccess(null);
     }
   }, [prospect]);
-
-  const mapCompanyTypeToCategory = (companyType: string | null): string => {
-    if (!companyType) return 'local_service';
-    const type = companyType.toLowerCase();
-    if (type.includes('enterprise') || type.includes('large')) return 'large_enterprise';
-    if (type.includes('medium')) return 'medium_enterprise';
-    if (type.includes('startup')) return 'startup';
-    if (type.includes('small')) return 'small_business';
-    return 'local_service';
-  };
 
   const validateForm = (): string[] => {
     const errors: string[] = [];
@@ -189,7 +169,7 @@ export default function ConvertToLeadDialog({
         p_city: formData.city,
         p_industry_id: formData.industry_id || null,
         p_lead_source: formData.lead_source,
-        p_client_category: formData.client_category,
+        p_client_category: null,
         p_remarks: formData.remarks || null,
         p_lead_score: formData.lead_score || null,
         p_interested_services: formData.interested_services.length > 0 
@@ -455,24 +435,7 @@ export default function ConvertToLeadDialog({
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="grid gap-2">
-                  <Label>Client Category</Label>
-                  <Select
-                    value={formData.client_category}
-                    onValueChange={(v) => setFormData({ ...formData, client_category: v })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {CLIENT_CATEGORIES.map((cat) => (
-                        <SelectItem key={cat.value} value={cat.value}>
-                          {cat.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+              
               </div>
 
               {/* Lead Source & Score */}

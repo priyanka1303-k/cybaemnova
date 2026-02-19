@@ -25,11 +25,10 @@ export interface DeliveryItem {
     business_name: string;
     mobile: string;
     client_email: string | null;
-    client_category: string;
+    industry_id: string | null;
     website_url: string | null;
     remarks: string | null;
     selected_services: string[] | null;
-    industry_id: string | null;
     // Client data
     clients?: {
       id: string;
@@ -66,7 +65,6 @@ export const useDeliveryWorkspace = () => {
             business_name,
             mobile,
             client_email,
-            client_category,
             website_url,
             remarks,
             selected_services,

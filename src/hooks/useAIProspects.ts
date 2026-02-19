@@ -410,7 +410,6 @@ export const useAIProspects = (filters?: AIProspectFilters) => {
         city?: string;
         industry_id?: string;
         lead_source?: string;
-        client_category?: string;
         remarks?: string;
         lead_score?: number;
         interested_services?: string[];

@@ -351,7 +351,7 @@ Body (JSON):
   // Optional
   "email": "string",
   "city": "string",
-  "client_category": "local_service|clinic|real_estate|restaurant|coaching|manufacturer",
+  "industry_id": "uuid (from industries table)",
   "interested_services": ["service1", "service2"],
   "expected_amount": number,
   "expected_currency": "INR|USD|AED|EUR|GBP",

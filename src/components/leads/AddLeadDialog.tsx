@@ -116,8 +116,6 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
       remarks: data.remarks || null,
       expected_amount: data.expected_amount,
       expected_currency: data.expected_currency,
-      // Keep client_category for backward compatibility
-      client_category: 'local_service',
       // Reference fields
       reference_type: data.reference_type || null,
       reference_name: data.reference_name || null,

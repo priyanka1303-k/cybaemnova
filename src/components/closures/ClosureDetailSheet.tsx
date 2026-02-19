@@ -17,7 +17,7 @@ import {
   ClipboardList,
 } from 'lucide-react';
 import { formatDate, formatPhone, formatCurrency } from '@/lib/formatters';
-import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS } from '@/types/crm';
+import { PAYMENT_STATUS_LABELS } from '@/types/crm';
 import StatusBadge from '@/components/common/StatusBadge';
 import QuotationListCard from '@/components/quotations/QuotationListCard';
 import ProformaInvoiceList from '@/components/quotations/ProformaInvoiceList';
@@ -122,9 +122,9 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                   <CardContent className="space-y-3">
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <div>
-                        <span className="text-muted-foreground">Category</span>
+                        <span className="text-muted-foreground">Industry</span>
                         <p className="font-medium">
-                          {CLIENT_CATEGORY_LABELS[closure.client_category as keyof typeof CLIENT_CATEGORY_LABELS]}
+                          {closure.industries?.name || '-'}
                         </p>
                       </div>
                       <div>

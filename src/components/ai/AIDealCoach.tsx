@@ -14,7 +14,7 @@ interface DealCoachProps {
     amount?: number;
     payment_status?: string;
     created_at?: string;
-    client_category?: string;
+    industry?: string;
     services_selected?: any;
     discount_percentage?: number;
   };
@@ -56,7 +56,7 @@ Deal details:
 - Amount: ₹${closure.amount}
 - Payment Status: ${closure.payment_status}
 - Created: ${closure.created_at}
-- Category: ${closure.client_category}
+- Industry: ${closure.industry || 'N/A'}
 - Discount: ${closure.discount_percentage || 0}%
 - Services: ${JSON.stringify(closure.services_selected)}
 

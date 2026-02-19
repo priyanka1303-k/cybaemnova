@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import StatusBadge from '@/components/common/StatusBadge';
 import { formatDateTime, formatTimeRemaining, getTimeRemaining, formatPhone, formatDate } from '@/lib/formatters';
-import { SLA_STATUS_LABELS, CLIENT_CATEGORY_LABELS } from '@/types/crm';
+import { SLA_STATUS_LABELS } from '@/types/crm';
 import { Loader2, CheckCircle, Eye, MessageSquare, Building2, Phone, Mail, MapPin, Briefcase } from 'lucide-react';
 
 const Delivery: React.FC = () => {
@@ -106,8 +106,8 @@ const Delivery: React.FC = () => {
 
             {/* Service Info */}
             <div className="space-y-2">
-              <p className="text-sm font-medium">Category</p>
-              <p>{CLIENT_CATEGORY_LABELS[closure?.client_category as keyof typeof CLIENT_CATEGORY_LABELS] || 'N/A'}</p>
+              <p className="text-sm font-medium">Industry</p>
+              <p>{closure?.industries?.name || industry?.name || 'N/A'}</p>
             </div>
 
             {closure?.selected_services && closure.selected_services.length > 0 && (

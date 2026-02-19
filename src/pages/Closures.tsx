@@ -15,7 +15,7 @@ import { useEntityTags } from '@/hooks/useTags';
 import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatCurrency, formatPhone } from '@/lib/formatters';
-import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS } from '@/types/crm';
+import { PAYMENT_STATUS_LABELS } from '@/types/crm';
 import { Loader2, Pencil, CreditCard, Mail, FileText, Eye, ArrowRightCircle } from 'lucide-react';
 import AddClosureDialog from '@/components/closures/AddClosureDialog';
 import EditClosureDialog from '@/components/closures/EditClosureDialog';
@@ -49,12 +49,6 @@ const Closures: React.FC = () => {
       label: 'Payment Status',
       type: 'multiselect',
       options: Object.entries(PAYMENT_STATUS_LABELS).map(([value, label]) => ({ value, label })),
-    },
-    {
-      field: 'client_category',
-      label: 'Category',
-      type: 'select',
-      options: Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
     },
     { field: 'created_at', label: 'Created', type: 'date' },
     { field: 'amount', label: 'Amount', type: 'number' },
@@ -153,7 +147,7 @@ const Closures: React.FC = () => {
                 <SortableTableHead field="deal_number" currentSort={filters.state.sort} onSort={filters.toggleSort}>Deal #</SortableTableHead>
                 <SortableTableHead field="created_at" currentSort={filters.state.sort} onSort={filters.toggleSort}>Date</SortableTableHead>
                 <SortableTableHead field="business_name" currentSort={filters.state.sort} onSort={filters.toggleSort}>Business</SortableTableHead>
-                <SortableTableHead field="client_category" currentSort={filters.state.sort} onSort={filters.toggleSort}>Category</SortableTableHead>
+                <SortableTableHead field="industry_id" currentSort={filters.state.sort} onSort={filters.toggleSort}>Industry</SortableTableHead>
                 {!isDeliveryRole && <SortableTableHead field="amount" currentSort={filters.state.sort} onSort={filters.toggleSort}>Amount</SortableTableHead>}
                 {!isDeliveryRole && <SortableTableHead field="payment_status" currentSort={filters.state.sort} onSort={filters.toggleSort}>Payment</SortableTableHead>}
                 <TableHead>Tags</TableHead>
@@ -179,7 +173,7 @@ const Closures: React.FC = () => {
                     <div>{closure.business_name}</div>
                     <div className="text-xs text-muted-foreground">{formatPhone(closure.mobile)}</div>
                   </TableCell>
-                  <TableCell>{CLIENT_CATEGORY_LABELS[closure.client_category as keyof typeof CLIENT_CATEGORY_LABELS]}</TableCell>
+                  <TableCell>{closure.industries?.name || '-'}</TableCell>
                   {!isDeliveryRole && (
                     <TableCell className="font-semibold">{formatCurrency(closure.amount)}</TableCell>
                   )}

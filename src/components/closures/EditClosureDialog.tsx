@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useClosures } from '@/hooks/useClosures';
-import { CLIENT_CATEGORY_LABELS, PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS } from '@/types/crm';
+import { useIndustries } from '@/hooks/useIndustries';
+import { PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS } from '@/types/crm';
 import { Loader2 } from 'lucide-react';
 import { ReferenceDetailsSection } from '@/components/leads/ReferenceDetailsSection';
 
@@ -18,7 +19,7 @@ const closureSchema = z.object({
   business_name: z.string().min(1, 'Business name is required').max(200),
   mobile: z.string().min(10, 'Valid mobile number required').max(15),
   client_email: z.string().email().optional().or(z.literal('')),
-  client_category: z.enum(['local_service', 'clinic', 'real_estate', 'restaurant', 'coaching', 'manufacturer']),
+  industry_id: z.string().optional(),
   amount: z.coerce.number().min(1, 'Amount is required'),
   payment_status: z.enum(['pending', 'received']),
   payment_mode: z.enum(['upi', 'bank', 'cash']).optional(),
@@ -45,6 +46,8 @@ interface EditClosureDialogProps {
 
 const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, onOpenChange }) => {
   const { updateClosure } = useClosures();
+  const { industries } = useIndustries();
+  const activeIndustries = industries.filter(i => i.is_active);
 
   const form = useForm<ClosureFormData>({
     resolver: zodResolver(closureSchema),
@@ -52,14 +55,13 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
       business_name: closure?.business_name || '',
       mobile: closure?.mobile || '',
       client_email: closure?.client_email || '',
-      client_category: closure?.client_category || 'local_service',
+      industry_id: closure?.industry_id || '',
       amount: closure?.amount || 0,
       payment_status: closure?.payment_status || 'pending',
       payment_mode: closure?.payment_mode || undefined,
       wrong_commitment: closure?.wrong_commitment || false,
       remarks: closure?.remarks || '',
       website_url: closure?.website_url || '',
-      // Reference fields
       reference_type: closure?.reference_type || '',
       reference_name: closure?.reference_name || '',
       reference_mobile: closure?.reference_mobile || '',
@@ -76,14 +78,13 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
         business_name: closure.business_name || '',
         mobile: closure.mobile || '',
         client_email: closure.client_email || '',
-        client_category: closure.client_category || 'local_service',
+        industry_id: closure.industry_id || '',
         amount: closure.amount || 0,
         payment_status: closure.payment_status || 'pending',
         payment_mode: closure.payment_mode || undefined,
         wrong_commitment: closure.wrong_commitment || false,
         remarks: closure.remarks || '',
         website_url: closure.website_url || '',
-        // Reference fields
         reference_type: closure.reference_type || '',
         reference_name: closure.reference_name || '',
         reference_mobile: closure.reference_mobile || '',
@@ -100,10 +101,10 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
       id: closure.id,
       ...data,
       client_email: data.client_email || null,
+      industry_id: data.industry_id || null,
       payment_mode: data.payment_mode || null,
       remarks: data.remarks || null,
       website_url: data.website_url || null,
-      // Reference fields
       reference_type: data.reference_type || null,
       reference_name: data.reference_name || null,
       reference_mobile: data.reference_mobile || null,
@@ -168,20 +169,24 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
               />
               <FormField
                 control={form.control}
-                name="client_category"
+                name="industry_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Client Category *</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <FormLabel>Industry</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value || ''}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select category" />
+                          <SelectValue placeholder="Select industry" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => (
-                          <SelectItem key={value} value={value}>{label}</SelectItem>
-                        ))}
+                        {activeIndustries.length === 0 ? (
+                          <SelectItem value="__none" disabled>No industries found. Add in Settings.</SelectItem>
+                        ) : (
+                          activeIndustries.map((industry) => (
+                            <SelectItem key={industry.id} value={industry.id}>{industry.name}</SelectItem>
+                          ))
+                        )}
                       </SelectContent>
                     </Select>
                     <FormMessage />
