@@ -31,8 +31,6 @@ import { ImportProspectsDialog } from '@/components/prospects/ImportProspectsDia
 import { ProspectTable } from '@/components/prospects/ProspectTable';
 import { CallListCard } from '@/components/prospects/CallListCard';
 import { useAuth } from '@/contexts/AuthContext';
-import { useAIDiscoverySync } from '@/hooks/useAIDiscoverySync';
-import { getDiscoveryConfig } from '@/lib/discoveryStorage';
 
 const ProspectList: React.FC = () => {
   const { role } = useAuth();
@@ -46,10 +44,8 @@ const ProspectList: React.FC = () => {
 
   const { callLists, isLoading: listsLoading } = useCallLists();
   const { prospects, isLoading: prospectsLoading } = useProspects(selectedListId || undefined);
-  const { syncNow } = useAIDiscoverySync();
 
   const isAdmin = role === 'admin' || role === 'branch_manager';
-  const discoveryConfig = getDiscoveryConfig();
 
   // Calculate stats
   const stats = {
@@ -82,10 +78,6 @@ const ProspectList: React.FC = () => {
             <p className="text-muted-foreground">Pre-calling management and list control</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => syncNow()}>
-              <RefreshCw className="w-4 h-4 mr-2" />
-              Sync AI
-            </Button>
             {isAdmin && (
               <>
                 <Button variant="outline" onClick={() => setShowImport(true)}>
@@ -157,30 +149,6 @@ const ProspectList: React.FC = () => {
           </Card>
         </div>
 
-        {/* AI Discovery Status Banner */}
-        {discoveryConfig.enabled && (
-          <Card className="border-purple-200 bg-purple-50/50 dark:border-purple-800 dark:bg-purple-950/20">
-            <CardContent className="p-3 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Bot className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                <div className="text-sm">
-                  <span className="font-medium text-purple-700 dark:text-purple-300">AI Auto Discovery: </span>
-                  <Badge variant={discoveryConfig.status === 'running' ? 'default' : 'secondary'} className="ml-1">
-                    {discoveryConfig.status === 'running' ? 'Running' : discoveryConfig.status === 'error' ? 'Error' : 'Active'}
-                  </Badge>
-                  {discoveryConfig.lastRunAt && (
-                    <span className="text-muted-foreground ml-3">
-                      Last run: {new Date(discoveryConfig.lastRunAt).toLocaleString()}
-                    </span>
-                  )}
-                  <span className="text-muted-foreground ml-3">
-                    Today: {discoveryConfig.totalDiscoveredToday}/{discoveryConfig.dailyCap}
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
 
         {/* Main Content */}
         <Tabs defaultValue="prospects" className="space-y-4">
