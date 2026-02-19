@@ -245,6 +245,24 @@ export const useClients = () => {
     },
   });
 
+  // Delete client (soft delete by setting status to inactive)
+  const deleteClient = useMutation({
+    mutationFn: async (clientId: string) => {
+      const { error } = await supabase
+        .from('clients')
+        .update({ status: 'inactive' })
+        .eq('id', clientId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['clients'] });
+      toast({ title: 'Client removed successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Error removing client', description: error.message, variant: 'destructive' });
+    },
+  });
+
   // Calculate CLV
   const calculateCLV = useMutation({
     mutationFn: async (clientId: string) => {
@@ -331,6 +349,7 @@ export const useClients = () => {
     useDuplicateClients,
     createClient,
     updateClient,
+    deleteClient,
     calculateCLV,
     addContact,
     updateRecommendation,
