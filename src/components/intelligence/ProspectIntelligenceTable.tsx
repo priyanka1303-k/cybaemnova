@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -12,12 +11,15 @@ import {
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
   Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription,
 } from '@/components/ui/sheet';
 import {
   Globe, MapPin, Users, MoreVertical, Eye, Star, Trash2, Mail,
-  Phone, Linkedin, UserPlus, ExternalLink, ChevronDown, Building2,
-  Search, Filter, X, RefreshCw,
+  Phone, EyeOff, ExternalLink, Building2, RefreshCw,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import {
@@ -26,15 +28,15 @@ import {
 } from '@/hooks/useIntelligenceProspects';
 import { IntentBadge, AccountHeatMeter, SignalChips } from './IntentComponents';
 import { useAuth } from '@/contexts/AuthContext';
-import { useUsers } from '@/hooks/useUsers';
+
+// ─── Detail Sheet ────────────────────────────────────────────────────────────
 
 interface ProspectDetailSheetProps {
   prospect: IntelligenceProspect | null;
   onClose: () => void;
-  onAssign: (id: string, userId: string) => void;
 }
 
-const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, onClose, onAssign }) => {
+const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, onClose }) => {
   const { signals } = useProspectSignals(prospect?.id || '');
   if (!prospect) return null;
 
@@ -52,16 +54,13 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, onC
         </SheetHeader>
 
         <div className="space-y-5">
-          {/* Account Heat Meter */}
           <AccountHeatMeter heat={prospect.account_heat} />
 
-          {/* Buying probability */}
           <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
             <span className="text-sm text-muted-foreground">Buying Probability</span>
             <span className="text-lg font-bold text-foreground">{prospect.buying_probability}%</span>
           </div>
 
-          {/* AI Summary */}
           {prospect.ai_summary && (
             <div className="space-y-1">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">AI Intelligence Summary</p>
@@ -69,7 +68,6 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, onC
             </div>
           )}
 
-          {/* Recommended Service */}
           {prospect.ai_recommended_service && (
             <div className="p-3 rounded-lg border border-primary/20 bg-primary/5">
               <p className="text-xs font-semibold text-primary mb-1">Recommended Service</p>
@@ -77,7 +75,6 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, onC
             </div>
           )}
 
-          {/* Company Info */}
           <div className="space-y-2">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Company Details</p>
             <div className="grid grid-cols-2 gap-2 text-sm">
@@ -104,7 +101,6 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, onC
             </div>
           </div>
 
-          {/* Tech Stack */}
           {prospect.tech_stack?.length > 0 && (
             <div className="space-y-2">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Tech Stack</p>
@@ -116,7 +112,6 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, onC
             </div>
           )}
 
-          {/* Intent Signals */}
           {prospect.intent_signals?.length > 0 && (
             <div className="space-y-2">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Intent Signals</p>
@@ -139,7 +134,6 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, onC
             </div>
           )}
 
-          {/* Contact */}
           {prospect.primary_contact_name && (
             <div className="space-y-2">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Primary Contact</p>
@@ -168,7 +162,6 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, onC
             </div>
           )}
 
-          {/* AI Talking Points */}
           {prospect.ai_talking_points?.length > 0 && (
             <div className="space-y-2">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">AI Talking Points</p>
@@ -188,15 +181,49 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, onC
   );
 };
 
+// ─── Delete Confirm Dialog ────────────────────────────────────────────────────
+
+interface DeleteConfirmDialogProps {
+  prospect: IntelligenceProspect | null;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({ prospect, onConfirm, onCancel }) => (
+  <AlertDialog open={!!prospect} onOpenChange={open => !open && onCancel()}>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Delete Prospect Permanently?</AlertDialogTitle>
+        <AlertDialogDescription>
+          This will permanently delete <strong>{prospect?.company_name}</strong> and all associated signals.
+          This action <strong>cannot be undone</strong>.
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel onClick={onCancel}>Cancel</AlertDialogCancel>
+        <AlertDialogAction
+          onClick={onConfirm}
+          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+        >
+          Delete Permanently
+        </AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
+);
+
+// ─── Main Table ───────────────────────────────────────────────────────────────
+
 interface ProspectIntelligenceTableProps {
   filters: IntelligenceFilters;
 }
 
 const ProspectIntelligenceTable: React.FC<ProspectIntelligenceTableProps> = ({ filters }) => {
   const { user } = useAuth();
-  const { prospects, isLoading, updateOutreach, toggleWatchlist, ignoreProspect, refetch } =
+  const { prospects, isLoading, updateOutreach, toggleWatchlist, ignoreProspect, deleteProspect } =
     useIntelligenceProspects(filters);
   const [selectedProspect, setSelectedProspect] = useState<IntelligenceProspect | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<IntelligenceProspect | null>(null);
 
   if (isLoading) {
     return (
@@ -272,7 +299,7 @@ const ProspectIntelligenceTable: React.FC<ProspectIntelligenceTableProps> = ({ f
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="text-sm">
+                  <TableCell>
                     <div className="flex items-start gap-1 text-muted-foreground">
                       <MapPin className="w-3 h-3 mt-0.5 shrink-0" />
                       <span className="text-xs">{[p.city, p.country].filter(Boolean).join(', ') || '—'}</span>
@@ -287,7 +314,7 @@ const ProspectIntelligenceTable: React.FC<ProspectIntelligenceTableProps> = ({ f
                   <TableCell onClick={e => e.stopPropagation()}>
                     <SignalChips signals={p.intent_signals || []} max={2} />
                   </TableCell>
-                  <TableCell className="text-sm">
+                  <TableCell>
                     {p.primary_contact_name ? (
                       <div>
                         <p className="text-xs font-medium">{p.primary_contact_name}</p>
@@ -335,11 +362,14 @@ const ProspectIntelligenceTable: React.FC<ProspectIntelligenceTableProps> = ({ f
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => ignoreProspect.mutate(p.id)}>
+                          <EyeOff className="w-4 h-4 mr-2" /> Hide (Soft Remove)
+                        </DropdownMenuItem>
                         <DropdownMenuItem
-                          className="text-destructive"
-                          onClick={() => ignoreProspect.mutate(p.id)}
+                          className="text-destructive focus:text-destructive"
+                          onClick={() => setDeleteTarget(p)}
                         >
-                          <Trash2 className="w-4 h-4 mr-2" /> Remove
+                          <Trash2 className="w-4 h-4 mr-2" /> Delete Permanently
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -354,7 +384,17 @@ const ProspectIntelligenceTable: React.FC<ProspectIntelligenceTableProps> = ({ f
       <ProspectDetailSheet
         prospect={selectedProspect}
         onClose={() => setSelectedProspect(null)}
-        onAssign={(id, userId) => {}}
+      />
+
+      <DeleteConfirmDialog
+        prospect={deleteTarget}
+        onConfirm={() => {
+          if (deleteTarget) {
+            deleteProspect.mutate(deleteTarget.id);
+            setDeleteTarget(null);
+          }
+        }}
+        onCancel={() => setDeleteTarget(null)}
       />
     </>
   );

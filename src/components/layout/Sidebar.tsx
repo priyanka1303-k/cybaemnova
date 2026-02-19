@@ -56,8 +56,7 @@ const navGroups: NavGroup[] = [
     label: 'Sales',
     icon: TrendingUp,
     items: [
-      { path: '/prospects', label: 'Prospect List', icon: ClipboardList, moduleKey: 'calling_tracker' },
-      { path: '/prospect-intelligence', label: 'Intelligence Engine', icon: Brain, moduleKey: 'calling_tracker' },
+      { path: '/prospect-intelligence', label: 'Prospects Hub', icon: Brain, moduleKey: 'calling_tracker' },
       { path: '/calling', label: 'Calling Tracker', icon: PhoneCall, moduleKey: 'calling_tracker' },
       { path: '/leads', label: 'Leads', icon: Users, moduleKey: 'leads' },
       { path: '/closures', label: 'Deals', icon: Handshake, moduleKey: 'deals' },

@@ -141,7 +141,7 @@ const App = () => (
                     <Route path="/system-health" element={<SystemHealth />} />
                     <Route path="/go-live" element={<GoLiveChecklist />} />
                     <Route path="/calling" element={<DailyCallingTracker />} />
-                    <Route path="/prospects" element={<ProspectList />} />
+                    <Route path="/prospects" element={<ProspectIntelligence />} />
                     <Route path="/clients" element={<Clients />} />
                     <Route path="/lead-integrations" element={<LeadIntegrations />} />
                     <Route path="/ai-prospects" element={<AIProspects />} />
