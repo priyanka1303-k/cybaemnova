@@ -284,7 +284,7 @@ const SASubscriptions: React.FC = () => {
                         <p className="text-xs text-muted-foreground">{t.company_domain || t.slug}</p>
                       </TableCell>
                       <TableCell className="text-center">{statusBadge(t.status)}</TableCell>
-                      <TableCell className="text-center"><Badge variant="outline">{sub?.plan_name || t.plan || 'core'}</Badge></TableCell>
+                      <TableCell className="text-center"><Badge variant="outline" className="capitalize">{sub?.plan_name || t.plan || 'free'}</Badge></TableCell>
                       <TableCell className="text-center">{sub ? <Badge variant="outline">{sub.billing_interval}</Badge> : '—'}</TableCell>
                       <TableCell className="text-center">
                         <span className={users >= t.max_users ? 'text-destructive font-bold' : ''}>{users}</span>
@@ -374,7 +374,10 @@ const SASubscriptions: React.FC = () => {
                 <Select value={subForm.plan_name} onValueChange={v => setSubForm({ ...subForm, plan_name: v })}>
                   <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="core">Core CRM</SelectItem>
+                    <SelectItem value="free">Free</SelectItem>
+                    <SelectItem value="trial">Trial</SelectItem>
+                    <SelectItem value="starter">Starter</SelectItem>
+                    <SelectItem value="growth">Growth</SelectItem>
                     <SelectItem value="professional">Professional</SelectItem>
                     <SelectItem value="enterprise">Enterprise</SelectItem>
                   </SelectContent>

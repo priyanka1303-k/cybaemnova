@@ -85,10 +85,13 @@ const Billing: React.FC = () => {
     }
   };
 
+  // Use subscription plan_name (kept in sync with tenants.plan by super admin) as source of truth
+  const activePlanName = subscription?.plan_name || tenant?.plan || 'free';
+
   const statusBadge = (status: string) => {
     const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
       trial: 'outline', active: 'default', past_due: 'destructive',
-      locked: 'destructive', cancelled: 'secondary',
+      locked: 'destructive', cancelled: 'secondary', free: 'secondary',
     };
     return <Badge variant={variants[status] || 'outline'}>{status?.toUpperCase()}</Badge>;
   };
@@ -154,10 +157,11 @@ const Billing: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card>
             <CardHeader className="pb-2">
-              <CardDescription>Plan Status</CardDescription>
-              <CardTitle className="flex items-center gap-2">{statusBadge(tenant.status)}</CardTitle>
+              <CardDescription>Current Plan</CardDescription>
+              <CardTitle className="flex items-center gap-2 capitalize">{activePlanName}</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-1">
+              {statusBadge(tenant.status)}
               {isTrial && <p className="text-sm text-muted-foreground">{trialDaysLeft} days remaining</p>}
             </CardContent>
           </Card>

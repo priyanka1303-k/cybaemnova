@@ -250,24 +250,35 @@ serve(async (req) => {
 
       // ===== SUBSCRIPTION ACTIONS =====
       case "update_subscription": {
-        const { tenant_id, plan_name, billing_interval, discount_percent, price_per_user } = body;
+        const { tenant_id, plan_name, billing_interval, discount_percent, price_per_user, active_users, status } = body;
 
-        const { data: oldSub } = await supabaseAdmin.from("tenant_subscriptions").select("*").eq("tenant_id", tenant_id).single();
+        const { data: oldSub } = await supabaseAdmin.from("tenant_subscriptions").select("*").eq("tenant_id", tenant_id).maybeSingle();
 
-        const updates: Record<string, any> = { updated_at: new Date().toISOString() };
-        if (plan_name) updates.plan_name = plan_name;
-        if (billing_interval) updates.billing_interval = billing_interval;
-        if (discount_percent !== undefined) updates.discount_percent = discount_percent;
-        if (price_per_user !== undefined) updates.price_per_user = price_per_user;
+        // Build upsert payload — always include tenant_id and required fields for new row
+        const upsertPayload: Record<string, any> = {
+          tenant_id,
+          plan_name: plan_name || oldSub?.plan_name || "free",
+          billing_interval: billing_interval || oldSub?.billing_interval || "monthly",
+          price_per_user: price_per_user !== undefined ? Number(price_per_user) : (oldSub?.price_per_user ?? 0),
+          currency: oldSub?.currency || "INR",
+          active_users: active_users !== undefined ? Number(active_users) : (oldSub?.active_users ?? 1),
+          is_active: true,
+          updated_at: new Date().toISOString(),
+        };
+        if (discount_percent !== undefined) upsertPayload.discount_percent = Number(discount_percent);
 
-        await supabaseAdmin.from("tenant_subscriptions").update(updates).eq("tenant_id", tenant_id);
+        // Upsert handles both create and update cases
+        await supabaseAdmin
+          .from("tenant_subscriptions")
+          .upsert(upsertPayload, { onConflict: "tenant_id" });
 
-        // Also update tenant plan
-        if (plan_name) {
-          await supabaseAdmin.from("tenants").update({ plan: plan_name, updated_at: new Date().toISOString() }).eq("id", tenant_id);
-        }
+        // Sync tenant.plan and optionally status
+        const tenantUpdates: Record<string, any> = { updated_at: new Date().toISOString() };
+        if (plan_name) tenantUpdates.plan = plan_name;
+        if (status) tenantUpdates.status = status;
+        await supabaseAdmin.from("tenants").update(tenantUpdates).eq("id", tenant_id);
 
-        await auditLog("subscription_change", tenant_id, null, oldSub, updates);
+        await auditLog("subscription_change", tenant_id, null, oldSub, upsertPayload);
         return respond({ success: true });
       }
 
