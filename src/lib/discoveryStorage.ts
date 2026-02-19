@@ -23,6 +23,14 @@ export interface DiscoveredProspect {
   updated_at: string;
 }
 
+export interface DiscoveryTargetCriteria {
+  targetIndustry: string;
+  targetCountry: string;
+  targetCity: string;
+  employeeRange: string;
+  signalTypes: string[];
+}
+
 export interface DiscoveryConfig {
   enabled: boolean;
   frequencyHours: number;
@@ -33,6 +41,7 @@ export interface DiscoveryConfig {
   lastError: string | null;
   totalDiscoveredToday: number;
   todayDate: string;
+  criteria: DiscoveryTargetCriteria;
 }
 
 export interface DiscoveryLog {
@@ -46,6 +55,14 @@ export interface DiscoveryLog {
 const PROSPECTS_KEY = 'cybaem_discovered_prospects';
 const CONFIG_KEY = 'cybaem_discovery_config';
 const LOGS_KEY = 'cybaem_discovery_logs';
+
+const DEFAULT_CRITERIA: DiscoveryTargetCriteria = {
+  targetIndustry: 'IT Services, FinTech, Healthcare, E-Commerce',
+  targetCountry: 'India',
+  targetCity: 'Mumbai, Bangalore, Delhi, Hyderabad, Pune',
+  employeeRange: '50-500',
+  signalTypes: ['Cloud/DevOps hiring', 'Cybersecurity roles', 'IT Manager hiring', 'Funding announcements'],
+};
 
 // --- Config ---
 
@@ -61,13 +78,18 @@ export const getDiscoveryConfig = (): DiscoveryConfig => {
         config.todayDate = today;
         saveDiscoveryConfig(config);
       }
+      // Ensure criteria exists for older configs
+      if (!config.criteria) {
+        config.criteria = DEFAULT_CRITERIA;
+        saveDiscoveryConfig(config);
+      }
       return config;
     }
   } catch (e) {
     console.error('Failed to read discovery config:', e);
   }
   const defaultConfig: DiscoveryConfig = {
-    enabled: true,
+    enabled: false,
     frequencyHours: 6,
     dailyCap: 50,
     lastRunAt: null,
@@ -76,6 +98,7 @@ export const getDiscoveryConfig = (): DiscoveryConfig => {
     lastError: null,
     totalDiscoveredToday: 0,
     todayDate: new Date().toISOString().split('T')[0],
+    criteria: DEFAULT_CRITERIA,
   };
   saveDiscoveryConfig(defaultConfig);
   return defaultConfig;
@@ -125,7 +148,6 @@ export const appendProspects = (newProspects: DiscoveredProspect[]): { added: nu
     localStorage.setItem(PROSPECTS_KEY, JSON.stringify(existing));
   } catch (e) {
     console.error('Failed to save prospects:', e);
-    // If storage full, try removing oldest
     if (existing.length > 500) {
       const trimmed = existing.slice(-500);
       localStorage.setItem(PROSPECTS_KEY, JSON.stringify(trimmed));
@@ -153,7 +175,6 @@ export const getDiscoveryLogs = (): DiscoveryLog[] => {
 export const addDiscoveryLog = (log: DiscoveryLog): void => {
   const logs = getDiscoveryLogs();
   logs.unshift(log);
-  // Keep last 50 logs
   const trimmed = logs.slice(0, 50);
   try {
     localStorage.setItem(LOGS_KEY, JSON.stringify(trimmed));

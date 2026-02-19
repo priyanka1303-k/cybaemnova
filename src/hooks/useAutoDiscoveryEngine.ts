@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 import {
   getDiscoveryConfig,
   saveDiscoveryConfig,
@@ -10,7 +11,6 @@ import {
   type DiscoveredProspect,
   type DiscoveryLog,
 } from '@/lib/discoveryStorage';
-import { generateProspects } from '@/lib/prospectGenerator';
 import { useToast } from '@/hooks/use-toast';
 
 export const useAutoDiscoveryEngine = () => {
@@ -28,7 +28,7 @@ export const useAutoDiscoveryEngine = () => {
     setLogs(getDiscoveryLogs());
   }, []);
 
-  // Core discovery execution
+  // Core AI-powered discovery execution
   const runDiscovery = useCallback(async () => {
     const currentConfig = getDiscoveryConfig();
     if (!currentConfig.enabled) return;
@@ -45,9 +45,25 @@ export const useAutoDiscoveryEngine = () => {
     setConfig(updatedConfig);
 
     try {
-      const count = Math.min(remaining, Math.floor(Math.random() * 8) + 3); // 3-10 prospects per run
-      const newProspects = generateProspects(count);
-      const { added, duplicates } = appendProspects(newProspects);
+      const count = Math.min(remaining, Math.floor(Math.random() * 6) + 5); // 5-10 per run
+
+      // Call AI discovery edge function
+      const { data, error } = await supabase.functions.invoke('ai-prospect-discovery', {
+        body: {
+          targetIndustry: currentConfig.criteria?.targetIndustry,
+          targetCountry: currentConfig.criteria?.targetCountry,
+          targetCity: currentConfig.criteria?.targetCity,
+          employeeRange: currentConfig.criteria?.employeeRange,
+          signalTypes: currentConfig.criteria?.signalTypes,
+          count,
+        },
+      });
+
+      if (error) throw new Error(error.message);
+      if (!data?.success) throw new Error(data?.error || 'Discovery failed');
+
+      const aiProspects: DiscoveredProspect[] = data.prospects;
+      const { added, duplicates } = appendProspects(aiProspects);
 
       const now = new Date();
       const nextRun = new Date(now.getTime() + currentConfig.frequencyHours * 60 * 60 * 1000);
@@ -73,16 +89,24 @@ export const useAutoDiscoveryEngine = () => {
 
       if (added > 0) {
         toast({
-          title: '🔍 Auto Discovery Complete',
-          description: `Found ${added} new prospect${added > 1 ? 's' : ''}${duplicates > 0 ? `, ${duplicates} duplicates skipped` : ''}`,
+          title: '🔍 AI Discovery Complete',
+          description: `Found ${added} new prospect${added > 1 ? 's' : ''} with intent signals${duplicates > 0 ? `, ${duplicates} duplicates skipped` : ''}`,
         });
       }
 
       refreshState();
     } catch (error) {
       const errMsg = error instanceof Error ? error.message : 'Unknown error';
+      
+      // Handle rate limit / credit errors with user-friendly toasts
+      if (errMsg.includes('Rate limit') || errMsg.includes('429')) {
+        toast({ title: '⏱ Rate Limited', description: 'AI discovery rate limited. Will retry next scheduled run.', variant: 'destructive' });
+      } else if (errMsg.includes('credits') || errMsg.includes('402')) {
+        toast({ title: '💳 Credits Exhausted', description: 'AI credits used up. Add credits to continue discovery.', variant: 'destructive' });
+      }
+
       const failConfig: DiscoveryConfig = {
-        ...currentConfig,
+        ...getDiscoveryConfig(),
         status: 'error',
         lastError: errMsg,
       };
@@ -104,10 +128,7 @@ export const useAutoDiscoveryEngine = () => {
 
   // Scheduler
   const startScheduler = useCallback(() => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-    }
-
+    if (intervalRef.current) clearInterval(intervalRef.current);
     const currentConfig = getDiscoveryConfig();
     if (!currentConfig.enabled) return;
 
@@ -117,28 +138,24 @@ export const useAutoDiscoveryEngine = () => {
     }, intervalMs);
   }, [runDiscovery]);
 
-  // Initialize: run immediately on mount, then schedule
+  // Initialize: check if overdue, then schedule
   useEffect(() => {
     const currentConfig = getDiscoveryConfig();
     if (currentConfig.enabled && !hasRunInitial.current) {
       hasRunInitial.current = true;
-      // Check if enough time has passed since last run
       const lastRun = currentConfig.lastRunAt ? new Date(currentConfig.lastRunAt).getTime() : 0;
       const elapsed = Date.now() - lastRun;
       const interval = currentConfig.frequencyHours * 60 * 60 * 1000;
 
       if (elapsed >= interval || !currentConfig.lastRunAt) {
-        // Run immediately
-        setTimeout(() => runDiscovery(), 2000); // Small delay for UI to settle
+        setTimeout(() => runDiscovery(), 2000);
       }
     }
 
     startScheduler();
 
     return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
+      if (intervalRef.current) clearInterval(intervalRef.current);
     };
   }, [runDiscovery, startScheduler]);
 
@@ -149,7 +166,6 @@ export const useAutoDiscoveryEngine = () => {
     saveDiscoveryConfig(updated);
     setConfig(updated);
 
-    // Restart scheduler if frequency or enabled changed
     if ('frequencyHours' in updates || 'enabled' in updates) {
       if (intervalRef.current) clearInterval(intervalRef.current);
       if (updated.enabled) {
