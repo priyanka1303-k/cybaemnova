@@ -656,16 +656,16 @@ export const AccessControlTab: React.FC = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                      {getRoleModuleAccess(selectedRoleId).map((module) => (
+                      {getRoleModuleAccess(selectedRole?.role_key || '').map((module) => (
                         <div
                           key={module.id}
                           className={`flex items-center justify-between p-3 border rounded-lg transition-colors ${
-                            module.has_access ? 'bg-green-50 border-green-200' : 'bg-muted/30'
+                            module.can_view ? 'bg-green-50 border-green-200' : 'bg-muted/30'
                           }`}
                         >
-                          <span className="font-medium text-sm">{module.module_name}</span>
+                          <span className="font-medium text-sm capitalize">{module.module_key.replace(/_/g, ' ')}</span>
                           <Switch
-                            checked={module.has_access}
+                            checked={module.can_view}
                             onCheckedChange={(checked) =>
                               updateModuleAccess.mutate({ id: module.id, has_access: checked })
                             }
