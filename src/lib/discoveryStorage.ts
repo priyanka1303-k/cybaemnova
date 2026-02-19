@@ -1,5 +1,13 @@
-// JSON-based localStorage storage for auto-discovered prospects
-// No Supabase dependency
+// Discovery storage - config only (localStorage).
+// NOTE: The old localStorage-based prospect pipeline is DISABLED.
+// All prospects now go directly to the database via the ai-prospect-discovery edge function.
+
+// One-time cleanup: remove old fake/generated prospect data from localStorage
+(function cleanupOldProspectData() {
+  try {
+    localStorage.removeItem('cybaem_discovered_prospects');
+  } catch { /* ignore */ }
+})();
 
 export interface DiscoveredProspect {
   id: string;
