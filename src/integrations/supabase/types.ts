@@ -56,6 +56,78 @@ export type Database = {
         }
         Relationships: []
       }
+      account_health: {
+        Row: {
+          client_id: string | null
+          created_at: string | null
+          health_score: number | null
+          id: string
+          last_reviewed: string | null
+          risk_level: string | null
+          tenant_id: string
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string | null
+          health_score?: number | null
+          id?: string
+          last_reviewed?: string | null
+          risk_level?: string | null
+          tenant_id: string
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string | null
+          health_score?: number | null
+          id?: string
+          last_reviewed?: string | null
+          risk_level?: string | null
+          tenant_id?: string
+        }
+        Relationships: []
+      }
+      activity_logs: {
+        Row: {
+          action_type: string
+          created_at: string | null
+          entity_id: string
+          entity_type: string
+          id: string
+          ip_address: string | null
+          new_data: Json | null
+          old_data: Json | null
+          performed_by: string
+          tenant_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          action_type: string
+          created_at?: string | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          ip_address?: string | null
+          new_data?: Json | null
+          old_data?: Json | null
+          performed_by: string
+          tenant_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          action_type?: string
+          created_at?: string | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          ip_address?: string | null
+          new_data?: Json | null
+          old_data?: Json | null
+          performed_by?: string
+          tenant_id?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       ai_access_audit: {
         Row: {
           action_type: string
@@ -2461,6 +2533,71 @@ export type Database = {
             columns: ["anonymized_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      api_keys: {
+        Row: {
+          api_key: string
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          key_name: string | null
+          tenant_id: string
+          usage_limit: number | null
+        }
+        Insert: {
+          api_key: string
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          key_name?: string | null
+          tenant_id: string
+          usage_limit?: number | null
+        }
+        Update: {
+          api_key?: string
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          key_name?: string | null
+          tenant_id?: string
+          usage_limit?: number | null
+        }
+        Relationships: []
+      }
+      api_usage_logs: {
+        Row: {
+          api_key_id: string | null
+          created_at: string | null
+          endpoint: string | null
+          id: string
+          request_count: number | null
+          tenant_id: string
+        }
+        Insert: {
+          api_key_id?: string | null
+          created_at?: string | null
+          endpoint?: string | null
+          id?: string
+          request_count?: number | null
+          tenant_id: string
+        }
+        Update: {
+          api_key_id?: string | null
+          created_at?: string | null
+          endpoint?: string | null
+          id?: string
+          request_count?: number | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_usage_logs_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
             referencedColumns: ["id"]
           },
         ]
@@ -5288,6 +5425,57 @@ export type Database = {
           },
         ]
       }
+      communications: {
+        Row: {
+          call_duration: number | null
+          channel: string
+          content: string | null
+          created_at: string | null
+          created_by: string | null
+          direction: string
+          email_clicked: boolean | null
+          email_opened: boolean | null
+          id: string
+          related_id: string
+          related_type: string
+          scheduled_at: string | null
+          subject: string | null
+          tenant_id: string
+        }
+        Insert: {
+          call_duration?: number | null
+          channel: string
+          content?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          direction: string
+          email_clicked?: boolean | null
+          email_opened?: boolean | null
+          id?: string
+          related_id: string
+          related_type: string
+          scheduled_at?: string | null
+          subject?: string | null
+          tenant_id: string
+        }
+        Update: {
+          call_duration?: number | null
+          channel?: string
+          content?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          direction?: string
+          email_clicked?: boolean | null
+          email_opened?: boolean | null
+          id?: string
+          related_id?: string
+          related_type?: string
+          scheduled_at?: string | null
+          subject?: string | null
+          tenant_id?: string
+        }
+        Relationships: []
+      }
       companies: {
         Row: {
           created_at: string
@@ -5982,6 +6170,36 @@ export type Database = {
           },
         ]
       }
+      deal_stage_history: {
+        Row: {
+          changed_at: string | null
+          changed_by: string | null
+          deal_id: string | null
+          id: string
+          new_stage_id: string | null
+          old_stage_id: string | null
+          tenant_id: string
+        }
+        Insert: {
+          changed_at?: string | null
+          changed_by?: string | null
+          deal_id?: string | null
+          id?: string
+          new_stage_id?: string | null
+          old_stage_id?: string | null
+          tenant_id: string
+        }
+        Update: {
+          changed_at?: string | null
+          changed_by?: string | null
+          deal_id?: string | null
+          id?: string
+          new_stage_id?: string | null
+          old_stage_id?: string | null
+          tenant_id?: string
+        }
+        Relationships: []
+      }
       deletion_audit_logs: {
         Row: {
           action: string
@@ -6360,6 +6578,7 @@ export type Database = {
           access_level: string | null
           created_at: string | null
           description: string | null
+          file_name: string | null
           file_path: string
           file_size: number | null
           file_type: string | null
@@ -6371,6 +6590,8 @@ export type Database = {
           linked_entity_type: string | null
           name: string
           parent_document_id: string | null
+          related_id: string | null
+          related_type: string | null
           tenant_id: string
           updated_at: string | null
           uploaded_by: string
@@ -6380,6 +6601,7 @@ export type Database = {
           access_level?: string | null
           created_at?: string | null
           description?: string | null
+          file_name?: string | null
           file_path: string
           file_size?: number | null
           file_type?: string | null
@@ -6391,6 +6613,8 @@ export type Database = {
           linked_entity_type?: string | null
           name: string
           parent_document_id?: string | null
+          related_id?: string | null
+          related_type?: string | null
           tenant_id?: string
           updated_at?: string | null
           uploaded_by: string
@@ -6400,6 +6624,7 @@ export type Database = {
           access_level?: string | null
           created_at?: string | null
           description?: string | null
+          file_name?: string | null
           file_path?: string
           file_size?: number | null
           file_type?: string | null
@@ -6411,6 +6636,8 @@ export type Database = {
           linked_entity_type?: string | null
           name?: string
           parent_document_id?: string | null
+          related_id?: string | null
+          related_type?: string | null
           tenant_id?: string
           updated_at?: string | null
           uploaded_by?: string
@@ -9480,6 +9707,33 @@ export type Database = {
         }
         Relationships: []
       }
+      nps_surveys: {
+        Row: {
+          client_id: string | null
+          created_at: string | null
+          feedback: string | null
+          id: string
+          score: number | null
+          tenant_id: string
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string | null
+          feedback?: string | null
+          id?: string
+          score?: number | null
+          tenant_id: string
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string | null
+          feedback?: string | null
+          id?: string
+          score?: number | null
+          tenant_id?: string
+        }
+        Relationships: []
+      }
       oauth_login_audit: {
         Row: {
           created_at: string
@@ -10037,6 +10291,68 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      pipeline_stages: {
+        Row: {
+          created_at: string | null
+          id: string
+          pipeline_id: string | null
+          position: number | null
+          probability_percent: number | null
+          stage_name: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          pipeline_id?: string | null
+          position?: number | null
+          probability_percent?: number | null
+          stage_name: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          pipeline_id?: string | null
+          position?: number | null
+          probability_percent?: number | null
+          stage_name?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pipeline_stages_pipeline_id_fkey"
+            columns: ["pipeline_id"]
+            isOneToOne: false
+            referencedRelation: "pipelines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pipelines: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_default: boolean | null
+          name: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_default?: boolean | null
+          name: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_default?: boolean | null
+          name?: string
+          tenant_id?: string
+        }
+        Relationships: []
       }
       platform_pricing_config: {
         Row: {
@@ -12402,6 +12718,36 @@ export type Database = {
           },
         ]
       }
+      revenue_forecast: {
+        Row: {
+          actual_closed_amount: number | null
+          created_at: string | null
+          forecast_amount: number | null
+          id: string
+          month: string
+          tenant_id: string
+          weighted_pipeline_amount: number | null
+        }
+        Insert: {
+          actual_closed_amount?: number | null
+          created_at?: string | null
+          forecast_amount?: number | null
+          id?: string
+          month: string
+          tenant_id: string
+          weighted_pipeline_amount?: number | null
+        }
+        Update: {
+          actual_closed_amount?: number | null
+          created_at?: string | null
+          forecast_amount?: number | null
+          id?: string
+          month?: string
+          tenant_id?: string
+          weighted_pipeline_amount?: number | null
+        }
+        Relationships: []
+      }
       revenue_leakage_alerts: {
         Row: {
           acknowledged_at: string | null
@@ -12954,6 +13300,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      sales_targets: {
+        Row: {
+          created_at: string | null
+          id: string
+          month: string | null
+          target_amount: number | null
+          tenant_id: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          month?: string | null
+          target_amount?: number | null
+          tenant_id: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          month?: string | null
+          target_amount?: number | null
+          tenant_id?: string
+          user_id?: string | null
+        }
+        Relationships: []
       }
       sales_team_members: {
         Row: {
@@ -13678,6 +14051,78 @@ export type Database = {
           provider?: string
           updated_at?: string
           updated_by?: string | null
+        }
+        Relationships: []
+      }
+      subscription_invoices: {
+        Row: {
+          amount: number | null
+          created_at: string | null
+          id: string
+          invoice_date: string | null
+          invoice_status: string | null
+          paid_date: string | null
+          subscription_id: string | null
+          tax_amount: number | null
+          tenant_id: string
+          total_amount: number | null
+        }
+        Insert: {
+          amount?: number | null
+          created_at?: string | null
+          id?: string
+          invoice_date?: string | null
+          invoice_status?: string | null
+          paid_date?: string | null
+          subscription_id?: string | null
+          tax_amount?: number | null
+          tenant_id: string
+          total_amount?: number | null
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string | null
+          id?: string
+          invoice_date?: string | null
+          invoice_status?: string | null
+          paid_date?: string | null
+          subscription_id?: string | null
+          tax_amount?: number | null
+          tenant_id?: string
+          total_amount?: number | null
+        }
+        Relationships: []
+      }
+      subscription_usage: {
+        Row: {
+          active_users: number | null
+          calculated_amount: number | null
+          created_at: string | null
+          id: string
+          month: string | null
+          overage_users: number | null
+          purchased_users: number | null
+          tenant_id: string
+        }
+        Insert: {
+          active_users?: number | null
+          calculated_amount?: number | null
+          created_at?: string | null
+          id?: string
+          month?: string | null
+          overage_users?: number | null
+          purchased_users?: number | null
+          tenant_id: string
+        }
+        Update: {
+          active_users?: number | null
+          calculated_amount?: number | null
+          created_at?: string | null
+          id?: string
+          month?: string | null
+          overage_users?: number | null
+          purchased_users?: number | null
+          tenant_id?: string
         }
         Relationships: []
       }
@@ -15745,6 +16190,39 @@ export type Database = {
           },
         ]
       }
+      user_sessions: {
+        Row: {
+          created_at: string | null
+          device_info: string | null
+          id: string
+          ip_address: string | null
+          is_active: boolean | null
+          last_active: string | null
+          tenant_id: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          device_info?: string | null
+          id?: string
+          ip_address?: string | null
+          is_active?: boolean | null
+          last_active?: string | null
+          tenant_id: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          device_info?: string | null
+          id?: string
+          ip_address?: string | null
+          is_active?: boolean | null
+          last_active?: string | null
+          tenant_id?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_shortcut_preferences: {
         Row: {
           created_at: string
@@ -16373,6 +16851,100 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      workflow_actions: {
+        Row: {
+          action_payload: Json | null
+          action_type: string | null
+          id: string
+          tenant_id: string
+          workflow_id: string | null
+        }
+        Insert: {
+          action_payload?: Json | null
+          action_type?: string | null
+          id?: string
+          tenant_id: string
+          workflow_id?: string | null
+        }
+        Update: {
+          action_payload?: Json | null
+          action_type?: string | null
+          id?: string
+          tenant_id?: string
+          workflow_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workflow_actions_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "workflows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workflow_conditions: {
+        Row: {
+          field_name: string | null
+          id: string
+          operator: string | null
+          tenant_id: string
+          value: string | null
+          workflow_id: string | null
+        }
+        Insert: {
+          field_name?: string | null
+          id?: string
+          operator?: string | null
+          tenant_id: string
+          value?: string | null
+          workflow_id?: string | null
+        }
+        Update: {
+          field_name?: string | null
+          id?: string
+          operator?: string | null
+          tenant_id?: string
+          value?: string | null
+          workflow_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workflow_conditions_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "workflows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workflows: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          tenant_id: string
+          trigger_event: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          tenant_id: string
+          trigger_event: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          tenant_id?: string
+          trigger_event?: string
+        }
+        Relationships: []
       }
       zoho_settings: {
         Row: {
