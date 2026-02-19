@@ -3,6 +3,41 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
+// Intent scoring model
+const SIGNAL_SCORES: Record<string, number> = {
+  devops_hiring: 30,
+  security_hiring: 25,
+  it_manager_hiring: 20,
+  cto_hiring: 20,
+  funding_announcement: 20,
+  aws_usage: 15,
+  azure_usage: 15,
+  cloud_adoption: 15,
+  tech_migration: 10,
+  headcount_growth: 10,
+  office_expansion: 8,
+  website_change: 5,
+  leadership_change: 5,
+  security_concern: 8,
+};
+
+function calcIntentLevel(score: number): string {
+  if (score >= 80) return 'HOT';
+  if (score >= 50) return 'WARM';
+  return 'COLD';
+}
+
+function extractDomain(website: string): string | null {
+  if (!website) return null;
+  try {
+    const url = website.startsWith('http') ? website : `https://${website}`;
+    const domain = new URL(url).hostname.replace(/^www\./, '');
+    return domain.toLowerCase();
+  } catch {
+    return website.toLowerCase().replace(/^(https?:\/\/)?(www\.)?/, '').split('/')[0];
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -17,166 +52,355 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { targetIndustry, targetCountry, targetCity, employeeRange, signalTypes, count = 8 } = await req.json();
+    const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || '';
+    const SUPABASE_SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
 
-    const industryContext = targetIndustry || 'IT Services, FinTech, Healthcare, E-Commerce, Manufacturing';
+    const body = await req.json();
+    const {
+      targetIndustry,
+      targetCountry,
+      targetCity,
+      employeeRange,
+      signalTypes,
+      count = 8,
+      tenantId,
+      userId,
+    } = body;
+
+    if (!tenantId) {
+      return new Response(JSON.stringify({ error: 'tenantId is required' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const industryContext = targetIndustry || 'IT Services, FinTech, Healthcare, Manufacturing, E-Commerce';
     const countryContext = targetCountry || 'India';
     const cityContext = targetCity || 'Mumbai, Bangalore, Delhi, Hyderabad, Chennai, Pune';
     const employeeContext = employeeRange || '50-500';
     const signalContext = signalTypes?.length
       ? signalTypes.join(', ')
-      : 'Cloud/DevOps hiring, Security roles, IT infrastructure upgrades, funding announcements, tech stack migration';
+      : 'Cloud/DevOps hiring, Security roles, IT infrastructure upgrades, Funding announcements, Tech stack migration';
 
-    const systemPrompt = `You are an expert B2B sales intelligence engine specialized in identifying companies with strong IT buying signals. You generate highly realistic, plausible company profiles based on real-world market patterns.
+    const systemPrompt = `You are an enterprise-grade B2B sales intelligence engine. You generate highly realistic, contextually accurate company prospect profiles based on real-world business patterns.
 
-IMPORTANT RULES:
-- Generate REALISTIC company names that could actually exist in the target market (not generic like "TechSolutions Inc")
-- Use authentic Indian corporate naming patterns (e.g., "Zenith Infotech Pvt Ltd", "Reliant Systems", "BluePeak Technologies")
-- Vary company sizes, industries, and signal types
-- Intent scores must follow the scoring model strictly
-- All data must be contextually consistent (city/state/country, industry/signals alignment)
-- Never repeat the same company name`;
+RULES:
+- Generate realistic company names matching the target market (not generic like "TechSolutions Inc")
+- Use authentic regional naming patterns (for India: "Zenith Infotech Pvt Ltd", "BluePeak Technologies", "Credence Analytics")
+- All company data must be internally consistent (city/state/country alignment, industry/signals match)
+- Each company must have specific, realistic intent signals — not vague ones
+- Tech stack must be relevant to the company's industry
+- Contact titles must be actual IT decision-maker roles
+- Never repeat company names across the batch
+- Domain must be realistic (e.g., "zenithtech.in", "bluepeak.co.in", "credenceanalytics.com")`;
 
-    const userPrompt = `Generate ${count} B2B prospect companies with strong IT buying intent signals.
+    const userPrompt = `Generate exactly ${count} B2B company prospects matching these targeting criteria:
 
-TARGET CRITERIA:
+TARGET:
 - Industries: ${industryContext}
 - Country: ${countryContext}
 - Cities: ${cityContext}
 - Employee Range: ${employeeContext}
-- Signal Types to detect: ${signalContext}
+- Signal Focus: ${signalContext}
 
-INTENT SCORING MODEL:
-- +30 points: Hiring DevOps / Cloud / SRE engineers
-- +25 points: Hiring Cybersecurity / SOC Analyst roles
-- +20 points: Hiring IT Manager / CTO / VP Engineering
-- +15 points: Funding round announced (Series A/B/C or Seed)
-- +10 points: Tech stack migration signals (moving to cloud/SaaS)
-- +8 points: Rapid headcount growth (>20% in 6 months)
-- +5 points: Website recently updated / rebranded
-- +5 points: New office expansion announced
+INTENT SCORING MODEL (sum all applicable signals, cap at 100):
++30 = Hiring DevOps/Cloud/SRE engineers (signal_type: devops_hiring)
++25 = Hiring Cybersecurity/SOC/CISO roles (signal_type: security_hiring)
++20 = Hiring IT Manager/VP IT/CTO (signal_type: it_manager_hiring)
++20 = Funding announced in last 6 months (signal_type: funding_announcement)
++15 = AWS/Azure infrastructure detected (signal_type: aws_usage or azure_usage)
++10 = Tech stack migration in progress (signal_type: tech_migration)
++10 = Rapid headcount growth >20% (signal_type: headcount_growth)
++8  = Office expansion (signal_type: office_expansion)
++5  = Website recently upgraded (signal_type: website_change)
 
-Max score = 100. Classify as:
-- HOT: 70-100
-- WARM: 40-69
-- COLD: < 40
+CLASSIFICATION:
+HOT = 80-100, WARM = 50-79, COLD = <50
 
-Return ONLY a valid JSON array (no markdown, no explanation) with this exact structure:
+Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
 [
   {
     "company_name": "string",
-    "website": "string (realistic domain)",
+    "domain": "string (e.g. company.com)",
+    "website": "string (https://...)",
     "industry": "string",
+    "sub_industry": "string",
     "country": "${countryContext}",
     "state": "string",
     "city": "string",
-    "employee_count": "string (e.g. '150-200')",
-    "lead_score": number,
-    "lead_classification": "hot|warm|cold",
-    "intent_level": "high|medium|low",
-    "discovery_signals": ["signal 1", "signal 2"],
-    "signal_categories": ["hiring|funding|growth|tech_migration|expansion"],
-    "primary_contact_name": "string (realistic Indian name)",
-    "primary_contact_title": "string (IT decision maker title)",
+    "employee_range": "string (e.g. '100-250')",
+    "employee_count_min": number,
+    "employee_count_max": number,
+    "revenue_range": "string (e.g. '$5M-$20M')",
+    "tech_stack": ["string"],
+    "detected_cloud": "string (AWS/Azure/GCP/None)",
+    "intent_score": number (0-100),
+    "intent_level": "HOT|WARM|COLD",
+    "intent_signals": [
+      {
+        "type": "signal_type_key",
+        "title": "Human readable signal title",
+        "description": "Specific, detailed description of the signal",
+        "score_impact": number,
+        "detected_at": "ISO date string (within last 90 days)"
+      }
+    ],
+    "last_signal_date": "ISO date string",
+    "buying_probability": number (0-100),
+    "account_heat": number (0-100),
+    "ai_summary": "string (2-3 sentences: company context + why they're a hot prospect for IT services)",
+    "ai_recommended_service": "string (specific Cybaem Tech service recommendation)",
+    "ai_talking_points": ["string (3 specific talking points)"],
+    "primary_contact_name": "string (realistic name for the region)",
+    "primary_contact_title": "string (IT decision maker: CTO/VP IT/IT Manager/Head of Technology)",
     "primary_contact_email": "string (professional email)",
-    "primary_contact_phone": "string (+91 format)",
-    "ai_research_summary": "string (2-3 sentence business context explaining why this is a hot prospect)",
-    "tech_stack_hints": ["string"],
-    "founded_year": number,
-    "revenue_range": "string"
+    "primary_contact_phone": "string (country-appropriate format)",
+    "founding_year": number,
+    "source": "ai_discovery"
   }
 ]`;
 
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${LOVABLE_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-3-flash-preview',
+        model: 'google/gemini-2.5-flash',
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt },
         ],
-        temperature: 0.7,
-        max_tokens: 4000,
+        temperature: 0.65,
+        max_tokens: 6000,
       }),
     });
 
-    if (!response.ok) {
-      if (response.status === 429) {
+    if (!aiResponse.ok) {
+      const errText = await aiResponse.text();
+      console.error('AI error:', aiResponse.status, errText);
+      if (aiResponse.status === 429) {
         return new Response(JSON.stringify({ error: 'Rate limit exceeded. Please try again shortly.' }), {
-          status: 429,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
-      if (response.status === 402) {
-        return new Response(JSON.stringify({ error: 'AI credits exhausted. Please add credits to continue.' }), {
-          status: 402,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-      const errText = await response.text();
-      console.error('AI gateway error:', response.status, errText);
-      return new Response(JSON.stringify({ error: 'AI service error' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      return new Response(JSON.stringify({ error: 'AI service error', details: errText }), {
+        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    const aiData = await response.json();
+    const aiData = await aiResponse.json();
     const rawContent = aiData.choices?.[0]?.message?.content || '';
 
-    // Parse JSON from AI response (strip markdown if present)
-    let prospects = [];
+    let rawProspects: any[] = [];
     try {
       const jsonMatch = rawContent.match(/\[[\s\S]*\]/);
       if (jsonMatch) {
-        prospects = JSON.parse(jsonMatch[0]);
+        rawProspects = JSON.parse(jsonMatch[0]);
       } else {
-        throw new Error('No JSON array found in AI response');
+        throw new Error('No JSON array in AI response');
       }
-    } catch (parseErr) {
-      console.error('Failed to parse AI response:', parseErr, 'Raw:', rawContent.slice(0, 500));
-      return new Response(JSON.stringify({ error: 'Failed to parse AI discovery results' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    } catch (e) {
+      console.error('Parse error:', e, rawContent.slice(0, 500));
+      return new Response(JSON.stringify({ error: 'Failed to parse AI response' }), {
+        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    // Normalize and validate each prospect
-    const now = new Date().toISOString();
-    const normalized = prospects.map((p: any) => ({
-      id: `ai_disc_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-      company_name: p.company_name || 'Unknown Company',
-      website: p.website || null,
-      industry: p.industry || null,
-      country: p.country || countryContext,
-      city: p.city || null,
-      employee_count: p.employee_count || null,
-      lead_score: Math.min(100, Math.max(0, Number(p.lead_score) || 50)),
-      lead_classification: (['hot', 'warm', 'cold'].includes(p.lead_classification) ? p.lead_classification : 'warm') as 'hot' | 'warm' | 'cold',
-      intent_level: (['high', 'medium', 'low'].includes(p.intent_level) ? p.intent_level : 'medium') as 'high' | 'medium' | 'low',
-      status: 'new' as const,
-      source: 'AI Auto Discovery',
-      discovery_signals: Array.isArray(p.discovery_signals) ? p.discovery_signals : [],
-      primary_contact_name: p.primary_contact_name || null,
-      primary_contact_email: p.primary_contact_email || null,
-      primary_contact_phone: p.primary_contact_phone || null,
-      ai_research_summary: p.ai_research_summary || null,
-      discovered_at: now,
-      updated_at: now,
-    }));
+    // Fetch existing domains for this tenant to detect duplicates
+    const existingDomainsRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/intelligence_prospects?tenant_id=eq.${tenantId}&select=domain&deleted_at=is.null`,
+      {
+        headers: {
+          'apikey': SUPABASE_SERVICE_KEY,
+          'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`,
+        },
+      }
+    );
+    const existingDomains = await existingDomainsRes.json();
+    const existingDomainSet = new Set((existingDomains || []).map((r: any) => r.domain).filter(Boolean));
 
-    return new Response(JSON.stringify({ success: true, prospects: normalized, count: normalized.length }), {
+    let added = 0;
+    let updated = 0;
+    let duplicates = 0;
+    const errors: string[] = [];
+    const now = new Date().toISOString();
+
+    for (const p of rawProspects) {
+      try {
+        const domain = extractDomain(p.domain || p.website || '');
+        const intentScore = Math.min(100, Math.max(0, Number(p.intent_score) || 0));
+        const intentLevel = calcIntentLevel(intentScore);
+
+        // Normalize intent signals
+        const signals = Array.isArray(p.intent_signals) ? p.intent_signals : [];
+        const normalizedSignals = signals.map((s: any) => ({
+          type: s.type || 'other',
+          title: s.title || 'Signal detected',
+          description: s.description || '',
+          score_impact: Number(s.score_impact) || 0,
+          detected_at: s.detected_at || now,
+        }));
+
+        const prospectPayload = {
+          tenant_id: tenantId,
+          company_name: p.company_name || 'Unknown Company',
+          domain: domain || null,
+          website: p.website || null,
+          industry: p.industry || null,
+          sub_industry: p.sub_industry || null,
+          country: p.country || countryContext,
+          state: p.state || null,
+          city: p.city || null,
+          employee_range: p.employee_range || null,
+          employee_count_min: p.employee_count_min || null,
+          employee_count_max: p.employee_count_max || null,
+          revenue_range: p.revenue_range || null,
+          tech_stack: p.tech_stack || [],
+          detected_cloud: p.detected_cloud || null,
+          intent_score: intentScore,
+          intent_level: intentLevel,
+          intent_signals: normalizedSignals,
+          last_signal_date: p.last_signal_date || now,
+          buying_probability: Math.min(100, Math.max(0, Number(p.buying_probability) || Math.round(intentScore * 0.85))),
+          account_heat: Math.min(100, Math.max(0, Number(p.account_heat) || intentScore)),
+          ai_summary: p.ai_summary || null,
+          ai_recommended_service: p.ai_recommended_service || null,
+          ai_talking_points: p.ai_talking_points || [],
+          primary_contact_name: p.primary_contact_name || null,
+          primary_contact_title: p.primary_contact_title || null,
+          primary_contact_email: p.primary_contact_email || null,
+          primary_contact_phone: p.primary_contact_phone || null,
+          founding_year: p.founding_year || null,
+          source: 'ai_discovery',
+          enrichment_status: 'enriched',
+          discovery_criteria: { targetIndustry, targetCountry, targetCity, employeeRange, signalTypes },
+          created_by_user_id: userId || null,
+          updated_at: now,
+        };
+
+        // Check for duplicate domain
+        if (domain && existingDomainSet.has(domain)) {
+          // UPDATE existing record with fresh signals
+          const updateRes = await fetch(
+            `${SUPABASE_URL}/rest/v1/intelligence_prospects?domain=eq.${encodeURIComponent(domain)}&tenant_id=eq.${tenantId}`,
+            {
+              method: 'PATCH',
+              headers: {
+                'apikey': SUPABASE_SERVICE_KEY,
+                'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`,
+                'Content-Type': 'application/json',
+                'Prefer': 'return=representation',
+              },
+              body: JSON.stringify({
+                intent_score: intentScore,
+                intent_level: intentLevel,
+                intent_signals: normalizedSignals,
+                last_signal_date: now,
+                buying_probability: prospectPayload.buying_probability,
+                account_heat: prospectPayload.account_heat,
+                ai_summary: prospectPayload.ai_summary,
+                updated_at: now,
+              }),
+            }
+          );
+          if (updateRes.ok) updated++;
+          else duplicates++;
+          continue;
+        }
+
+        // INSERT new prospect
+        const insertRes = await fetch(
+          `${SUPABASE_URL}/rest/v1/intelligence_prospects`,
+          {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_SERVICE_KEY,
+              'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=representation,resolution=ignore-duplicates',
+            },
+            body: JSON.stringify(prospectPayload),
+          }
+        );
+
+        const insertData = await insertRes.json();
+        if (insertRes.ok && Array.isArray(insertData) && insertData.length > 0) {
+          added++;
+          if (domain) existingDomainSet.add(domain);
+
+          // Insert signals to prospect_signals table
+          const prospectId = insertData[0].id;
+          if (normalizedSignals.length > 0) {
+            const signalRows = normalizedSignals.map((s: any) => ({
+              tenant_id: tenantId,
+              prospect_id: prospectId,
+              signal_type: SIGNAL_SCORES[s.type] !== undefined ? s.type : 'tech_migration',
+              signal_title: s.title,
+              signal_description: s.description,
+              signal_strength: Math.round((s.score_impact / 30) * 100),
+              score_impact: s.score_impact,
+              source: 'ai_discovery',
+              detected_at: s.detected_at || now,
+            }));
+
+            await fetch(`${SUPABASE_URL}/rest/v1/prospect_signals`, {
+              method: 'POST',
+              headers: {
+                'apikey': SUPABASE_SERVICE_KEY,
+                'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify(signalRows),
+            });
+          }
+        } else if (insertRes.status === 409) {
+          duplicates++;
+        } else {
+          const errMsg = JSON.stringify(insertData).slice(0, 200);
+          errors.push(`Failed to insert ${p.company_name}: ${errMsg}`);
+        }
+      } catch (e) {
+        errors.push(`Error processing ${p.company_name}: ${e instanceof Error ? e.message : 'unknown'}`);
+      }
+    }
+
+    // Log this discovery run
+    await fetch(`${SUPABASE_URL}/rest/v1/prospect_intelligence_logs`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_SERVICE_KEY,
+        'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        tenant_id: tenantId,
+        run_type: 'ai_discovery',
+        prospects_discovered: added,
+        prospects_updated: updated,
+        duplicates_skipped: duplicates,
+        errors: errors,
+        status: errors.length === rawProspects.length ? 'error' : errors.length > 0 ? 'partial' : 'success',
+        criteria: { targetIndustry, targetCountry, targetCity, employeeRange, signalTypes },
+      }),
+    });
+
+    return new Response(JSON.stringify({
+      success: true,
+      added,
+      updated,
+      duplicates,
+      errors: errors.slice(0, 5),
+      total_processed: rawProspects.length,
+    }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
+
   } catch (err) {
     console.error('Discovery engine error:', err);
     return new Response(JSON.stringify({ error: err instanceof Error ? err.message : 'Unknown error' }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
 });

@@ -69,6 +69,7 @@ import FounderTeam from "./pages/founder/FounderTeam";
 import FounderTargets from "./pages/founder/FounderTargets";
 import AIProspects from "./pages/AIProspects";
 import AIResearch from "./pages/AIResearch";
+import ProspectIntelligence from "./pages/ProspectIntelligence";
 import Tasks from "./pages/Tasks";
 import TaskDetail from "./pages/TaskDetail";
 import Projects from "./pages/Projects";
@@ -144,7 +145,8 @@ const App = () => (
                     <Route path="/clients" element={<Clients />} />
                     <Route path="/lead-integrations" element={<LeadIntegrations />} />
                     <Route path="/ai-prospects" element={<AIProspects />} />
-                    <Route path="/ai-research" element={<AIResearch />} />
+                     <Route path="/ai-research" element={<AIResearch />} />
+                     <Route path="/prospect-intelligence" element={<ProspectIntelligence />} />
                     <Route path="/tasks" element={<Tasks />} />
                     <Route path="/tasks/:id" element={<TaskDetail />} />
                     <Route path="/projects" element={<Projects />} />
