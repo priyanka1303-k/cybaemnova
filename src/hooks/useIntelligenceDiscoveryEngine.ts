@@ -63,7 +63,7 @@ export const useIntelligenceDiscoveryEngine = () => {
           targetCity: runCriteria.targetCity,
           employeeRange: runCriteria.employeeRange,
           signalTypes: runCriteria.signalTypes,
-          count: criteria?.count || 8,
+          count: Math.min(criteria?.count || 5, 5),
           tenantId: profile.tenant_id,
           userId: authData.user.id,
         },
