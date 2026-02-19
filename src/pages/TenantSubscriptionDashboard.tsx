@@ -50,8 +50,9 @@ const TenantSubscriptionDashboard: React.FC = () => {
   const userUsagePercent = tenant.user_limit > 0
     ? Math.round(((subData?.active_users || 0) / tenant.user_limit) * 100) : 0;
 
-  const planLabel = tenant.plan === 'trial' ? 'Trial' : 
-    tenant.plan.charAt(0).toUpperCase() + tenant.plan.slice(1);
+  // Use subscription plan_name as primary source (kept in sync by super admin), fallback to tenant.plan
+  const activePlan = subData?.plan_name || tenant.plan || 'free';
+  const planLabel = activePlan.charAt(0).toUpperCase() + activePlan.slice(1);
 
   const statusVariant = tenant.status === 'active' ? 'default' :
     tenant.status === 'trial' ? 'secondary' : 'destructive';
