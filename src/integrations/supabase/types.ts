@@ -7914,6 +7914,174 @@ export type Database = {
         }
         Relationships: []
       }
+      intelligence_prospects: {
+        Row: {
+          account_heat: number | null
+          address: string | null
+          ai_cold_email: string | null
+          ai_linkedin_opener: string | null
+          ai_recommended_service: string | null
+          ai_summary: string | null
+          ai_talking_points: Json | null
+          assigned_to: string | null
+          buying_probability: number | null
+          city: string | null
+          company_name: string
+          company_type: string | null
+          converted_at: string | null
+          converted_lead_id: string | null
+          country: string | null
+          created_at: string
+          created_by_user_id: string | null
+          deleted_at: string | null
+          detected_cloud: string | null
+          detected_cms: string | null
+          discovery_criteria: Json | null
+          domain: string | null
+          employee_count_max: number | null
+          employee_count_min: number | null
+          employee_range: string | null
+          enrichment_status: string | null
+          founding_year: number | null
+          id: string
+          ignored_by: string[] | null
+          industry: string | null
+          intent_level: string | null
+          intent_score: number | null
+          intent_signals: Json | null
+          last_signal_date: string | null
+          outreach_status: string | null
+          primary_contact_email: string | null
+          primary_contact_linkedin: string | null
+          primary_contact_name: string | null
+          primary_contact_phone: string | null
+          primary_contact_title: string | null
+          revenue_max: number | null
+          revenue_min: number | null
+          revenue_range: string | null
+          signal_decay_applied_at: string | null
+          source: string | null
+          state: string | null
+          sub_industry: string | null
+          tags: string[] | null
+          tech_stack: Json | null
+          tenant_id: string
+          updated_at: string
+          watchlisted_by: string[] | null
+          website: string | null
+        }
+        Insert: {
+          account_heat?: number | null
+          address?: string | null
+          ai_cold_email?: string | null
+          ai_linkedin_opener?: string | null
+          ai_recommended_service?: string | null
+          ai_summary?: string | null
+          ai_talking_points?: Json | null
+          assigned_to?: string | null
+          buying_probability?: number | null
+          city?: string | null
+          company_name: string
+          company_type?: string | null
+          converted_at?: string | null
+          converted_lead_id?: string | null
+          country?: string | null
+          created_at?: string
+          created_by_user_id?: string | null
+          deleted_at?: string | null
+          detected_cloud?: string | null
+          detected_cms?: string | null
+          discovery_criteria?: Json | null
+          domain?: string | null
+          employee_count_max?: number | null
+          employee_count_min?: number | null
+          employee_range?: string | null
+          enrichment_status?: string | null
+          founding_year?: number | null
+          id?: string
+          ignored_by?: string[] | null
+          industry?: string | null
+          intent_level?: string | null
+          intent_score?: number | null
+          intent_signals?: Json | null
+          last_signal_date?: string | null
+          outreach_status?: string | null
+          primary_contact_email?: string | null
+          primary_contact_linkedin?: string | null
+          primary_contact_name?: string | null
+          primary_contact_phone?: string | null
+          primary_contact_title?: string | null
+          revenue_max?: number | null
+          revenue_min?: number | null
+          revenue_range?: string | null
+          signal_decay_applied_at?: string | null
+          source?: string | null
+          state?: string | null
+          sub_industry?: string | null
+          tags?: string[] | null
+          tech_stack?: Json | null
+          tenant_id: string
+          updated_at?: string
+          watchlisted_by?: string[] | null
+          website?: string | null
+        }
+        Update: {
+          account_heat?: number | null
+          address?: string | null
+          ai_cold_email?: string | null
+          ai_linkedin_opener?: string | null
+          ai_recommended_service?: string | null
+          ai_summary?: string | null
+          ai_talking_points?: Json | null
+          assigned_to?: string | null
+          buying_probability?: number | null
+          city?: string | null
+          company_name?: string
+          company_type?: string | null
+          converted_at?: string | null
+          converted_lead_id?: string | null
+          country?: string | null
+          created_at?: string
+          created_by_user_id?: string | null
+          deleted_at?: string | null
+          detected_cloud?: string | null
+          detected_cms?: string | null
+          discovery_criteria?: Json | null
+          domain?: string | null
+          employee_count_max?: number | null
+          employee_count_min?: number | null
+          employee_range?: string | null
+          enrichment_status?: string | null
+          founding_year?: number | null
+          id?: string
+          ignored_by?: string[] | null
+          industry?: string | null
+          intent_level?: string | null
+          intent_score?: number | null
+          intent_signals?: Json | null
+          last_signal_date?: string | null
+          outreach_status?: string | null
+          primary_contact_email?: string | null
+          primary_contact_linkedin?: string | null
+          primary_contact_name?: string | null
+          primary_contact_phone?: string | null
+          primary_contact_title?: string | null
+          revenue_max?: number | null
+          revenue_min?: number | null
+          revenue_range?: string | null
+          signal_decay_applied_at?: string | null
+          source?: string | null
+          state?: string | null
+          sub_industry?: string | null
+          tags?: string[] | null
+          tech_stack?: Json | null
+          tenant_id?: string
+          updated_at?: string
+          watchlisted_by?: string[] | null
+          website?: string | null
+        }
+        Relationships: []
+      }
       intent_scoring_config: {
         Row: {
           created_at: string | null
@@ -10718,6 +10886,110 @@ export type Database = {
             columns: ["prospect_id"]
             isOneToOne: false
             referencedRelation: "prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prospect_intelligence_logs: {
+        Row: {
+          created_at: string
+          criteria: Json | null
+          duplicates_skipped: number | null
+          duration_ms: number | null
+          errors: Json | null
+          id: string
+          prospects_discovered: number | null
+          prospects_updated: number | null
+          run_type: string
+          status: string | null
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          criteria?: Json | null
+          duplicates_skipped?: number | null
+          duration_ms?: number | null
+          errors?: Json | null
+          id?: string
+          prospects_discovered?: number | null
+          prospects_updated?: number | null
+          run_type: string
+          status?: string | null
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          criteria?: Json | null
+          duplicates_skipped?: number | null
+          duration_ms?: number | null
+          errors?: Json | null
+          id?: string
+          prospects_discovered?: number | null
+          prospects_updated?: number | null
+          run_type?: string
+          status?: string | null
+          tenant_id?: string
+        }
+        Relationships: []
+      }
+      prospect_signals: {
+        Row: {
+          created_at: string
+          detected_at: string
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          prospect_id: string
+          raw_data: Json | null
+          score_impact: number | null
+          signal_description: string | null
+          signal_strength: number | null
+          signal_title: string
+          signal_type: string
+          source: string | null
+          source_url: string | null
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          detected_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          prospect_id: string
+          raw_data?: Json | null
+          score_impact?: number | null
+          signal_description?: string | null
+          signal_strength?: number | null
+          signal_title: string
+          signal_type: string
+          source?: string | null
+          source_url?: string | null
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          detected_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          prospect_id?: string
+          raw_data?: Json | null
+          score_impact?: number | null
+          signal_description?: string | null
+          signal_strength?: number | null
+          signal_title?: string
+          signal_type?: string
+          source?: string | null
+          source_url?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_signals_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "intelligence_prospects"
             referencedColumns: ["id"]
           },
         ]
@@ -16338,6 +16610,7 @@ export type Database = {
         }[]
       }
       get_ai_usage_status: { Args: { p_user_id: string }; Returns: Json }
+      get_current_tenant_id: { Args: never; Returns: string }
       get_next_sales_executive: { Args: never; Returns: string }
       get_or_create_entity_chat: {
         Args: {
