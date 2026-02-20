@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -19,6 +20,9 @@ interface EmailQueueItem {
   attempt_count: number;
   max_attempts: number;
   metadata: Record<string, any>;
+  closure_id?: string;
+  lead_id?: string;
+  tenant_id?: string;
 }
 
 interface SmtpConfig {
@@ -39,23 +43,65 @@ function calculateNextRetry(attemptCount: number): Date {
   return new Date(Date.now() + delay * 1000);
 }
 
+async function sendViaSmtp(
+  config: SmtpConfig,
+  email: EmailQueueItem
+): Promise<{ success: boolean; error?: string; email_id?: string }> {
+  const fromEmail = email.from_email || config.from_email;
+  const fromName = email.from_name || config.from_name;
+
+  try {
+    const useTls = config.encryption === 'ssl' || config.port === 465;
+    const useStartTls = config.encryption === 'tls' || config.port === 587;
+
+    const client = new SMTPClient({
+      connection: {
+        hostname: config.host,
+        port: config.port,
+        tls: useTls,
+        auth: {
+          username: config.username,
+          password: config.password,
+        },
+      },
+    });
+
+    await client.send({
+      from: `${fromName} <${fromEmail}>`,
+      to: email.recipient_email,
+      subject: email.subject,
+      content: email.text_body || 'Please view this email in an HTML-capable email client.',
+      html: email.html_body,
+    });
+
+    await client.close();
+
+    console.log(`SMTP email sent successfully to ${email.recipient_email}`);
+    return {
+      success: true,
+      email_id: `smtp_${Date.now()}`,
+    };
+  } catch (error: any) {
+    console.error('SMTP send error:', error);
+    return {
+      success: false,
+      error: `SMTP error: ${error.message || error}`,
+    };
+  }
+}
+
 async function sendEmail(
   config: SmtpConfig | null,
   resendApiKey: string | null,
   email: EmailQueueItem
 ): Promise<{ success: boolean; error?: string; email_id?: string }> {
-  const fromEmail = email.from_email || config?.from_email || 'noreply@cybaem.com';
-  const fromName = email.from_name || config?.from_name || 'Cybaem CRM';
+  const fromEmail = email.from_email || config?.from_email || 'noreply@crm.com';
+  const fromName = email.from_name || config?.from_name || 'CRM System';
 
   // Try SMTP first if configured
-  if (config?.host) {
-    console.log('Sending via SMTP:', { host: config.host, to: email.recipient_email });
-    // SMTP implementation would go here
-    // For now, log and simulate
-    return {
-      success: true,
-      email_id: `smtp_${Date.now()}`,
-    };
+  if (config?.host && config?.username && config?.password) {
+    console.log(`Sending via SMTP (${config.host}:${config.port}) to ${email.recipient_email}`);
+    return await sendViaSmtp(config, email);
   }
 
   // Fallback to Resend
@@ -106,16 +152,16 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
-    
+
     const supabase = createClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
     const body = await req.json().catch(() => ({}));
-    const batchSize = body.batch_size || 10;
+    const batchSize = body.batch_size || 20;
     const emailId = body.email_id; // Optional: process specific email
 
-    // Get SMTP config
+    // Get SMTP config from integration_settings
     const { data: smtpSettings } = await supabase
       .from('integration_settings')
       .select('*')
@@ -129,9 +175,11 @@ Deno.serve(async (req) => {
       encryption: smtpSettings.smtp_encryption || 'tls',
       username: smtpSettings.smtp_username || '',
       password: smtpSettings.smtp_password_encrypted || '',
-      from_name: smtpSettings.smtp_from_name || 'Cybaem CRM',
-      from_email: smtpSettings.from_email || 'noreply@cybaem.com',
+      from_name: smtpSettings.smtp_from_name || 'CRM System',
+      from_email: smtpSettings.from_email || 'noreply@crm.com',
     } : null;
+
+    console.log('SMTP Config loaded:', smtpConfig ? `${smtpConfig.host}:${smtpConfig.port}` : 'none (fallback mode)');
 
     // Build query for emails to process
     let query = supabase
@@ -167,6 +215,8 @@ Deno.serve(async (req) => {
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    console.log(`Processing ${emails.length} emails from queue`);
 
     const results = {
       processed: 0,
@@ -205,7 +255,7 @@ Deno.serve(async (req) => {
         await supabase.from('email_logs').insert({
           closure_id: email.closure_id,
           lead_id: email.lead_id,
-          sender_email: email.from_email || smtpConfig?.from_email || 'noreply@cybaem.com',
+          sender_email: email.from_email || smtpConfig?.from_email || 'noreply@crm.com',
           recipient_email: email.recipient_email,
           subject: email.subject,
           body_preview: email.html_body?.substring(0, 500),
@@ -221,7 +271,6 @@ Deno.serve(async (req) => {
         const shouldRetry = newAttemptCount < (email.max_attempts || 3);
 
         if (shouldRetry) {
-          // Schedule retry
           await supabase
             .from('email_queue')
             .update({
@@ -232,7 +281,6 @@ Deno.serve(async (req) => {
             .eq('id', email.id);
           results.retried++;
         } else {
-          // Max retries exceeded - mark as failed
           await supabase
             .from('email_queue')
             .update({
@@ -242,11 +290,10 @@ Deno.serve(async (req) => {
             })
             .eq('id', email.id);
 
-          // Log failure
           await supabase.from('email_logs').insert({
             closure_id: email.closure_id,
             lead_id: email.lead_id,
-            sender_email: email.from_email || 'noreply@cybaem.com',
+            sender_email: email.from_email || 'noreply@crm.com',
             recipient_email: email.recipient_email,
             subject: email.subject,
             body_preview: email.html_body?.substring(0, 500),
@@ -255,25 +302,13 @@ Deno.serve(async (req) => {
             status: 'failed',
           });
 
-          // Log security audit for important failures
-          if (['user_invite', 'password_reset'].includes(email.email_type)) {
-            await supabase.from('security_audit_logs').insert({
-              event_type: 'email_delivery_failed',
-              event_category: 'email',
-              user_email: email.recipient_email,
-              success: false,
-              failure_reason: sendResult.error,
-              metadata: { email_type: email.email_type, attempts: newAttemptCount },
-            });
-          }
-
           results.failed++;
         }
       }
     }
 
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         success: true,
         ...results,
       }),
