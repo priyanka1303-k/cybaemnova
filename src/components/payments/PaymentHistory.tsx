@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import StatusBadge from '@/components/common/StatusBadge';
 import { formatCurrency, formatDate } from '@/lib/formatters';
+import { getPaymentHistoryVariant } from '@/lib/statusUtils';
 import { CreditCard, Loader2 } from 'lucide-react';
 
 const PaymentHistory: React.FC = () => {
@@ -19,14 +20,6 @@ const PaymentHistory: React.FC = () => {
     );
   }
 
-  const getStatusVariant = (status: string): 'success' | 'warning' | 'destructive' | 'muted' => {
-    switch (status) {
-      case 'success': return 'success';
-      case 'pending': return 'warning';
-      case 'failed': return 'destructive';
-      default: return 'muted';
-    }
-  };
 
   return (
     <Card>
@@ -72,7 +65,7 @@ const PaymentHistory: React.FC = () => {
                 <TableCell>
                   <StatusBadge 
                     status={payment.status} 
-                    variant={getStatusVariant(payment.status)}
+                    variant={getPaymentHistoryVariant(payment.status)}
                   />
                 </TableCell>
               </TableRow>

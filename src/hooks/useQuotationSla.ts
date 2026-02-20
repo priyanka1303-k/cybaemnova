@@ -109,13 +109,13 @@ export const calculateSlaStatus = (
 export const getSlaStatusColor = (status: SlaStatus): string => {
   switch (status) {
     case 'on_track':
-      return 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300';
+      return 'bg-success/10 text-success border-success/20';
     case 'at_risk':
-      return 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300';
+      return 'bg-warning/10 text-warning border-warning/20';
     case 'breached':
-      return 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300';
+      return 'bg-destructive/10 text-destructive border-destructive/20';
     default:
-      return 'bg-gray-100 text-gray-700';
+      return 'bg-muted text-muted-foreground border-border';
   }
 };
 

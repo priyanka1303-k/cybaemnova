@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import StatusBadge from '@/components/common/StatusBadge';
+import { getCallStatusVariant } from '@/lib/statusUtils';
 import { UnifiedListToolbar } from '@/components/common/UnifiedListToolbar';
 import { SortableTableHead } from '@/components/common/SortableTableHead';
 import { SmartFilterBar, getLeadSmartFilters } from '@/components/common/SmartFilterBar';
@@ -121,15 +122,7 @@ const Leads: React.FC = () => {
     return filters.filterData(leads as any[]).length;
   }, [leads, filters]);
 
-  const getStatusVariant = (status: string) => {
-    switch (status) {
-      case 'closed': return 'success';
-      case 'interested': return 'primary';
-      case 'call_back': return 'warning';
-      case 'lost': return 'destructive';
-      default: return 'muted';
-    }
-  };
+  const getStatusVariant = getCallStatusVariant;
 
   const handleConversionComplete = async () => {
     if (convertingLead) {
