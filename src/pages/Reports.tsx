@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
+import { toast } from 'sonner';
 import { 
   BarChart3, TrendingUp, Users, Zap, FolderKanban, Award, 
   Heart, CreditCard, Globe, Shield, Workflow, MessageSquare,
@@ -28,10 +29,13 @@ import WorkflowReports from '@/components/reports/WorkflowReports';
 import CommunicationReports from '@/components/reports/CommunicationReports';
 import ReportFilters from '@/components/reports/ReportFilters';
 import AIInsightBox from '@/components/reports/AIInsightBox';
+import { useReportData } from '@/hooks/useReportData';
+import { exportToCSV, exportToPDF, buildLeadsCSV, buildClosuresCSV } from '@/lib/exportUtils';
 
 const Reports: React.FC = () => {
   const [activeTab, setActiveTab] = useState('executive');
   const [showFilters, setShowFilters] = useState(false);
+  const reportContentRef = useRef<HTMLDivElement>(null);
   const [filters, setFilters] = useState<Record<string, string>>({
     dateRange: '30d',
     startDate: '',
@@ -49,6 +53,9 @@ const Reports: React.FC = () => {
     role: '',
   });
 
+  const { leads, closures } = useReportData(filters);
+
+
   const tabs = [
     { id: 'executive', label: 'Executive', icon: BarChart3, shortLabel: 'Exec' },
     { id: 'sales', label: 'Sales', icon: TrendingUp, shortLabel: 'Sales' },
@@ -65,8 +72,24 @@ const Reports: React.FC = () => {
   ];
 
   const handleExport = (format: string) => {
-    // Export functionality stub
-    console.log(`Exporting as ${format}`, filters);
+    const tabLabel = activeTab.charAt(0).toUpperCase() + activeTab.slice(1);
+    const filename = `CRM_${tabLabel}_Report_${new Date().toISOString().slice(0, 10)}`;
+
+    if (format === 'csv') {
+      if (activeTab === 'sales' || activeTab === 'executive') {
+        exportToCSV(buildLeadsCSV(leads), `${filename}_Leads`);
+      } else if (activeTab === 'pipeline' || activeTab === 'billing') {
+        exportToCSV(buildClosuresCSV(closures), `${filename}_Deals`);
+      } else {
+        exportToCSV(buildLeadsCSV(leads), filename);
+      }
+      toast.success('CSV export downloaded!');
+    } else if (format === 'pdf' || format === 'excel') {
+      exportToPDF('report-content', filename);
+      toast.success('Print dialog opened — save as PDF.');
+    } else if (format === 'email') {
+      toast.info('Email scheduling can be configured in Settings → Notifications.');
+    }
   };
 
   return (
@@ -143,6 +166,7 @@ const Reports: React.FC = () => {
           ))}
         </TabsList>
 
+        <div id="report-content">
         <TabsContent value="executive" className="mt-0">
           <ExecutiveReports filters={filters} />
         </TabsContent>
@@ -179,6 +203,7 @@ const Reports: React.FC = () => {
         <TabsContent value="communication" className="mt-0">
           <CommunicationReports filters={filters} />
         </TabsContent>
+        </div>
       </Tabs>
     </MainLayout>
   );
