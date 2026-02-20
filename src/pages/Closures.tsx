@@ -24,6 +24,7 @@ import PaymentDialog from '@/components/payments/PaymentDialog';
 import EmailComposer from '@/components/email/EmailComposer';
 import InvoiceDialog from '@/components/invoices/InvoiceDialog';
 import ClosureDetailSheet from '@/components/closures/ClosureDetailSheet';
+import { LogCallButton } from '@/components/calling/LogCallButton';
 import { useBulkDelete } from '@/hooks/useBulkDelete';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
@@ -220,6 +221,18 @@ const Closures: React.FC = () => {
                       <Button size="sm" variant="ghost" onClick={() => setSelectedClosure(closure)} title="View Details">
                         <Eye className="w-4 h-4" />
                       </Button>
+                      {!isDeliveryRole && (
+                        <LogCallButton
+                          context={{
+                            entityType: 'closure',
+                            entityId: closure.id,
+                            businessName: closure.business_name,
+                            mobile: closure.mobile,
+                            contactPerson: closure.contact_person,
+                            city: closure.city,
+                          }}
+                        />
+                      )}
                       {!isDeliveryRole && (
                         <PaymentDialog closure={closure} trigger={
                           <Button size="sm" variant="ghost" title="Make Payment"><CreditCard className="w-4 h-4" /></Button>

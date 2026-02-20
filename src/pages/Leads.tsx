@@ -26,6 +26,7 @@ import AddLeadDialog from '@/components/leads/AddLeadDialog';
 import EditLeadDialog from '@/components/leads/EditLeadDialog';
 import ConvertToClosureDialog from '@/components/leads/ConvertToClosureDialog';
 import LeadDetailSheet from '@/components/leads/LeadDetailSheet';
+import { LogCallButton } from '@/components/calling/LogCallButton';
 import { useBulkDelete } from '@/hooks/useBulkDelete';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
@@ -279,6 +280,18 @@ const Leads: React.FC = () => {
                         <Eye className="w-4 h-4" />
                       </Button>
                       {!isPartner && (
+                        <LogCallButton
+                          context={{
+                            entityType: 'lead',
+                            entityId: lead.id,
+                            businessName: lead.business_name,
+                            mobile: lead.mobile,
+                            contactPerson: lead.contact_person,
+                            city: lead.city,
+                          }}
+                        />
+                      )}
+                      {!isPartner && (
                         <Button size="sm" variant="ghost" onClick={() => setEditingLead(lead)} title="Edit Lead">
                           <Pencil className="w-4 h-4" />
                         </Button>
@@ -286,7 +299,6 @@ const Leads: React.FC = () => {
                       {!isPartner && lead.call_status !== 'closed' && lead.call_status !== 'lost' && (
                         <Button 
                           size="sm" variant="ghost"
-                          className="text-green-600 hover:text-green-700"
                           onClick={() => setConvertingLead(lead)} title="Convert to Deal"
                         >
                           <ArrowRightCircle className="w-4 h-4" />
