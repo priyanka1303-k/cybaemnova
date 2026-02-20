@@ -90,28 +90,36 @@ export const useAIAccessControl = () => {
     },
   });
 
-  // Fetch user-level AI access
+  // Fetch user-level AI access (own record for non-admins, all for admins)
   const { data: userAccess = [], isLoading: userAccessLoading } = useQuery({
-    queryKey: ['ai-user-access'],
+    queryKey: ['ai-user-access', user?.id, role],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('ai_user_access')
-        .select('*');
+      let query = supabase.from('ai_user_access').select('*');
+      // Non-admins can only see their own record per RLS policy
+      if (role !== 'admin') {
+        query = query.eq('user_id', user?.id ?? '');
+      }
+      const { data, error } = await query;
       if (error) throw error;
       return data as AIUserAccess[];
     },
+    enabled: !!user,
   });
 
-  // Fetch AI usage limits
+  // Fetch AI usage limits (own + role limits for non-admins)
   const { data: usageLimits = [], isLoading: usageLimitsLoading } = useQuery({
-    queryKey: ['ai-usage-limits'],
+    queryKey: ['ai-usage-limits', user?.id, role],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('ai_usage_limits')
-        .select('*');
+      let query = supabase.from('ai_usage_limits').select('*');
+      // Non-admins only see their own user-level or role-level limits
+      if (role !== 'admin') {
+        query = query.or(`user_id.eq.${user?.id},role_key.eq.${role}`);
+      }
+      const { data, error } = await query;
       if (error) throw error;
       return data as AIUsageLimit[];
     },
+    enabled: !!user,
   });
 
   // Fetch AI access audit logs
