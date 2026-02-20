@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import MainLayout from '@/components/layout/MainLayout';
 import { useLeads } from '@/hooks/useLeads';
 import { useAuth } from '@/contexts/AuthContext';
@@ -36,6 +38,25 @@ const Leads: React.FC = () => {
   const [convertingLead, setConvertingLead] = useState<any>(null);
   const [selectedLead, setSelectedLead] = useState<any>(null);
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
+
+  // Fetch profiles for "Added By" column (admin/branch_manager only)
+  const { data: profiles = [] } = useQuery({
+    queryKey: ['profiles-minimal'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name');
+      if (error) throw error;
+      return data;
+    },
+    enabled: canViewAllData,
+  });
+
+  const profileMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    profiles.forEach((p: any) => { map[p.id] = p.full_name || '—'; });
+    return map;
+  }, [profiles]);
 
   const filters = useTableFilters({
     defaultSort: { field: 'created_at', direction: 'desc' },
@@ -230,7 +251,7 @@ const Leads: React.FC = () => {
                   {canViewAllData && (
                     <TableCell>
                       <span className="text-sm text-muted-foreground">
-                        {(lead as any).creator?.full_name || '—'}
+                        {profileMap[lead.created_by_user_id] || '—'}
                       </span>
                     </TableCell>
                   )}
