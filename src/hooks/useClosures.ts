@@ -55,10 +55,20 @@ export const useClosures = () => {
         throw new Error('Amount is required and must be greater than 0');
       }
       
+      // Get tenant_id from profile
+      const { data: profileData } = await supabase
+        .from('profiles')
+        .select('tenant_id')
+        .eq('id', userData.user.id)
+        .single();
+
+      if (!profileData?.tenant_id) throw new Error('No tenant assigned to your profile');
+
       const { data, error } = await supabase
         .from('closures')
         .insert({ 
           ...closureData, 
+          tenant_id: profileData.tenant_id,
           sales_executive_id: userData.user.id,
           created_by: userData.user.id,
           client_id: closureData.client_id || null,
