@@ -138,24 +138,32 @@ export const useBulkDelete = (entityType: EntityType) => {
     mutationFn: async (ids: string[]) => {
       if (!user?.id) throw new Error('Not authenticated');
 
+      // leads and closures use is_archived for soft-delete (their queries filter on is_archived)
+      const usesArchive = entityType === 'leads' || entityType === 'closures';
+      const updatePayload = usesArchive
+        ? { is_archived: true }
+        : { deleted_at: new Date().toISOString(), deleted_by: user.id };
+
       const { error } = await supabase
         .from(entityType as any)
-        .update({ deleted_at: new Date().toISOString(), deleted_by: user.id } as any)
+        .update(updatePayload as any)
         .in('id', ids);
 
       if (error) throw error;
 
-      // Log deletion
-      await supabase.from('deletion_audit_logs').insert({
-        user_id: user.id,
-        entity_type: entityType,
-        entity_id: ids[0],
-        entity_name: `${ids.length} ${ENTITY_LABELS[entityType]}`,
-        deletion_type: 'soft',
-        action: ids.length > 1 ? 'bulk_delete' : 'delete',
-        record_count: ids.length,
-        metadata: { ids },
-      });
+      // Log deletion (best-effort)
+      try {
+        await supabase.from('deletion_audit_logs').insert({
+          user_id: user.id,
+          entity_type: entityType,
+          entity_id: ids[0],
+          entity_name: `${ids.length} ${ENTITY_LABELS[entityType]}`,
+          deletion_type: 'soft',
+          action: ids.length > 1 ? 'bulk_delete' : 'delete',
+          record_count: ids.length,
+          metadata: { ids },
+        });
+      } catch (_) { /* audit log failure is non-blocking */ }
 
       return ids.length;
     },

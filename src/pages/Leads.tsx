@@ -21,12 +21,14 @@ import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatPhone } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS } from '@/types/crm';
-import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye } from 'lucide-react';
+import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2 } from 'lucide-react';
 import AddLeadDialog from '@/components/leads/AddLeadDialog';
 import EditLeadDialog from '@/components/leads/EditLeadDialog';
 import ConvertToClosureDialog from '@/components/leads/ConvertToClosureDialog';
 import LeadDetailSheet from '@/components/leads/LeadDetailSheet';
 import { useBulkDelete } from '@/hooks/useBulkDelete';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { useToast } from '@/hooks/use-toast';
 
 const Leads: React.FC = () => {
   const { leads, isLoading, updateLead } = useLeads();
@@ -35,9 +37,12 @@ const Leads: React.FC = () => {
   const { getLeadsPageTitle, canViewAllData } = useOwnershipAccess();
   const bulkDelete = useBulkDelete('leads');
   const { tagsByEntity } = useEntityTags('leads');
+  const { toast } = useToast();
   const [editingLead, setEditingLead] = useState<any>(null);
   const [convertingLead, setConvertingLead] = useState<any>(null);
   const [selectedLead, setSelectedLead] = useState<any>(null);
+  const [deletingLead, setDeletingLead] = useState<any>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
 
   // Fetch profiles for "Added By" column (admin/branch_manager only)
@@ -134,6 +139,19 @@ const Leads: React.FC = () => {
       });
     }
     setConvertingLead(null);
+  };
+
+  const handleDeleteLead = async () => {
+    if (!deletingLead) return;
+    setIsDeleting(true);
+    try {
+      await bulkDelete.softDelete.mutateAsync([deletingLead.id]);
+      setDeletingLead(null);
+    } catch (e: any) {
+      toast({ title: 'Delete failed', description: e.message, variant: 'destructive' });
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const bulkActions = useMemo(() => [
@@ -274,6 +292,15 @@ const Leads: React.FC = () => {
                           <ArrowRightCircle className="w-4 h-4" />
                         </Button>
                       )}
+                      {role === 'admin' && (
+                        <Button
+                          size="sm" variant="ghost"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => setDeletingLead(lead)} title="Delete Lead"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -334,6 +361,28 @@ const Leads: React.FC = () => {
           queryKeyToInvalidate={['leads']}
         />
       )}
+
+      {/* Individual Lead Delete Confirmation */}
+      <AlertDialog open={!!deletingLead} onOpenChange={v => { if (!v) setDeletingLead(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Lead</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete <strong>{deletingLead?.business_name}</strong>? This lead will be archived and removed from the list.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteLead}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? 'Deleting...' : 'Delete'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </MainLayout>
   );
 };

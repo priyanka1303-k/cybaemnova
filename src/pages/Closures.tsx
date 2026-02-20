@@ -16,7 +16,7 @@ import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatCurrency, formatPhone } from '@/lib/formatters';
 import { PAYMENT_STATUS_LABELS } from '@/types/crm';
-import { Loader2, Pencil, CreditCard, Mail, FileText, Eye, ArrowRightCircle } from 'lucide-react';
+import { Loader2, Pencil, CreditCard, Mail, FileText, Eye, ArrowRightCircle, Trash2 } from 'lucide-react';
 import AddClosureDialog from '@/components/closures/AddClosureDialog';
 import EditClosureDialog from '@/components/closures/EditClosureDialog';
 import AssignDeliveryDialog from '@/components/closures/AssignDeliveryDialog';
@@ -25,14 +25,19 @@ import EmailComposer from '@/components/email/EmailComposer';
 import InvoiceDialog from '@/components/invoices/InvoiceDialog';
 import ClosureDetailSheet from '@/components/closures/ClosureDetailSheet';
 import { useBulkDelete } from '@/hooks/useBulkDelete';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { useToast } from '@/hooks/use-toast';
 
 const Closures: React.FC = () => {
   const { closures, isLoading } = useClosures();
   const { role } = useAuth();
   const bulkDelete = useBulkDelete('closures');
   const { tagsByEntity } = useEntityTags('closures');
+  const { toast } = useToast();
   const [editingClosure, setEditingClosure] = useState<any>(null);
   const [selectedClosure, setSelectedClosure] = useState<any>(null);
+  const [deletingClosure, setDeletingClosure] = useState<any>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
 
   const isDeliveryRole = role === 'delivery';
@@ -103,6 +108,24 @@ const Closures: React.FC = () => {
       options: Object.entries(PAYMENT_STATUS_LABELS).map(([value, label]) => ({ value, label })),
     },
   ], []);
+
+  const handleDeleteClosure = async () => {
+    if (!deletingClosure) return;
+    if (deletingClosure.payment_status === 'received') {
+      toast({ title: 'Cannot delete', description: 'Deals with received payment cannot be deleted.', variant: 'destructive' });
+      setDeletingClosure(null);
+      return;
+    }
+    setIsDeleting(true);
+    try {
+      await bulkDelete.softDelete.mutateAsync([deletingClosure.id]);
+      setDeletingClosure(null);
+    } catch (e: any) {
+      toast({ title: 'Delete failed', description: e.message, variant: 'destructive' });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   return (
     <MainLayout allowedRoles={['admin', 'sales_executive', 'delivery', 'branch_manager']}>
@@ -224,6 +247,15 @@ const Closures: React.FC = () => {
                           <Pencil className="w-4 h-4" />
                         </Button>
                       )}
+                      {role === 'admin' && closure.payment_status !== 'received' && (
+                        <Button
+                          size="sm" variant="ghost"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => setDeletingClosure(closure)} title="Delete Deal"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -272,6 +304,28 @@ const Closures: React.FC = () => {
         actions={bulkActions}
         queryKeyToInvalidate={['closures']}
       />
+
+      {/* Individual Deal Delete Confirmation */}
+      <AlertDialog open={!!deletingClosure} onOpenChange={v => { if (!v) setDeletingClosure(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Deal</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete deal for <strong>{deletingClosure?.business_name}</strong>? This action archives the deal and cannot be easily undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteClosure}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? 'Deleting...' : 'Delete Deal'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </MainLayout>
   );
 };
