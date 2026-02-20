@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 
 export type TargetType = 'revenue' | 'leads' | 'closures' | 'pipeline_value' | 'mrr' | 'renewals';
 export type TargetLevel = 'person' | 'service' | 'pod';
@@ -25,9 +26,11 @@ export interface PerformanceTarget {
 
 export const useTargetManagement = (targetMonth?: string) => {
   const queryClient = useQueryClient();
+  const { user, role } = useAuth();
+  const isAdmin = role === 'admin';
 
   const { data: targets = [], isLoading, error } = useQuery({
-    queryKey: ['founder-targets', targetMonth],
+    queryKey: ['founder-targets', targetMonth, user?.id, role],
     queryFn: async () => {
       let query = supabase
         .from('performance_targets')
@@ -37,6 +40,11 @@ export const useTargetManagement = (targetMonth?: string) => {
 
       if (targetMonth) {
         query = query.eq('target_month', targetMonth);
+      }
+
+      // Non-admins only see their own person-level targets (belt-and-suspenders on top of RLS)
+      if (!isAdmin && user?.id) {
+        query = query.eq('user_id', user.id).eq('target_level', 'person');
       }
 
       const { data, error } = await query;
@@ -66,6 +74,7 @@ export const useTargetManagement = (targetMonth?: string) => {
         service_name: t.service_id ? serviceMap.get(t.service_id) : undefined,
       })) as PerformanceTarget[];
     },
+    enabled: !!user,
   });
 
   const createTarget = useMutation({
