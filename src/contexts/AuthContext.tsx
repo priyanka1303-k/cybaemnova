@@ -9,6 +9,7 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   role: AppRole | null;
+  tenantId: string | null;
   isActive: boolean;
   lifecycleState: LifecycleState;
   loading: boolean;
@@ -23,6 +24,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [role, setRole] = useState<AppRole | null>(null);
+  const [tenantId, setTenantId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [isActive, setIsActive] = useState<boolean>(true);
   const [lifecycleState, setLifecycleState] = useState<LifecycleState>(null);
@@ -44,16 +46,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
 
-    // Fetch active status and lifecycle state
+    // Fetch active status, lifecycle state, and tenant_id
     const { data: profileData } = await supabase
       .from('profiles')
-      .select('is_active, lifecycle_state')
+      .select('is_active, lifecycle_state, tenant_id')
       .eq('id', userId)
       .maybeSingle();
 
     if (profileData) {
       setIsActive(profileData.is_active ?? true);
       setLifecycleState((profileData.lifecycle_state as LifecycleState) ?? 'active');
+      setTenantId((profileData as any).tenant_id ?? null);
       
       // Auto-block access for exited/disabled users
       if (profileData.lifecycle_state === 'exited' || profileData.lifecycle_state === 'disabled') {
@@ -125,11 +128,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
     setSession(null);
     setRole(null);
+    setTenantId(null);
     setLifecycleState(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, role, isActive, lifecycleState, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, session, role, tenantId, isActive, lifecycleState, loading, signIn, signUp, signOut }}>
       {children}
     </AuthContext.Provider>
   );
