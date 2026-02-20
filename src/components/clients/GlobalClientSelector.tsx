@@ -119,6 +119,18 @@ export const GlobalClientSelector: React.FC<GlobalClientSelectorProps> = ({
   // Create client mutation
   const createClient = useMutation({
     mutationFn: async (data: QuickAddFormData) => {
+      // Resolve tenant_id
+      const { data: authData } = await supabase.auth.getUser();
+      if (!authData.user) throw new Error('Not authenticated');
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('tenant_id')
+        .eq('id', authData.user.id)
+        .single();
+
+      if (!profile?.tenant_id) throw new Error('No tenant assigned to your profile');
+
       const { data: result, error } = await supabase
         .from('clients')
         .insert([{
@@ -128,6 +140,8 @@ export const GlobalClientSelector: React.FC<GlobalClientSelectorProps> = ({
           email: data.email || null,
           city: data.city || null,
           industry_id: data.industry_id || null,
+          tenant_id: profile.tenant_id,
+          primary_sales_executive_id: authData.user.id,
           status: 'active',
           total_revenue_collected: 0,
           total_deals_count: 0,

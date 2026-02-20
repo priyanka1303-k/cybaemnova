@@ -216,9 +216,25 @@ export const useClients = () => {
   // Create client
   const createClient = useMutation({
     mutationFn: async (clientData: Omit<Client, 'id' | 'created_at' | 'updated_at' | 'industries' | 'profiles'>) => {
+      const { data: authData } = await supabase.auth.getUser();
+      if (!authData.user) throw new Error('Not authenticated');
+
+      // Resolve tenant_id from profile
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('tenant_id')
+        .eq('id', authData.user.id)
+        .single();
+
+      if (!profile?.tenant_id) throw new Error('No tenant assigned to your profile');
+
       const { data: result, error } = await supabase
         .from('clients')
-        .insert([clientData])
+        .insert([{
+          ...clientData,
+          tenant_id: profile.tenant_id,
+          primary_sales_executive_id: clientData.primary_sales_executive_id || authData.user.id,
+        }])
         .select()
         .single();
 
@@ -227,6 +243,7 @@ export const useClients = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['clients'] });
+      queryClient.invalidateQueries({ queryKey: ['clients-selector'] });
       toast({ title: 'Client created successfully' });
     },
     onError: (error: Error) => {
