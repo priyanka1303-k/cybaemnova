@@ -185,6 +185,7 @@ const Leads: React.FC = () => {
                 <SortableTableHead field="contact_person" currentSort={filters.state.sort} onSort={filters.toggleSort}>Contact</SortableTableHead>
                 <SortableTableHead field="lead_source" currentSort={filters.state.sort} onSort={filters.toggleSort}>Source</SortableTableHead>
                 <SortableTableHead field="call_status" currentSort={filters.state.sort} onSort={filters.toggleSort}>Status</SortableTableHead>
+                {canViewAllData && <TableHead>Added By</TableHead>}
                 <TableHead>Tags</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
@@ -226,6 +227,13 @@ const Leads: React.FC = () => {
                       variant={getStatusVariant(lead.call_status)} 
                     />
                   </TableCell>
+                  {canViewAllData && (
+                    <TableCell>
+                      <span className="text-sm text-muted-foreground">
+                        {(lead as any).creator?.full_name || '—'}
+                      </span>
+                    </TableCell>
+                  )}
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <div className="flex flex-wrap gap-1">
                       {tagsByEntity[lead.id]?.map(tag => (
@@ -258,7 +266,7 @@ const Leads: React.FC = () => {
               ))}
               {filteredLeads.length === 0 && !isLoading && (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={canViewAllData ? 10 : 9} className="text-center py-8 text-muted-foreground">
                     {filters.hasActiveFilters || smartFilterType
                       ? 'No matching leads found. Try adjusting your filters.'
                       : 'No leads yet. Add your first lead!'}

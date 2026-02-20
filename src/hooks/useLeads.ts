@@ -40,10 +40,10 @@ export const useLeads = () => {
         return data;
       }
 
-      // Admin / branch_manager: see all leads
+      // Admin / branch_manager: see all leads with creator profile
       const { data, error } = await supabase
         .from('leads')
-        .select('*')
+        .select('*, creator:profiles!leads_created_by_user_id_fkey(full_name)')
         .eq('is_archived', false)
         .order('created_at', { ascending: false });
 
