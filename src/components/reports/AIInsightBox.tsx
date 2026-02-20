@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
-import { Brain, Sparkles, TrendingUp, AlertTriangle, RefreshCw, ChevronDown, ChevronUp } from 'lucide-react';
+import { Brain, Sparkles, TrendingUp, AlertTriangle, Info, RefreshCw, ChevronDown, ChevronUp, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -77,45 +77,91 @@ const AIInsightBox: React.FC<AIInsightBoxProps> = ({ tab, filters }) => {
   const [expanded, setExpanded] = useState(true);
   const insight = insightsByTab[tab] || insightsByTab.executive;
 
-  const iconColor = insight.icon === 'trend' ? 'text-emerald-500' :
-    insight.icon === 'alert' ? 'text-amber-500' : 'text-blue-500';
-  const bgColor = insight.icon === 'trend' ? 'bg-emerald-500/5 border-emerald-500/20' :
-    insight.icon === 'alert' ? 'bg-amber-500/5 border-amber-500/20' : 'bg-blue-500/5 border-blue-500/20';
+  const config = {
+    trend: {
+      gradient: 'from-success/10 via-success/5 to-transparent',
+      border: 'border-success/25',
+      icon: TrendingUp,
+      iconBg: 'bg-success/15',
+      iconColor: 'text-success',
+      badgeBg: 'bg-success/15 text-success border-success/20',
+      label: 'Growth Signal',
+      pulse: 'bg-success',
+    },
+    alert: {
+      gradient: 'from-warning/10 via-warning/5 to-transparent',
+      border: 'border-warning/25',
+      icon: AlertTriangle,
+      iconBg: 'bg-warning/15',
+      iconColor: 'text-warning',
+      badgeBg: 'bg-warning/15 text-warning border-warning/20',
+      label: 'Attention Required',
+      pulse: 'bg-warning',
+    },
+    info: {
+      gradient: 'from-primary/10 via-primary/5 to-transparent',
+      border: 'border-primary/25',
+      icon: Info,
+      iconBg: 'bg-primary/15',
+      iconColor: 'text-primary',
+      badgeBg: 'bg-primary/15 text-primary border-primary/20',
+      label: 'AI Intelligence',
+      pulse: 'bg-primary',
+    },
+  }[insight.icon];
+
+  const StatusIcon = config.icon;
 
   return (
-    <Card className={cn('border', bgColor)}>
-      <CardContent className="pt-3 pb-3">
+    <Card className={cn('border overflow-hidden transition-all duration-300', config.border)}>
+      <div className={cn('absolute inset-0 bg-gradient-to-r opacity-60', config.gradient)} />
+      <CardContent className="pt-3.5 pb-3.5 relative">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-2.5 flex-1">
-            <div className={cn('mt-0.5 flex-shrink-0', iconColor)}>
-              <Brain className="h-4 w-4" />
+          <div className="flex items-start gap-3 flex-1">
+            {/* Icon cluster */}
+            <div className="flex-shrink-0 relative">
+              <div className={cn('p-2 rounded-xl', config.iconBg)}>
+                <Brain className={cn('h-4 w-4', config.iconColor)} />
+              </div>
+              <div className={cn('absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full animate-pulse', config.pulse)} />
             </div>
+
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-semibold text-foreground flex items-center gap-1">
-                  <Sparkles className="h-3 w-3" /> AI Insight
-                </span>
+              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                <div className="flex items-center gap-1.5">
+                  <Sparkles className={cn('h-3 w-3', config.iconColor)} />
+                  <span className="text-xs font-bold text-foreground">AI Insight</span>
+                </div>
+                <Badge className={cn('text-[10px] h-4 px-1.5 border font-medium', config.badgeBg)}>
+                  {config.label}
+                </Badge>
                 <Badge variant="secondary" className="text-[10px] h-4 px-1.5">Live</Badge>
               </div>
+
               {expanded && (
                 <>
                   <p className="text-xs text-muted-foreground leading-relaxed">{insight.text}</p>
-                  <div className="flex flex-wrap gap-1.5 mt-2">
+                  <div className="flex flex-wrap gap-1.5 mt-2.5">
                     {insight.highlights.map((h, i) => (
-                      <Badge key={i} variant="outline" className="text-[10px] h-5 px-2 font-normal">
+                      <span key={i} className={cn(
+                        'inline-flex items-center gap-1 text-[10px] h-5 px-2 rounded-full border font-medium',
+                        config.badgeBg
+                      )}>
+                        <Zap className="h-2 w-2" />
                         {h}
-                      </Badge>
+                      </span>
                     ))}
                   </div>
                 </>
               )}
             </div>
           </div>
+
           <div className="flex items-center gap-1 flex-shrink-0">
-            <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+            <Button variant="ghost" size="sm" className="h-7 w-7 p-0 rounded-lg hover:bg-muted/80">
               <RefreshCw className="h-3 w-3" />
             </Button>
-            <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setExpanded(v => !v)}>
+            <Button variant="ghost" size="sm" className="h-7 w-7 p-0 rounded-lg hover:bg-muted/80" onClick={() => setExpanded(v => !v)}>
               {expanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             </Button>
           </div>

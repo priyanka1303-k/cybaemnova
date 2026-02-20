@@ -71,39 +71,47 @@ const Reports: React.FC = () => {
 
   return (
     <MainLayout allowedRoles={['admin', 'branch_manager', 'sales_executive', 'delivery']}>
-      {/* Header */}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-primary" />
-            Reports & Analytics
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">Full-spectrum business intelligence across all modules</p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <Button variant="outline" size="sm" onClick={() => setShowFilters(v => !v)} className="h-8 text-xs">
-            <Filter className="h-3.5 w-3.5 mr-1" />
-            Filters
-            {Object.values(filters).some(v => v && v !== '30d') && (
-              <Badge className="ml-1 h-4 px-1 text-[10px]">Active</Badge>
-            )}
-          </Button>
-          <Select onValueChange={handleExport}>
-            <SelectTrigger className="h-8 w-[110px] text-xs">
-              <Download className="h-3.5 w-3.5 mr-1" />
-              <SelectValue placeholder="Export" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="csv">CSV</SelectItem>
-              <SelectItem value="excel">Excel</SelectItem>
-              <SelectItem value="pdf">PDF</SelectItem>
-              <SelectItem value="email">Schedule Email</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button variant="outline" size="sm" className="h-8 text-xs">
-            <RefreshCw className="h-3.5 w-3.5 mr-1" />
-            Refresh
-          </Button>
+      {/* Premium Header */}
+      <div className="mb-5 relative overflow-hidden rounded-xl bg-gradient-to-br from-primary/90 via-primary/70 to-primary/50 p-5 shadow-lg">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_hsl(var(--primary)/0.3)_0%,_transparent_60%)]" />
+        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full -translate-y-1/2 translate-x-1/4 blur-3xl" />
+        <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2.5 mb-1">
+              <div className="p-2 rounded-lg bg-white/15 backdrop-blur-sm">
+                <BarChart3 className="h-5 w-5 text-white" />
+              </div>
+              <h1 className="text-xl font-bold text-white tracking-tight">Reports & Analytics</h1>
+            </div>
+            <p className="text-xs text-white/70 ml-11">Full-spectrum business intelligence across all modules</p>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap ml-11 sm:ml-0">
+            <Button variant="outline" size="sm" onClick={() => setShowFilters(v => !v)}
+              className="h-8 text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm">
+              <Filter className="h-3.5 w-3.5 mr-1" />
+              Filters
+              {Object.values(filters).some(v => v && v !== '30d') && (
+                <Badge className="ml-1 h-4 px-1 text-[10px] bg-white/30 text-white border-0">Active</Badge>
+              )}
+            </Button>
+            <Select onValueChange={handleExport}>
+              <SelectTrigger className="h-8 w-[110px] text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm">
+                <Download className="h-3.5 w-3.5 mr-1" />
+                <SelectValue placeholder="Export" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="csv">CSV</SelectItem>
+                <SelectItem value="excel">Excel</SelectItem>
+                <SelectItem value="pdf">PDF</SelectItem>
+                <SelectItem value="email">Schedule Email</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button variant="outline" size="sm"
+              className="h-8 text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm">
+              <RefreshCw className="h-3.5 w-3.5 mr-1" />
+              Refresh
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -121,12 +129,12 @@ const Reports: React.FC = () => {
 
       {/* Main Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="flex flex-wrap h-auto gap-1 p-1 mb-4 bg-muted/50 rounded-xl">
+        <TabsList className="flex flex-wrap h-auto gap-1 p-1.5 mb-5 bg-muted/60 border border-border/50 rounded-2xl shadow-sm backdrop-blur-sm">
           {tabs.map(tab => (
             <TabsTrigger
               key={tab.id}
               value={tab.id}
-              className="h-7 px-2.5 text-xs flex items-center gap-1 data-[state=active]:bg-background data-[state=active]:shadow-sm rounded-lg"
+              className="h-8 px-3 text-xs flex items-center gap-1.5 data-[state=active]:bg-background data-[state=active]:shadow-md data-[state=active]:text-primary data-[state=active]:font-semibold rounded-xl transition-all duration-200"
             >
               <tab.icon className="h-3 w-3" />
               <span className="hidden md:inline">{tab.label}</span>

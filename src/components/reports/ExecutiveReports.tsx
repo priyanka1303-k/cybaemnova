@@ -1,7 +1,6 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
 import { 
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, LineChart, Line, Legend 
@@ -12,6 +11,7 @@ import {
 } from 'lucide-react';
 import ReportCard from './ReportCard';
 import KPICard from './KPICard';
+
 
 interface Props { filters: Record<string, string>; }
 
@@ -55,10 +55,18 @@ const topIndustries = [
 
 const fmt = (n: number) => `₹${(n / 100000).toFixed(1)}L`;
 
+const FUNNEL_COLORS = [
+  'hsl(var(--primary))',
+  'hsl(var(--chart-2))',
+  'hsl(var(--chart-3))',
+  'hsl(var(--warning))',
+  'hsl(var(--success))',
+];
+
 const ExecutiveReports: React.FC<Props> = ({ filters }) => {
   return (
-    <div className="space-y-4">
-      {/* KPI Row */}
+    <div className="space-y-5">
+      {/* KPI Rows */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <KPICard label="Revenue MTD" value="₹38.1L" change="+18%" positive icon={DollarSign} />
         <KPICard label="Weighted Pipeline" value="₹2.1Cr" change="+12%" positive icon={BarChart3} />
@@ -78,66 +86,92 @@ const ExecutiveReports: React.FC<Props> = ({ filters }) => {
       </div>
 
       {/* Revenue Trend */}
-      <ReportCard title="Revenue Growth Trend (Monthly)" subtitle="Actual vs Target">
+      <ReportCard title="Revenue Growth Trend" subtitle="Monthly actual vs target performance" badge="Live">
         <ResponsiveContainer width="100%" height={240}>
           <AreaChart data={revenueData}>
             <defs>
               <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.15} />
+                <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.25} />
                 <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
               </linearGradient>
+              <linearGradient id="tgt" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="hsl(var(--muted-foreground))" stopOpacity={0.1} />
+                <stop offset="95%" stopColor="hsl(var(--muted-foreground))" stopOpacity={0} />
+              </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-            <YAxis tickFormatter={v => `₹${(v/100000).toFixed(0)}L`} tick={{ fontSize: 11 }} />
-            <Tooltip formatter={(v: number) => fmt(v)} />
-            <Area type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" fill="url(#rev)" strokeWidth={2} name="Revenue" />
-            <Line type="monotone" dataKey="target" stroke="hsl(var(--muted-foreground))" strokeDasharray="4 4" strokeWidth={1.5} name="Target" />
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" strokeOpacity={0.5} />
+            <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+            <YAxis tickFormatter={v => `₹${(v/100000).toFixed(0)}L`} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+            <Tooltip
+              contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 12 }}
+              formatter={(v: number) => fmt(v)}
+            />
+            <Area type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" fill="url(#rev)" strokeWidth={2.5} name="Revenue" dot={{ r: 3, fill: 'hsl(var(--primary))' }} />
+            <Line type="monotone" dataKey="target" stroke="hsl(var(--muted-foreground))" strokeDasharray="5 4" strokeWidth={1.5} name="Target" dot={false} />
           </AreaChart>
         </ResponsiveContainer>
       </ReportCard>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Funnel */}
-        <ReportCard title="Sales Funnel Conversion" subtitle="Lead to Close rates">
-          <div className="space-y-2.5">
+        <ReportCard title="Sales Funnel Conversion" subtitle="Lead-to-close conversion rates">
+          <div className="space-y-3">
             {funnelData.map((stage, i) => (
               <div key={stage.stage}>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-foreground font-medium">{stage.stage}</span>
-                  <span className="text-muted-foreground">{stage.count} ({stage.rate}%)</span>
+                <div className="flex justify-between text-xs mb-1.5">
+                  <div className="flex items-center gap-2">
+                    <div className="h-2 w-2 rounded-full" style={{ background: FUNNEL_COLORS[i] }} />
+                    <span className="font-medium">{stage.stage}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-foreground">{stage.count}</span>
+                    <span className="text-muted-foreground">({stage.rate}%)</span>
+                  </div>
                 </div>
-                <Progress value={stage.rate} className="h-2" />
+                <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-500"
+                    style={{ width: `${stage.rate}%`, background: FUNNEL_COLORS[i] }}
+                  />
+                </div>
               </div>
             ))}
           </div>
         </ReportCard>
 
-        {/* Win/Loss + Top Industry */}
-        <ReportCard title="Deal Win Rate" subtitle="Won vs Lost">
+        {/* Win/Loss */}
+        <ReportCard title="Deal Win Rate" subtitle="Won vs Lost this month">
           <div className="flex items-center gap-4">
-            <ResponsiveContainer width={160} height={160}>
-              <PieChart>
-                <Pie data={winLossData} cx="50%" cy="50%" innerRadius={45} outerRadius={70} dataKey="value">
-                  {winLossData.map((entry, i) => (
-                    <Cell key={i} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip formatter={(v) => `${v}%`} />
-              </PieChart>
-            </ResponsiveContainer>
+            <div className="relative">
+              <ResponsiveContainer width={150} height={150}>
+                <PieChart>
+                  <Pie data={winLossData} cx="50%" cy="50%" innerRadius={42} outerRadius={66} dataKey="value" paddingAngle={3}>
+                    {winLossData.map((entry, i) => (
+                      <Cell key={i} fill={entry.color} strokeWidth={0} />
+                    ))}
+                  </Pie>
+                  <Tooltip formatter={(v) => `${v}%`} contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 12 }} />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="text-center">
+                  <div className="text-xl font-bold text-foreground">65%</div>
+                  <div className="text-[10px] text-muted-foreground">Win Rate</div>
+                </div>
+              </div>
+            </div>
             <div className="flex-1 space-y-3">
               {winLossData.map(d => (
-                <div key={d.name} className="flex items-center justify-between">
+                <div key={d.name} className="flex items-center justify-between p-2 rounded-lg bg-muted/40">
                   <div className="flex items-center gap-2">
-                    <div className="h-2.5 w-2.5 rounded-full" style={{ background: d.color }} />
-                    <span className="text-xs text-muted-foreground">{d.name}</span>
+                    <div className="h-3 w-3 rounded-sm" style={{ background: d.color }} />
+                    <span className="text-xs font-medium">{d.name}</span>
                   </div>
                   <span className="text-sm font-bold">{d.value}%</span>
                 </div>
               ))}
-              <div className="text-xs text-muted-foreground pt-1 border-t">
-                Based on 93 closed deals this month
+              <div className="text-[11px] text-muted-foreground pt-1 border-t border-border/50">
+                Based on <span className="font-semibold text-foreground">93</span> closed deals this month
               </div>
             </div>
           </div>
@@ -146,17 +180,26 @@ const ExecutiveReports: React.FC<Props> = ({ filters }) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Top Sales Reps */}
-        <ReportCard title="Top Performing Sales Reps" subtitle="By revenue this month">
-          <div className="space-y-3">
+        <ReportCard title="Top Sales Performers" subtitle="Revenue leaders this month">
+          <div className="space-y-3.5">
             {topReps.map((rep, i) => (
-              <div key={rep.name} className="flex items-center gap-3">
-                <div className="flex-shrink-0 w-5 text-xs text-muted-foreground font-bold">#{i + 1}</div>
+              <div key={rep.name} className="flex items-center gap-3 group">
+                <div className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white ${
+                  i === 0 ? 'bg-yellow-500' : i === 1 ? 'bg-slate-400' : i === 2 ? 'bg-amber-600' : 'bg-muted-foreground'
+                }`}>
+                  {i + 1}
+                </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex justify-between text-xs mb-1">
-                    <span className="font-medium truncate">{rep.name}</span>
-                    <span className="text-primary font-semibold">{fmt(rep.revenue)}</span>
+                  <div className="flex justify-between text-xs mb-1.5">
+                    <span className="font-semibold truncate">{rep.name}</span>
+                    <span className="text-primary font-bold ml-2">{fmt(rep.revenue)}</span>
                   </div>
-                  <Progress value={rep.rate} className="h-1.5" />
+                  <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-primary to-primary/70 transition-all duration-500"
+                      style={{ width: `${rep.rate}%` }}
+                    />
+                  </div>
                   <div className="text-[10px] text-muted-foreground mt-0.5">{rep.deals} deals · {rep.rate}% close rate</div>
                 </div>
               </div>
@@ -165,15 +208,26 @@ const ExecutiveReports: React.FC<Props> = ({ filters }) => {
         </ReportCard>
 
         {/* Top Industries */}
-        <ReportCard title="Revenue by Industry" subtitle="Top performing segments">
+        <ReportCard title="Revenue by Industry" subtitle="Top performing market segments">
           <div className="space-y-3">
-            {topIndustries.map(ind => (
+            {topIndustries.map((ind, i) => (
               <div key={ind.name}>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="font-medium">{ind.name}</span>
-                  <span className="text-muted-foreground">{fmt(ind.revenue)} · {ind.pct}%</span>
+                <div className="flex justify-between text-xs mb-1.5">
+                  <div className="flex items-center gap-2">
+                    <div className="h-2 w-2 rounded-full" style={{ background: FUNNEL_COLORS[i] }} />
+                    <span className="font-medium">{ind.name}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-foreground">{fmt(ind.revenue)}</span>
+                    <span className="text-muted-foreground text-[10px]">{ind.pct}%</span>
+                  </div>
                 </div>
-                <Progress value={ind.pct} className="h-1.5" />
+                <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-500"
+                    style={{ width: `${ind.pct}%`, background: FUNNEL_COLORS[i] }}
+                  />
+                </div>
               </div>
             ))}
           </div>
@@ -181,16 +235,25 @@ const ExecutiveReports: React.FC<Props> = ({ filters }) => {
       </div>
 
       {/* Forecast vs Actual */}
-      <ReportCard title="Forecast vs Actual" subtitle="Monthly accuracy tracking">
-        <ResponsiveContainer width="100%" height={200}>
-          <BarChart data={revenueData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-            <YAxis tickFormatter={v => `₹${(v/100000).toFixed(0)}L`} tick={{ fontSize: 11 }} />
-            <Tooltip formatter={(v: number) => fmt(v)} />
-            <Legend wrapperStyle={{ fontSize: 11 }} />
-            <Bar dataKey="revenue" name="Actual" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} />
-            <Bar dataKey="target" name="Forecast" fill="hsl(var(--muted-foreground))" opacity={0.4} radius={[3, 3, 0, 0]} />
+      <ReportCard title="Forecast vs Actual" subtitle="Monthly accuracy tracking" badge="7 months">
+        <ResponsiveContainer width="100%" height={210}>
+          <BarChart data={revenueData} barGap={4}>
+            <defs>
+              <linearGradient id="barActual" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={1} />
+                <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.6} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" strokeOpacity={0.5} vertical={false} />
+            <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+            <YAxis tickFormatter={v => `₹${(v/100000).toFixed(0)}L`} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+            <Tooltip
+              contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 12 }}
+              formatter={(v: number) => fmt(v)}
+            />
+            <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
+            <Bar dataKey="revenue" name="Actual" fill="url(#barActual)" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="target" name="Forecast" fill="hsl(var(--muted-foreground))" opacity={0.25} radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </ReportCard>
