@@ -27,16 +27,16 @@ const CustomerSuccessReports: React.FC<Props> = ({ filters }) => {
     },
   });
 
-  // Fetch renewals (closures with payment pending and future dates)
+  // Fetch renewals (closures with payment pending)
   const { data: upcomingRenewals } = useQuery({
     queryKey: ['report-renewals'],
     queryFn: async () => {
       const { data } = await supabase
         .from('closures')
-        .select('id, business_name, amount, payment_status, payment_due_date, currency')
+        .select('id, business_name, amount, payment_status, currency, created_at')
         .is('deleted_at', null)
-        .in('payment_status', ['pending', 'partial'])
-        .order('payment_due_date', { ascending: true })
+        .eq('payment_status', 'pending')
+        .order('created_at', { ascending: false })
         .limit(10);
       return data ?? [];
     },
@@ -73,7 +73,6 @@ const CustomerSuccessReports: React.FC<Props> = ({ filters }) => {
   };
 
   const renewals = upcomingRenewals ?? [];
-  const atRiskRenewals = renewals.filter(r => !r.payment_due_date || new Date(r.payment_due_date) < new Date(Date.now() + 7 * 86400000));
 
   return (
     <div className="space-y-4">
@@ -157,17 +156,19 @@ const CustomerSuccessReports: React.FC<Props> = ({ filters }) => {
               </TableHeader>
               <TableBody>
                 {renewals.map(r => {
-                  const isOverdue = r.payment_due_date && new Date(r.payment_due_date) < new Date();
+                  const createdAt = new Date(r.created_at ?? '');
+                  const daysSince = Math.floor((Date.now() - createdAt.getTime()) / 86400000);
+                  const isOverdue = daysSince > 30;
                   return (
                     <TableRow key={r.id}>
                       <TableCell className="text-xs font-medium max-w-[160px] truncate">{r.business_name || 'Unnamed Deal'}</TableCell>
                       <TableCell className="text-xs text-right text-primary font-semibold">{fmtL(r.amount ?? 0)}</TableCell>
                       <TableCell className="text-xs text-muted-foreground">
-                        {r.payment_due_date ? new Date(r.payment_due_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : 'TBD'}
+                        {daysSince > 0 ? `${daysSince}d pending` : 'Today'}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={isOverdue ? 'destructive' : r.payment_status === 'partial' ? 'secondary' : 'outline'} className="text-[10px] capitalize">
-                          {isOverdue ? 'Overdue' : r.payment_status}
+                        <Badge variant={isOverdue ? 'destructive' : 'outline'} className="text-[10px] capitalize">
+                          {isOverdue ? 'Overdue' : 'Pending'}
                         </Badge>
                       </TableCell>
                     </TableRow>

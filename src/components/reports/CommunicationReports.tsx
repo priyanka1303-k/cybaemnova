@@ -20,7 +20,7 @@ const CommunicationReports: React.FC<Props> = ({ filters }) => {
     queryFn: async () => {
       const { data } = await supabase
         .from('call_logs')
-        .select('id, call_status, call_outcome, duration_seconds, created_at, lead_id, notes, profiles(full_name)')
+        .select('id, status, duration_seconds, created_at, lead_id, caller_id')
         .order('created_at', { ascending: false })
         .limit(10);
       return data ?? [];
@@ -158,10 +158,10 @@ const CommunicationReports: React.FC<Props> = ({ filters }) => {
               <TableBody>
                 {callLogs.map(c => (
                   <TableRow key={c.id}>
-                    <TableCell className="text-xs font-medium">{(c.profiles as any)?.full_name ?? 'Unknown'}</TableCell>
+                    <TableCell className="text-xs font-medium">{c.caller_id?.substring(0, 8) ?? 'Unknown'}</TableCell>
                     <TableCell>
-                      <Badge variant={c.call_outcome === 'connected' || c.call_status === 'connected' ? 'default' : 'secondary'} className="text-[10px] capitalize">
-                        {c.call_outcome ?? c.call_status ?? 'unknown'}
+                      <Badge variant={c.status === 'completed' ? 'default' : 'secondary'} className="text-[10px] capitalize">
+                        {c.status ?? 'unknown'}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-xs text-right text-muted-foreground">

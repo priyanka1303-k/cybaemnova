@@ -20,8 +20,8 @@ const WorkflowReports: React.FC<Props> = ({ filters }) => {
     queryFn: async () => {
       const { data } = await supabase
         .from('automations')
-        .select('id, name, trigger_type, is_active, execution_count, success_rate, last_executed_at')
-        .order('execution_count', { ascending: false })
+        .select('id, name, module, status, executions_today, last_executed_at')
+        .order('executions_today', { ascending: false })
         .limit(10);
       return data ?? [];
     },
@@ -45,12 +45,11 @@ const WorkflowReports: React.FC<Props> = ({ filters }) => {
 
   // Chart: executions per automation (top 6)
   const execChartData = automations
-    .filter(a => (a.execution_count ?? 0) > 0)
+    .filter(a => (a.executions_today ?? 0) > 0)
     .slice(0, 6)
     .map(a => ({
       name: a.name?.substring(0, 20) + (a.name && a.name.length > 20 ? '…' : ''),
-      executions: a.execution_count ?? 0,
-      successRate: a.success_rate ?? 0,
+      executions: a.executions_today ?? 0,
     }));
 
   return (
@@ -97,23 +96,16 @@ const WorkflowReports: React.FC<Props> = ({ filters }) => {
               </TableHeader>
               <TableBody>
                 {automations.map(a => {
-                  const rate = a.success_rate ?? 0;
-                  const failing = rate > 0 && rate < 70;
+                  const isActive = a.status === 'active';
                   return (
                     <TableRow key={a.id}>
                       <TableCell className="text-xs font-medium max-w-[160px] truncate">{a.name}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground hidden md:table-cell capitalize">{(a.trigger_type ?? 'manual').replace(/_/g, ' ')}</TableCell>
-                      <TableCell className="text-xs text-right">{a.execution_count ?? 0}</TableCell>
-                      <TableCell className="text-xs text-right">
-                        {rate > 0 ? (
-                          <span className={rate >= 90 ? 'text-success font-semibold' : rate >= 70 ? 'text-amber-600' : 'text-destructive'}>
-                            {rate}%
-                          </span>
-                        ) : '—'}
-                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground hidden md:table-cell capitalize">{(a.module ?? 'general').replace(/_/g, ' ')}</TableCell>
+                      <TableCell className="text-xs text-right">{a.executions_today ?? 0}</TableCell>
+                      <TableCell className="text-xs text-right text-muted-foreground">—</TableCell>
                       <TableCell>
-                        <Badge variant={!a.is_active ? 'secondary' : failing ? 'destructive' : 'default'} className="text-[10px]">
-                          {!a.is_active ? 'Inactive' : failing ? 'Needs Review' : 'Active'}
+                        <Badge variant={!isActive ? 'secondary' : 'default'} className="text-[10px]">
+                          {!isActive ? 'Inactive' : 'Active'}
                         </Badge>
                       </TableCell>
                     </TableRow>
