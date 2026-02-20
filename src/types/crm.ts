@@ -1,4 +1,4 @@
-export type AppRole = 'admin' | 'sales_executive' | 'delivery' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner';
+export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner';
 
 export type LeadSource = 'google_ads' | 'meta' | 'telecalling' | 'whatsapp' | 'referral' | 'calling';
 
@@ -144,6 +144,7 @@ export const SLA_STATUS_LABELS: Record<SlaStatus, string> = {
 export const ROLE_LABELS: Record<AppRole, string> = {
   admin: 'Admin / Manager',
   sales_executive: 'Sales Executive',
+  sales_manager: 'Sales Manager',
   delivery: 'Delivery Team',
   branch_manager: 'Branch Manager',
   client: 'Client',
@@ -157,6 +158,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
 export const TENANT_ROLE_LABELS: Partial<Record<AppRole, string>> = {
   admin: 'Admin / Manager',
   sales_executive: 'Sales Executive',
+  sales_manager: 'Sales Manager',
   delivery: 'Delivery Team',
   branch_manager: 'Branch Manager',
   client: 'Client',

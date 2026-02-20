@@ -57,7 +57,7 @@ export const useFieldPermissions = (entityType: 'lead' | 'closure') => {
       const { data, error } = await supabase
         .from('field_permissions')
         .select('*')
-        .eq('role', role)
+        .eq('role', role as any)
         .in('field_definition_id', fieldIds);
 
       if (error) throw error;

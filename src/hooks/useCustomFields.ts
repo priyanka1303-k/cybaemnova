@@ -153,7 +153,7 @@ export const useFieldPermissions = (fieldId?: string) => {
     mutationFn: async (data: { field_definition_id: string; role: AppRole; can_view: boolean; can_edit: boolean; is_hidden: boolean }) => {
       const { error } = await supabase
         .from('field_permissions')
-        .upsert(data, { onConflict: 'field_definition_id,role' });
+        .upsert(data as any, { onConflict: 'field_definition_id,role' });
 
       if (error) throw error;
     },
