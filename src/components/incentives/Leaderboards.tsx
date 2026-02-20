@@ -20,8 +20,8 @@ interface LeaderboardEntry {
 export const Leaderboards: React.FC = () => {
   const { leaderboards, isFeatureEnabled, isLoading: gamificationLoading } = useGamification();
   const { users } = useUsers();
-  const { closures } = useClosures();
-  const { callLogs } = useDailyCallLogs();
+  const { closures = [] } = useClosures();
+  const { callLogs = [] } = useDailyCallLogs();
 
   const isEnabled = isFeatureEnabled('leaderboards_enabled');
 
