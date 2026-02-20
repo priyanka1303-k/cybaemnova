@@ -12,7 +12,9 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useEnhancedUsers, EnhancedUser } from '@/hooks/useEnhancedUsers';
 import { useAccessControl } from '@/hooks/useAccessControl';
 import { useTeamManagement } from '@/hooks/useTeamManagement';
-import { Plus, MoreVertical, Loader2, Search, UserCheck, UserX, Trash2, RefreshCw, Edit, AlertCircle } from 'lucide-react';
+import { Plus, MoreVertical, Loader2, Search, UserCheck, UserX, Trash2, RefreshCw, Edit, AlertCircle, KeyRound, Eye, EyeOff } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
@@ -79,6 +81,11 @@ export const UserManagementTab: React.FC = () => {
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [resetPasswordDialogOpen, setResetPasswordDialogOpen] = useState(false);
+  const [resetPasswordValue, setResetPasswordValue] = useState('');
+  const [resetPasswordConfirm, setResetPasswordConfirm] = useState('');
+  const [showResetPassword, setShowResetPassword] = useState(false);
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [selectedUser, setSelectedUser] = useState<EnhancedUser | null>(null);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   
@@ -187,6 +194,40 @@ export const UserManagementTab: React.FC = () => {
       refetch();
     } catch (error) {
       // Error handled in mutation
+    }
+  };
+
+  const handleResetPassword = async () => {
+    if (!selectedUser) return;
+    if (resetPasswordValue.length < 8) {
+      toast({ title: 'Password too short', description: 'Password must be at least 8 characters.', variant: 'destructive' });
+      return;
+    }
+    if (resetPasswordValue !== resetPasswordConfirm) {
+      toast({ title: 'Passwords do not match', description: 'Please ensure both passwords are the same.', variant: 'destructive' });
+      return;
+    }
+    setIsResettingPassword(true);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      const { data, error } = await supabase.functions.invoke('password-reset', {
+        body: { action: 'admin_reset', user_id: selectedUser.id, password: resetPasswordValue },
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (error || data?.error) {
+        toast({ title: 'Reset Failed', description: error?.message || data?.error, variant: 'destructive' });
+      } else {
+        toast({ title: 'Password Reset', description: `Password for ${selectedUser.full_name} has been updated successfully.` });
+        setResetPasswordDialogOpen(false);
+        setResetPasswordValue('');
+        setResetPasswordConfirm('');
+        setSelectedUser(null);
+      }
+    } catch (err: any) {
+      toast({ title: 'Error', description: err.message, variant: 'destructive' });
+    } finally {
+      setIsResettingPassword(false);
     }
   };
 
@@ -421,6 +462,10 @@ export const UserManagementTab: React.FC = () => {
                           <Edit className="h-4 w-4 mr-2" />
                           Edit User
                         </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => { setSelectedUser(user); setResetPasswordValue(''); setResetPasswordConfirm(''); setResetPasswordDialogOpen(true); }}>
+                          <KeyRound className="h-4 w-4 mr-2" />
+                          Reset Password
+                        </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         {user.user_status === 'active' && (
                           <DropdownMenuItem onClick={() => disableUser.mutate(user.id)}>
@@ -605,6 +650,65 @@ export const UserManagementTab: React.FC = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Reset Password Dialog */}
+      <Dialog open={resetPasswordDialogOpen} onOpenChange={(open) => { setResetPasswordDialogOpen(open); if (!open) { setResetPasswordValue(''); setResetPasswordConfirm(''); } }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <KeyRound className="h-5 w-5 text-primary" />
+              Reset Password
+            </DialogTitle>
+            <DialogDescription>
+              Set a new password for <strong>{selectedUser?.full_name}</strong>. They will need to use this new password to sign in.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>New Password</Label>
+              <div className="relative">
+                <Input
+                  type={showResetPassword ? 'text' : 'password'}
+                  value={resetPasswordValue}
+                  onChange={(e) => setResetPasswordValue(e.target.value)}
+                  placeholder="Min. 8 characters"
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  onClick={() => setShowResetPassword(!showResetPassword)}
+                >
+                  {showResetPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Confirm New Password</Label>
+              <Input
+                type={showResetPassword ? 'text' : 'password'}
+                value={resetPasswordConfirm}
+                onChange={(e) => setResetPasswordConfirm(e.target.value)}
+                placeholder="Re-enter new password"
+              />
+            </div>
+            {resetPasswordValue && resetPasswordConfirm && resetPasswordValue !== resetPasswordConfirm && (
+              <p className="text-sm text-destructive flex items-center gap-1">
+                <AlertCircle className="h-3 w-3" /> Passwords do not match
+              </p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setResetPasswordDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleResetPassword} disabled={isResettingPassword || !resetPasswordValue || !resetPasswordConfirm}>
+              {isResettingPassword && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Reset Password
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
