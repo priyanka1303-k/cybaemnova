@@ -163,8 +163,8 @@ export const useAdvancedIncentives = () => {
   const { data: plans = [], isLoading: plansLoading } = useQuery({
     queryKey: ['incentive-plans'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('incentive_plans')
+      const { data, error } = await (supabase as any)
+        .from('enterprise_incentive_plans')
         .select('*')
         .order('plan_name');
       if (error) throw error;
@@ -312,8 +312,8 @@ export const useAdvancedIncentives = () => {
         is_active: true,
         created_by: user?.id || null,
       };
-      const { data, error } = await supabase
-        .from('incentive_plans')
+      const { data, error } = await (supabase as any)
+        .from('enterprise_incentive_plans')
         .insert(insertData)
         .select()
         .single();
@@ -346,8 +346,8 @@ export const useAdvancedIncentives = () => {
       if (updates.eligibility_rules !== undefined) updateData.eligibility_rules = updates.eligibility_rules as Json;
       if (updates.is_default !== undefined) updateData.is_default = updates.is_default;
       if (updates.is_active !== undefined) updateData.is_active = updates.is_active;
-      const { data, error } = await supabase
-        .from('incentive_plans')
+      const { data, error } = await (supabase as any)
+        .from('enterprise_incentive_plans')
         .update(updateData)
         .eq('id', id)
         .select()

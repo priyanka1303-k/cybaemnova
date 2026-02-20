@@ -16,7 +16,7 @@ import { formatCurrency } from '@/lib/formatters';
 import { INCENTIVE_PER_DEAL } from '@/types/crm';
 import { 
   Award, Trophy, Users, Calendar, TrendingUp, 
-  DollarSign, Target, BarChart3, Medal, Loader2, Settings, ClipboardCheck
+  DollarSign, Target, BarChart3, Medal, Loader2, Settings, ClipboardCheck, Brain, Layers
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -26,8 +26,13 @@ const TeamPerformanceCard = lazy(() => import('@/components/incentives/TeamPerfo
 const UserBadgesCard = lazy(() => import('@/components/incentives/UserBadgesCard').then(m => ({ default: m.UserBadgesCard })));
 const SalesIncentiveDashboard = lazy(() => import('@/components/incentives/SalesIncentiveDashboard'));
 const IncentiveApprovalQueue = lazy(() => import('@/components/incentives/IncentiveApprovalQueue'));
+const TargetManager = lazy(() => import('@/components/incentives/TargetManager'));
+const IncentivePlanBuilder = lazy(() => import('@/components/incentives/IncentivePlanBuilder'));
+const IncentiveTrackingDashboard = lazy(() => import('@/components/incentives/IncentiveTrackingDashboard'));
+const TeamIncentiveEngine = lazy(() => import('@/components/incentives/TeamIncentiveEngine'));
+const AIBonusPanel = lazy(() => import('@/components/incentives/AIBonusPanel'));
 
-// Loading skeleton for tabs
+
 const TabSkeleton = () => (
   <div className="space-y-4">
     <Skeleton className="h-8 w-48" />
@@ -173,13 +178,35 @@ const Incentives: React.FC = () => {
               My Incentives
             </TabsTrigger>
             {(isAdmin || isBranchManager) && (
-              <TabsTrigger value="approvals" className="flex items-center gap-2">
-                <ClipboardCheck className="h-4 w-4" />
-                Approvals
-                {pendingApprovals > 0 && (
-                  <Badge variant="destructive" className="ml-1 h-5 px-1.5">{pendingApprovals}</Badge>
-                )}
-              </TabsTrigger>
+              <>
+                <TabsTrigger value="targets" className="flex items-center gap-2">
+                  <Target className="h-4 w-4" />
+                  Targets
+                </TabsTrigger>
+                <TabsTrigger value="plans" className="flex items-center gap-2">
+                  <Layers className="h-4 w-4" />
+                  Plans & Slabs
+                </TabsTrigger>
+                <TabsTrigger value="tracking" className="flex items-center gap-2">
+                  <BarChart3 className="h-4 w-4" />
+                  Tracking
+                </TabsTrigger>
+                <TabsTrigger value="team-engine" className="flex items-center gap-2">
+                  <Users className="h-4 w-4" />
+                  Team Engine
+                </TabsTrigger>
+                <TabsTrigger value="ai-bonus" className="flex items-center gap-2">
+                  <Brain className="h-4 w-4" />
+                  AI Bonus
+                </TabsTrigger>
+                <TabsTrigger value="approvals" className="flex items-center gap-2">
+                  <ClipboardCheck className="h-4 w-4" />
+                  Approvals
+                  {pendingApprovals > 0 && (
+                    <Badge variant="destructive" className="ml-1 h-5 px-1.5">{pendingApprovals}</Badge>
+                  )}
+                </TabsTrigger>
+              </>
             )}
             {isFeatureEnabled('leaderboards_enabled') && (
               <TabsTrigger value="leaderboards" className="flex items-center gap-2">
@@ -187,10 +214,6 @@ const Incentives: React.FC = () => {
                 Leaderboards
               </TabsTrigger>
             )}
-            <TabsTrigger value="teams" className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              Teams
-            </TabsTrigger>
             {isFeatureEnabled('badges_enabled') && (
               <TabsTrigger value="badges" className="flex items-center gap-2">
                 <Medal className="h-4 w-4" />
@@ -203,23 +226,55 @@ const Incentives: React.FC = () => {
             </TabsTrigger>
           </TabsList>
 
-          {/* My Incentives Tab - Sales Dashboard */}
+          {/* My Incentives Tab */}
           <TabsContent value="my-incentives">
             <Suspense fallback={<TabSkeleton />}>
               <SalesIncentiveDashboard />
             </Suspense>
           </TabsContent>
 
-          {/* Approvals Tab - Manager/Admin only */}
+          {/* Enterprise Engine Tabs - Admin/Manager only */}
           {(isAdmin || isBranchManager) && (
-            <TabsContent value="approvals">
-              <Suspense fallback={<TabSkeleton />}>
-                <IncentiveApprovalQueue />
-              </Suspense>
-            </TabsContent>
+            <>
+              <TabsContent value="targets">
+                <Suspense fallback={<TabSkeleton />}>
+                  <TargetManager />
+                </Suspense>
+              </TabsContent>
+
+              <TabsContent value="plans">
+                <Suspense fallback={<TabSkeleton />}>
+                  <IncentivePlanBuilder />
+                </Suspense>
+              </TabsContent>
+
+              <TabsContent value="tracking">
+                <Suspense fallback={<TabSkeleton />}>
+                  <IncentiveTrackingDashboard />
+                </Suspense>
+              </TabsContent>
+
+              <TabsContent value="team-engine">
+                <Suspense fallback={<TabSkeleton />}>
+                  <TeamIncentiveEngine />
+                </Suspense>
+              </TabsContent>
+
+              <TabsContent value="ai-bonus">
+                <Suspense fallback={<TabSkeleton />}>
+                  <AIBonusPanel />
+                </Suspense>
+              </TabsContent>
+
+              <TabsContent value="approvals">
+                <Suspense fallback={<TabSkeleton />}>
+                  <IncentiveApprovalQueue />
+                </Suspense>
+              </TabsContent>
+            </>
           )}
 
-          {/* Leaderboards Tab - Lazy loaded */}
+          {/* Leaderboards Tab */}
           {isFeatureEnabled('leaderboards_enabled') && (
             <TabsContent value="leaderboards">
               {activeTab === 'leaderboards' && (
@@ -230,36 +285,7 @@ const Incentives: React.FC = () => {
             </TabsContent>
           )}
 
-          {/* Teams Tab - Lazy loaded */}
-          <TabsContent value="teams" className="space-y-4">
-            {activeTab === 'teams' && (
-              teams.length === 0 ? (
-                <Card>
-                  <CardContent className="py-8 text-center">
-                    <Users className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                    <h3 className="text-lg font-semibold">No Teams Created</h3>
-                    <p className="text-muted-foreground mb-4">
-                      Create sales teams to enable team-based incentives
-                    </p>
-                    <Link to="/settings">
-                      <Button>
-                        <Settings className="h-4 w-4 mr-2" />
-                        Go to Settings
-                      </Button>
-                    </Link>
-                  </CardContent>
-                </Card>
-              ) : (
-                <Suspense fallback={<TabSkeleton />}>
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <TeamPerformanceCard />
-                  </div>
-                </Suspense>
-              )
-            )}
-          </TabsContent>
-
-          {/* Badges Tab - Lazy loaded */}
+          {/* Badges Tab */}
           {isFeatureEnabled('badges_enabled') && (
             <TabsContent value="badges">
               {activeTab === 'badges' && (
@@ -270,7 +296,7 @@ const Incentives: React.FC = () => {
             </TabsContent>
           )}
 
-          {/* History Tab - Pre-computed and paginated */}
+          {/* History Tab */}
           <TabsContent value="history">
             <Card>
               <CardHeader>
@@ -294,23 +320,15 @@ const Incentives: React.FC = () => {
                       const amount = isTeamRecord 
                         ? (record as typeof teamRecords[0]).total_incentive 
                         : (record as typeof periodRecords[0]).incentive_amount;
-                      
                       return (
                         <TableRow key={record.id}>
-                          <TableCell>
-                            {isTeamRecord ? 'Team Bonus' : 'Period Bonus'}
-                          </TableCell>
+                          <TableCell>{isTeamRecord ? 'Team Bonus' : 'Period Bonus'}</TableCell>
                           <TableCell>
                             {new Date(record.period_start).toLocaleDateString()} - {new Date(record.period_end).toLocaleDateString()}
                           </TableCell>
-                          <TableCell className="font-medium">
-                            {formatCurrency(amount)}
-                          </TableCell>
+                          <TableCell className="font-medium">{formatCurrency(amount)}</TableCell>
                           <TableCell>
-                            <Badge variant={
-                              record.payout_status === 'paid' ? 'default' :
-                              record.payout_status === 'approved' ? 'secondary' : 'outline'
-                            }>
+                            <Badge variant={record.payout_status === 'paid' ? 'default' : record.payout_status === 'approved' ? 'secondary' : 'outline'}>
                               {record.payout_status}
                             </Badge>
                           </TableCell>
@@ -339,3 +357,4 @@ const Incentives: React.FC = () => {
 };
 
 export default Incentives;
+
