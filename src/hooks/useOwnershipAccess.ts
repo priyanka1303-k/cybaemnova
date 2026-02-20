@@ -8,7 +8,7 @@ export const useOwnershipAccess = () => {
   const { user, role } = useAuth();
 
   // Check if user can view ALL data (not just assigned)
-  const canViewAllData = role === 'admin';
+  const canViewAllData = role === 'admin' || role === 'branch_manager';
   
   // Check if user is a founder (same access as admin for viewing)
   const isFounder = role === 'admin'; // Founder role maps to admin

@@ -11,11 +11,11 @@ export const useLeads = () => {
   const { data: leads = [], isLoading, error } = useQuery({
     queryKey: ['leads', role],
     queryFn: async () => {
-      // Lead partners: filter by created_by_user_id (RLS also enforces this)
-      if (role === 'lead_partner') {
-        const { data: userData } = await supabase.auth.getUser();
-        if (!userData.user) throw new Error('Not authenticated');
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error('Not authenticated');
 
+      // Lead partners: only their own created leads
+      if (role === 'lead_partner') {
         const { data, error } = await supabase
           .from('leads')
           .select('*')
@@ -27,7 +27,20 @@ export const useLeads = () => {
         return data;
       }
 
-      // Standard query for other roles
+      // Sales executives: only leads they created or are assigned to
+      if (role === 'sales_executive') {
+        const { data, error } = await supabase
+          .from('leads')
+          .select('*')
+          .eq('is_archived', false)
+          .or(`sales_executive_id.eq.${userData.user.id},created_by_user_id.eq.${userData.user.id}`)
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        return data;
+      }
+
+      // Admin / branch_manager: see all leads
       const { data, error } = await supabase
         .from('leads')
         .select('*')

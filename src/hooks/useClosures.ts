@@ -10,10 +10,35 @@ export const useClosures = () => {
   const { data: closures = [], isLoading, error } = useQuery({
     queryKey: ['closures'],
     queryFn: async () => {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error('Not authenticated');
+
+      // Fetch role for the current user
+      const { data: roleData } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', userData.user.id)
+        .single();
+
+      const userRole = roleData?.role;
+
+      // Sales executives: only deals they created or are assigned to
+      if (userRole === 'sales_executive') {
+        const { data, error } = await supabase
+          .from('closures')
+          .select('*, industries(id, name)')
+          .eq('is_archived', false)
+          .or(`sales_executive_id.eq.${userData.user.id},created_by.eq.${userData.user.id}`)
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        return data;
+      }
+
+      // Admin / branch_manager / others: see all
       const { data, error } = await supabase
         .from('closures')
         .select('*, industries(id, name)')
-        .eq('is_archived', false) // Filter out archived closures
+        .eq('is_archived', false)
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
@@ -35,6 +60,7 @@ export const useClosures = () => {
         .insert({ 
           ...closureData, 
           sales_executive_id: userData.user.id,
+          created_by: userData.user.id,
           client_id: closureData.client_id || null,
         })
         .select()
