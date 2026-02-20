@@ -37,6 +37,79 @@ export function useReportData(filters: Record<string, string>) {
   const dateRange = filters.dateRange || '30d';
   const cutoff = getCutoff(dateRange);
 
+  // ── View-driven: revenue summary (SSOT - no frontend aggregation) ──
+  const { data: viewRevenueSummary } = useQuery({
+    queryKey: ['view-revenue-summary'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('v_revenue_summary' as any).select('*');
+      if (error) return [];
+      return data ?? [];
+    },
+  });
+
+  // ── View-driven: lead conversion funnel (SSOT) ──
+  const { data: viewLeadFunnel } = useQuery({
+    queryKey: ['view-lead-funnel'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('v_lead_conversion_funnel' as any).select('*');
+      if (error) return null;
+      return (data ?? [])[0] ?? null;
+    },
+  });
+
+  // ── View-driven: sales executive performance (SSOT) ──
+  const { data: viewSalesPerformance } = useQuery({
+    queryKey: ['view-sales-performance'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('v_sales_executive_performance' as any).select('*');
+      if (error) return [];
+      return data ?? [];
+    },
+  });
+
+  // ── View-driven: project delivery health (SSOT) ──
+  const { data: viewProjectHealth } = useQuery({
+    queryKey: ['view-project-health'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('v_project_delivery_health' as any).select('*');
+      if (error) return null;
+      return (data ?? [])[0] ?? null;
+    },
+  });
+
+  // ── View-driven: client lifetime value (SSOT) ──
+  const { data: viewClientLTV } = useQuery({
+    queryKey: ['view-client-ltv'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('v_client_lifetime_value' as any).select('*').order('lifetime_value', { ascending: false }).limit(20);
+      if (error) return [];
+      return data ?? [];
+    },
+  });
+
+  // ── View-driven: user target achievement (SSOT) ──
+  const { data: viewTargetAchievement } = useQuery({
+    queryKey: ['view-target-achievement'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('v_user_target_achievement' as any).select('*');
+      if (error) return [];
+      return data ?? [];
+    },
+  });
+
+  // ── Data integrity logs (last run) ──
+  const { data: integrityLogs } = useQuery({
+    queryKey: ['report-integrity-logs'],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('data_integrity_logs' as any)
+        .select('*')
+        .order('ran_at', { ascending: false })
+        .limit(50);
+      return (data ?? []) as any[];
+    },
+  });
+
   // ── leads ──
   const { data: leadsData, isLoading: leadsLoading } = useQuery({
     queryKey: ['report-leads', filters],
@@ -450,5 +523,13 @@ export function useReportData(filters: Record<string, string>) {
     clientHealthSummary: clientHealthSummary ?? {} as any,
     // formatted helpers
     fmtL,
+    // ── SSOT view-driven data (no frontend aggregation) ──
+    viewRevenueSummary: (viewRevenueSummary ?? []) as any[],
+    viewLeadFunnel: viewLeadFunnel as any,
+    viewSalesPerformance: (viewSalesPerformance ?? []) as any[],
+    viewProjectHealth: viewProjectHealth as any,
+    viewClientLTV: (viewClientLTV ?? []) as any[],
+    viewTargetAchievement: (viewTargetAchievement ?? []) as any[],
+    integrityLogs: (integrityLogs ?? []) as any[],
   };
 }
