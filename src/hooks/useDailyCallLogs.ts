@@ -82,7 +82,7 @@ export const useDailyCallLogs = (dateFilter?: string, salesExecFilter?: string) 
   const queryClient = useQueryClient();
 
   const { data: callLogs, isLoading } = useQuery({
-    queryKey: ['daily_call_logs', dateFilter, salesExecFilter],
+    queryKey: ['daily_call_logs', dateFilter, salesExecFilter, user?.id, role],
     queryFn: async () => {
       let query = supabase
         .from('daily_call_logs')
@@ -93,7 +93,11 @@ export const useDailyCallLogs = (dateFilter?: string, salesExecFilter?: string) 
         query = query.eq('call_date', dateFilter);
       }
 
-      if (salesExecFilter && role === 'admin') {
+      // Non-admin users only see their own call logs (belt-and-suspenders on top of RLS)
+      if (role !== 'admin') {
+        query = query.eq('sales_executive_id', user?.id);
+      } else if (salesExecFilter) {
+        // Admin can filter by a specific sales executive
         query = query.eq('sales_executive_id', salesExecFilter);
       }
 
@@ -286,6 +290,25 @@ export const useDailyCallLogs = (dateFilter?: string, salesExecFilter?: string) 
     },
   });
 
+  // Delete call log (admin only)
+  const deleteCallLog = useMutation({
+    mutationFn: async (id: string) => {
+      if (role !== 'admin') throw new Error('Only admins can delete call logs');
+      const { error } = await supabase
+        .from('daily_call_logs')
+        .delete()
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['daily_call_logs'] });
+      toast({ title: 'Call log deleted' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Error deleting call log', description: error.message, variant: 'destructive' });
+    },
+  });
+
   // Check edit permission
   const checkEditPermission = async (callLogId: string): Promise<{ allowed: boolean; reason: string }> => {
     const { data, error } = await supabase
@@ -321,6 +344,7 @@ export const useDailyCallLogs = (dateFilter?: string, salesExecFilter?: string) 
     stopCall,
     convertToLead,
     convertToDeal,
+    deleteCallLog,
     checkEditPermission,
   };
 };
