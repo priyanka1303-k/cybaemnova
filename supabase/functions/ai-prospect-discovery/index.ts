@@ -38,6 +38,42 @@ function extractDomain(website: string): string | null {
   }
 }
 
+// Validate that generated prospect actually matches criteria
+function validateProspect(p: any, targetCountry: string, targetCity: string, targetIndustry: string): boolean {
+  const targetCountries = targetCountry.toLowerCase().split(',').map(s => s.trim());
+  const targetCities = targetCity.toLowerCase().split(',').map(s => s.trim());
+  const targetIndustries = targetIndustry.toLowerCase().split(',').map(s => s.trim());
+
+  // Country must match
+  const companyCountry = (p.country || '').toLowerCase();
+  const countryMatch = targetCountries.some(tc => companyCountry.includes(tc) || tc.includes(companyCountry));
+  if (!countryMatch) {
+    console.warn(`Rejected: country mismatch. Expected one of [${targetCountry}], got "${p.country}"`);
+    return false;
+  }
+
+  // City must match (if cities were specified)
+  if (targetCities.length > 0 && targetCity.trim()) {
+    const companyCity = (p.city || '').toLowerCase();
+    const cityMatch = targetCities.some(tc => companyCity.includes(tc) || tc.includes(companyCity));
+    if (!cityMatch) {
+      console.warn(`Rejected: city mismatch. Expected one of [${targetCity}], got "${p.city}"`);
+      return false;
+    }
+  }
+
+  // Company name must not be obviously generic/placeholder
+  const genericNames = ['tech solutions', 'it services', 'digital solutions', 'nova tech', 'apex', 'quantum leap', 'synergy it', 'innovatech', 'veridian', 'aethelred'];
+  const companyNameLower = (p.company_name || '').toLowerCase();
+  const isGeneric = genericNames.some(g => companyNameLower.includes(g));
+  if (isGeneric) {
+    console.warn(`Rejected: generic company name "${p.company_name}"`);
+    return false;
+  }
+
+  return true;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -74,65 +110,108 @@ Deno.serve(async (req) => {
       });
     }
 
-    const industryContext = targetIndustry || 'IT Services, FinTech, Healthcare, Manufacturing, E-Commerce';
-    const countryContext = targetCountry || 'India';
-    const cityContext = targetCity || 'Mumbai, Bangalore, Delhi, Hyderabad, Chennai, Pune';
+    if (!targetCountry || !targetIndustry) {
+      return new Response(JSON.stringify({ error: 'targetCountry and targetIndustry are required to run discovery' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const industryContext = targetIndustry;
+    const countryContext = targetCountry;
+    const cityContext = targetCity || '';
     const employeeContext = employeeRange || '50-500';
     const signalContext = signalTypes?.length
       ? signalTypes.join(', ')
-      : 'Cloud/DevOps hiring, Security roles, IT infrastructure upgrades, Funding announcements, Tech stack migration';
+      : 'Cloud/DevOps hiring, Security roles, IT infrastructure upgrades, Tech stack migration';
 
-    const systemPrompt = `You are an enterprise-grade B2B sales intelligence engine. You generate highly realistic, contextually accurate company prospect profiles based on real-world business patterns.
+    // Determine region-specific naming patterns for the prompt
+    const getRegionalContext = (country: string) => {
+      const c = country.toLowerCase();
+      if (c.includes('india')) return {
+        namingExamples: 'Redington India Ltd, Rashi Peripherals Pvt Ltd, ESDS Software Solutions, Inspira Enterprise, NetConnect Pvt Ltd, Saksoft Limited, Trigent Software, Harbinger Group, Mphasis, Mastek, Newgen Software, Hexaware (Indian mid-market segment)',
+        domainPattern: '.in or .co.in preferred',
+        phoneFormat: '+91 XXXXX XXXXX',
+        currency: 'INR',
+      };
+      if (c.includes('uae') || c.includes('dubai') || c.includes('emirates')) return {
+        namingExamples: 'Gulf IT Solutions LLC, Netsol Technologies FZ-LLC, Global Village FZE, Pareteum Middle East, Intertec Systems, Coda Technology Solutions, Help AG, Omnix International, Diyar United Company',
+        domainPattern: '.ae preferred',
+        phoneFormat: '+971 XX XXX XXXX',
+        currency: 'AED',
+      };
+      if (c.includes('uk') || c.includes('united kingdom')) return {
+        namingExamples: 'Computacenter PLC, Softcat PLC, ANS Group, Node4 Ltd, CC2i, Digital Transformation Group, Claranet UK, Cleo Communications',
+        domainPattern: '.co.uk preferred',
+        phoneFormat: '+44 XXXX XXXXXX',
+        currency: 'GBP',
+      };
+      if (c.includes('canada')) return {
+        namingExamples: 'Pivotal IT, MNP Digital, Scalar Decisions, eSentire, Herjavec Group, OnX Enterprise Solutions, Bulletproof, Sievert Larson Consulting',
+        domainPattern: '.ca preferred',
+        phoneFormat: '+1 (XXX) XXX-XXXX',
+        currency: 'CAD',
+      };
+      return {
+        namingExamples: 'Use authentic local naming conventions for ' + country,
+        domainPattern: 'Use local TLD',
+        phoneFormat: 'Use local format',
+        currency: 'Local currency',
+      };
+    };
 
-RULES:
-- Generate realistic company names matching the target market (not generic like "TechSolutions Inc")
-- Use authentic regional naming patterns (for India: "Zenith Infotech Pvt Ltd", "BluePeak Technologies", "Credence Analytics")
-- All company data must be internally consistent (city/state/country alignment, industry/signals match)
-- Each company must have specific, realistic intent signals — not vague ones
-- Tech stack must be relevant to the company's industry
-- Contact titles must be actual IT decision-maker roles
-- Never repeat company names across the batch
-- Domain must be realistic (e.g., "zenithtech.in", "bluepeak.co.in", "credenceanalytics.com")`;
+    const regionalCtx = getRegionalContext(countryContext);
+    const safeCount = Math.min(count, 5);
 
-    const safeCount = Math.min(count, 5); // cap to prevent JSON truncation
-    const userPrompt = `Generate exactly ${safeCount} B2B company prospects matching these targeting criteria:
+    const systemPrompt = `You are a B2B sales intelligence engine that generates REALISTIC, REGIONALLY-ACCURATE company prospect profiles.
 
-TARGET:
+CRITICAL RULES — VIOLATIONS WILL CAUSE REJECTION:
+1. ALL companies MUST be located in: ${countryContext}${cityContext ? ` specifically in cities: ${cityContext}` : ''}
+2. ALL companies MUST operate in: ${industryContext}
+3. Company names MUST follow REAL naming conventions for ${countryContext}
+4. NEVER use generic placeholder names like "TechSolutions Inc", "Digital Innovations", "NovaTech", "Quantum Leap", "Synergy IT", "Apex Digital", "Veridian", "Aethelred"
+5. Names MUST sound like real registered companies in ${countryContext}
+6. Regional naming examples to follow: ${regionalCtx.namingExamples}
+7. Domain TLD pattern: ${regionalCtx.domainPattern}
+8. Phone format: ${regionalCtx.phoneFormat}
+9. Every prospect MUST have at least 2 specific, verifiable-sounding intent signals
+10. Employee count MUST match range: ${employeeContext}`;
+
+    const userPrompt = `Generate exactly ${safeCount} B2B company prospects. ALL must be:
+- Country: ${countryContext} (MANDATORY — reject if not matching)
+${cityContext ? `- City: ${cityContext} (MANDATORY — each from one of these cities)` : ''}
 - Industries: ${industryContext}
-- Country: ${countryContext}
-- Cities: ${cityContext}
 - Employee Range: ${employeeContext}
 - Signal Focus: ${signalContext}
 
-INTENT SCORING MODEL (sum all applicable signals, cap at 100):
-+30 = Hiring DevOps/Cloud/SRE engineers (signal_type: devops_hiring)
-+25 = Hiring Cybersecurity/SOC/CISO roles (signal_type: security_hiring)
-+20 = Hiring IT Manager/VP IT/CTO (signal_type: it_manager_hiring)
-+20 = Funding announced in last 6 months (signal_type: funding_announcement)
-+15 = AWS/Azure infrastructure detected (signal_type: aws_usage or azure_usage)
-+10 = Tech stack migration in progress (signal_type: tech_migration)
-+10 = Rapid headcount growth >20% (signal_type: headcount_growth)
-+8  = Office expansion (signal_type: office_expansion)
-+5  = Website recently upgraded (signal_type: website_change)
+INTENT SCORING (sum signals, cap at 100):
++30 = Hiring DevOps/Cloud/SRE engineers (devops_hiring)
++25 = Hiring Cybersecurity/SOC/CISO roles (security_hiring)
++20 = Hiring IT Manager/VP IT/CTO (it_manager_hiring)
++20 = Funding announced in last 6 months (funding_announcement)
++15 = AWS/Azure infrastructure detected (aws_usage or azure_usage)
++10 = Tech stack migration in progress (tech_migration)
++10 = Rapid headcount growth >20% (headcount_growth)
++8  = Office expansion (office_expansion)
++5  = Website recently upgraded (website_change)
 
-CLASSIFICATION:
 HOT = 80-100, WARM = 50-79, COLD = <50
 
-Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
+Return ONLY a valid JSON array. No markdown, no explanation:
 [
   {
-    "company_name": "string",
-    "domain": "string (e.g. company.com)",
+    "company_name": "string (MUST be realistic ${countryContext} company name — NOT generic)",
+    "domain": "string (realistic domain with ${regionalCtx.domainPattern})",
     "website": "string (https://...)",
-    "industry": "string",
+    "industry": "string (from: ${industryContext})",
     "sub_industry": "string",
     "country": "${countryContext}",
-    "state": "string",
-    "city": "string",
-    "employee_range": "string (e.g. '100-250')",
+    "state": "string (correct state/emirate/province for the city)",
+    "city": "string (MUST be from: ${cityContext || countryContext})",
+    "employee_range": "string (within ${employeeContext})",
     "employee_count_min": number,
     "employee_count_max": number,
-    "revenue_range": "string (e.g. '$5M-$20M')",
+    "revenue_range": "string",
     "tech_stack": ["string"],
     "detected_cloud": "string (AWS/Azure/GCP/None)",
     "intent_score": number (0-100),
@@ -141,7 +220,7 @@ Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
       {
         "type": "signal_type_key",
         "title": "Human readable signal title",
-        "description": "Specific, detailed description of the signal",
+        "description": "Specific description of the signal with realistic context",
         "score_impact": number,
         "detected_at": "ISO date string (within last 90 days)"
       }
@@ -149,13 +228,13 @@ Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
     "last_signal_date": "ISO date string",
     "buying_probability": number (0-100),
     "account_heat": number (0-100),
-    "ai_summary": "string (2-3 sentences: company context + why they're a hot prospect for IT services)",
-    "ai_recommended_service": "string (specific Cybaem Tech service recommendation)",
-    "ai_talking_points": ["string (3 specific talking points)"],
-    "primary_contact_name": "string (realistic name for the region)",
-    "primary_contact_title": "string (IT decision maker: CTO/VP IT/IT Manager/Head of Technology)",
-    "primary_contact_email": "string (professional email)",
-    "primary_contact_phone": "string (country-appropriate format)",
+    "ai_summary": "2-3 sentences: company context + why they need IT services",
+    "ai_recommended_service": "specific service recommendation for Cybaem Tech",
+    "ai_talking_points": ["string", "string", "string"],
+    "primary_contact_name": "string (realistic ${countryContext} name)",
+    "primary_contact_title": "string (CTO/VP IT/IT Manager/Head of Technology)",
+    "primary_contact_email": "string (professional email matching domain)",
+    "primary_contact_phone": "string (${regionalCtx.phoneFormat})",
     "founding_year": number,
     "source": "ai_discovery"
   }
@@ -163,8 +242,8 @@ Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
 
     // Try models in order — fallback on 5xx errors
     const MODELS = [
-      'google/gemini-2.5-flash-lite',
       'google/gemini-2.5-flash',
+      'google/gemini-2.5-flash-lite',
       'openai/gpt-5-nano',
     ];
 
@@ -186,7 +265,7 @@ Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
               { role: 'system', content: systemPrompt },
               { role: 'user', content: userPrompt },
             ],
-            temperature: 0.6,
+            temperature: 0.5,
             max_tokens: 6000,
           }),
         });
@@ -200,7 +279,6 @@ Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
               status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
             });
           }
-          // On 5xx, try next model
           lastError = errText;
           continue;
         }
@@ -227,13 +305,11 @@ Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
 
     let rawProspects: any[] = [];
     try {
-      // Clean markdown code fences if present
       let cleaned = rawContent
         .replace(/```json\s*/gi, '')
         .replace(/```\s*/g, '')
         .trim();
 
-      // Extract the JSON array portion
       const arrayStart = cleaned.indexOf('[');
       let arrayEnd = cleaned.lastIndexOf(']');
 
@@ -241,11 +317,9 @@ Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
         throw new Error('No JSON array found in AI response');
       }
 
-      // If truncated (no closing bracket or brace mismatch), attempt repair
       if (arrayEnd === -1 || arrayEnd < arrayStart) {
         console.warn('Response appears truncated — attempting repair');
         cleaned = cleaned.slice(arrayStart);
-        // Remove the last incomplete object by finding the last complete one
         const lastComplete = cleaned.lastIndexOf('},');
         if (lastComplete !== -1) {
           cleaned = cleaned.slice(0, lastComplete + 1) + ']';
@@ -257,7 +331,6 @@ Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
         cleaned = cleaned.slice(arrayStart, arrayEnd + 1);
       }
 
-      // Fix common JSON issues (trailing commas, control chars)
       cleaned = cleaned
         .replace(/,\s*}/g, '}')
         .replace(/,\s*]/g, ']')
@@ -289,16 +362,23 @@ Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
     let added = 0;
     let updated = 0;
     let duplicates = 0;
+    let rejected = 0;
     const errors: string[] = [];
     const now = new Date().toISOString();
 
     for (const p of rawProspects) {
       try {
+        // VALIDATION: Reject prospects that don't match criteria
+        if (!validateProspect(p, countryContext, cityContext, industryContext)) {
+          rejected++;
+          errors.push(`Rejected "${p.company_name}": does not match target criteria`);
+          continue;
+        }
+
         const domain = extractDomain(p.domain || p.website || '');
         const intentScore = Math.min(100, Math.max(0, Number(p.intent_score) || 0));
         const intentLevel = calcIntentLevel(intentScore);
 
-        // Normalize intent signals
         const signals = Array.isArray(p.intent_signals) ? p.intent_signals : [];
         const normalizedSignals = signals.map((s: any) => ({
           type: s.type || 'other',
@@ -347,7 +427,6 @@ Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
 
         // Check for duplicate domain
         if (domain && existingDomainSet.has(domain)) {
-          // UPDATE existing record with fresh signals
           const updateRes = await fetch(
             `${SUPABASE_URL}/rest/v1/intelligence_prospects?domain=eq.${encodeURIComponent(domain)}&tenant_id=eq.${tenantId}`,
             {
@@ -456,16 +535,18 @@ Return ONLY a valid JSON array. No markdown. No explanation. Exact structure:
       added,
       updated,
       duplicates,
-      errors: errors.slice(0, 5),
-      total_processed: rawProspects.length,
+      rejected,
+      errors: errors.length > 0 ? errors : undefined,
     }), {
+      status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
 
   } catch (err) {
-    console.error('Discovery engine error:', err);
+    console.error('Discovery function error:', err);
     return new Response(JSON.stringify({ error: err instanceof Error ? err.message : 'Unknown error' }), {
-      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
 });
