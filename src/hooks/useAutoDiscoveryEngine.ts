@@ -158,26 +158,15 @@ export const useAutoDiscoveryEngine = () => {
     }, intervalMs);
   }, [runDiscovery]);
 
-  // Initialize: check if overdue, then schedule
+  // Initialize: only schedule, never auto-run on mount
+  // Discovery only runs when user explicitly clicks "Run Now" (forceRun)
   useEffect(() => {
-    const currentConfig = getDiscoveryConfig();
-    if (currentConfig.enabled && !hasRunInitial.current) {
-      hasRunInitial.current = true;
-      const lastRun = currentConfig.lastRunAt ? new Date(currentConfig.lastRunAt).getTime() : 0;
-      const elapsed = Date.now() - lastRun;
-      const interval = currentConfig.frequencyHours * 60 * 60 * 1000;
-
-      if (elapsed >= interval || !currentConfig.lastRunAt) {
-        setTimeout(() => runDiscovery(), 2000);
-      }
-    }
-
     startScheduler();
 
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [runDiscovery, startScheduler]);
+  }, [startScheduler]);
 
   // Admin controls
   const updateConfig = useCallback((updates: Partial<DiscoveryConfig>) => {
