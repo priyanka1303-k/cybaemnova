@@ -5978,6 +5978,36 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_notification_settings: {
+        Row: {
+          created_at: string
+          email_enabled: boolean | null
+          event_type: string
+          id: string
+          notify_all_users: boolean | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email_enabled?: boolean | null
+          event_type: string
+          id?: string
+          notify_all_users?: boolean | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email_enabled?: boolean | null
+          event_type?: string
+          id?: string
+          notify_all_users?: boolean | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       cross_env_restore_logs: {
         Row: {
           backup_id: string | null
