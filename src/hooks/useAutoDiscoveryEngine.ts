@@ -39,6 +39,24 @@ export const useAutoDiscoveryEngine = () => {
       return;
     }
 
+    // Fetch auth user and tenant
+    const { data: authData } = await supabase.auth.getUser();
+    if (!authData.user) {
+      console.log('[AutoDiscovery] Not authenticated');
+      return;
+    }
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('tenant_id')
+      .eq('id', authData.user.id)
+      .single();
+
+    if (!profile?.tenant_id) {
+      console.log('[AutoDiscovery] Tenant not found');
+      return;
+    }
+
     setIsRunning(true);
     const updatedConfig = { ...currentConfig, status: 'running' as const, lastError: null };
     saveDiscoveryConfig(updatedConfig);
@@ -56,6 +74,8 @@ export const useAutoDiscoveryEngine = () => {
           employeeRange: currentConfig.criteria?.employeeRange,
           signalTypes: currentConfig.criteria?.signalTypes,
           count,
+          tenantId: profile.tenant_id,
+          userId: authData.user.id,
         },
       });
 
