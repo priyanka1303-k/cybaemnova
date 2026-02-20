@@ -14,28 +14,61 @@ export const useLeads = () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
 
-      // Lead partners: only their own created leads
+      // Lead partners: only their own created leads or assigned via lead_assignments
       if (role === 'lead_partner') {
-        const { data, error } = await supabase
+        const { data: assignedRows } = await supabase
+          .from('lead_assignments')
+          .select('lead_id')
+          .eq('user_id', userData.user.id);
+
+        const assignedLeadIds = (assignedRows || []).map((r: any) => r.lead_id);
+
+        let query = supabase
           .from('leads')
           .select('*')
           .eq('is_archived', false)
-          .eq('created_by_user_id', userData.user.id)
           .order('created_at', { ascending: false });
 
+        if (assignedLeadIds.length > 0) {
+          query = query.or(
+            `created_by_user_id.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
+          );
+        } else {
+          query = query.eq('created_by_user_id', userData.user.id);
+        }
+
+        const { data, error } = await query;
         if (error) throw error;
         return data;
       }
 
-      // Sales executives: only leads they created or are assigned to
+      // Sales executives: only leads they created, are assigned to (sales_executive_id), or assigned via lead_assignments
       if (role === 'sales_executive') {
-        const { data, error } = await supabase
+        // Get lead IDs from the assignments junction table
+        const { data: assignedRows } = await supabase
+          .from('lead_assignments')
+          .select('lead_id')
+          .eq('user_id', userData.user.id);
+
+        const assignedLeadIds = (assignedRows || []).map((r: any) => r.lead_id);
+
+        let query = supabase
           .from('leads')
           .select('*')
           .eq('is_archived', false)
-          .or(`sales_executive_id.eq.${userData.user.id},created_by_user_id.eq.${userData.user.id}`)
           .order('created_at', { ascending: false });
 
+        if (assignedLeadIds.length > 0) {
+          query = query.or(
+            `sales_executive_id.eq.${userData.user.id},created_by_user_id.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
+          );
+        } else {
+          query = query.or(
+            `sales_executive_id.eq.${userData.user.id},created_by_user_id.eq.${userData.user.id}`
+          );
+        }
+
+        const { data, error } = await query;
         if (error) throw error;
         return data;
       }
