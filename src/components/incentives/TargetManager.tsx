@@ -38,8 +38,8 @@ const TargetManager: React.FC = () => {
     notes: '',
   });
 
-  const canManage = role === 'admin' || role === 'branch_manager';
-  const salesUsers = users.filter(u => u.role === 'sales_executive');
+  const canManage = role === 'admin' || role === 'branch_manager' || (role as string) === 'sales_manager';
+  const salesUsers = users.filter(u => u.role === 'sales_executive' || (u.role as string) === 'sales_manager');
 
   const openCreate = () => {
     setEditTarget(null);

@@ -62,6 +62,9 @@ const Incentives: React.FC = () => {
   const { role } = useAuth();
   const isAdmin = role === 'admin';
   const isBranchManager = role === 'branch_manager';
+  const isSalesManager = (role as string) === 'sales_manager';
+  const isSalesExecutive = role === 'sales_executive';
+  const isManager = isAdmin || isBranchManager || isSalesManager;
   
   const { teams, teamRecords, isLoading: teamsLoading } = useTeamIncentives();
   const { periodRecords, isLoading: periodLoading } = usePeriodIncentives();
@@ -94,7 +97,7 @@ const Incentives: React.FC = () => {
   }, [teamRecords, periodRecords]);
 
   return (
-    <MainLayout allowedRoles={['admin', 'sales_executive', 'branch_manager']}>
+    <MainLayout allowedRoles={['admin', 'sales_executive', 'sales_manager', 'branch_manager']}>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -177,12 +180,13 @@ const Incentives: React.FC = () => {
               <DollarSign className="h-4 w-4" />
               My Incentives
             </TabsTrigger>
-            {(isAdmin || isBranchManager) && (
+            {/* Targets tab visible to all management roles AND sales_executive (to see their own targets) */}
+            <TabsTrigger value="targets" className="flex items-center gap-2">
+              <Target className="h-4 w-4" />
+              Targets
+            </TabsTrigger>
+            {isManager && (
               <>
-                <TabsTrigger value="targets" className="flex items-center gap-2">
-                  <Target className="h-4 w-4" />
-                  Targets
-                </TabsTrigger>
                 <TabsTrigger value="plans" className="flex items-center gap-2">
                   <Layers className="h-4 w-4" />
                   Plans & Slabs
@@ -233,15 +237,16 @@ const Incentives: React.FC = () => {
             </Suspense>
           </TabsContent>
 
-          {/* Enterprise Engine Tabs - Admin/Manager only */}
-          {(isAdmin || isBranchManager) && (
-            <>
-              <TabsContent value="targets">
-                <Suspense fallback={<TabSkeleton />}>
-                  <TargetManager />
-                </Suspense>
-              </TabsContent>
+          {/* Targets Tab - visible to all roles including sales_executive (sees own targets) */}
+          <TabsContent value="targets">
+            <Suspense fallback={<TabSkeleton />}>
+              <TargetManager />
+            </Suspense>
+          </TabsContent>
 
+          {/* Enterprise Engine Tabs - Manager/Admin only */}
+          {isManager && (
+            <>
               <TabsContent value="plans">
                 <Suspense fallback={<TabSkeleton />}>
                   <IncentivePlanBuilder />

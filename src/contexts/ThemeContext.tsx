@@ -310,7 +310,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           const { data: rolePerms } = await supabase
             .from('role_theme_permissions')
             .select('*')
-            .eq('role', role)
+            .eq('role', role as any)
             .maybeSingle();
 
           if (rolePerms) {
