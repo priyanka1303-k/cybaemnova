@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Users, Handshake, ExternalLink, Edit, Timer } from 'lucide-react';
+import { Users, Handshake, ExternalLink, Edit, Timer, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   DailyCallLog,
@@ -52,8 +52,9 @@ const formatDuration = (seconds: number | null) => {
 
 export const CallLogTable: React.FC<CallLogTableProps> = ({ callLogs, onConvert }) => {
   const { user, role } = useAuth();
-  const { startCall, stopCall } = useDailyCallLogs();
+  const { startCall, stopCall, deleteCallLog } = useDailyCallLogs();
   const [editingCall, setEditingCall] = React.useState<DailyCallLog | null>(null);
+  const [deletingId, setDeletingId] = React.useState<string | null>(null);
 
   const today = new Date().toISOString().split('T')[0];
 
@@ -62,6 +63,12 @@ export const CallLogTable: React.FC<CallLogTableProps> = ({ callLogs, onConvert 
     if (role === 'admin') return true;
     if (call.sales_executive_id === user?.id && call.call_date === today) return true;
     return false;
+  };
+
+  const handleDelete = (call: DailyCallLog) => {
+    if (!window.confirm(`Delete call log for "${call.business_name}"? This cannot be undone.`)) return;
+    setDeletingId(call.id);
+    deleteCallLog.mutate(call.id, { onSettled: () => setDeletingId(null) });
   };
 
   if (callLogs.length === 0) {
@@ -212,6 +219,20 @@ export const CallLogTable: React.FC<CallLogTableProps> = ({ callLogs, onConvert 
                           To Deal
                         </Button>
                       </>
+                    )}
+
+                    {/* Delete button - admin only */}
+                    {role === 'admin' && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleDelete(call)}
+                        disabled={deletingId === call.id}
+                        className="gap-1 text-destructive hover:text-destructive hover:bg-destructive/10"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        Delete
+                      </Button>
                     )}
                   </div>
                 </TableCell>
