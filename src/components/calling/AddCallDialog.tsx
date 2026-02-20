@@ -46,12 +46,22 @@ const callSchema = z.object({
 
 type CallFormData = z.infer<typeof callSchema>;
 
+export interface CallPrefillData {
+  entityType: 'prospect' | 'lead' | 'closure';
+  entityId: string;
+  businessName: string;
+  mobile?: string;
+  contactPerson?: string;
+  city?: string;
+}
+
 interface AddCallDialogProps {
   trigger?: React.ReactNode;
+  prefillData?: CallPrefillData;
   onCallAdded?: (callLog: { id: string; call_outcome: CallOutcome; business_name: string; mobile: string; city?: string; client_id?: string }) => void;
 }
 
-export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, onCallAdded }) => {
+export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, prefillData, onCallAdded }) => {
   const [open, setOpen] = React.useState(false);
   const [isTimerRunning, setIsTimerRunning] = React.useState(false);
   const [callStartTime, setCallStartTime] = React.useState<Date | null>(null);
@@ -63,10 +73,10 @@ export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, onCallAdd
     resolver: zodResolver(callSchema),
     defaultValues: {
       client_id: '',
-      business_name: '',
-      contact_person: '',
-      mobile: '',
-      city: '',
+      business_name: prefillData?.businessName || '',
+      contact_person: prefillData?.contactPerson || '',
+      mobile: prefillData?.mobile || '',
+      city: prefillData?.city || '',
       call_type: 'cold_call',
       call_outcome: 'not_reachable',
       notes: '',
@@ -139,6 +149,10 @@ export const AddCallDialog: React.FC<AddCallDialogProps> = ({ trigger, onCallAdd
         call_end_time: callStartTime ? endTime.toISOString() : undefined,
         call_status: callStartTime ? 'completed' : 'idle',
         notes: data.notes,
+        // Link to entity if coming from Prospect/Lead/Deal context
+        prospect_id: prefillData?.entityType === 'prospect' ? prefillData.entityId : undefined,
+        lead_id: prefillData?.entityType === 'lead' ? prefillData.entityId : undefined,
+        closure_id: prefillData?.entityType === 'closure' ? prefillData.entityId : undefined,
       });
       
       form.reset();

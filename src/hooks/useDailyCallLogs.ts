@@ -31,6 +31,9 @@ export interface DailyCallLog {
   converted_at: string | null;
   created_at: string;
   updated_at: string;
+  prospect_id: string | null;
+  lead_id: string | null;
+  closure_id: string | null;
 }
 
 export interface CreateCallLogData {
@@ -48,6 +51,8 @@ export interface CreateCallLogData {
   notes?: string;
   call_date?: string;
   prospect_id?: string;
+  lead_id?: string;
+  closure_id?: string;
 }
 
 export const CALL_TYPE_LABELS: Record<CallType, string> = {

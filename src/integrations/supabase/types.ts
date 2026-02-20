@@ -6423,6 +6423,7 @@ export type Database = {
           call_type: Database["public"]["Enums"]["call_type"]
           callback_datetime: string | null
           city: string | null
+          closure_id: string | null
           contact_person: string | null
           conversion_status: Database["public"]["Enums"]["call_conversion_status"]
           converted_at: string | null
@@ -6432,6 +6433,7 @@ export type Database = {
           id: string
           internal_referrer_id: string | null
           last_updated_by: string | null
+          lead_id: string | null
           mobile: string
           notes: string | null
           prospect_id: string | null
@@ -6464,6 +6466,7 @@ export type Database = {
           call_type?: Database["public"]["Enums"]["call_type"]
           callback_datetime?: string | null
           city?: string | null
+          closure_id?: string | null
           contact_person?: string | null
           conversion_status?: Database["public"]["Enums"]["call_conversion_status"]
           converted_at?: string | null
@@ -6473,6 +6476,7 @@ export type Database = {
           id?: string
           internal_referrer_id?: string | null
           last_updated_by?: string | null
+          lead_id?: string | null
           mobile: string
           notes?: string | null
           prospect_id?: string | null
@@ -6505,6 +6509,7 @@ export type Database = {
           call_type?: Database["public"]["Enums"]["call_type"]
           callback_datetime?: string | null
           city?: string | null
+          closure_id?: string | null
           contact_person?: string | null
           conversion_status?: Database["public"]["Enums"]["call_conversion_status"]
           converted_at?: string | null
@@ -6514,6 +6519,7 @@ export type Database = {
           id?: string
           internal_referrer_id?: string | null
           last_updated_by?: string | null
+          lead_id?: string | null
           mobile?: string
           notes?: string | null
           prospect_id?: string | null
@@ -6532,6 +6538,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "daily_call_logs_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "daily_call_logs_converted_closure_id_fkey"
             columns: ["converted_closure_id"]
             isOneToOne: false
@@ -6541,6 +6554,13 @@ export type Database = {
           {
             foreignKeyName: "daily_call_logs_converted_lead_id_fkey"
             columns: ["converted_lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_call_logs_lead_id_fkey"
+            columns: ["lead_id"]
             isOneToOne: false
             referencedRelation: "leads"
             referencedColumns: ["id"]
