@@ -83,14 +83,25 @@ export const useClients = () => {
 
   // Fetch all clients
   const { data: clients = [], isLoading } = useQuery({
-    queryKey: ['clients'],
+    queryKey: ['clients', role],
     queryFn: async () => {
+      // Sales executives: only clients linked to their deals
+      if (role === 'sales_executive' && user) {
+        const { data, error } = await supabase
+          .from('clients')
+          .select(`*, industries(id, name)`)
+          .eq('status', 'active')
+          .eq('primary_sales_executive_id', user.id)
+          .order('clv_actual', { ascending: false });
+
+        if (error) throw error;
+        return data as unknown as Client[];
+      }
+
+      // Admin / branch_manager: all clients
       const { data, error } = await supabase
         .from('clients')
-        .select(`
-          *,
-          industries(id, name)
-        `)
+        .select(`*, industries(id, name)`)
         .eq('status', 'active')
         .order('clv_actual', { ascending: false });
 
