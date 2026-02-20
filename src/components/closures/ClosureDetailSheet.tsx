@@ -24,6 +24,7 @@ import ProformaInvoiceList from '@/components/quotations/ProformaInvoiceList';
 import ExternalInvoiceStatusCard from '@/components/closures/ExternalInvoiceStatusCard';
 import BillingSopChecklist from '@/components/quotations/BillingSopChecklist';
 import PaymentDialog from '@/components/payments/PaymentDialog';
+import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
 
 interface ClosureDetailSheetProps {
   closure: any;
@@ -152,6 +153,11 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 </Card>
               )}
 
+              {/* Multi-user assignment */}
+              {!isDeliveryRole && (
+                <AssignedUsersSection entityType="closure" entityId={closure.id} />
+              )}
+
               {/* Delivery Status */}
               <Card>
                 <CardHeader className="pb-3">
@@ -162,7 +168,7 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 </CardHeader>
                 <CardContent>
                   {closure.delivery_owner_id ? (
-                    <Badge className="bg-green-100 text-green-700">
+                    <Badge variant="secondary">
                       Delivery Assigned
                     </Badge>
                   ) : (

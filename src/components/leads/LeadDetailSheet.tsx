@@ -20,6 +20,7 @@ import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS } from '@/types/crm';
 import StatusBadge from '@/components/common/StatusBadge';
 import InterestedLeadQuotationPanel from './InterestedLeadQuotationPanel';
 import QuotationListCard from '@/components/quotations/QuotationListCard';
+import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
 
 interface LeadDetailSheetProps {
   lead: any;
@@ -163,6 +164,9 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                   )}
                 </CardContent>
               </Card>
+
+              {/* Multi-user assignment */}
+              <AssignedUsersSection entityType="lead" entityId={lead.id} />
             </TabsContent>
 
             <TabsContent value="quotation" className="mt-4">
