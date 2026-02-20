@@ -94,17 +94,26 @@ export const useDailyCallLogs = (dateFilter?: string, salesExecFilter?: string) 
 
       const { data, error } = await query;
       if (error) throw error;
-      return data as DailyCallLog[];
+
+      // Normalize legacy "callback" values to valid enum "call_back"
+      const normalized = (data ?? []).map((log: any) => ({
+        ...log,
+        call_outcome: log.call_outcome === 'callback' ? 'call_back' : log.call_outcome,
+      }));
+      return normalized as DailyCallLog[];
     },
     enabled: !!user,
   });
 
   const createCallLog = useMutation({
     mutationFn: async (data: CreateCallLogData) => {
+      // Normalize any legacy "callback" to valid enum "call_back"
+      const safeOutcome = data.call_outcome === ('callback' as any) ? 'call_back' : data.call_outcome;
       const { data: result, error } = await supabase
         .from('daily_call_logs')
         .insert({
           ...data,
+          call_outcome: safeOutcome,
           sales_executive_id: user?.id,
           call_date: data.call_date || new Date().toISOString().split('T')[0],
           call_status: data.call_status || 'idle',
@@ -141,9 +150,15 @@ export const useDailyCallLogs = (dateFilter?: string, salesExecFilter?: string) 
         throw new Error(permission.reason);
       }
 
+      // Normalize any legacy "callback" to valid enum "call_back"
+      const sanitized = { ...data };
+      if ((sanitized as any).call_outcome === 'callback') {
+        (sanitized as any).call_outcome = 'call_back';
+      }
+
       const { data: result, error } = await supabase
         .from('daily_call_logs')
-        .update(data)
+        .update(sanitized)
         .eq('id', id)
         .select()
         .single();
