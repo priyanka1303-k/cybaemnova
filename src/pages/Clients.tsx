@@ -292,7 +292,7 @@ const ImportDialog: React.FC<{
 
 // ---------- Main Page ----------
 const Clients: React.FC = () => {
-  const { role, user } = useAuth();
+  const { role, user, tenantId } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -374,7 +374,7 @@ const Clients: React.FC = () => {
     await createClient.mutateAsync({
       ...form,
       industry_id: form.industry_id || null,
-      tenant_id: user?.user_metadata?.tenant_id || '',
+      tenant_id: tenantId || '',
       status: 'active',
       total_revenue_collected: 0,
       total_deals_count: 0,
