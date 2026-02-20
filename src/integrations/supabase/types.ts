@@ -1477,6 +1477,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "ai_prospect_lookalikes_source_client_id_fkey"
+            columns: ["source_client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
             foreignKeyName: "ai_prospect_lookalikes_source_prospect_id_fkey"
             columns: ["source_prospect_id"]
             isOneToOne: false
@@ -2383,6 +2390,69 @@ export type Database = {
           tenant_id?: string | null
           updated_at?: string | null
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      ai_usage_logs: {
+        Row: {
+          action_type: string
+          ai_model: string | null
+          ai_version: string | null
+          confidence_score: number | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          id: string
+          input_payload: Json | null
+          is_ai_generated: boolean | null
+          latency_ms: number | null
+          manually_reviewed: boolean | null
+          output_payload: Json | null
+          override_reason: string | null
+          tenant_id: string
+          tokens_used: number | null
+          user_id: string
+          was_overridden: boolean | null
+        }
+        Insert: {
+          action_type: string
+          ai_model?: string | null
+          ai_version?: string | null
+          confidence_score?: number | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          input_payload?: Json | null
+          is_ai_generated?: boolean | null
+          latency_ms?: number | null
+          manually_reviewed?: boolean | null
+          output_payload?: Json | null
+          override_reason?: string | null
+          tenant_id: string
+          tokens_used?: number | null
+          user_id: string
+          was_overridden?: boolean | null
+        }
+        Update: {
+          action_type?: string
+          ai_model?: string | null
+          ai_version?: string | null
+          confidence_score?: number | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          input_payload?: Json | null
+          is_ai_generated?: boolean | null
+          latency_ms?: number | null
+          manually_reviewed?: boolean | null
+          output_payload?: Json | null
+          override_reason?: string | null
+          tenant_id?: string
+          tokens_used?: number | null
+          user_id?: string
+          was_overridden?: boolean | null
         }
         Relationships: []
       }
@@ -4463,6 +4533,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "chat_rooms_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
             foreignKeyName: "chat_rooms_closure_id_fkey"
             columns: ["closure_id"]
             isOneToOne: false
@@ -4694,6 +4771,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "client_ai_recommendations_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
             foreignKeyName: "client_ai_recommendations_recommended_service_id_fkey"
             columns: ["recommended_service_id"]
             isOneToOne: false
@@ -4765,6 +4849,13 @@ export type Database = {
             referencedRelation: "clients"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "client_contacts_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
         ]
       }
       client_data_audit_log: {
@@ -4831,6 +4922,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "clients"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_data_audit_log_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
           },
         ]
       }
@@ -4910,6 +5008,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "clients"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_data_update_requests_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "client_data_update_requests_requested_by_fkey"
@@ -5108,6 +5213,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "client_merge_history_primary_client_id_fkey"
+            columns: ["primary_client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
             foreignKeyName: "client_merge_history_rolled_back_by_fkey"
             columns: ["rolled_back_by"]
             isOneToOne: false
@@ -5206,6 +5318,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "clients"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_pricing_history_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "client_pricing_history_deal_id_fkey"
@@ -5398,6 +5517,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "clients_merged_into_client_id_fkey"
+            columns: ["merged_into_client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
             foreignKeyName: "clients_primary_sales_executive_id_fkey"
             columns: ["primary_sales_executive_id"]
             isOneToOne: false
@@ -5478,6 +5604,8 @@ export type Database = {
       }
       closures: {
         Row: {
+          ai_confidence_score: number | null
+          ai_version: string | null
           amount: number
           approval_required: boolean | null
           archived_at: string | null
@@ -5500,6 +5628,7 @@ export type Database = {
           id: string
           industry_id: string | null
           internal_referrer_id: string | null
+          is_ai_generated: boolean | null
           is_archived: boolean | null
           is_locked: boolean | null
           last_sync_error: string | null
@@ -5507,6 +5636,7 @@ export type Database = {
           lead_id: string | null
           locked_at: string | null
           locked_reason: string | null
+          manually_reviewed: boolean | null
           mobile: string
           negotiation_notes: string | null
           payment_mode: Database["public"]["Enums"]["payment_mode"] | null
@@ -5533,6 +5663,8 @@ export type Database = {
           wrong_commitment: boolean | null
         }
         Insert: {
+          ai_confidence_score?: number | null
+          ai_version?: string | null
           amount: number
           approval_required?: boolean | null
           archived_at?: string | null
@@ -5555,6 +5687,7 @@ export type Database = {
           id?: string
           industry_id?: string | null
           internal_referrer_id?: string | null
+          is_ai_generated?: boolean | null
           is_archived?: boolean | null
           is_locked?: boolean | null
           last_sync_error?: string | null
@@ -5562,6 +5695,7 @@ export type Database = {
           lead_id?: string | null
           locked_at?: string | null
           locked_reason?: string | null
+          manually_reviewed?: boolean | null
           mobile: string
           negotiation_notes?: string | null
           payment_mode?: Database["public"]["Enums"]["payment_mode"] | null
@@ -5588,6 +5722,8 @@ export type Database = {
           wrong_commitment?: boolean | null
         }
         Update: {
+          ai_confidence_score?: number | null
+          ai_version?: string | null
           amount?: number
           approval_required?: boolean | null
           archived_at?: string | null
@@ -5610,6 +5746,7 @@ export type Database = {
           id?: string
           industry_id?: string | null
           internal_referrer_id?: string | null
+          is_ai_generated?: boolean | null
           is_archived?: boolean | null
           is_locked?: boolean | null
           last_sync_error?: string | null
@@ -5617,6 +5754,7 @@ export type Database = {
           lead_id?: string | null
           locked_at?: string | null
           locked_reason?: string | null
+          manually_reviewed?: boolean | null
           mobile?: string
           negotiation_notes?: string | null
           payment_mode?: Database["public"]["Enums"]["payment_mode"] | null
@@ -5663,6 +5801,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "clients"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "closures_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "closures_industry_id_fkey"
@@ -6521,6 +6666,45 @@ export type Database = {
           status?: string
           tenant_id?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      data_integrity_logs: {
+        Row: {
+          affected_count: number | null
+          auto_fixed: boolean | null
+          check_name: string
+          check_type: string
+          details: Json | null
+          error_message: string | null
+          id: string
+          ran_at: string
+          status: Database["public"]["Enums"]["integrity_check_status"]
+          tenant_id: string | null
+        }
+        Insert: {
+          affected_count?: number | null
+          auto_fixed?: boolean | null
+          check_name: string
+          check_type: string
+          details?: Json | null
+          error_message?: string | null
+          id?: string
+          ran_at?: string
+          status?: Database["public"]["Enums"]["integrity_check_status"]
+          tenant_id?: string | null
+        }
+        Update: {
+          affected_count?: number | null
+          auto_fixed?: boolean | null
+          check_name?: string
+          check_type?: string
+          details?: Json | null
+          error_message?: string | null
+          id?: string
+          ran_at?: string
+          status?: Database["public"]["Enums"]["integrity_check_status"]
+          tenant_id?: string | null
         }
         Relationships: []
       }
@@ -9819,6 +10003,9 @@ export type Database = {
       leads: {
         Row: {
           ad_name: string | null
+          ai_confidence_score: number | null
+          ai_last_enriched_at: string | null
+          ai_version: string | null
           archived_at: string | null
           archived_by: string | null
           branch_id: string | null
@@ -9848,6 +10035,7 @@ export type Database = {
           industry_id: string | null
           interested_services: string[] | null
           internal_referrer_id: string | null
+          is_ai_enriched: boolean | null
           is_archived: boolean | null
           is_converted: boolean | null
           is_duplicate: boolean | null
@@ -9856,6 +10044,7 @@ export type Database = {
           lead_priority: string | null
           lead_score: number | null
           lead_source: Database["public"]["Enums"]["lead_source"]
+          manually_reviewed: boolean | null
           mobile: string
           next_followup_date: string | null
           partner_id: string | null
@@ -9879,6 +10068,9 @@ export type Database = {
         }
         Insert: {
           ad_name?: string | null
+          ai_confidence_score?: number | null
+          ai_last_enriched_at?: string | null
+          ai_version?: string | null
           archived_at?: string | null
           archived_by?: string | null
           branch_id?: string | null
@@ -9908,6 +10100,7 @@ export type Database = {
           industry_id?: string | null
           interested_services?: string[] | null
           internal_referrer_id?: string | null
+          is_ai_enriched?: boolean | null
           is_archived?: boolean | null
           is_converted?: boolean | null
           is_duplicate?: boolean | null
@@ -9916,6 +10109,7 @@ export type Database = {
           lead_priority?: string | null
           lead_score?: number | null
           lead_source: Database["public"]["Enums"]["lead_source"]
+          manually_reviewed?: boolean | null
           mobile: string
           next_followup_date?: string | null
           partner_id?: string | null
@@ -9939,6 +10133,9 @@ export type Database = {
         }
         Update: {
           ad_name?: string | null
+          ai_confidence_score?: number | null
+          ai_last_enriched_at?: string | null
+          ai_version?: string | null
           archived_at?: string | null
           archived_by?: string | null
           branch_id?: string | null
@@ -9968,6 +10165,7 @@ export type Database = {
           industry_id?: string | null
           interested_services?: string[] | null
           internal_referrer_id?: string | null
+          is_ai_enriched?: boolean | null
           is_archived?: boolean | null
           is_converted?: boolean | null
           is_duplicate?: boolean | null
@@ -9976,6 +10174,7 @@ export type Database = {
           lead_priority?: string | null
           lead_score?: number | null
           lead_source?: Database["public"]["Enums"]["lead_source"]
+          manually_reviewed?: boolean | null
           mobile?: string
           next_followup_date?: string | null
           partner_id?: string | null
@@ -10018,6 +10217,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "clients"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "leads_duplicate_of_fkey"
@@ -11822,6 +12028,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "proforma_invoices_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
             foreignKeyName: "proforma_invoices_closure_id_fkey"
             columns: ["closure_id"]
             isOneToOne: false
@@ -11936,6 +12149,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "clients"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "projects_created_by_fkey"
@@ -13493,6 +13713,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "quotations_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
             foreignKeyName: "quotations_closure_id_fkey"
             columns: ["closure_id"]
             isOneToOne: false
@@ -13770,6 +13997,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "clients"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "renewal_blocks_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "renewal_blocks_service_id_fkey"
@@ -14491,6 +14725,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "sales_proposals_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
             foreignKeyName: "sales_proposals_closure_id_fkey"
             columns: ["closure_id"]
             isOneToOne: false
@@ -15033,6 +15274,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "clients"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_work_items_linked_client_id_fkey"
+            columns: ["linked_client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "service_work_items_linked_deal_id_fkey"
@@ -15580,6 +15828,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "clients"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "support_tickets_closure_id_fkey"
@@ -18739,6 +18994,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "work_item_satisfaction_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
             foreignKeyName: "work_item_satisfaction_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
@@ -18898,6 +19160,87 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"] | null
           today_calls_count: number | null
           today_deals_count: number | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
+      v_client_lifetime_value: {
+        Row: {
+          business_name: string | null
+          client_id: string | null
+          first_deal_date: string | null
+          last_deal_date: string | null
+          lifetime_value: number | null
+          paid_value: number | null
+          tenant_id: string | null
+          total_deals: number | null
+        }
+        Relationships: []
+      }
+      v_lead_conversion_funnel: {
+        Row: {
+          callback_leads: number | null
+          closed_leads: number | null
+          conversion_rate_pct: number | null
+          converted_leads: number | null
+          interested_leads: number | null
+          lost_leads: number | null
+          not_connected_leads: number | null
+          tenant_id: string | null
+          total_leads: number | null
+        }
+        Relationships: []
+      }
+      v_project_delivery_health: {
+        Row: {
+          active_count: number | null
+          cancelled_count: number | null
+          completed_count: number | null
+          on_hold_count: number | null
+          overdue_count: number | null
+          tenant_id: string | null
+          total_budget: number | null
+          total_projects: number | null
+        }
+        Relationships: []
+      }
+      v_revenue_summary: {
+        Row: {
+          avg_deal_size: number | null
+          collected_revenue: number | null
+          month: string | null
+          paid_deals: number | null
+          pending_revenue: number | null
+          tenant_id: string | null
+          total_deals: number | null
+          total_revenue: number | null
+        }
+        Relationships: []
+      }
+      v_sales_executive_performance: {
+        Row: {
+          avg_deal_value: number | null
+          collected_revenue: number | null
+          full_name: string | null
+          paid_deals: number | null
+          tenant_id: string | null
+          total_deals: number | null
+          total_revenue: number | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
+      v_user_target_achievement: {
+        Row: {
+          achieved_amount: number | null
+          achievement_percentage: number | null
+          deals_closed: number | null
+          is_active: boolean | null
+          target_amount: number | null
+          target_end_date: string | null
+          target_period: string | null
+          target_start_date: string | null
+          tenant_id: string | null
           user_id: string | null
         }
         Relationships: []
@@ -19068,6 +19411,7 @@ export type Database = {
         Args: { p_prospect_id: string; p_user_id: string }
         Returns: string
       }
+      current_user_tenant_id: { Args: never; Returns: string }
       detect_duplicate_clients: {
         Args: { p_tenant_id?: string }
         Returns: {
@@ -19232,6 +19576,15 @@ export type Database = {
         Returns: Json
       }
       reset_automation_daily_counts: { Args: never; Returns: undefined }
+      run_data_integrity_check: {
+        Args: never
+        Returns: {
+          affected_count: number
+          check_name: string
+          details: string
+          status: string
+        }[]
+      }
       tenant_has_addon: {
         Args: { _addon_key: string; _tenant_id: string }
         Returns: boolean
@@ -19333,6 +19686,12 @@ export type Database = {
         | "performance_review"
         | "incentive"
       dashboard_layout: "dense" | "visual"
+      deal_status_enum:
+        | "open"
+        | "negotiation"
+        | "closed_won"
+        | "closed_lost"
+        | "on_hold"
       density_mode: "compact" | "comfortable"
       email_queue_status:
         | "queued"
@@ -19351,6 +19710,13 @@ export type Database = {
       font_size: "small" | "medium" | "large"
       incentive_payout_status: "calculated" | "approved" | "paid"
       incentive_period_type: "monthly" | "quarterly" | "yearly"
+      incentive_status_enum:
+        | "locked"
+        | "unlocked"
+        | "approved"
+        | "paid"
+        | "disputed"
+      integrity_check_status: "passed" | "failed" | "warning"
       intent_level: "low" | "medium" | "high"
       intent_type:
         | "hiring"
@@ -19734,6 +20100,13 @@ export const Constants = {
         "incentive",
       ],
       dashboard_layout: ["dense", "visual"],
+      deal_status_enum: [
+        "open",
+        "negotiation",
+        "closed_won",
+        "closed_lost",
+        "on_hold",
+      ],
       density_mode: ["compact", "comfortable"],
       email_queue_status: [
         "queued",
@@ -19754,6 +20127,14 @@ export const Constants = {
       font_size: ["small", "medium", "large"],
       incentive_payout_status: ["calculated", "approved", "paid"],
       incentive_period_type: ["monthly", "quarterly", "yearly"],
+      incentive_status_enum: [
+        "locked",
+        "unlocked",
+        "approved",
+        "paid",
+        "disputed",
+      ],
+      integrity_check_status: ["passed", "failed", "warning"],
       intent_level: ["low", "medium", "high"],
       intent_type: [
         "hiring",
