@@ -1,0 +1,110 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
+
+export interface EntityAssignment {
+  id: string;
+  user_id: string;
+  assigned_by: string | null;
+  assigned_at: string;
+  tenant_id: string | null;
+  full_name?: string;
+}
+
+type EntityType = 'lead' | 'closure';
+
+const tableMap: Record<EntityType, string> = {
+  lead: 'lead_assignments',
+  closure: 'closure_assignments',
+};
+
+const idColMap: Record<EntityType, string> = {
+  lead: 'lead_id',
+  closure: 'closure_id',
+};
+
+export const useEntityAssignments = (entityType: EntityType, entityId?: string) => {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { user } = useAuth();
+
+  const table = tableMap[entityType];
+  const idCol = idColMap[entityType];
+  const queryKey = ['entity_assignments', entityType, entityId];
+
+  const { data: assignments = [], isLoading } = useQuery({
+    queryKey,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from(table as any)
+        .select('*, profile:profiles!*_user_id_fkey(full_name)')
+        .eq(idCol, entityId!);
+      if (error) {
+        // Fallback: fetch without join and resolve names separately
+        const { data: plain, error: e2 } = await supabase
+          .from(table as any)
+          .select('*')
+          .eq(idCol, entityId!);
+        if (e2) throw e2;
+        if (!plain || plain.length === 0) return [];
+        const userIds = plain.map((r: any) => r.user_id);
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, full_name')
+          .in('id', userIds);
+        const profileMap: Record<string, string> = {};
+        (profiles || []).forEach((p: any) => { profileMap[p.id] = p.full_name; });
+        return plain.map((r: any) => ({ ...r, full_name: profileMap[r.user_id] || 'Unknown' })) as EntityAssignment[];
+      }
+      return (data as any[]).map((r) => ({
+        ...r,
+        full_name: r.profile?.full_name || 'Unknown',
+      })) as EntityAssignment[];
+    },
+    enabled: !!entityId,
+  });
+
+  const assignUser = useMutation({
+    mutationFn: async (userId: string) => {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('tenant_id')
+        .eq('id', user!.id)
+        .single();
+
+      const row: any = {
+        [idCol]: entityId!,
+        user_id: userId,
+        assigned_by: user!.id,
+        tenant_id: profile?.tenant_id,
+      };
+
+      const { error } = await supabase.from(table as any).insert([row]);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey });
+      toast({ title: 'User assigned' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to assign user', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const removeAssignment = useMutation({
+    mutationFn: async (assignmentId: string) => {
+      const { error } = await supabase.from(table as any).delete().eq('id', assignmentId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey });
+      toast({ title: 'User removed' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to remove user', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  return { assignments, isLoading, assignUser, removeAssignment };
+};
