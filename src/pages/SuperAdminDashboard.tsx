@@ -162,7 +162,14 @@ const SuperAdminDashboardContent: React.FC = () => {
       trial: 'outline', active: 'default', locked: 'destructive',
       suspended: 'destructive', cancelled: 'secondary',
     };
-    return <Badge variant={map[status] || 'outline'}>{status?.toUpperCase()}</Badge>;
+    const colorMap: Record<string, string> = {
+      active: 'badge-success',
+      trial: 'badge-warning',
+      locked: 'badge-destructive',
+      suspended: 'badge-destructive',
+      cancelled: 'badge-muted',
+    };
+    return <Badge variant="outline" className={colorMap[status] || 'badge-muted'}>{status?.toUpperCase()}</Badge>;
   };
 
   return (

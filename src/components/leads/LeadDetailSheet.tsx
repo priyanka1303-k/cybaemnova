@@ -18,6 +18,7 @@ import {
 import { formatDate, formatPhone, formatCurrency } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS } from '@/types/crm';
 import StatusBadge from '@/components/common/StatusBadge';
+import { getCallStatusVariant } from '@/lib/statusUtils';
 import InterestedLeadQuotationPanel from './InterestedLeadQuotationPanel';
 import QuotationListCard from '@/components/quotations/QuotationListCard';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
@@ -39,16 +40,6 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
 }) => {
   if (!lead) return null;
 
-  const getStatusVariant = (status: string) => {
-    switch (status) {
-      case 'closed': return 'success';
-      case 'interested': return 'primary';
-      case 'call_back': return 'warning';
-      case 'lost': return 'destructive';
-      default: return 'muted';
-    }
-  };
-
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
@@ -60,7 +51,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
             </SheetTitle>
             <StatusBadge 
               status={CALL_STATUS_LABELS[lead.call_status as keyof typeof CALL_STATUS_LABELS]} 
-              variant={getStatusVariant(lead.call_status)} 
+              variant={getCallStatusVariant(lead.call_status)} 
             />
           </div>
         </SheetHeader>
