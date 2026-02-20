@@ -19121,6 +19121,25 @@ export type Database = {
         }
         Returns: string
       }
+      get_report_activity_summary: { Args: never; Returns: Json }
+      get_report_automations_summary: { Args: never; Returns: Json }
+      get_report_client_health_summary: { Args: never; Returns: Json }
+      get_report_communications_summary: { Args: never; Returns: Json }
+      get_report_incentives_summary: { Args: never; Returns: Json }
+      get_report_projects_summary: { Args: never; Returns: Json }
+      get_report_security_summary: { Args: never; Returns: Json }
+      get_report_tasks_summary: { Args: never; Returns: Json }
+      get_report_top_performers: {
+        Args: { p_days?: number }
+        Returns: {
+          closed_leads: number
+          conv_rate: number
+          full_name: string
+          total_leads: number
+          total_revenue: number
+          user_id: string
+        }[]
+      }
       get_tenant_data_counts: { Args: { p_tenant_id?: string }; Returns: Json }
       get_user_branch_id: { Args: { p_user_id: string }; Returns: string }
       get_user_effective_role: { Args: { p_user_id: string }; Returns: string }

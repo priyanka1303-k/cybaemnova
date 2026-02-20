@@ -5,145 +5,187 @@ import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import ReportCard from './ReportCard';
 import KPICard from './KPICard';
-import { FolderKanban, Clock, DollarSign, CheckCircle2, AlertTriangle, Users } from 'lucide-react';
+import { FolderKanban, CheckCircle2, Users, AlertTriangle, Loader2, Clock } from 'lucide-react';
+import { useReportData } from '@/hooks/useReportData';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Props { filters: Record<string, string>; }
 
-const projectStatus = [
-  { name: 'On Track', value: 14, color: 'bg-emerald-500' },
-  { name: 'At Risk', value: 5, color: 'bg-amber-500' },
-  { name: 'Delayed', value: 3, color: 'bg-orange-500' },
-  { name: 'Completed', value: 22, color: 'bg-blue-500' },
-  { name: 'On Hold', value: 2, color: 'bg-muted-foreground' },
-];
+const ProjectReports: React.FC<Props> = ({ filters }) => {
+  const { projectsSummary, tasksSummary, isLoading } = useReportData(filters);
 
-const projectProfitability = [
-  { project: 'DevOps Pipeline Automation', budget: 2400000, actual: 2100000, margin: 88 },
-  { project: 'Cloud Migration - TechCorp', budget: 3600000, actual: 3900000, margin: -8 },
-  { project: 'AI Analytics Portal', budget: 1800000, actual: 1650000, margin: 92 },
-  { project: 'Staff Aug - FinanceHub', budget: 1200000, actual: 1240000, margin: -3 },
-  { project: 'QA Automation - EduTech', budget: 900000, actual: 820000, margin: 91 },
-];
+  // Fetch real projects list
+  const { data: projectsList } = useQuery({
+    queryKey: ['report-projects-list'],
+    queryFn: async () => {
+      const { data } = await (supabase as any)
+        .from('projects')
+        .select('id, name, status, budget, actual_cost, start_date, end_date, client_id')
+        .or('is_deleted.is.null,is_deleted.eq.false')
+        .order('created_at', { ascending: false })
+        .limit(10);
+      return (data ?? []) as any[];
+    },
+  });
 
-const tasksByUser = [
-  { user: 'Dev Team A', total: 48, done: 38, overdue: 4, rate: 79 },
-  { user: 'Dev Team B', total: 42, done: 35, overdue: 2, rate: 83 },
-  { user: 'QA Team', total: 31, done: 24, overdue: 5, rate: 77 },
-  { user: 'DevOps', total: 18, done: 16, overdue: 0, rate: 89 },
-];
-
-const utilizationData = [
-  { week: 'W1', utilization: 82 },
-  { week: 'W2', utilization: 88 },
-  { week: 'W3', utilization: 91 },
-  { week: 'W4', utilization: 94 },
-  { week: 'W5', utilization: 87 },
-  { week: 'W6', utilization: 89 },
-];
-
-const fmt = (n: number) => `₹${(n / 100000).toFixed(1)}L`;
-
-const ProjectReports: React.FC<Props> = ({ filters }) => (
-  <div className="space-y-4">
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <KPICard label="Active Projects" value="24" change="+3 this month" positive icon={FolderKanban} />
-      <KPICard label="SLA Compliance" value="87%" change="Target: 90%" positive={false} icon={CheckCircle2} />
-      <KPICard label="Team Utilization" value="89%" change="+5%" positive icon={Users} />
-      <KPICard label="Avg Delivery Score" value="8.4/10" change="+0.3" positive icon={CheckCircle2} />
-    </div>
-
-    {/* Project Status Distribution */}
-    <ReportCard title="Projects by Status" subtitle="Current project health distribution">
-      <div className="grid grid-cols-5 gap-3">
-        {projectStatus.map(s => (
-          <div key={s.name} className="text-center p-3 rounded-lg bg-muted/50">
-            <div className={`h-2 w-full rounded-full ${s.color} mb-2`} />
-            <div className="text-xl font-bold">{s.value}</div>
-            <div className="text-[10px] text-muted-foreground">{s.name}</div>
-          </div>
-        ))}
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-48">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <span className="ml-2 text-muted-foreground text-sm">Loading live data…</span>
       </div>
-    </ReportCard>
+    );
+  }
 
-    {/* Team Utilization Trend */}
-    <ReportCard title="Team Utilization %" subtitle="Weekly utilization trend">
-      <ResponsiveContainer width="100%" height={180}>
-        <LineChart data={utilizationData}>
-          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-          <XAxis dataKey="week" tick={{ fontSize: 11 }} />
-          <YAxis domain={[70, 100]} tick={{ fontSize: 11 }} tickFormatter={v => `${v}%`} />
-          <Tooltip formatter={(v) => `${v}%`} />
-          <Line type="monotone" dataKey="utilization" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 3 }} name="Utilization" />
-        </LineChart>
-      </ResponsiveContainer>
-    </ReportCard>
+  const ps = projectsSummary as any;
+  const ts = tasksSummary as any;
+  const projects = projectsList ?? [];
 
-    {/* Project Profitability */}
-    <ReportCard title="Project Profitability Report" subtitle="Budget vs Actual Cost">
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="text-xs">Project</TableHead>
-              <TableHead className="text-xs text-right">Budget</TableHead>
-              <TableHead className="text-xs text-right">Actual</TableHead>
-              <TableHead className="text-xs text-right">Margin</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {projectProfitability.map(p => (
-              <TableRow key={p.project}>
-                <TableCell className="text-xs font-medium">{p.project}</TableCell>
-                <TableCell className="text-xs text-right text-muted-foreground">{fmt(p.budget)}</TableCell>
-                <TableCell className="text-xs text-right">{fmt(p.actual)}</TableCell>
-                <TableCell className="text-xs text-right">
-                  <Badge variant={p.margin > 0 ? 'default' : 'destructive'} className="text-[10px]">
-                    {p.margin > 0 ? '+' : ''}{p.margin}%
-                  </Badge>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+  const totalProjects = ps.total_projects ?? 0;
+  const activeProjects = ps.active_projects ?? 0;
+  const completedProjects = ps.completed_projects ?? 0;
+  const atRiskProjects = ps.at_risk_projects ?? 0;
+
+  const totalTasks = ts.total_tasks ?? 0;
+  const completedTasks = ts.completed_tasks ?? 0;
+  const overdueTasks = ts.overdue_tasks ?? 0;
+  const completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+  const statusData = [
+    { name: 'Active', value: activeProjects, color: 'bg-primary' },
+    { name: 'Completed', value: completedProjects, color: 'bg-success' },
+    { name: 'At Risk', value: atRiskProjects, color: 'bg-amber-500' },
+    { name: 'On Hold', value: ps.on_hold_projects ?? 0, color: 'bg-muted-foreground' },
+    { name: 'Cancelled', value: ps.cancelled_projects ?? 0, color: 'bg-destructive' },
+  ];
+
+  const getStatusVariant = (status: string) => {
+    if (status === 'completed') return 'default';
+    if (status === 'at_risk') return 'destructive';
+    if (status === 'on_hold') return 'secondary';
+    if (status === 'cancelled') return 'destructive';
+    return 'secondary';
+  };
+
+  const fmtCurrency = (n: number) => n ? `₹${(n / 100000).toFixed(1)}L` : '—';
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <KPICard label="Total Projects" value={String(totalProjects)} icon={FolderKanban} />
+        <KPICard label="Active Projects" value={String(activeProjects)} positive icon={FolderKanban} />
+        <KPICard label="Tasks Done" value={`${completionRate}%`} positive={completionRate >= 70} icon={CheckCircle2} />
+        <KPICard label="Overdue Tasks" value={String(overdueTasks)} positive={overdueTasks === 0} icon={AlertTriangle} />
       </div>
-    </ReportCard>
 
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {/* Task Completion */}
-      <ReportCard title="Task Completion by Team" subtitle="Done vs overdue tasks">
-        <div className="space-y-3">
-          {tasksByUser.map(t => (
-            <div key={t.user}>
-              <div className="flex justify-between text-xs mb-1">
-                <span className="font-medium">{t.user}</span>
-                <span className="text-muted-foreground">{t.done}/{t.total} · {t.overdue} overdue</span>
+      {/* Project Status Distribution */}
+      <ReportCard title="Projects by Status" subtitle="Current project health distribution" badge="Live">
+        {totalProjects === 0 ? (
+          <div className="flex items-center justify-center h-20 text-muted-foreground text-sm">No projects found</div>
+        ) : (
+          <div className="grid grid-cols-5 gap-3">
+            {statusData.map(s => (
+              <div key={s.name} className="text-center p-3 rounded-lg bg-muted/50">
+                <div className={`h-2 w-full rounded-full ${s.color} mb-2`} />
+                <div className="text-xl font-bold">{s.value}</div>
+                <div className="text-[10px] text-muted-foreground">{s.name}</div>
               </div>
-              <Progress value={t.rate} className="h-1.5" />
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </ReportCard>
 
-      {/* SLA Compliance */}
-      <ReportCard title="SLA Compliance %" subtitle="Per project type">
-        {[
-          { type: 'Development Projects', sla: 91 },
-          { type: 'Staff Augmentation', sla: 94 },
-          { type: 'QA & Testing', sla: 88 },
-          { type: 'DevOps / Cloud', sla: 79 },
-          { type: 'Consulting', sla: 96 },
-        ].map(s => (
-          <div key={s.type} className="mb-2.5">
-            <div className="flex justify-between text-xs mb-1">
-              <span>{s.type}</span>
-              <span className={s.sla >= 90 ? 'text-emerald-600' : 'text-amber-600'}>{s.sla}%</span>
-            </div>
-            <Progress value={s.sla} className="h-1.5" />
+      {/* Task Summary */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <ReportCard title="Task Completion Summary" subtitle="Live tasks across all projects">
+          <div className="space-y-3">
+            {[
+              { label: 'Completed', count: completedTasks, pct: completionRate, color: 'bg-success' },
+              { label: 'In Progress', count: ts.in_progress_tasks ?? 0, pct: totalTasks > 0 ? Math.round(((ts.in_progress_tasks ?? 0) / totalTasks) * 100) : 0, color: 'bg-primary' },
+              { label: 'Overdue', count: overdueTasks, pct: totalTasks > 0 ? Math.round((overdueTasks / totalTasks) * 100) : 0, color: 'bg-destructive' },
+            ].map(t => (
+              <div key={t.label}>
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="font-medium">{t.label}</span>
+                  <span className="text-muted-foreground">{t.count} tasks ({t.pct}%)</span>
+                </div>
+                <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                  <div className={`h-full rounded-full ${t.color}`} style={{ width: `${t.pct}%` }} />
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
+          <div className="mt-3 pt-3 border-t border-border/50 text-xs text-muted-foreground">
+            Total: <span className="font-semibold text-foreground">{totalTasks}</span> tasks across all projects
+          </div>
+        </ReportCard>
+
+        {/* Status chart */}
+        <ReportCard title="Project Pipeline" subtitle="Count by project status">
+          {totalProjects === 0 ? (
+            <div className="flex items-center justify-center h-24 text-muted-foreground text-sm">No data available</div>
+          ) : (
+            <ResponsiveContainer width="100%" height={180}>
+              <BarChart data={statusData.filter(s => s.value > 0)}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 12 }} />
+                <Bar dataKey="value" name="Projects" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </ReportCard>
+      </div>
+
+      {/* Projects Table */}
+      <ReportCard title="Projects Overview" subtitle="Recent projects with budget and status" badge="Live">
+        {projects.length === 0 ? (
+          <div className="flex items-center justify-center h-16 text-muted-foreground text-sm">No projects found</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="text-xs">Project</TableHead>
+                  <TableHead className="text-xs">Status</TableHead>
+                  <TableHead className="text-xs text-right">Budget</TableHead>
+                  <TableHead className="text-xs text-right">Actual Cost</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {projects.map(p => {
+                  const margin = p.budget && p.actual_cost
+                    ? Math.round(((p.budget - p.actual_cost) / p.budget) * 100)
+                    : null;
+                  return (
+                    <TableRow key={p.id}>
+                      <TableCell className="text-xs font-medium max-w-[180px] truncate">{p.name}</TableCell>
+                      <TableCell>
+                        <Badge variant={getStatusVariant(p.status ?? '')} className="text-[10px] capitalize">
+                          {(p.status ?? 'active').replace(/_/g, ' ')}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-xs text-right text-muted-foreground">{fmtCurrency(p.budget ?? 0)}</TableCell>
+                      <TableCell className="text-xs text-right">
+                        {p.actual_cost ? (
+                          <span className={margin !== null && margin >= 0 ? 'text-success font-semibold' : 'text-destructive font-semibold'}>
+                            {fmtCurrency(p.actual_cost)}
+                            {margin !== null && <span className="ml-1 text-[10px]">({margin > 0 ? '+' : ''}{margin}%)</span>}
+                          </span>
+                        ) : '—'}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        )}
       </ReportCard>
     </div>
-  </div>
-);
+  );
+};
 
 export default ProjectReports;

@@ -4,131 +4,154 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import ReportCard from './ReportCard';
 import KPICard from './KPICard';
-import { CreditCard, TrendingUp, Users, AlertCircle, DollarSign, Activity } from 'lucide-react';
+import { CreditCard, TrendingUp, DollarSign, Activity, Loader2 } from 'lucide-react';
+import { useReportData } from '@/hooks/useReportData';
 
 interface Props { filters: Record<string, string>; }
 
-const mrrData = [
-  { month: 'Sep', mrr: 380000 },
-  { month: 'Oct', mrr: 395000 },
-  { month: 'Nov', mrr: 420000 },
-  { month: 'Dec', mrr: 445000 },
-  { month: 'Jan', mrr: 465000 },
-  { month: 'Feb', mrr: 480000 },
-];
+const COLORS = ['hsl(var(--primary))', 'hsl(var(--chart-2))', 'hsl(var(--success))', 'hsl(var(--warning))', 'hsl(var(--destructive))'];
 
-const planDistribution = [
-  { name: 'Starter', value: 42, color: 'hsl(var(--muted-foreground))' },
-  { name: 'Growth', value: 31, color: 'hsl(var(--primary))' },
-  { name: 'Enterprise', value: 18, color: 'hsl(var(--chart-2))' },
-  { name: 'Trial', value: 9, color: 'hsl(var(--chart-4))' },
-];
+const BillingReports: React.FC<Props> = ({ filters }) => {
+  const { closures, monthlyTrend, receivedRevenue, totalDealsValue, isLoading, fmtL } = useReportData(filters);
 
-const invoices = [
-  { tenant: 'TechCorp Solutions', amount: 48000, status: 'Paid', date: 'Feb 01' },
-  { tenant: 'GlobalIT Services', amount: 28000, status: 'Pending', date: 'Feb 05' },
-  { tenant: 'StartupXYZ', amount: 12000, status: 'Overdue', date: 'Jan 25' },
-  { tenant: 'FinanceHub Ltd', amount: 28000, status: 'Paid', date: 'Feb 02' },
-  { tenant: 'RetailGroup', amount: 18000, status: 'Pending', date: 'Feb 10' },
-];
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-48">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <span className="ml-2 text-muted-foreground text-sm">Loading live data…</span>
+      </div>
+    );
+  }
 
-const fmt = (n: number) => `₹${(n / 1000).toFixed(0)}K`;
+  // Payment status breakdown
+  const paymentStatusMap: Record<string, number> = {};
+  closures.forEach(c => {
+    const s = c.payment_status ?? 'unknown';
+    paymentStatusMap[s] = (paymentStatusMap[s] ?? 0) + 1;
+  });
+  const paymentStatusData = Object.entries(paymentStatusMap).map(([name, value], i) => ({
+    name: name.replace(/_/g, ' '),
+    value,
+    color: COLORS[i % COLORS.length],
+  }));
 
-const BillingReports: React.FC<Props> = ({ filters }) => (
-  <div className="space-y-4">
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <KPICard label="MRR" value="₹4.8L" change="+8.3% MoM" positive icon={Activity} />
-      <KPICard label="Active Tenants" value="100" change="+8 this month" positive icon={Users} />
-      <KPICard label="Trial → Paid" value="31%" change="+3%" positive icon={TrendingUp} />
-      <KPICard label="Billing Failure" value="2.1%" change="-0.4%" positive icon={AlertCircle} />
-    </div>
+  // Revenue by month (reuse monthlyTrend)
+  const totalReceived = receivedRevenue;
+  const totalPending = totalDealsValue - receivedRevenue;
+  const receiptRate = totalDealsValue > 0 ? Math.round((receivedRevenue / totalDealsValue) * 100) : 0;
+  const avgDeal = closures.length > 0 ? Math.round(totalDealsValue / closures.length) : 0;
 
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {/* MRR Growth */}
-      <ReportCard title="MRR Growth Trend" subtitle="Monthly Recurring Revenue">
-        <ResponsiveContainer width="100%" height={180}>
-          <LineChart data={mrrData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-            <YAxis tickFormatter={v => `₹${(v/1000).toFixed(0)}K`} tick={{ fontSize: 11 }} />
-            <Tooltip formatter={(v: number) => fmt(v)} />
-            <Line type="monotone" dataKey="mrr" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 3 }} name="MRR" />
-          </LineChart>
+  // Recent deals
+  const recentDeals = closures.slice(0, 8);
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <KPICard label="Total Revenue" value={fmtL(totalDealsValue)} positive icon={DollarSign} />
+        <KPICard label="Received" value={fmtL(totalReceived)} positive icon={Activity} />
+        <KPICard label="Pending Collection" value={fmtL(totalPending)} positive={totalPending === 0} icon={CreditCard} />
+        <KPICard label="Receipt Rate" value={`${receiptRate}%`} positive={receiptRate >= 70} icon={TrendingUp} />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Revenue Trend */}
+        <ReportCard title="Revenue Trend (6 Months)" subtitle="Monthly deal revenue" badge="Live">
+          <ResponsiveContainer width="100%" height={180}>
+            <LineChart data={monthlyTrend}>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" strokeOpacity={0.5} />
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+              <YAxis tickFormatter={v => fmtL(v)} tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+              <Tooltip formatter={(v: any) => fmtL(Number(v))} contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 12 }} />
+              <Line type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 3 }} name="Revenue" />
+            </LineChart>
+          </ResponsiveContainer>
+        </ReportCard>
+
+        {/* Payment Status Pie */}
+        <ReportCard title="Payment Status Distribution" subtitle="All deals by payment status" badge="Live">
+          {paymentStatusData.length === 0 ? (
+            <div className="flex items-center justify-center h-24 text-muted-foreground text-sm">No deal data available</div>
+          ) : (
+            <div className="flex items-center gap-4">
+              <ResponsiveContainer width={140} height={140}>
+                <PieChart>
+                  <Pie data={paymentStatusData} cx="50%" cy="50%" innerRadius={38} outerRadius={62} dataKey="value">
+                    {paymentStatusData.map((entry, i) => <Cell key={i} fill={entry.color} strokeWidth={0} />)}
+                  </Pie>
+                  <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 12 }} />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="flex-1 space-y-2">
+                {paymentStatusData.map(d => (
+                  <div key={d.name} className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="h-2.5 w-2.5 rounded-full" style={{ background: d.color }} />
+                      <span className="text-xs capitalize">{d.name}</span>
+                    </div>
+                    <span className="text-xs font-bold">{d.value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </ReportCard>
+      </div>
+
+      {/* Monthly Revenue Bar */}
+      <ReportCard title="Monthly Revenue vs Closures" subtitle="Deal volume and revenue by month">
+        <ResponsiveContainer width="100%" height={200}>
+          <BarChart data={monthlyTrend}>
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} strokeOpacity={0.5} />
+            <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+            <YAxis yAxisId="rev" tickFormatter={v => fmtL(v)} tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+            <YAxis yAxisId="count" orientation="right" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+            <Tooltip formatter={(v: any, name) => name === 'Revenue' ? fmtL(Number(v)) : v} contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 12 }} />
+            <Bar yAxisId="rev" dataKey="revenue" name="Revenue" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} />
+            <Bar yAxisId="count" dataKey="closures" name="Deals" fill="hsl(var(--chart-2))" opacity={0.7} radius={[3, 3, 0, 0]} />
+          </BarChart>
         </ResponsiveContainer>
       </ReportCard>
 
-      {/* Plan Distribution */}
-      <ReportCard title="Plan Distribution" subtitle="Tenants per subscription plan">
-        <div className="flex items-center gap-4">
-          <ResponsiveContainer width={150} height={150}>
-            <PieChart>
-              <Pie data={planDistribution} cx="50%" cy="50%" innerRadius={40} outerRadius={65} dataKey="value">
-                {planDistribution.map((entry, i) => <Cell key={i} fill={entry.color} />)}
-              </Pie>
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="flex-1 space-y-2.5">
-            {planDistribution.map(d => (
-              <div key={d.name} className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="h-2.5 w-2.5 rounded-full" style={{ background: d.color }} />
-                  <span className="text-xs text-muted-foreground">{d.name}</span>
-                </div>
-                <span className="text-sm font-bold">{d.value}</span>
-              </div>
-            ))}
+      {/* Recent Deals */}
+      <ReportCard title="Recent Deals" subtitle="Latest closed deals and payment status" badge="Live">
+        {recentDeals.length === 0 ? (
+          <div className="flex items-center justify-center h-16 text-muted-foreground text-sm">No deals in this period</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="text-xs">Deal</TableHead>
+                  <TableHead className="text-xs text-right">Amount</TableHead>
+                  <TableHead className="text-xs">Payment Status</TableHead>
+                  <TableHead className="text-xs">Date</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {recentDeals.map(d => (
+                  <TableRow key={d.id}>
+                    <TableCell className="text-xs font-medium max-w-[160px] truncate">{(d as any).business_name || 'Unnamed Deal'}</TableCell>
+                    <TableCell className="text-xs text-right font-semibold text-primary">{fmtL(d.amount ?? 0)}</TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={d.payment_status === 'received' ? 'default' : d.payment_status === 'overdue' ? 'destructive' : 'secondary'}
+                        className="text-[10px] capitalize"
+                      >
+                        {(d.payment_status ?? 'pending').replace(/_/g, ' ')}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {new Date(d.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
-        </div>
+        )}
       </ReportCard>
     </div>
-
-    {/* Key Billing Metrics */}
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {[
-        { label: 'ARPU', value: '₹4,800', sub: 'Per active tenant' },
-        { label: 'Grace Period', value: '4 tenants', sub: '₹2.4L at risk' },
-        { label: 'Suspended', value: '2 accounts', sub: 'Non-payment' },
-        { label: 'Over-usage', value: '6 tenants', sub: '18 excess users' },
-      ].map(m => (
-        <div key={m.label} className="p-3 rounded-lg border bg-card text-center">
-          <div className="text-base font-bold">{m.value}</div>
-          <div className="text-[10px] font-semibold text-muted-foreground">{m.label}</div>
-          <div className="text-[10px] text-muted-foreground">{m.sub}</div>
-        </div>
-      ))}
-    </div>
-
-    {/* Invoice Report */}
-    <ReportCard title="Invoice Status Report" subtitle="Recent tenant invoices">
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="text-xs">Tenant</TableHead>
-              <TableHead className="text-xs text-right">Amount</TableHead>
-              <TableHead className="text-xs">Invoice Date</TableHead>
-              <TableHead className="text-xs">Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {invoices.map(inv => (
-              <TableRow key={inv.tenant}>
-                <TableCell className="text-xs font-medium">{inv.tenant}</TableCell>
-                <TableCell className="text-xs text-right">{fmt(inv.amount)}</TableCell>
-                <TableCell className="text-xs text-muted-foreground">{inv.date}</TableCell>
-                <TableCell>
-                  <Badge variant={inv.status === 'Paid' ? 'default' : inv.status === 'Overdue' ? 'destructive' : 'secondary'} className="text-[10px]">
-                    {inv.status}
-                  </Badge>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-    </ReportCard>
-  </div>
-);
+  );
+};
 
 export default BillingReports;
