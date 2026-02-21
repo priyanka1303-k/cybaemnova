@@ -101,11 +101,9 @@ const Leads: React.FC = () => {
       today: leads.filter((l: any) => l.next_follow_up_date?.startsWith(today)).length,
     };
   }, [leads]);
-
   const smartFilters = getLeadSmartFilters(smartCounts, (type) => {
     setSmartFilterType(prev => prev === type ? null : type);
   });
-
   const filteredLeads = useMemo(() => {
     if (!leads) return [];
     let data = filters.filterData(leads as any[]) as any[];
