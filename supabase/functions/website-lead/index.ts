@@ -183,6 +183,19 @@ Deno.serve(async (req) => {
 
     console.log('Lead created successfully:', lead.id);
 
+    // Trigger email notification to admins and branch managers
+    await supabase.functions.invoke('notify-new-lead', {
+      body: {
+        lead_id: lead.id,
+        business_name: payload.business_name,
+        contact_person: payload.contact_person,
+        mobile: cleanMobile,
+        city: payload.city,
+        lead_source: 'website',
+        created_by_user_id: salesExecId,
+      },
+    }).catch(err => console.error('Notification error:', err));
+
     // Log successful sync
     await supabase.from('lead_sync_logs').insert({
       integration_name: 'website',

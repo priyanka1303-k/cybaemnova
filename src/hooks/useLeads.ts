@@ -125,10 +125,23 @@ export const useLeads = () => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       queryClient.invalidateQueries({ queryKey: ['clients'] });
       toast({ title: 'Lead created successfully' });
+
+      // Trigger email notification (fire-and-forget)
+      supabase.functions.invoke('notify-new-lead', {
+        body: {
+          lead_id: data.id,
+          business_name: data.business_name,
+          contact_person: data.contact_person,
+          mobile: data.mobile,
+          city: data.city,
+          lead_source: data.lead_source,
+          created_by_user_id: data.created_by_user_id,
+        },
+      }).catch(err => console.error('Lead notification error:', err));
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to create lead', description: error.message, variant: 'destructive' });
