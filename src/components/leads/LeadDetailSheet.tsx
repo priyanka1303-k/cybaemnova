@@ -27,6 +27,7 @@ import { getCallStatusVariant } from '@/lib/statusUtils';
 import InterestedLeadQuotationPanel from './InterestedLeadQuotationPanel';
 import QuotationListCard from '@/components/quotations/QuotationListCard';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
+import EntityChatPanel from '@/components/chat/EntityChatPanel';
 
 interface LeadDetailSheetProps {
   lead: any;
@@ -98,7 +99,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
           </div>
 
           <Tabs defaultValue={lead.call_status === 'interested' ? 'quotation' : 'details'}>
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="details">Details</TabsTrigger>
               <TabsTrigger value="quotation">
                 Quotation
@@ -106,6 +107,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                   <Badge variant="secondary" className="ml-2 text-xs">!</Badge>
                 )}
               </TabsTrigger>
+              <TabsTrigger value="chat">Chat</TabsTrigger>
               <TabsTrigger value="history">History</TabsTrigger>
             </TabsList>
 
@@ -234,6 +236,14 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                   />
                 </div>
               )}
+            </TabsContent>
+
+            <TabsContent value="chat" className="mt-4">
+              <EntityChatPanel
+                entityType="lead"
+                entityId={lead.id}
+                entityName={`Lead #${lead.lead_number}: ${lead.business_name}`}
+              />
             </TabsContent>
 
             <TabsContent value="history" className="mt-4">

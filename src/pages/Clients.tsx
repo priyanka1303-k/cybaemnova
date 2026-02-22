@@ -66,6 +66,7 @@ import { ClientMergeDialog } from '@/components/clients/ClientMergeDialog';
 import { InlineAIButton } from '@/components/ai/InlineAIButton';
 import { useBulkDelete } from '@/hooks/useBulkDelete';
 import { BulkDeleteBar } from '@/components/common/BulkDeleteBar';
+import ClientDetailSheet from '@/components/clients/ClientDetailSheet';
 import { useToast } from '@/hooks/use-toast';
 
 // ---------- helpers ----------
@@ -316,6 +317,7 @@ const Clients: React.FC = () => {
   const [editClient, setEditClient] = useState<Client | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Client | null>(null);
   const [importOpen, setImportOpen] = useState(false);
+  const [viewingClient, setViewingClient] = useState<Client | null>(null);
   const [isImporting, setIsImporting] = useState(false);
 
   const filters = useTableFilters({
@@ -616,7 +618,7 @@ const Clients: React.FC = () => {
                                 <Button size="sm" variant="ghost"><MoreHorizontal className="w-4 h-4" /></Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => navigate(`/clients/${client.id}`)}>
+                                <DropdownMenuItem onClick={() => setViewingClient(client)}>
                                   <Eye className="w-4 h-4 mr-2" />View
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => setEditClient(client)}>
@@ -802,6 +804,12 @@ const Clients: React.FC = () => {
             setDependencies(result.dependencies);
             setBlockers(result.blockers);
           }}
+        />
+
+        <ClientDetailSheet
+          client={viewingClient}
+          open={!!viewingClient}
+          onOpenChange={(v) => { if (!v) setViewingClient(null); }}
         />
       </div>
     </MainLayout>
