@@ -25,6 +25,7 @@ import ExternalInvoiceStatusCard from '@/components/closures/ExternalInvoiceStat
 import BillingSopChecklist from '@/components/quotations/BillingSopChecklist';
 import PaymentDialog from '@/components/payments/PaymentDialog';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
+import EntityChatPanel from '@/components/chat/EntityChatPanel';
 
 interface ClosureDetailSheetProps {
   closure: any;
@@ -77,13 +78,14 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
           )}
 
           <Tabs defaultValue="details">
-            <TabsList className="grid w-full grid-cols-6">
+            <TabsList className="grid w-full grid-cols-7">
               <TabsTrigger value="details">Details</TabsTrigger>
               <TabsTrigger value="ai-coach">AI Coach</TabsTrigger>
               <TabsTrigger value="quotations">Quotations</TabsTrigger>
               <TabsTrigger value="proformas">Proformas</TabsTrigger>
               <TabsTrigger value="invoices">Invoice</TabsTrigger>
               <TabsTrigger value="sop">Billing SOP</TabsTrigger>
+              <TabsTrigger value="chat">Chat</TabsTrigger>
             </TabsList>
 
             <TabsContent value="ai-coach" className="mt-4">
@@ -222,6 +224,13 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
               <BillingSopChecklist
                 closureId={closure.id}
                 isDeliveryRole={isDeliveryRole}
+              />
+            </TabsContent>
+            <TabsContent value="chat" className="mt-4">
+              <EntityChatPanel
+                entityType="closure"
+                entityId={closure.id}
+                entityName={`Deal #${closure.deal_number}: ${closure.business_name}`}
               />
             </TabsContent>
           </Tabs>
