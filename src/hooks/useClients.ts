@@ -85,20 +85,51 @@ export const useClients = () => {
   const { data: clients = [], isLoading } = useQuery({
     queryKey: ['clients', role],
     queryFn: async () => {
-      // Sales executives: only clients linked to their deals
-      if (role === 'sales_executive' && user) {
-        const { data, error } = await supabase
+      // Sales executives & lead partners: clients they are primary on OR linked via deals
+      if ((role === 'sales_executive' || role === 'lead_partner') && user) {
+        // Get clients where user is primary sales executive
+        const { data: primaryClients, error: primaryError } = await supabase
           .from('clients')
           .select(`*, industries(id, name)`)
           .eq('status', 'active')
           .eq('primary_sales_executive_id', user.id)
           .order('clv_actual', { ascending: false });
 
-        if (error) throw error;
-        return data as unknown as Client[];
+        if (primaryError) throw primaryError;
+
+        // Get client IDs linked via closures (deals)
+        const { data: dealLinks, error: dealError } = await supabase
+          .from('closures')
+          .select('client_id')
+          .eq('sales_executive_id', user.id);
+
+        if (dealError) throw dealError;
+
+        const dealClientIds = (dealLinks || [])
+          .map(d => d.client_id)
+          .filter((id): id is string => !!id);
+
+        // Fetch deal-linked clients not already in primary list
+        const primaryIds = new Set((primaryClients || []).map(c => c.id));
+        const missingIds = dealClientIds.filter(id => !primaryIds.has(id));
+
+        let dealClients: Client[] = [];
+        if (missingIds.length > 0) {
+          const { data, error } = await supabase
+            .from('clients')
+            .select(`*, industries(id, name)`)
+            .eq('status', 'active')
+            .in('id', missingIds)
+            .order('clv_actual', { ascending: false });
+
+          if (error) throw error;
+          dealClients = (data || []) as unknown as Client[];
+        }
+
+        return [...(primaryClients as unknown as Client[]), ...dealClients];
       }
 
-      // Admin / branch_manager: all clients
+      // Admin / branch_manager / founder / others: all clients
       const { data, error } = await supabase
         .from('clients')
         .select(`*, industries(id, name)`)
