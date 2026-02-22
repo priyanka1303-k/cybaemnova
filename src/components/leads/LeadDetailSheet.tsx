@@ -1,4 +1,6 @@
 import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,9 +16,12 @@ import {
   FileText,
   ArrowRightCircle,
   Pencil,
+  Clock,
+  TrendingUp,
+  Target,
 } from 'lucide-react';
-import { formatDate, formatPhone, formatCurrency } from '@/lib/formatters';
-import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS } from '@/types/crm';
+import { formatDate, formatPhone, formatCurrency, formatDateTime } from '@/lib/formatters';
+import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS } from '@/types/crm';
 import StatusBadge from '@/components/common/StatusBadge';
 import { getCallStatusVariant } from '@/lib/statusUtils';
 import InterestedLeadQuotationPanel from './InterestedLeadQuotationPanel';
@@ -39,6 +44,27 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
   onConvert,
 }) => {
   if (!lead) return null;
+
+  // Fetch profile names for created_by and last_updated_by
+  const { data: createdByProfile } = useQuery({
+    queryKey: ['profile', lead.created_by_user_id],
+    queryFn: async () => {
+      if (!lead.created_by_user_id) return null;
+      const { data } = await supabase.from('profiles').select('full_name').eq('id', lead.created_by_user_id).single();
+      return data;
+    },
+    enabled: !!lead.created_by_user_id,
+  });
+
+  const { data: updatedByProfile } = useQuery({
+    queryKey: ['profile', lead.last_updated_by],
+    queryFn: async () => {
+      if (!lead.last_updated_by) return null;
+      const { data } = await supabase.from('profiles').select('full_name').eq('id', lead.last_updated_by).single();
+      return data;
+    },
+    enabled: !!lead.last_updated_by,
+  });
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -130,7 +156,30 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                     </div>
                     <div>
                       <span className="text-muted-foreground">Created</span>
-                      <p className="font-medium">{formatDate(lead.created_at)}</p>
+                      <p className="font-medium">{formatDateTime(lead.created_at)}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Last Updated</span>
+                      <p className="font-medium">{formatDateTime(lead.updated_at)}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Created By</span>
+                      <p className="font-medium">{createdByProfile?.full_name || '—'}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Updated By</span>
+                      <p className="font-medium">{updatedByProfile?.full_name || '—'}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Priority</span>
+                      <p className="font-medium">
+                        <Badge variant={
+                          lead.lead_priority === 'high' ? 'destructive' : 
+                          lead.lead_priority === 'medium' ? 'default' : 'secondary'
+                        }>
+                          {LEAD_PRIORITY_LABELS[lead.lead_priority] || 'Medium'}
+                        </Badge>
+                      </p>
                     </div>
                     {lead.expected_amount && (
                       <div>
@@ -138,6 +187,12 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                         <p className="font-medium">
                           {formatCurrency(lead.expected_amount)}
                         </p>
+                      </div>
+                    )}
+                    {lead.probability != null && (
+                      <div>
+                        <span className="text-muted-foreground">Probability</span>
+                        <p className="font-medium">{lead.probability}%</p>
                       </div>
                     )}
                     {lead.next_followup_date && (

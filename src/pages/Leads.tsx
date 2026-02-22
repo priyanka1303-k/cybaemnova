@@ -19,8 +19,8 @@ import { TagBadge } from '@/components/tags/TagBadge';
 import { useEntityTags } from '@/hooks/useTags';
 import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
-import { formatDate, formatPhone } from '@/lib/formatters';
-import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS } from '@/types/crm';
+import { formatDate, formatPhone, formatDateTime } from '@/lib/formatters';
+import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS } from '@/types/crm';
 import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2 } from 'lucide-react';
 import AddLeadDialog from '@/components/leads/AddLeadDialog';
 import EditLeadDialog from '@/components/leads/EditLeadDialog';
@@ -46,7 +46,7 @@ const Leads: React.FC = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
 
-  // Fetch profiles for "Added By" column (admin/branch_manager only)
+  // Fetch profiles for "Added By" and "Assignee" columns
   const { data: profiles = [] } = useQuery({
     queryKey: ['profiles-minimal'],
     queryFn: async () => {
@@ -56,7 +56,18 @@ const Leads: React.FC = () => {
       if (error) throw error;
       return data;
     },
-    enabled: canViewAllData,
+  });
+
+  // Fetch lead assignments for assignee display
+  const { data: leadAssignments = [] } = useQuery({
+    queryKey: ['lead-assignments-all'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('lead_assignments')
+        .select('lead_id, user_id');
+      if (error) throw error;
+      return data;
+    },
   });
 
   const profileMap = useMemo(() => {
@@ -64,6 +75,16 @@ const Leads: React.FC = () => {
     profiles.forEach((p: any) => { map[p.id] = p.full_name || '—'; });
     return map;
   }, [profiles]);
+
+  const assigneeMap = useMemo(() => {
+    const map: Record<string, string[]> = {};
+    leadAssignments.forEach((a: any) => {
+      if (!map[a.lead_id]) map[a.lead_id] = [];
+      const name = profileMap[a.user_id];
+      if (name) map[a.lead_id].push(name);
+    });
+    return map;
+  }, [leadAssignments, profileMap]);
 
   const filters = useTableFilters({
     defaultSort: { field: 'created_at', direction: 'desc' },
@@ -216,7 +237,10 @@ const Leads: React.FC = () => {
                 <SortableTableHead field="contact_person" currentSort={filters.state.sort} onSort={filters.toggleSort}>Contact</SortableTableHead>
                 <SortableTableHead field="lead_source" currentSort={filters.state.sort} onSort={filters.toggleSort}>Source</SortableTableHead>
                 <SortableTableHead field="call_status" currentSort={filters.state.sort} onSort={filters.toggleSort}>Status</SortableTableHead>
+                <SortableTableHead field="lead_priority" currentSort={filters.state.sort} onSort={filters.toggleSort}>Priority</SortableTableHead>
+                <TableHead>Assignee</TableHead>
                 {canViewAllData && <TableHead>Added By</TableHead>}
+                <TableHead>Updated</TableHead>
                 <TableHead>Tags</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
@@ -258,6 +282,19 @@ const Leads: React.FC = () => {
                       variant={getStatusVariant(lead.call_status)} 
                     />
                   </TableCell>
+                  <TableCell>
+                    <Badge variant={
+                      lead.lead_priority === 'high' ? 'destructive' : 
+                      lead.lead_priority === 'medium' ? 'default' : 'secondary'
+                    } className="text-xs">
+                      {LEAD_PRIORITY_LABELS[lead.lead_priority] || 'Medium'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-sm">
+                      {assigneeMap[lead.id]?.join(', ') || profileMap[lead.sales_executive_id] || '—'}
+                    </div>
+                  </TableCell>
                   {canViewAllData && (
                     <TableCell>
                       <span className="text-sm text-muted-foreground">
@@ -265,6 +302,11 @@ const Leads: React.FC = () => {
                       </span>
                     </TableCell>
                   )}
+                  <TableCell>
+                    <div className="text-xs text-muted-foreground">
+                      {formatDateTime(lead.updated_at)}
+                    </div>
+                  </TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <div className="flex flex-wrap gap-1">
                       {tagsByEntity[lead.id]?.map(tag => (
@@ -317,7 +359,7 @@ const Leads: React.FC = () => {
               ))}
               {filteredLeads.length === 0 && !isLoading && (
                 <TableRow>
-                  <TableCell colSpan={canViewAllData ? 10 : 9} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={canViewAllData ? 13 : 12} className="text-center py-8 text-muted-foreground">
                     {filters.hasActiveFilters || smartFilterType
                       ? 'No matching leads found. Try adjusting your filters.'
                       : 'No leads yet. Add your first lead!'}

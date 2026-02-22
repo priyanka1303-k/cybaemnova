@@ -176,9 +176,10 @@ export const useLeads = () => {
         }
       }
 
+      const { data: userData } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from('leads')
-        .update(leadData)
+        .update({ ...leadData, last_updated_by: userData?.user?.id || null })
         .eq('id', id)
         .select()
         .single();

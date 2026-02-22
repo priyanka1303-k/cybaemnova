@@ -171,6 +171,12 @@ export const TENANT_ROLE_LABELS: Partial<Record<AppRole, string>> = {
 export const INCENTIVE_PER_DEAL = 500;
 export const DAILY_TARGET = 4;
 
+export const LEAD_PRIORITY_LABELS: Record<string, string> = {
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low',
+};
+
 export const CURRENCY_OPTIONS = [
   { value: 'INR', label: '₹ INR', symbol: '₹' },
   { value: 'USD', label: '$ USD', symbol: '$' },
