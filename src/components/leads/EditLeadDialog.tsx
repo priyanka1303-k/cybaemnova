@@ -12,7 +12,7 @@ import { MultiSelect } from '@/components/ui/multi-select';
 import { useLeads } from '@/hooks/useLeads';
 import { useServices } from '@/hooks/useServices';
 import { useIndustries } from '@/hooks/useIndustries';
-import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, CURRENCY_OPTIONS } from '@/types/crm';
+import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, CURRENCY_OPTIONS, LEAD_PRIORITY_LABELS } from '@/types/crm';
 import { Loader2 } from 'lucide-react';
 import { ReferenceDetailsSection } from './ReferenceDetailsSection';
 
@@ -26,6 +26,8 @@ const leadSchema = z.object({
   industry_id: z.string().optional(),
   interested_services: z.array(z.string()),
   call_status: z.enum(['not_connected', 'interested', 'call_back', 'closed', 'lost']),
+  lead_priority: z.string().optional(),
+  probability: z.coerce.number().min(0).max(100).optional(),
   next_followup_date: z.string().optional(),
   remarks: z.string().max(500).optional(),
   expected_amount: z.coerce.number().min(1, 'Expected amount must be greater than 0').optional(),
@@ -69,6 +71,8 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
       industry_id: lead?.industry_id || '',
       interested_services: lead?.interested_services || [],
       call_status: lead?.call_status || 'not_connected',
+      lead_priority: lead?.lead_priority || 'medium',
+      probability: lead?.probability ?? undefined,
       next_followup_date: lead?.next_followup_date || '',
       remarks: lead?.remarks || '',
       expected_amount: lead?.expected_amount || undefined,
@@ -95,6 +99,8 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
         industry_id: lead.industry_id || '',
         interested_services: lead.interested_services || [],
         call_status: lead.call_status || 'not_connected',
+        lead_priority: lead.lead_priority || 'medium',
+        probability: lead.probability ?? undefined,
         next_followup_date: lead.next_followup_date || '',
         remarks: lead.remarks || '',
         expected_amount: lead.expected_amount || undefined,
@@ -117,6 +123,8 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
       email: data.email || null,
       industry_id: data.industry_id || null,
       interested_services: data.interested_services,
+      lead_priority: data.lead_priority || null,
+      probability: data.probability ?? null,
       next_followup_date: data.next_followup_date || null,
       remarks: data.remarks || null,
       expected_amount: data.expected_amount || null,
@@ -342,6 +350,44 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
                         ))}
                       </SelectContent>
                     </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="lead_priority"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Priority</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value || 'medium'}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select priority" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {Object.entries(LEAD_PRIORITY_LABELS).map(([value, label]) => (
+                          <SelectItem key={value} value={value}>{label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="probability"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Probability (%)</FormLabel>
+                    <FormControl>
+                      <Input type="number" min={0} max={100} placeholder="0-100" {...field} value={field.value ?? ''} />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}

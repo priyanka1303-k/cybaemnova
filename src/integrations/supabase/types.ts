@@ -10068,6 +10068,7 @@ export type Database = {
           mobile: string
           next_followup_date: string | null
           partner_id: string | null
+          probability: number | null
           quotation_owner_id: string | null
           quotation_requested: boolean | null
           raw_source_payload: Json | null
@@ -10133,6 +10134,7 @@ export type Database = {
           mobile: string
           next_followup_date?: string | null
           partner_id?: string | null
+          probability?: number | null
           quotation_owner_id?: string | null
           quotation_requested?: boolean | null
           raw_source_payload?: Json | null
@@ -10198,6 +10200,7 @@ export type Database = {
           mobile?: string
           next_followup_date?: string | null
           partner_id?: string | null
+          probability?: number | null
           quotation_owner_id?: string | null
           quotation_requested?: boolean | null
           raw_source_payload?: Json | null
