@@ -14,6 +14,7 @@ import { useAccessControl } from '@/hooks/useAccessControl';
 import { useTeamManagement } from '@/hooks/useTeamManagement';
 import { Plus, MoreVertical, Loader2, Search, UserCheck, UserX, Trash2, RefreshCw, Edit, AlertCircle, KeyRound, Eye, EyeOff, RotateCcw, XCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -61,7 +62,16 @@ const validateUserForm = (user: {
 export const UserManagementTab: React.FC = () => {
   const { users, deletedUsers, isLoading, createUser, updateUser, disableUser, reactivateUser, softDeleteUser, restoreDeletedUser, permanentDeleteUser, refetch } = useEnhancedUsers();
   const { activeRoles } = useAccessControl();
+  const { role: currentUserRole } = useAuth();
   useTeamManagement();
+
+  // Filter super_admin role from dropdowns unless current user is super_admin
+  const availableRoles = useMemo(() => {
+    return activeRoles.filter(r => {
+      if (r.role_key === 'super_admin' && currentUserRole !== 'super_admin') return false;
+      return true;
+    });
+  }, [activeRoles, currentUserRole]);
 
   // Get teams from sales_teams
   const [teams, setTeams] = React.useState<{id: string; name: string}[]>([]);
@@ -352,7 +362,7 @@ export const UserManagementTab: React.FC = () => {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {activeRoles.map((role) => (
+                      {availableRoles.map((role) => (
                         <SelectItem key={role.id} value={role.role_key}>
                           {role.role_name}
                         </SelectItem>
@@ -604,7 +614,7 @@ export const UserManagementTab: React.FC = () => {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {activeRoles.map((role) => (
+                      {availableRoles.map((role) => (
                         <SelectItem key={role.id} value={role.role_key}>
                           {role.role_name}
                         </SelectItem>
