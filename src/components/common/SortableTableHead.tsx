@@ -38,18 +38,18 @@ export const SortableTableHead: React.FC<SortableTableHeadProps> = ({
       <Button
         variant="ghost"
         size="sm"
-        className="h-8 -ml-3 font-medium hover:bg-transparent"
+        className="h-7 -ml-2 px-1.5 text-[11px] font-semibold hover:bg-transparent gap-1"
         onClick={() => onSort(field)}
       >
         {children}
         {isActive ? (
           direction === 'asc' ? (
-            <ArrowUp className="ml-2 h-4 w-4" />
+            <ArrowUp className="h-3 w-3" />
           ) : (
-            <ArrowDown className="ml-2 h-4 w-4" />
+            <ArrowDown className="h-3 w-3" />
           )
         ) : (
-          <ArrowUpDown className="ml-2 h-4 w-4 opacity-50" />
+          <ArrowUpDown className="h-3 w-3 opacity-40" />
         )}
       </Button>
     </TableHead>

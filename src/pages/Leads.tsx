@@ -258,22 +258,22 @@ const Leads: React.FC = () => {
                       onCheckedChange={() => bulkDelete.toggleSelection(lead.id)}
                     />
                   </TableCell>
-                  <TableCell className="font-medium">#{lead.lead_number}</TableCell>
-                  <TableCell>{formatDate(lead.created_at)}</TableCell>
+                  <TableCell className="font-medium text-[13px]">#{lead.lead_number}</TableCell>
+                  <TableCell className="text-muted-foreground">{formatDate(lead.created_at)}</TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2">
-                      {lead.business_name}
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate max-w-[180px]">{lead.business_name}</span>
                       {lead.quotation_requested && (
-                        <Badge variant="outline" className="text-xs">
-                          <FileText className="w-3 h-3 mr-1" />
-                          Quotation
+                        <Badge variant="outline" className="text-[10px] px-1 py-0">
+                          <FileText className="w-2.5 h-2.5 mr-0.5" />
+                          Quote
                         </Badge>
                       )}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div>{lead.contact_person}</div>
-                    <div className="text-xs text-muted-foreground">{formatPhone(lead.mobile)}</div>
+                    <div className="text-[13px]">{lead.contact_person}</div>
+                    <div className="text-[11px] text-muted-foreground">{formatPhone(lead.mobile)}</div>
                   </TableCell>
                   <TableCell>{LEAD_SOURCE_LABELS[lead.lead_source as keyof typeof LEAD_SOURCE_LABELS]}</TableCell>
                   <TableCell>
@@ -286,24 +286,24 @@ const Leads: React.FC = () => {
                     <Badge variant={
                       lead.lead_priority === 'high' ? 'destructive' : 
                       lead.lead_priority === 'medium' ? 'default' : 'secondary'
-                    } className="text-xs">
+                    } className="text-[10px] px-1.5 py-0">
                       {LEAD_PRIORITY_LABELS[lead.lead_priority] || 'Medium'}
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <div className="text-sm">
+                    <div className="text-[13px] truncate max-w-[120px]">
                       {assigneeMap[lead.id]?.join(', ') || profileMap[lead.sales_executive_id] || '—'}
                     </div>
                   </TableCell>
                   {canViewAllData && (
                     <TableCell>
-                      <span className="text-sm text-muted-foreground">
+                      <span className="text-[13px] text-muted-foreground truncate max-w-[100px] block">
                         {profileMap[lead.created_by_user_id] || '—'}
                       </span>
                     </TableCell>
                   )}
                   <TableCell>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-[11px] text-muted-foreground whitespace-nowrap">
                       {formatDateTime(lead.updated_at)}
                     </div>
                   </TableCell>
@@ -315,9 +315,9 @@ const Leads: React.FC = () => {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
-                      <Button size="sm" variant="ghost" onClick={() => setSelectedLead(lead)} title="View Details">
-                        <Eye className="w-4 h-4" />
+                    <div className="flex gap-0.5" onClick={(e) => e.stopPropagation()}>
+                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setSelectedLead(lead)} title="View Details">
+                        <Eye className="w-3.5 h-3.5" />
                       </Button>
                       {!isPartner && (
                         <LogCallButton
@@ -332,25 +332,24 @@ const Leads: React.FC = () => {
                         />
                       )}
                       {!isPartner && (
-                        <Button size="sm" variant="ghost" onClick={() => setEditingLead(lead)} title="Edit Lead">
-                          <Pencil className="w-4 h-4" />
+                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setEditingLead(lead)} title="Edit Lead">
+                          <Pencil className="w-3.5 h-3.5" />
                         </Button>
                       )}
                       {!isPartner && lead.call_status !== 'closed' && lead.call_status !== 'won' && lead.call_status !== 'lost' && (
                         <Button 
-                          size="sm" variant="ghost"
+                          size="icon" variant="ghost" className="h-7 w-7"
                           onClick={() => setConvertingLead(lead)} title="Convert to Deal"
                         >
-                          <ArrowRightCircle className="w-4 h-4" />
+                          <ArrowRightCircle className="w-3.5 h-3.5" />
                         </Button>
                       )}
                       {role === 'admin' && (
                         <Button
-                          size="sm" variant="ghost"
-                          className="text-destructive hover:text-destructive"
+                          size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive"
                           onClick={() => setDeletingLead(lead)} title="Delete Lead"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5" />
                         </Button>
                       )}
                     </div>
@@ -372,7 +371,7 @@ const Leads: React.FC = () => {
       )}
 
       {!isLoading && (
-        <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
+        <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
           <span>Showing {filteredLeads.length} of {totalFiltered} filtered ({leads?.length || 0} total)</span>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" disabled={filters.state.page <= 1} onClick={() => filters.setPage(filters.state.page - 1)}>Previous</Button>

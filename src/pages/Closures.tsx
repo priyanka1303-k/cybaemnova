@@ -191,13 +191,13 @@ const Closures: React.FC = () => {
                       onCheckedChange={() => bulkDelete.toggleSelection(closure.id)}
                     />
                   </TableCell>
-                  <TableCell className="font-medium">#{closure.deal_number}</TableCell>
-                  <TableCell>{formatDate(closure.created_at)}</TableCell>
+                  <TableCell className="font-medium text-[13px]">#{closure.deal_number}</TableCell>
+                  <TableCell className="text-muted-foreground">{formatDate(closure.created_at)}</TableCell>
                   <TableCell>
-                    <div>{closure.business_name}</div>
-                    <div className="text-xs text-muted-foreground">{formatPhone(closure.mobile)}</div>
+                    <div className="text-[13px] truncate max-w-[180px]">{closure.business_name}</div>
+                    <div className="text-[11px] text-muted-foreground">{formatPhone(closure.mobile)}</div>
                   </TableCell>
-                  <TableCell>{closure.industries?.name || '-'}</TableCell>
+                  <TableCell className="text-[13px]">{closure.industries?.name || '-'}</TableCell>
                   {!isDeliveryRole && (
                     <TableCell className="font-semibold">{formatCurrency(closure.amount)}</TableCell>
                   )}
@@ -217,9 +217,9 @@ const Closures: React.FC = () => {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                      <Button size="sm" variant="ghost" onClick={() => setSelectedClosure(closure)} title="View Details">
-                        <Eye className="w-4 h-4" />
+                    <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setSelectedClosure(closure)} title="View Details">
+                        <Eye className="w-3.5 h-3.5" />
                       </Button>
                       {!isDeliveryRole && (
                         <LogCallButton
@@ -235,18 +235,18 @@ const Closures: React.FC = () => {
                       )}
                       {!isDeliveryRole && (
                         <PaymentDialog closure={closure} trigger={
-                          <Button size="sm" variant="ghost" title="Make Payment"><CreditCard className="w-4 h-4" /></Button>
+                          <Button size="icon" variant="ghost" className="h-7 w-7" title="Make Payment"><CreditCard className="w-3.5 h-3.5" /></Button>
                         } />
                       )}
                       {!isDeliveryRole && (
                         <InvoiceDialog closure={closure} trigger={
-                          <Button size="sm" variant="ghost" title="Invoice"><FileText className="w-4 h-4" /></Button>
+                          <Button size="icon" variant="ghost" className="h-7 w-7" title="Invoice"><FileText className="w-3.5 h-3.5" /></Button>
                         } />
                       )}
                       {!isDeliveryRole && (
                         <EmailComposer 
                           defaultTo={closure.client_email || ''} closureId={closure.id}
-                          trigger={<Button size="sm" variant="ghost" title="Send Email"><Mail className="w-4 h-4" /></Button>}
+                          trigger={<Button size="icon" variant="ghost" className="h-7 w-7" title="Send Email"><Mail className="w-3.5 h-3.5" /></Button>}
                         />
                       )}
                       {canAssignDelivery && closure.payment_status === 'received' && !closure.delivery_owner_id && (
@@ -256,17 +256,16 @@ const Closures: React.FC = () => {
                         <StatusBadge status="Delivery Assigned" variant="success" />
                       )}
                       {!isDeliveryRole && (
-                        <Button size="sm" variant="ghost" onClick={() => setEditingClosure(closure)} title="Edit">
-                          <Pencil className="w-4 h-4" />
+                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setEditingClosure(closure)} title="Edit">
+                          <Pencil className="w-3.5 h-3.5" />
                         </Button>
                       )}
                       {role === 'admin' && closure.payment_status !== 'received' && (
                         <Button
-                          size="sm" variant="ghost"
-                          className="text-destructive hover:text-destructive"
+                          size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive"
                           onClick={() => setDeletingClosure(closure)} title="Delete Deal"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5" />
                         </Button>
                       )}
                     </div>
@@ -286,7 +285,7 @@ const Closures: React.FC = () => {
       )}
 
       {!isLoading && (
-        <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
+        <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
           <span>Showing {filteredClosures.length} of {totalFiltered} filtered ({closures?.length || 0} total)</span>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" disabled={filters.state.page <= 1} onClick={() => filters.setPage(filters.state.page - 1)}>Previous</Button>
