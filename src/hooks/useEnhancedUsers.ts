@@ -167,11 +167,13 @@ export const useEnhancedUsers = () => {
         .eq('id', id);
       if (error) throw error;
 
-      // Update role if provided — use upsert to handle missing rows
+      // Update role if provided — delete non-super_admin roles and insert new one
       if (updates.role) {
+        // Remove existing roles (but preserve super_admin if present)
+        await supabase.from('user_roles').delete().eq('user_id', id).neq('role', 'super_admin' as any);
         const { error: roleError } = await supabase
           .from('user_roles')
-          .upsert({ user_id: id, role: updates.role as any }, { onConflict: 'user_id' });
+          .insert({ user_id: id, role: updates.role as any });
         if (roleError) throw roleError;
       }
     },
