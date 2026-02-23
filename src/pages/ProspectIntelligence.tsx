@@ -26,7 +26,7 @@ import { useAuth } from '@/contexts/AuthContext';
 
 const ProspectIntelligence: React.FC = () => {
   const { role } = useAuth();
-  const isAdmin = role === 'admin' || role === 'branch_manager';
+  const isAdmin = role === 'admin' || role === 'branch_manager' || role === 'sales_manager';
 
   // ── Intelligence Engine state ──────────────────────────────────────────────
   const [activeTab, setActiveTab] = useState('intelligence');

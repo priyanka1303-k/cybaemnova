@@ -24,7 +24,7 @@ export const AssignedUsersSection: React.FC<AssignedUsersSectionProps> = ({ enti
   const { assignments, assignUser, removeAssignment } = useEntityAssignments(entityType, entityId);
   const { salesUsers, deliveryUsers } = useUsers();
   const { role } = useAuth();
-  const isAdmin = role === 'admin' || role === 'branch_manager';
+  const isAdmin = role === 'admin' || role === 'branch_manager' || role === 'sales_manager';
 
   const allUsers = [...salesUsers, ...deliveryUsers].filter(
     (u, i, arr) => arr.findIndex(x => x.id === u.id) === i

@@ -42,7 +42,7 @@ const Closures: React.FC = () => {
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
 
   const isDeliveryRole = role === 'delivery';
-  const canAssignDelivery = role === 'admin' || role === 'branch_manager' || role === 'sales_executive';
+  const canAssignDelivery = role === 'admin' || role === 'branch_manager' || role === 'sales_executive' || role === 'sales_manager';
 
   const filters = useTableFilters({
     defaultSort: { field: 'created_at', direction: 'desc' },

@@ -31,7 +31,7 @@ const IncentiveTrackingDashboard: React.FC = () => {
     approveIncentive, rejectIncentive, markAsPaid, createApprovalRequest, approvals, isLoading } = useIncentiveEngine();
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
-  const canManage = role === 'admin' || role === 'branch_manager';
+  const canManage = role === 'admin' || role === 'branch_manager' || role === 'sales_manager';
 
   const visibleRecords = canManage
     ? trackingRecords
