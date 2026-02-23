@@ -19651,6 +19651,7 @@ export type Database = {
         | "founder"
         | "accounts"
         | "lead_partner"
+        | "tenant_admin"
       backup_status: "pending" | "in_progress" | "completed" | "failed"
       backup_type: "manual" | "scheduled"
       badge_type:
@@ -20057,6 +20058,7 @@ export const Constants = {
         "founder",
         "accounts",
         "lead_partner",
+        "tenant_admin",
       ],
       backup_status: ["pending", "in_progress", "completed", "failed"],
       backup_type: ["manual", "scheduled"],
