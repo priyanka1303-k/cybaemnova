@@ -8,9 +8,16 @@ type BadgeVariant = 'success' | 'warning' | 'destructive' | 'primary' | 'muted';
 /** Lead call status */
 export const getCallStatusVariant = (status: string): BadgeVariant => {
   switch (status) {
+    case 'won':
     case 'closed':       return 'success';
+    case 'qualified':
     case 'interested':   return 'primary';
-    case 'call_back':    return 'warning';
+    case 'new':
+    case 'contacted':
+    case 'call_back':
+    case 'follow_up':
+    case 'proposal_sent':
+    case 'negotiation':  return 'warning';
     case 'lost':         return 'destructive';
     case 'not_connected':
     default:             return 'muted';
