@@ -118,7 +118,7 @@ const ChatPanel: React.FC = () => {
   return (
     <>
       {/* Compact Chat Widget */}
-      <div className="fixed bottom-6 right-6 w-[360px] h-[480px] bg-card border rounded-lg shadow-xl z-50 flex flex-col animate-scale-in overflow-hidden">
+      <div className="fixed bottom-0 right-0 w-full h-[100dvh] sm:bottom-6 sm:right-6 sm:w-[360px] sm:h-[480px] bg-card border rounded-none sm:rounded-lg shadow-xl z-50 flex flex-col animate-scale-in overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-3 py-2 border-b bg-muted/30">
           <div className="flex items-center gap-2">

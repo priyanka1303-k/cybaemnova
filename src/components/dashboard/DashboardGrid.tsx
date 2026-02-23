@@ -115,9 +115,9 @@ export const DashboardGrid: React.FC = () => {
     });
   }, [activeWidgets, currentLayout.positions]);
 
-  const cols = width >= 900 ? 12 : width >= 600 ? 8 : width >= 400 ? 6 : 4;
-  const rowHeight = isCompact ? 40 : 50;
-  const margin: [number, number] = isCompact ? [8, 8] : [12, 12];
+  const cols = width >= 1024 ? 12 : width >= 768 ? 8 : width >= 480 ? 6 : 4;
+  const rowHeight = isCompact ? 40 : (width < 640 ? 45 : 50);
+  const margin: [number, number] = isCompact ? [6, 6] : (width < 640 ? [8, 8] : [12, 12]);
 
   const handleLayoutChange = useCallback((layout: Layout) => {
     setCurrentLayout(prev => {

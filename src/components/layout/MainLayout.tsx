@@ -26,6 +26,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { VoiceCommandButton } from '@/components/voice/VoiceCommandButton';
 import { DailyActionPlanner } from '@/components/planner/DailyActionPlanner';
 import { MobileQuickActionBar } from '@/components/mobile/MobileQuickActionBar';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -36,6 +37,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
   const { user, role, isActive, lifecycleState, loading } = useAuth();
   const { helpModalOpen, setHelpModalOpen } = useKeyboardShortcuts();
   const [plannerOpen, setPlannerOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   if (loading) {
     return (
@@ -49,15 +51,13 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
     return <Navigate to="/auth" replace />;
   }
 
-  // Super Admin should use their dedicated layout
   if (role === 'super_admin') {
     return <Navigate to="/super-admin" replace />;
   }
 
-  // Block deactivated users
   if (!isActive) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="text-center p-8">
           <h1 className="text-2xl font-bold text-destructive mb-2">Account Deactivated</h1>
           <p className="text-muted-foreground">Your account has been deactivated. Please contact your administrator.</p>
@@ -70,27 +70,14 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
     return <Navigate to="/dashboard" replace />;
   }
 
-  // Lifecycle state warnings
   const getLifecycleWarning = () => {
     switch (lifecycleState) {
       case 'on_pip':
-        return {
-          message: 'You are currently on a Performance Improvement Plan. Some features may be restricted.',
-          icon: AlertTriangle,
-          variant: 'warning' as const
-        };
+        return { message: 'You are currently on a Performance Improvement Plan.', icon: AlertTriangle, variant: 'warning' as const };
       case 'notice_period':
-        return {
-          message: 'You are in your notice period. New ownership assignments are disabled.',
-          icon: Clock,
-          variant: 'secondary' as const
-        };
+        return { message: 'You are in your notice period.', icon: Clock, variant: 'secondary' as const };
       case 'onboarding':
-        return {
-          message: 'Welcome! Complete your profile setup for full access.',
-          icon: null,
-          variant: 'default' as const
-        };
+        return { message: 'Welcome! Complete your profile setup.', icon: null, variant: 'default' as const };
       default:
         return null;
     }
@@ -101,60 +88,52 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
   return (
     <div className="min-h-screen bg-background">
       <Sidebar />
-      <main className="ml-64 min-h-screen max-md:ml-0">
+      <main className={`min-h-screen transition-all duration-200 ${isMobile ? 'ml-0' : 'ml-64'}`}>
         <SubscriptionStatusBanner />
-        <div className="flex items-center justify-between p-4 border-b border-border">
-          {lifecycleWarning && (
-            <div className="flex items-center gap-2">
-              {lifecycleWarning.icon && <lifecycleWarning.icon className="h-4 w-4 text-warning" />}
-              <Badge variant={lifecycleWarning.variant === 'warning' ? 'destructive' : lifecycleWarning.variant}>
+        {/* Header */}
+        <div className={`flex items-center justify-between border-b border-border ${isMobile ? 'p-2 pl-14' : 'p-4'}`}>
+          {lifecycleWarning ? (
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              {lifecycleWarning.icon && <lifecycleWarning.icon className="h-4 w-4 text-warning flex-shrink-0" />}
+              <Badge variant={lifecycleWarning.variant === 'warning' ? 'destructive' : lifecycleWarning.variant} className="truncate text-xs">
                 {lifecycleWarning.message}
               </Badge>
             </div>
+          ) : (
+            <div />
           )}
-          {!lifecycleWarning && <div />}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 md:gap-2 flex-shrink-0">
             <GlobalSearchTrigger />
             
-            {/* AI Daily Planner Button */}
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-9 w-9"
-                    onClick={() => setPlannerOpen(true)}
-                  >
-                    <Sparkles className="h-4 w-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>AI Daily Planner</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            {/* Hide less critical buttons on mobile */}
+            {!isMobile && (
+              <>
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setPlannerOpen(true)}>
+                        <Sparkles className="h-4 w-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent><p>AI Daily Planner</p></TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+                
+                <VoiceCommandButton />
+                
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setHelpModalOpen(true)}>
+                        <Keyboard className="h-4 w-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent><p>Keyboard Shortcuts (⌘/)</p></TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </>
+            )}
             
-            {/* Voice Commands */}
-            <VoiceCommandButton />
-            
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-9 w-9"
-                    onClick={() => setHelpModalOpen(true)}
-                  >
-                    <Keyboard className="h-4 w-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Keyboard Shortcuts (⌘/)</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
             <AIAlertCenter />
             <NotificationBell />
             <DropdownMenu>
@@ -169,7 +148,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuLabel>
-                  <div className="text-sm font-medium">{user?.email}</div>
+                  <div className="text-sm font-medium truncate">{user?.email}</div>
                   <div className="text-xs text-muted-foreground capitalize">{role?.replace('_', ' ')}</div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -183,7 +162,8 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
             </DropdownMenu>
           </div>
         </div>
-        <div className="p-6 lg:p-8 animate-fade-in">
+        {/* Content */}
+        <div className={`animate-fade-in ${isMobile ? 'p-3 pb-20' : 'p-6 lg:p-8'}`}>
           {children}
         </div>
         <GlobalSearchDialog />

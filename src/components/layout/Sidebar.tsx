@@ -1,33 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { 
-  LayoutDashboard, 
-  Users, 
-  Handshake, 
-  Clock, 
-  TrendingUp, 
-  Award,
-  LogOut,
-  Globe,
-  MessageSquare,
-  Plug,
-  BarChart3,
-  Building2,
-  FileText,
-  Settings,
-  PhoneCall,
-  Link2,
-  ClipboardList,
-  UserCircle,
-  CheckSquare,
-  FolderOpen,
-  Headphones,
-  Brain,
-  Zap,
-  CreditCard,
-  FolderKanban,
-  Timer,
-  ChevronDown,
+  LayoutDashboard, Users, Handshake, Clock, TrendingUp, Award,
+  LogOut, Globe, MessageSquare, Plug, BarChart3, Building2, FileText,
+  Settings, PhoneCall, Link2, ClipboardList, UserCircle, CheckSquare,
+  FolderOpen, Headphones, Brain, Zap, CreditCard, FolderKanban, Timer,
+  ChevronDown, Menu, X,
   type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -36,6 +14,9 @@ import { useAIAccessControl } from '@/hooks/useAIAccessControl';
 import { cn } from '@/lib/utils';
 import ModeSwitcher from './ModeSwitcher';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface NavItem {
   path: string;
@@ -50,7 +31,6 @@ interface NavGroup {
   items: NavItem[];
 }
 
-// Grouped navigation structure
 const navGroups: NavGroup[] = [
   {
     label: 'Sales',
@@ -103,7 +83,6 @@ const navGroups: NavGroup[] = [
   },
 ];
 
-// Flat list for role-based defaults
 const allNavItems: NavItem[] = navGroups.flatMap(g => g.items);
 
 const defaultNavByRole: Record<string, string[]> = {
@@ -120,36 +99,25 @@ const Sidebar: React.FC = () => {
   const { role, signOut, user } = useAuth();
   const { roles, moduleAccess, hasModuleAccess, isLoading } = useAccessControl();
   const { hasAIProspectingAccess, hasAIResearchAccess, isLoading: aiAccessLoading } = useAIAccessControl();
+  const isMobile = useIsMobile();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const isActive = (path: string) => location.pathname === path;
 
   const isItemVisible = (item: NavItem): boolean => {
-    if (role === 'admin') {
-      return true;
-    }
-
-    // SECURITY: Lead Partner can only see leads
-    if (role === 'lead_partner') {
-      return item.path === '/leads';
-    }
-
-    // SECURITY: Hide clients from non-admin
+    if (role === 'admin') return true;
+    if (role === 'lead_partner') return item.path === '/leads';
     if (item.path === '/clients') return false;
-
-    // AI access control
     if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();
     if (item.path === '/ai-prospects') return !aiAccessLoading && hasAIProspectingAccess();
-
     if (isLoading || !roles.length || !moduleAccess.length) {
       const defaultPaths = defaultNavByRole[role || 'sales_executive'] || defaultNavByRole.sales_executive;
       return defaultPaths.includes(item.path);
     }
-
     if (item.moduleKey) return hasModuleAccess(item.moduleKey);
     return true;
   };
 
-  // Determine which groups have active routes (auto-open)
   const getGroupsWithActiveRoute = () => {
     const active = new Set<string>();
     navGroups.forEach(g => {
@@ -160,7 +128,6 @@ const Sidebar: React.FC = () => {
 
   const activeGroups = getGroupsWithActiveRoute();
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => {
-    // Default: open group with active route, or Sales
     const initial = new Set(activeGroups);
     if (initial.size === 0) initial.add('Sales');
     return initial;
@@ -175,8 +142,12 @@ const Sidebar: React.FC = () => {
     });
   };
 
-  return (
-    <aside className="sidebar-container fixed left-0 top-0 h-screen w-64 bg-sidebar flex flex-col z-50 transition-colors duration-200 max-md:hidden">
+  const handleNavClick = () => {
+    if (isMobile) setMobileOpen(false);
+  };
+
+  const sidebarContent = (
+    <div className="flex flex-col h-full">
       {/* Header */}
       <div className="px-5 py-4 border-b border-sidebar-border">
         <div className="flex items-center gap-2.5 mb-3">
@@ -191,51 +162,35 @@ const Sidebar: React.FC = () => {
         {role === 'admin' && <ModeSwitcher />}
       </div>
 
-      {/* Dashboard link (always visible) */}
+      {/* Dashboard link */}
       <div className="px-3 pt-3 pb-1">
         <Link
           to="/dashboard"
-          className={cn(
-            'sidebar-link',
-            isActive('/dashboard') && 'sidebar-link-active'
-          )}
+          onClick={handleNavClick}
+          className={cn('sidebar-link', isActive('/dashboard') && 'sidebar-link-active')}
         >
           <LayoutDashboard className="w-4 h-4" />
           <span className="text-sm font-medium">Dashboard</span>
         </Link>
       </div>
 
-      {/* Lead Partner: simplified direct links */}
+      {/* Navigation */}
       {role === 'lead_partner' ? (
         <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto">
-          <Link
-            to="/leads"
-            className={cn(
-              'sidebar-link',
-              isActive('/leads') && 'sidebar-link-active'
-            )}
-          >
+          <Link to="/leads" onClick={handleNavClick} className={cn('sidebar-link', isActive('/leads') && 'sidebar-link-active')}>
             <ClipboardList className="w-4 h-4" />
             <span className="text-sm font-medium">My Leads</span>
           </Link>
-          <Link
-            to="/leads?action=add"
-            className={cn(
-              'sidebar-link',
-              location.search === '?action=add' && isActive('/leads') && 'sidebar-link-active'
-            )}
-          >
+          <Link to="/leads?action=add" onClick={handleNavClick} className={cn('sidebar-link', location.search === '?action=add' && isActive('/leads') && 'sidebar-link-active')}>
             <FileText className="w-4 h-4" />
             <span className="text-sm font-medium">Add Lead</span>
           </Link>
         </nav>
       ) : (
-        /* Grouped Navigation */
         <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto">
           {navGroups.map(group => {
             const visibleItems = group.items.filter(isItemVisible);
             if (visibleItems.length === 0) return null;
-
             const isOpen = openGroups.has(group.label);
             const hasActiveChild = visibleItems.some(i => isActive(i.path));
 
@@ -243,28 +198,21 @@ const Sidebar: React.FC = () => {
               <Collapsible key={group.label} open={isOpen} onOpenChange={() => toggleGroup(group.label)}>
                 <CollapsibleTrigger className={cn(
                   'flex items-center justify-between w-full px-3 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors',
-                  hasActiveChild
-                    ? 'text-sidebar-primary'
-                    : 'text-sidebar-foreground/50 hover:text-sidebar-foreground/80'
+                  hasActiveChild ? 'text-sidebar-primary' : 'text-sidebar-foreground/50 hover:text-sidebar-foreground/80'
                 )}>
                   <div className="flex items-center gap-2">
                     <group.icon className="w-3.5 h-3.5" />
                     <span>{group.label}</span>
                   </div>
-                  <ChevronDown className={cn(
-                    'w-3 h-3 transition-transform duration-200',
-                    isOpen && 'rotate-180'
-                  )} />
+                  <ChevronDown className={cn('w-3 h-3 transition-transform duration-200', isOpen && 'rotate-180')} />
                 </CollapsibleTrigger>
                 <CollapsibleContent className="space-y-0.5 pb-1">
                   {visibleItems.map(item => (
                     <Link
                       key={item.path}
                       to={item.path}
-                      className={cn(
-                        'sidebar-link pl-8 py-1.5 text-sm',
-                        isActive(item.path) && 'sidebar-link-active'
-                      )}
+                      onClick={handleNavClick}
+                      className={cn('sidebar-link pl-8 py-1.5 text-sm', isActive(item.path) && 'sidebar-link-active')}
                     >
                       <item.icon className="w-4 h-4" />
                       <span className="font-medium">{item.label}</span>
@@ -279,13 +227,7 @@ const Sidebar: React.FC = () => {
 
       {/* Footer */}
       <div className="px-3 py-3 border-t border-sidebar-border">
-        <Link
-          to="/profile"
-          className={cn(
-            'sidebar-link mb-1',
-            isActive('/profile') && 'sidebar-link-active'
-          )}
-        >
+        <Link to="/profile" onClick={handleNavClick} className={cn('sidebar-link mb-1', isActive('/profile') && 'sidebar-link-active')}>
           <UserCircle className="w-4 h-4" />
           <span className="text-sm font-medium">My Profile</span>
         </Link>
@@ -293,14 +235,39 @@ const Sidebar: React.FC = () => {
           <p className="text-[11px] text-sidebar-foreground/50 truncate">{user?.email}</p>
           <p className="text-[11px] text-sidebar-primary capitalize">{role?.replace('_', ' ')}</p>
         </div>
-        <button
-          onClick={signOut}
-          className="sidebar-link w-full text-sidebar-foreground/50 hover:text-destructive text-sm"
-        >
+        <button onClick={signOut} className="sidebar-link w-full text-sidebar-foreground/50 hover:text-destructive text-sm">
           <LogOut className="w-4 h-4" />
           <span className="font-medium">Sign Out</span>
         </button>
       </div>
+    </div>
+  );
+
+  // Mobile: Sheet-based sidebar
+  if (isMobile) {
+    return (
+      <>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="fixed top-3 left-3 z-50 h-10 w-10 md:hidden bg-background/80 backdrop-blur-sm shadow-sm border border-border"
+          onClick={() => setMobileOpen(true)}
+        >
+          <Menu className="h-5 w-5" />
+        </Button>
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetContent side="left" className="w-[280px] p-0 bg-sidebar text-sidebar-foreground border-sidebar-border">
+            {sidebarContent}
+          </SheetContent>
+        </Sheet>
+      </>
+    );
+  }
+
+  // Desktop: Fixed sidebar
+  return (
+    <aside className="sidebar-container fixed left-0 top-0 h-screen w-64 bg-sidebar flex flex-col z-50 transition-colors duration-200">
+      {sidebarContent}
     </aside>
   );
 };
