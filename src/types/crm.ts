@@ -1,4 +1,8 @@
-export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner';
+export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner' | 'tenant_admin';
+
+/** Helper: Check if a role has manager-level access */
+export const isManagerRole = (role: AppRole | string | null): boolean =>
+  role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'tenant_admin';
 
 export type LeadSource = 'google_ads' | 'meta' | 'telecalling' | 'whatsapp' | 'referral' | 'calling';
 
@@ -163,6 +167,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   founder: 'Founder',
   accounts: 'Accounts',
   lead_partner: 'Lead Partner',
+  tenant_admin: 'Tenant Admin',
 };
 
 /** Roles visible to tenants — excludes platform-level super_admin */
@@ -176,6 +181,7 @@ export const TENANT_ROLE_LABELS: Partial<Record<AppRole, string>> = {
   founder: 'Founder',
   accounts: 'Accounts',
   lead_partner: 'Lead Partner',
+  tenant_admin: 'Tenant Admin',
 };
 
 // WEBSITE_PRICE removed - amount must be user-entered

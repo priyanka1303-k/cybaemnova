@@ -1,4 +1,5 @@
 import { useAuth } from '@/contexts/AuthContext';
+import { isManagerRole } from '@/types/crm';
 
 /**
  * Hook to determine ownership-based access controls
@@ -8,10 +9,10 @@ export const useOwnershipAccess = () => {
   const { user, role } = useAuth();
 
   // Check if user can view ALL data (not just assigned)
-  const canViewAllData = role === 'admin' || role === 'branch_manager';
+  const canViewAllData = isManagerRole(role);
   
   // Check if user is a founder (same access as admin for viewing)
-  const isFounder = role === 'admin'; // Founder role maps to admin
+  const isFounder = role === 'admin' || role === 'founder';
   
   // Check if user is branch manager
   const isBranchManager = role === 'branch_manager';
@@ -25,17 +26,20 @@ export const useOwnershipAccess = () => {
   // Check if user is lead partner
   const isLeadPartner = role === 'lead_partner';
   
+  // Check if user is sales manager
+  const isSalesManager = role === 'sales_manager';
+  
   // Check if user can export data
-  const canExportData = role === 'admin';
+  const canExportData = role === 'admin' || role === 'tenant_admin';
   
   // Check if user can see revenue amounts
-  const canSeeRevenue = role === 'admin' || role === 'branch_manager';
+  const canSeeRevenue = isManagerRole(role);
   
   // Check if user can see global performance (leaderboard)
   const canSeeLeaderboard = true; // Everyone can see leaderboard
   
   // Check if user can see detailed client information
-  const canSeeAllClients = role === 'admin';
+  const canSeeAllClients = isManagerRole(role);
   
   // Get page title based on role
   const getLeadsPageTitle = () => {
@@ -60,6 +64,7 @@ export const useOwnershipAccess = () => {
     isSalesExecutive,
     isDelivery,
     isLeadPartner,
+    isSalesManager,
     canExportData,
     canSeeRevenue,
     canSeeLeaderboard,

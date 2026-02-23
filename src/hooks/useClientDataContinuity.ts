@@ -252,7 +252,7 @@ export const useClientDataContinuity = () => {
     },
   });
 
-  const canApproveUpdates = role === 'admin' || role === 'branch_manager';
+  const canApproveUpdates = role === 'admin' || role === 'branch_manager' || role === 'sales_manager';
 
   return {
     pendingRequests,

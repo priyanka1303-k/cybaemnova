@@ -270,7 +270,7 @@ const TeamDirectory: React.FC = () => {
                   <SelectItem value="delivery">Delivery</SelectItem>
                 </SelectContent>
               </Select>
-              {(role === 'admin' || role === 'branch_manager') && branches.length > 0 && (
+              {(role === 'admin' || role === 'branch_manager' || role === 'sales_manager') && branches.length > 0 && (
                 <Select value={branchFilter} onValueChange={setBranchFilter}>
                   <SelectTrigger className="w-full md:w-48">
                     <SelectValue placeholder="Filter by branch" />
@@ -359,7 +359,7 @@ const TeamDirectory: React.FC = () => {
                     </div>
 
                     {/* Profile Completion (visible to admin/manager) */}
-                    {(role === 'admin' || role === 'branch_manager') && (
+                    {(role === 'admin' || role === 'branch_manager' || role === 'sales_manager') && (
                       <div className="mt-4">
                         <div className="flex items-center justify-between text-xs mb-1">
                           <span className="text-muted-foreground">Profile</span>

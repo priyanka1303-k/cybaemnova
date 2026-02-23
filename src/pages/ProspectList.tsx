@@ -45,7 +45,7 @@ const ProspectList: React.FC = () => {
   const { callLists, isLoading: listsLoading } = useCallLists();
   const { prospects, isLoading: prospectsLoading } = useProspects(selectedListId || undefined);
 
-  const isAdmin = role === 'admin' || role === 'branch_manager';
+  const isAdmin = role === 'admin' || role === 'branch_manager' || role === 'sales_manager';
 
   // Calculate stats
   const stats = {

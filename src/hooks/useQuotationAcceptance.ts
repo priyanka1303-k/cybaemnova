@@ -217,8 +217,8 @@ export const useQuotationAcceptance = (quotationId?: string) => {
     return `${window.location.origin}/client/accept/${token}`;
   };
 
-  const canSendForAcceptance = role === 'admin' || role === 'branch_manager' || role === 'sales_executive';
-  const canOverride = role === 'admin' || role === 'branch_manager';
+  const canSendForAcceptance = role === 'admin' || role === 'branch_manager' || role === 'sales_executive' || role === 'sales_manager';
+  const canOverride = role === 'admin' || role === 'branch_manager' || role === 'sales_manager';
 
   return {
     acceptance,
