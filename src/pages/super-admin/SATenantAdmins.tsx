@@ -310,12 +310,15 @@ const SATenantAdmins: React.FC = () => {
                 <Select value={form.role} onValueChange={v => setForm({ ...form, role: v })}>
                   <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="tenant_admin">Tenant Admin</SelectItem>
                     <SelectItem value="admin">Admin</SelectItem>
                     <SelectItem value="sales_executive">Sales Executive</SelectItem>
+                    <SelectItem value="sales_manager">Sales Manager</SelectItem>
                     <SelectItem value="delivery">Delivery</SelectItem>
                     <SelectItem value="branch_manager">Branch Manager</SelectItem>
                     <SelectItem value="founder">Founder</SelectItem>
                     <SelectItem value="accounts">Accounts</SelectItem>
+                    <SelectItem value="lead_partner">Lead Partner</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -338,12 +341,15 @@ const SATenantAdmins: React.FC = () => {
                 <Select value={form.role} onValueChange={v => setForm({ ...form, role: v })}>
                   <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="tenant_admin">Tenant Admin</SelectItem>
                     <SelectItem value="admin">Admin</SelectItem>
                     <SelectItem value="sales_executive">Sales Executive</SelectItem>
+                    <SelectItem value="sales_manager">Sales Manager</SelectItem>
                     <SelectItem value="delivery">Delivery</SelectItem>
                     <SelectItem value="branch_manager">Branch Manager</SelectItem>
                     <SelectItem value="founder">Founder</SelectItem>
                     <SelectItem value="accounts">Accounts</SelectItem>
+                    <SelectItem value="lead_partner">Lead Partner</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
