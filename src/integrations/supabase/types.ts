@@ -19683,6 +19683,13 @@ export type Database = {
         | "call_back"
         | "closed"
         | "lost"
+        | "new"
+        | "contacted"
+        | "qualified"
+        | "follow_up"
+        | "proposal_sent"
+        | "negotiation"
+        | "won"
       call_type: "cold_call" | "follow_up" | "reference"
       card_style: "flat" | "elevated"
       clear_scope: "transactional" | "full_reset"
@@ -20095,6 +20102,13 @@ export const Constants = {
         "call_back",
         "closed",
         "lost",
+        "new",
+        "contacted",
+        "qualified",
+        "follow_up",
+        "proposal_sent",
+        "negotiation",
+        "won",
       ],
       call_type: ["cold_call", "follow_up", "reference"],
       card_style: ["flat", "elevated"],

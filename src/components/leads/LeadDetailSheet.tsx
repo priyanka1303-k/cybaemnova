@@ -90,7 +90,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               <Pencil className="w-4 h-4 mr-2" />
               Edit
             </Button>
-            {lead.call_status !== 'closed' && lead.call_status !== 'lost' && (
+            {lead.call_status !== 'closed' && lead.call_status !== 'won' && lead.call_status !== 'lost' && (
               <Button size="sm" onClick={onConvert}>
                 <ArrowRightCircle className="w-4 h-4 mr-2" />
                 Convert to Deal
