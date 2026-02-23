@@ -9,6 +9,7 @@ export const useClosures = () => {
 
   const { data: closures = [], isLoading, error } = useQuery({
     queryKey: ['closures'],
+    enabled: true,
     queryFn: async () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');

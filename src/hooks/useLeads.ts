@@ -10,6 +10,7 @@ export const useLeads = () => {
 
   const { data: leads = [], isLoading, error } = useQuery({
     queryKey: ['leads', role],
+    enabled: !!role,
     queryFn: async () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
