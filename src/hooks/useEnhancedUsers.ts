@@ -167,12 +167,11 @@ export const useEnhancedUsers = () => {
         .eq('id', id);
       if (error) throw error;
 
-      // Update role if provided
+      // Update role if provided — use upsert to handle missing rows
       if (updates.role) {
         const { error: roleError } = await supabase
           .from('user_roles')
-          .update({ role: updates.role as any })
-          .eq('user_id', id);
+          .upsert({ user_id: id, role: updates.role as any }, { onConflict: 'user_id' });
         if (roleError) throw roleError;
       }
     },
