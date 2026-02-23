@@ -187,13 +187,13 @@ const Leads: React.FC = () => {
 
   return (
     <MainLayout allowedRoles={['admin', 'sales_executive', 'branch_manager', 'lead_partner']}>
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex justify-between items-center mb-2">
         <div>
-          <h1 className="page-header flex items-center gap-2">
+          <h1 className="text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
             {getLeadsPageTitle()}
-            {!canViewAllData && <Lock className="w-4 h-4 text-muted-foreground" />}
+            {!canViewAllData && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
           </h1>
-          <p className="page-subtitle">
+          <p className="text-sm text-muted-foreground">
             {canViewAllData ? 'Manage all sales leads' : 'Leads assigned to you'}
           </p>
         </div>
@@ -201,11 +201,11 @@ const Leads: React.FC = () => {
       </div>
 
       {/* Smart Filters */}
-      <div className="mb-3">
+      <div className="mb-2">
         <SmartFilterBar filters={smartFilters} />
       </div>
 
-      <div className="mb-4">
+      <div className="mb-2">
         <UnifiedListToolbar
           filters={filters}
           filterConfigs={filterConfigs}
@@ -218,7 +218,7 @@ const Leads: React.FC = () => {
       {isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
       ) : (
-        <div className="bg-card border rounded-xl overflow-hidden">
+        <div className="bg-card border rounded-lg overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>

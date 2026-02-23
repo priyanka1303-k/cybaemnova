@@ -130,19 +130,19 @@ const Closures: React.FC = () => {
 
   return (
     <MainLayout allowedRoles={['admin', 'sales_executive', 'delivery', 'branch_manager']}>
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex justify-between items-center mb-2">
         <div>
-          <h1 className="page-header">Closures</h1>
-          <p className="page-subtitle">Track your closed deals</p>
+          <h1 className="text-xl font-bold text-foreground tracking-tight">Closures</h1>
+          <p className="text-sm text-muted-foreground">Track your closed deals</p>
         </div>
         {!isDeliveryRole && <AddClosureDialog />}
       </div>
 
-      <div className="mb-3">
+      <div className="mb-2">
         <SmartFilterBar filters={smartFilters} />
       </div>
 
-      <div className="mb-4">
+      <div className="mb-2">
         <UnifiedListToolbar
           filters={filters}
           filterConfigs={filterConfigs}
@@ -155,7 +155,7 @@ const Closures: React.FC = () => {
       {isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
       ) : (
-        <div className="bg-card border rounded-xl overflow-hidden">
+        <div className="bg-card border rounded-lg overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>

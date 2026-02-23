@@ -163,7 +163,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
           </div>
         </div>
         {/* Content */}
-        <div className={`flex-1 overflow-y-auto animate-fade-in ${isMobile ? 'p-3 pb-20' : 'p-6 lg:p-8'}`}>
+        <div className={`flex-1 overflow-y-auto animate-fade-in ${isMobile ? 'p-3 pb-20' : 'p-4 lg:p-6'}`}>
           {children}
         </div>
         <GlobalSearchDialog />
