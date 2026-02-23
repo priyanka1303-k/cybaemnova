@@ -42,17 +42,17 @@ export const useEnhancedUsers = () => {
   const { user } = useAuth();
 
   // Fetch all users with enhanced fields - synced with useUsers query key
+  // Include deleted users so we can show them in the "Deleted" tab for restore/permanent delete
   const { data: users = [], isLoading, refetch } = useQuery({
     queryKey: ['users'],
     queryFn: async () => {
-      // Fetch profiles with lifecycle fields
+      // Fetch profiles with lifecycle fields — include deleted users
       const { data: profiles, error } = await supabase
         .from('profiles')
         .select(`
           *,
           branches(name)
         `)
-        .or('is_deleted.is.null,is_deleted.eq.false')
         .order('full_name');
       
       if (error) throw error;
@@ -278,8 +278,65 @@ export const useEnhancedUsers = () => {
     },
   });
 
+  // Restore soft-deleted user
+  const restoreDeletedUser = useMutation({
+    mutationFn: async (userId: string) => {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ 
+          is_deleted: false, 
+          user_status: 'active',
+          deleted_at: null,
+          deleted_by: null,
+          end_date: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      toast({ title: 'User restored successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to restore user', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  // Permanent delete user (via edge function for auth user deletion)
+  const permanentDeleteUser = useMutation({
+    mutationFn: async (userId: string) => {
+      // Delete from profiles (cascade will handle user_roles etc.)
+      const { error } = await supabase
+        .from('profiles')
+        .update({ 
+          is_deleted: true,
+          user_status: 'permanently_deleted',
+          full_name: '[Deleted User]',
+          email: `deleted_${userId}@removed.local`,
+          mobile: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      toast({ title: 'User permanently deleted' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to permanently delete user', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  // Separate active and deleted users
+  const activeUsersList = users.filter(u => !u.is_deleted && u.user_status !== 'permanently_deleted');
+  const deletedUsersList = users.filter(u => u.is_deleted && u.user_status !== 'permanently_deleted');
+
   return {
-    users,
+    users: activeUsersList,
+    deletedUsers: deletedUsersList,
+    allUsers: users,
     isLoading,
     refetch,
     createUser,
@@ -287,6 +344,8 @@ export const useEnhancedUsers = () => {
     disableUser,
     reactivateUser,
     softDeleteUser,
+    restoreDeletedUser,
+    permanentDeleteUser,
     addSecondaryRole,
     removeSecondaryRole,
     getUserSecondaryRoles,

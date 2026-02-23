@@ -12,7 +12,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useEnhancedUsers, EnhancedUser } from '@/hooks/useEnhancedUsers';
 import { useAccessControl } from '@/hooks/useAccessControl';
 import { useTeamManagement } from '@/hooks/useTeamManagement';
-import { Plus, MoreVertical, Loader2, Search, UserCheck, UserX, Trash2, RefreshCw, Edit, AlertCircle, KeyRound, Eye, EyeOff } from 'lucide-react';
+import { Plus, MoreVertical, Loader2, Search, UserCheck, UserX, Trash2, RefreshCw, Edit, AlertCircle, KeyRound, Eye, EyeOff, RotateCcw, XCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -59,7 +59,7 @@ const validateUserForm = (user: {
 };
 
 export const UserManagementTab: React.FC = () => {
-  const { users, isLoading, createUser, updateUser, disableUser, reactivateUser, softDeleteUser, refetch } = useEnhancedUsers();
+  const { users, deletedUsers, isLoading, createUser, updateUser, disableUser, reactivateUser, softDeleteUser, restoreDeletedUser, permanentDeleteUser, refetch } = useEnhancedUsers();
   const { activeRoles } = useAccessControl();
   useTeamManagement();
 
@@ -81,12 +81,15 @@ export const UserManagementTab: React.FC = () => {
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [restoreDialogOpen, setRestoreDialogOpen] = useState(false);
+  const [permanentDeleteDialogOpen, setPermanentDeleteDialogOpen] = useState(false);
   const [resetPasswordDialogOpen, setResetPasswordDialogOpen] = useState(false);
   const [resetPasswordValue, setResetPasswordValue] = useState('');
   const [resetPasswordConfirm, setResetPasswordConfirm] = useState('');
   const [showResetPassword, setShowResetPassword] = useState(false);
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [selectedUser, setSelectedUser] = useState<EnhancedUser | null>(null);
+  const [viewMode, setViewMode] = useState<'active' | 'deleted'>('active');
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   
   const [newUser, setNewUser] = useState({
@@ -107,13 +110,15 @@ export const UserManagementTab: React.FC = () => {
     [users]
   );
 
-  const filteredUsers = useMemo(() => users.filter(user => {
+  const displayUsers = viewMode === 'deleted' ? deletedUsers : users;
+  
+  const filteredUsers = useMemo(() => displayUsers.filter(user => {
     const matchesSearch = user.full_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.email?.toLowerCase().includes(searchQuery.toLowerCase());
     const userStatus = user.user_status || (user.is_active === false ? 'disabled' : 'active');
     const matchesStatus = statusFilter === 'all' || userStatus === statusFilter;
     return matchesSearch && matchesStatus;
-  }), [users, searchQuery, statusFilter]);
+  }), [displayUsers, searchQuery, statusFilter]);
 
   const handleCreateUser = async () => {
     // Validate form
@@ -190,6 +195,30 @@ export const UserManagementTab: React.FC = () => {
     try {
       await softDeleteUser.mutateAsync(selectedUser.id);
       setDeleteDialogOpen(false);
+      setSelectedUser(null);
+      refetch();
+    } catch (error) {
+      // Error handled in mutation
+    }
+  };
+
+  const handleRestoreUser = async () => {
+    if (!selectedUser) return;
+    try {
+      await restoreDeletedUser.mutateAsync(selectedUser.id);
+      setRestoreDialogOpen(false);
+      setSelectedUser(null);
+      refetch();
+    } catch (error) {
+      // Error handled in mutation
+    }
+  };
+
+  const handlePermanentDelete = async () => {
+    if (!selectedUser) return;
+    try {
+      await permanentDeleteUser.mutateAsync(selectedUser.id);
+      setPermanentDeleteDialogOpen(false);
       setSelectedUser(null);
       refetch();
     } catch (error) {
@@ -412,6 +441,24 @@ export const UserManagementTab: React.FC = () => {
                 <SelectItem value="exit">Exit</SelectItem>
               </SelectContent>
             </Select>
+            <div className="flex gap-1 border rounded-md p-1">
+              <Button
+                variant={viewMode === 'active' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode('active')}
+              >
+                <UserCheck className="h-4 w-4 mr-1" />
+                Active ({users.length})
+              </Button>
+              <Button
+                variant={viewMode === 'deleted' ? 'destructive' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode('deleted')}
+              >
+                <Trash2 className="h-4 w-4 mr-1" />
+                Deleted ({deletedUsers.length})
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -458,34 +505,53 @@ export const UserManagementTab: React.FC = () => {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => { setSelectedUser(user); setEditDialogOpen(true); }}>
-                          <Edit className="h-4 w-4 mr-2" />
-                          Edit User
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => { setSelectedUser(user); setResetPasswordValue(''); setResetPasswordConfirm(''); setResetPasswordDialogOpen(true); }}>
-                          <KeyRound className="h-4 w-4 mr-2" />
-                          Reset Password
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        {user.user_status === 'active' && (
-                          <DropdownMenuItem onClick={() => disableUser.mutate(user.id)}>
-                            <UserX className="h-4 w-4 mr-2" />
-                            Disable User
-                          </DropdownMenuItem>
+                        {viewMode === 'deleted' ? (
+                          <>
+                            <DropdownMenuItem onClick={() => { setSelectedUser(user); setRestoreDialogOpen(true); }}>
+                              <RotateCcw className="h-4 w-4 mr-2" />
+                              Restore User
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem 
+                              className="text-destructive"
+                              onClick={() => { setSelectedUser(user); setPermanentDeleteDialogOpen(true); }}
+                            >
+                              <XCircle className="h-4 w-4 mr-2" />
+                              Permanent Delete
+                            </DropdownMenuItem>
+                          </>
+                        ) : (
+                          <>
+                            <DropdownMenuItem onClick={() => { setSelectedUser(user); setEditDialogOpen(true); }}>
+                              <Edit className="h-4 w-4 mr-2" />
+                              Edit User
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => { setSelectedUser(user); setResetPasswordValue(''); setResetPasswordConfirm(''); setResetPasswordDialogOpen(true); }}>
+                              <KeyRound className="h-4 w-4 mr-2" />
+                              Reset Password
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            {user.user_status === 'active' && (
+                              <DropdownMenuItem onClick={() => disableUser.mutate(user.id)}>
+                                <UserX className="h-4 w-4 mr-2" />
+                                Disable User
+                              </DropdownMenuItem>
+                            )}
+                            {user.user_status === 'disabled' && (
+                              <DropdownMenuItem onClick={() => reactivateUser.mutate(user.id)}>
+                                <RefreshCw className="h-4 w-4 mr-2" />
+                                Reactivate User
+                              </DropdownMenuItem>
+                            )}
+                            <DropdownMenuItem 
+                              className="text-destructive"
+                              onClick={() => { setSelectedUser(user); setDeleteDialogOpen(true); }}
+                            >
+                              <Trash2 className="h-4 w-4 mr-2" />
+                              Remove User
+                            </DropdownMenuItem>
+                          </>
                         )}
-                        {user.user_status === 'disabled' && (
-                          <DropdownMenuItem onClick={() => reactivateUser.mutate(user.id)}>
-                            <RefreshCw className="h-4 w-4 mr-2" />
-                            Reactivate User
-                          </DropdownMenuItem>
-                        )}
-                        <DropdownMenuItem 
-                          className="text-destructive"
-                          onClick={() => { setSelectedUser(user); setDeleteDialogOpen(true); }}
-                        >
-                          <Trash2 className="h-4 w-4 mr-2" />
-                          Remove User
-                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
@@ -646,6 +712,45 @@ export const UserManagementTab: React.FC = () => {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeleteUser} className="bg-destructive text-destructive-foreground">
               Remove User
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Restore User Confirmation Dialog */}
+      <AlertDialog open={restoreDialogOpen} onOpenChange={setRestoreDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Restore User</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to restore <strong>{selectedUser?.full_name}</strong>? They will regain access to the system with their previous role and settings.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleRestoreUser} className="bg-green-600 text-white hover:bg-green-700">
+              <RotateCcw className="h-4 w-4 mr-2" />
+              Restore User
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Permanent Delete Confirmation Dialog */}
+      <AlertDialog open={permanentDeleteDialogOpen} onOpenChange={setPermanentDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-destructive">⚠️ Permanent Delete</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action <strong>cannot be undone</strong>. Are you sure you want to permanently delete <strong>{selectedUser?.full_name}</strong>? 
+              All personal data will be anonymized and this user will no longer be recoverable.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handlePermanentDelete} className="bg-destructive text-destructive-foreground">
+              <XCircle className="h-4 w-4 mr-2" />
+              Permanently Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
