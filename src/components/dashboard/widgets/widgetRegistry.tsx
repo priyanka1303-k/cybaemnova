@@ -2,7 +2,8 @@ import React, { lazy, Suspense } from 'react';
 import { AppRole } from '@/types/crm';
 import {
   IndianRupee, Target, Users, Clock, AlertTriangle, TrendingUp,
-  Briefcase, Zap, Activity, Shield, ListTodo, History
+  Briefcase, Zap, Activity, Shield, ListTodo, History, GitBranch,
+  Filter, FolderKanban, Send, Gift
 } from 'lucide-react';
 import { CardSkeleton } from '@/components/common/TableSkeleton';
 
@@ -20,6 +21,16 @@ const RevenueRiskWidgetWrapper = lazy(() => import('./RevenueRiskWidgetWrapper')
 const MyTasksWidget = lazy(() => import('./MyTasksWidget'));
 const RecentActivityWidget = lazy(() => import('./RecentActivityWidget'));
 const FocusTodayWidgetWrapper = lazy(() => import('./FocusTodayWidgetWrapper'));
+const LeadsPipelineWidget = lazy(() => import('./LeadsPipelineWidget'));
+const DealFunnelWidget = lazy(() => import('./DealFunnelWidget'));
+const TargetProgressWidget = lazy(() => import('./TargetProgressWidget'));
+const TotalLeadsWidget = lazy(() => import('./TotalLeadsWidget'));
+const TotalDealsWidget = lazy(() => import('./TotalDealsWidget'));
+const ActiveProjectsWidget = lazy(() => import('./ActiveProjectsWidget'));
+const LeadsSubmittedWidget = lazy(() => import('./LeadsSubmittedWidget'));
+const ProjectStatusWidget = lazy(() => import('./ProjectStatusWidget'));
+const MyRevenueWidget = lazy(() => import('./MyRevenueWidget'));
+const MyIncentiveWidget = lazy(() => import('./MyIncentiveWidget'));
 
 export interface WidgetConfig {
   id: string;
@@ -40,27 +51,67 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: FocusTodayWidgetWrapper,
     defaultSize: { w: 12, h: 5 },
     minSize: { w: 6, h: 3 },
-    allowedRoles: ['admin', 'tenant_admin', 'sales_executive', 'delivery', 'founder'],
+    allowedRoles: ['admin', 'tenant_admin', 'sales_executive', 'sales_manager', 'delivery', 'founder'],
     category: 'productivity',
   },
   {
+    id: 'total_leads',
+    title: 'Total Leads',
+    icon: Users,
+    component: TotalLeadsWidget,
+    defaultSize: { w: 3, h: 2 },
+    minSize: { w: 2, h: 2 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_manager', 'sales_executive', 'lead_partner'],
+    category: 'sales',
+  },
+  {
+    id: 'total_deals',
+    title: 'Total Deals',
+    icon: Briefcase,
+    component: TotalDealsWidget,
+    defaultSize: { w: 3, h: 2 },
+    minSize: { w: 2, h: 2 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_manager', 'sales_executive'],
+    category: 'sales',
+  },
+  {
     id: 'revenue_summary',
-    title: 'Revenue Summary',
+    title: 'Revenue Today',
     icon: IndianRupee,
     component: RevenueSummaryWidget,
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
-    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_manager', 'sales_executive'],
+    category: 'finance',
+  },
+  {
+    id: 'my_revenue',
+    title: 'My Revenue',
+    icon: IndianRupee,
+    component: MyRevenueWidget,
+    defaultSize: { w: 3, h: 2 },
+    minSize: { w: 2, h: 2 },
+    allowedRoles: ['sales_executive'],
     category: 'finance',
   },
   {
     id: 'active_deals',
-    title: 'Active Deals',
+    title: "Today's Deals",
     icon: Target,
     component: ActiveDealsWidget,
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
-    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager'],
+    category: 'sales',
+  },
+  {
+    id: 'target_progress',
+    title: 'Target Progress',
+    icon: Target,
+    component: TargetProgressWidget,
+    defaultSize: { w: 3, h: 4 },
+    minSize: { w: 2, h: 3 },
+    allowedRoles: ['sales_executive', 'sales_manager', 'admin', 'tenant_admin', 'founder'],
     category: 'sales',
   },
   {
@@ -70,7 +121,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: HotProspectsWidget,
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
-    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager'],
     category: 'sales',
   },
   {
@@ -80,8 +131,48 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: OverdueTasksWidget,
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
-    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'delivery'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'delivery'],
     category: 'productivity',
+  },
+  {
+    id: 'active_projects',
+    title: 'Active Projects',
+    icon: FolderKanban,
+    component: ActiveProjectsWidget,
+    defaultSize: { w: 3, h: 2 },
+    minSize: { w: 2, h: 2 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'delivery'],
+    category: 'delivery',
+  },
+  {
+    id: 'my_incentive',
+    title: 'My Incentives',
+    icon: Gift,
+    component: MyIncentiveWidget,
+    defaultSize: { w: 3, h: 2 },
+    minSize: { w: 2, h: 2 },
+    allowedRoles: ['sales_executive'],
+    category: 'finance',
+  },
+  {
+    id: 'leads_pipeline',
+    title: 'Pipeline by Stage',
+    icon: GitBranch,
+    component: LeadsPipelineWidget,
+    defaultSize: { w: 6, h: 5 },
+    minSize: { w: 4, h: 3 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_manager'],
+    category: 'sales',
+  },
+  {
+    id: 'deal_funnel',
+    title: 'Deal Funnel',
+    icon: Filter,
+    component: DealFunnelWidget,
+    defaultSize: { w: 6, h: 5 },
+    minSize: { w: 4, h: 3 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_manager', 'sales_executive'],
+    category: 'sales',
   },
   {
     id: 'sla_alerts',
@@ -94,14 +185,34 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     category: 'delivery',
   },
   {
+    id: 'project_status',
+    title: 'Project Status',
+    icon: FolderKanban,
+    component: ProjectStatusWidget,
+    defaultSize: { w: 6, h: 5 },
+    minSize: { w: 4, h: 3 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'delivery'],
+    category: 'delivery',
+  },
+  {
     id: 'my_tasks',
     title: 'My Tasks',
     icon: ListTodo,
     component: MyTasksWidget,
     defaultSize: { w: 6, h: 5 },
     minSize: { w: 4, h: 3 },
-    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'delivery'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'delivery'],
     category: 'productivity',
+  },
+  {
+    id: 'leads_submitted',
+    title: 'My Leads Summary',
+    icon: Send,
+    component: LeadsSubmittedWidget,
+    defaultSize: { w: 6, h: 5 },
+    minSize: { w: 4, h: 3 },
+    allowedRoles: ['lead_partner'],
+    category: 'sales',
   },
   {
     id: 'revenue_risk',
@@ -120,7 +231,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: TeamPerformanceWidget,
     defaultSize: { w: 6, h: 5 },
     minSize: { w: 4, h: 3 },
-    allowedRoles: ['admin', 'tenant_admin', 'founder'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_manager'],
     category: 'productivity',
   },
   {
@@ -130,7 +241,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: AIInsightsWidgetWrapper,
     defaultSize: { w: 6, h: 5 },
     minSize: { w: 4, h: 3 },
-    allowedRoles: ['admin', 'tenant_admin', 'founder'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive'],
     category: 'ai',
   },
   {
@@ -140,7 +251,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: RecentActivityWidget,
     defaultSize: { w: 6, h: 5 },
     minSize: { w: 4, h: 3 },
-    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'delivery'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'delivery'],
     category: 'productivity',
   },
   {
@@ -185,14 +296,65 @@ export interface DashboardLayout {
   positions: Record<string, { x: number; y: number; w: number; h: number }>;
 }
 
+/**
+ * Role-specific default widget selections.
+ * Controls which widgets appear by default per role and their order.
+ */
+const ROLE_DEFAULT_WIDGETS: Partial<Record<AppRole, string[]>> = {
+  tenant_admin: [
+    'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
+    'active_projects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
+    'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
+  ],
+  admin: [
+    'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
+    'active_projects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
+    'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
+  ],
+  founder: [
+    'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
+    'active_projects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
+    'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
+  ],
+  sales_manager: [
+    'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
+    'hot_prospects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
+    'team_performance', 'recent_activity',
+  ],
+  sales_executive: [
+    'focus_today', 'total_leads', 'total_deals', 'my_revenue', 'active_deals',
+    'hot_prospects', 'overdue_tasks', 'my_incentive', 'target_progress', 'deal_funnel',
+    'my_tasks', 'ai_insights', 'recent_activity',
+  ],
+  delivery: [
+    'focus_today', 'active_projects', 'overdue_tasks', 'time_logged', 'utilization',
+    'sla_alerts', 'project_status', 'my_tasks', 'recent_activity',
+  ],
+  lead_partner: [
+    'total_leads', 'leads_submitted', 'recent_activity',
+  ],
+};
+
 export function getDefaultLayout(role: AppRole | null): DashboardLayout {
-  const widgets = getWidgetsForRole(role);
+  const allWidgets = getWidgetsForRole(role);
+  const roleDefaults = role ? ROLE_DEFAULT_WIDGETS[role] : null;
+
+  // Use role-specific ordering if available, otherwise fall back to all
+  let orderedWidgets: WidgetConfig[];
+  if (roleDefaults) {
+    orderedWidgets = roleDefaults
+      .map(id => allWidgets.find(w => w.id === id))
+      .filter(Boolean) as WidgetConfig[];
+  } else {
+    orderedWidgets = allWidgets;
+  }
+
   const positions: Record<string, { x: number; y: number; w: number; h: number }> = {};
   let y = 0;
   let x = 0;
   let rowMaxH = 0;
 
-  widgets.forEach((w) => {
+  orderedWidgets.forEach((w) => {
     if (x + w.defaultSize.w > 12) {
       x = 0;
       y += rowMaxH;
@@ -211,10 +373,10 @@ export function getDefaultLayout(role: AppRole | null): DashboardLayout {
   return {
     id: 'default',
     name: 'Default',
-    widgets: widgets.map(w => w.id),
+    widgets: orderedWidgets.map(w => w.id),
     positions,
   };
 }
 
-// Version to detect stale layouts
-export const LAYOUT_VERSION = 5;
+// Version to detect stale layouts — increment to force reset
+export const LAYOUT_VERSION = 6;
