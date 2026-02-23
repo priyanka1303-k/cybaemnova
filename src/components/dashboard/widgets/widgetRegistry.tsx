@@ -40,7 +40,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: FocusTodayWidgetWrapper,
     defaultSize: { w: 12, h: 5 },
     minSize: { w: 6, h: 3 },
-    allowedRoles: ['admin', 'sales_executive', 'delivery', 'founder'],
+    allowedRoles: ['admin', 'tenant_admin', 'sales_executive', 'delivery', 'founder'],
     category: 'productivity',
   },
   {
@@ -50,7 +50,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: RevenueSummaryWidget,
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
-    allowedRoles: ['admin', 'founder', 'sales_executive'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive'],
     category: 'finance',
   },
   {
@@ -60,7 +60,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: ActiveDealsWidget,
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
-    allowedRoles: ['admin', 'founder', 'sales_executive'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive'],
     category: 'sales',
   },
   {
@@ -70,7 +70,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: HotProspectsWidget,
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
-    allowedRoles: ['admin', 'founder', 'sales_executive'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive'],
     category: 'sales',
   },
   {
@@ -80,7 +80,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: OverdueTasksWidget,
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
-    allowedRoles: ['admin', 'founder', 'sales_executive', 'delivery'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'delivery'],
     category: 'productivity',
   },
   {
@@ -90,7 +90,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: SlaAlertsWidgetWrapper,
     defaultSize: { w: 6, h: 5 },
     minSize: { w: 4, h: 3 },
-    allowedRoles: ['admin', 'founder', 'delivery'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'delivery'],
     category: 'delivery',
   },
   {
@@ -100,7 +100,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: MyTasksWidget,
     defaultSize: { w: 6, h: 5 },
     minSize: { w: 4, h: 3 },
-    allowedRoles: ['admin', 'founder', 'sales_executive', 'delivery'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'delivery'],
     category: 'productivity',
   },
   {
@@ -110,7 +110,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: RevenueRiskWidgetWrapper,
     defaultSize: { w: 12, h: 5 },
     minSize: { w: 6, h: 3 },
-    allowedRoles: ['admin', 'founder'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder'],
     category: 'finance',
   },
   {
@@ -120,7 +120,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: TeamPerformanceWidget,
     defaultSize: { w: 6, h: 5 },
     minSize: { w: 4, h: 3 },
-    allowedRoles: ['admin', 'founder'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder'],
     category: 'productivity',
   },
   {
@@ -130,7 +130,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: AIInsightsWidgetWrapper,
     defaultSize: { w: 6, h: 5 },
     minSize: { w: 4, h: 3 },
-    allowedRoles: ['admin', 'founder'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder'],
     category: 'ai',
   },
   {
@@ -140,7 +140,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: RecentActivityWidget,
     defaultSize: { w: 6, h: 5 },
     minSize: { w: 4, h: 3 },
-    allowedRoles: ['admin', 'founder', 'sales_executive', 'delivery'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'delivery'],
     category: 'productivity',
   },
   {
@@ -150,7 +150,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: TimeLoggedWidget,
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
-    allowedRoles: ['admin', 'founder', 'delivery'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'delivery'],
     category: 'productivity',
   },
   {
@@ -160,7 +160,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: UtilizationWidget,
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
-    allowedRoles: ['admin', 'founder', 'delivery'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'delivery'],
     category: 'delivery',
   },
 ];
@@ -217,4 +217,4 @@ export function getDefaultLayout(role: AppRole | null): DashboardLayout {
 }
 
 // Version to detect stale layouts
-export const LAYOUT_VERSION = 4;
+export const LAYOUT_VERSION = 5;
