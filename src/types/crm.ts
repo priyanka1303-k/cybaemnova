@@ -131,6 +131,9 @@ export const CALL_STATUS_LABELS: Record<CallStatus, string> = {
   lost: 'Lost',
 };
 
+/** Alias – use this name in new code */
+export const LEAD_STATUS_LABELS = CALL_STATUS_LABELS;
+
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   pending: 'Pending',
   received: 'Received',

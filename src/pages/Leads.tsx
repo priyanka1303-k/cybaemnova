@@ -94,7 +94,7 @@ const Leads: React.FC = () => {
   const filterConfigs: FilterConfig[] = useMemo(() => [
     {
       field: 'call_status',
-      label: 'Status',
+      label: 'Lead Status',
       type: 'multiselect',
       options: Object.entries(CALL_STATUS_LABELS).map(([value, label]) => ({ value, label })),
     },
@@ -177,7 +177,7 @@ const Leads: React.FC = () => {
   const bulkActions = useMemo(() => [
     {
       key: 'status',
-      label: 'Change Status',
+      label: 'Change Lead Status',
       icon: ArrowRightCircle,
       field: 'call_status',
       type: 'select' as const,
@@ -336,7 +336,7 @@ const Leads: React.FC = () => {
                           <Pencil className="w-4 h-4" />
                         </Button>
                       )}
-                      {!isPartner && lead.call_status !== 'closed' && lead.call_status !== 'lost' && (
+                      {!isPartner && lead.call_status !== 'closed' && lead.call_status !== 'won' && lead.call_status !== 'lost' && (
                         <Button 
                           size="sm" variant="ghost"
                           onClick={() => setConvertingLead(lead)} title="Convert to Deal"
