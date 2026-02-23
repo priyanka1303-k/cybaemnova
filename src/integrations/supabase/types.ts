@@ -19690,6 +19690,7 @@ export type Database = {
         | "proposal_sent"
         | "negotiation"
         | "won"
+        | "not_interested"
       call_type: "cold_call" | "follow_up" | "reference"
       card_style: "flat" | "elevated"
       clear_scope: "transactional" | "full_reset"
@@ -20109,6 +20110,7 @@ export const Constants = {
         "proposal_sent",
         "negotiation",
         "won",
+        "not_interested",
       ],
       call_type: ["cold_call", "follow_up", "reference"],
       card_style: ["flat", "elevated"],

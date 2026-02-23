@@ -18,6 +18,7 @@ export const getCallStatusVariant = (status: string): BadgeVariant => {
     case 'follow_up':
     case 'proposal_sent':
     case 'negotiation':  return 'warning';
+    case 'not_interested':
     case 'lost':         return 'destructive';
     case 'not_connected':
     default:             return 'muted';
