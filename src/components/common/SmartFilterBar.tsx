@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Sparkles, X, Flame, Clock, TrendingUp, AlertTriangle, Target } from 'lucide-react';
+import { Sparkles, X, Flame, Clock, TrendingUp, AlertTriangle, Target, UserX } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export interface SmartFilter {
@@ -77,7 +77,7 @@ export const SmartFilterBar: React.FC<SmartFilterBarProps> = ({ filters, classNa
 
 // Pre-built filter configs for common modules
 export const getLeadSmartFilters = (
-  counts: { hot?: number; overdue?: number; today?: number },
+  counts: { hot?: number; overdue?: number; today?: number; unassigned?: number },
   onFilter: (type: string) => void
 ): SmartFilter[] => [
   {
@@ -87,6 +87,14 @@ export const getLeadSmartFilters = (
     color: 'text-destructive',
     count: counts.hot,
     filterFn: () => onFilter('hot'),
+  },
+  {
+    id: 'unassigned',
+    label: 'Unassigned',
+    icon: UserX,
+    color: 'text-warning',
+    count: counts.unassigned,
+    filterFn: () => onFilter('unassigned'),
   },
   {
     id: 'overdue',

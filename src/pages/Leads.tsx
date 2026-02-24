@@ -111,17 +111,21 @@ const Leads: React.FC = () => {
     },
   ], []);
 
+  // Helper: check if lead is unassigned (no entries in lead_assignments)
+  const isUnassigned = (leadId: string) => !assigneeMap[leadId] || assigneeMap[leadId].length === 0;
+
   // Smart filter counts
   const smartCounts = useMemo(() => {
-    if (!leads) return { hot: 0, overdue: 0, today: 0 };
+    if (!leads) return { hot: 0, overdue: 0, today: 0, unassigned: 0 };
     const now = new Date();
     const today = now.toISOString().split('T')[0];
     return {
       hot: leads.filter((l: any) => l.call_status === 'interested' || l.call_status === 'call_back').length,
       overdue: leads.filter((l: any) => l.next_follow_up_date && new Date(l.next_follow_up_date) < now).length,
       today: leads.filter((l: any) => l.next_follow_up_date?.startsWith(today)).length,
+      unassigned: leads.filter((l: any) => isUnassigned(l.id)).length,
     };
-  }, [leads]);
+  }, [leads, assigneeMap]);
   const smartFilters = getLeadSmartFilters(smartCounts, (type) => {
     setSmartFilterType(prev => prev === type ? null : type);
   });
@@ -132,6 +136,8 @@ const Leads: React.FC = () => {
     // Apply smart filter
     if (smartFilterType === 'hot') {
       data = data.filter((l: any) => l.call_status === 'interested' || l.call_status === 'call_back');
+    } else if (smartFilterType === 'unassigned') {
+      data = data.filter((l: any) => isUnassigned(l.id));
     } else if (smartFilterType === 'overdue') {
       data = data.filter((l: any) => l.next_follow_up_date && new Date(l.next_follow_up_date) < new Date());
     } else if (smartFilterType === 'today') {
@@ -263,6 +269,11 @@ const Leads: React.FC = () => {
                   <TableCell>
                     <div className="flex items-center gap-1.5">
                       <span className="truncate max-w-[180px]">{lead.business_name}</span>
+                      {isUnassigned(lead.id) && (
+                        <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-primary/40 text-primary bg-primary/10 shrink-0">
+                          New Lead
+                        </Badge>
+                      )}
                       {lead.quotation_requested && (
                         <Badge variant="outline" className="text-[10px] px-1 py-0">
                           <FileText className="w-2.5 h-2.5 mr-0.5" />
@@ -291,9 +302,15 @@ const Leads: React.FC = () => {
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <div className="text-[13px] truncate max-w-[120px]">
-                      {assigneeMap[lead.id]?.join(', ') || profileMap[lead.sales_executive_id] || '—'}
-                    </div>
+                    {isUnassigned(lead.id) ? (
+                      <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-destructive/30 text-destructive bg-destructive/5">
+                        Unassigned
+                      </Badge>
+                    ) : (
+                      <div className="text-[13px] truncate max-w-[120px]">
+                        {assigneeMap[lead.id]?.join(', ') || profileMap[lead.sales_executive_id] || '—'}
+                      </div>
+                    )}
                   </TableCell>
                   {canViewAllData && (
                     <TableCell>
