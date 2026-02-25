@@ -116,7 +116,7 @@ const Leads: React.FC = () => {
 
   // Smart filter counts
   const smartCounts = useMemo(() => {
-    if (!leads) return { hot: 0, overdue: 0, today: 0, unassigned: 0 };
+    if (!leads) return { hot: 0, overdue: 0, today: 0, unassigned: 0, non_relevant: 0 };
     const now = new Date();
     const today = now.toISOString().split('T')[0];
     return {
@@ -124,6 +124,7 @@ const Leads: React.FC = () => {
       overdue: leads.filter((l: any) => l.next_follow_up_date && new Date(l.next_follow_up_date) < now).length,
       today: leads.filter((l: any) => l.next_follow_up_date?.startsWith(today)).length,
       unassigned: leads.filter((l: any) => isUnassigned(l.id)).length,
+      non_relevant: leads.filter((l: any) => l.call_status === 'non_relevant').length,
     };
   }, [leads, assigneeMap]);
   const smartFilters = getLeadSmartFilters(smartCounts, (type) => {
@@ -143,6 +144,8 @@ const Leads: React.FC = () => {
     } else if (smartFilterType === 'today') {
       const today = new Date().toISOString().split('T')[0];
       data = data.filter((l: any) => l.next_follow_up_date?.startsWith(today));
+    } else if (smartFilterType === 'non_relevant') {
+      data = data.filter((l: any) => l.call_status === 'non_relevant');
     }
     
     return filters.paginateData(data) as any[];

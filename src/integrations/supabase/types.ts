@@ -10059,6 +10059,7 @@ export type Database = {
           is_archived: boolean | null
           is_converted: boolean | null
           is_duplicate: boolean | null
+          is_scoring_excluded: boolean | null
           last_updated_by: string | null
           lead_number: number
           lead_priority: string | null
@@ -10067,8 +10068,10 @@ export type Database = {
           manually_reviewed: boolean | null
           mobile: string
           next_followup_date: string | null
+          non_relevant_reason: string | null
           partner_id: string | null
           probability: number | null
+          prospect_id: string | null
           quotation_owner_id: string | null
           quotation_requested: boolean | null
           raw_source_payload: Json | null
@@ -10125,6 +10128,7 @@ export type Database = {
           is_archived?: boolean | null
           is_converted?: boolean | null
           is_duplicate?: boolean | null
+          is_scoring_excluded?: boolean | null
           last_updated_by?: string | null
           lead_number?: number
           lead_priority?: string | null
@@ -10133,8 +10137,10 @@ export type Database = {
           manually_reviewed?: boolean | null
           mobile: string
           next_followup_date?: string | null
+          non_relevant_reason?: string | null
           partner_id?: string | null
           probability?: number | null
+          prospect_id?: string | null
           quotation_owner_id?: string | null
           quotation_requested?: boolean | null
           raw_source_payload?: Json | null
@@ -10191,6 +10197,7 @@ export type Database = {
           is_archived?: boolean | null
           is_converted?: boolean | null
           is_duplicate?: boolean | null
+          is_scoring_excluded?: boolean | null
           last_updated_by?: string | null
           lead_number?: number
           lead_priority?: string | null
@@ -10199,8 +10206,10 @@ export type Database = {
           manually_reviewed?: boolean | null
           mobile?: string
           next_followup_date?: string | null
+          non_relevant_reason?: string | null
           partner_id?: string | null
           probability?: number | null
+          prospect_id?: string | null
           quotation_owner_id?: string | null
           quotation_requested?: boolean | null
           raw_source_payload?: Json | null
@@ -10260,6 +10269,13 @@ export type Database = {
             columns: ["industry_id"]
             isOneToOne: false
             referencedRelation: "industries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
             referencedColumns: ["id"]
           },
           {
@@ -19691,6 +19707,7 @@ export type Database = {
         | "negotiation"
         | "won"
         | "not_interested"
+        | "non_relevant"
       call_type: "cold_call" | "follow_up" | "reference"
       card_style: "flat" | "elevated"
       clear_scope: "transactional" | "full_reset"
@@ -20111,6 +20128,7 @@ export const Constants = {
         "negotiation",
         "won",
         "not_interested",
+        "non_relevant",
       ],
       call_type: ["cold_call", "follow_up", "reference"],
       card_style: ["flat", "elevated"],

@@ -151,7 +151,7 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
 
           {/* Company Info */}
           <div className="space-y-2">
-            {prospect.website && (
+            {prospect.website ? (
               <a 
                 href={prospect.website} 
                 target="_blank" 
@@ -161,17 +161,41 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
                 <Globe className="w-4 h-4" />
                 {prospect.website}
               </a>
-            )}
-            {(prospect.city || prospect.country) && (
+            ) : (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <MapPin className="w-4 h-4" />
-                {[prospect.city, prospect.country].filter(Boolean).join(', ')}
+                <Globe className="w-4 h-4" />
+                <span className="italic">Not Available</span>
               </div>
             )}
-            {prospect.employee_size_label && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <MapPin className="w-4 h-4" />
+              {(prospect.city || prospect.country) 
+                ? [prospect.city, prospect.country].filter(Boolean).join(', ')
+                : <span className="italic">Not Available</span>}
+            </div>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Users className="w-4 h-4" />
+              {prospect.employee_size_label 
+                ? `${prospect.employee_size_label} employees`
+                : <span className="italic">Not Available</span>}
+            </div>
+            {prospect.revenue_range_label && (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Users className="w-4 h-4" />
-                {prospect.employee_size_label} employees
+                <TrendingUp className="w-4 h-4" />
+                Revenue: {prospect.revenue_range_label}
+              </div>
+            )}
+            {(prospect as any).company_type && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Building2 className="w-4 h-4" />
+                Type: {(prospect as any).company_type}
+              </div>
+            )}
+            {prospect.tech_stack && prospect.tech_stack.length > 0 && (
+              <div className="flex flex-wrap gap-1 mt-1">
+                {prospect.tech_stack.map((tech, i) => (
+                  <Badge key={i} variant="secondary" className="text-[10px]">{tech}</Badge>
+                ))}
               </div>
             )}
           </div>
@@ -350,10 +374,15 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
               </TabsContent>
             </Tabs>
 
-            {prospect.last_enriched_at && (
+            {prospect.last_enriched_at ? (
               <p className="text-xs text-muted-foreground flex items-center gap-1 mt-3">
                 <Clock className="w-3 h-3" />
                 Last enriched: {format(new Date(prospect.last_enriched_at), 'MMM d, yyyy h:mm a')}
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground flex items-center gap-1 mt-3">
+                <Clock className="w-3 h-3" />
+                <span className="italic">Not yet enriched</span>
               </p>
             )}
           </div>
