@@ -131,7 +131,7 @@ const Closures: React.FC = () => {
   };
 
   return (
-    <MainLayout allowedRoles={['admin', 'sales_executive', 'delivery', 'branch_manager']}>
+    <MainLayout allowedRoles={['admin', 'founder', 'tenant_admin', 'sales_executive', 'sales_manager', 'branch_manager']}>
       <div className="flex justify-between items-center mb-2">
         <div>
           <h1 className="text-xl font-bold text-foreground tracking-tight">Closures</h1>
