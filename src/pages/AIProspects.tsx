@@ -114,6 +114,12 @@ const AIProspects: React.FC = () => {
     return [...dbProspects, ...uniqueDiscovered];
   }, [prospects, discoveredProspects]);
 
+
+  const liveSelectedProspect = React.useMemo(() => {
+    if (!selectedProspect) return null;
+    return mergedProspects.find((p) => p.id === selectedProspect.id) || selectedProspect;
+  }, [mergedProspects, selectedProspect]);
+
   // Show loading while checking access
   if (accessLoading) {
     return (
@@ -666,11 +672,11 @@ const AIProspects: React.FC = () => {
 
               {/* Detail Panel */}
               <div className="lg:col-span-1">
-                {selectedProspect ? (
+                {liveSelectedProspect ? (
                   <AIProspectDetailPanel 
-                    prospect={selectedProspect} 
+                    prospect={liveSelectedProspect} 
                     onClose={() => setSelectedProspect(null)}
-                    onEnrich={() => enrichProspects([selectedProspect.id])}
+                    onEnrich={() => enrichProspects([liveSelectedProspect.id])}
                     onConvertToLead={handleConvertToLead}
                     isEnriching={isEnriching}
                     isConverting={isConverting}
@@ -790,12 +796,12 @@ const AIProspects: React.FC = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {selectedProspect ? (
+                {liveSelectedProspect ? (
                   <div className="grid md:grid-cols-2 gap-6">
-                    <ITSignalsCard prospectId={selectedProspect.id} />
+                    <ITSignalsCard prospectId={liveSelectedProspect.id} />
                     <ResearchAgentCard 
-                      prospectId={selectedProspect.id}
-                      companyName={selectedProspect.company_name}
+                      prospectId={liveSelectedProspect.id}
+                      companyName={liveSelectedProspect.company_name}
                     />
                   </div>
                 ) : (

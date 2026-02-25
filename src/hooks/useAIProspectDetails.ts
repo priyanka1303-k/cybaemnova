@@ -210,6 +210,7 @@ export const useAIProspectDetails = (prospectId: string | null) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ai-prospects'] });
+      queryClient.invalidateQueries({ queryKey: ['unified-intent', prospectId] });
       toast({ title: 'Outreach templates generated' });
     },
     onError: (error: Error) => {
@@ -233,6 +234,8 @@ export const useAIProspectDetails = (prospectId: string | null) => {
       queryClient.invalidateQueries({ queryKey: ['ai-prospects'] });
       queryClient.invalidateQueries({ queryKey: ['ai-prospect-it-signals', prospectId] });
       queryClient.invalidateQueries({ queryKey: ['ai-prospect-decision-makers', prospectId] });
+      queryClient.invalidateQueries({ queryKey: ['ai-prospect-intent-signals', prospectId] });
+      queryClient.invalidateQueries({ queryKey: ['unified-intent', prospectId] });
       toast({ title: 'IT needs analysis complete' });
     },
     onError: (error: Error) => {
