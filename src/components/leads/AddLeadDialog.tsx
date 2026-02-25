@@ -27,7 +27,7 @@ const leadSchema = z.object({
   lead_source: z.enum(['google_ads', 'meta', 'telecalling', 'whatsapp', 'referral', 'calling']),
   industry_id: z.string().min(1, 'Client category is required'),
   interested_services: z.array(z.string()).min(1, 'At least one service type is required'),
-  call_status: z.enum(['new', 'not_connected', 'contacted', 'interested', 'not_interested', 'qualified', 'call_back', 'follow_up', 'proposal_sent', 'negotiation', 'won', 'closed', 'lost']),
+  call_status: z.enum(['new', 'not_connected', 'contacted', 'interested', 'not_interested', 'qualified', 'call_back', 'follow_up', 'proposal_sent', 'negotiation', 'won', 'closed', 'lost', 'non_relevant']),
   lead_priority: z.string().optional(),
   probability: z.coerce.number().min(0).max(100).optional(),
   next_followup_date: z.string().optional(),

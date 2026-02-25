@@ -25,11 +25,12 @@ const leadSchema = z.object({
   lead_source: z.enum(['google_ads', 'meta', 'telecalling', 'whatsapp', 'referral', 'calling']),
   industry_id: z.string().optional(),
   interested_services: z.array(z.string()),
-  call_status: z.enum(['new', 'not_connected', 'contacted', 'interested', 'not_interested', 'qualified', 'call_back', 'follow_up', 'proposal_sent', 'negotiation', 'won', 'closed', 'lost']),
+  call_status: z.enum(['new', 'not_connected', 'contacted', 'interested', 'not_interested', 'qualified', 'call_back', 'follow_up', 'proposal_sent', 'negotiation', 'won', 'closed', 'lost', 'non_relevant']),
   lead_priority: z.string().optional(),
   probability: z.coerce.number().min(0).max(100).optional(),
   next_followup_date: z.string().optional(),
   remarks: z.string().max(500).optional(),
+  non_relevant_reason: z.string().max(500).optional(),
   expected_amount: z.coerce.number().min(1, 'Expected amount must be greater than 0').optional(),
   expected_currency: z.string().optional(),
   // Reference fields
@@ -75,6 +76,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
       probability: lead?.probability ?? undefined,
       next_followup_date: lead?.next_followup_date || '',
       remarks: lead?.remarks || '',
+      non_relevant_reason: lead?.non_relevant_reason || '',
       expected_amount: lead?.expected_amount || undefined,
       expected_currency: lead?.expected_currency || 'INR',
       reference_type: lead?.reference_type || '',
@@ -103,6 +105,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
         probability: lead.probability ?? undefined,
         next_followup_date: lead.next_followup_date || '',
         remarks: lead.remarks || '',
+        non_relevant_reason: lead.non_relevant_reason || '',
         expected_amount: lead.expected_amount || undefined,
         expected_currency: lead.expected_currency || 'INR',
         reference_type: lead.reference_type || '',
@@ -136,6 +139,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
       reference_company: data.reference_company || null,
       internal_referrer_id: data.internal_referrer_id || null,
       reference_notes: data.reference_notes || null,
+      non_relevant_reason: data.call_status === 'non_relevant' ? (data.non_relevant_reason || null) : null,
     });
     onOpenChange(false);
   };
@@ -421,6 +425,22 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
                 </FormItem>
               )}
             />
+
+            {form.watch('call_status') === 'non_relevant' && (
+              <FormField
+                control={form.control}
+                name="non_relevant_reason"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Non-Relevant Reason *</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Why is this lead non-relevant?" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
 
             {/* Reference Details Section */}
             <ReferenceDetailsSection form={form} />
