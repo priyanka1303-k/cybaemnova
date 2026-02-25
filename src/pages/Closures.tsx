@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { useClosures } from '@/hooks/useClosures';
 import { useAuth } from '@/contexts/AuthContext';
+import { isFinanceRole } from '@/types/crm';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -42,6 +43,7 @@ const Closures: React.FC = () => {
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
 
   const isDeliveryRole = role === 'delivery';
+  const hideFinance = !isFinanceRole(role);
   const canAssignDelivery = role === 'admin' || role === 'branch_manager' || role === 'sales_executive' || role === 'sales_manager';
 
   const filters = useTableFilters({
@@ -172,8 +174,8 @@ const Closures: React.FC = () => {
                 <SortableTableHead field="created_at" currentSort={filters.state.sort} onSort={filters.toggleSort}>Date</SortableTableHead>
                 <SortableTableHead field="business_name" currentSort={filters.state.sort} onSort={filters.toggleSort}>Business</SortableTableHead>
                 <SortableTableHead field="industry_id" currentSort={filters.state.sort} onSort={filters.toggleSort}>Industry</SortableTableHead>
-                {!isDeliveryRole && <SortableTableHead field="amount" currentSort={filters.state.sort} onSort={filters.toggleSort}>Amount</SortableTableHead>}
-                {!isDeliveryRole && <SortableTableHead field="payment_status" currentSort={filters.state.sort} onSort={filters.toggleSort}>Payment</SortableTableHead>}
+                {!hideFinance && <SortableTableHead field="amount" currentSort={filters.state.sort} onSort={filters.toggleSort}>Amount</SortableTableHead>}
+                {!hideFinance && <SortableTableHead field="payment_status" currentSort={filters.state.sort} onSort={filters.toggleSort}>Payment</SortableTableHead>}
                 <TableHead>Tags</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
@@ -198,10 +200,10 @@ const Closures: React.FC = () => {
                     <div className="text-[11px] text-muted-foreground">{formatPhone(closure.mobile)}</div>
                   </TableCell>
                   <TableCell className="text-[13px]">{closure.industries?.name || '-'}</TableCell>
-                  {!isDeliveryRole && (
+                  {!hideFinance && (
                     <TableCell className="font-semibold">{formatCurrency(closure.amount)}</TableCell>
                   )}
-                  {!isDeliveryRole && (
+                  {!hideFinance && (
                     <TableCell>
                       <StatusBadge 
                         status={PAYMENT_STATUS_LABELS[closure.payment_status as keyof typeof PAYMENT_STATUS_LABELS]} 
@@ -233,12 +235,12 @@ const Closures: React.FC = () => {
                           }}
                         />
                       )}
-                      {!isDeliveryRole && (
+                      {!hideFinance && (
                         <PaymentDialog closure={closure} trigger={
                           <Button size="icon" variant="ghost" className="h-7 w-7" title="Make Payment"><CreditCard className="w-3.5 h-3.5" /></Button>
                         } />
                       )}
-                      {!isDeliveryRole && (
+                      {!hideFinance && (
                         <InvoiceDialog closure={closure} trigger={
                           <Button size="icon" variant="ghost" className="h-7 w-7" title="Invoice"><FileText className="w-3.5 h-3.5" /></Button>
                         } />
@@ -274,7 +276,7 @@ const Closures: React.FC = () => {
               ))}
               {filteredClosures.length === 0 && !isLoading && (
                 <TableRow>
-                  <TableCell colSpan={isDeliveryRole ? 7 : 9} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={hideFinance ? 7 : 9} className="text-center py-8 text-muted-foreground">
                     {filters.hasActiveFilters || smartFilterType ? 'No matching deals found. Try adjusting your filters.' : 'No closures yet.'}
                   </TableCell>
                 </TableRow>
@@ -299,6 +301,7 @@ const Closures: React.FC = () => {
         onOpenChange={(open) => !open && setSelectedClosure(null)}
         onEdit={() => { setEditingClosure(selectedClosure); setSelectedClosure(null); }}
         isDeliveryRole={isDeliveryRole}
+        hideFinance={hideFinance}
       />
 
       {editingClosure && (

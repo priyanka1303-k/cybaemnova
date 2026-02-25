@@ -33,6 +33,7 @@ interface ClosureDetailSheetProps {
   onOpenChange: (open: boolean) => void;
   onEdit: () => void;
   isDeliveryRole?: boolean;
+  hideFinance?: boolean;
 }
 
 const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
@@ -41,6 +42,7 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
   onOpenChange,
   onEdit,
   isDeliveryRole = false,
+  hideFinance = false,
 }) => {
   if (!closure) return null;
 
@@ -53,10 +55,12 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
               <Building2 className="w-5 h-5" />
               Deal #{closure.deal_number}
             </SheetTitle>
-            <StatusBadge 
-              status={PAYMENT_STATUS_LABELS[closure.payment_status as keyof typeof PAYMENT_STATUS_LABELS]} 
-              variant={closure.payment_status === 'received' ? 'success' : 'warning'} 
-            />
+            {!hideFinance && (
+              <StatusBadge 
+                status={PAYMENT_STATUS_LABELS[closure.payment_status as keyof typeof PAYMENT_STATUS_LABELS]} 
+                variant={closure.payment_status === 'received' ? 'success' : 'warning'} 
+              />
+            )}
           </div>
         </SheetHeader>
 
@@ -68,23 +72,25 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 <Pencil className="w-4 h-4 mr-2" />
                 Edit
               </Button>
-              <PaymentDialog closure={closure} trigger={
-                <Button variant="outline" size="sm">
-                  <CreditCard className="w-4 h-4 mr-2" />
-                  Payment
-                </Button>
-              } />
+              {!hideFinance && (
+                <PaymentDialog closure={closure} trigger={
+                  <Button variant="outline" size="sm">
+                    <CreditCard className="w-4 h-4 mr-2" />
+                    Payment
+                  </Button>
+                } />
+              )}
             </div>
           )}
 
           <Tabs defaultValue="details">
-            <TabsList className="grid w-full grid-cols-7">
+            <TabsList className={`grid w-full ${hideFinance ? 'grid-cols-3' : 'grid-cols-7'}`}>
               <TabsTrigger value="details">Details</TabsTrigger>
               <TabsTrigger value="ai-coach">AI Coach</TabsTrigger>
-              <TabsTrigger value="quotations">Quotations</TabsTrigger>
-              <TabsTrigger value="proformas">Proformas</TabsTrigger>
-              <TabsTrigger value="invoices">Invoice</TabsTrigger>
-              <TabsTrigger value="sop">Billing SOP</TabsTrigger>
+              {!hideFinance && <TabsTrigger value="quotations">Quotations</TabsTrigger>}
+              {!hideFinance && <TabsTrigger value="proformas">Proformas</TabsTrigger>}
+              {!hideFinance && <TabsTrigger value="invoices">Invoice</TabsTrigger>}
+              {!hideFinance && <TabsTrigger value="sop">Billing SOP</TabsTrigger>}
               <TabsTrigger value="chat">Chat</TabsTrigger>
             </TabsList>
 
@@ -116,7 +122,7 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 </CardContent>
               </Card>
 
-              {/* Deal Details - Hidden for delivery */}
+              {/* Deal Details - Hidden for delivery, finance fields hidden for non-finance roles */}
               {!isDeliveryRole && (
                 <Card>
                   <CardHeader className="pb-3">
@@ -134,16 +140,20 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                         <span className="text-muted-foreground">Created</span>
                         <p className="font-medium">{formatDate(closure.created_at)}</p>
                       </div>
-                      <div>
-                        <span className="text-muted-foreground">Amount</span>
-                        <p className="font-medium text-lg">{formatCurrency(closure.amount)}</p>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Payment Status</span>
-                        <p className="font-medium">
-                          {PAYMENT_STATUS_LABELS[closure.payment_status as keyof typeof PAYMENT_STATUS_LABELS]}
-                        </p>
-                      </div>
+                      {!hideFinance && (
+                        <div>
+                          <span className="text-muted-foreground">Amount</span>
+                          <p className="font-medium text-lg">{formatCurrency(closure.amount)}</p>
+                        </div>
+                      )}
+                      {!hideFinance && (
+                        <div>
+                          <span className="text-muted-foreground">Payment Status</span>
+                          <p className="font-medium">
+                            {PAYMENT_STATUS_LABELS[closure.payment_status as keyof typeof PAYMENT_STATUS_LABELS]}
+                          </p>
+                        </div>
+                      )}
                     </div>
                     {closure.remarks && (
                       <div className="pt-2 border-t">

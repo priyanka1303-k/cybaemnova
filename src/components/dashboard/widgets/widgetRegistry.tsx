@@ -81,7 +81,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: RevenueSummaryWidget,
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
-    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_manager', 'sales_executive'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'accounts'],
     category: 'finance',
   },
   {
@@ -91,7 +91,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: MyRevenueWidget,
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
-    allowedRoles: ['sales_executive'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'accounts'],
     category: 'finance',
   },
   {
@@ -151,7 +151,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: MyIncentiveWidget,
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
-    allowedRoles: ['sales_executive'],
+    allowedRoles: ['sales_executive', 'admin', 'tenant_admin', 'founder', 'accounts'],
     category: 'finance',
   },
   {
@@ -221,7 +221,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: RevenueRiskWidgetWrapper,
     defaultSize: { w: 12, h: 5 },
     minSize: { w: 6, h: 3 },
-    allowedRoles: ['admin', 'tenant_admin', 'founder'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'accounts'],
     category: 'finance',
   },
   {
@@ -317,13 +317,13 @@ const ROLE_DEFAULT_WIDGETS: Partial<Record<AppRole, string[]>> = {
     'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
   ],
   sales_manager: [
-    'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
+    'focus_today', 'total_leads', 'total_deals', 'active_deals',
     'hot_prospects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
     'team_performance', 'recent_activity',
   ],
   sales_executive: [
-    'focus_today', 'total_leads', 'total_deals', 'my_revenue', 'active_deals',
-    'hot_prospects', 'overdue_tasks', 'my_incentive', 'target_progress', 'deal_funnel',
+    'focus_today', 'total_leads', 'total_deals', 'active_deals',
+    'hot_prospects', 'overdue_tasks', 'target_progress', 'deal_funnel',
     'my_tasks', 'ai_insights', 'recent_activity',
   ],
   delivery: [
@@ -379,4 +379,4 @@ export function getDefaultLayout(role: AppRole | null): DashboardLayout {
 }
 
 // Version to detect stale layouts — increment to force reset
-export const LAYOUT_VERSION = 6;
+export const LAYOUT_VERSION = 7;

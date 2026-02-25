@@ -4,6 +4,10 @@ export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery'
 export const isManagerRole = (role: AppRole | string | null): boolean =>
   role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'tenant_admin';
 
+/** Helper: Check if a role can view financial data (amounts, payments, revenue) */
+export const isFinanceRole = (role: AppRole | string | null): boolean =>
+  role === 'admin' || role === 'tenant_admin' || role === 'founder' || role === 'accounts';
+
 export type LeadSource = 'google_ads' | 'meta' | 'telecalling' | 'whatsapp' | 'referral' | 'calling';
 
 export type ClientCategory = 'local_service' | 'clinic' | 'real_estate' | 'restaurant' | 'coaching' | 'manufacturer';
