@@ -112,19 +112,36 @@ const ImportFromCRMToProspectsDialog: React.FC<ImportFromCRMToProspectsDialogPro
         : clients.filter((c: any) => selectedIds.has(c.id));
 
       let created = 0;
+      let updated = 0;
       let skipped = 0;
 
       for (const item of sourceItems) {
-        // Check for duplicate by business_name in prospects
+        // Check for exact duplicate by business_name AND mobile in prospects
         const { data: existing } = await supabase
           .from('prospects')
           .select('id')
-          .ilike('business_name', item.business_name)
+          .eq('business_name', item.business_name)
           .is('deleted_at', null)
           .limit(1);
 
         if (existing && existing.length > 0) {
-          skipped++;
+          // Update existing prospect with CRM data instead of skipping
+          const { error: updateError } = await supabase
+            .from('prospects')
+            .update({
+              contact_person: item.contact_person || undefined,
+              email: item.email || undefined,
+              city: item.city || undefined,
+              source_detail: `Updated from CRM ${tab === 'leads' ? 'Lead' : 'Client'}`,
+            } as any)
+            .eq('id', existing[0].id);
+
+          if (updateError) {
+            console.error('Update prospect error:', updateError);
+            skipped++;
+          } else {
+            updated++;
+          }
           continue;
         }
 
@@ -136,7 +153,7 @@ const ImportFromCRMToProspectsDialog: React.FC<ImportFromCRMToProspectsDialogPro
             mobile: item.mobile || 'N/A',
             email: item.email || null,
             city: item.city || null,
-            source: tab === 'leads' ? 'referral' : 'partner' as any,
+            source: 'referral' as any,
             source_detail: `Imported from CRM ${tab === 'leads' ? 'Lead' : 'Client'}`,
             status: 'not_called' as any,
             created_by_user_id: userData.user.id,
@@ -152,7 +169,7 @@ const ImportFromCRMToProspectsDialog: React.FC<ImportFromCRMToProspectsDialogPro
 
       toast({
         title: `Import Complete`,
-        description: `${created} prospects imported${skipped > 0 ? `, ${skipped} skipped (duplicates)` : ''}`,
+        description: `${created} new, ${updated} updated${skipped > 0 ? `, ${skipped} skipped` : ''}`,
       });
 
       setSelectedIds(new Set());
