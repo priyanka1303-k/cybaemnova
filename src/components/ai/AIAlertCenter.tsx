@@ -84,25 +84,27 @@ export const AIAlertCenter: React.FC = () => {
         });
       }
 
-      // Finance alerts
-      const { data: pendingPayments, count: pendingCount } = await supabase
-        .from('closures')
-        .select('amount', { count: 'exact' })
-        .eq('payment_status', 'pending')
-        .limit(100);
+      // Finance alerts — only for non-delivery roles
+      if (role !== 'delivery') {
+        const { data: pendingPayments, count: pendingCount } = await supabase
+          .from('closures')
+          .select('amount', { count: 'exact' })
+          .eq('payment_status', 'pending')
+          .limit(100);
 
-      if (pendingCount && pendingCount > 0) {
-        const totalPending = (pendingPayments || []).reduce((s, p) => s + (p.amount || 0), 0);
-        result.push({
-          id: 'pending-payments',
-          category: 'finance',
-          title: `₹${Number(totalPending).toLocaleString('en-IN')} pending collection`,
-          description: `${pendingCount} deals awaiting payment`,
-          severity: totalPending > 500000 ? 'critical' : 'warning',
-          created_at: new Date().toISOString(),
-          action_label: 'View Closures',
-          action_path: '/closures',
-        });
+        if (pendingCount && pendingCount > 0) {
+          const totalPending = (pendingPayments || []).reduce((s, p) => s + (p.amount || 0), 0);
+          result.push({
+            id: 'pending-payments',
+            category: 'finance',
+            title: `₹${Number(totalPending).toLocaleString('en-IN')} pending collection`,
+            description: `${pendingCount} deals awaiting payment`,
+            severity: totalPending > 500000 ? 'critical' : 'warning',
+            created_at: new Date().toISOString(),
+            action_label: 'View Closures',
+            action_path: '/closures',
+          });
+        }
       }
 
       // Task overdue alerts
@@ -161,15 +163,15 @@ export const AIAlertCenter: React.FC = () => {
         </SheetHeader>
 
         <Tabs defaultValue="all" className="mt-4">
-          <TabsList className="grid grid-cols-5 h-8">
+          <TabsList className={`grid h-8 ${role === 'delivery' ? 'grid-cols-4' : 'grid-cols-5'}`}>
             <TabsTrigger value="all" className="text-xs">All</TabsTrigger>
             <TabsTrigger value="sales" className="text-xs">Sales</TabsTrigger>
             <TabsTrigger value="delivery" className="text-xs">Delivery</TabsTrigger>
-            <TabsTrigger value="finance" className="text-xs">Finance</TabsTrigger>
+            {role !== 'delivery' && <TabsTrigger value="finance" className="text-xs">Finance</TabsTrigger>}
             <TabsTrigger value="risk" className="text-xs">Risk</TabsTrigger>
           </TabsList>
 
-          {['all', 'sales', 'delivery', 'finance', 'risk'].map(tab => (
+          {(role === 'delivery' ? ['all', 'sales', 'delivery', 'risk'] : ['all', 'sales', 'delivery', 'finance', 'risk']).map(tab => (
             <TabsContent key={tab} value={tab} className="space-y-2 mt-3">
               {(tab === 'all' ? activeAlerts : alertsByCategory(tab)).length === 0 ? (
                 <div className="text-center py-8">
