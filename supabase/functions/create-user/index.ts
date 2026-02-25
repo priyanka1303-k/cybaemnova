@@ -126,23 +126,21 @@ serve(async (req) => {
       }
     }
 
-    // Check if email already exists
-    const { data: existingUser } = await supabaseAdmin
-      .from("profiles")
-      .select("id")
-      .eq("email", payload.email.toLowerCase())
-      .maybeSingle();
+    // Check if email already exists in auth system
+    const normalizedEmail = payload.email.toLowerCase().trim();
+    const { data: existingAuthUser } = await supabaseAdmin.auth.admin.listUsers();
+    const emailAlreadyExists = existingAuthUser?.users?.some(u => u.email === normalizedEmail);
 
-    if (existingUser) {
+    if (emailAlreadyExists) {
       return new Response(
-        JSON.stringify({ error: "A user with this email already exists" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({ error: "A user with this email address has already been registered. Please use a different email." }),
+        { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
     // Create the auth user
     const { data: authData, error: createError } = await supabaseAdmin.auth.admin.createUser({
-      email: payload.email.toLowerCase(),
+      email: normalizedEmail,
       password: payload.password,
       email_confirm: true,
       user_metadata: {
