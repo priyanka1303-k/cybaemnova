@@ -21,7 +21,7 @@ import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatPhone, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS } from '@/types/crm';
-import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2 } from 'lucide-react';
+import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2, Brain, Sparkles } from 'lucide-react';
 import AddLeadDialog from '@/components/leads/AddLeadDialog';
 import EditLeadDialog from '@/components/leads/EditLeadDialog';
 import ConvertToClosureDialog from '@/components/leads/ConvertToClosureDialog';
@@ -30,6 +30,7 @@ import { LogCallButton } from '@/components/calling/LogCallButton';
 import { useBulkDelete } from '@/hooks/useBulkDelete';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const Leads: React.FC = () => {
   const { leads, isLoading, updateLead } = useLeads();
@@ -45,6 +46,31 @@ const Leads: React.FC = () => {
   const [deletingLead, setDeletingLead] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
+  const [showAIView, setShowAIView] = useState(true);
+
+  // Fetch AI prospect data for leads that have prospect_id
+  const prospectIds = useMemo(() => {
+    return (leads || []).map((l: any) => l.prospect_id).filter(Boolean);
+  }, [leads]);
+
+  const { data: aiProspects = [] } = useQuery({
+    queryKey: ['lead-ai-prospects', prospectIds],
+    enabled: prospectIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('ai_prospects')
+        .select('id, lead_score, lead_classification, intent_level, enrichment_status, ai_research_summary')
+        .in('id', prospectIds);
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  const aiProspectMap = useMemo(() => {
+    const map: Record<string, any> = {};
+    aiProspects.forEach((p: any) => { map[p.id] = p; });
+    return map;
+  }, [aiProspects]);
 
   // Fetch profiles for "Added By" and "Assignee" columns
   const { data: profiles = [] } = useQuery({
@@ -194,6 +220,21 @@ const Leads: React.FC = () => {
     },
   ], []);
 
+  const getAIScoreBadge = (score: number | null) => {
+    if (!score) return null;
+    if (score >= 70) return <Badge className="bg-red-500/90 text-white text-[10px] px-1.5 py-0">{score} HOT</Badge>;
+    if (score >= 40) return <Badge className="bg-amber-500/90 text-white text-[10px] px-1.5 py-0">{score} WARM</Badge>;
+    return <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{score} COLD</Badge>;
+  };
+
+  const getEnrichmentBadge = (status: string | null) => {
+    if (!status || status === 'pending') return <Badge variant="outline" className="text-[10px] px-1 py-0 border-muted-foreground/30">Pending</Badge>;
+    if (status === 'in_progress') return <Badge variant="outline" className="text-[10px] px-1 py-0 border-primary/30 text-primary animate-pulse">Enriching...</Badge>;
+    if (status === 'completed') return <Badge variant="secondary" className="text-[10px] px-1 py-0 text-green-700 bg-green-100">Enriched</Badge>;
+    if (status === 'failed') return <Badge variant="destructive" className="text-[10px] px-1 py-0">Failed</Badge>;
+    return null;
+  };
+
   return (
     <MainLayout allowedRoles={['admin', 'sales_executive', 'branch_manager', 'lead_partner']}>
       <div className="flex justify-between items-center mb-2">
@@ -206,7 +247,25 @@ const Leads: React.FC = () => {
             {canViewAllData ? 'Manage all sales leads' : 'Leads assigned to you'}
           </p>
         </div>
-        <AddLeadDialog />
+        <div className="flex items-center gap-2">
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant={showAIView ? "default" : "outline"}
+                  size="sm"
+                  className="h-8 text-xs"
+                  onClick={() => setShowAIView(!showAIView)}
+                >
+                  <Brain className="w-3.5 h-3.5 mr-1" />
+                  AI View
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Toggle AI Score & Intent columns</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+          <AddLeadDialog />
+        </div>
       </div>
 
       {/* Smart Filters */}
@@ -248,6 +307,8 @@ const Leads: React.FC = () => {
                 <SortableTableHead field="call_status" currentSort={filters.state.sort} onSort={filters.toggleSort}>Status</SortableTableHead>
                 <SortableTableHead field="lead_priority" currentSort={filters.state.sort} onSort={filters.toggleSort}>Priority</SortableTableHead>
                 <TableHead>Assignee</TableHead>
+                {showAIView && <TableHead>AI Score</TableHead>}
+                {showAIView && <TableHead>Enrichment</TableHead>}
                 {canViewAllData && <TableHead>Added By</TableHead>}
                 <TableHead>Updated</TableHead>
                 <TableHead>Tags</TableHead>
@@ -315,6 +376,20 @@ const Leads: React.FC = () => {
                       </div>
                     )}
                   </TableCell>
+                  {showAIView && (
+                    <TableCell>
+                      {lead.prospect_id ? getAIScoreBadge(aiProspectMap[lead.prospect_id]?.lead_score) : (
+                        <span className="text-[10px] text-muted-foreground italic">No AI</span>
+                      )}
+                    </TableCell>
+                  )}
+                  {showAIView && (
+                    <TableCell>
+                      {lead.prospect_id ? getEnrichmentBadge(aiProspectMap[lead.prospect_id]?.enrichment_status) : (
+                        <span className="text-[10px] text-muted-foreground italic">—</span>
+                      )}
+                    </TableCell>
+                  )}
                   {canViewAllData && (
                     <TableCell>
                       <span className="text-[13px] text-muted-foreground truncate max-w-[100px] block">
@@ -378,7 +453,7 @@ const Leads: React.FC = () => {
               ))}
               {filteredLeads.length === 0 && !isLoading && (
                 <TableRow>
-                  <TableCell colSpan={canViewAllData ? 13 : 12} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={canViewAllData ? 15 : 14} className="text-center py-8 text-muted-foreground">
                     {filters.hasActiveFilters || smartFilterType
                       ? 'No matching leads found. Try adjusting your filters.'
                       : 'No leads yet. Add your first lead!'}

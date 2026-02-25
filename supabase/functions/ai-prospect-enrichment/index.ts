@@ -70,7 +70,7 @@ serve(async (req) => {
         // Update prospect status
         await supabase
           .from("ai_prospects")
-          .update({ status: "enriching" })
+          .update({ status: "enriching", enrichment_status: "in_progress" })
           .eq("id", id);
 
         // Build AI prompt based on enrichment type
@@ -270,6 +270,12 @@ Provide intent analysis JSON:
             })
             .eq("id", logEntry?.id);
 
+          // Also update prospect enrichment_status
+          await supabase
+            .from("ai_prospects")
+            .update({ enrichment_status: "failed", status: "new" })
+            .eq("id", id);
+
           continue;
         }
 
@@ -296,6 +302,7 @@ Provide intent analysis JSON:
         // Update prospect with enriched data
         const updateData: Record<string, unknown> = {
           status: "enriched",
+          enrichment_status: "completed",
           last_enriched_at: new Date().toISOString(),
           next_refresh_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
           data_freshness_score: 100,
