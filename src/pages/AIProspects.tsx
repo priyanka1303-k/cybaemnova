@@ -51,6 +51,7 @@ import ITSignalsCard from '@/components/ai-prospects/ITSignalsCard';
 import SalesNavigatorImport from '@/components/ai-prospects/SalesNavigatorImport';
 import ConvertToLeadDialog from '@/components/ai-prospects/ConvertToLeadDialog';
 import AutoDiscoveryStatusBadge from '@/components/ai-prospects/AutoDiscoveryStatusBadge';
+import ImportFromCRMToProspectsDialog from '@/components/ai-prospects/ImportFromCRMToProspectsDialog';
 import { useAutoDiscoveryEngine } from '@/hooks/useAutoDiscoveryEngine';
 
 const AIProspects: React.FC = () => {
@@ -64,6 +65,7 @@ const AIProspects: React.FC = () => {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('prospects');
   const [convertDialogProspect, setConvertDialogProspect] = useState<AIProspect | null>(null);
+  const [showCRMImportDialog, setShowCRMImportDialog] = useState(false);
 
   // Auto Discovery Engine (JSON/localStorage based)
   const {
@@ -223,7 +225,11 @@ const AIProspects: React.FC = () => {
             </Button>
             <Button variant="outline" onClick={() => setShowImportDialog(true)}>
               <Upload className="w-4 h-4 mr-2" />
-              Import
+              Import CSV
+            </Button>
+            <Button variant="outline" onClick={() => setShowCRMImportDialog(true)}>
+              <ArrowUpRight className="w-4 h-4 mr-2" />
+              Import from CRM
             </Button>
             <Button onClick={() => setShowAddDialog(true)}>
               <Plus className="w-4 h-4 mr-2" />
@@ -633,15 +639,15 @@ const AIProspects: React.FC = () => {
                               </TableCell>
                               <TableCell className="text-center">
                                 <div className="flex flex-col items-center gap-1">
-                                  <Badge className={getClassificationBadge(prospect.lead_classification)}>
-                                    {prospect.lead_score}
+                                  <Badge className={getClassificationBadge(prospect.lead_classification || 'cold')}>
+                                    {prospect.lead_score ?? 0}
                                   </Badge>
-                                  <Progress value={prospect.lead_score} className="h-1 w-12" />
+                                  <Progress value={prospect.lead_score ?? 0} className="h-1 w-12" />
                                 </div>
                               </TableCell>
                               <TableCell className="text-center">
-                                <Badge variant="outline" className={getIntentBadge(prospect.intent_level)}>
-                                  {prospect.intent_level}
+                                <Badge variant="outline" className={getIntentBadge(prospect.intent_level || 'low')}>
+                                  {prospect.intent_level || 'low'}
                                 </Badge>
                               </TableCell>
                               <TableCell>
@@ -859,6 +865,11 @@ const AIProspects: React.FC = () => {
         <ImportAIProspectsDialog 
           open={showImportDialog} 
           onOpenChange={setShowImportDialog} 
+        />
+        <ImportFromCRMToProspectsDialog
+          open={showCRMImportDialog}
+          onOpenChange={setShowCRMImportDialog}
+          onImported={() => refetch()}
         />
         <AddAIProspectDialog 
           open={showAddDialog} 

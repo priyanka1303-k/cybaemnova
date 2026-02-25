@@ -72,15 +72,13 @@ export interface AIProspectFilters {
 
 // Map a raw `prospects` row to AIProspect shape
 function mapProspectToAI(row: Record<string, unknown>): AIProspect {
-  const aiScore = (row.ai_score as number | null) ?? null;
+  const aiScore = (row.ai_score as number | null) ?? 0;
   
   // Derive classification from score
-  let lead_classification: string | null = null;
-  if (aiScore !== null) {
-    if (aiScore >= 70) lead_classification = 'hot';
-    else if (aiScore >= 40) lead_classification = 'warm';
-    else lead_classification = 'cold';
-  }
+  let lead_classification: string;
+  if (aiScore >= 70) lead_classification = 'hot';
+  else if (aiScore >= 40) lead_classification = 'warm';
+  else lead_classification = 'cold';
 
   // Map prospect status to AI status
   const statusMap: Record<string, string> = {
@@ -109,7 +107,7 @@ function mapProspectToAI(row: Record<string, unknown>): AIProspect {
     primary_contact_phone: row.mobile as string | null,
     primary_contact_linkedin: null,
     lead_score: aiScore,
-    intent_level: row.intent_signal as string | null,
+    intent_level: (row.intent_signal as string | null) || 'low',
     lead_classification,
     status: statusMap[(row.status as string)] ?? (row.status as string | null),
     ai_research_summary: row.notes as string | null,
