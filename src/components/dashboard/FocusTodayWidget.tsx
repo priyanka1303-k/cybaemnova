@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { isFinanceRole } from '@/types/crm';
 import {
   Sparkles, AlertTriangle, Clock, Target,
   TrendingUp, RefreshCw, Flame, Mail, CheckCircle2,
@@ -150,7 +151,7 @@ export const FocusTodayWidget: React.FC = () => {
           focusItems.push({
             id: `deal-${d.id}`, type: 'stalled_deal',
             title: `${d.business_name}`,
-            reason: `₹${(d.amount || 0).toLocaleString()} pending`,
+            reason: isFinanceRole(role) ? `₹${(d.amount || 0).toLocaleString()} pending` : 'Payment pending',
             suggestedAction: 'Follow up on payment',
             severity: 'medium',
             link: '/closures', group: getGroup('stalled_deal'),

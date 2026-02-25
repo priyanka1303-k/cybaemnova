@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { isFinanceRole } from '@/types/crm';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -85,7 +86,7 @@ export const AIAlertCenter: React.FC = () => {
       }
 
       // Finance alerts — only for non-delivery roles
-      if (role !== 'delivery') {
+      if (isFinanceRole(role)) {
         const { data: pendingPayments, count: pendingCount } = await supabase
           .from('closures')
           .select('amount', { count: 'exact' })
@@ -163,15 +164,15 @@ export const AIAlertCenter: React.FC = () => {
         </SheetHeader>
 
         <Tabs defaultValue="all" className="mt-4">
-          <TabsList className={`grid h-8 ${role === 'delivery' ? 'grid-cols-4' : 'grid-cols-5'}`}>
+          <TabsList className={`grid h-8 ${isFinanceRole(role) ? 'grid-cols-5' : 'grid-cols-4'}`}>
             <TabsTrigger value="all" className="text-xs">All</TabsTrigger>
             <TabsTrigger value="sales" className="text-xs">Sales</TabsTrigger>
             <TabsTrigger value="delivery" className="text-xs">Delivery</TabsTrigger>
-            {role !== 'delivery' && <TabsTrigger value="finance" className="text-xs">Finance</TabsTrigger>}
+            {isFinanceRole(role) && <TabsTrigger value="finance" className="text-xs">Finance</TabsTrigger>}
             <TabsTrigger value="risk" className="text-xs">Risk</TabsTrigger>
           </TabsList>
 
-          {(role === 'delivery' ? ['all', 'sales', 'delivery', 'risk'] : ['all', 'sales', 'delivery', 'finance', 'risk']).map(tab => (
+          {(isFinanceRole(role) ? ['all', 'sales', 'delivery', 'finance', 'risk'] : ['all', 'sales', 'delivery', 'risk']).map(tab => (
             <TabsContent key={tab} value={tab} className="space-y-2 mt-3">
               {(tab === 'all' ? activeAlerts : alertsByCategory(tab)).length === 0 ? (
                 <div className="text-center py-8">

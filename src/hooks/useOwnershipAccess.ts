@@ -1,5 +1,5 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { isManagerRole } from '@/types/crm';
+import { isManagerRole, isFinanceRole } from '@/types/crm';
 
 /**
  * Hook to determine ownership-based access controls
@@ -32,8 +32,8 @@ export const useOwnershipAccess = () => {
   // Check if user can export data
   const canExportData = role === 'admin' || role === 'tenant_admin';
   
-  // Check if user can see revenue amounts
-  const canSeeRevenue = isManagerRole(role);
+  // Check if user can see revenue/financial amounts (Admin, Tenant Admin, Founder, Accounts only)
+  const canSeeRevenue = isFinanceRole(role);
   
   // Check if user can see global performance (leaderboard)
   const canSeeLeaderboard = true; // Everyone can see leaderboard
