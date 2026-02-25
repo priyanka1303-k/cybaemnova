@@ -12,26 +12,28 @@ export interface AIProspect {
   ai_growth_focus_areas: string[] | null;
   ai_recommended_services: unknown[] | null;
   last_enriched_at: string | null;
+  enrichment_status: string | null;
   company_type: string | null;
   ai_it_needs_summary: string | null;
   tenant_id: string | null;
+  domain: string | null;
   company_name: string;           // = business_name
   industry: string | null;        // from industry.name (joined)
   city: string | null;
   country: string | null;
   website: string | null;
   primary_contact_name: string | null;   // = contact_person
-  primary_contact_title: string | null;  // not in prospects, null
+  primary_contact_title: string | null;
   primary_contact_email: string | null;  // = email
   primary_contact_phone: string | null;  // = mobile
   primary_contact_linkedin: string | null;
-  lead_score: number | null;             // = ai_score
-  intent_level: string | null;           // = intent_signal
-  lead_classification: string | null;    // derived from ai_score
-  status: string | null;                 // = status (mapped)
-  ai_research_summary: string | null;    // = notes
-  source_details: string | null;         // = source_detail
-  source: string | null;                 // = source
+  lead_score: number | null;
+  intent_level: string | null;
+  lead_classification: string | null;
+  status: string | null;
+  ai_research_summary: string | null;
+  source_details: string | null;
+  source: string | null;
   assigned_to: string | null;
   assigned_at: string | null;
   created_at: string | null;
@@ -70,17 +72,23 @@ export interface AIProspectFilters {
   assignedTo?: string;
 }
 
-// Map a raw `prospects` row to AIProspect shape
-function mapProspectToAI(row: Record<string, unknown>): AIProspect {
-  const aiScore = (row.ai_score as number | null) ?? 0;
-  
-  // Derive classification from score
-  let lead_classification: string;
-  if (aiScore >= 70) lead_classification = 'hot';
-  else if (aiScore >= 40) lead_classification = 'warm';
-  else lead_classification = 'cold';
+// Map a raw `prospects` row + optional `ai_prospects` row to AIProspect shape
+function mapProspectToAI(
+  row: Record<string, unknown>,
+  aiProfile?: Record<string, unknown>
+): AIProspect {
+  const aiScore = (aiProfile?.lead_score as number | null) ?? (row.ai_score as number | null) ?? 0;
+  const aiIntent = (aiProfile?.intent_level as string | null) ?? (row.intent_signal as string | null) ?? 'low';
 
-  // Map prospect status to AI status
+  // Derive classification from score when AI profile doesn't provide it
+  let lead_classification = (aiProfile?.lead_classification as string | null) ?? null;
+  if (!lead_classification) {
+    if (aiScore >= 70) lead_classification = 'hot';
+    else if (aiScore >= 40) lead_classification = 'warm';
+    else lead_classification = 'cold';
+  }
+
+  // Map prospect status to AI status for fallback
   const statusMap: Record<string, string> = {
     not_called: 'new',
     call_attempted: 'contacted',
@@ -92,51 +100,59 @@ function mapProspectToAI(row: Record<string, unknown>): AIProspect {
   };
 
   const industryObj = row.industry as { name: string } | undefined;
+  const rawTechStack = aiProfile?.tech_stack;
+  const rawServiceNeeds = aiProfile?.ai_likely_service_needs;
+  const rawChallenges = aiProfile?.ai_business_challenges;
+  const rawGrowthAreas = aiProfile?.ai_growth_focus_areas;
+  const rawTalkingPoints = aiProfile?.ai_sales_talking_points;
+  const rawRecommendedServices = aiProfile?.ai_recommended_services;
 
   return {
     id: row.id as string,
-    tenant_id: row.tenant_id as string | null,
-    company_name: row.business_name as string,
-    industry: industryObj?.name ?? null,
-    city: row.city as string | null,
-    country: null,
-    website: null,
-    primary_contact_name: row.contact_person as string | null,
-    primary_contact_title: null,
-    primary_contact_email: row.email as string | null,
-    primary_contact_phone: row.mobile as string | null,
-    primary_contact_linkedin: null,
+    tenant_id: (aiProfile?.tenant_id as string | null) ?? (row.tenant_id as string | null),
+    domain: (aiProfile?.domain as string | null) ?? null,
+    company_name: (aiProfile?.company_name as string | null) ?? (row.business_name as string),
+    industry: (aiProfile?.industry as string | null) ?? industryObj?.name ?? null,
+    city: (aiProfile?.city as string | null) ?? (row.city as string | null),
+    country: (aiProfile?.country as string | null) ?? null,
+    website: (aiProfile?.website as string | null) ?? null,
+    primary_contact_name: (aiProfile?.primary_contact_name as string | null) ?? (row.contact_person as string | null),
+    primary_contact_title: (aiProfile?.primary_contact_title as string | null) ?? null,
+    primary_contact_email: (aiProfile?.primary_contact_email as string | null) ?? (row.email as string | null),
+    primary_contact_phone: (aiProfile?.primary_contact_phone as string | null) ?? (row.mobile as string | null),
+    primary_contact_linkedin: (aiProfile?.primary_contact_linkedin as string | null) ?? null,
     lead_score: aiScore,
-    intent_level: (row.intent_signal as string | null) || 'low',
+    intent_level: aiIntent,
     lead_classification,
-    status: statusMap[(row.status as string)] ?? (row.status as string | null),
-    ai_research_summary: row.notes as string | null,
-    source_details: row.source_detail as string | null,
-    source: row.source as string | null,
-    assigned_to: row.assigned_sales_executive_id as string | null,
-    assigned_at: null,
-    created_at: row.created_at as string | null,
-    updated_at: row.updated_at as string | null,
-    created_by: row.created_by_user_id as string | null,
-    deleted_at: row.deleted_at as string | null,
-    ai_likely_service_needs: null,
-    ai_sales_talking_points: null,
-    ai_personalized_opener: null,
-    ai_email_template: null,
-    ai_whatsapp_template: null,
-    ai_business_challenges: null,
-    ai_growth_focus_areas: null,
-    ai_recommended_services: null,
-    ai_it_needs_summary: null,
-    last_enriched_at: null,
-    company_type: null,
-    detected_cms: null,
-    detected_cloud_platform: null,
-    has_security_concern: null,
-    tech_stack: null,
-    employee_size_label: null,
-    revenue_range_label: null,
-    hot_reason: null,
+    status: (aiProfile?.status as string | null) ?? (statusMap[row.status as string] ?? (row.status as string | null)),
+    enrichment_status: (aiProfile?.enrichment_status as string | null) ?? null,
+    ai_research_summary: (aiProfile?.ai_research_summary as string | null) ?? (row.notes as string | null),
+    source_details: (aiProfile?.source_details as string | null) ?? (row.source_detail as string | null),
+    source: (row.source as string | null) ?? null,
+    assigned_to: (aiProfile?.assigned_to as string | null) ?? (row.assigned_sales_executive_id as string | null),
+    assigned_at: (aiProfile?.assigned_at as string | null) ?? null,
+    created_at: (aiProfile?.created_at as string | null) ?? (row.created_at as string | null),
+    updated_at: (aiProfile?.updated_at as string | null) ?? (row.updated_at as string | null),
+    created_by: (aiProfile?.created_by as string | null) ?? (row.created_by_user_id as string | null),
+    deleted_at: (aiProfile?.deleted_at as string | null) ?? (row.deleted_at as string | null),
+    ai_likely_service_needs: Array.isArray(rawServiceNeeds) ? (rawServiceNeeds as string[]) : null,
+    ai_sales_talking_points: Array.isArray(rawTalkingPoints) ? (rawTalkingPoints as string[]) : null,
+    ai_personalized_opener: (aiProfile?.ai_personalized_opener as string | null) ?? null,
+    ai_email_template: (aiProfile?.ai_email_template as string | null) ?? null,
+    ai_whatsapp_template: (aiProfile?.ai_whatsapp_template as string | null) ?? null,
+    ai_business_challenges: Array.isArray(rawChallenges) ? (rawChallenges as string[]) : null,
+    ai_growth_focus_areas: Array.isArray(rawGrowthAreas) ? (rawGrowthAreas as string[]) : null,
+    ai_recommended_services: Array.isArray(rawRecommendedServices) ? (rawRecommendedServices as unknown[]) : null,
+    ai_it_needs_summary: (aiProfile?.ai_it_needs_summary as string | null) ?? null,
+    last_enriched_at: (aiProfile?.last_enriched_at as string | null) ?? null,
+    company_type: (aiProfile?.company_type as string | null) ?? null,
+    detected_cms: (aiProfile?.detected_cms as string | null) ?? null,
+    detected_cloud_platform: (aiProfile?.detected_cloud_platform as string | null) ?? null,
+    has_security_concern: (aiProfile?.has_security_concern as boolean | null) ?? null,
+    tech_stack: Array.isArray(rawTechStack) ? (rawTechStack as string[]) : null,
+    employee_size_label: (aiProfile?.employee_size_label as string | null) ?? null,
+    revenue_range_label: (aiProfile?.revenue_range_label as string | null) ?? null,
+    hot_reason: (aiProfile?.hot_reason as string | null) ?? null,
     profiles: null,
     _raw: row,
   };
@@ -192,7 +208,27 @@ export const useAIProspects = (filters?: AIProspectFilters) => {
       const { data, error } = await query;
       if (error) throw error;
 
-      const mapped = (data as Record<string, unknown>[]).map(mapProspectToAI);
+      const rows = (data as Record<string, unknown>[]) || [];
+      const prospectIds = rows.map((r) => r.id as string).filter(Boolean);
+
+      const aiProfilesById = new Map<string, Record<string, unknown>>();
+      if (prospectIds.length > 0) {
+        const { data: aiProfiles, error: aiError } = await supabase
+          .from('ai_prospects')
+          .select('*')
+          .in('id', prospectIds);
+
+        if (!aiError && aiProfiles) {
+          for (const profile of aiProfiles) {
+            aiProfilesById.set(profile.id, profile as unknown as Record<string, unknown>);
+          }
+        }
+      }
+
+      const mapped = rows.map((row) => {
+        const id = row.id as string;
+        return mapProspectToAI(row, aiProfilesById.get(id));
+      });
 
       // Apply client-side classification filter
       if (filters?.leadClassification) {
@@ -358,6 +394,7 @@ export const useAIProspects = (filters?: AIProspectFilters) => {
         });
         queryClient.invalidateQueries({ queryKey: ['ai-prospects'] });
         queryClient.invalidateQueries({ queryKey: ['prospects'] });
+        queryClient.invalidateQueries({ queryKey: ['unified-intent'] });
       } else {
         throw new Error(data?.error || 'Enrichment failed');
       }

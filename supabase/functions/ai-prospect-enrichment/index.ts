@@ -42,16 +42,63 @@ serve(async (req) => {
 
     for (const id of idsToProcess) {
       try {
-        // Get prospect data
-        const { data: prospect, error: fetchError } = await supabase
+        // Get prospect data (primary from ai_prospects, fallback from prospects)
+        let prospect: Record<string, any> | null = null;
+
+        const { data: aiProspect } = await supabase
           .from("ai_prospects")
           .select("*")
           .eq("id", id)
-          .single();
+          .maybeSingle();
 
-        if (fetchError || !prospect) {
-          results.push({ id, success: false, error: "Prospect not found" });
-          continue;
+        if (aiProspect) {
+          prospect = aiProspect;
+        } else {
+          const { data: baseProspect, error: fetchBaseError } = await supabase
+            .from("prospects")
+            .select("*")
+            .eq("id", id)
+            .single();
+
+          if (fetchBaseError || !baseProspect) {
+            results.push({ id, success: false, error: "Prospect not found" });
+            continue;
+          }
+
+          const inferredDomain = baseProspect.email?.includes("@")
+            ? baseProspect.email.split("@")[1]?.toLowerCase()
+            : null;
+
+          const { data: seededAIProspect, error: seedError } = await supabase
+            .from("ai_prospects")
+            .upsert(
+              {
+                id: baseProspect.id,
+                tenant_id: baseProspect.tenant_id,
+                company_name: baseProspect.business_name,
+                city: baseProspect.city,
+                domain: inferredDomain,
+                primary_contact_name: baseProspect.contact_person,
+                primary_contact_email: baseProspect.email,
+                primary_contact_phone: baseProspect.mobile,
+                source_details: baseProspect.source_detail,
+                ai_research_summary: baseProspect.notes,
+                lead_score: baseProspect.ai_score,
+                intent_level: baseProspect.intent_signal,
+                enrichment_status: "pending",
+                status: "new",
+              },
+              { onConflict: "id" }
+            )
+            .select("*")
+            .single();
+
+          if (seedError || !seededAIProspect) {
+            results.push({ id, success: false, error: seedError?.message || "Failed to initialize AI profile" });
+            continue;
+          }
+
+          prospect = seededAIProspect;
         }
 
         // Log enrichment start
@@ -284,6 +331,21 @@ Provide intent analysis JSON:
 
         if (!content) {
           results.push({ id, success: false, error: "No AI response content" });
+
+          await supabase
+            .from("ai_prospect_enrichment_logs")
+            .update({
+              status: "failed",
+              error_message: "No AI response content",
+              completed_at: new Date().toISOString(),
+            })
+            .eq("id", logEntry?.id);
+
+          await supabase
+            .from("ai_prospects")
+            .update({ enrichment_status: "failed" })
+            .eq("id", id);
+
           continue;
         }
 
@@ -296,6 +358,21 @@ Provide intent analysis JSON:
         } catch (parseError) {
           console.error("Failed to parse AI response:", content);
           results.push({ id, success: false, error: "Failed to parse AI response" });
+
+          await supabase
+            .from("ai_prospect_enrichment_logs")
+            .update({
+              status: "failed",
+              error_message: "Failed to parse AI response",
+              completed_at: new Date().toISOString(),
+            })
+            .eq("id", logEntry?.id);
+
+          await supabase
+            .from("ai_prospects")
+            .update({ enrichment_status: "failed" })
+            .eq("id", id);
+
           continue;
         }
 
@@ -398,8 +475,34 @@ Provide intent analysis JSON:
           }
         }
 
-        // Recalculate lead score using enhanced IT scoring
+        // Recalculate lead scores
         await supabase.rpc("calculate_it_prospect_score", { p_prospect_id: id });
+
+        // Calculate unified intent score for intent card (best effort)
+        const { error: unifiedIntentError } = await supabase.rpc("calculate_unified_intent_score", {
+          p_prospect_id: id,
+        });
+        if (unifiedIntentError) {
+          console.warn("Unified intent scoring failed:", unifiedIntentError.message);
+        }
+
+        // Sync core AI score/intent back to prospects table used by list views
+        const { data: refreshedAI } = await supabase
+          .from("ai_prospects")
+          .select("lead_score, intent_level, ai_research_summary")
+          .eq("id", id)
+          .maybeSingle();
+
+        if (refreshedAI) {
+          await supabase
+            .from("prospects")
+            .update({
+              ai_score: refreshedAI.lead_score,
+              intent_signal: refreshedAI.intent_level,
+              notes: refreshedAI.ai_research_summary,
+            })
+            .eq("id", id);
+        }
 
         // Update enrichment log
         await supabase

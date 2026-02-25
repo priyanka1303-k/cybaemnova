@@ -55,10 +55,41 @@ export const useUnifiedIntent = (prospectId?: string) => {
         .from('prospect_unified_intent')
         .select('*')
         .eq('prospect_id', prospectId)
-        .single();
+        .maybeSingle();
 
-      if (error && error.code !== 'PGRST116') throw error;
-      return data as UnifiedIntentScore | null;
+      if (error) throw error;
+      if (data) return data as UnifiedIntentScore;
+
+      // Fallback: derive a minimal intent view from ai_prospects when unified table is empty
+      const { data: aiProspect } = await supabase
+        .from('ai_prospects')
+        .select('id, lead_score, intent_level, updated_at')
+        .eq('id', prospectId)
+        .maybeSingle();
+
+      if (!aiProspect) return null;
+
+      return {
+        id: `fallback-${prospectId}`,
+        prospect_id: prospectId,
+        unified_score: aiProspect.lead_score ?? 0,
+        intent_level: (aiProspect.intent_level === 'high'
+          ? 'hot'
+          : aiProspect.intent_level === 'medium'
+            ? 'warm'
+            : 'cold') as 'hot' | 'warm' | 'cold',
+        confidence_percent: 65,
+        linkedin_score: 0,
+        job_portal_score: 0,
+        website_score: 0,
+        top_signals: [],
+        linkedin_signals: {},
+        job_portal_signals: {},
+        website_signals: {},
+        last_signal_detected_at: aiProspect.updated_at,
+        signals_count: 0,
+        calculated_at: aiProspect.updated_at || new Date().toISOString(),
+      } satisfies UnifiedIntentScore;
     },
     enabled: !!prospectId,
   });
@@ -96,7 +127,16 @@ export const useUnifiedIntent = (prospectId?: string) => {
         p_prospect_id: pId,
       });
 
-      if (error) throw error;
+      if (error) {
+        // Fallback path: trigger backend enrichment intent pass when RPC is unavailable
+        const { data: fallbackData, error: fallbackError } = await supabase.functions.invoke('ai-prospect-enrichment', {
+          body: { prospectIds: [pId], enrichmentType: 'intent_detection' },
+        });
+
+        if (fallbackError) throw fallbackError;
+        return fallbackData;
+      }
+
       return data;
     },
     onSuccess: () => {

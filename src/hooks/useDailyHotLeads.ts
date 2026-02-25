@@ -71,11 +71,13 @@ export const useDailyHotLeads = (userId?: string) => {
           const mapped: AIProspect = {
             id: row.id as string,
             tenant_id: row.tenant_id as string | null,
+            domain: null,
             company_name: row.business_name as string,
             industry: industryObj?.name ?? null,
             city: row.city as string | null,
             country: null,
             website: null,
+            enrichment_status: null,
             primary_contact_name: row.contact_person as string | null,
             primary_contact_title: null,
             primary_contact_email: row.email as string | null,
