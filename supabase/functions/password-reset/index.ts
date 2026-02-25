@@ -55,32 +55,53 @@ Deno.serve(async (req) => {
       case 'admin_reset': {
         // Admin-only: verify caller is admin/super_admin
         const authHeader = req.headers.get('Authorization');
-        if (authHeader) {
-          const callerToken = authHeader.replace('Bearer ', '');
-          const { data: { user: caller } } = await supabase.auth.getUser(callerToken);
-          if (caller) {
-            const { data: roles } = await supabase.from('user_roles').select('role').eq('user_id', caller.id);
-            const callerRoles = roles?.map((r: any) => r.role) || [];
-            if (callerRoles.includes('admin') || callerRoles.includes('super_admin')) {
-              if (!user_id || !password || password.length < 8) {
-                return new Response(JSON.stringify({ error: 'user_id and password (min 8 chars) required' }), {
-                  status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-                });
-              }
-              const { error } = await supabase.auth.admin.updateUserById(user_id, { password });
-              if (error) {
-                return new Response(JSON.stringify({ error: error.message }), {
-                  status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-                });
-              }
-              return new Response(JSON.stringify({ success: true }), {
-                headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-              });
-            }
-          }
+        if (!authHeader?.startsWith('Bearer ')) {
+          return new Response(JSON.stringify({ error: 'Forbidden' }), {
+            status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
         }
-        return new Response(JSON.stringify({ error: 'Forbidden' }), {
-          status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+
+        // Use anon-key client to validate caller's JWT
+        const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+        const callerClient = createClient(supabaseUrl, anonKey, {
+          global: { headers: { Authorization: authHeader } },
+        });
+
+        const callerToken = authHeader.replace('Bearer ', '');
+        const { data: claimsData, error: claimsError } = await callerClient.auth.getClaims(callerToken);
+
+        if (claimsError || !claimsData?.claims?.sub) {
+          console.error('JWT validation failed:', claimsError);
+          return new Response(JSON.stringify({ error: 'Forbidden' }), {
+            status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+
+        const callerId = claimsData.claims.sub;
+        const { data: roles } = await supabase.from('user_roles').select('role').eq('user_id', callerId);
+        const callerRoles = roles?.map((r: any) => r.role) || [];
+
+        if (!callerRoles.includes('admin') && !callerRoles.includes('super_admin') && !callerRoles.includes('founder')) {
+          return new Response(JSON.stringify({ error: 'Forbidden' }), {
+            status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+
+        if (!user_id || !password || password.length < 8) {
+          return new Response(JSON.stringify({ error: 'user_id and password (min 8 chars) required' }), {
+            status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+
+        const { error: adminResetError } = await supabase.auth.admin.updateUserById(user_id, { password });
+        if (adminResetError) {
+          return new Response(JSON.stringify({ error: adminResetError.message }), {
+            status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+
+        return new Response(JSON.stringify({ success: true }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
       default:
