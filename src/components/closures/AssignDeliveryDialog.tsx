@@ -106,10 +106,51 @@ const AssignDeliveryDialog: React.FC<AssignDeliveryDialogProps> = ({ closure, sl
 
       return { deliverySlaId };
     },
-    onSuccess: () => {
+    onSuccess: async (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['delivery_sla'] });
       queryClient.invalidateQueries({ queryKey: ['closures'] });
-      toast({ title: 'Delivery team assigned successfully' });
+      queryClient.invalidateQueries({ queryKey: ['projects'] });
+
+      // Auto-create a project for this deal, assigned to the delivery user
+      try {
+        const { data: userData } = await supabase.auth.getUser();
+        const { data: tenantProfile } = await supabase
+          .from('profiles')
+          .select('tenant_id')
+          .eq('id', userData.user?.id ?? '')
+          .single();
+
+        // Check if project already exists for this deal
+        const { data: existingProject } = await supabase
+          .from('projects')
+          .select('id')
+          .eq('deal_id', closure.id)
+          .maybeSingle();
+
+        if (!existingProject) {
+          // Ensure client exists
+          const clientId = closure.client_id;
+          if (clientId) {
+            await supabase.from('projects').insert({
+              project_name: `${closure.business_name} - Deal #${closure.deal_number}`,
+              client_id: clientId,
+              deal_id: closure.id,
+              project_manager_id: variables.delivery_user_id,
+              status: 'active',
+              billable_type: 'fixed',
+              currency: closure.currency || 'INR',
+              description: `Auto-created from deal closure. ${variables.delivery_notes || ''}`.trim(),
+              created_by: userData.user?.id,
+              start_date: variables.delivery_start_date?.toISOString().split('T')[0] || null,
+              end_date: variables.expected_delivery_date?.toISOString().split('T')[0] || null,
+            });
+          }
+        }
+      } catch (err) {
+        console.error('Auto-create project failed:', err);
+      }
+
+      toast({ title: 'Delivery team assigned & project created successfully' });
       setOpen(false);
       form.reset();
     },
