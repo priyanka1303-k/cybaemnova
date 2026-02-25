@@ -1,10 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -23,6 +24,7 @@ import { useNavigate } from 'react-router-dom';
 const Projects = () => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const navigate = useNavigate();
+  const [assignedUserIds, setAssignedUserIds] = useState<string[]>([]);
   const [newProject, setNewProject] = useState({
     project_name: '', client_id: '', deal_id: '', start_date: '', end_date: '',
     project_manager_id: '', billable_type: 'fixed' as ProjectBillableType,
@@ -101,13 +103,21 @@ const Projects = () => {
       estimated_hours: newProject.estimated_hours ? parseFloat(newProject.estimated_hours) : undefined,
       currency: newProject.currency,
       description: newProject.description || undefined,
-    }, {
+      assigned_user_ids: assignedUserIds,
+    } as any, {
       onSuccess: () => {
         setIsCreateOpen(false);
+        setAssignedUserIds([]);
         setNewProject({ project_name: '', client_id: '', deal_id: '', start_date: '', end_date: '', project_manager_id: '', billable_type: 'fixed', budget: '', estimated_hours: '', currency: 'INR', description: '' });
       },
     });
   };
+
+  const toggleAssignUser = useCallback((userId: string) => {
+    setAssignedUserIds(prev =>
+      prev.includes(userId) ? prev.filter(id => id !== userId) : [...prev, userId]
+    );
+  }, []);
 
   const getStatusBadge = (status: ProjectStatus) => {
     const map: Record<ProjectStatus, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; icon: any }> = {
@@ -178,6 +188,23 @@ const Projects = () => {
                   <div><Label>Estimated Hours</Label><Input type="number" value={newProject.estimated_hours} onChange={e => setNewProject({ ...newProject, estimated_hours: e.target.value })} placeholder="0" /></div>
                 </div>
                 <div><Label>Description</Label><Textarea value={newProject.description} onChange={e => setNewProject({ ...newProject, description: e.target.value })} placeholder="Project description" /></div>
+                <div>
+                  <Label>Assign Users</Label>
+                  <div className="border rounded-md p-2 max-h-[150px] overflow-y-auto space-y-1 mt-1">
+                    {activeUsers.map(u => (
+                      <label key={u.id} className="flex items-center gap-2 p-1.5 rounded hover:bg-muted/50 cursor-pointer">
+                        <Checkbox
+                          checked={assignedUserIds.includes(u.id)}
+                          onCheckedChange={() => toggleAssignUser(u.id)}
+                        />
+                        <span className="text-sm">{u.full_name}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {assignedUserIds.length > 0 && (
+                    <p className="text-xs text-muted-foreground mt-1">{assignedUserIds.length} user(s) selected</p>
+                  )}
+                </div>
                 <Button onClick={handleCreate} disabled={!newProject.project_name || !newProject.client_id || !newProject.project_manager_id || createProject.isPending} className="w-full">Create Project</Button>
               </div>
             </DialogContent>

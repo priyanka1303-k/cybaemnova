@@ -16,6 +16,7 @@ import { useTasks, TaskPriority, TaskStatus } from '@/hooks/useTasks';
 import { useTimeEntries } from '@/hooks/useTimeEntries';
 import { useUsers } from '@/hooks/useUsers';
 import { useProjectDashboard } from '@/hooks/useProjectDashboard';
+import ProjectAssignmentsPanel from '@/components/projects/ProjectAssignmentsPanel';
 import {
   ArrowLeft, Plus, Clock, Play, Square, CheckCircle2, AlertTriangle,
   ListTodo, Users, Shield, Calendar, FolderKanban, Timer, Target,
@@ -250,6 +251,9 @@ const ProjectDetail = () => {
             </CardContent>
           </Card>
         )}
+
+        {/* Assigned Users */}
+        {id && <ProjectAssignmentsPanel projectId={id} projectManagerId={project.project_manager_id} />}
 
         {/* Active Timer */}
         {activeTimer && activeTimer.project_id === id && (
