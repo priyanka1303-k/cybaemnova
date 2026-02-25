@@ -61,13 +61,14 @@ export const useLinkedInOutreach = (prospectId: string, decisionMakerId?: string
   const generateMutation = useMutation({
     mutationFn: async ({ tone, targetName, targetTitle }: GenerateParams) => {
       // Fetch prospect details and signals
-      const { data: prospect } = await supabase
+      const { data: prospect, error: prospectError } = await supabase
         .from('ai_prospects')
         .select('*')
         .eq('id', prospectId)
-        .single();
+        .maybeSingle();
 
-      if (!prospect) throw new Error('Prospect not found');
+      if (prospectError) throw new Error(`Failed to fetch prospect: ${prospectError.message}`);
+      if (!prospect) throw new Error('Prospect not found. The AI profile may not exist yet — try enriching first.');
 
       // Fetch intent signals
       const { data: intentSignals } = await supabase
