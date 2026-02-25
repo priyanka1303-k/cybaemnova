@@ -87,37 +87,37 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
 
   return (
     <Card className="h-[600px] flex flex-col">
-      <CardHeader className="pb-2 shrink-0">
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-primary" />
-              {prospect.company_name}
+      <CardHeader className="pb-2 shrink-0 px-3 pt-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex-1 min-w-0">
+            <CardTitle className="text-base flex items-center gap-1.5 truncate">
+              <Building2 className="w-4 h-4 text-primary shrink-0" />
+              <span className="truncate">{prospect.company_name}</span>
             </CardTitle>
             {prospect.industry && (
-              <p className="text-sm text-muted-foreground mt-1">{prospect.industry}</p>
+              <p className="text-xs text-muted-foreground mt-0.5 truncate">{prospect.industry}</p>
             )}
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <X className="w-4 h-4" />
+          <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={onClose}>
+            <X className="w-3.5 h-3.5" />
           </Button>
         </div>
       </CardHeader>
 
       <ScrollArea className="flex-1">
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3 px-3">
           {/* Score & Classification */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <div className="flex-1">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-sm font-medium">Lead Score</span>
-                <span className={`text-2xl font-bold ${getScoreColor(prospect.lead_score || 0)}`}>
+                <span className="text-xs font-medium">Lead Score</span>
+                <span className={`text-lg font-bold ${getScoreColor(prospect.lead_score || 0)}`}>
                   {prospect.lead_score || 0}
                 </span>
               </div>
-              <Progress value={prospect.lead_score || 0} className="h-2" />
+              <Progress value={prospect.lead_score || 0} className="h-1.5" />
             </div>
-            <Badge className={getClassificationStyle(prospect.lead_classification || 'cold')}>
+            <Badge className={`text-[10px] px-2 py-0.5 ${getClassificationStyle(prospect.lead_classification || 'cold')}`}>
               {(prospect.lead_classification || 'cold').toUpperCase()}
             </Badge>
           </div>
@@ -247,15 +247,16 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
 
           {/* AI Insights Section */}
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="font-medium flex items-center gap-2">
-                <Brain className="w-4 h-4 text-primary" />
+            <div className="flex items-center justify-between mb-2 flex-wrap gap-1">
+              <h4 className="text-sm font-medium flex items-center gap-1.5">
+                <Brain className="w-3.5 h-3.5 text-primary" />
                 AI Insights
               </h4>
-              <div className="flex gap-2">
+              <div className="flex gap-1.5">
                 <Button 
                   size="sm" 
                   variant="outline"
+                  className="h-7 text-xs px-2"
                   onClick={() => analyzeITNeeds()}
                   disabled={isAnalyzing}
                 >
@@ -264,6 +265,7 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
                 </Button>
                 <Button 
                   size="sm" 
+                  className="h-7 text-xs px-2"
                   onClick={onEnrich}
                   disabled={isEnriching}
                 >
@@ -274,13 +276,13 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
             </div>
 
             <Tabs defaultValue="intent" className="w-full">
-              <TabsList className="grid w-full grid-cols-6 text-xs">
-                <TabsTrigger value="intent">Intent</TabsTrigger>
-                <TabsTrigger value="services">Services</TabsTrigger>
-                <TabsTrigger value="insights">Insights</TabsTrigger>
-                <TabsTrigger value="signals">Signals</TabsTrigger>
-                <TabsTrigger value="contacts">Contacts</TabsTrigger>
-                <TabsTrigger value="outreach">Outreach</TabsTrigger>
+              <TabsList className="flex w-full overflow-x-auto text-[10px] h-8 p-0.5 gap-0">
+                <TabsTrigger value="intent" className="flex-1 min-w-0 px-1.5 py-1 text-[10px]">Intent</TabsTrigger>
+                <TabsTrigger value="services" className="flex-1 min-w-0 px-1.5 py-1 text-[10px]">Services</TabsTrigger>
+                <TabsTrigger value="insights" className="flex-1 min-w-0 px-1.5 py-1 text-[10px]">Insights</TabsTrigger>
+                <TabsTrigger value="signals" className="flex-1 min-w-0 px-1.5 py-1 text-[10px]">Signals</TabsTrigger>
+                <TabsTrigger value="contacts" className="flex-1 min-w-0 px-1.5 py-1 text-[10px]">Contacts</TabsTrigger>
+                <TabsTrigger value="outreach" className="flex-1 min-w-0 px-1.5 py-1 text-[10px]">Outreach</TabsTrigger>
               </TabsList>
               
               <TabsContent value="intent" className="mt-2">
