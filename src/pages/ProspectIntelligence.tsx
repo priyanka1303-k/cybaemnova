@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import {
   Bot, Search, Filter, TrendingUp, Users, Flame, Snowflake,
   Zap, Target, RefreshCw, BarChart3, Globe, X, ClipboardList,
-  Plus, Upload, UserPlus, List, CheckCircle, PhoneCall, Brain,
+  Plus, Upload, UserPlus, List, CheckCircle, PhoneCall, Brain, ArrowDownToLine,
 } from 'lucide-react';
 import { useIntelligenceProspects, type IntelligenceFilters } from '@/hooks/useIntelligenceProspects';
 import ProspectIntelligenceTable from '@/components/intelligence/ProspectIntelligenceTable';
@@ -23,9 +23,12 @@ import { ImportProspectsDialog } from '@/components/prospects/ImportProspectsDia
 import { ProspectTable } from '@/components/prospects/ProspectTable';
 import { CallListCard } from '@/components/prospects/CallListCard';
 import { useAuth } from '@/contexts/AuthContext';
+import ImportFromCRMDialog from '@/components/intelligence/ImportFromCRMDialog';
+import { useQueryClient } from '@tanstack/react-query';
 
 const ProspectIntelligence: React.FC = () => {
   const { role } = useAuth();
+  const queryClient = useQueryClient();
   const isAdmin = role === 'admin' || role === 'branch_manager' || role === 'sales_manager';
 
   // ── Intelligence Engine state ──────────────────────────────────────────────
@@ -49,6 +52,7 @@ const ProspectIntelligence: React.FC = () => {
   const [showCreateList, setShowCreateList] = useState(false);
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [showImportCRM, setShowImportCRM] = useState(false);
   const [callListsTab, setCallListsTab] = useState<'prospects' | 'lists'>('prospects');
 
   const { callLists, isLoading: listsLoading } = useCallLists();
@@ -87,6 +91,14 @@ const ProspectIntelligence: React.FC = () => {
           <div className="flex gap-2">
             {activeTab === 'intelligence' && (
               <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowImportCRM(true)}
+                >
+                  <ArrowDownToLine className="w-4 h-4 mr-2" />
+                  Import from Lead / Client
+                </Button>
                 <Button
                   variant="outline"
                   size="sm"
@@ -456,6 +468,13 @@ const ProspectIntelligence: React.FC = () => {
         open={showImport}
         onOpenChange={setShowImport}
         callLists={callLists}
+      />
+      <ImportFromCRMDialog
+        open={showImportCRM}
+        onOpenChange={setShowImportCRM}
+        onImported={() => {
+          queryClient.invalidateQueries({ queryKey: ['intelligence_prospects'] });
+        }}
       />
     </MainLayout>
   );
