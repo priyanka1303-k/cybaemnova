@@ -54,9 +54,18 @@ export const useProjects = (filters?: { status?: ProjectStatus[] }) => {
   });
 
   const createProject = useMutation({
-    mutationFn: async (project: Partial<Project>) => {
+    mutationFn: async (project: Partial<Project> & { assigned_user_ids?: string[] }) => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
+
+      // Get tenant_id from profile
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('tenant_id')
+        .eq('id', userData.user.id)
+        .single();
+      const tenantId = profile?.tenant_id;
+      if (!tenantId) throw new Error('No tenant context');
 
       const { data, error } = await supabase
         .from('projects')
@@ -78,6 +87,26 @@ export const useProjects = (filters?: { status?: ProjectStatus[] }) => {
         .select()
         .single();
       if (error) throw error;
+
+      // Auto-assign creator + project manager + selected users
+      const assigneeSet = new Set<string>([userData.user.id]);
+      if (project.project_manager_id) assigneeSet.add(project.project_manager_id);
+      if (project.assigned_user_ids) project.assigned_user_ids.forEach(id => assigneeSet.add(id));
+
+      const assignmentRows = [...assigneeSet].map(uid => ({
+        project_id: data.id,
+        user_id: uid,
+        tenant_id: tenantId,
+        assigned_by: userData.user!.id,
+      }));
+
+      if (assignmentRows.length > 0) {
+        const { error: assignError } = await supabase
+          .from('project_assignments')
+          .insert(assignmentRows);
+        if (assignError) console.error('Assignment error:', assignError);
+      }
+
       return data;
     },
     onSuccess: () => {
