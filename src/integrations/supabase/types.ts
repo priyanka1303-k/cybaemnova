@@ -1832,11 +1832,13 @@ export type Database = {
           deleted_by: string | null
           detected_cloud_platform: string | null
           detected_cms: string | null
+          domain: string | null
           duplicate_of_id: string | null
           employee_growth_rate: number | null
           employee_size_label: string | null
           employee_size_max: number | null
           employee_size_min: number | null
+          enrichment_status: string | null
           firmographic_score: number | null
           founding_year: number | null
           has_security_concern: boolean | null
@@ -1914,11 +1916,13 @@ export type Database = {
           deleted_by?: string | null
           detected_cloud_platform?: string | null
           detected_cms?: string | null
+          domain?: string | null
           duplicate_of_id?: string | null
           employee_growth_rate?: number | null
           employee_size_label?: string | null
           employee_size_max?: number | null
           employee_size_min?: number | null
+          enrichment_status?: string | null
           firmographic_score?: number | null
           founding_year?: number | null
           has_security_concern?: boolean | null
@@ -1996,11 +2000,13 @@ export type Database = {
           deleted_by?: string | null
           detected_cloud_platform?: string | null
           detected_cms?: string | null
+          domain?: string | null
           duplicate_of_id?: string | null
           employee_growth_rate?: number | null
           employee_size_label?: string | null
           employee_size_max?: number | null
           employee_size_min?: number | null
+          enrichment_status?: string | null
           firmographic_score?: number | null
           founding_year?: number | null
           has_security_concern?: boolean | null

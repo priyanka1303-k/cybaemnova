@@ -143,6 +143,21 @@ export const useLeads = () => {
           created_by_user_id: data.created_by_user_id,
         },
       }).catch(err => console.error('Lead notification error:', err));
+
+      // Auto-trigger AI enrichment for the linked prospect (fire-and-forget)
+      if (data.prospect_id) {
+        setTimeout(() => {
+          supabase.functions.invoke('ai-prospect-enrichment', {
+            body: {
+              prospectId: data.prospect_id,
+              enrichmentType: 'full_enrichment',
+            },
+          }).then(() => {
+            queryClient.invalidateQueries({ queryKey: ['ai_prospects'] });
+            queryClient.invalidateQueries({ queryKey: ['intelligence_prospects'] });
+          }).catch(err => console.error('Auto-enrichment error:', err));
+        }, 2000);
+      }
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to create lead', description: error.message, variant: 'destructive' });

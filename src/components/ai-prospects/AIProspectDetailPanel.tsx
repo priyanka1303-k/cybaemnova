@@ -27,6 +27,7 @@ import {
   Flame,
   Shield,
   Cloud,
+  Loader2,
 } from 'lucide-react';
 import { AIProspect } from '@/hooks/useAIProspects';
 import { format } from 'date-fns';
@@ -298,7 +299,24 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
               </TabsContent>
               
               <TabsContent value="insights" className="mt-2 space-y-3">
-                {prospect.ai_research_summary ? (
+                {/* Enrichment status-based UI */}
+                {(prospect as any).enrichment_status === 'in_progress' ? (
+                  <div className="rounded-lg border-2 border-dashed border-primary/30 p-6 text-center">
+                    <Loader2 className="w-8 h-8 mx-auto mb-2 text-primary animate-spin" />
+                    <p className="text-sm font-medium text-primary">Enrichment in progress...</p>
+                    <p className="text-xs text-muted-foreground mt-1">AI is analyzing this prospect. Results will appear shortly.</p>
+                  </div>
+                ) : (prospect as any).enrichment_status === 'failed' ? (
+                  <div className="rounded-lg border-2 border-dashed border-destructive/30 p-6 text-center">
+                    <AlertCircle className="w-8 h-8 mx-auto mb-2 text-destructive opacity-60" />
+                    <p className="text-sm font-medium text-destructive">Enrichment failed</p>
+                    <p className="text-xs text-muted-foreground mt-1 mb-3">An error occurred during AI analysis.</p>
+                    <Button size="sm" variant="outline" onClick={onEnrich} disabled={isEnriching}>
+                      <Sparkles className="w-3 h-3 mr-1" />
+                      Retry Enrichment
+                    </Button>
+                  </div>
+                ) : prospect.ai_research_summary ? (
                   <>
                     <div className="rounded-lg bg-muted/50 p-3">
                       <h5 className="text-sm font-medium mb-2 flex items-center gap-1">
@@ -358,6 +376,10 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
                     <p className="text-sm text-muted-foreground mb-3">
                       No AI insights yet. Click "Enrich" or "IT Analysis" to generate.
                     </p>
+                    <Button size="sm" onClick={onEnrich} disabled={isEnriching}>
+                      <Sparkles className="w-3 h-3 mr-1" />
+                      {isEnriching ? 'Enriching...' : 'Generate AI Profile'}
+                    </Button>
                   </div>
                 )}
               </TabsContent>
