@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 
-export type ProjectStatus = 'active' | 'on_hold' | 'completed' | 'cancelled';
+export type ProjectStatus = 'draft' | 'active' | 'on_hold' | 'at_risk' | 'delayed' | 'completed' | 'cancelled';
 export type ProjectBillableType = 'fixed' | 'time_and_material';
 
 export interface Project {

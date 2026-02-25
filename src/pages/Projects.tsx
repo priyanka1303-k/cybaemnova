@@ -15,7 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { UnifiedListToolbar } from '@/components/common/UnifiedListToolbar';
 import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
-import { Plus, FolderKanban, Pause, CheckCircle2, XCircle } from 'lucide-react';
+import { Plus, FolderKanban, Pause, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 
@@ -62,8 +62,11 @@ const Projects = () => {
       label: 'Status',
       type: 'multiselect',
       options: [
+        { value: 'draft', label: 'Draft' },
         { value: 'active', label: 'Active' },
         { value: 'on_hold', label: 'On Hold' },
+        { value: 'at_risk', label: 'At Risk' },
+        { value: 'delayed', label: 'Delayed' },
         { value: 'completed', label: 'Completed' },
         { value: 'cancelled', label: 'Cancelled' },
       ],
@@ -107,12 +110,15 @@ const Projects = () => {
 
   const getStatusBadge = (status: ProjectStatus) => {
     const map: Record<ProjectStatus, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; icon: any }> = {
+      draft: { variant: 'secondary', icon: <FolderKanban className="h-3 w-3" /> },
       active: { variant: 'default', icon: <FolderKanban className="h-3 w-3" /> },
       on_hold: { variant: 'secondary', icon: <Pause className="h-3 w-3" /> },
+      at_risk: { variant: 'destructive', icon: <AlertTriangle className="h-3 w-3" /> },
+      delayed: { variant: 'destructive', icon: <AlertTriangle className="h-3 w-3" /> },
       completed: { variant: 'outline', icon: <CheckCircle2 className="h-3 w-3" /> },
       cancelled: { variant: 'destructive', icon: <XCircle className="h-3 w-3" /> },
     };
-    const { variant, icon } = map[status];
+    const { variant, icon } = map[status] || map.active;
     return <Badge variant={variant} className="gap-1">{icon} {status.replace('_', ' ')}</Badge>;
   };
 

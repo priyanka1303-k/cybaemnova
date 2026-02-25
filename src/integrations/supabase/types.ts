@@ -19812,7 +19812,14 @@ export type Database = {
       performance_status: "green" | "amber" | "red"
       pip_status: "active" | "completed" | "extended" | "exit_approved"
       project_billable_type: "fixed" | "time_and_material"
-      project_status: "active" | "on_hold" | "completed" | "cancelled"
+      project_status:
+        | "draft"
+        | "active"
+        | "on_hold"
+        | "at_risk"
+        | "delayed"
+        | "completed"
+        | "cancelled"
       prospect_data_source:
         | "manual_import"
         | "web_search"
@@ -20245,7 +20252,15 @@ export const Constants = {
       performance_status: ["green", "amber", "red"],
       pip_status: ["active", "completed", "extended", "exit_approved"],
       project_billable_type: ["fixed", "time_and_material"],
-      project_status: ["active", "on_hold", "completed", "cancelled"],
+      project_status: [
+        "draft",
+        "active",
+        "on_hold",
+        "at_risk",
+        "delayed",
+        "completed",
+        "cancelled",
+      ],
       prospect_data_source: [
         "manual_import",
         "web_search",
