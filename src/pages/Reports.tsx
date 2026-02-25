@@ -93,7 +93,7 @@ const Reports: React.FC = () => {
   };
 
   return (
-    <MainLayout allowedRoles={['admin', 'branch_manager', 'sales_executive', 'delivery']}>
+    <MainLayout allowedRoles={['admin', 'founder', 'tenant_admin']}>
       {/* Premium Header */}
       <div className="mb-5 relative overflow-hidden rounded-xl bg-gradient-to-br from-primary/90 via-primary/70 to-primary/50 p-5 shadow-lg">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_hsl(var(--primary)/0.3)_0%,_transparent_60%)]" />

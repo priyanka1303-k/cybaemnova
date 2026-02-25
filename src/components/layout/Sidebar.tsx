@@ -87,8 +87,8 @@ const allNavItems: NavItem[] = navGroups.flatMap(g => g.items);
 
 const defaultNavByRole: Record<string, string[]> = {
   admin: ['/dashboard', ...allNavItems.map(i => i.path)],
-  branch_manager: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/delivery', '/performance', '/incentives', '/team-directory', '/reports'],
-  delivery: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/team-directory', '/reports'],
+  branch_manager: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/delivery', '/performance', '/incentives', '/team-directory'],
+  delivery: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/team-directory'],
   sales_executive: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/tasks', '/team-directory', '/incentives', '/performance'],
   client: ['/dashboard'],
   lead_partner: ['/dashboard', '/leads'],
@@ -107,6 +107,7 @@ const Sidebar: React.FC = () => {
   const isItemVisible = (item: NavItem): boolean => {
     if (role === 'admin') return true;
     if (role === 'lead_partner') return item.path === '/leads';
+    if (item.path === '/reports' && role !== 'founder' && role !== 'tenant_admin') return false;
     if (item.path === '/clients') return false;
     if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();
     if (item.path === '/ai-prospects') return !aiAccessLoading && hasAIProspectingAccess();
