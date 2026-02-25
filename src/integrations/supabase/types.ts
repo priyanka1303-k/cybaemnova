@@ -19812,6 +19812,7 @@ export type Database = {
         | "web_search"
         | "api_enrichment"
         | "ai_discovery"
+        | "crm_lead"
       prospect_source:
         | "excel_upload"
         | "manual"
@@ -20244,6 +20245,7 @@ export const Constants = {
         "web_search",
         "api_enrichment",
         "ai_discovery",
+        "crm_lead",
       ],
       prospect_source: [
         "excel_upload",
