@@ -35,6 +35,7 @@ interface LeadDetailSheetProps {
   onOpenChange: (open: boolean) => void;
   onEdit: () => void;
   onConvert: () => void;
+  canConvert?: boolean;
 }
 
 const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
@@ -43,8 +44,13 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
   onOpenChange,
   onEdit,
   onConvert,
+  canConvert = false,
 }) => {
   if (!lead) return null;
+
+  const canConvertByStatus =
+    lead.call_status === 'interested' ||
+    lead.call_status === 'won';
 
   // Fetch profile names for created_by and last_updated_by
   const { data: createdByProfile } = useQuery({
@@ -90,7 +96,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               <Pencil className="w-4 h-4 mr-2" />
               Edit
             </Button>
-            {lead.call_status !== 'won' && lead.call_status !== 'lost' && (
+            {canConvert && canConvertByStatus && (
               <Button size="sm" onClick={onConvert}>
                 <ArrowRightCircle className="w-4 h-4 mr-2" />
                 Convert to Deal
