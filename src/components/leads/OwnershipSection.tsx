@@ -4,6 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useUsers } from '@/hooks/useUsers';
 import { UseFormReturn } from 'react-hook-form';
 import { useAuth } from '@/contexts/AuthContext';
+import { isManagerRole } from '@/types/crm';
 import { Badge } from '@/components/ui/badge';
 import { User, Users } from 'lucide-react';
 
@@ -23,7 +24,7 @@ export const OwnershipSection: React.FC<OwnershipSectionProps> = ({
   // Use centralized active user lists from useUsers - single source of truth from Settings
   const { salesUsers, deliveryUsers, users } = useUsers();
   const { role } = useAuth();
-  const isAdmin = role === 'admin';
+  const canAssign = isManagerRole(role);
   const createdByUser = users.find(u => u.id === createdBy);
 
   return (
@@ -50,7 +51,7 @@ export const OwnershipSection: React.FC<OwnershipSectionProps> = ({
               <Select 
                 onValueChange={field.onChange} 
                 value={field.value || ''} 
-                disabled={!isAdmin}
+                disabled={!canAssign}
               >
                 <FormControl>
                   <SelectTrigger>
@@ -79,7 +80,7 @@ export const OwnershipSection: React.FC<OwnershipSectionProps> = ({
               <Select 
                 onValueChange={field.onChange} 
                 value={field.value || ''} 
-                disabled={!isAdmin}
+                disabled={!canAssign}
               >
                 <FormControl>
                   <SelectTrigger>
@@ -111,7 +112,7 @@ export const OwnershipSection: React.FC<OwnershipSectionProps> = ({
               <Select 
                 onValueChange={field.onChange} 
                 value={field.value || 'read'} 
-                disabled={!isAdmin}
+                disabled={!canAssign}
               >
                 <FormControl>
                   <SelectTrigger>
@@ -139,7 +140,7 @@ export const OwnershipSection: React.FC<OwnershipSectionProps> = ({
               <Select 
                 onValueChange={field.onChange} 
                 value={field.value || ''} 
-                disabled={!isAdmin}
+                disabled={!canAssign}
               >
                 <FormControl>
                   <SelectTrigger>
