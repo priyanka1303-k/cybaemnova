@@ -49,10 +49,11 @@ const navGroups: NavGroup[] = [
     label: 'Delivery',
     icon: FolderKanban,
     items: [
-      { path: '/projects', label: 'Projects', icon: FolderKanban, moduleKey: 'leads' },
-      { path: '/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'leads' },
-      { path: '/time-tracking', label: 'Time Tracking', icon: Timer, moduleKey: 'leads' },
+      { path: '/projects', label: 'Projects', icon: FolderKanban, moduleKey: 'delivery' },
+      { path: '/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'delivery' },
+      { path: '/time-tracking', label: 'Time Tracking', icon: Timer, moduleKey: 'delivery' },
       { path: '/delivery', label: 'Delivery SLA', icon: Clock, moduleKey: 'delivery' },
+      { path: '/reports/utilization', label: 'Utilization', icon: BarChart3, moduleKey: 'delivery' },
       { path: '/documents', label: 'Documents', icon: FolderOpen, moduleKey: 'settings' },
     ],
   },
@@ -87,8 +88,9 @@ const allNavItems: NavItem[] = navGroups.flatMap(g => g.items);
 
 const defaultNavByRole: Record<string, string[]> = {
   admin: ['/dashboard', ...allNavItems.map(i => i.path)],
-  branch_manager: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/delivery', '/performance', '/incentives', '/team-directory'],
-  delivery: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/team-directory'],
+  branch_manager: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory'],
+  delivery: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory'],
+  delivery_manager: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory', '/documents'],
   sales_executive: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/tasks', '/team-directory', '/incentives', '/performance'],
   client: ['/dashboard'],
   lead_partner: ['/dashboard', '/leads'],

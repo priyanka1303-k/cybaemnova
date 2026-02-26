@@ -6,7 +6,7 @@ import { TrendingUp } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 interface VelocityChartProps {
-  projectId: string;
+  projectId?: string;
   compact?: boolean;
 }
 
