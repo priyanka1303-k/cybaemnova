@@ -36,7 +36,8 @@ export const useProjectDashboard = (projectId?: string) => {
       const { data: timeEntries = [] } = await supabase
         .from('time_entries')
         .select('duration_minutes, is_billable, user_id')
-        .eq('project_id', projectId);
+        .eq('project_id', projectId)
+        .not('end_time', 'is', null);
 
       // Fetch SLA
       const { data: project } = await supabase

@@ -158,6 +158,12 @@ const TimeTracking = () => {
                       <Badge variant={entry.is_billable ? 'default' : 'secondary'} className="text-xs">
                         {entry.is_billable ? 'Billable' : 'Non-billable'}
                       </Badge>
+                      <Badge variant={
+                        (entry as any).approval_status === 'approved' ? 'default' :
+                        (entry as any).approval_status === 'rejected' ? 'destructive' : 'secondary'
+                      } className="text-xs">
+                        {(entry as any).approval_status || 'pending'}
+                      </Badge>
                       <span className="text-sm font-mono font-medium min-w-[60px] text-right">
                         {entry.duration_minutes
                           ? `${Math.floor(entry.duration_minutes / 60)}h ${entry.duration_minutes % 60}m`
