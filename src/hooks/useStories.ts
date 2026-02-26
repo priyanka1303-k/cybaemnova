@@ -17,6 +17,9 @@ export interface Story {
   priority: string;
   status: StoryStatus;
   owner_id?: string;
+  is_blocked?: boolean;
+  blocked_reason?: string;
+  due_date?: string;
   created_at: string;
   updated_at: string;
   owner?: { full_name: string };

@@ -18,7 +18,10 @@ import { useUsers } from '@/hooks/useUsers';
 import { useProjectDashboard } from '@/hooks/useProjectDashboard';
 import { useAuth } from '@/contexts/AuthContext';
 import ProjectAssignmentsPanel from '@/components/projects/ProjectAssignmentsPanel';
-import SprintBoard from '@/components/delivery/SprintBoard';
+import EnterpriseSprintBoard from '@/components/delivery/EnterpriseSprintBoard';
+import BurndownChart from '@/components/delivery/BurndownChart';
+import VelocityChart from '@/components/delivery/VelocityChart';
+import DeliveryKPIBadge from '@/components/delivery/DeliveryKPIBadge';
 import TimeApproval from '@/components/delivery/TimeApproval';
 import ProjectProfitabilityCard from '@/components/delivery/ProjectProfitabilityCard';
 import UtilizationReport from '@/components/delivery/UtilizationReport';
@@ -278,6 +281,7 @@ const ProjectDetail = () => {
         <Tabs defaultValue="sprints">
           <TabsList className="h-9 flex-wrap">
             <TabsTrigger value="sprints" className="text-xs"><Zap className="h-3.5 w-3.5 mr-1" />Sprints</TabsTrigger>
+            <TabsTrigger value="burndown" className="text-xs"><TrendingUp className="h-3.5 w-3.5 mr-1" />Burndown</TabsTrigger>
             <TabsTrigger value="tasks" className="text-xs"><ListTodo className="h-3.5 w-3.5 mr-1" />Tasks</TabsTrigger>
             <TabsTrigger value="time" className="text-xs"><Timer className="h-3.5 w-3.5 mr-1" />Time Logs</TabsTrigger>
             <TabsTrigger value="approvals" className="text-xs"><Shield className="h-3.5 w-3.5 mr-1" />Approvals</TabsTrigger>
@@ -288,7 +292,18 @@ const ProjectDetail = () => {
 
           {/* --- Sprints Tab --- */}
           <TabsContent value="sprints" className="mt-3">
-            {id && <SprintBoard projectId={id} />}
+            {id && <EnterpriseSprintBoard projectId={id} />}
+          </TabsContent>
+
+          {/* --- Burndown & Analytics Tab --- */}
+          <TabsContent value="burndown" className="mt-3 space-y-4">
+            {id && (
+              <>
+                <DeliveryKPIBadge projectId={id} />
+                <BurndownChart projectId={id} />
+                <VelocityChart projectId={id} />
+              </>
+            )}
           </TabsContent>
 
           {/* --- Tasks Tab --- */}
