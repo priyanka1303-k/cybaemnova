@@ -57,8 +57,8 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
             </SheetTitle>
             {!hideFinance && (
               <StatusBadge 
-                status={PAYMENT_STATUS_LABELS[closure.payment_status as keyof typeof PAYMENT_STATUS_LABELS]} 
-                variant={closure.payment_status === 'received' ? 'success' : 'warning'} 
+                status={PAYMENT_STATUS_LABELS[closure.payment_status as keyof typeof PAYMENT_STATUS_LABELS] || closure.payment_status} 
+                variant={closure.payment_status === 'paid' ? 'success' : closure.payment_status === 'partial' ? 'primary' : 'warning'} 
               />
             )}
           </div>

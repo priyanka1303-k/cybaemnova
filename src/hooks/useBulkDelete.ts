@@ -63,8 +63,8 @@ const SAFETY_CHECKS: Partial<Record<EntityType, (ids: string[]) => Promise<strin
       .in('id', ids);
     
     data?.forEach(deal => {
-      if (deal.payment_status === 'received') {
-        blockers.push(`Deal ${deal.id.slice(0, 8)} has received payment and cannot be deleted`);
+      if (deal.payment_status === 'paid') {
+        blockers.push(`Deal ${deal.id.slice(0, 8)} has been fully paid and cannot be deleted`);
       }
     });
     return blockers;

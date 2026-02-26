@@ -376,7 +376,7 @@ export function useReportData(filters: Record<string, string>) {
   const conversionRate = totalLeads > 0 ? Math.round((closedLeads / totalLeads) * 100) : 0;
 
   const totalDealsValue = closures.reduce((s, c) => s + (c.amount ?? 0), 0);
-  const paidDeals = closures.filter(c => c.payment_status === 'received');
+  const paidDeals = closures.filter(c => c.payment_status === 'paid' || c.payment_status === 'partial');
   const receivedRevenue = paidDeals.reduce((s, c) => s + (c.amount ?? 0), 0);
   const avgDealSize = closures.length > 0 ? Math.round(totalDealsValue / closures.length) : 0;
 

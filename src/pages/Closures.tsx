@@ -114,8 +114,8 @@ const Closures: React.FC = () => {
 
   const handleDeleteClosure = async () => {
     if (!deletingClosure) return;
-    if (deletingClosure.payment_status === 'received') {
-      toast({ title: 'Cannot delete', description: 'Deals with received payment cannot be deleted.', variant: 'destructive' });
+    if (deletingClosure.payment_status === 'paid') {
+      toast({ title: 'Cannot delete', description: 'Deals with paid status cannot be deleted.', variant: 'destructive' });
       setDeletingClosure(null);
       return;
     }
@@ -206,8 +206,8 @@ const Closures: React.FC = () => {
                   {!hideFinance && (
                     <TableCell>
                       <StatusBadge 
-                        status={PAYMENT_STATUS_LABELS[closure.payment_status as keyof typeof PAYMENT_STATUS_LABELS]} 
-                        variant={closure.payment_status === 'received' ? 'success' : 'warning'} 
+                        status={PAYMENT_STATUS_LABELS[closure.payment_status as keyof typeof PAYMENT_STATUS_LABELS] || closure.payment_status} 
+                        variant={closure.payment_status === 'paid' ? 'success' : closure.payment_status === 'partial' ? 'primary' : 'warning'} 
                       />
                     </TableCell>
                   )}
@@ -251,7 +251,7 @@ const Closures: React.FC = () => {
                           trigger={<Button size="icon" variant="ghost" className="h-7 w-7" title="Send Email"><Mail className="w-3.5 h-3.5" /></Button>}
                         />
                       )}
-                      {canAssignDelivery && closure.payment_status === 'received' && !closure.delivery_owner_id && (
+                      {canAssignDelivery && (closure.payment_status === 'paid' || closure.payment_status === 'partial') && !closure.delivery_owner_id && (
                         <AssignDeliveryDialog closure={closure} />
                       )}
                       {closure.delivery_owner_id && (
@@ -262,7 +262,7 @@ const Closures: React.FC = () => {
                           <Pencil className="w-3.5 h-3.5" />
                         </Button>
                       )}
-                      {role === 'admin' && closure.payment_status !== 'received' && (
+                      {role === 'admin' && closure.payment_status !== 'paid' && (
                         <Button
                           size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive"
                           onClick={() => setDeletingClosure(closure)} title="Delete Deal"

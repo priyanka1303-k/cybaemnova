@@ -34,7 +34,7 @@ export const usePerformance = () => {
       const { data: todayClosures, error: todayError } = await supabase
         .from('closures')
         .select('sales_executive_id, amount')
-        .eq('payment_status', 'received')
+        .in('payment_status', ['paid', 'partial'])
         .gte('created_at', todayStart)
         .lte('created_at', todayEnd);
 
@@ -44,7 +44,7 @@ export const usePerformance = () => {
       const { data: monthlyClosures, error: monthlyError } = await supabase
         .from('closures')
         .select('sales_executive_id, amount')
-        .eq('payment_status', 'received')
+        .in('payment_status', ['paid', 'partial'])
         .gte('created_at', monthStart)
         .lte('created_at', monthEnd);
 
@@ -116,7 +116,7 @@ export const useMyPerformance = () => {
         .from('closures')
         .select('amount')
         .eq('sales_executive_id', userData.user.id)
-        .eq('payment_status', 'received')
+        .in('payment_status', ['paid', 'partial'])
         .gte('created_at', todayStart)
         .lte('created_at', todayEnd);
 
@@ -127,7 +127,7 @@ export const useMyPerformance = () => {
         .from('closures')
         .select('amount')
         .eq('sales_executive_id', userData.user.id)
-        .eq('payment_status', 'received')
+        .in('payment_status', ['paid', 'partial'])
         .gte('created_at', monthStart)
         .lte('created_at', monthEnd);
 

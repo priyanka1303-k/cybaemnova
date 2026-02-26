@@ -14,7 +14,7 @@ export type ClientCategory = 'local_service' | 'clinic' | 'real_estate' | 'resta
 
 export type CallStatus = 'new' | 'not_connected' | 'contacted' | 'interested' | 'not_interested' | 'qualified' | 'call_back' | 'follow_up' | 'proposal_sent' | 'negotiation' | 'won' | 'closed' | 'lost' | 'non_relevant';
 
-export type PaymentStatus = 'pending' | 'received';
+export type PaymentStatus = 'pending' | 'partial' | 'paid';
 
 export type PaymentMode = 'upi' | 'bank' | 'cash';
 
@@ -146,7 +146,8 @@ export const LEAD_STATUS_LABELS = CALL_STATUS_LABELS;
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   pending: 'Pending',
-  received: 'Received',
+  partial: 'Partial Payment',
+  paid: 'Paid',
 };
 
 export const PAYMENT_MODE_LABELS: Record<PaymentMode, string> = {
