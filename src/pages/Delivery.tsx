@@ -6,24 +6,23 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import StatusBadge from '@/components/common/StatusBadge';
+import { EmptyState } from '@/components/common/EmptyState';
 import { formatDateTime, formatTimeRemaining, getTimeRemaining, formatPhone, formatDate } from '@/lib/formatters';
 import { SLA_STATUS_LABELS } from '@/types/crm';
-import { Loader2, CheckCircle, Eye, MessageSquare, Building2, Phone, Mail, MapPin, Briefcase, Activity, ClipboardList, Zap, TrendingUp, BarChart3, Shield, AlertTriangle } from 'lucide-react';
+import { Loader2, CheckCircle, Eye, MessageSquare, Building2, Phone, Mail, MapPin, Briefcase, Activity, ClipboardList, Zap, TrendingUp, BarChart3, Shield, AlertTriangle, Layers } from 'lucide-react';
 import DeliveryOverview from '@/components/delivery/DeliveryOverview';
 import VelocityChart from '@/components/delivery/VelocityChart';
-import DeliveryKPIBadge from '@/components/delivery/DeliveryKPIBadge';
 import UtilizationReport from '@/components/delivery/UtilizationReport';
-import ProjectProfitabilityCard from '@/components/delivery/ProjectProfitabilityCard';
 import { useDeliveryRisk } from '@/hooks/useDeliveryRisk';
 import { useSprints } from '@/hooks/useSprints';
 import { useSprintVelocity } from '@/hooks/useSprintVelocity';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 
 const Delivery: React.FC = () => {
   const { deliveryItems, isLoading, updateDeliveryStatus, updateDeliveryNotes, markDetailsReceived, markWebsiteLive } = useDeliveryWorkspace();
@@ -35,10 +34,9 @@ const Delivery: React.FC = () => {
   const isDeliveryRole = role === 'delivery';
   const isManagerRole = ['admin', 'tenant_admin', 'founder', 'branch_manager', 'sales_manager', 'delivery_manager'].includes(role || '');
 
-  // Agile data for cross-project views
   const { sprints } = useSprints();
   const { risks } = useDeliveryRisk();
-  const { velocityData, avgVelocity } = useSprintVelocity();
+  const { avgVelocity } = useSprintVelocity();
 
   const activeSprints = sprints.filter(s => s.sprint_status === 'active');
   const atRiskProjects = risks.filter(r => r.risk_level === 'red');
@@ -63,31 +61,22 @@ const Delivery: React.FC = () => {
     const closure = sla.closures;
     const client = closure?.clients;
     const industry = closure?.industries;
-
     return (
       <Dialog>
         <DialogTrigger asChild>
-          <Button size="sm" variant="ghost" title="View Client Details"><Eye className="w-4 h-4" /></Button>
+          <Button size="sm" variant="ghost" className="h-7 w-7 p-0"><Eye className="w-3.5 h-3.5" /></Button>
         </DialogTrigger>
         <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2"><Building2 className="w-5 h-5" />Client Details</DialogTitle>
-          </DialogHeader>
+          <DialogHeader><DialogTitle className="flex items-center gap-2"><Building2 className="w-4 h-4" />Client Details</DialogTitle></DialogHeader>
           <div className="space-y-4">
-            <div className="p-4 bg-muted rounded-lg space-y-3">
-              <div><p className="text-sm text-muted-foreground">Business Name</p><p className="font-medium">{client?.business_name || closure?.business_name}</p></div>
-              {client?.contact_person && (<div><p className="text-sm text-muted-foreground">Contact Person</p><p className="font-medium">{client.contact_person}</p></div>)}
-              <div className="flex items-center gap-2"><Phone className="w-4 h-4 text-muted-foreground" /><p className="font-medium">{formatPhone(client?.mobile || closure?.mobile)}</p></div>
-              {(client?.email || closure?.client_email) && (<div className="flex items-center gap-2"><Mail className="w-4 h-4 text-muted-foreground" /><p className="font-medium">{client?.email || closure?.client_email}</p></div>)}
-              {client?.city && (<div className="flex items-center gap-2"><MapPin className="w-4 h-4 text-muted-foreground" /><p className="font-medium">{client.city}</p></div>)}
-              {industry?.name && (<div className="flex items-center gap-2"><Briefcase className="w-4 h-4 text-muted-foreground" /><p className="font-medium">{industry.name}</p></div>)}
+            <div className="p-4 bg-muted/50 rounded-lg space-y-3">
+              <div><p className="text-[11px] text-muted-foreground">Business Name</p><p className="text-sm font-medium">{client?.business_name || closure?.business_name}</p></div>
+              {client?.contact_person && <div><p className="text-[11px] text-muted-foreground">Contact</p><p className="text-sm font-medium">{client.contact_person}</p></div>}
+              <div className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-muted-foreground" /><p className="text-sm">{formatPhone(client?.mobile || closure?.mobile)}</p></div>
+              {(client?.email || closure?.client_email) && <div className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-muted-foreground" /><p className="text-sm">{client?.email || closure?.client_email}</p></div>}
+              {client?.city && <div className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-muted-foreground" /><p className="text-sm">{client.city}</p></div>}
+              {industry?.name && <div className="flex items-center gap-2"><Briefcase className="w-3.5 h-3.5 text-muted-foreground" /><p className="text-sm">{industry.name}</p></div>}
             </div>
-            {closure?.selected_services && closure.selected_services.length > 0 && (
-              <div className="space-y-2"><p className="text-sm font-medium">Services</p><div className="flex flex-wrap gap-1">{closure.selected_services.map((service: string, idx: number) => (<StatusBadge key={idx} status={service} variant="muted" />))}</div></div>
-            )}
-            {closure?.website_url && (<div className="space-y-2"><p className="text-sm font-medium">Website URL</p><a href={closure.website_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline text-sm">{closure.website_url}</a></div>)}
-            {sla.delivery_notes && (<div className="space-y-2"><p className="text-sm font-medium">Delivery Notes</p><p className="text-sm text-muted-foreground p-2 bg-muted rounded">{sla.delivery_notes}</p></div>)}
-            {closure?.remarks && (<div className="space-y-2"><p className="text-sm font-medium">Remarks</p><p className="text-sm text-muted-foreground">{closure.remarks}</p></div>)}
           </div>
         </DialogContent>
       </Dialog>
@@ -97,50 +86,59 @@ const Delivery: React.FC = () => {
   const slaContent = (
     <>
       {isDeliveryRole && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Pending Tasks</CardTitle></CardHeader><CardContent><p className="text-2xl font-bold">{deliveryItems.filter(d => d.delivery_status === 'pending' || !d.delivery_status).length}</p></CardContent></Card>
-          <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">In Progress</CardTitle></CardHeader><CardContent><p className="text-2xl font-bold text-primary">{deliveryItems.filter(d => d.delivery_status === 'in_progress').length}</p></CardContent></Card>
-          <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Completed</CardTitle></CardHeader><CardContent><p className="text-2xl font-bold">{deliveryItems.filter(d => d.delivery_status === 'completed' || d.website_live_time).length}</p></CardContent></Card>
+        <div className="grid grid-cols-3 gap-3 mb-4">
+          {[
+            { label: 'Pending', value: deliveryItems.filter(d => d.delivery_status === 'pending' || !d.delivery_status).length },
+            { label: 'In Progress', value: deliveryItems.filter(d => d.delivery_status === 'in_progress').length, className: 'text-primary' },
+            { label: 'Completed', value: deliveryItems.filter(d => d.delivery_status === 'completed' || d.website_live_time).length, className: 'text-success' },
+          ].map(s => (
+            <div key={s.label} className="bg-card border rounded-lg p-3">
+              <p className={cn('text-lg font-bold tabular-nums', s.className)}>{s.value}</p>
+              <p className="text-[10px] text-muted-foreground">{s.label}</p>
+            </div>
+          ))}
         </div>
       )}
       {isLoading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
+      ) : deliveryItems.length === 0 ? (
+        <EmptyState icon={ClipboardList} title="No delivery items" description={isDeliveryRole ? 'No tasks assigned to you yet.' : 'No SLA items yet.'} />
       ) : (
-        <div className="bg-card border rounded-xl overflow-hidden">
+        <div className="bg-card border rounded-lg overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="table-header">Deal</TableHead>
-                <TableHead className="table-header">Client</TableHead>
-                {!isDeliveryRole && <TableHead className="table-header">Payment</TableHead>}
-                <TableHead className="table-header">Details</TableHead>
-                <TableHead className="table-header">Deadline</TableHead>
-                <TableHead className="table-header">Status</TableHead>
-                <TableHead className="table-header">Delivery Status</TableHead>
-                <TableHead className="table-header">Actions</TableHead>
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider">Deal</TableHead>
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider">Client</TableHead>
+                {!isDeliveryRole && <TableHead className="text-[11px] font-semibold uppercase tracking-wider">Payment</TableHead>}
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider">Details</TableHead>
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider">Deadline</TableHead>
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider">Status</TableHead>
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider">Delivery</TableHead>
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {deliveryItems.map((sla: any) => (
-                <TableRow key={sla.id}>
-                  <TableCell className="font-medium">#{sla.closures?.deal_number}</TableCell>
+                <TableRow key={sla.id} className="hover:bg-muted/40">
+                  <TableCell className="text-sm font-medium">#{sla.closures?.deal_number}</TableCell>
                   <TableCell>
-                    <div className="font-medium">{sla.closures?.clients?.business_name || sla.closures?.business_name}</div>
-                    <div className="text-xs text-muted-foreground">{formatPhone(sla.closures?.mobile)}</div>
+                    <p className="text-sm font-medium">{sla.closures?.clients?.business_name || sla.closures?.business_name}</p>
+                    <p className="text-[11px] text-muted-foreground">{formatPhone(sla.closures?.mobile)}</p>
                   </TableCell>
-                  {!isDeliveryRole && (<TableCell><StatusBadge status={sla.payment_received ? 'Received' : 'Pending'} variant={sla.payment_received ? 'success' : 'warning'} /></TableCell>)}
+                  {!isDeliveryRole && <TableCell><StatusBadge status={sla.payment_received ? 'Received' : 'Pending'} variant={sla.payment_received ? 'success' : 'warning'} /></TableCell>}
                   <TableCell><StatusBadge status={sla.details_received ? 'Received' : 'Pending'} variant={sla.details_received ? 'success' : 'warning'} /></TableCell>
-                  <TableCell>
-                    {sla.deadline && !sla.website_live_time && (<span className={getTimeRemaining(sla.deadline).isOverdue ? 'text-destructive font-medium' : ''}>{formatTimeRemaining(sla.deadline)}</span>)}
+                  <TableCell className="text-sm">
+                    {sla.deadline && !sla.website_live_time && <span className={getTimeRemaining(sla.deadline).isOverdue ? 'text-destructive font-medium' : ''}>{formatTimeRemaining(sla.deadline)}</span>}
                     {sla.website_live_time && formatDateTime(sla.deadline)}
-                    {!sla.deadline && (sla.expected_delivery_date ? formatDate(sla.expected_delivery_date) : '-')}
+                    {!sla.deadline && (sla.expected_delivery_date ? formatDate(sla.expected_delivery_date) : '—')}
                   </TableCell>
                   <TableCell><StatusBadge status={SLA_STATUS_LABELS[sla.sla_status as keyof typeof SLA_STATUS_LABELS]} variant={getStatusVariant(sla.sla_status)} /></TableCell>
                   <TableCell>
                     {isDeliveryRole ? (
                       <Select value={sla.delivery_status || 'pending'} onValueChange={(value) => updateDeliveryStatus.mutate({ id: sla.id, status: value })}>
-                        <SelectTrigger className="w-[130px]"><SelectValue /></SelectTrigger>
-                        <SelectContent>{DELIVERY_STATUS_OPTIONS.map(opt => (<SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>))}</SelectContent>
+                        <SelectTrigger className="w-[120px] h-7 text-xs"><SelectValue /></SelectTrigger>
+                        <SelectContent>{DELIVERY_STATUS_OPTIONS.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}</SelectContent>
                       </Select>
                     ) : (
                       <StatusBadge status={DELIVERY_STATUS_OPTIONS.find(o => o.value === (sla.delivery_status || 'pending'))?.label || 'Pending'} variant={getStatusVariant(sla.delivery_status || 'pending')} />
@@ -151,25 +149,22 @@ const Delivery: React.FC = () => {
                       <ClientDetailsDialog sla={sla} />
                       {isDeliveryRole && (
                         <Dialog open={editingNotes === sla.id} onOpenChange={(open) => { if (open) { setEditingNotes(sla.id); setNotesValue(sla.delivery_notes || ''); } else { setEditingNotes(null); } }}>
-                          <DialogTrigger asChild><Button size="sm" variant="ghost" title="Add Notes"><MessageSquare className="w-4 h-4" /></Button></DialogTrigger>
+                          <DialogTrigger asChild><Button size="sm" variant="ghost" className="h-7 w-7 p-0"><MessageSquare className="w-3.5 h-3.5" /></Button></DialogTrigger>
                           <DialogContent>
                             <DialogHeader><DialogTitle>Delivery Notes</DialogTitle></DialogHeader>
                             <div className="space-y-4">
-                              <Textarea value={notesValue} onChange={(e) => setNotesValue(e.target.value)} placeholder="Add your delivery notes..." className="min-h-[100px]" />
-                              <div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setEditingNotes(null)}>Cancel</Button><Button onClick={() => handleSaveNotes(sla.id)} disabled={updateDeliveryNotes.isPending}>Save Notes</Button></div>
+                              <Textarea value={notesValue} onChange={(e) => setNotesValue(e.target.value)} placeholder="Add delivery notes..." className="min-h-[100px]" />
+                              <div className="flex justify-end gap-2"><Button variant="outline" size="sm" onClick={() => setEditingNotes(null)}>Cancel</Button><Button size="sm" onClick={() => handleSaveNotes(sla.id)} disabled={updateDeliveryNotes.isPending}>Save</Button></div>
                             </div>
                           </DialogContent>
                         </Dialog>
                       )}
-                      {sla.payment_received && !sla.details_received && (<Button size="sm" variant="outline" onClick={() => markDetailsReceived.mutate(sla.id)} disabled={markDetailsReceived.isPending}>Mark Details Received</Button>)}
-                      {sla.start_time && !sla.website_live_time && (<Button size="sm" onClick={() => markWebsiteLive.mutate(sla.id)} disabled={markWebsiteLive.isPending}><CheckCircle className="w-4 h-4 mr-1" />Mark Live</Button>)}
+                      {sla.payment_received && !sla.details_received && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => markDetailsReceived.mutate(sla.id)}>Details ✓</Button>}
+                      {sla.start_time && !sla.website_live_time && <Button size="sm" className="h-7 text-xs" onClick={() => markWebsiteLive.mutate(sla.id)}><CheckCircle className="w-3 h-3 mr-1" />Live</Button>}
                     </div>
                   </TableCell>
                 </TableRow>
               ))}
-              {deliveryItems.length === 0 && (
-                <TableRow><TableCell colSpan={isDeliveryRole ? 7 : 8} className="text-center py-8 text-muted-foreground">{isDeliveryRole ? 'No tasks assigned to you yet.' : 'No SLA items yet.'}</TableCell></TableRow>
-              )}
             </TableBody>
           </Table>
         </div>
@@ -177,137 +172,105 @@ const Delivery: React.FC = () => {
     </>
   );
 
-  // Agile Sprint Summary content
   const sprintContent = (
-    <div className="space-y-5">
-      {/* Active Sprints Summary */}
+    <div className="space-y-4">
+      {/* Sprint stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Card>
-          <CardContent className="pt-3 pb-3 px-3">
-            <div className="text-lg font-bold text-primary">{activeSprints.length}</div>
-            <p className="text-[11px] text-muted-foreground">Active Sprints</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-3 pb-3 px-3">
-            <div className="text-lg font-bold">{sprints.filter(s => s.sprint_status === 'planned').length}</div>
-            <p className="text-[11px] text-muted-foreground">Planned Sprints</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-3 pb-3 px-3">
-            <div className="text-lg font-bold text-green-600">{sprints.filter(s => s.sprint_status === 'completed').length}</div>
-            <p className="text-[11px] text-muted-foreground">Completed Sprints</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-3 pb-3 px-3">
-            <div className="text-lg font-bold">{avgVelocity}</div>
-            <p className="text-[11px] text-muted-foreground">Avg Velocity</p>
-          </CardContent>
-        </Card>
+        {[
+          { label: 'Active Sprints', value: activeSprints.length, className: 'text-primary' },
+          { label: 'Planned', value: sprints.filter(s => s.sprint_status === 'planned').length },
+          { label: 'Completed', value: sprints.filter(s => s.sprint_status === 'completed').length, className: 'text-success' },
+          { label: 'Avg Velocity', value: avgVelocity },
+        ].map(s => (
+          <div key={s.label} className="bg-card border rounded-lg p-3">
+            <p className={cn('text-lg font-bold tabular-nums', s.className)}>{s.value}</p>
+            <p className="text-[10px] text-muted-foreground">{s.label}</p>
+          </div>
+        ))}
       </div>
 
-      {/* Active Sprints List */}
       {activeSprints.length > 0 ? (
-        <Card>
-          <CardHeader className="py-3 px-4">
-            <CardTitle className="text-sm flex items-center gap-1.5"><Zap className="h-4 w-4 text-primary" />Active Sprints</CardTitle>
-          </CardHeader>
-          <CardContent className="px-4 pb-4">
-            <div className="space-y-2">
-              {activeSprints.map(sprint => (
-                <div
-                  key={sprint.id}
-                  className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 cursor-pointer"
-                  onClick={() => navigate(`/projects/${sprint.project_id}`)}
-                >
-                  <div>
-                    <p className="font-medium text-sm">{sprint.sprint_name}</p>
-                    <p className="text-xs text-muted-foreground">{sprint.project?.project_name}</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-[10px]">
-                      {format(new Date(sprint.start_date), 'MMM d')} – {format(new Date(sprint.end_date), 'MMM d')}
-                    </Badge>
-                    <Badge variant="default" className="text-[10px]">Active</Badge>
-                  </div>
+        <div className="bg-card border rounded-lg">
+          <div className="px-4 py-3 border-b border-border/50">
+            <h3 className="text-sm font-semibold flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-primary" />Active Sprints</h3>
+          </div>
+          <div className="p-2 space-y-1">
+            {activeSprints.map(sprint => (
+              <div
+                key={sprint.id}
+                className="flex items-center justify-between px-3 py-2.5 rounded-md hover:bg-muted/40 cursor-pointer transition-colors"
+                onClick={() => navigate(`/projects/${sprint.project_id}`)}
+              >
+                <div>
+                  <p className="text-sm font-medium">{sprint.sprint_name}</p>
+                  <p className="text-[11px] text-muted-foreground">{sprint.project?.project_name}</p>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] text-muted-foreground">
+                    {format(new Date(sprint.start_date), 'MMM d')} – {format(new Date(sprint.end_date), 'MMM d')}
+                  </span>
+                  <Badge variant="default" className="text-[10px]">Active</Badge>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       ) : (
-        <Card><CardContent className="py-8 text-center text-muted-foreground text-sm">No active sprints. Create sprints from individual project pages.</CardContent></Card>
+        <EmptyState icon={Layers} title="No active sprints" description="Create sprints from individual project pages." />
       )}
 
-      {/* Velocity Chart (cross-project) */}
       <VelocityChart />
     </div>
   );
 
-  // Risk Dashboard content
   const riskContent = (
-    <div className="space-y-5">
-      {/* Risk Summary */}
+    <div className="space-y-4">
       <div className="grid grid-cols-3 gap-3">
-        <Card className="border-green-500/30">
-          <CardContent className="pt-3 pb-3 px-3">
-            <div className="text-lg font-bold text-green-600">{risks.filter(r => r.risk_level === 'green').length}</div>
-            <p className="text-[11px] text-muted-foreground">Healthy Projects</p>
-          </CardContent>
-        </Card>
-        <Card className="border-yellow-500/30">
-          <CardContent className="pt-3 pb-3 px-3">
-            <div className="text-lg font-bold text-yellow-600">{warningProjects.length}</div>
-            <p className="text-[11px] text-muted-foreground">Needs Attention</p>
-          </CardContent>
-        </Card>
-        <Card className="border-destructive/30">
-          <CardContent className="pt-3 pb-3 px-3">
-            <div className="text-lg font-bold text-destructive">{atRiskProjects.length}</div>
-            <p className="text-[11px] text-muted-foreground">At Risk</p>
-          </CardContent>
-        </Card>
+        {[
+          { label: 'Healthy', value: risks.filter(r => r.risk_level === 'green').length, className: 'text-success' },
+          { label: 'Attention', value: warningProjects.length, className: 'text-warning' },
+          { label: 'At Risk', value: atRiskProjects.length, className: 'text-destructive' },
+        ].map(s => (
+          <div key={s.label} className="bg-card border rounded-lg p-3">
+            <p className={cn('text-lg font-bold tabular-nums', s.className)}>{s.value}</p>
+            <p className="text-[10px] text-muted-foreground">{s.label}</p>
+          </div>
+        ))}
       </div>
 
-      {/* Risk Details */}
       {risks.length > 0 ? (
-        <Card>
-          <CardHeader className="py-3 px-4">
-            <CardTitle className="text-sm flex items-center gap-1.5"><Shield className="h-4 w-4" />Project Risk Matrix</CardTitle>
-          </CardHeader>
-          <CardContent className="px-4 pb-4">
-            <div className="space-y-2">
-              {risks.map(risk => {
-                const riskColor = risk.risk_level === 'red' ? 'text-destructive' : risk.risk_level === 'yellow' ? 'text-yellow-600' : 'text-green-600';
-                const riskBadge = risk.risk_level === 'red' ? 'destructive' : risk.risk_level === 'yellow' ? 'secondary' : 'outline';
-                return (
-                  <div
-                    key={risk.project_id}
-                    className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 cursor-pointer"
-                    onClick={() => navigate(`/projects/${risk.project_id}`)}
-                  >
-                    <div>
-                      <p className="font-medium text-sm">{risk.project_name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {risk.overdue_percent}% overdue • Margin: {risk.profit_margin_percent}%
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant={riskBadge as any} className={`text-[10px] gap-1 ${riskColor}`}>
-                        {risk.risk_level === 'red' && <AlertTriangle className="h-3 w-3" />}
-                        {risk.risk_level === 'red' ? 'At Risk' : risk.risk_level === 'yellow' ? 'Warning' : 'Healthy'}
-                      </Badge>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
+        <div className="bg-card border rounded-lg">
+          <div className="px-4 py-3 border-b border-border/50">
+            <h3 className="text-sm font-semibold flex items-center gap-1.5"><Shield className="h-3.5 w-3.5" />Project Risk</h3>
+          </div>
+          <div className="p-2 space-y-1">
+            {risks.map(risk => (
+              <div
+                key={risk.project_id}
+                className="flex items-center justify-between px-3 py-2.5 rounded-md hover:bg-muted/40 cursor-pointer transition-colors"
+                onClick={() => navigate(`/projects/${risk.project_id}`)}
+              >
+                <div>
+                  <p className="text-sm font-medium">{risk.project_name}</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {risk.overdue_percent}% overdue • Margin: {risk.profit_margin_percent}%
+                  </p>
+                </div>
+                <span className={cn(
+                  'text-[10px] font-medium flex items-center gap-1 px-2 py-0.5 rounded-full',
+                  risk.risk_level === 'red' ? 'bg-destructive/10 text-destructive' :
+                  risk.risk_level === 'yellow' ? 'bg-warning/10 text-warning' :
+                  'bg-success/10 text-success'
+                )}>
+                  {risk.risk_level === 'red' && <AlertTriangle className="h-3 w-3" />}
+                  {risk.risk_level === 'red' ? 'At Risk' : risk.risk_level === 'yellow' ? 'Warning' : 'Healthy'}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
       ) : (
-        <Card><CardContent className="py-8 text-center text-muted-foreground text-sm">No project risk data available yet.</CardContent></Card>
+        <EmptyState icon={Shield} title="No risk data" description="Risk data becomes available after projects have sprints and time entries." />
       )}
     </div>
   );
@@ -316,13 +279,12 @@ const Delivery: React.FC = () => {
     <MainLayout allowedRoles={['admin', 'delivery', 'branch_manager', 'sales_executive', 'founder', 'tenant_admin', 'sales_manager']}>
       <div className="mb-5">
         <h1 className="page-header">Delivery</h1>
-        <p className="page-subtitle">Project delivery, Agile sprints & SLA management</p>
+        <p className="page-subtitle">Agile sprints, SLA management & project delivery</p>
       </div>
 
       {isDeliveryRole ? (
-        /* Delivery users see simplified tabs */
         <Tabs defaultValue="sla">
-          <TabsList className="h-9 mb-4 flex-wrap">
+          <TabsList className="h-9 mb-4">
             <TabsTrigger value="sla" className="text-xs"><ClipboardList className="h-3.5 w-3.5 mr-1" />My Tasks</TabsTrigger>
             <TabsTrigger value="sprints" className="text-xs"><Zap className="h-3.5 w-3.5 mr-1" />Sprints</TabsTrigger>
           </TabsList>
@@ -330,14 +292,13 @@ const Delivery: React.FC = () => {
           <TabsContent value="sprints" className="mt-0">{sprintContent}</TabsContent>
         </Tabs>
       ) : (
-        /* Manager/Admin see full tabs */
         <Tabs defaultValue="overview">
-          <TabsList className="h-9 mb-4 flex-wrap">
+          <TabsList className="h-9 mb-4">
             <TabsTrigger value="overview" className="text-xs"><Activity className="h-3.5 w-3.5 mr-1" />Overview</TabsTrigger>
             <TabsTrigger value="sprints" className="text-xs"><Zap className="h-3.5 w-3.5 mr-1" />Sprints</TabsTrigger>
             <TabsTrigger value="risk" className="text-xs"><Shield className="h-3.5 w-3.5 mr-1" />Risk</TabsTrigger>
             <TabsTrigger value="utilization" className="text-xs"><BarChart3 className="h-3.5 w-3.5 mr-1" />Utilization</TabsTrigger>
-            <TabsTrigger value="sla" className="text-xs"><ClipboardList className="h-3.5 w-3.5 mr-1" />SLA Tracker</TabsTrigger>
+            <TabsTrigger value="sla" className="text-xs"><ClipboardList className="h-3.5 w-3.5 mr-1" />SLA</TabsTrigger>
           </TabsList>
           <TabsContent value="overview" className="mt-0"><DeliveryOverview /></TabsContent>
           <TabsContent value="sprints" className="mt-0">{sprintContent}</TabsContent>
