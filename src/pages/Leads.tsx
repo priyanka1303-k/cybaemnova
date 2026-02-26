@@ -146,11 +146,11 @@ const Leads: React.FC = () => {
     const now = new Date();
     const today = now.toISOString().split('T')[0];
     return {
-      hot: leads.filter((l: any) => l.call_status === 'interested' || l.call_status === 'call_back').length,
+      hot: leads.filter((l: any) => l.call_status === 'interested' || l.call_status === 'follow_up').length,
       overdue: leads.filter((l: any) => l.next_follow_up_date && new Date(l.next_follow_up_date) < now).length,
       today: leads.filter((l: any) => l.next_follow_up_date?.startsWith(today)).length,
       unassigned: leads.filter((l: any) => isUnassigned(l.id)).length,
-      non_relevant: leads.filter((l: any) => l.call_status === 'non_relevant').length,
+      non_relevant: leads.filter((l: any) => l.call_status === 'customer_not_responding').length,
     };
   }, [leads, assigneeMap]);
   const smartFilters = getLeadSmartFilters(smartCounts, (type) => {
@@ -162,7 +162,7 @@ const Leads: React.FC = () => {
     
     // Apply smart filter
     if (smartFilterType === 'hot') {
-      data = data.filter((l: any) => l.call_status === 'interested' || l.call_status === 'call_back');
+      data = data.filter((l: any) => l.call_status === 'interested' || l.call_status === 'follow_up');
     } else if (smartFilterType === 'unassigned') {
       data = data.filter((l: any) => isUnassigned(l.id));
     } else if (smartFilterType === 'overdue') {
@@ -170,8 +170,8 @@ const Leads: React.FC = () => {
     } else if (smartFilterType === 'today') {
       const today = new Date().toISOString().split('T')[0];
       data = data.filter((l: any) => l.next_follow_up_date?.startsWith(today));
-    } else if (smartFilterType === 'non_relevant') {
-      data = data.filter((l: any) => l.call_status === 'non_relevant');
+    } else if (smartFilterType === 'customer_not_responding') {
+      data = data.filter((l: any) => l.call_status === 'customer_not_responding');
     }
     
     return filters.paginateData(data) as any[];
@@ -188,7 +188,7 @@ const Leads: React.FC = () => {
     if (convertingLead) {
       await updateLead.mutateAsync({
         id: convertingLead.id,
-        call_status: 'closed',
+        call_status: 'won',
         is_converted: true,
         converted_at: new Date().toISOString(),
       });
@@ -431,7 +431,7 @@ const Leads: React.FC = () => {
                           <Pencil className="w-3.5 h-3.5" />
                         </Button>
                       )}
-                      {!isPartner && lead.call_status !== 'closed' && lead.call_status !== 'won' && lead.call_status !== 'lost' && (
+                      {!isPartner && lead.call_status !== 'won' && lead.call_status !== 'lost' && (
                         <Button 
                           size="icon" variant="ghost" className="h-7 w-7"
                           onClick={() => setConvertingLead(lead)} title="Convert to Deal"

@@ -79,7 +79,7 @@ export const useLeadSourceStats = () => {
 
       sources.forEach(source => {
         const sourceLeads = leads?.filter(l => l.lead_source === source) || [];
-        const closedLeads = sourceLeads.filter(l => l.call_status === 'closed');
+        const closedLeads = sourceLeads.filter(l => l.call_status === 'won');
         const thisMonthLeads = sourceLeads.filter(l => new Date(l.created_at) >= startOfMonth);
 
         stats[source] = {

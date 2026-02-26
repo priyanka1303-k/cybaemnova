@@ -113,12 +113,12 @@ export const getLeadSmartFilters = (
     filterFn: () => onFilter('today'),
   },
   {
-    id: 'non_relevant',
-    label: 'Non-Relevant',
+    id: 'customer_not_responding',
+    label: 'Not Responding',
     icon: Ban,
     color: 'text-muted-foreground',
     count: counts.non_relevant,
-    filterFn: () => onFilter('non_relevant'),
+    filterFn: () => onFilter('customer_not_responding'),
   },
 ];
 

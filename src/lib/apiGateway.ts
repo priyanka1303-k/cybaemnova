@@ -177,7 +177,7 @@ class APIGatewayService {
     const { data, error } = await supabase
       .from("leads")
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .update({ call_status: "closed" } as any)
+      .update({ call_status: "won" } as any)
       .eq("id", leadId)
       .select()
       .single();

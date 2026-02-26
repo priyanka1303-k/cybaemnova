@@ -19263,6 +19263,7 @@ export type Database = {
           closed_leads: number | null
           conversion_rate_pct: number | null
           converted_leads: number | null
+          customer_not_responding_leads: number | null
           interested_leads: number | null
           lost_leads: number | null
           not_connected_leads: number | null
@@ -19743,20 +19744,18 @@ export type Database = {
         | "not_interested"
         | "already_client"
       call_status:
-        | "not_connected"
-        | "interested"
-        | "call_back"
-        | "closed"
-        | "lost"
         | "new"
+        | "not_connected"
         | "contacted"
+        | "interested"
+        | "not_interested"
         | "qualified"
         | "follow_up"
         | "proposal_sent"
         | "negotiation"
         | "won"
-        | "not_interested"
-        | "non_relevant"
+        | "lost"
+        | "customer_not_responding"
       call_type: "cold_call" | "follow_up" | "reference"
       card_style: "flat" | "elevated"
       clear_scope: "transactional" | "full_reset"
@@ -20172,20 +20171,18 @@ export const Constants = {
         "already_client",
       ],
       call_status: [
-        "not_connected",
-        "interested",
-        "call_back",
-        "closed",
-        "lost",
         "new",
+        "not_connected",
         "contacted",
+        "interested",
+        "not_interested",
         "qualified",
         "follow_up",
         "proposal_sent",
         "negotiation",
         "won",
-        "not_interested",
-        "non_relevant",
+        "lost",
+        "customer_not_responding",
       ],
       call_type: ["cold_call", "follow_up", "reference"],
       card_style: ["flat", "elevated"],

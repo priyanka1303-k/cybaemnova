@@ -370,7 +370,7 @@ export function useReportData(filters: Record<string, string>) {
   const profiles = profilesData ?? [];
 
   const totalLeads = leads.length;
-  const closedLeads = leads.filter(l => l.call_status === 'closed').length;
+  const closedLeads = leads.filter(l => l.call_status === 'won').length;
   const lostLeads = leads.filter(l => l.call_status === 'lost').length;
   const hotLeads = leads.filter(l => l.lead_priority === 'hot').length;
   const conversionRate = totalLeads > 0 ? Math.round((closedLeads / totalLeads) * 100) : 0;
@@ -394,7 +394,7 @@ export function useReportData(filters: Record<string, string>) {
     const src = l.lead_source ?? 'unknown';
     if (!sourceCounts[src]) sourceCounts[src] = { count: 0, closed: 0 };
     sourceCounts[src].count++;
-    if (l.call_status === 'closed') sourceCounts[src].closed++;
+    if (l.call_status === 'won') sourceCounts[src].closed++;
   });
   const leadsBySource = Object.entries(sourceCounts)
     .map(([source, v]) => ({
@@ -432,7 +432,7 @@ export function useReportData(filters: Record<string, string>) {
             repMap[id] = { name: p?.full_name ?? 'Unknown', leads: 0, closed: 0, revenue: 0 };
           }
           repMap[id].leads++;
-          if (l.call_status === 'closed') repMap[id].closed++;
+          if (l.call_status === 'won') repMap[id].closed++;
         });
         closures.forEach(c => {
           const id = c.sales_executive_id;
