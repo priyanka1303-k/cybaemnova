@@ -16,7 +16,7 @@ import { Plus, Target, Pencil, Trash2, Loader2 } from 'lucide-react';
 
 const TargetManager: React.FC = () => {
   const { tenantId, user, role } = useAuth();
-  const { targets, trackingRecords, createTarget, updateTarget, deleteTarget, isLoading } = useIncentiveEngine();
+  const { targets, getTargetAchievement, createTarget, updateTarget, deleteTarget, isLoading } = useIncentiveEngine();
   const { users } = useUsers();
   const [open, setOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<UserSalesTarget | null>(null);
@@ -83,9 +83,8 @@ const TargetManager: React.FC = () => {
     setOpen(false);
   };
 
-  const getAchievement = (targetId: string) => {
-    const tracking = trackingRecords.find(t => t.target_id === targetId);
-    return tracking ? tracking.achievement_percentage : 0;
+  const getAchievement = (target: UserSalesTarget) => {
+    return getTargetAchievement(target);
   };
 
   const displayTargets = canManage ? targets : targets.filter(t => t.user_id === user?.id);
@@ -131,7 +130,8 @@ const TargetManager: React.FC = () => {
               </TableHeader>
               <TableBody>
                 {displayTargets.map(t => {
-                  const achPct = getAchievement(t.id);
+                  const achievement = getAchievement(t);
+                  const achPct = achievement.percentage;
                   return (
                     <TableRow key={t.id}>
                       <TableCell className="font-medium">{t.user_name || t.user_id.slice(0, 8)}</TableCell>
@@ -140,11 +140,21 @@ const TargetManager: React.FC = () => {
                       </TableCell>
                       <TableCell className="capitalize text-sm text-muted-foreground">{t.target_type.replace('_', ' ')}</TableCell>
                       <TableCell className="text-right font-semibold">{t.target_type === 'deal_count' ? t.target_amount : formatCurrency(t.target_amount)}</TableCell>
-                      <TableCell className="min-w-[140px]">
+                      <TableCell className="min-w-[180px]">
                         <div className="flex items-center gap-2">
                           <Progress value={Math.min(achPct, 100)} className="h-1.5 flex-1" />
-                          <span className="text-xs text-muted-foreground w-10">{achPct.toFixed(0)}%</span>
+                          <span className="text-xs text-muted-foreground w-16 text-right">
+                            {t.target_type === 'deal_count' 
+                              ? `${achievement.achieved}/${t.target_amount}`
+                              : `${achPct.toFixed(0)}%`
+                            }
+                          </span>
                         </div>
+                        {t.target_type !== 'deal_count' && (
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            {formatCurrency(achievement.achieved)} of {formatCurrency(t.target_amount)}
+                          </p>
+                        )}
                       </TableCell>
                       <TableCell>
                         <Badge variant={t.is_active ? 'default' : 'secondary'}>
