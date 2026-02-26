@@ -30,11 +30,11 @@ export const usePerformance = () => {
 
       const salesExecIds = userRoles?.map(r => r.user_id) || [];
 
-      // Get today's closures with received payment
+      // Get today's closures (all closed deals count toward performance)
       const { data: todayClosures, error: todayError } = await supabase
         .from('closures')
         .select('sales_executive_id, amount')
-        .in('payment_status', ['paid', 'partial'])
+        .eq('is_archived', false)
         .gte('created_at', todayStart)
         .lte('created_at', todayEnd);
 
@@ -44,7 +44,7 @@ export const usePerformance = () => {
       const { data: monthlyClosures, error: monthlyError } = await supabase
         .from('closures')
         .select('sales_executive_id, amount')
-        .in('payment_status', ['paid', 'partial'])
+        .eq('is_archived', false)
         .gte('created_at', monthStart)
         .lte('created_at', monthEnd);
 
@@ -111,12 +111,12 @@ export const useMyPerformance = () => {
       const monthStart = startOfMonth(today).toISOString();
       const monthEnd = endOfMonth(today).toISOString();
 
-      // Get today's closures
+      // Get today's closures (all deals count toward performance)
       const { data: todayClosures, error: todayError } = await supabase
         .from('closures')
         .select('amount')
         .eq('sales_executive_id', userData.user.id)
-        .in('payment_status', ['paid', 'partial'])
+        .eq('is_archived', false)
         .gte('created_at', todayStart)
         .lte('created_at', todayEnd);
 
@@ -127,7 +127,7 @@ export const useMyPerformance = () => {
         .from('closures')
         .select('amount')
         .eq('sales_executive_id', userData.user.id)
-        .in('payment_status', ['paid', 'partial'])
+        .eq('is_archived', false)
         .gte('created_at', monthStart)
         .lte('created_at', monthEnd);
 
