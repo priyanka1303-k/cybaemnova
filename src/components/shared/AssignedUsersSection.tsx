@@ -24,7 +24,7 @@ export const AssignedUsersSection: React.FC<AssignedUsersSectionProps> = ({ enti
   const { assignments, assignUser, removeAssignment } = useEntityAssignments(entityType, entityId);
   const { salesUsers, deliveryUsers } = useUsers();
   const { role } = useAuth();
-  const isAdmin = role === 'admin' || role === 'branch_manager' || role === 'sales_manager';
+  const canAssign = role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'sales_executive' || role === 'tenant_admin';
 
   const allUsers = [...salesUsers, ...deliveryUsers].filter(
     (u, i, arr) => arr.findIndex(x => x.id === u.id) === i
@@ -38,7 +38,7 @@ export const AssignedUsersSection: React.FC<AssignedUsersSectionProps> = ({ enti
           <Users className="h-4 w-4" />
           Assigned Users ({assignments.length})
         </div>
-        {isAdmin && (
+        {canAssign && (
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
               <Button variant="outline" size="sm" className="h-7 gap-1">
@@ -89,7 +89,7 @@ export const AssignedUsersSection: React.FC<AssignedUsersSectionProps> = ({ enti
                 <AvatarFallback className="text-[9px]">{getInitials(a.full_name)}</AvatarFallback>
               </Avatar>
               <span className="text-xs">{a.full_name}</span>
-              {isAdmin && (
+              {canAssign && (
                 <button
                   onClick={() => removeAssignment.mutate(a.id)}
                   className="ml-0.5 rounded-full hover:bg-destructive/20 p-0.5"
