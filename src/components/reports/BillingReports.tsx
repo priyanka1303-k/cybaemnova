@@ -134,7 +134,7 @@ const BillingReports: React.FC<Props> = ({ filters }) => {
                     <TableCell className="text-xs text-right font-semibold text-primary">{fmtL(d.amount ?? 0)}</TableCell>
                     <TableCell>
                       <Badge
-                        variant={d.payment_status === 'received' ? 'default' : 'secondary'}
+                        variant={d.payment_status === 'paid' ? 'default' : d.payment_status === 'partial' ? 'outline' : 'secondary'}
                         className="text-[10px] capitalize"
                       >
                         {(d.payment_status ?? 'pending').replace(/_/g, ' ')}

@@ -78,7 +78,7 @@ const AssignDeliveryDialog: React.FC<AssignDeliveryDialogProps> = ({ closure, sl
             .from('delivery_sla')
             .insert({
               closure_id: closure.id,
-              payment_received: closure.payment_status === 'received',
+              payment_received: closure.payment_status === 'paid' || closure.payment_status === 'partial',
               tenant_id: tenantId,
             })
             .select()

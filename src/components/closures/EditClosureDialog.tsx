@@ -21,7 +21,7 @@ const closureSchema = z.object({
   client_email: z.string().email().optional().or(z.literal('')),
   industry_id: z.string().optional(),
   amount: z.coerce.number().min(1, 'Amount is required'),
-  payment_status: z.enum(['pending', 'received']),
+  payment_status: z.enum(['pending', 'partial', 'paid']),
   payment_mode: z.enum(['upi', 'bank', 'cash']).optional(),
   wrong_commitment: z.boolean(),
   remarks: z.string().max(500).optional(),

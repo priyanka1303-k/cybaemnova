@@ -170,8 +170,8 @@ export const useClosures = () => {
       queryClient.invalidateQueries({ queryKey: ['delivery_sla'] });
       toast({ title: 'Closure updated successfully' });
 
-      // If payment status changed to received
-      if (oldClosure?.payment_status !== 'received' && closure.payment_status === 'received') {
+      // If payment status changed to paid
+      if (oldClosure?.payment_status !== 'paid' && closure.payment_status === 'paid') {
         await sendWhatsAppMessage('payment_received', closure.id);
       }
 

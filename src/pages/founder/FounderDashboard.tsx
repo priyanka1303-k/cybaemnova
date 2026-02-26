@@ -38,9 +38,9 @@ const FounderDashboard: React.FC = () => {
   // Total Revenue = All deals this month (regardless of payment status)
   const totalRevenue = currentMonthClosures.reduce((sum, c) => sum + (c?.amount || 0), 0);
   
-  // Cash Collected = Only received payments
+  // Cash Collected = Only paid/partial payments
   const cashCollected = currentMonthClosures
-    .filter(c => c?.payment_status === 'received')
+    .filter(c => c?.payment_status === 'paid' || c?.payment_status === 'partial')
     .reduce((sum, c) => sum + (c?.amount || 0), 0);
 
   // Salary calculation with safe defaults

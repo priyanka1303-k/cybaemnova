@@ -65,10 +65,10 @@ export const useInvestorDashboard = (branchId?: string, dateRange?: { from: Date
 
       // Calculate metrics
       const todayClosures = allClosures.filter(c => 
-        new Date(c.created_at) >= startOfToday && c.payment_status === 'received'
+        new Date(c.created_at) >= startOfToday && (c.payment_status === 'paid' || c.payment_status === 'partial')
       );
       const monthClosures = allClosures.filter(c => 
-        new Date(c.created_at) >= startOfThisMonth && c.payment_status === 'received'
+        new Date(c.created_at) >= startOfThisMonth && (c.payment_status === 'paid' || c.payment_status === 'partial')
       );
 
       const dailyRevenue = todayClosures.reduce((sum, c) => sum + (c.amount || 0), 0);
@@ -77,7 +77,7 @@ export const useInvestorDashboard = (branchId?: string, dateRange?: { from: Date
       // Get unique sales execs with deals
       const execDeals: Record<string, number> = {};
       allClosures.forEach(c => {
-        if (c.payment_status === 'received') {
+        if (c.payment_status === 'paid' || c.payment_status === 'partial') {
           execDeals[c.sales_executive_id] = (execDeals[c.sales_executive_id] || 0) + 1;
         }
       });
@@ -104,7 +104,7 @@ export const useInvestorDashboard = (branchId?: string, dateRange?: { from: Date
         const dateStr = format(date, 'yyyy-MM-dd');
         const dayClosures = allClosures.filter(c => 
           format(new Date(c.created_at), 'yyyy-MM-dd') === dateStr && 
-          c.payment_status === 'received'
+          (c.payment_status === 'paid' || c.payment_status === 'partial')
         );
         revenueByDay.push({
           date: format(date, 'MMM dd'),
@@ -126,7 +126,7 @@ export const useInvestorDashboard = (branchId?: string, dateRange?: { from: Date
       // Revenue by city
       const cityRevenue: Record<string, number> = {};
       allClosures.forEach(c => {
-        if (c.payment_status === 'received') {
+        if (c.payment_status === 'paid' || c.payment_status === 'partial') {
           const city = (c.branches as any)?.city || 'Unknown';
           cityRevenue[city] = (cityRevenue[city] || 0) + (c.amount || 0);
         }
@@ -148,7 +148,7 @@ export const useInvestorDashboard = (branchId?: string, dateRange?: { from: Date
         avgRevenuePerExec,
         slaComplianceRate,
         conversionRate,
-        totalDeals: allClosures.filter(c => c.payment_status === 'received').length,
+        totalDeals: allClosures.filter(c => c.payment_status === 'paid' || c.payment_status === 'partial').length,
         totalLeads: allLeads.length,
         onTimeDeliveries: onTimeSla.length,
         delayedDeliveries: delayedSla,

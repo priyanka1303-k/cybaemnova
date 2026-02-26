@@ -26,7 +26,7 @@ const closureSchema = z.object({
   selected_services: z.array(z.string()),
   amount: z.coerce.number().min(1, 'Amount must be greater than 0'),
   currency: z.string().min(1, 'Currency is required'),
-  payment_status: z.enum(['pending', 'received']),
+  payment_status: z.enum(['pending', 'partial', 'paid']),
   payment_mode: z.enum(['upi', 'bank', 'cash']).optional(),
   wrong_commitment: z.boolean(),
   remarks: z.string().max(500).optional(),

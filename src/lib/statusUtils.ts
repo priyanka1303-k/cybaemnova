@@ -29,7 +29,8 @@ export const getCallStatusVariant = (status: string): BadgeVariant => {
 /** Payment status */
 export const getPaymentStatusVariant = (status: string): BadgeVariant => {
   switch (status) {
-    case 'received': return 'success';
+    case 'paid':     return 'success';
+    case 'partial':  return 'primary';
     case 'pending':  return 'warning';
     default:         return 'muted';
   }

@@ -19851,7 +19851,7 @@ export type Database = {
         | "wrong_commitment"
         | "target_met"
       payment_mode: "upi" | "bank" | "cash"
-      payment_status: "pending" | "received"
+      payment_status: "pending" | "received" | "partial" | "paid"
       performance_status: "green" | "amber" | "red"
       pip_status: "active" | "completed" | "extended" | "exit_approved"
       project_billable_type: "fixed" | "time_and_material"
@@ -20291,7 +20291,7 @@ export const Constants = {
         "target_met",
       ],
       payment_mode: ["upi", "bank", "cash"],
-      payment_status: ["pending", "received"],
+      payment_status: ["pending", "received", "partial", "paid"],
       performance_status: ["green", "amber", "red"],
       pip_status: ["active", "completed", "extended", "exit_approved"],
       project_billable_type: ["fixed", "time_and_material"],

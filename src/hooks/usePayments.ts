@@ -100,7 +100,7 @@ export const usePayments = (closureId?: string) => {
           .single();
         
         if (closure) {
-          const newStatus = totalPaid >= closure.amount ? 'received' : 'pending';
+          const newStatus = totalPaid >= closure.amount ? 'paid' : totalPaid > 0 ? 'partial' : 'pending';
           await supabase
             .from('closures')
             .update({ payment_status: newStatus })
