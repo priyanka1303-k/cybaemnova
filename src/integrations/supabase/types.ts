@@ -7053,6 +7053,116 @@ export type Database = {
           },
         ]
       }
+      delivery_kpi_scores: {
+        Row: {
+          calculated_at: string
+          created_at: string
+          delivery_punctuality: number | null
+          estimate_accuracy: number | null
+          id: string
+          kpi_score: number
+          overdue_task_percent: number | null
+          profit_margin: number | null
+          project_id: string
+          risk_level: string
+          sla_compliance: number | null
+          sprint_completion_rate: number | null
+          sprint_id: string | null
+          tenant_id: string
+          updated_at: string
+          utilization_score: number | null
+          velocity_stability: number | null
+        }
+        Insert: {
+          calculated_at?: string
+          created_at?: string
+          delivery_punctuality?: number | null
+          estimate_accuracy?: number | null
+          id?: string
+          kpi_score?: number
+          overdue_task_percent?: number | null
+          profit_margin?: number | null
+          project_id: string
+          risk_level?: string
+          sla_compliance?: number | null
+          sprint_completion_rate?: number | null
+          sprint_id?: string | null
+          tenant_id: string
+          updated_at?: string
+          utilization_score?: number | null
+          velocity_stability?: number | null
+        }
+        Update: {
+          calculated_at?: string
+          created_at?: string
+          delivery_punctuality?: number | null
+          estimate_accuracy?: number | null
+          id?: string
+          kpi_score?: number
+          overdue_task_percent?: number | null
+          profit_margin?: number | null
+          project_id?: string
+          risk_level?: string
+          sla_compliance?: number | null
+          sprint_completion_rate?: number | null
+          sprint_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+          utilization_score?: number | null
+          velocity_stability?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_kpi_scores_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_kpi_scores_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_risk"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "delivery_kpi_scores_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_profitability"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "delivery_kpi_scores_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "sprints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_kpi_scores_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "v_sprint_burndown"
+            referencedColumns: ["sprint_id"]
+          },
+          {
+            foreignKeyName: "delivery_kpi_scores_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "v_sprint_performance"
+            referencedColumns: ["sprint_id"]
+          },
+          {
+            foreignKeyName: "delivery_kpi_scores_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "v_sprint_velocity"
+            referencedColumns: ["sprint_id"]
+          },
+        ]
+      }
       delivery_sla: {
         Row: {
           assigned_by: string | null
@@ -7889,6 +7999,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "projects"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "epics_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_risk"
+            referencedColumns: ["project_id"]
           },
           {
             foreignKeyName: "epics_project_id_fkey"
@@ -12208,6 +12325,13 @@ export type Database = {
             foreignKeyName: "project_assignments_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
+            referencedRelation: "v_project_delivery_risk"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "project_assignments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
             referencedRelation: "v_project_profitability"
             referencedColumns: ["project_id"]
           },
@@ -15688,6 +15812,80 @@ export type Database = {
         }
         Relationships: []
       }
+      sprint_burndown_daily: {
+        Row: {
+          completed_points: number
+          created_at: string
+          id: string
+          ideal_remaining: number
+          remaining_points: number
+          snapshot_date: string
+          sprint_id: string
+          stories_done: number
+          stories_total: number
+          tenant_id: string
+          time_logged_minutes: number
+          total_points: number
+        }
+        Insert: {
+          completed_points?: number
+          created_at?: string
+          id?: string
+          ideal_remaining?: number
+          remaining_points?: number
+          snapshot_date: string
+          sprint_id: string
+          stories_done?: number
+          stories_total?: number
+          tenant_id: string
+          time_logged_minutes?: number
+          total_points?: number
+        }
+        Update: {
+          completed_points?: number
+          created_at?: string
+          id?: string
+          ideal_remaining?: number
+          remaining_points?: number
+          snapshot_date?: string
+          sprint_id?: string
+          stories_done?: number
+          stories_total?: number
+          tenant_id?: string
+          time_logged_minutes?: number
+          total_points?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprint_burndown_daily_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "sprints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprint_burndown_daily_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "v_sprint_burndown"
+            referencedColumns: ["sprint_id"]
+          },
+          {
+            foreignKeyName: "sprint_burndown_daily_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "v_sprint_performance"
+            referencedColumns: ["sprint_id"]
+          },
+          {
+            foreignKeyName: "sprint_burndown_daily_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "v_sprint_velocity"
+            referencedColumns: ["sprint_id"]
+          },
+        ]
+      }
       sprints: {
         Row: {
           created_at: string
@@ -15737,6 +15935,13 @@ export type Database = {
             foreignKeyName: "sprints_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
+            referencedRelation: "v_project_delivery_risk"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
             referencedRelation: "v_project_profitability"
             referencedColumns: ["project_id"]
           },
@@ -15744,10 +15949,13 @@ export type Database = {
       }
       stories: {
         Row: {
+          blocked_reason: string | null
           created_at: string
           description: string | null
+          due_date: string | null
           epic_id: string | null
           id: string
+          is_blocked: boolean
           owner_id: string | null
           priority: string
           project_id: string
@@ -15759,10 +15967,13 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          blocked_reason?: string | null
           created_at?: string
           description?: string | null
+          due_date?: string | null
           epic_id?: string | null
           id?: string
+          is_blocked?: boolean
           owner_id?: string | null
           priority?: string
           project_id: string
@@ -15774,10 +15985,13 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          blocked_reason?: string | null
           created_at?: string
           description?: string | null
+          due_date?: string | null
           epic_id?: string | null
           id?: string
+          is_blocked?: boolean
           owner_id?: string | null
           priority?: string
           project_id?: string
@@ -15821,6 +16035,13 @@ export type Database = {
             foreignKeyName: "stories_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
+            referencedRelation: "v_project_delivery_risk"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "stories_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
             referencedRelation: "v_project_profitability"
             referencedColumns: ["project_id"]
           },
@@ -15835,7 +16056,21 @@ export type Database = {
             foreignKeyName: "stories_sprint_id_fkey"
             columns: ["sprint_id"]
             isOneToOne: false
+            referencedRelation: "v_sprint_burndown"
+            referencedColumns: ["sprint_id"]
+          },
+          {
+            foreignKeyName: "stories_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
             referencedRelation: "v_sprint_performance"
+            referencedColumns: ["sprint_id"]
+          },
+          {
+            foreignKeyName: "stories_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "v_sprint_velocity"
             referencedColumns: ["sprint_id"]
           },
         ]
@@ -16660,6 +16895,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "projects"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_risk"
+            referencedColumns: ["project_id"]
           },
           {
             foreignKeyName: "tasks_project_id_fkey"
@@ -17999,6 +18241,13 @@ export type Database = {
             foreignKeyName: "time_entries_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
+            referencedRelation: "v_project_delivery_risk"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "time_entries_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
             referencedRelation: "v_project_profitability"
             referencedColumns: ["project_id"]
           },
@@ -18013,7 +18262,21 @@ export type Database = {
             foreignKeyName: "time_entries_sprint_id_fkey"
             columns: ["sprint_id"]
             isOneToOne: false
+            referencedRelation: "v_sprint_burndown"
+            referencedColumns: ["sprint_id"]
+          },
+          {
+            foreignKeyName: "time_entries_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
             referencedRelation: "v_sprint_performance"
+            referencedColumns: ["sprint_id"]
+          },
+          {
+            foreignKeyName: "time_entries_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "v_sprint_velocity"
             referencedColumns: ["sprint_id"]
           },
           {
@@ -19628,6 +19891,24 @@ export type Database = {
         }
         Relationships: []
       }
+      v_project_delivery_risk: {
+        Row: {
+          billable_minutes: number | null
+          overdue_percent: number | null
+          overdue_tasks: number | null
+          profit_margin_percent: number | null
+          project_id: string | null
+          project_name: string | null
+          project_status: Database["public"]["Enums"]["project_status"] | null
+          risk_level: string | null
+          tenant_id: string | null
+          total_cost: number | null
+          total_minutes: number | null
+          total_revenue: number | null
+          total_tasks: number | null
+        }
+        Relationships: []
+      }
       v_project_profitability: {
         Row: {
           billable_minutes: number | null
@@ -19672,6 +19953,52 @@ export type Database = {
         }
         Relationships: []
       }
+      v_sprint_burndown: {
+        Row: {
+          blocked_stories: number | null
+          completed_points: number | null
+          completed_stories: number | null
+          completion_percent: number | null
+          elapsed_days: number | null
+          end_date: string | null
+          in_progress_stories: number | null
+          project_id: string | null
+          remaining_days: number | null
+          remaining_points: number | null
+          review_stories: number | null
+          sprint_id: string | null
+          sprint_name: string | null
+          sprint_status: Database["public"]["Enums"]["sprint_status"] | null
+          start_date: string | null
+          tenant_id: string | null
+          total_days: number | null
+          total_points: number | null
+          total_stories: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprints_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_risk"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_profitability"
+            referencedColumns: ["project_id"]
+          },
+        ]
+      }
       v_sprint_performance: {
         Row: {
           billable_time_minutes: number | null
@@ -19698,6 +20025,53 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "projects"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_risk"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_profitability"
+            referencedColumns: ["project_id"]
+          },
+        ]
+      }
+      v_sprint_velocity: {
+        Row: {
+          committed_points: number | null
+          completed_stories: number | null
+          end_date: string | null
+          project_id: string | null
+          spillover_points: number | null
+          spillover_stories: number | null
+          sprint_id: string | null
+          sprint_name: string | null
+          sprint_status: Database["public"]["Enums"]["sprint_status"] | null
+          start_date: string | null
+          tenant_id: string | null
+          total_stories: number | null
+          velocity: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprints_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_risk"
+            referencedColumns: ["project_id"]
           },
           {
             foreignKeyName: "sprints_project_id_fkey"
@@ -19730,6 +20104,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "projects"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "time_entries_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_risk"
+            referencedColumns: ["project_id"]
           },
           {
             foreignKeyName: "time_entries_project_id_fkey"
