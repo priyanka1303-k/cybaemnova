@@ -263,6 +263,43 @@ export const useIncentiveEngine = () => {
     enabled: !!tenantId,
   });
 
+  // ---------- CLOSURES FOR TARGET ACHIEVEMENT ----------
+  const { data: closuresForTargets = [] } = useQuery({
+    queryKey: ['closures-for-targets', tenantId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('closures')
+        .select('id, sales_executive_id, amount, created_at')
+        .eq('is_archived', false)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: !!tenantId,
+    staleTime: 2 * 60 * 1000,
+  });
+
+  // Helper: compute achievement for a target from actual closures
+  const getTargetAchievement = (target: UserSalesTarget) => {
+    const userClosures = closuresForTargets.filter(c => {
+      if (c.sales_executive_id !== target.user_id) return false;
+      const closureDate = new Date(c.created_at);
+      const start = new Date(target.target_start_date);
+      const end = new Date(target.target_end_date);
+      end.setHours(23, 59, 59, 999);
+      return closureDate >= start && closureDate <= end;
+    });
+
+    if (target.target_type === 'deal_count') {
+      const count = userClosures.length;
+      return { achieved: count, percentage: target.target_amount > 0 ? (count / target.target_amount) * 100 : 0 };
+    }
+    // revenue or profit_margin
+    const total = userClosures.reduce((sum, c) => sum + (c.amount || 0), 0);
+    return { achieved: total, percentage: target.target_amount > 0 ? (total / target.target_amount) * 100 : 0 };
+  };
+
+
   // ---------- TEAM TARGETS ----------
   const { data: teamTargets = [], isLoading: teamTargetsLoading } = useQuery({
     queryKey: ['team-targets', tenantId],
@@ -565,8 +602,9 @@ export const useIncentiveEngine = () => {
     // Data
     targets, plans, slabs, trackingRecords, teamTargets, teamDistributions, aiBonus, approvals,
     pendingApprovals, totalIncentivePaid, totalIncentivePending, isLoading,
+    closuresForTargets,
     // Helpers
-    getSlabsForPlan, getTargetsForUser, getTrackingForUser, calculateSlabIncentive,
+    getSlabsForPlan, getTargetsForUser, getTrackingForUser, calculateSlabIncentive, getTargetAchievement,
     // Mutations
     createTarget, updateTarget, deleteTarget,
     createPlan, updatePlan, deletePlan,
