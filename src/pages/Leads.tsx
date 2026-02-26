@@ -36,6 +36,8 @@ const Leads: React.FC = () => {
   const { leads, isLoading, updateLead } = useLeads();
   const { role } = useAuth();
   const isPartner = role === 'lead_partner';
+  const canAccessLeadConversion = ['sales_executive', 'sales_manager', 'admin', 'branch_manager', 'tenant_admin', 'founder'].includes(role ?? '');
+  const isConvertibleLeadStatus = (lead: any) => lead.call_status === 'interested' || lead.call_status === 'won';
   const { getLeadsPageTitle, canViewAllData } = useOwnershipAccess();
   const bulkDelete = useBulkDelete('leads');
   const { tagsByEntity } = useEntityTags('leads');
@@ -431,7 +433,7 @@ const Leads: React.FC = () => {
                           <Pencil className="w-3.5 h-3.5" />
                         </Button>
                       )}
-                      {!isPartner && lead.call_status !== 'won' && lead.call_status !== 'lost' && (
+                      {canAccessLeadConversion && isConvertibleLeadStatus(lead) && (
                         <Button 
                           size="icon" variant="ghost" className="h-7 w-7"
                           onClick={() => setConvertingLead(lead)} title="Convert to Deal"
@@ -480,6 +482,7 @@ const Leads: React.FC = () => {
         onOpenChange={(open) => !open && setSelectedLead(null)}
         onEdit={() => { setEditingLead(selectedLead); setSelectedLead(null); }}
         onConvert={() => { setConvertingLead(selectedLead); setSelectedLead(null); }}
+        canConvert={canAccessLeadConversion}
       />
 
       {editingLead && (
