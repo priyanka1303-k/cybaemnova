@@ -1,8 +1,8 @@
-export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner' | 'tenant_admin';
+export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'delivery_manager' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner' | 'tenant_admin';
 
 /** Helper: Check if a role has manager-level access */
 export const isManagerRole = (role: AppRole | string | null): boolean =>
-  role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'tenant_admin';
+  role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'tenant_admin' || role === 'delivery_manager';
 
 /** Helper: Check if a role can view financial data (amounts, payments, revenue) */
 export const isFinanceRole = (role: AppRole | string | null): boolean =>
@@ -165,6 +165,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   sales_executive: 'Sales Executive',
   sales_manager: 'Sales Manager',
   delivery: 'Delivery Team',
+  delivery_manager: 'Delivery Manager',
   branch_manager: 'Branch Manager',
   client: 'Client',
   super_admin: 'Super Admin',
@@ -180,6 +181,7 @@ export const TENANT_ROLE_LABELS: Partial<Record<AppRole, string>> = {
   sales_executive: 'Sales Executive',
   sales_manager: 'Sales Manager',
   delivery: 'Delivery Team',
+  delivery_manager: 'Delivery Manager',
   branch_manager: 'Branch Manager',
   client: 'Client',
   founder: 'Founder',

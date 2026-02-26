@@ -7324,6 +7324,33 @@ export type Database = {
           },
         ]
       }
+      departments: {
+        Row: {
+          created_at: string
+          department_name: string
+          id: string
+          is_active: boolean
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          department_name: string
+          id?: string
+          is_active?: boolean
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          department_name?: string
+          id?: string
+          is_active?: boolean
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       discount_approval_matrix: {
         Row: {
           approver_role: string
@@ -11981,6 +12008,7 @@ export type Database = {
           created_at: string
           deleted_at: string | null
           deleted_by: string | null
+          department_id: string | null
           display_name: string | null
           email: string
           employee_status: Database["public"]["Enums"]["employee_status"] | null
@@ -12020,6 +12048,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           deleted_by?: string | null
+          department_id?: string | null
           display_name?: string | null
           email: string
           employee_status?:
@@ -12061,6 +12090,7 @@ export type Database = {
           created_at?: string
           deleted_at?: string | null
           deleted_by?: string | null
+          department_id?: string | null
           display_name?: string | null
           email?: string
           employee_status?:
@@ -12108,6 +12138,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "performance_leaderboard"
             referencedColumns: ["branch_id"]
+          },
+          {
+            foreignKeyName: "profiles_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "profiles_primary_team_id_fkey"
@@ -12340,6 +12377,7 @@ export type Database = {
       projects: {
         Row: {
           billable_type: Database["public"]["Enums"]["project_billable_type"]
+          branch_id: string | null
           budget: number | null
           client_id: string
           created_at: string
@@ -12348,6 +12386,7 @@ export type Database = {
           deal_id: string | null
           deleted_at: string | null
           deleted_by: string | null
+          department_id: string | null
           description: string | null
           end_date: string | null
           estimated_hours: number | null
@@ -12361,6 +12400,7 @@ export type Database = {
         }
         Insert: {
           billable_type?: Database["public"]["Enums"]["project_billable_type"]
+          branch_id?: string | null
           budget?: number | null
           client_id: string
           created_at?: string
@@ -12369,6 +12409,7 @@ export type Database = {
           deal_id?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
+          department_id?: string | null
           description?: string | null
           end_date?: string | null
           estimated_hours?: number | null
@@ -12382,6 +12423,7 @@ export type Database = {
         }
         Update: {
           billable_type?: Database["public"]["Enums"]["project_billable_type"]
+          branch_id?: string | null
           budget?: number | null
           client_id?: string
           created_at?: string
@@ -12390,6 +12432,7 @@ export type Database = {
           deal_id?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
+          department_id?: string | null
           description?: string | null
           end_date?: string | null
           estimated_hours?: number | null
@@ -12402,6 +12445,20 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "projects_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["branch_id"]
+          },
           {
             foreignKeyName: "projects_client_id_fkey"
             columns: ["client_id"]
@@ -12435,6 +12492,13 @@ export type Database = {
             columns: ["deal_id"]
             isOneToOne: false
             referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
             referencedColumns: ["id"]
           },
           {
@@ -20420,7 +20484,8 @@ export type Database = {
         }[]
       }
       get_tenant_data_counts: { Args: { p_tenant_id?: string }; Returns: Json }
-      get_user_branch_id: { Args: { p_user_id: string }; Returns: string }
+      get_user_branch_id: { Args: { p_user_id?: string }; Returns: string }
+      get_user_department_id: { Args: { p_user_id?: string }; Returns: string }
       get_user_effective_role: { Args: { p_user_id: string }; Returns: string }
       get_user_role: {
         Args: { _user_id: string }
@@ -20453,6 +20518,10 @@ export type Database = {
         Returns: boolean
       }
       increment_ai_usage: { Args: { p_user_id: string }; Returns: boolean }
+      is_assigned_to_project: {
+        Args: { p_project_id: string; p_user_id: string }
+        Returns: boolean
+      }
       is_branch_manager_role: { Args: { p_user_id: string }; Returns: boolean }
       is_chat_participant: {
         Args: { _room_id: string; _user_id: string }
@@ -20573,6 +20642,7 @@ export type Database = {
         | "lead_partner"
         | "tenant_admin"
         | "sales_manager"
+        | "delivery_manager"
       approval_status: "pending" | "approved" | "rejected"
       backup_status: "pending" | "in_progress" | "completed" | "failed"
       backup_type: "manual" | "scheduled"
@@ -20999,6 +21069,7 @@ export const Constants = {
         "lead_partner",
         "tenant_admin",
         "sales_manager",
+        "delivery_manager",
       ],
       approval_status: ["pending", "approved", "rejected"],
       backup_status: ["pending", "in_progress", "completed", "failed"],
