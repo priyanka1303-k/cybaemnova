@@ -220,7 +220,7 @@ export const useLeads = () => {
         .update({ 
           is_converted: true, 
           converted_at: new Date().toISOString(),
-          call_status: 'closed' 
+          call_status: 'won' 
         })
         .eq('id', id)
         .select()

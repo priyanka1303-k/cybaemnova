@@ -18,7 +18,7 @@ const STAGE_COLORS: Record<string, string> = {
 const LeadsPipelineWidget: React.FC = () => {
   const { leads } = useLeads();
 
-  const stageCounts = leads.filter(l => l.call_status !== 'non_relevant' && !l.is_scoring_excluded).reduce((acc, l) => {
+  const stageCounts = leads.filter(l => !l.is_scoring_excluded).reduce((acc, l) => {
     const stage = l.call_status || 'new';
     acc[stage] = (acc[stage] || 0) + 1;
     return acc;

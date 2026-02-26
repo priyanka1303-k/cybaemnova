@@ -92,7 +92,7 @@ export const useInvestorDashboard = (branchId?: string, dateRange?: { from: Date
         : 100;
 
       // Conversion rate
-      const closedLeads = allLeads.filter(l => l.call_status === 'closed').length;
+      const closedLeads = allLeads.filter(l => l.call_status === 'won').length;
       const conversionRate = allLeads.length > 0 
         ? (closedLeads / allLeads.length) * 100 
         : 0;

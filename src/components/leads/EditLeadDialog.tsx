@@ -25,7 +25,7 @@ const leadSchema = z.object({
   lead_source: z.enum(['google_ads', 'meta', 'telecalling', 'whatsapp', 'referral', 'calling']),
   industry_id: z.string().optional(),
   interested_services: z.array(z.string()),
-  call_status: z.enum(['new', 'not_connected', 'contacted', 'interested', 'not_interested', 'qualified', 'call_back', 'follow_up', 'proposal_sent', 'negotiation', 'won', 'closed', 'lost', 'non_relevant']),
+  call_status: z.enum(['new', 'not_connected', 'contacted', 'interested', 'not_interested', 'qualified', 'follow_up', 'proposal_sent', 'negotiation', 'won', 'lost', 'customer_not_responding']),
   lead_priority: z.string().optional(),
   probability: z.coerce.number().min(0).max(100).optional(),
   next_followup_date: z.string().optional(),
@@ -139,7 +139,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
       reference_company: data.reference_company || null,
       internal_referrer_id: data.internal_referrer_id || null,
       reference_notes: data.reference_notes || null,
-      non_relevant_reason: data.call_status === 'non_relevant' ? (data.non_relevant_reason || null) : null,
+      non_relevant_reason: data.call_status === 'not_interested' ? (data.non_relevant_reason || null) : null,
     });
     onOpenChange(false);
   };
@@ -426,7 +426,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
               )}
             />
 
-            {form.watch('call_status') === 'non_relevant' && (
+            {form.watch('call_status') === 'not_interested' && (
               <FormField
                 control={form.control}
                 name="non_relevant_reason"

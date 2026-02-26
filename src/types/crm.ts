@@ -12,7 +12,7 @@ export type LeadSource = 'google_ads' | 'meta' | 'telecalling' | 'whatsapp' | 'r
 
 export type ClientCategory = 'local_service' | 'clinic' | 'real_estate' | 'restaurant' | 'coaching' | 'manufacturer';
 
-export type CallStatus = 'new' | 'not_connected' | 'contacted' | 'interested' | 'not_interested' | 'qualified' | 'call_back' | 'follow_up' | 'proposal_sent' | 'negotiation' | 'won' | 'closed' | 'lost' | 'non_relevant';
+export type CallStatus = 'new' | 'not_connected' | 'contacted' | 'interested' | 'not_interested' | 'qualified' | 'follow_up' | 'proposal_sent' | 'negotiation' | 'won' | 'lost' | 'customer_not_responding';
 
 export type PaymentStatus = 'pending' | 'partial' | 'paid';
 
@@ -131,14 +131,12 @@ export const CALL_STATUS_LABELS: Record<CallStatus, string> = {
   interested: 'Interested',
   not_interested: 'Not Interested',
   qualified: 'Qualified',
-  call_back: 'Call Back',
   follow_up: 'Follow-up',
   proposal_sent: 'Proposal Sent',
   negotiation: 'Negotiation',
   won: 'Won',
-  closed: 'Closed',
   lost: 'Lost',
-  non_relevant: 'Non-Relevant',
+  customer_not_responding: 'Customer Not Responding',
 };
 
 /** Alias – use this name in new code */

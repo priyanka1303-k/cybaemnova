@@ -9,8 +9,8 @@ const LeadsSubmittedWidget: React.FC = () => {
 
   const submitted = leads.length;
   const converted = leads.filter(l => l.call_status === 'won').length;
-  const pending = leads.filter(l => !['won', 'lost', 'closed'].includes(l.call_status)).length;
-  const lost = leads.filter(l => ['lost', 'closed'].includes(l.call_status)).length;
+  const pending = leads.filter(l => !['won', 'lost'].includes(l.call_status)).length;
+  const lost = leads.filter(l => l.call_status === 'lost').length;
 
   const stats = [
     { label: 'Submitted', count: submitted, icon: Send, color: 'text-primary' },

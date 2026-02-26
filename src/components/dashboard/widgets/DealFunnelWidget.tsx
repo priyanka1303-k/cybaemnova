@@ -9,7 +9,7 @@ const DealFunnelWidget: React.FC = () => {
   const { leads } = useLeads();
   const { closures } = useClosures();
 
-  const activeLeads = leads.filter(l => l.call_status !== 'non_relevant' && !l.is_scoring_excluded);
+  const activeLeads = leads.filter(l => !l.is_scoring_excluded);
   const totalLeads = activeLeads.length;
   const qualified = activeLeads.filter(l => ['qualified', 'proposal_sent', 'negotiation', 'won'].includes(l.call_status)).length;
   const proposals = activeLeads.filter(l => ['proposal_sent', 'negotiation', 'won'].includes(l.call_status)).length;
