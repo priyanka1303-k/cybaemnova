@@ -7851,6 +7851,54 @@ export type Database = {
         }
         Relationships: []
       }
+      epics: {
+        Row: {
+          created_at: string
+          description: string | null
+          epic_name: string
+          id: string
+          project_id: string
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          epic_name: string
+          id?: string
+          project_id: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          epic_name?: string
+          id?: string
+          project_id?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "epics_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "epics_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_profitability"
+            referencedColumns: ["project_id"]
+          },
+        ]
+      }
       exchange_rate_cache: {
         Row: {
           base_currency: string
@@ -12156,6 +12204,13 @@ export type Database = {
             referencedRelation: "projects"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "project_assignments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_profitability"
+            referencedColumns: ["project_id"]
+          },
         ]
       }
       projects: {
@@ -15633,6 +15688,158 @@ export type Database = {
         }
         Relationships: []
       }
+      sprints: {
+        Row: {
+          created_at: string
+          end_date: string
+          id: string
+          project_id: string
+          sprint_goal: string | null
+          sprint_name: string
+          sprint_status: Database["public"]["Enums"]["sprint_status"]
+          start_date: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          end_date: string
+          id?: string
+          project_id: string
+          sprint_goal?: string | null
+          sprint_name: string
+          sprint_status?: Database["public"]["Enums"]["sprint_status"]
+          start_date: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          end_date?: string
+          id?: string
+          project_id?: string
+          sprint_goal?: string | null
+          sprint_name?: string
+          sprint_status?: Database["public"]["Enums"]["sprint_status"]
+          start_date?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprints_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_profitability"
+            referencedColumns: ["project_id"]
+          },
+        ]
+      }
+      stories: {
+        Row: {
+          created_at: string
+          description: string | null
+          epic_id: string | null
+          id: string
+          owner_id: string | null
+          priority: string
+          project_id: string
+          sprint_id: string | null
+          status: Database["public"]["Enums"]["story_status"]
+          story_points: number | null
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          epic_id?: string | null
+          id?: string
+          owner_id?: string | null
+          priority?: string
+          project_id: string
+          sprint_id?: string | null
+          status?: Database["public"]["Enums"]["story_status"]
+          story_points?: number | null
+          tenant_id?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          epic_id?: string | null
+          id?: string
+          owner_id?: string | null
+          priority?: string
+          project_id?: string
+          sprint_id?: string | null
+          status?: Database["public"]["Enums"]["story_status"]
+          story_points?: number | null
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stories_epic_id_fkey"
+            columns: ["epic_id"]
+            isOneToOne: false
+            referencedRelation: "epics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stories_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "stories_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stories_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stories_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_profitability"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "stories_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "sprints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stories_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "v_sprint_performance"
+            referencedColumns: ["sprint_id"]
+          },
+        ]
+      }
       subscription_invoices: {
         Row: {
           amount: number | null
@@ -16453,6 +16660,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "projects"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_profitability"
+            referencedColumns: ["project_id"]
           },
         ]
       }
@@ -17682,72 +17896,98 @@ export type Database = {
       }
       time_entries: {
         Row: {
-          approval_status: string | null
+          approval_status: Database["public"]["Enums"]["approval_status"]
           approved_at: string | null
           approved_by: string | null
+          cost_rate: number | null
           created_at: string
           duration_minutes: number | null
           end_time: string | null
+          entry_date: string
+          hourly_rate: number | null
           id: string
-          is_billable: boolean | null
-          is_manual: boolean | null
-          is_running: boolean | null
+          is_billable: boolean
+          is_manual: boolean
+          is_running: boolean
           manual_reason: string | null
           notes: string | null
           project_id: string
           rejection_reason: string | null
+          sprint_id: string | null
           start_time: string
-          subtask_id: string | null
+          story_id: string | null
           task_id: string | null
           tenant_id: string
           updated_at: string
           user_id: string
         }
         Insert: {
-          approval_status?: string | null
+          approval_status?: Database["public"]["Enums"]["approval_status"]
           approved_at?: string | null
           approved_by?: string | null
+          cost_rate?: number | null
           created_at?: string
           duration_minutes?: number | null
           end_time?: string | null
+          entry_date?: string
+          hourly_rate?: number | null
           id?: string
-          is_billable?: boolean | null
-          is_manual?: boolean | null
-          is_running?: boolean | null
+          is_billable?: boolean
+          is_manual?: boolean
+          is_running?: boolean
           manual_reason?: string | null
           notes?: string | null
           project_id: string
           rejection_reason?: string | null
+          sprint_id?: string | null
           start_time: string
-          subtask_id?: string | null
+          story_id?: string | null
           task_id?: string | null
           tenant_id?: string
           updated_at?: string
           user_id: string
         }
         Update: {
-          approval_status?: string | null
+          approval_status?: Database["public"]["Enums"]["approval_status"]
           approved_at?: string | null
           approved_by?: string | null
+          cost_rate?: number | null
           created_at?: string
           duration_minutes?: number | null
           end_time?: string | null
+          entry_date?: string
+          hourly_rate?: number | null
           id?: string
-          is_billable?: boolean | null
-          is_manual?: boolean | null
-          is_running?: boolean | null
+          is_billable?: boolean
+          is_manual?: boolean
+          is_running?: boolean
           manual_reason?: string | null
           notes?: string | null
           project_id?: string
           rejection_reason?: string | null
+          sprint_id?: string | null
           start_time?: string
-          subtask_id?: string | null
+          story_id?: string | null
           task_id?: string | null
           tenant_id?: string
           updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "time_entries_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "time_entries_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "time_entries_project_id_fkey"
             columns: ["project_id"]
@@ -17756,10 +17996,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "time_entries_subtask_id_fkey"
-            columns: ["subtask_id"]
+            foreignKeyName: "time_entries_project_id_fkey"
+            columns: ["project_id"]
             isOneToOne: false
-            referencedRelation: "subtasks"
+            referencedRelation: "v_project_profitability"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "time_entries_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "sprints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "time_entries_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "v_sprint_performance"
+            referencedColumns: ["sprint_id"]
+          },
+          {
+            foreignKeyName: "time_entries_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: false
+            referencedRelation: "stories"
             referencedColumns: ["id"]
           },
           {
@@ -17831,8 +18092,42 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+        ]
+      }
+      time_entry_audit_log: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          new_values: Json | null
+          old_values: Json | null
+          performed_by: string
+          tenant_id: string
+          time_entry_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          performed_by: string
+          tenant_id?: string
+          time_entry_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          performed_by?: string
+          tenant_id?: string
+          time_entry_id?: string
+        }
+        Relationships: [
           {
-            foreignKeyName: "time_entry_audit_time_entry_id_fkey"
+            foreignKeyName: "time_entry_audit_log_time_entry_id_fkey"
             columns: ["time_entry_id"]
             isOneToOne: false
             referencedRelation: "time_entries"
@@ -17919,6 +18214,54 @@ export type Database = {
             columns: ["badge_id"]
             isOneToOne: false
             referencedRelation: "badges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_capacity: {
+        Row: {
+          cost_rate: number | null
+          created_at: string
+          hourly_rate: number | null
+          id: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+          weekly_capacity_hours: number
+        }
+        Insert: {
+          cost_rate?: number | null
+          created_at?: string
+          hourly_rate?: number | null
+          id?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id: string
+          weekly_capacity_hours?: number
+        }
+        Update: {
+          cost_rate?: number | null
+          created_at?: string
+          hourly_rate?: number | null
+          id?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+          weekly_capacity_hours?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_capacity_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "user_capacity_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -19285,6 +19628,24 @@ export type Database = {
         }
         Relationships: []
       }
+      v_project_profitability: {
+        Row: {
+          billable_minutes: number | null
+          billable_ratio: number | null
+          estimated_budget: number | null
+          estimated_hours: number | null
+          non_billable_minutes: number | null
+          profit: number | null
+          profit_margin_percent: number | null
+          project_id: string | null
+          project_name: string | null
+          tenant_id: string | null
+          total_cost: number | null
+          total_minutes: number | null
+          total_revenue: number | null
+        }
+        Relationships: []
+      }
       v_revenue_summary: {
         Row: {
           avg_deal_size: number | null
@@ -19311,6 +19672,88 @@ export type Database = {
         }
         Relationships: []
       }
+      v_sprint_performance: {
+        Row: {
+          billable_time_minutes: number | null
+          completed_points: number | null
+          completed_stories: number | null
+          end_date: string | null
+          in_progress_stories: number | null
+          project_id: string | null
+          project_name: string | null
+          remaining_points: number | null
+          sprint_id: string | null
+          sprint_name: string | null
+          sprint_status: Database["public"]["Enums"]["sprint_status"] | null
+          start_date: string | null
+          tenant_id: string | null
+          total_points: number | null
+          total_stories: number | null
+          total_time_minutes: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprints_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_profitability"
+            referencedColumns: ["project_id"]
+          },
+        ]
+      }
+      v_time_summary: {
+        Row: {
+          approval_status: string | null
+          billable_minutes: number | null
+          cost: number | null
+          entry_date: string | null
+          non_billable_minutes: number | null
+          project_id: string | null
+          project_name: string | null
+          revenue: number | null
+          tenant_id: string | null
+          total_minutes: number | null
+          user_id: string | null
+          user_name: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "time_entries_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "time_entries_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_profitability"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "time_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "time_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_user_target_achievement: {
         Row: {
           achieved_amount: number | null
@@ -19325,6 +19768,36 @@ export type Database = {
           user_id: string | null
         }
         Relationships: []
+      }
+      v_user_utilization: {
+        Row: {
+          billable_minutes: number | null
+          entry_date: string | null
+          full_name: string | null
+          month_start: string | null
+          non_billable_minutes: number | null
+          tenant_id: string | null
+          total_minutes: number | null
+          user_id: string | null
+          week_start: string | null
+          weekly_capacity_hours: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "time_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "time_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Functions: {
@@ -19719,6 +20192,7 @@ export type Database = {
         | "lead_partner"
         | "tenant_admin"
         | "sales_manager"
+      approval_status: "pending" | "approved" | "rejected"
       backup_status: "pending" | "in_progress" | "completed" | "failed"
       backup_type: "manual" | "scheduled"
       badge_type:
@@ -19919,6 +20393,8 @@ export type Database = {
       sidebar_mode: "compact" | "expanded"
       sla_risk_level: "on_track" | "at_risk" | "breached"
       sla_status: "pending" | "on_time" | "delayed"
+      sprint_status: "planned" | "active" | "completed"
+      story_status: "todo" | "in_progress" | "review" | "done"
       target_level: "person" | "service" | "pod"
       target_type:
         | "revenue"
@@ -20143,6 +20619,7 @@ export const Constants = {
         "tenant_admin",
         "sales_manager",
       ],
+      approval_status: ["pending", "approved", "rejected"],
       backup_status: ["pending", "in_progress", "completed", "failed"],
       backup_type: ["manual", "scheduled"],
       badge_type: [
@@ -20364,6 +20841,8 @@ export const Constants = {
       sidebar_mode: ["compact", "expanded"],
       sla_risk_level: ["on_track", "at_risk", "breached"],
       sla_status: ["pending", "on_time", "delayed"],
+      sprint_status: ["planned", "active", "completed"],
+      story_status: ["todo", "in_progress", "review", "done"],
       target_level: ["person", "service", "pod"],
       target_type: [
         "revenue",

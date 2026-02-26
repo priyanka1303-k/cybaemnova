@@ -94,7 +94,8 @@ export const useDeliveryDashboard = (filters?: {
         const { data: timeEntries = [] } = await supabase
           .from('time_entries')
           .select('duration_minutes, is_billable')
-          .in('project_id', projectIds);
+          .in('project_id', projectIds)
+          .not('end_time', 'is', null);
 
         const total = timeEntries.reduce((s: number, e: any) => s + (e.duration_minutes || 0), 0);
         const billable = timeEntries.filter((e: any) => e.is_billable).reduce((s: number, e: any) => s + (e.duration_minutes || 0), 0);

@@ -7,14 +7,23 @@ export interface TimeEntry {
   id: string;
   user_id: string;
   project_id: string;
+  sprint_id?: string;
+  story_id?: string;
   task_id?: string;
   start_time: string;
   end_time?: string;
   duration_minutes?: number;
   is_billable: boolean;
+  hourly_rate?: number;
+  cost_rate?: number;
   is_manual: boolean;
   manual_reason?: string;
   notes?: string;
+  entry_date: string;
+  approval_status: 'pending' | 'approved' | 'rejected';
+  approved_by?: string;
+  approved_at?: string;
+  rejection_reason?: string;
   is_running: boolean;
   tenant_id?: string;
   created_at: string;
@@ -22,6 +31,8 @@ export interface TimeEntry {
   project?: { project_name: string };
   task?: { title: string };
   user?: { full_name: string };
+  sprint?: { sprint_name: string };
+  story?: { title: string };
 }
 
 export const useTimeEntries = (filters?: {
@@ -29,6 +40,8 @@ export const useTimeEntries = (filters?: {
   userId?: string;
   dateFrom?: string;
   dateTo?: string;
+  sprintId?: string;
+  approvalStatus?: string;
 }) => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -44,8 +57,10 @@ export const useTimeEntries = (filters?: {
 
       if (filters?.projectId) query = query.eq('project_id', filters.projectId);
       if (filters?.userId) query = query.eq('user_id', filters.userId);
-      if (filters?.dateFrom) query = query.gte('start_time', filters.dateFrom);
-      if (filters?.dateTo) query = query.lte('start_time', filters.dateTo);
+      if (filters?.dateFrom) query = query.gte('entry_date', filters.dateFrom);
+      if (filters?.dateTo) query = query.lte('entry_date', filters.dateTo);
+      if (filters?.sprintId) query = query.eq('sprint_id', filters.sprintId);
+      if (filters?.approvalStatus) query = query.eq('approval_status', filters.approvalStatus as any);
 
       const { data, error } = await query;
       if (error) throw error;
@@ -54,7 +69,6 @@ export const useTimeEntries = (filters?: {
     enabled: !!user,
   });
 
-  // Get active timer for current user
   const { data: activeTimer } = useQuery({
     queryKey: ['active_timer', user?.id],
     queryFn: async () => {
@@ -68,21 +82,35 @@ export const useTimeEntries = (filters?: {
       return data as unknown as TimeEntry | null;
     },
     enabled: !!user,
-    refetchInterval: 30000, // Refresh every 30s
+    refetchInterval: 30000,
   });
 
   const startTimer = useMutation({
-    mutationFn: async (params: { project_id: string; task_id?: string; is_billable?: boolean; notes?: string }) => {
+    mutationFn: async (params: {
+      project_id: string;
+      task_id?: string;
+      sprint_id?: string;
+      story_id?: string;
+      is_billable?: boolean;
+      notes?: string;
+      hourly_rate?: number;
+      cost_rate?: number;
+    }) => {
       const { data, error } = await supabase
         .from('time_entries')
         .insert([{
           user_id: user!.id,
           project_id: params.project_id,
           task_id: params.task_id || null,
+          sprint_id: params.sprint_id || null,
+          story_id: params.story_id || null,
           start_time: new Date().toISOString(),
           is_billable: params.is_billable ?? true,
           is_running: true,
           notes: params.notes || null,
+          entry_date: new Date().toISOString().split('T')[0],
+          hourly_rate: params.hourly_rate || 0,
+          cost_rate: params.cost_rate || 0,
         }])
         .select()
         .single();
@@ -102,23 +130,10 @@ export const useTimeEntries = (filters?: {
   const stopTimer = useMutation({
     mutationFn: async (id: string) => {
       const now = new Date();
-      // Get the entry to calculate duration
-      const { data: entry } = await supabase
-        .from('time_entries')
-        .select('start_time')
-        .eq('id', id)
-        .single();
-      
-      if (!entry) throw new Error('Time entry not found');
-      
-      const startTime = new Date(entry.start_time);
-      const durationMinutes = Math.round((now.getTime() - startTime.getTime()) / 60000);
-
       const { data, error } = await supabase
         .from('time_entries')
         .update({
           end_time: now.toISOString(),
-          duration_minutes: durationMinutes,
           is_running: false,
         })
         .eq('id', id)
@@ -141,11 +156,15 @@ export const useTimeEntries = (filters?: {
     mutationFn: async (params: {
       project_id: string;
       task_id?: string;
+      sprint_id?: string;
+      story_id?: string;
       start_time: string;
       end_time: string;
       is_billable?: boolean;
       notes?: string;
       manual_reason?: string;
+      hourly_rate?: number;
+      cost_rate?: number;
     }) => {
       const start = new Date(params.start_time);
       const end = new Date(params.end_time);
@@ -161,14 +180,18 @@ export const useTimeEntries = (filters?: {
           user_id: user!.id,
           project_id: params.project_id,
           task_id: params.task_id || null,
+          sprint_id: params.sprint_id || null,
+          story_id: params.story_id || null,
           start_time: params.start_time,
           end_time: params.end_time,
-          duration_minutes: durationMinutes,
           is_billable: params.is_billable ?? true,
           is_manual: true,
           manual_reason: params.manual_reason || null,
           notes: params.notes || null,
           is_running: false,
+          entry_date: start.toISOString().split('T')[0],
+          hourly_rate: params.hourly_rate || 0,
+          cost_rate: params.cost_rate || 0,
         }])
         .select()
         .single();
@@ -184,7 +207,31 @@ export const useTimeEntries = (filters?: {
     },
   });
 
-  // Compute stats
+  const approveEntry = useMutation({
+    mutationFn: async ({ id, action, reason }: { id: string; action: 'approved' | 'rejected'; reason?: string }) => {
+      const { data, error } = await supabase
+        .from('time_entries')
+        .update({
+          approval_status: action,
+          approved_by: user!.id,
+          approved_at: new Date().toISOString(),
+          rejection_reason: action === 'rejected' ? reason : null,
+        })
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['time_entries'] });
+      toast({ title: `Time entry ${variables.action}` });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to update approval', description: error.message, variant: 'destructive' });
+    },
+  });
+
   const totalMinutes = timeEntries.reduce((sum, e) => sum + (e.duration_minutes || 0), 0);
   const billableMinutes = timeEntries.filter(e => e.is_billable).reduce((sum, e) => sum + (e.duration_minutes || 0), 0);
 
@@ -195,5 +242,5 @@ export const useTimeEntries = (filters?: {
     utilizationPercent: totalMinutes > 0 ? Math.round(billableMinutes / totalMinutes * 100) : 0,
   };
 
-  return { timeEntries, isLoading, activeTimer, startTimer, stopTimer, createManualEntry, stats };
+  return { timeEntries, isLoading, activeTimer, startTimer, stopTimer, createManualEntry, approveEntry, stats };
 };

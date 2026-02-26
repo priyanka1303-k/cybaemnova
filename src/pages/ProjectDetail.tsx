@@ -16,11 +16,16 @@ import { useTasks, TaskPriority, TaskStatus } from '@/hooks/useTasks';
 import { useTimeEntries } from '@/hooks/useTimeEntries';
 import { useUsers } from '@/hooks/useUsers';
 import { useProjectDashboard } from '@/hooks/useProjectDashboard';
+import { useAuth } from '@/contexts/AuthContext';
 import ProjectAssignmentsPanel from '@/components/projects/ProjectAssignmentsPanel';
+import SprintBoard from '@/components/delivery/SprintBoard';
+import TimeApproval from '@/components/delivery/TimeApproval';
+import ProjectProfitabilityCard from '@/components/delivery/ProjectProfitabilityCard';
+import UtilizationReport from '@/components/delivery/UtilizationReport';
 import {
   ArrowLeft, Plus, Clock, Play, Square, CheckCircle2, AlertTriangle,
   ListTodo, Users, Shield, Calendar, FolderKanban, Timer, Target,
-  TrendingUp, Activity, XCircle, Pause
+  TrendingUp, Activity, XCircle, Pause, BarChart3, DollarSign, Zap
 } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -270,12 +275,21 @@ const ProjectDetail = () => {
         )}
 
         {/* === BOTTOM SECTION: Tabs === */}
-        <Tabs defaultValue="tasks">
-          <TabsList className="h-9">
+        <Tabs defaultValue="sprints">
+          <TabsList className="h-9 flex-wrap">
+            <TabsTrigger value="sprints" className="text-xs"><Zap className="h-3.5 w-3.5 mr-1" />Sprints</TabsTrigger>
             <TabsTrigger value="tasks" className="text-xs"><ListTodo className="h-3.5 w-3.5 mr-1" />Tasks</TabsTrigger>
             <TabsTrigger value="time" className="text-xs"><Timer className="h-3.5 w-3.5 mr-1" />Time Logs</TabsTrigger>
+            <TabsTrigger value="approvals" className="text-xs"><Shield className="h-3.5 w-3.5 mr-1" />Approvals</TabsTrigger>
+            <TabsTrigger value="profitability" className="text-xs"><DollarSign className="h-3.5 w-3.5 mr-1" />Profitability</TabsTrigger>
+            <TabsTrigger value="utilization" className="text-xs"><BarChart3 className="h-3.5 w-3.5 mr-1" />Utilization</TabsTrigger>
             <TabsTrigger value="details" className="text-xs"><FolderKanban className="h-3.5 w-3.5 mr-1" />Details</TabsTrigger>
           </TabsList>
+
+          {/* --- Sprints Tab --- */}
+          <TabsContent value="sprints" className="mt-3">
+            {id && <SprintBoard projectId={id} />}
+          </TabsContent>
 
           {/* --- Tasks Tab --- */}
           <TabsContent value="tasks" className="space-y-3 mt-3">
@@ -419,6 +433,21 @@ const ProjectDetail = () => {
                 ))}
               </div>
             )}
+          </TabsContent>
+
+          {/* --- Approvals Tab --- */}
+          <TabsContent value="approvals" className="mt-3">
+            {id && <TimeApproval projectId={id} />}
+          </TabsContent>
+
+          {/* --- Profitability Tab --- */}
+          <TabsContent value="profitability" className="mt-3">
+            {id && <ProjectProfitabilityCard projectId={id} />}
+          </TabsContent>
+
+          {/* --- Utilization Tab --- */}
+          <TabsContent value="utilization" className="mt-3">
+            <UtilizationReport />
           </TabsContent>
 
           {/* --- Details Tab --- */}
