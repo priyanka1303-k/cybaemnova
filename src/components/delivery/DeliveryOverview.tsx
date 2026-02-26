@@ -1,19 +1,18 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useDeliveryDashboard } from '@/hooks/useDeliveryDashboard';
-import { useUsers } from '@/hooks/useUsers';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import {
-  FolderKanban, AlertTriangle, Clock, CheckCircle2, Target,
-  Users, Shield, Calendar, TrendingUp, Activity, Timer
+  Calendar, Activity,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
-import { useState } from 'react';
+import type { DeliveryFilters } from '@/hooks/useDeliveryFilters';
+
+interface Props {
+  filters: DeliveryFilters;
+}
 
 const statusColors: Record<string, string> = {
   draft: 'hsl(var(--muted-foreground))',
@@ -25,26 +24,12 @@ const statusColors: Record<string, string> = {
   cancelled: 'hsl(var(--muted-foreground))',
 };
 
-const DeliveryOverview: React.FC = () => {
+const DeliveryOverview: React.FC<Props> = ({ filters }) => {
   const navigate = useNavigate();
-  const [managerId, setManagerId] = useState('');
-  const [clientId, setClientId] = useState('');
-  const [status, setStatus] = useState('');
-  const { activeUsers } = useUsers();
-
-  const { data: clients = [] } = useQuery({
-    queryKey: ['clients_list_delivery'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('clients').select('id, business_name').order('business_name');
-      if (error) throw error;
-      return data;
-    },
-  });
 
   const { kpis, isLoading } = useDeliveryDashboard({
-    managerId: managerId || undefined,
-    clientId: clientId || undefined,
-    status: status || undefined,
+    managerId: filters.assigneeId || undefined,
+    status: filters.status || undefined,
   });
 
   const chartData = kpis?.statusDistribution.map(d => ({
@@ -55,39 +40,9 @@ const DeliveryOverview: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div>
         <h2 className="text-lg font-bold flex items-center gap-2"><Activity className="h-5 w-5 text-primary" />Delivery Overview</h2>
         <p className="text-xs text-muted-foreground">Real-time project health and delivery KPIs</p>
-      </div>
-
-      {/* Filters */}
-      <div className="flex flex-wrap gap-2">
-        <Select value={managerId} onValueChange={v => setManagerId(v === 'all' ? '' : v)}>
-          <SelectTrigger className="h-8 w-[160px] text-xs"><SelectValue placeholder="All Managers" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Managers</SelectItem>
-            {activeUsers.map(u => <SelectItem key={u.id} value={u.id}>{u.full_name}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={clientId} onValueChange={v => setClientId(v === 'all' ? '' : v)}>
-          <SelectTrigger className="h-8 w-[160px] text-xs"><SelectValue placeholder="All Clients" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Clients</SelectItem>
-            {clients.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.business_name}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={status} onValueChange={v => setStatus(v === 'all' ? '' : v)}>
-          <SelectTrigger className="h-8 w-[130px] text-xs"><SelectValue placeholder="All Status" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="at_risk">At Risk</SelectItem>
-            <SelectItem value="delayed">Delayed</SelectItem>
-            <SelectItem value="on_hold">On Hold</SelectItem>
-            <SelectItem value="completed">Completed</SelectItem>
-          </SelectContent>
-        </Select>
       </div>
 
       {/* KPI Cards */}
@@ -112,13 +67,13 @@ const DeliveryOverview: React.FC = () => {
         </Card>
         <Card>
           <CardContent className="pt-3 pb-3 px-3">
-            <div className="text-lg font-bold text-green-600">{kpis?.completedProjects || 0}</div>
+            <div className="text-lg font-bold text-success">{kpis?.completedProjects || 0}</div>
             <p className="text-[11px] text-muted-foreground">Completed</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-3 pb-3 px-3">
-            <div className={`text-lg font-bold ${(kpis?.slaCompliancePercent ?? 100) < 80 ? 'text-destructive' : 'text-green-600'}`}>
+            <div className={`text-lg font-bold ${(kpis?.slaCompliancePercent ?? 100) < 80 ? 'text-destructive' : 'text-success'}`}>
               {kpis?.slaCompliancePercent ?? 100}%
             </div>
             <p className="text-[11px] text-muted-foreground">SLA Compliance</p>
@@ -139,7 +94,6 @@ const DeliveryOverview: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Status Distribution Chart */}
         <Card>
           <CardHeader className="py-3 px-4">
             <CardTitle className="text-sm">Project Status Distribution</CardTitle>
@@ -164,7 +118,6 @@ const DeliveryOverview: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* Upcoming Deadlines */}
         <Card>
           <CardHeader className="py-3 px-4">
             <CardTitle className="text-sm flex items-center gap-1.5"><Calendar className="h-4 w-4" />Upcoming Deadlines</CardTitle>
