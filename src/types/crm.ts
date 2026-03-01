@@ -190,8 +190,7 @@ export const TENANT_ROLE_LABELS: Partial<Record<AppRole, string>> = {
   tenant_admin: 'Tenant Admin',
 };
 
-// WEBSITE_PRICE removed - amount must be user-entered
-export const INCENTIVE_PER_DEAL = 500;
+// Per-deal incentive removed — incentives are now target-based via the enterprise engine
 export const DAILY_TARGET = 4;
 
 export const LEAD_PRIORITY_LABELS: Record<string, string> = {
