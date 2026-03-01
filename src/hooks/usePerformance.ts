@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { PerformanceData, INCENTIVE_PER_DEAL, DAILY_TARGET } from '@/types/crm';
+import { PerformanceData, DAILY_TARGET } from '@/types/crm';
 import { startOfDay, startOfMonth, endOfDay, endOfMonth } from 'date-fns';
 
 export const usePerformance = () => {
@@ -13,14 +13,12 @@ export const usePerformance = () => {
       const monthStart = startOfMonth(today).toISOString();
       const monthEnd = endOfMonth(today).toISOString();
 
-      // Get all profiles
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
         .select('id, full_name');
 
       if (profilesError) throw profilesError;
 
-      // Get user roles to filter sales executives
       const { data: userRoles, error: rolesError } = await supabase
         .from('user_roles')
         .select('user_id, role')
@@ -30,7 +28,6 @@ export const usePerformance = () => {
 
       const salesExecIds = userRoles?.map(r => r.user_id) || [];
 
-      // Get today's closures (all closed deals count toward performance)
       const { data: todayClosures, error: todayError } = await supabase
         .from('closures')
         .select('sales_executive_id, amount')
@@ -40,7 +37,6 @@ export const usePerformance = () => {
 
       if (todayError) throw todayError;
 
-      // Get monthly closures
       const { data: monthlyClosures, error: monthlyError } = await supabase
         .from('closures')
         .select('sales_executive_id, amount')
@@ -50,7 +46,6 @@ export const usePerformance = () => {
 
       if (monthlyError) throw monthlyError;
 
-      // Calculate performance per sales executive
       const performanceMap = new Map<string, PerformanceData>();
 
       salesExecIds.forEach(id => {
@@ -83,7 +78,7 @@ export const usePerformance = () => {
         if (data) {
           data.monthlyDeals++;
           data.monthlyRevenue += closure.amount;
-          data.monthlyIncentive = data.monthlyDeals * INCENTIVE_PER_DEAL;
+          // Incentives are now calculated by the enterprise engine, not per-deal
         }
       });
 
@@ -111,7 +106,6 @@ export const useMyPerformance = () => {
       const monthStart = startOfMonth(today).toISOString();
       const monthEnd = endOfMonth(today).toISOString();
 
-      // Get today's closures (all deals count toward performance)
       const { data: todayClosures, error: todayError } = await supabase
         .from('closures')
         .select('amount')
@@ -122,7 +116,6 @@ export const useMyPerformance = () => {
 
       if (todayError) throw todayError;
 
-      // Get monthly closures
       const { data: monthlyClosures, error: monthlyError } = await supabase
         .from('closures')
         .select('amount')
@@ -135,7 +128,6 @@ export const useMyPerformance = () => {
 
       const dealsToday = todayClosures?.length || 0;
       const monthlyDeals = monthlyClosures?.length || 0;
-      // Calculate actual revenue from closure amounts instead of fixed price
       const revenueToday = todayClosures?.reduce((sum, c) => sum + (c.amount || 0), 0) || 0;
       const monthlyRevenue = monthlyClosures?.reduce((sum, c) => sum + (c.amount || 0), 0) || 0;
 
@@ -145,7 +137,8 @@ export const useMyPerformance = () => {
         targetMet: dealsToday >= DAILY_TARGET,
         monthlyDeals,
         monthlyRevenue,
-        monthlyIncentive: monthlyDeals * INCENTIVE_PER_DEAL,
+        // No more per-deal incentive — enterprise engine handles this
+        monthlyIncentive: 0,
       };
     },
   });
