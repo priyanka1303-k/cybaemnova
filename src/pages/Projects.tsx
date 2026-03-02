@@ -17,8 +17,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { UnifiedListToolbar } from '@/components/common/UnifiedListToolbar';
 import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
-import { Plus, FolderKanban, Pause, CheckCircle2, XCircle, AlertTriangle, Users } from 'lucide-react';
+import { Plus, FolderKanban, Pause, CheckCircle2, XCircle, AlertTriangle, Users, ClipboardList } from 'lucide-react';
 import ProjectManagerManagement from '@/components/projects/ProjectManagerManagement';
+import UserWorkloadView from '@/components/projects/UserWorkloadView';
 
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
@@ -221,6 +222,9 @@ const Projects = () => {
             <TabsTrigger value="pm-management" className="gap-1.5">
               <Users className="h-3.5 w-3.5" /> PM Management
             </TabsTrigger>
+            <TabsTrigger value="user-workload" className="gap-1.5">
+              <ClipboardList className="h-3.5 w-3.5" /> User Workload
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="projects" className="space-y-6 mt-4">
@@ -293,6 +297,9 @@ const Projects = () => {
 
           <TabsContent value="pm-management" className="mt-4">
             <ProjectManagerManagement />
+          </TabsContent>
+          <TabsContent value="user-workload" className="mt-4">
+            <UserWorkloadView />
           </TabsContent>
         </Tabs>
       </div>
