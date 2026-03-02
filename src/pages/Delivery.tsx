@@ -4,7 +4,7 @@ import { useDeliveryWorkspace, DELIVERY_STATUS_OPTIONS } from '@/hooks/useDelive
 import { useAuth } from '@/contexts/AuthContext';
 import { useDeliveryFilters } from '@/hooks/useDeliveryFilters';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Activity, Zap, Shield, BarChart3, ClipboardList } from 'lucide-react';
+import { Activity, Zap, Shield, BarChart3, ClipboardList, Lock } from 'lucide-react';
 import AgileFilterBar from '@/components/delivery/AgileFilterBar';
 import DeliveryOverview from '@/components/delivery/DeliveryOverview';
 import VelocityChart from '@/components/delivery/VelocityChart';
@@ -12,6 +12,7 @@ import UtilizationReport from '@/components/delivery/UtilizationReport';
 import DeliverySLATable from '@/components/delivery/DeliverySLATable';
 import DeliverySprintView from '@/components/delivery/DeliverySprintView';
 import DeliveryRiskView from '@/components/delivery/DeliveryRiskView';
+import ProjectAccessManagement from '@/components/delivery/ProjectAccessManagement';
 
 const Delivery: React.FC = () => {
   const { role } = useAuth();
@@ -66,6 +67,7 @@ const Delivery: React.FC = () => {
             <TabsTrigger value="risk" className="text-xs"><Shield className="h-3.5 w-3.5 mr-1" />Risk</TabsTrigger>
             <TabsTrigger value="utilization" className="text-xs"><BarChart3 className="h-3.5 w-3.5 mr-1" />Utilization</TabsTrigger>
             <TabsTrigger value="sla" className="text-xs"><ClipboardList className="h-3.5 w-3.5 mr-1" />SLA</TabsTrigger>
+            {isManagerRole && <TabsTrigger value="access" className="text-xs"><Shield className="h-3.5 w-3.5 mr-1" />Access</TabsTrigger>}
           </TabsList>
           <TabsContent value="overview" className="mt-0">
             <DeliveryOverview filters={filterState.filters} />
@@ -82,6 +84,11 @@ const Delivery: React.FC = () => {
           <TabsContent value="sla" className="mt-0">
             <DeliverySLATable filters={filterState.filters} />
           </TabsContent>
+          {isManagerRole && (
+            <TabsContent value="access" className="mt-0">
+              <ProjectAccessManagement />
+            </TabsContent>
+          )}
         </Tabs>
       )}
     </MainLayout>
