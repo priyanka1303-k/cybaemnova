@@ -12781,11 +12781,48 @@ export type Database = {
           },
         ]
       }
+      project_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          display_order: number
+          id: string
+          is_active: boolean
+          name: string
+          slug: string
+          tenant_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          is_active?: boolean
+          name: string
+          slug: string
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          is_active?: boolean
+          name?: string
+          slug?: string
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       projects: {
         Row: {
           billable_type: Database["public"]["Enums"]["project_billable_type"]
           branch_id: string | null
           budget: number | null
+          category_id: string | null
           client_id: string
           created_at: string
           created_by: string | null
@@ -12798,6 +12835,7 @@ export type Database = {
           end_date: string | null
           estimated_hours: number | null
           id: string
+          priority: string | null
           project_category: string | null
           project_manager_id: string
           project_name: string
@@ -12810,6 +12848,7 @@ export type Database = {
           billable_type?: Database["public"]["Enums"]["project_billable_type"]
           branch_id?: string | null
           budget?: number | null
+          category_id?: string | null
           client_id: string
           created_at?: string
           created_by?: string | null
@@ -12822,6 +12861,7 @@ export type Database = {
           end_date?: string | null
           estimated_hours?: number | null
           id?: string
+          priority?: string | null
           project_category?: string | null
           project_manager_id: string
           project_name: string
@@ -12834,6 +12874,7 @@ export type Database = {
           billable_type?: Database["public"]["Enums"]["project_billable_type"]
           branch_id?: string | null
           budget?: number | null
+          category_id?: string | null
           client_id?: string
           created_at?: string
           created_by?: string | null
@@ -12846,6 +12887,7 @@ export type Database = {
           end_date?: string | null
           estimated_hours?: number | null
           id?: string
+          priority?: string | null
           project_category?: string | null
           project_manager_id?: string
           project_name?: string
@@ -12868,6 +12910,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "performance_leaderboard"
             referencedColumns: ["branch_id"]
+          },
+          {
+            foreignKeyName: "projects_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "project_categories"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "projects_client_id_fkey"

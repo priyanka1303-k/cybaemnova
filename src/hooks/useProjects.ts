@@ -20,6 +20,8 @@ export interface Project {
   billable_type: ProjectBillableType;
   currency: string;
   description?: string;
+  category_id?: string;
+  priority?: string;
   tenant_id?: string;
   created_by?: string;
   created_at: string;
@@ -39,7 +41,7 @@ export const useProjects = (filters?: { status?: ProjectStatus[] }) => {
     queryFn: async () => {
       let query = supabase
         .from('projects')
-        .select('*, client:clients(business_name), manager:profiles!projects_project_manager_id_fkey(full_name)')
+        .select('*, client:clients(business_name), manager:profiles!projects_project_manager_id_fkey(full_name), category:project_categories(name)')
         .order('created_at', { ascending: false });
 
       if (filters?.status?.length) {
@@ -82,6 +84,8 @@ export const useProjects = (filters?: { status?: ProjectStatus[] }) => {
           billable_type: project.billable_type || 'fixed',
           currency: project.currency || 'INR',
           description: project.description || null,
+          category_id: project.category_id || null,
+          priority: project.priority || 'medium',
           created_by: userData.user.id,
         }])
         .select()
