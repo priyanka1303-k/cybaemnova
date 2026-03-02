@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTenant } from '@/contexts/TenantContext';
 import { supabase } from '@/integrations/supabase/client';
 import { ADDON_DEFINITIONS, ALL_ADDON_KEYS } from '@/lib/addonDefinitions';
+import { usePlanFeatures } from './usePlanFeatures';
 
 interface TenantAddon {
   addon_key: string;
@@ -12,6 +13,7 @@ interface TenantAddon {
 
 export const useFeatureAccess = () => {
   const { tenant, isTrial } = useTenant();
+  const { hasFeature: planHasFeature, hasModuleAccess: planHasModule } = usePlanFeatures();
   const [addons, setAddons] = useState<TenantAddon[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -49,7 +51,7 @@ export const useFeatureAccess = () => {
     return addon?.is_enabled ?? false;
   }, [tenant, isTrial, addons]);
 
-  /** Check if a module key is accessible based on active addons */
+  /** Check if a module key is accessible - DB-driven first, then addon fallback */
   const hasModuleAccess = useCallback((moduleKey: string): boolean => {
     if (!tenant) return false;
 
@@ -61,7 +63,10 @@ export const useFeatureAccess = () => {
     ];
     if (coreModules.includes(moduleKey)) return true;
 
-    // Check if any active addon provides this module
+    // Check DB-driven plan features first
+    if (planHasModule(moduleKey)) return true;
+
+    // Fallback to addon-based check
     for (const def of ADDON_DEFINITIONS) {
       if (def.moduleKeys.includes(moduleKey) && hasAddon(def.key)) {
         return true;
@@ -69,7 +74,7 @@ export const useFeatureAccess = () => {
     }
 
     return false;
-  }, [tenant, hasAddon]);
+  }, [tenant, hasAddon, planHasModule]);
 
   /** Get all enabled addon keys */
   const enabledAddonKeys = addons

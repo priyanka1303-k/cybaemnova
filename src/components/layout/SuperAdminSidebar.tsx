@@ -14,6 +14,7 @@ import {
   Tag,
   ShieldCheck,
   FileText,
+  LayoutGrid,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -28,6 +29,7 @@ const SuperAdminSidebar: React.FC = () => {
     { path: '/super-admin', label: 'Tenants & Overview', icon: Building2 },
     { path: '/super-admin/tenant-admins', label: 'Admin Users', icon: Shield },
     { path: '/super-admin/subscriptions', label: 'Subscriptions', icon: CreditCard },
+    { path: '/super-admin/plans', label: 'Plans & Features', icon: LayoutGrid },
     { path: '/super-admin/pricing', label: 'Pricing Config', icon: BarChart3 },
     { path: '/super-admin/overrides', label: 'Tenant Overrides', icon: Tag },
     { path: '/super-admin/system-health', label: 'System Health', icon: Activity },

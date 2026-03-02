@@ -9,7 +9,7 @@ import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { 
   CreditCard, Users, Calendar, CheckCircle, XCircle, 
-  Lock, ArrowUpCircle, Shield, Zap 
+  Lock, ArrowUpCircle, Shield, Zap, Database, Brain, HardDrive
 } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -23,14 +23,13 @@ interface SubscriptionData {
   is_active: boolean;
   current_period_start: string | null;
   current_period_end: string | null;
-  addon_keys: string[];
-  discount_percent: number;
 }
 
 const TenantSubscriptionDashboard: React.FC = () => {
   const { tenant, isTrial, trialDaysLeft, subscription } = useTenant();
-  const { hasFeature, featureFlags, getRequiredPlan } = useSubscriptionEnforcement();
+  const { hasFeature, featureFlags, getRequiredPlan, planInfo, getFeatureLimit, checkUsageLimit } = useSubscriptionEnforcement();
   const [subData, setSubData] = useState<SubscriptionData | null>(null);
+  const [usageLimits, setUsageLimits] = useState<Record<string, { current: number; limit: number | null }>>({});
 
   useEffect(() => {
     if (!tenant) return;
@@ -39,23 +38,55 @@ const TenantSubscriptionDashboard: React.FC = () => {
         .from('tenant_subscriptions')
         .select('*')
         .eq('tenant_id', tenant.id)
+        .eq('is_active', true)
         .maybeSingle();
       if (data) setSubData(data as unknown as SubscriptionData);
     };
     fetchSub();
   }, [tenant]);
 
+  // Fetch usage limits
+  useEffect(() => {
+    if (!tenant) return;
+    const fetchUsage = async () => {
+      const limitKeys = ['ai_token_limit', 'storage_limit', 'project_limit'];
+      const results: Record<string, { current: number; limit: number | null }> = {};
+      for (const key of limitKeys) {
+        const result = await checkUsageLimit(key);
+        results[key] = { current: result.current, limit: result.limit };
+      }
+      setUsageLimits(results);
+    };
+    fetchUsage();
+  }, [tenant, checkUsageLimit]);
+
   if (!tenant) return null;
 
   const userUsagePercent = tenant.user_limit > 0
     ? Math.round(((subData?.active_users || 0) / tenant.user_limit) * 100) : 0;
 
-  // Use subscription plan_name as primary source (kept in sync by super admin), fallback to tenant.plan
-  const activePlan = subData?.plan_name || tenant.plan || 'free';
+  const activePlan = planInfo?.plan_name || subData?.plan_name || tenant.plan || 'free';
   const planLabel = activePlan.charAt(0).toUpperCase() + activePlan.slice(1);
 
   const statusVariant = tenant.status === 'active' ? 'default' :
     tenant.status === 'trial' ? 'secondary' : 'destructive';
+
+  const usageBar = (key: string, label: string, icon: React.ReactNode) => {
+    const u = usageLimits[key];
+    if (!u) return null;
+    const pct = u.limit ? Math.min(100, Math.round((u.current / u.limit) * 100)) : 0;
+    return (
+      <div className="space-y-1">
+        <div className="flex items-center justify-between text-sm">
+          <span className="flex items-center gap-1.5">{icon} {label}</span>
+          <span className="text-muted-foreground">
+            {u.current} / {u.limit ?? '∞'}
+          </span>
+        </div>
+        {u.limit && <Progress value={pct} className="h-2" />}
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -89,7 +120,7 @@ const TenantSubscriptionDashboard: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {subData?.active_users || 0} / {tenant.user_limit}
+              {subData?.active_users || 0} / {planInfo?.max_users || tenant.user_limit}
             </div>
             <Progress value={userUsagePercent} className="h-2 mt-2" />
             <p className="text-xs text-muted-foreground mt-1">{userUsagePercent}% used</p>
@@ -118,6 +149,21 @@ const TenantSubscriptionDashboard: React.FC = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Usage Limits */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Database className="h-5 w-5" /> Usage & Limits
+          </CardTitle>
+          <CardDescription>Current usage against your plan limits</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {usageBar('ai_token_limit', 'AI Tokens', <Brain className="h-4 w-4 text-purple-500" />)}
+          {usageBar('storage_limit', 'Storage (MB)', <HardDrive className="h-4 w-4 text-blue-500" />)}
+          {usageBar('project_limit', 'Projects', <Database className="h-4 w-4 text-green-500" />)}
+        </CardContent>
+      </Card>
 
       {/* Feature Access */}
       <Card>
@@ -159,7 +205,7 @@ const TenantSubscriptionDashboard: React.FC = () => {
       </Card>
 
       {/* Upgrade CTA */}
-      {tenant.plan !== 'enterprise' && (
+      {(planInfo?.plan_key || tenant.plan) !== 'enterprise' && (
         <Card className="border-primary/20 bg-primary/5">
           <CardContent className="flex items-center justify-between py-6">
             <div className="flex items-center gap-3">
