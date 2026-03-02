@@ -12,14 +12,16 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useProjects, ProjectStatus, ProjectBillableType } from '@/hooks/useProjects';
 import { useUsers } from '@/hooks/useUsers';
+import { useProjectCategories } from '@/hooks/useProjectCategories';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { UnifiedListToolbar } from '@/components/common/UnifiedListToolbar';
 import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
-import { Plus, FolderKanban, Pause, CheckCircle2, XCircle, AlertTriangle, Users, ClipboardList } from 'lucide-react';
+import { Plus, FolderKanban, Pause, CheckCircle2, XCircle, AlertTriangle, Users, ClipboardList, Settings2 } from 'lucide-react';
 import ProjectManagerManagement from '@/components/projects/ProjectManagerManagement';
 import UserWorkloadView from '@/components/projects/UserWorkloadView';
+import ProjectCategoryManager from '@/components/projects/ProjectCategoryManager';
 
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
@@ -32,6 +34,7 @@ const Projects = () => {
     project_name: '', client_id: '', deal_id: '', start_date: '', end_date: '',
     project_manager_id: '', billable_type: 'fixed' as ProjectBillableType,
     budget: '', estimated_hours: '', currency: 'INR', description: '',
+    category_id: '', priority: 'medium',
   });
 
   const filters = useTableFilters({
@@ -48,6 +51,7 @@ const Projects = () => {
     status: statusFilter,
   });
   const { activeUsers } = useUsers();
+  const { activeCategories } = useProjectCategories();
 
   const { data: clients = [] } = useQuery({
     queryKey: ['clients_list'],
@@ -78,6 +82,35 @@ const Projects = () => {
       ],
     },
     {
+      field: 'category_id',
+      label: 'Category',
+      type: 'select',
+      options: activeCategories.map(c => ({ value: c.id, label: c.name })),
+    },
+    {
+      field: 'priority',
+      label: 'Priority',
+      type: 'select',
+      options: [
+        { value: 'low', label: 'Low' },
+        { value: 'medium', label: 'Medium' },
+        { value: 'high', label: 'High' },
+        { value: 'critical', label: 'Critical' },
+      ],
+    },
+    {
+      field: 'project_manager_id',
+      label: 'Project Manager',
+      type: 'select',
+      options: activeUsers.map(u => ({ value: u.id, label: u.full_name || u.email })),
+    },
+    {
+      field: 'client_id',
+      label: 'Client',
+      type: 'select',
+      options: clients.map(c => ({ value: c.id, label: c.business_name })),
+    },
+    {
       field: 'billable_type',
       label: 'Billable Type',
       type: 'select',
@@ -91,7 +124,17 @@ const Projects = () => {
       label: 'Start Date',
       type: 'date',
     },
-  ], []);
+    {
+      field: 'end_date',
+      label: 'End Date',
+      type: 'date',
+    },
+    {
+      field: 'budget',
+      label: 'Budget',
+      type: 'number',
+    },
+  ], [activeCategories, activeUsers, clients]);
 
   const handleCreate = () => {
     createProject.mutate({
@@ -107,11 +150,13 @@ const Projects = () => {
       currency: newProject.currency,
       description: newProject.description || undefined,
       assigned_user_ids: assignedUserIds,
+      category_id: newProject.category_id || undefined,
+      priority: newProject.priority || 'medium',
     } as any, {
       onSuccess: () => {
         setIsCreateOpen(false);
         setAssignedUserIds([]);
-        setNewProject({ project_name: '', client_id: '', deal_id: '', start_date: '', end_date: '', project_manager_id: '', billable_type: 'fixed', budget: '', estimated_hours: '', currency: 'INR', description: '' });
+        setNewProject({ project_name: '', client_id: '', deal_id: '', start_date: '', end_date: '', project_manager_id: '', billable_type: 'fixed', budget: '', estimated_hours: '', currency: 'INR', description: '', category_id: '', priority: 'medium' });
       },
     });
   };
@@ -136,6 +181,21 @@ const Projects = () => {
     return <Badge variant={variant} className="gap-1">{icon} {status.replace('_', ' ')}</Badge>;
   };
 
+  const getPriorityBadge = (priority: string) => {
+    const colors: Record<string, string> = {
+      low: 'bg-muted text-muted-foreground',
+      medium: 'bg-primary/10 text-primary',
+      high: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
+      critical: 'bg-destructive/10 text-destructive',
+    };
+    return <Badge variant="outline" className={`text-[10px] px-1.5 ${colors[priority] || ''}`}>{priority}</Badge>;
+  };
+
+  const getCategoryName = (categoryId: string | null) => {
+    if (!categoryId) return null;
+    return activeCategories.find(c => c.id === categoryId)?.name || null;
+  };
+
   return (
     <MainLayout>
       <div className="space-y-6">
@@ -152,6 +212,27 @@ const Projects = () => {
               <DialogHeader><DialogTitle>Create New Project</DialogTitle></DialogHeader>
               <div className="space-y-4">
                 <div><Label>Project Name *</Label><Input value={newProject.project_name} onChange={e => setNewProject({ ...newProject, project_name: e.target.value })} placeholder="Project name" /></div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Category</Label>
+                    <Select value={newProject.category_id} onValueChange={v => setNewProject({ ...newProject, category_id: v })}>
+                      <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
+                      <SelectContent>{activeCategories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Priority</Label>
+                    <Select value={newProject.priority} onValueChange={v => setNewProject({ ...newProject, priority: v })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="low">Low</SelectItem>
+                        <SelectItem value="medium">Medium</SelectItem>
+                        <SelectItem value="high">High</SelectItem>
+                        <SelectItem value="critical">Critical</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
                 <div>
                   <Label>Client *</Label>
                   <Select value={newProject.client_id} onValueChange={v => setNewProject({ ...newProject, client_id: v })}>
@@ -225,6 +306,9 @@ const Projects = () => {
             <TabsTrigger value="user-workload" className="gap-1.5">
               <ClipboardList className="h-3.5 w-3.5" /> User Workload
             </TabsTrigger>
+            <TabsTrigger value="categories" className="gap-1.5">
+              <Settings2 className="h-3.5 w-3.5" /> Categories
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="projects" className="space-y-6 mt-4">
@@ -274,16 +358,20 @@ const Projects = () => {
                       >
                         <div className="space-y-1">
                           <h3 className="font-medium">{project.project_name}</h3>
-                          <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                          <div className="flex items-center gap-3 text-sm text-muted-foreground flex-wrap">
                             <span>{project.client?.business_name || 'No client'}</span>
                             <span>•</span>
                             <span>PM: {project.manager?.full_name || 'Unassigned'}</span>
                             {project.start_date && (
                               <><span>•</span><span>{format(new Date(project.start_date), 'MMM d, yyyy')}</span></>
                             )}
+                            {getCategoryName(project.category_id) && (
+                              <><span>•</span><Badge variant="outline" className="text-[10px] px-1.5 py-0">{getCategoryName(project.category_id)}</Badge></>
+                            )}
                           </div>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2">
+                          {project.priority && getPriorityBadge(project.priority)}
                           <Badge variant="outline" className="text-xs">{project.billable_type.replace('_', ' & ')}</Badge>
                           {getStatusBadge(project.status)}
                         </div>
@@ -300,6 +388,9 @@ const Projects = () => {
           </TabsContent>
           <TabsContent value="user-workload" className="mt-4">
             <UserWorkloadView />
+          </TabsContent>
+          <TabsContent value="categories" className="mt-4">
+            <ProjectCategoryManager />
           </TabsContent>
         </Tabs>
       </div>
