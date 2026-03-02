@@ -43,7 +43,7 @@ export const usePerformanceHistory = (selectedMonth?: Date) => {
         const monthDate = subMonths(now, i);
         const monthStart = startOfMonth(monthDate).toISOString();
         const monthEnd = endOfMonth(monthDate).toISOString();
-        const monthKey = format(monthDate, 'yyyy-MM');
+        const monthKey = format(startOfMonth(monthDate), 'yyyy-MM-dd');
         const monthLabel = format(monthDate, 'MMM yyyy');
 
         // Fetch closures for this month
@@ -121,7 +121,7 @@ export const usePerformanceHistory = (selectedMonth?: Date) => {
       const prevMonth = subMonths(new Date(), 1);
       const monthStart = startOfMonth(prevMonth).toISOString();
       const monthEnd = endOfMonth(prevMonth).toISOString();
-      const monthKey = format(prevMonth, 'yyyy-MM');
+      const monthKey = format(startOfMonth(prevMonth), 'yyyy-MM-dd');
       const monthLabel = format(prevMonth, 'MMM yyyy');
 
       // Closures

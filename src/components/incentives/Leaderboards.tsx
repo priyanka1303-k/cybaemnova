@@ -24,6 +24,8 @@ interface LeaderboardEntry {
   target?: number;
   previousShortfall?: number;
   achievementPct?: number;
+  incentiveEarned?: number;
+  incentiveStatus?: string;
 }
 
 export const Leaderboards: React.FC = () => {
@@ -42,50 +44,57 @@ export const Leaderboards: React.FC = () => {
     return { value: format(d, 'yyyy-MM'), label: format(d, 'MMM yyyy') };
   });
 
-  // Fetch targets and previous month data for enhanced leaderboard
+  // Fetch targets, previous month shortfalls, and incentive data for enhanced leaderboard
   const { data: targetData } = useQuery({
-    queryKey: ['leaderboard-targets'],
+    queryKey: ['leaderboard-targets-enhanced'],
     queryFn: async () => {
       const now = new Date();
-      const currentMonthKey = format(now, 'yyyy-MM');
+      const currentMonthKey = format(startOfMonth(now), 'yyyy-MM-dd');
       const prevMonth = subMonths(now, 1);
-      const prevMonthKey = format(prevMonth, 'yyyy-MM');
+      const prevMonthKey = format(startOfMonth(prevMonth), 'yyyy-MM-dd');
       const prevStart = startOfMonth(prevMonth).toISOString();
       const prevEnd = endOfMonth(prevMonth).toISOString();
+      const curStart = startOfMonth(now).toISOString();
+      const curEnd = endOfMonth(now).toISOString();
 
-      const { data: targets } = await supabase
-        .from('performance_targets')
-        .select('user_id, target_value, target_type')
-        .eq('target_month', currentMonthKey)
-        .eq('target_level', 'person')
-        .eq('target_type', 'revenue');
-
-      const { data: prevTargets } = await supabase
-        .from('performance_targets')
-        .select('user_id, target_value')
-        .eq('target_month', prevMonthKey)
-        .eq('target_level', 'person')
-        .eq('target_type', 'revenue');
-
-      const { data: prevClosures } = await supabase
-        .from('closures')
-        .select('sales_executive_id, amount')
-        .eq('is_archived', false)
-        .gte('created_at', prevStart)
-        .lte('created_at', prevEnd);
+      const [targetsRes, prevTargetsRes, prevClosuresRes, incentivesRes] = await Promise.all([
+        supabase
+          .from('performance_targets')
+          .select('user_id, target_value, target_type')
+          .eq('target_month', currentMonthKey)
+          .eq('target_level', 'person')
+          .eq('target_type', 'revenue'),
+        supabase
+          .from('performance_targets')
+          .select('user_id, target_value')
+          .eq('target_month', prevMonthKey)
+          .eq('target_level', 'person')
+          .eq('target_type', 'revenue'),
+        supabase
+          .from('closures')
+          .select('sales_executive_id, amount')
+          .eq('is_archived', false)
+          .gte('created_at', prevStart)
+          .lte('created_at', prevEnd),
+        supabase
+          .from('incentive_calculations')
+          .select('user_id, total_incentive, status, achievement_percentage')
+          .gte('created_at', curStart)
+          .lte('created_at', curEnd),
+      ]);
 
       const targetMap: Record<string, number> = {};
-      targets?.forEach(t => {
+      targetsRes.data?.forEach(t => {
         if (t.user_id) targetMap[t.user_id] = (targetMap[t.user_id] || 0) + t.target_value;
       });
 
       const prevTargetMap: Record<string, number> = {};
-      prevTargets?.forEach(t => {
+      prevTargetsRes.data?.forEach(t => {
         if (t.user_id) prevTargetMap[t.user_id] = (prevTargetMap[t.user_id] || 0) + t.target_value;
       });
 
       const prevAchievedMap: Record<string, number> = {};
-      prevClosures?.forEach(c => {
+      prevClosuresRes.data?.forEach(c => {
         prevAchievedMap[c.sales_executive_id] = (prevAchievedMap[c.sales_executive_id] || 0) + (c.amount || 0);
       });
 
@@ -96,7 +105,17 @@ export const Leaderboards: React.FC = () => {
         if (target > achieved) shortfallMap[uid] = target - achieved;
       });
 
-      return { targetMap, shortfallMap };
+      const incentiveMap: Record<string, { earned: number; status: string }> = {};
+      incentivesRes.data?.forEach(i => {
+        if (i.user_id) {
+          if (!incentiveMap[i.user_id]) {
+            incentiveMap[i.user_id] = { earned: 0, status: i.status };
+          }
+          incentiveMap[i.user_id].earned += i.total_incentive || 0;
+        }
+      });
+
+      return { targetMap, shortfallMap, incentiveMap };
     },
   });
 
@@ -131,6 +150,7 @@ export const Leaderboards: React.FC = () => {
       .map(([userId, amount]) => {
         const target = targetData?.targetMap?.[userId] || 0;
         const shortfall = targetData?.shortfallMap?.[userId] || 0;
+        const incentive = targetData?.incentiveMap?.[userId];
         return {
           userId,
           name: users.find(u => u.id === userId)?.full_name || 'Unknown',
@@ -139,6 +159,8 @@ export const Leaderboards: React.FC = () => {
           target,
           previousShortfall: shortfall,
           achievementPct: target > 0 ? Math.round((amount / target) * 100) : 0,
+          incentiveEarned: incentive?.earned || 0,
+          incentiveStatus: incentive?.status,
         };
       })
       .sort((a, b) => (b.achievementPct || b.value) - (a.achievementPct || a.value))
@@ -238,6 +260,7 @@ export const Leaderboards: React.FC = () => {
                       <TableHead className="text-xs text-right">Target</TableHead>
                       <TableHead className="text-xs text-right">Achieved</TableHead>
                       <TableHead className="text-xs text-right">Achievement</TableHead>
+                      <TableHead className="text-xs text-right">Incentive Earned</TableHead>
                       <TableHead className="text-xs text-right">Prev. Shortfall</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -261,6 +284,18 @@ export const Leaderboards: React.FC = () => {
                               {entry.achievementPct}%
                             </Badge>
                           ) : '—'}
+                        </TableCell>
+                        <TableCell className="text-xs text-right tabular-nums font-medium text-primary">
+                          {entry.incentiveEarned && entry.incentiveEarned > 0 ? (
+                            <span className="flex items-center justify-end gap-1">
+                              {formatCurrency(entry.incentiveEarned)}
+                              {entry.incentiveStatus && entry.incentiveStatus !== 'paid' && (
+                                <Badge variant="outline" className="text-[9px] ml-1">{entry.incentiveStatus}</Badge>
+                              )}
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )}
                         </TableCell>
                         <TableCell className="text-xs text-right tabular-nums">
                           {entry.previousShortfall && entry.previousShortfall > 0 ? (
