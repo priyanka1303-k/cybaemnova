@@ -19,12 +19,16 @@ const ProjectReports: React.FC<Props> = ({ filters }) => {
   const { data: projectsList } = useQuery({
     queryKey: ['report-projects-list'],
     queryFn: async () => {
-      const { data } = await (supabase as any)
+      let query = (supabase as any)
         .from('projects')
-        .select('id, name, status, budget, actual_cost, start_date, end_date, client_id')
-        .or('is_deleted.is.null,is_deleted.eq.false')
+        .select('id, project_name, status, budget, project_category, description, client_id')
+        .is('deleted_at', null)
         .order('created_at', { ascending: false })
-        .limit(10);
+        .limit(20);
+      if (filters.projectCategory) {
+        query = query.eq('project_category', filters.projectCategory);
+      }
+      const { data } = await query;
       return (data ?? []) as any[];
     },
   });
@@ -149,36 +153,28 @@ const ProjectReports: React.FC<Props> = ({ filters }) => {
               <TableHeader>
                 <TableRow>
                   <TableHead className="text-xs">Project</TableHead>
+                  <TableHead className="text-xs">Category</TableHead>
                   <TableHead className="text-xs">Status</TableHead>
                   <TableHead className="text-xs text-right">Budget</TableHead>
-                  <TableHead className="text-xs text-right">Actual Cost</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {projects.map(p => {
-                  const margin = p.budget && p.actual_cost
-                    ? Math.round(((p.budget - p.actual_cost) / p.budget) * 100)
-                    : null;
-                  return (
+              {projects.map(p => (
                     <TableRow key={p.id}>
-                      <TableCell className="text-xs font-medium max-w-[180px] truncate">{p.name}</TableCell>
+                      <TableCell className="text-xs font-medium max-w-[180px] truncate">{p.project_name ?? p.name}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="text-[10px] capitalize">
+                          {(p.project_category ?? 'general').replace(/_/g, ' ')}
+                        </Badge>
+                      </TableCell>
                       <TableCell>
                         <Badge variant={getStatusVariant(p.status ?? '')} className="text-[10px] capitalize">
                           {(p.status ?? 'active').replace(/_/g, ' ')}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-xs text-right text-muted-foreground">{fmtCurrency(p.budget ?? 0)}</TableCell>
-                      <TableCell className="text-xs text-right">
-                        {p.actual_cost ? (
-                          <span className={margin !== null && margin >= 0 ? 'text-success font-semibold' : 'text-destructive font-semibold'}>
-                            {fmtCurrency(p.actual_cost)}
-                            {margin !== null && <span className="ml-1 text-[10px]">({margin > 0 ? '+' : ''}{margin}%)</span>}
-                          </span>
-                        ) : '—'}
-                      </TableCell>
                     </TableRow>
-                  );
-                })}
+                  ))}
               </TableBody>
             </Table>
           </div>

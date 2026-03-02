@@ -12798,6 +12798,7 @@ export type Database = {
           end_date: string | null
           estimated_hours: number | null
           id: string
+          project_category: string | null
           project_manager_id: string
           project_name: string
           start_date: string | null
@@ -12821,6 +12822,7 @@ export type Database = {
           end_date?: string | null
           estimated_hours?: number | null
           id?: string
+          project_category?: string | null
           project_manager_id: string
           project_name: string
           start_date?: string | null
@@ -12844,6 +12846,7 @@ export type Database = {
           end_date?: string | null
           estimated_hours?: number | null
           id?: string
+          project_category?: string | null
           project_manager_id?: string
           project_name?: string
           start_date?: string | null
