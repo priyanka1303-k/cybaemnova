@@ -83,7 +83,7 @@ import TeamDirectory from "./pages/TeamDirectory";
 import Automations from "./pages/Automations";
 import Reports from "./pages/Reports";
 import UtilizationPage from "./pages/UtilizationPage";
-
+import AccessGovernance from "./pages/AccessGovernance";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -163,6 +163,7 @@ const App = () => (
                      <Route path="/automations" element={<Automations />} />
                      <Route path="/reports" element={<Reports />} />
                      <Route path="/reports/utilization" element={<UtilizationPage />} />
+                     <Route path="/access-governance" element={<AccessGovernance />} />
 
                     {/* Founder routes */}
                     <Route path="/founder" element={<FounderDashboard />} />
