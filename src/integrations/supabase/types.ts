@@ -56,6 +56,90 @@ export type Database = {
         }
         Relationships: []
       }
+      access_lockdown_config: {
+        Row: {
+          auto_lock_on_violations: boolean
+          created_at: string
+          id: string
+          is_locked: boolean
+          lock_reason: string | null
+          locked_at: string | null
+          locked_by: string | null
+          tenant_id: string
+          updated_at: string
+          violation_threshold: number
+        }
+        Insert: {
+          auto_lock_on_violations?: boolean
+          created_at?: string
+          id?: string
+          is_locked?: boolean
+          lock_reason?: string | null
+          locked_at?: string | null
+          locked_by?: string | null
+          tenant_id: string
+          updated_at?: string
+          violation_threshold?: number
+        }
+        Update: {
+          auto_lock_on_violations?: boolean
+          created_at?: string
+          id?: string
+          is_locked?: boolean
+          lock_reason?: string | null
+          locked_at?: string | null
+          locked_by?: string | null
+          tenant_id?: string
+          updated_at?: string
+          violation_threshold?: number
+        }
+        Relationships: []
+      }
+      access_violation_logs: {
+        Row: {
+          attempted_action: string
+          created_at: string
+          details: string | null
+          id: string
+          ip_address: string | null
+          module_key: string | null
+          resource_id: string | null
+          resource_type: string | null
+          tenant_id: string
+          user_agent: string | null
+          user_id: string
+          violation_type: string
+        }
+        Insert: {
+          attempted_action: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          ip_address?: string | null
+          module_key?: string | null
+          resource_id?: string | null
+          resource_type?: string | null
+          tenant_id: string
+          user_agent?: string | null
+          user_id: string
+          violation_type?: string
+        }
+        Update: {
+          attempted_action?: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          ip_address?: string | null
+          module_key?: string | null
+          resource_id?: string | null
+          resource_type?: string | null
+          tenant_id?: string
+          user_agent?: string | null
+          user_id?: string
+          violation_type?: string
+        }
+        Relationships: []
+      }
       account_health: {
         Row: {
           client_id: string | null
@@ -7387,6 +7471,7 @@ export type Database = {
       }
       departments: {
         Row: {
+          branch_id: string | null
           created_at: string
           department_name: string
           id: string
@@ -7395,6 +7480,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          branch_id?: string | null
           created_at?: string
           department_name: string
           id?: string
@@ -7403,6 +7489,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          branch_id?: string | null
           created_at?: string
           department_name?: string
           id?: string
@@ -7410,7 +7497,22 @@ export type Database = {
           tenant_id?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "departments_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "departments_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["branch_id"]
+          },
+        ]
       }
       discount_approval_matrix: {
         Row: {
@@ -12096,6 +12198,7 @@ export type Database = {
           salary: number | null
           services_owned: string[] | null
           start_date: string | null
+          team_id: string | null
           tenant_id: string | null
           timezone: string | null
           updated_at: string
@@ -12138,6 +12241,7 @@ export type Database = {
           salary?: number | null
           services_owned?: string[] | null
           start_date?: string | null
+          team_id?: string | null
           tenant_id?: string | null
           timezone?: string | null
           updated_at?: string
@@ -12180,6 +12284,7 @@ export type Database = {
           salary?: number | null
           services_owned?: string[] | null
           start_date?: string | null
+          team_id?: string | null
           tenant_id?: string | null
           timezone?: string | null
           updated_at?: string
@@ -12226,6 +12331,13 @@ export type Database = {
             columns: ["reports_to"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
             referencedColumns: ["id"]
           },
         ]
@@ -12392,6 +12504,7 @@ export type Database = {
           granted_at: string
           granted_by: string | null
           id: string
+          inherited_from_role: boolean
           project_id: string
           tenant_id: string
           user_id: string
@@ -12401,6 +12514,7 @@ export type Database = {
           granted_at?: string
           granted_by?: string | null
           id?: string
+          inherited_from_role?: boolean
           project_id: string
           tenant_id: string
           user_id: string
@@ -12410,6 +12524,7 @@ export type Database = {
           granted_at?: string
           granted_by?: string | null
           id?: string
+          inherited_from_role?: boolean
           project_id?: string
           tenant_id?: string
           user_id?: string
@@ -14840,6 +14955,33 @@ export type Database = {
         }
         Relationships: []
       }
+      role_inheritance: {
+        Row: {
+          child_role_key: string
+          created_at: string
+          id: string
+          is_active: boolean
+          parent_role_key: string
+          tenant_id: string
+        }
+        Insert: {
+          child_role_key: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          parent_role_key: string
+          tenant_id: string
+        }
+        Update: {
+          child_role_key?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          parent_role_key?: string
+          tenant_id?: string
+        }
+        Relationships: []
+      }
       role_module_access: {
         Row: {
           can_approve: boolean | null
@@ -14849,6 +14991,7 @@ export type Database = {
           can_edit: boolean | null
           can_execute_ai: boolean | null
           can_export: boolean | null
+          can_manage_access: boolean
           can_view: boolean | null
           created_at: string | null
           id: string
@@ -14865,6 +15008,7 @@ export type Database = {
           can_edit?: boolean | null
           can_execute_ai?: boolean | null
           can_export?: boolean | null
+          can_manage_access?: boolean
           can_view?: boolean | null
           created_at?: string | null
           id?: string
@@ -14881,6 +15025,7 @@ export type Database = {
           can_edit?: boolean | null
           can_execute_ai?: boolean | null
           can_export?: boolean | null
+          can_manage_access?: boolean
           can_view?: boolean | null
           created_at?: string | null
           id?: string
@@ -17361,6 +17506,64 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: []
+      }
+      teams: {
+        Row: {
+          branch_id: string | null
+          created_at: string
+          department_id: string | null
+          id: string
+          is_active: boolean
+          team_lead_id: string | null
+          team_name: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          branch_id?: string | null
+          created_at?: string
+          department_id?: string | null
+          id?: string
+          is_active?: boolean
+          team_lead_id?: string | null
+          team_name: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string | null
+          created_at?: string
+          department_id?: string | null
+          id?: string
+          is_active?: boolean
+          team_lead_id?: string | null
+          team_name?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teams_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teams_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["branch_id"]
+          },
+          {
+            foreignKeyName: "teams_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       temporary_role_assignments: {
         Row: {
@@ -20604,6 +20807,7 @@ export type Database = {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
       }
+      get_user_team_id: { Args: { _user_id?: string }; Returns: string }
       get_user_tenant_id:
         | { Args: never; Returns: string }
         | { Args: { p_user_id: string }; Returns: string }
@@ -20705,6 +20909,10 @@ export type Database = {
         Returns: Json
       }
       reset_automation_daily_counts: { Args: never; Returns: undefined }
+      resolve_role_inheritance: {
+        Args: { _role_key: string; _tenant_id: string }
+        Returns: string[]
+      }
       run_data_integrity_check: {
         Args: never
         Returns: {
