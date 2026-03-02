@@ -27,7 +27,7 @@ export const useLeaderboardHistory = (selectedMonth: string) => {
       const monthDate = new Date(year, month - 1, 1);
       const monthStart = startOfMonth(monthDate).toISOString();
       const monthEnd = endOfMonth(monthDate).toISOString();
-      const monthKey = format(monthDate, 'yyyy-MM');
+      const monthKey = format(startOfMonth(monthDate), 'yyyy-MM-dd');
       const monthLabel = format(monthDate, 'MMM yyyy');
 
       // Fetch all sales profiles
