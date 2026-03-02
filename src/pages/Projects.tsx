@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useProjects, ProjectStatus, ProjectBillableType } from '@/hooks/useProjects';
 import { useUsers } from '@/hooks/useUsers';
 import { useQuery } from '@tanstack/react-query';
@@ -16,7 +17,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { UnifiedListToolbar } from '@/components/common/UnifiedListToolbar';
 import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
-import { Plus, FolderKanban, Pause, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
+import { Plus, FolderKanban, Pause, CheckCircle2, XCircle, AlertTriangle, Users } from 'lucide-react';
+import ProjectManagerManagement from '@/components/projects/ProjectManagerManagement';
 
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
@@ -211,71 +213,88 @@ const Projects = () => {
           </Dialog>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[
-            { label: 'Total', value: projectStats.total, color: '' },
-            { label: 'Active', value: projectStats.active, color: 'text-blue-500' },
-            { label: 'On Hold', value: projectStats.onHold, color: 'text-yellow-500' },
-            { label: 'Completed', value: projectStats.completed, color: 'text-green-500' },
-          ].map(s => (
-            <Card key={s.label}>
-              <CardContent className="pt-4">
-                <div className={`text-2xl font-bold ${s.color}`}>{s.value}</div>
-                <p className="text-muted-foreground text-sm">{s.label}</p>
+        <Tabs defaultValue="projects" className="w-full">
+          <TabsList>
+            <TabsTrigger value="projects" className="gap-1.5">
+              <FolderKanban className="h-3.5 w-3.5" /> Projects
+            </TabsTrigger>
+            <TabsTrigger value="pm-management" className="gap-1.5">
+              <Users className="h-3.5 w-3.5" /> PM Management
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="projects" className="space-y-6 mt-4">
+            {/* Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[
+                { label: 'Total', value: projectStats.total, color: '' },
+                { label: 'Active', value: projectStats.active, color: 'text-blue-500' },
+                { label: 'On Hold', value: projectStats.onHold, color: 'text-yellow-500' },
+                { label: 'Completed', value: projectStats.completed, color: 'text-green-500' },
+              ].map(s => (
+                <Card key={s.label}>
+                  <CardContent className="pt-4">
+                    <div className={`text-2xl font-bold ${s.color}`}>{s.value}</div>
+                    <p className="text-muted-foreground text-sm">{s.label}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* Unified Filters */}
+            <UnifiedListToolbar
+              filters={filters}
+              filterConfigs={filterConfigs}
+              searchPlaceholder="Search projects..."
+              module="projects"
+              showSavedViews
+            />
+
+            {/* Project List */}
+            <Card>
+              <CardHeader><CardTitle>Project List</CardTitle></CardHeader>
+              <CardContent>
+                {isLoading ? (
+                  <div className="text-center py-8 text-muted-foreground">Loading projects...</div>
+                ) : filteredProjects.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    {filters.hasActiveFilters ? 'No projects match your filters.' : 'No projects found. Create your first project.'}
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {filteredProjects.map((project: any) => (
+                      <div
+                        key={project.id}
+                        className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
+                        onClick={() => navigate(`/projects/${project.id}`)}
+                      >
+                        <div className="space-y-1">
+                          <h3 className="font-medium">{project.project_name}</h3>
+                          <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                            <span>{project.client?.business_name || 'No client'}</span>
+                            <span>•</span>
+                            <span>PM: {project.manager?.full_name || 'Unassigned'}</span>
+                            {project.start_date && (
+                              <><span>•</span><span>{format(new Date(project.start_date), 'MMM d, yyyy')}</span></>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Badge variant="outline" className="text-xs">{project.billable_type.replace('_', ' & ')}</Badge>
+                          {getStatusBadge(project.status)}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
-          ))}
-        </div>
+          </TabsContent>
 
-        {/* Unified Filters */}
-        <UnifiedListToolbar
-          filters={filters}
-          filterConfigs={filterConfigs}
-          searchPlaceholder="Search projects..."
-          module="projects"
-          showSavedViews
-        />
-
-        {/* Project List */}
-        <Card>
-          <CardHeader><CardTitle>Project List</CardTitle></CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <div className="text-center py-8 text-muted-foreground">Loading projects...</div>
-            ) : filteredProjects.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
-                {filters.hasActiveFilters ? 'No projects match your filters.' : 'No projects found. Create your first project.'}
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {filteredProjects.map((project: any) => (
-                  <div
-                    key={project.id}
-                    className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
-                    onClick={() => navigate(`/projects/${project.id}`)}
-                  >
-                    <div className="space-y-1">
-                      <h3 className="font-medium">{project.project_name}</h3>
-                      <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                        <span>{project.client?.business_name || 'No client'}</span>
-                        <span>•</span>
-                        <span>PM: {project.manager?.full_name || 'Unassigned'}</span>
-                        {project.start_date && (
-                          <><span>•</span><span>{format(new Date(project.start_date), 'MMM d, yyyy')}</span></>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Badge variant="outline" className="text-xs">{project.billable_type.replace('_', ' & ')}</Badge>
-                      {getStatusBadge(project.status)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+          <TabsContent value="pm-management" className="mt-4">
+            <ProjectManagerManagement />
+          </TabsContent>
+        </Tabs>
       </div>
     </MainLayout>
   );
