@@ -15,6 +15,7 @@ import { useTasks, TaskPriority, TaskStatus } from '@/hooks/useTasks';
 import { useTimeEntries } from '@/hooks/useTimeEntries';
 import { useUsers } from '@/hooks/useUsers';
 import { useProjectDashboard } from '@/hooks/useProjectDashboard';
+import { useProjectCategories } from '@/hooks/useProjectCategories';
 import { useAuth } from '@/contexts/AuthContext';
 import { EmptyState } from '@/components/common/EmptyState';
 import ProjectAssignmentsPanel from '@/components/projects/ProjectAssignmentsPanel';
@@ -52,6 +53,7 @@ const ProjectDetail = () => {
   const { timeEntries, activeTimer, startTimer, stopTimer, createManualEntry, stats } = useTimeEntries({ projectId: id });
   const { activeUsers } = useUsers();
   const { dashboard } = useProjectDashboard(id);
+  const { activeCategories } = useProjectCategories();
 
   const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
   const [isManualTimeOpen, setIsManualTimeOpen] = useState(false);
@@ -98,6 +100,8 @@ const ProjectDetail = () => {
   };
 
   const handleStatusChange = (newStatus: string) => { if (id) updateProject.mutate({ id, status: newStatus as ProjectStatus }); };
+  const handleCategoryChange = (categoryId: string) => { if (id) updateProject.mutate({ id, category_id: categoryId === '_none' ? null : categoryId } as any); };
+  const handlePriorityChange = (priority: string) => { if (id) updateProject.mutate({ id, priority } as any); };
 
   const sc = statusConfig[project.status] || statusConfig.active;
   const StatusIcon = sc.icon;
@@ -392,6 +396,31 @@ const ProjectDetail = () => {
 
           <TabsContent value="details" className="mt-3">
             <div className="bg-card border rounded-lg p-4 space-y-4">
+              {/* Editable Category & Priority */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                <div>
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wide mb-1">Category</p>
+                  <Select value={(project as any).category_id || '_none'} onValueChange={handleCategoryChange}>
+                    <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Select category" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="_none">— None —</SelectItem>
+                      {activeCategories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wide mb-1">Priority</p>
+                  <Select value={(project as any).priority || 'medium'} onValueChange={handlePriorityChange}>
+                    <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Low</SelectItem>
+                      <SelectItem value="medium">Medium</SelectItem>
+                      <SelectItem value="high">High</SelectItem>
+                      <SelectItem value="critical">Critical</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {[
                   { label: 'Client', value: project.client?.business_name },

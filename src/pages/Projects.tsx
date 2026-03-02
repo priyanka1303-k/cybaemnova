@@ -30,6 +30,8 @@ const Projects = () => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const navigate = useNavigate();
   const [assignedUserIds, setAssignedUserIds] = useState<string[]>([]);
+  const [selectedProjectIds, setSelectedProjectIds] = useState<string[]>([]);
+  const [bulkCategoryId, setBulkCategoryId] = useState('');
   const [newProject, setNewProject] = useState({
     project_name: '', client_id: '', deal_id: '', start_date: '', end_date: '',
     project_manager_id: '', billable_type: 'fixed' as ProjectBillableType,
@@ -47,7 +49,7 @@ const Projects = () => {
     return f ? (Array.isArray(f.value) ? f.value as ProjectStatus[] : [f.value as ProjectStatus]) : undefined;
   }, [filters.state.filters]);
 
-  const { projects, isLoading, createProject, projectStats } = useProjects({
+  const { projects, isLoading, createProject, updateProject, projectStats } = useProjects({
     status: statusFilter,
   });
   const { activeUsers } = useUsers();
@@ -166,6 +168,30 @@ const Projects = () => {
       prev.includes(userId) ? prev.filter(id => id !== userId) : [...prev, userId]
     );
   }, []);
+
+  const toggleSelectProject = useCallback((projectId: string) => {
+    setSelectedProjectIds(prev =>
+      prev.includes(projectId) ? prev.filter(id => id !== projectId) : [...prev, projectId]
+    );
+  }, []);
+
+  const toggleSelectAll = useCallback(() => {
+    if (selectedProjectIds.length === filteredProjects.length) {
+      setSelectedProjectIds([]);
+    } else {
+      setSelectedProjectIds(filteredProjects.map((p: any) => p.id));
+    }
+  }, [selectedProjectIds, filteredProjects]);
+
+  const handleBulkCategoryAssign = useCallback(async () => {
+    if (!bulkCategoryId || selectedProjectIds.length === 0) return;
+    const categoryValue = bulkCategoryId === '_none' ? null : bulkCategoryId;
+    for (const pid of selectedProjectIds) {
+      await updateProject.mutateAsync({ id: pid, category_id: categoryValue } as any);
+    }
+    setSelectedProjectIds([]);
+    setBulkCategoryId('');
+  }, [bulkCategoryId, selectedProjectIds, updateProject]);
 
   const getStatusBadge = (status: ProjectStatus) => {
     const map: Record<ProjectStatus, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; icon: any }> = {
@@ -340,8 +366,38 @@ const Projects = () => {
 
             {/* Project List */}
             <Card>
-              <CardHeader><CardTitle>Project List</CardTitle></CardHeader>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle>Project List</CardTitle>
+                  {filteredProjects.length > 0 && (
+                    <label className="flex items-center gap-2 cursor-pointer text-xs text-muted-foreground">
+                      <Checkbox
+                        checked={selectedProjectIds.length === filteredProjects.length && filteredProjects.length > 0}
+                        onCheckedChange={toggleSelectAll}
+                      />
+                      Select All
+                    </label>
+                  )}
+                </div>
+              </CardHeader>
               <CardContent>
+                {/* Bulk Action Bar */}
+                {selectedProjectIds.length > 0 && (
+                  <div className="mb-4 p-3 bg-muted/60 border rounded-lg flex flex-wrap items-center gap-3">
+                    <span className="text-sm font-medium">{selectedProjectIds.length} selected</span>
+                    <Select value={bulkCategoryId} onValueChange={setBulkCategoryId}>
+                      <SelectTrigger className="h-8 w-[180px] text-xs"><SelectValue placeholder="Assign category..." /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="_none">— None —</SelectItem>
+                        {activeCategories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <Button size="sm" disabled={!bulkCategoryId || updateProject.isPending} onClick={handleBulkCategoryAssign}>
+                      Apply
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={() => setSelectedProjectIds([])}>Cancel</Button>
+                  </div>
+                )}
                 {isLoading ? (
                   <div className="text-center py-8 text-muted-foreground">Loading projects...</div>
                 ) : filteredProjects.length === 0 ? (
@@ -353,27 +409,33 @@ const Projects = () => {
                     {filteredProjects.map((project: any) => (
                       <div
                         key={project.id}
-                        className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
-                        onClick={() => navigate(`/projects/${project.id}`)}
+                        className="flex items-center gap-3 p-4 border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
                       >
-                        <div className="space-y-1">
-                          <h3 className="font-medium">{project.project_name}</h3>
-                          <div className="flex items-center gap-3 text-sm text-muted-foreground flex-wrap">
-                            <span>{project.client?.business_name || 'No client'}</span>
-                            <span>•</span>
-                            <span>PM: {project.manager?.full_name || 'Unassigned'}</span>
-                            {project.start_date && (
-                              <><span>•</span><span>{format(new Date(project.start_date), 'MMM d, yyyy')}</span></>
-                            )}
-                            {getCategoryName(project.category_id) && (
-                              <><span>•</span><Badge variant="outline" className="text-[10px] px-1.5 py-0">{getCategoryName(project.category_id)}</Badge></>
-                            )}
+                        <Checkbox
+                          checked={selectedProjectIds.includes(project.id)}
+                          onCheckedChange={() => toggleSelectProject(project.id)}
+                          onClick={(e) => e.stopPropagation()}
+                        />
+                        <div className="flex-1 flex items-center justify-between" onClick={() => navigate(`/projects/${project.id}`)}>
+                          <div className="space-y-1">
+                            <h3 className="font-medium">{project.project_name}</h3>
+                            <div className="flex items-center gap-3 text-sm text-muted-foreground flex-wrap">
+                              <span>{project.client?.business_name || 'No client'}</span>
+                              <span>•</span>
+                              <span>PM: {project.manager?.full_name || 'Unassigned'}</span>
+                              {project.start_date && (
+                                <><span>•</span><span>{format(new Date(project.start_date), 'MMM d, yyyy')}</span></>
+                              )}
+                              {getCategoryName(project.category_id) && (
+                                <><span>•</span><Badge variant="outline" className="text-[10px] px-1.5 py-0">{getCategoryName(project.category_id)}</Badge></>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {project.priority && getPriorityBadge(project.priority)}
-                          <Badge variant="outline" className="text-xs">{project.billable_type.replace('_', ' & ')}</Badge>
-                          {getStatusBadge(project.status)}
+                          <div className="flex items-center gap-2">
+                            {project.priority && getPriorityBadge(project.priority)}
+                            <Badge variant="outline" className="text-xs">{project.billable_type.replace('_', ' & ')}</Badge>
+                            {getStatusBadge(project.status)}
+                          </div>
                         </div>
                       </div>
                     ))}
