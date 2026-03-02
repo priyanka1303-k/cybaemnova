@@ -111,39 +111,8 @@ const AssignDeliveryDialog: React.FC<AssignDeliveryDialogProps> = ({ closure, sl
         .update({ delivery_owner_id: data.delivery_user_id })
         .eq('id', closure.id);
 
-      // Auto-create project for this deal
-      const { data: existingProject } = await supabase
-        .from('projects')
-        .select('id')
-        .eq('deal_id', closure.id)
-        .maybeSingle();
-
-      if (!existingProject) {
-        const clientId = closure.client_id;
-        if (clientId) {
-          const { error: projError } = await supabase.from('projects').insert({
-            project_name: `${closure.business_name || 'Untitled'} - Deal #${closure.deal_number || ''}`,
-            client_id: clientId,
-            deal_id: closure.id,
-            project_manager_id: data.delivery_user_id,
-            status: 'active',
-            billable_type: 'fixed',
-            currency: closure.currency || 'INR',
-            description: `Auto-created from deal closure. ${data.delivery_notes || ''}`.trim(),
-            created_by: userData.user.id,
-            tenant_id: tenantId,
-            start_date: data.delivery_start_date?.toISOString().split('T')[0] || null,
-            end_date: data.expected_delivery_date?.toISOString().split('T')[0] || null,
-          });
-
-          if (projError) {
-            console.error('Project creation failed:', projError);
-            throw new Error(`Delivery assigned but project creation failed: ${projError.message}`);
-          }
-        } else {
-          console.warn('No client_id on closure, skipping auto-project creation');
-        }
-      }
+      // Project auto-creation is now handled by a database trigger
+      // when assigned_delivery_user_id is set on delivery_sla
 
       return { deliverySlaId };
     },

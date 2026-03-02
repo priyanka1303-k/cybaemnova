@@ -6957,6 +6957,67 @@ export type Database = {
         }
         Relationships: []
       }
+      delivery_access_logs: {
+        Row: {
+          action_type: string
+          created_at: string
+          details: string | null
+          id: string
+          new_values: Json | null
+          old_values: Json | null
+          performed_by: string
+          project_id: string | null
+          target_user_id: string | null
+          tenant_id: string
+        }
+        Insert: {
+          action_type: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          performed_by: string
+          project_id?: string | null
+          target_user_id?: string | null
+          tenant_id: string
+        }
+        Update: {
+          action_type?: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          performed_by?: string
+          project_id?: string | null
+          target_user_id?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_access_logs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_access_logs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_risk"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "delivery_access_logs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_profitability"
+            referencedColumns: ["project_id"]
+          },
+        ]
+      }
       delivery_assignment_logs: {
         Row: {
           action: string
@@ -12322,6 +12383,58 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "quotations"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_access_control: {
+        Row: {
+          access_level: Database["public"]["Enums"]["project_access_level"]
+          granted_at: string
+          granted_by: string | null
+          id: string
+          project_id: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          access_level?: Database["public"]["Enums"]["project_access_level"]
+          granted_at?: string
+          granted_by?: string | null
+          id?: string
+          project_id: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          access_level?: Database["public"]["Enums"]["project_access_level"]
+          granted_at?: string
+          granted_by?: string | null
+          id?: string
+          project_id?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_access_control_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_access_control_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_risk"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "project_access_control_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_profitability"
+            referencedColumns: ["project_id"]
           },
         ]
       }
@@ -20506,6 +20619,10 @@ export type Database = {
         Args: { p_module_key: string; p_user_id: string }
         Returns: boolean
       }
+      has_project_access: {
+        Args: { _project_id: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -20778,6 +20895,7 @@ export type Database = {
       payment_status: "pending" | "received" | "partial" | "paid"
       performance_status: "green" | "amber" | "red"
       pip_status: "active" | "completed" | "extended" | "exit_approved"
+      project_access_level: "view" | "edit" | "manage"
       project_billable_type: "fixed" | "time_and_material"
       project_status:
         | "draft"
@@ -21220,6 +21338,7 @@ export const Constants = {
       payment_status: ["pending", "received", "partial", "paid"],
       performance_status: ["green", "amber", "red"],
       pip_status: ["active", "completed", "extended", "exit_approved"],
+      project_access_level: ["view", "edit", "manage"],
       project_billable_type: ["fixed", "time_and_material"],
       project_status: [
         "draft",
