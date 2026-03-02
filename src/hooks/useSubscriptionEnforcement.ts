@@ -1,15 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTenant } from '@/contexts/TenantContext';
 import { supabase } from '@/integrations/supabase/client';
-
-interface FeatureFlag {
-  feature_key: string;
-  feature_name: string;
-  category: string;
-  starter_enabled: boolean;
-  growth_enabled: boolean;
-  enterprise_enabled: boolean;
-}
+import { usePlanFeatures } from './usePlanFeatures';
 
 interface UserLimitInfo {
   allowed: boolean;
@@ -24,19 +16,7 @@ export type SubscriptionStatus = 'trial' | 'active' | 'past_due' | 'suspended' |
 
 export const useSubscriptionEnforcement = () => {
   const { tenant, isTrial, trialDaysLeft, isReadOnly, isLocked, isGracePeriod, graceDaysLeft } = useTenant();
-  const [featureFlags, setFeatureFlags] = useState<FeatureFlag[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchFlags = async () => {
-      const { data } = await supabase
-        .from('feature_flags')
-        .select('feature_key, feature_name, category, starter_enabled, growth_enabled, enterprise_enabled');
-      setFeatureFlags((data as unknown as FeatureFlag[]) || []);
-      setLoading(false);
-    };
-    fetchFlags();
-  }, []);
+  const { features, planInfo, hasFeature: planHasFeature, hasModuleAccess, getFeatureLimit, featuresByCategory, loading: featuresLoading, refetch } = usePlanFeatures();
 
   /** Get the subscription status for display purposes */
   const getSubscriptionStatus = useCallback((): SubscriptionStatus => {
@@ -51,25 +31,26 @@ export const useSubscriptionEnforcement = () => {
     return 'cancelled';
   }, [tenant, isTrial, trialDaysLeft, isGracePeriod]);
 
-  /** Check if a specific feature is available for the current plan */
+  /** Check if a specific feature is available for the current plan - DB-driven */
   const hasFeature = useCallback((featureKey: string): boolean => {
     if (!tenant) return false;
-    const flag = featureFlags.find(f => f.feature_key === featureKey);
-    if (!flag) return true; // If not in feature_flags, allow by default (core)
-
-    const plan = tenant.plan;
-    if (plan === 'enterprise') return flag.enterprise_enabled;
-    if (plan === 'professional' || plan === 'growth') return flag.growth_enabled;
-    if (plan === 'trial') return flag.growth_enabled; // Trial gets growth features
-    return flag.starter_enabled;
-  }, [tenant, featureFlags]);
+    // During trial, grant growth-level features
+    if (isTrial && trialDaysLeft > 0) {
+      // Core features always available
+      const feat = features.find(f => f.feature_key === featureKey);
+      if (!feat) return true;
+      if (feat.is_core_feature) return true;
+      // During trial, allow features that are enabled in growth plan
+      return feat.is_enabled;
+    }
+    return planHasFeature(featureKey);
+  }, [tenant, isTrial, trialDaysLeft, features, planHasFeature]);
 
   /** Check if writes are allowed based on subscription status */
   const canWrite = useCallback((): boolean => {
     if (!tenant) return false;
     if (isLocked || isReadOnly) return false;
     const status = getSubscriptionStatus();
-    // Grace period allows writes, past_due restricts new writes
     if (status === 'past_due') return false;
     return status !== 'suspended' && status !== 'cancelled' && status !== 'locked';
   }, [tenant, isLocked, isReadOnly, getSubscriptionStatus]);
@@ -100,36 +81,78 @@ export const useSubscriptionEnforcement = () => {
     return data as unknown as UserLimitInfo;
   }, [tenant]);
 
-  /** Get features grouped by category */
-  const getFeaturesByCategory = useCallback(() => {
-    const grouped: Record<string, FeatureFlag[]> = {};
-    featureFlags.forEach(f => {
-      if (!grouped[f.category]) grouped[f.category] = [];
-      grouped[f.category].push(f);
-    });
-    return grouped;
-  }, [featureFlags]);
+  /** Check usage against limit for a feature */
+  const checkUsageLimit = useCallback(async (featureKey: string): Promise<{ allowed: boolean; current: number; limit: number | null }> => {
+    if (!tenant) return { allowed: false, current: 0, limit: 0 };
 
-  /** Get the required plan for a feature */
+    const limit = getFeatureLimit(featureKey);
+    if (limit === null) return { allowed: true, current: 0, limit: null }; // unlimited
+
+    const { data } = await supabase.rpc('get_feature_usage_current', {
+      _tenant_id: tenant.id,
+      _feature_key: featureKey,
+      _period: 'monthly',
+    });
+
+    const current = Number(data) || 0;
+    return { allowed: current < limit, current, limit };
+  }, [tenant, getFeatureLimit]);
+
+  /** Record feature usage */
+  const recordUsage = useCallback(async (featureKey: string, value: number = 1) => {
+    if (!tenant) return;
+    await supabase.from('feature_usage_logs').insert({
+      tenant_id: tenant.id,
+      feature_key: featureKey,
+      usage_value: value,
+      period: 'monthly',
+      period_start: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],
+    } as any);
+  }, [tenant]);
+
+  /** Get the required plan for a feature (sync version using loaded data) */
   const getRequiredPlan = useCallback((featureKey: string): string => {
-    const flag = featureFlags.find(f => f.feature_key === featureKey);
-    if (!flag) return 'starter';
-    if (flag.starter_enabled) return 'starter';
-    if (flag.growth_enabled) return 'growth';
-    return 'enterprise';
-  }, [featureFlags]);
+    const feat = features.find(f => f.feature_key === featureKey);
+    if (!feat) return 'starter';
+    if (feat.is_core_feature) return 'starter';
+    if (feat.is_enabled) return planInfo?.plan_key || 'starter';
+    // Feature not enabled - check which plan enables it (heuristic based on category)
+    if (feat.category === 'enterprise' || feat.category === 'communication' || feat.category === 'performance' || feat.category === 'support' || feat.category === 'security' || feat.category === 'integration') {
+      return 'enterprise';
+    }
+    return 'growth';
+  }, [features, planInfo]);
+
+  /** Get features grouped by category */
+  const getFeaturesByCategory = useCallback(() => featuresByCategory, [featuresByCategory]);
+
+  // Build a featureFlags-compatible array for backward compat
+  const featureFlags = features.map(f => ({
+    feature_key: f.feature_key,
+    feature_name: f.feature_name,
+    category: f.category,
+    starter_enabled: f.is_core_feature,
+    growth_enabled: f.is_enabled || f.is_core_feature,
+    enterprise_enabled: true,
+  }));
 
   return {
     hasFeature,
+    hasModuleAccess,
     canWrite,
     checkUserLimit,
+    checkUsageLimit,
+    recordUsage,
     checkDowngradeEligibility,
     getSubscriptionStatus,
     getFeaturesByCategory,
     getRequiredPlan,
+    getFeatureLimit,
     featureFlags,
+    planInfo,
     isGracePeriod,
     graceDaysLeft,
-    loading,
+    loading: featuresLoading,
+    refetch,
   };
 };

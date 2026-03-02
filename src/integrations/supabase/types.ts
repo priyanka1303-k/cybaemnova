@@ -8469,6 +8469,47 @@ export type Database = {
         }
         Relationships: []
       }
+      feature_usage_logs: {
+        Row: {
+          feature_key: string
+          id: string
+          metadata: Json | null
+          period: string
+          period_start: string
+          recorded_at: string
+          tenant_id: string
+          usage_value: number
+        }
+        Insert: {
+          feature_key: string
+          id?: string
+          metadata?: Json | null
+          period?: string
+          period_start?: string
+          recorded_at?: string
+          tenant_id: string
+          usage_value?: number
+        }
+        Update: {
+          feature_key?: string
+          id?: string
+          metadata?: Json | null
+          period?: string
+          period_start?: string
+          recorded_at?: string
+          tenant_id?: string
+          usage_value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feature_usage_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feature_usage_stats: {
         Row: {
           created_at: string | null
@@ -12051,6 +12092,144 @@ export type Database = {
           is_default?: boolean | null
           name?: string
           tenant_id?: string
+        }
+        Relationships: []
+      }
+      plan_feature_mapping: {
+        Row: {
+          created_at: string
+          feature_id: string
+          id: string
+          is_enabled: boolean
+          limit_value: number | null
+          plan_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          feature_id: string
+          id?: string
+          is_enabled?: boolean
+          limit_value?: number | null
+          plan_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          feature_id?: string
+          id?: string
+          is_enabled?: boolean
+          limit_value?: number | null
+          plan_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_feature_mapping_feature_id_fkey"
+            columns: ["feature_id"]
+            isOneToOne: false
+            referencedRelation: "plan_features_master"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_feature_mapping_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans_master"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plan_features_master: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          display_order: number
+          feature_key: string
+          feature_name: string
+          id: string
+          is_active: boolean
+          is_core_feature: boolean
+          limit_type: string | null
+          module_key: string | null
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          feature_key: string
+          feature_name: string
+          id?: string
+          is_active?: boolean
+          is_core_feature?: boolean
+          limit_type?: string | null
+          module_key?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          feature_key?: string
+          feature_name?: string
+          id?: string
+          is_active?: boolean
+          is_core_feature?: boolean
+          limit_type?: string | null
+          module_key?: string | null
+        }
+        Relationships: []
+      }
+      plans_master: {
+        Row: {
+          created_at: string
+          description: string | null
+          display_order: number
+          id: string
+          is_active: boolean
+          max_ai_tokens: number | null
+          max_projects: number | null
+          max_storage_mb: number | null
+          max_users: number
+          monthly_price_per_user: number
+          plan_key: string
+          plan_name: string
+          updated_at: string
+          yearly_price_per_user: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          is_active?: boolean
+          max_ai_tokens?: number | null
+          max_projects?: number | null
+          max_storage_mb?: number | null
+          max_users?: number
+          monthly_price_per_user?: number
+          plan_key: string
+          plan_name: string
+          updated_at?: string
+          yearly_price_per_user?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          is_active?: boolean
+          max_ai_tokens?: number | null
+          max_projects?: number | null
+          max_storage_mb?: number | null
+          max_users?: number
+          monthly_price_per_user?: number
+          plan_key?: string
+          plan_name?: string
+          updated_at?: string
+          yearly_price_per_user?: number
         }
         Relationships: []
       }
@@ -18294,6 +18473,7 @@ export type Database = {
         Row: {
           active_users: number
           addon_keys: string[] | null
+          ai_token_limit: number | null
           billing_interval: Database["public"]["Enums"]["billing_interval"]
           cancelled_at: string | null
           created_at: string
@@ -18304,16 +18484,21 @@ export type Database = {
           grace_period_days: number
           id: string
           is_active: boolean
+          plan_id: string | null
           plan_name: string
           price_per_user: number
           razorpay_subscription_id: string | null
+          status: string | null
+          storage_limit_mb: number | null
           stripe_subscription_id: string | null
           tenant_id: string
           updated_at: string
+          user_limit: number | null
         }
         Insert: {
           active_users?: number
           addon_keys?: string[] | null
+          ai_token_limit?: number | null
           billing_interval?: Database["public"]["Enums"]["billing_interval"]
           cancelled_at?: string | null
           created_at?: string
@@ -18324,16 +18509,21 @@ export type Database = {
           grace_period_days?: number
           id?: string
           is_active?: boolean
+          plan_id?: string | null
           plan_name?: string
           price_per_user?: number
           razorpay_subscription_id?: string | null
+          status?: string | null
+          storage_limit_mb?: number | null
           stripe_subscription_id?: string | null
           tenant_id: string
           updated_at?: string
+          user_limit?: number | null
         }
         Update: {
           active_users?: number
           addon_keys?: string[] | null
+          ai_token_limit?: number | null
           billing_interval?: Database["public"]["Enums"]["billing_interval"]
           cancelled_at?: string | null
           created_at?: string
@@ -18344,14 +18534,25 @@ export type Database = {
           grace_period_days?: number
           id?: string
           is_active?: boolean
+          plan_id?: string | null
           plan_name?: string
           price_per_user?: number
           razorpay_subscription_id?: string | null
+          status?: string | null
+          storage_limit_mb?: number | null
           stripe_subscription_id?: string | null
           tenant_id?: string
           updated_at?: string
+          user_limit?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "tenant_subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans_master"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tenant_subscriptions_tenant_id_fkey"
             columns: ["tenant_id"]
@@ -20654,6 +20855,10 @@ export type Database = {
         Args: { p_tenant_id: string; p_user_id: string }
         Returns: Json
       }
+      check_plan_feature: {
+        Args: { _feature_key: string; _tenant_id: string }
+        Returns: boolean
+      }
       check_plan_feature_access: {
         Args: { _feature_key: string; _tenant_id: string }
         Returns: boolean
@@ -20767,6 +20972,10 @@ export type Database = {
       }
       get_ai_usage_status: { Args: { p_user_id: string }; Returns: Json }
       get_current_tenant_id: { Args: never; Returns: string }
+      get_feature_usage_current: {
+        Args: { _feature_key: string; _period?: string; _tenant_id: string }
+        Returns: number
+      }
       get_my_app_role: { Args: never; Returns: string }
       get_my_tenant_id: { Args: never; Returns: string }
       get_next_sales_executive: { Args: never; Returns: string }
@@ -20779,6 +20988,10 @@ export type Database = {
           p_participant_ids?: string[]
         }
         Returns: string
+      }
+      get_plan_feature_limit: {
+        Args: { _feature_key: string; _tenant_id: string }
+        Returns: number
       }
       get_report_activity_summary: { Args: never; Returns: Json }
       get_report_automations_summary: { Args: never; Returns: Json }
