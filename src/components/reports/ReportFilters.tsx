@@ -16,7 +16,7 @@ const ReportFilters: React.FC<ReportFiltersProps> = ({ filters, onChange }) => {
   const reset = () => onChange({
     dateRange: '30d', startDate: '', endDate: '', userId: '', industry: '',
     country: '', pipeline: '', stage: '', dealValueMin: '', dealValueMax: '',
-    clientId: '', projectId: '', planType: '', role: '',
+    clientId: '', projectId: '', planType: '', role: '', projectCategory: '',
   });
 
   return (
@@ -97,6 +97,18 @@ const ReportFilters: React.FC<ReportFiltersProps> = ({ filters, onChange }) => {
                 <SelectItem value="negotiation">Negotiation</SelectItem>
                 <SelectItem value="closed_won">Closed Won</SelectItem>
                 <SelectItem value="closed_lost">Closed Lost</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label className="text-[10px] text-muted-foreground mb-1 block">Project Category</Label>
+            <Select value={filters.projectCategory} onValueChange={v => set('projectCategory', v)}>
+              <SelectTrigger className="h-7 text-xs"><SelectValue placeholder="All" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Categories</SelectItem>
+                <SelectItem value="website">Website</SelectItem>
+                <SelectItem value="product">Product</SelectItem>
+                <SelectItem value="general">General</SelectItem>
               </SelectContent>
             </Select>
           </div>
