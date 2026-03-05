@@ -23,6 +23,8 @@ import {
   CheckCircle,
   Bot,
   RefreshCw,
+  Filter,
+  X,
 } from 'lucide-react';
 import { useCallLists, useProspects, PROSPECT_STATUS_LABELS, type ProspectSource } from '@/hooks/useProspects';
 import { CreateCallListDialog } from '@/components/prospects/CreateCallListDialog';
@@ -31,6 +33,7 @@ import { ImportProspectsDialog } from '@/components/prospects/ImportProspectsDia
 import { ProspectTable } from '@/components/prospects/ProspectTable';
 import { CallListCard } from '@/components/prospects/CallListCard';
 import { useAuth } from '@/contexts/AuthContext';
+import { useUsers } from '@/hooks/useUsers';
 
 const ProspectList: React.FC = () => {
   const { role } = useAuth();
@@ -38,12 +41,16 @@ const ProspectList: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [sourceFilter, setSourceFilter] = useState<string>('all');
+  const [priorityFilter, setPriorityFilter] = useState<string>('all');
+  const [enrichmentFilter, setEnrichmentFilter] = useState<string>('all');
+  const [assigneeFilter, setAssigneeFilter] = useState<string>('all');
   const [showCreateList, setShowCreateList] = useState(false);
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
 
   const { callLists, isLoading: listsLoading } = useCallLists();
   const { prospects, isLoading: prospectsLoading } = useProspects(selectedListId || undefined);
+  const { users = [] } = useUsers();
 
   const isAdmin = role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'tenant_admin' || role === 'sales_executive';
   const isLeadGenerator = role === 'lead_partner';
@@ -56,6 +63,25 @@ const ProspectList: React.FC = () => {
     totalConverted: prospects.filter(p => p.status === 'converted_to_lead').length,
   };
 
+  // Unique assignees for filter
+  const assigneeOptions = [...new Map(
+    prospects
+      .filter(p => p.assigned_sales_executive_id && p.assigned_user?.full_name)
+      .map(p => [p.assigned_sales_executive_id!, p.assigned_user!.full_name])
+  ).entries()];
+
+  const hasActiveFilters = statusFilter !== 'all' || sourceFilter !== 'all' || 
+    priorityFilter !== 'all' || enrichmentFilter !== 'all' || assigneeFilter !== 'all' || searchQuery !== '';
+
+  const clearAllFilters = () => {
+    setSearchQuery('');
+    setStatusFilter('all');
+    setSourceFilter('all');
+    setPriorityFilter('all');
+    setEnrichmentFilter('all');
+    setAssigneeFilter('all');
+  };
+
   // Filter prospects
   const filteredProspects = prospects.filter(prospect => {
     const matchesSearch = 
@@ -66,7 +92,28 @@ const ProspectList: React.FC = () => {
     const matchesStatus = statusFilter === 'all' || prospect.status === statusFilter;
     const matchesSource = sourceFilter === 'all' || prospect.source === sourceFilter;
     
-    return matchesSearch && matchesStatus && matchesSource;
+    // Priority filter based on AI score
+    let matchesPriority = true;
+    if (priorityFilter !== 'all') {
+      const score = prospect.ai_score || 0;
+      if (priorityFilter === 'high') matchesPriority = score >= 80;
+      else if (priorityFilter === 'medium') matchesPriority = score >= 50 && score < 80;
+      else if (priorityFilter === 'low') matchesPriority = score < 50;
+    }
+
+    // Enrichment filter
+    let matchesEnrichment = true;
+    if (enrichmentFilter !== 'all') {
+      if (enrichmentFilter === 'enriched') matchesEnrichment = prospect.ai_score !== null && prospect.ai_score > 0;
+      else if (enrichmentFilter === 'partial') matchesEnrichment = !!prospect.intent_signal && (prospect.ai_score === null || prospect.ai_score === 0);
+      else if (enrichmentFilter === 'pending') matchesEnrichment = !prospect.intent_signal && (prospect.ai_score === null || prospect.ai_score === 0);
+    }
+
+    // Assignee filter
+    const matchesAssignee = assigneeFilter === 'all' || 
+      (assigneeFilter === 'unassigned' ? !prospect.assigned_sales_executive_id : prospect.assigned_sales_executive_id === assigneeFilter);
+    
+    return matchesSearch && matchesStatus && matchesSource && matchesPriority && matchesEnrichment && matchesAssignee;
   });
 
   return (
@@ -154,7 +201,6 @@ const ProspectList: React.FC = () => {
           </Card>
         </div>
 
-
         {/* Main Content */}
         <Tabs defaultValue="prospects" className="space-y-4">
           <TabsList>
@@ -165,8 +211,9 @@ const ProspectList: React.FC = () => {
           <TabsContent value="prospects" className="space-y-4">
             {/* Filters */}
             <Card>
-              <CardContent className="p-4">
-                <div className="flex flex-col sm:flex-row gap-4">
+              <CardContent className="p-4 space-y-3">
+                {/* Row 1: Search + Primary filters */}
+                <div className="flex flex-col sm:flex-row gap-3">
                   <div className="flex-1">
                     <div className="relative">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -178,8 +225,19 @@ const ProspectList: React.FC = () => {
                       />
                     </div>
                   </div>
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-[160px]">
+                      <SelectValue placeholder="All Statuses" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Statuses</SelectItem>
+                      {Object.entries(PROSPECT_STATUS_LABELS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>{label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <Select value={sourceFilter} onValueChange={setSourceFilter}>
-                    <SelectTrigger className="w-[200px]">
+                    <SelectTrigger className="w-[160px]">
                       <SelectValue placeholder="All Sources" />
                     </SelectTrigger>
                     <SelectContent>
@@ -193,19 +251,46 @@ const ProspectList: React.FC = () => {
                       <SelectItem value="api">API</SelectItem>
                     </SelectContent>
                   </Select>
-                  <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="w-[180px]">
-                      <SelectValue placeholder="All Statuses" />
+                </div>
+
+                {/* Row 2: Advanced filters */}
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+                    <SelectTrigger className="w-[160px]">
+                      <SelectValue placeholder="All Priorities" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Statuses</SelectItem>
-                      {Object.entries(PROSPECT_STATUS_LABELS).map(([value, label]) => (
-                        <SelectItem key={value} value={value}>{label}</SelectItem>
+                      <SelectItem value="all">All Priorities</SelectItem>
+                      <SelectItem value="high">High (HOT)</SelectItem>
+                      <SelectItem value="medium">Medium (WARM)</SelectItem>
+                      <SelectItem value="low">Low (COLD)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Select value={enrichmentFilter} onValueChange={setEnrichmentFilter}>
+                    <SelectTrigger className="w-[160px]">
+                      <SelectValue placeholder="Enrichment" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Enrichment</SelectItem>
+                      <SelectItem value="enriched">Enriched</SelectItem>
+                      <SelectItem value="partial">Partial</SelectItem>
+                      <SelectItem value="pending">Pending</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Select value={assigneeFilter} onValueChange={setAssigneeFilter}>
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="All Assignees" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Assignees</SelectItem>
+                      <SelectItem value="unassigned">Unassigned</SelectItem>
+                      {assigneeOptions.map(([id, name]) => (
+                        <SelectItem key={id} value={id}>{name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                   <Select value={selectedListId || 'all'} onValueChange={(v) => setSelectedListId(v === 'all' ? null : v)}>
-                    <SelectTrigger className="w-[200px]">
+                    <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="All Lists" />
                     </SelectTrigger>
                     <SelectContent>
@@ -221,7 +306,23 @@ const ProspectList: React.FC = () => {
                       Add Prospect
                     </Button>
                   )}
+                  {hasActiveFilters && (
+                    <Button variant="ghost" size="sm" onClick={clearAllFilters} className="text-muted-foreground">
+                      <X className="w-4 h-4 mr-1" />
+                      Clear Filters
+                    </Button>
+                  )}
                 </div>
+
+                {/* Active filter badges */}
+                {hasActiveFilters && (
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Filter className="w-3.5 h-3.5 text-muted-foreground" />
+                    <span className="text-xs text-muted-foreground">
+                      Showing {filteredProspects.length} of {prospects.length} prospects
+                    </span>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
