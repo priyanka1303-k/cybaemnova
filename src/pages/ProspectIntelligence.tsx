@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 const ProspectIntelligence: React.FC = () => {
   const { role } = useAuth();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const isAdmin = role === 'admin' || role === 'branch_manager' || role === 'sales_manager';
   const isLeadGenerator = role === 'lead_partner';
@@ -90,6 +92,12 @@ const ProspectIntelligence: React.FC = () => {
             </p>
           </div>
           <div className="flex gap-2">
+            {!isLeadGenerator && (
+              <Button variant="outline" size="sm" onClick={() => navigate('/prospect-analytics')}>
+                <BarChart3 className="w-4 h-4 mr-2" />
+                Analytics
+              </Button>
+            )}
             {activeTab === 'intelligence' && !isLeadGenerator && (
               <>
                 <Button
