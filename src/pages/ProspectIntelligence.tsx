@@ -30,6 +30,7 @@ const ProspectIntelligence: React.FC = () => {
   const { role } = useAuth();
   const queryClient = useQueryClient();
   const isAdmin = role === 'admin' || role === 'branch_manager' || role === 'sales_manager';
+  const isLeadGenerator = role === 'lead_generator';
 
   // ── Intelligence Engine state ──────────────────────────────────────────────
   const [activeTab, setActiveTab] = useState('intelligence');
@@ -116,16 +117,20 @@ const ProspectIntelligence: React.FC = () => {
                 </Button>
               </>
             )}
-            {activeTab === 'calling' && isAdmin && (
+            {activeTab === 'calling' && (isAdmin || isLeadGenerator) && (
               <>
-                <Button variant="outline" size="sm" onClick={() => setShowImport(true)}>
-                  <Upload className="w-4 h-4 mr-2" />
-                  Import Excel
-                </Button>
-                <Button size="sm" onClick={() => setShowCreateList(true)}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Create List
-                </Button>
+                {isAdmin && (
+                  <Button variant="outline" size="sm" onClick={() => setShowImport(true)}>
+                    <Upload className="w-4 h-4 mr-2" />
+                    Import Excel
+                  </Button>
+                )}
+                {isAdmin && (
+                  <Button size="sm" onClick={() => setShowCreateList(true)}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create List
+                  </Button>
+                )}
               </>
             )}
           </div>
@@ -268,7 +273,7 @@ const ProspectIntelligence: React.FC = () => {
                           ))}
                         </SelectContent>
                       </Select>
-                      {selectedListId && (
+                      {(selectedListId || isLeadGenerator) && (
                         <Button onClick={() => setShowAddProspect(true)}>
                           <UserPlus className="w-4 h-4 mr-2" />
                           Add Prospect
@@ -281,6 +286,7 @@ const ProspectIntelligence: React.FC = () => {
                   prospects={filteredProspects}
                   isLoading={prospectsLoading}
                   isAdmin={isAdmin}
+                  isLeadGenerator={isLeadGenerator}
                 />
               </TabsContent>
 

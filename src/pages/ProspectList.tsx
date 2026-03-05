@@ -46,6 +46,7 @@ const ProspectList: React.FC = () => {
   const { prospects, isLoading: prospectsLoading } = useProspects(selectedListId || undefined);
 
   const isAdmin = role === 'admin' || role === 'branch_manager' || role === 'sales_manager';
+  const isLeadGenerator = role === 'lead_generator';
 
   // Calculate stats
   const stats = {
@@ -78,16 +79,20 @@ const ProspectList: React.FC = () => {
             <p className="text-muted-foreground">Pre-calling management and list control</p>
           </div>
           <div className="flex gap-2">
-            {isAdmin && (
+            {(isAdmin || isLeadGenerator) && (
               <>
-                <Button variant="outline" onClick={() => setShowImport(true)}>
-                  <Upload className="w-4 h-4 mr-2" />
-                  Import Excel
-                </Button>
-                <Button onClick={() => setShowCreateList(true)}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Create List
-                </Button>
+                {isAdmin && (
+                  <Button variant="outline" onClick={() => setShowImport(true)}>
+                    <Upload className="w-4 h-4 mr-2" />
+                    Import Excel
+                  </Button>
+                )}
+                {isAdmin && (
+                  <Button onClick={() => setShowCreateList(true)}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create List
+                  </Button>
+                )}
               </>
             )}
           </div>
@@ -210,7 +215,7 @@ const ProspectList: React.FC = () => {
                       ))}
                     </SelectContent>
                   </Select>
-                  {selectedListId && (
+                  {(selectedListId || isLeadGenerator) && (
                     <Button onClick={() => setShowAddProspect(true)}>
                       <UserPlus className="w-4 h-4 mr-2" />
                       Add Prospect
@@ -225,6 +230,7 @@ const ProspectList: React.FC = () => {
               prospects={filteredProspects} 
               isLoading={prospectsLoading}
               isAdmin={isAdmin}
+              isLeadGenerator={isLeadGenerator}
             />
           </TabsContent>
 

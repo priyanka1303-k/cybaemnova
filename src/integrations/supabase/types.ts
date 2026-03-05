@@ -13499,6 +13499,7 @@ export type Database = {
           created_by_user_id: string | null
           deleted_at: string | null
           deleted_by: string | null
+          description: string | null
           email: string | null
           id: string
           industry_id: string | null
@@ -13531,6 +13532,7 @@ export type Database = {
           created_by_user_id?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
+          description?: string | null
           email?: string | null
           id?: string
           industry_id?: string | null
@@ -13563,6 +13565,7 @@ export type Database = {
           created_by_user_id?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
+          description?: string | null
           email?: string | null
           id?: string
           industry_id?: string | null
@@ -21233,6 +21236,7 @@ export type Database = {
         | "tenant_admin"
         | "sales_manager"
         | "delivery_manager"
+        | "lead_generator"
       approval_status: "pending" | "approved" | "rejected"
       backup_status: "pending" | "in_progress" | "completed" | "failed"
       backup_type: "manual" | "scheduled"
@@ -21661,6 +21665,7 @@ export const Constants = {
         "tenant_admin",
         "sales_manager",
         "delivery_manager",
+        "lead_generator",
       ],
       approval_status: ["pending", "approved", "rejected"],
       backup_status: ["pending", "in_progress", "completed", "failed"],
