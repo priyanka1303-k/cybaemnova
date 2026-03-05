@@ -300,7 +300,7 @@ const ProspectList: React.FC = () => {
                       ))}
                     </SelectContent>
                   </Select>
-                  {(selectedListId || isLeadGenerator) && (
+                  {selectedListId && isAdmin && (
                     <Button onClick={() => setShowAddProspect(true)}>
                       <UserPlus className="w-4 h-4 mr-2" />
                       Add Prospect
