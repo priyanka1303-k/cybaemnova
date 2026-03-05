@@ -33,7 +33,7 @@ const ProspectIntelligence: React.FC = () => {
   const isLeadGenerator = role === 'lead_partner';
 
   // ── Intelligence Engine state ──────────────────────────────────────────────
-  const [activeTab, setActiveTab] = useState('intelligence');
+  const [activeTab, setActiveTab] = useState(isLeadGenerator ? 'calling' : 'intelligence');
   const [filters, setFilters] = useState<IntelligenceFilters>({});
   const [showFilters, setShowFilters] = useState(false);
   const { stats, isLoading: intelligenceLoading } = useIntelligenceProspects(filters);
@@ -90,7 +90,7 @@ const ProspectIntelligence: React.FC = () => {
             </p>
           </div>
           <div className="flex gap-2">
-            {activeTab === 'intelligence' && (
+            {activeTab === 'intelligence' && !isLeadGenerator && (
               <>
                 <Button
                   variant="outline"
@@ -199,17 +199,21 @@ const ProspectIntelligence: React.FC = () => {
                 <Badge variant="secondary" className="ml-2 text-xs">{classicStats.totalProspects}</Badge>
               )}
             </TabsTrigger>
-            <TabsTrigger value="intelligence">
-              <Brain className="w-4 h-4 mr-2" />
-              Intelligence Engine
-              {stats.total > 0 && (
-                <Badge variant="secondary" className="ml-2 text-xs">{stats.total}</Badge>
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="discovery">
-              <Bot className="w-4 h-4 mr-2" />
-              Auto Discovery
-            </TabsTrigger>
+            {!isLeadGenerator && (
+              <TabsTrigger value="intelligence">
+                <Brain className="w-4 h-4 mr-2" />
+                Intelligence Engine
+                {stats.total > 0 && (
+                  <Badge variant="secondary" className="ml-2 text-xs">{stats.total}</Badge>
+                )}
+              </TabsTrigger>
+            )}
+            {!isLeadGenerator && (
+              <TabsTrigger value="discovery">
+                <Bot className="w-4 h-4 mr-2" />
+                Auto Discovery
+              </TabsTrigger>
+            )}
           </TabsList>
 
           {/* ── Prospect Lists (Classic) ──────────────────────────────────── */}
