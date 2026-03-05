@@ -263,8 +263,8 @@ export const useProspects = (callListId?: string) => {
         query = query.eq('call_list_id', callListId);
       }
 
-      // lead_partner / lead_generator: only see their own submitted prospects
-      if ((role === 'lead_partner' || role === 'lead_generator') && user?.id) {
+      // lead_partner: only see their own submitted prospects
+      if (role === 'lead_partner' && user?.id) {
         query = query.eq('created_by_user_id', user.id);
       }
       // Sales executive: see assigned + AI-discovered unassigned (RLS handles this)
