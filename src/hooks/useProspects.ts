@@ -55,6 +55,7 @@ export interface Prospect {
   last_call_date: string | null;
   next_callback_date: string | null;
   notes: string | null;
+  description: string | null;
   converted_lead_id: string | null;
   converted_at: string | null;
   is_locked: boolean;
@@ -262,8 +263,8 @@ export const useProspects = (callListId?: string) => {
         query = query.eq('call_list_id', callListId);
       }
 
-      // lead_partner: only see their own submitted prospects
-      if (role === 'lead_partner' && user?.id) {
+      // lead_partner / lead_generator: only see their own submitted prospects
+      if ((role === 'lead_partner' || role === 'lead_generator') && user?.id) {
         query = query.eq('created_by_user_id', user.id);
       }
       // Sales executive: see assigned + AI-discovered unassigned (RLS handles this)
@@ -309,6 +310,7 @@ export const useProspects = (callListId?: string) => {
       industry_id?: string | null;
       assigned_sales_executive_id?: string | null;
       notes?: string | null;
+      description?: string | null;
       source?: ProspectSource;
     }) => {
       // Check for duplicates
@@ -336,6 +338,7 @@ export const useProspects = (callListId?: string) => {
           industry_id: prospectData.industry_id,
           assigned_sales_executive_id: prospectData.assigned_sales_executive_id,
           notes: prospectData.notes,
+          description: prospectData.description,
           source: prospectData.source || 'manual',
           created_by_user_id: authData.user?.id || null,
         } as any)

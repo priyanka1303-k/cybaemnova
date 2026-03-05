@@ -95,6 +95,7 @@ const defaultNavByRole: Record<string, string[]> = {
   sales_executive: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/tasks', '/team-directory', '/incentives', '/performance'],
   client: ['/dashboard'],
   lead_partner: ['/dashboard', '/leads'],
+  lead_generator: ['/dashboard', '/prospect-intelligence', '/calling'],
 };
 
 const Sidebar: React.FC = () => {
@@ -110,6 +111,7 @@ const Sidebar: React.FC = () => {
   const isItemVisible = (item: NavItem): boolean => {
     if (role === 'admin') return true;
     if (role === 'lead_partner') return item.path === '/leads';
+    if (role === 'lead_generator') return ['/prospect-intelligence', '/calling'].includes(item.path);
     if (item.path === '/reports' && role !== 'founder' && role !== 'tenant_admin') return false;
     if (item.path === '/clients') return false;
     if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();

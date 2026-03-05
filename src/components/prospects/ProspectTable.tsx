@@ -55,6 +55,7 @@ interface ProspectTableProps {
   prospects: Prospect[];
   isLoading: boolean;
   isAdmin: boolean;
+  isLeadGenerator?: boolean;
 }
 
 const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
@@ -73,6 +74,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
   prospects,
   isLoading,
   isAdmin,
+  isLeadGenerator = false,
 }) => {
   const navigate = useNavigate();
   const { convertToLead, updateProspect } = useProspects();
@@ -218,7 +220,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                             <History className="w-4 h-4 mr-2" />
                             View Call History
                           </DropdownMenuItem>
-                          {prospect.status === 'interested' && !prospect.is_locked && (
+                          {prospect.status === 'interested' && !prospect.is_locked && !isLeadGenerator && (
                             <DropdownMenuItem onClick={() => handleConvertToLead(prospect)}>
                               <UserPlus className="w-4 h-4 mr-2" />
                               Convert to Lead

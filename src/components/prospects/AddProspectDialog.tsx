@@ -39,6 +39,7 @@ const formSchema = z.object({
   city: z.string().optional(),
   industry_id: z.string().optional(),
   assigned_sales_executive_id: z.string().optional(),
+  description: z.string().optional(),
   notes: z.string().optional(),
 });
 
@@ -74,6 +75,7 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
       mobile: '',
       email: '',
       city: '',
+      description: '',
       notes: '',
     },
   });
@@ -95,6 +97,7 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
       city: data.city || null,
       industry_id: data.industry_id || null,
       assigned_sales_executive_id: data.assigned_sales_executive_id || null,
+      description: data.description || null,
       notes: data.notes || null,
       source: 'manual',
     });
@@ -257,6 +260,20 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
                       ))}
                     </SelectContent>
                   </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Prospect Description</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Detailed description about the prospect, their needs, pain points..." rows={3} {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
