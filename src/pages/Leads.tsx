@@ -21,7 +21,7 @@ import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatPhone, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS, CLIENT_CATEGORY_LABELS } from '@/types/crm';
-import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2, Brain, Sparkles } from 'lucide-react';
+import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2, Brain, Sparkles, UserPlus } from 'lucide-react';
 import AddLeadDialog from '@/components/leads/AddLeadDialog';
 import EditLeadDialog from '@/components/leads/EditLeadDialog';
 import ConvertToClosureDialog from '@/components/leads/ConvertToClosureDialog';
@@ -37,6 +37,7 @@ const Leads: React.FC = () => {
   const { role } = useAuth();
   const isPartner = role === 'lead_partner';
   const canAccessLeadConversion = ['sales_executive', 'sales_manager', 'admin', 'branch_manager', 'tenant_admin', 'founder'].includes(role ?? '');
+  const canMoveToProspect = ['sales_executive', 'sales_manager', 'admin', 'branch_manager'].includes(role ?? '');
   const isConvertibleLeadStatus = (lead: any) => lead.call_status === 'interested' || lead.call_status === 'won';
   const { getLeadsPageTitle, canViewAllData } = useOwnershipAccess();
   const bulkDelete = useBulkDelete('leads');
@@ -47,6 +48,8 @@ const Leads: React.FC = () => {
   const [selectedLead, setSelectedLead] = useState<any>(null);
   const [deletingLead, setDeletingLead] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [movingToProspect, setMovingToProspect] = useState<any>(null);
+  const [isMoving, setIsMoving] = useState(false);
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
   const [showAIView, setShowAIView] = useState(true);
 
@@ -236,6 +239,32 @@ const Leads: React.FC = () => {
       toast({ title: 'Delete failed', description: e.message, variant: 'destructive' });
     } finally {
       setIsDeleting(false);
+    }
+  };
+
+  const handleMoveToProspect = async () => {
+    if (!movingToProspect) return;
+    setIsMoving(true);
+    try {
+      // Create a prospect record from the lead data
+      const { error } = await supabase.from('prospects').insert({
+        business_name: movingToProspect.business_name,
+        contact_person: movingToProspect.contact_person,
+        mobile: movingToProspect.mobile,
+        email: movingToProspect.email,
+        city: movingToProspect.city,
+        description: movingToProspect.remarks || null,
+        source: 'manual' as const,
+        status: 'not_called' as const,
+        tenant_id: movingToProspect.tenant_id,
+      });
+      if (error) throw error;
+      toast({ title: 'Lead moved to Prospect', description: `${movingToProspect.business_name} has been added to the Prospects list.` });
+      setMovingToProspect(null);
+    } catch (e: any) {
+      toast({ title: 'Move failed', description: e.message, variant: 'destructive' });
+    } finally {
+      setIsMoving(false);
     }
   };
 
@@ -461,6 +490,14 @@ const Leads: React.FC = () => {
                           <Pencil className="w-3.5 h-3.5" />
                         </Button>
                       )}
+                      {canMoveToProspect && !lead.is_converted && (
+                        <Button 
+                          size="icon" variant="ghost" className="h-7 w-7"
+                          onClick={() => setMovingToProspect(lead)} title="Move to Prospect"
+                        >
+                          <UserPlus className="w-3.5 h-3.5" />
+                        </Button>
+                      )}
                       {canAccessLeadConversion && isConvertibleLeadStatus(lead) && (
                         <Button 
                           size="icon" variant="ghost" className="h-7 w-7"
@@ -556,6 +593,24 @@ const Leads: React.FC = () => {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {isDeleting ? 'Deleting...' : 'Delete'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Move to Prospect Confirmation */}
+      <AlertDialog open={!!movingToProspect} onOpenChange={v => { if (!v) setMovingToProspect(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Move to Prospect</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to move <strong>{movingToProspect?.business_name}</strong> to the Prospects list? A new prospect record will be created with this lead's details.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isMoving}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleMoveToProspect} disabled={isMoving}>
+              {isMoving ? 'Moving...' : 'Move to Prospect'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
