@@ -13,20 +13,14 @@ import {
   Mail, 
   MapPin, 
   Calendar, 
-  FileText,
   ArrowRightCircle,
   Pencil,
-  Clock,
-  TrendingUp,
-  Target,
   ClipboardList,
 } from 'lucide-react';
 import { formatDate, formatPhone, formatCurrency, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS } from '@/types/crm';
 import StatusBadge from '@/components/common/StatusBadge';
 import { getCallStatusVariant } from '@/lib/statusUtils';
-import InterestedLeadQuotationPanel from './InterestedLeadQuotationPanel';
-import QuotationListCard from '@/components/quotations/QuotationListCard';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
 import LeadTasksPanel from './LeadTasksPanel';
 
@@ -105,15 +99,9 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
             )}
           </div>
 
-          <Tabs defaultValue={lead.call_status === 'interested' ? 'quotation' : 'details'}>
-            <TabsList className="grid w-full grid-cols-4">
+          <Tabs defaultValue="details">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="details">Details</TabsTrigger>
-              <TabsTrigger value="quotation">
-                Quotation
-                {lead.call_status === 'interested' && (
-                  <Badge variant="secondary" className="ml-2 text-xs">!</Badge>
-                )}
-              </TabsTrigger>
               <TabsTrigger value="tasks">Tasks</TabsTrigger>
               <TabsTrigger value="history">History</TabsTrigger>
             </TabsList>
@@ -237,27 +225,6 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
 
               {/* Multi-user assignment */}
               <AssignedUsersSection entityType="lead" entityId={lead.id} />
-            </TabsContent>
-
-            <TabsContent value="quotation" className="mt-4">
-              {/* Show quotation panel for interested leads */}
-              {lead.call_status === 'interested' ? (
-                <InterestedLeadQuotationPanel lead={lead} />
-              ) : (
-                <div className="space-y-4">
-                  <QuotationListCard
-                    leadId={lead.id}
-                    businessName={lead.business_name}
-                    contactPerson={lead.contact_person}
-                    contactEmail={lead.email}
-                    contactPhone={lead.mobile}
-                    expectedAmount={lead.expected_amount}
-                    expectedCurrency={lead.expected_currency}
-                    interestedServices={lead.interested_services}
-                    canCreate={lead.call_status !== 'lost'}
-                  />
-                </div>
-              )}
             </TabsContent>
 
             <TabsContent value="tasks" className="mt-4">
