@@ -1,8 +1,10 @@
 import React, { useState, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import MainLayout from '@/components/layout/MainLayout';
 import { useClosures } from '@/hooks/useClosures';
 import { useAuth } from '@/contexts/AuthContext';
-import { isFinanceRole } from '@/types/crm';
+import { isFinanceRole, CLIENT_CATEGORY_LABELS } from '@/types/crm';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -51,6 +53,18 @@ const Closures: React.FC = () => {
     searchableFields: ['business_name', 'mobile', 'deal_number', 'client_email'],
   });
 
+  // Fetch profiles for owner filter
+  const { data: allProfiles = [] } = useQuery({
+    queryKey: ['profiles-minimal'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name');
+      if (error) throw error;
+      return data;
+    },
+  });
+
   const filterConfigs: FilterConfig[] = useMemo(() => [
     {
       field: 'payment_status',
@@ -58,9 +72,21 @@ const Closures: React.FC = () => {
       type: 'multiselect',
       options: Object.entries(PAYMENT_STATUS_LABELS).map(([value, label]) => ({ value, label })),
     },
-    { field: 'created_at', label: 'Created', type: 'date' },
-    { field: 'amount', label: 'Amount', type: 'number' },
-  ], []);
+    {
+      field: 'client_category',
+      label: 'Category',
+      type: 'multiselect',
+      options: Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
+    },
+    {
+      field: 'sales_executive_id',
+      label: 'Owner',
+      type: 'select',
+      options: allProfiles.map((p: any) => ({ value: p.id, label: p.full_name || p.id })),
+    },
+    { field: 'amount', label: 'Deal Value', type: 'number' },
+    { field: 'created_at', label: 'Created Date', type: 'date' },
+  ], [allProfiles]);
 
   // Smart filter counts
   const smartCounts = useMemo(() => {
