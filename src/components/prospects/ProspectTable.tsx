@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Table,
   TableBody,
@@ -29,6 +31,20 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { 
   Phone, 
   MoreVertical, 
@@ -39,17 +55,22 @@ import {
   History,
   Bot,
   Search as SearchIcon,
+  Pencil,
+  Trash2,
+  UserCheck,
 } from 'lucide-react';
 import { 
   type Prospect, 
   PROSPECT_STATUS_LABELS,
   PROSPECT_SOURCE_LABELS,
   type ProspectSource,
+  type ProspectStatus,
   useProspects 
 } from '@/hooks/useProspects';
 import { ClickToCallButton } from '@/components/calling/ClickToCallButton';
 import { ProspectCallDialog } from './ProspectCallDialog';
 import { ProspectHistoryDialog } from './ProspectHistoryDialog';
+import { useUsers } from '@/hooks/useUsers';
 
 interface ProspectTableProps {
   prospects: Prospect[];
@@ -78,10 +99,27 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
 }) => {
   const navigate = useNavigate();
   const { convertToLead, updateProspect } = useProspects();
+  const { users = [] } = useUsers();
   const [selectedProspect, setSelectedProspect] = useState<Prospect | null>(null);
   const [showCallDialog, setShowCallDialog] = useState(false);
   const [showHistoryDialog, setShowHistoryDialog] = useState(false);
   const [showConvertDialog, setShowConvertDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showAssignDialog, setShowAssignDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+
+  // Edit form state
+  const [editForm, setEditForm] = useState({
+    business_name: '',
+    contact_person: '',
+    mobile: '',
+    email: '',
+    city: '',
+    notes: '',
+    status: '' as ProspectStatus,
+  });
+
+  const [assignUserId, setAssignUserId] = useState('');
 
   const handleStartCall = (prospect: Prospect) => {
     setSelectedProspect(prospect);
@@ -98,10 +136,74 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
     setShowConvertDialog(true);
   };
 
+  const handleEditProspect = (prospect: Prospect) => {
+    setSelectedProspect(prospect);
+    setEditForm({
+      business_name: prospect.business_name,
+      contact_person: prospect.contact_person || '',
+      mobile: prospect.mobile,
+      email: prospect.email || '',
+      city: prospect.city || '',
+      notes: prospect.notes || '',
+      status: prospect.status,
+    });
+    setShowEditDialog(true);
+  };
+
+  const handleAssignProspect = (prospect: Prospect) => {
+    setSelectedProspect(prospect);
+    setAssignUserId(prospect.assigned_sales_executive_id || '');
+    setShowAssignDialog(true);
+  };
+
+  const handleDeleteProspect = (prospect: Prospect) => {
+    setSelectedProspect(prospect);
+    setShowDeleteDialog(true);
+  };
+
   const confirmConversion = async () => {
     if (selectedProspect) {
       await convertToLead.mutateAsync(selectedProspect.id);
       setShowConvertDialog(false);
+      setSelectedProspect(null);
+    }
+  };
+
+  const confirmEdit = async () => {
+    if (selectedProspect) {
+      await updateProspect.mutateAsync({
+        id: selectedProspect.id,
+        business_name: editForm.business_name,
+        contact_person: editForm.contact_person || null,
+        mobile: editForm.mobile,
+        email: editForm.email || null,
+        city: editForm.city || null,
+        notes: editForm.notes || null,
+        status: editForm.status,
+      });
+      setShowEditDialog(false);
+      setSelectedProspect(null);
+    }
+  };
+
+  const confirmAssign = async () => {
+    if (selectedProspect) {
+      await updateProspect.mutateAsync({
+        id: selectedProspect.id,
+        assigned_sales_executive_id: assignUserId || null,
+      });
+      setShowAssignDialog(false);
+      setSelectedProspect(null);
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (selectedProspect) {
+      await updateProspect.mutateAsync({
+        id: selectedProspect.id,
+        deleted_at: new Date().toISOString(),
+      });
+      setShowDeleteDialog(false);
       setSelectedProspect(null);
     }
   };
@@ -112,6 +214,10 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
       status: 'do_not_call',
     });
   };
+
+  const salesUsers = users.filter(u => 
+    u.role === 'sales_executive' || u.role === 'sales_manager' || u.role === 'branch_manager'
+  );
 
   if (isLoading) {
     return (
@@ -220,18 +326,38 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                             <History className="w-4 h-4 mr-2" />
                             View Call History
                           </DropdownMenuItem>
+
+                          {/* Edit prospect */}
+                          {!prospect.is_locked && !isLeadGenerator && (
+                            <DropdownMenuItem onClick={() => handleEditProspect(prospect)}>
+                              <Pencil className="w-4 h-4 mr-2" />
+                              Edit Prospect
+                            </DropdownMenuItem>
+                          )}
+
+                          {/* Assign / Reassign */}
+                          {!prospect.is_locked && isAdmin && (
+                            <DropdownMenuItem onClick={() => handleAssignProspect(prospect)}>
+                              <UserCheck className="w-4 h-4 mr-2" />
+                              {prospect.assigned_sales_executive_id ? 'Reassign' : 'Assign'} Prospect
+                            </DropdownMenuItem>
+                          )}
+
+                          {/* Convert to Lead */}
                           {prospect.status === 'interested' && !prospect.is_locked && !isLeadGenerator && (
                             <DropdownMenuItem onClick={() => handleConvertToLead(prospect)}>
                               <UserPlus className="w-4 h-4 mr-2" />
                               Convert to Lead
                             </DropdownMenuItem>
                           )}
+
                           {prospect.next_callback_date && (
                             <DropdownMenuItem>
                               <Calendar className="w-4 h-4 mr-2" />
                               Callback: {format(new Date(prospect.next_callback_date), 'MMM d, HH:mm')}
                             </DropdownMenuItem>
                           )}
+
                           {!prospect.is_locked && (
                             <>
                               <DropdownMenuSeparator />
@@ -242,6 +368,17 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                                 Mark as Do Not Call
                               </DropdownMenuItem>
                             </>
+                          )}
+
+                          {/* Delete prospect - admin only */}
+                          {isAdmin && !prospect.is_locked && (
+                            <DropdownMenuItem 
+                              className="text-destructive"
+                              onClick={() => handleDeleteProspect(prospect)}
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Delete Prospect
+                            </DropdownMenuItem>
                           )}
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -273,6 +410,90 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
         />
       )}
 
+      {/* Edit Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Edit Prospect</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Business Name *</label>
+              <Input value={editForm.business_name} onChange={e => setEditForm(f => ({ ...f, business_name: e.target.value }))} />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Contact Person</label>
+                <Input value={editForm.contact_person} onChange={e => setEditForm(f => ({ ...f, contact_person: e.target.value }))} />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Mobile *</label>
+                <Input value={editForm.mobile} onChange={e => setEditForm(f => ({ ...f, mobile: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Email</label>
+                <Input value={editForm.email} onChange={e => setEditForm(f => ({ ...f, email: e.target.value }))} />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">City</label>
+                <Input value={editForm.city} onChange={e => setEditForm(f => ({ ...f, city: e.target.value }))} />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Status</label>
+              <Select value={editForm.status} onValueChange={v => setEditForm(f => ({ ...f, status: v as ProspectStatus }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(PROSPECT_STATUS_LABELS).map(([key, label]) => (
+                    <SelectItem key={key} value={key}>{label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Notes</label>
+              <Textarea value={editForm.notes} onChange={e => setEditForm(f => ({ ...f, notes: e.target.value }))} rows={3} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowEditDialog(false)}>Cancel</Button>
+            <Button onClick={confirmEdit} disabled={!editForm.business_name || !editForm.mobile || updateProspect.isPending}>
+              {updateProspect.isPending ? 'Saving...' : 'Save Changes'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Assign Dialog */}
+      <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedProspect?.assigned_sales_executive_id ? 'Reassign' : 'Assign'} Prospect</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <p className="text-sm text-muted-foreground">
+              Select a sales executive to assign <strong>{selectedProspect?.business_name}</strong> to:
+            </p>
+            <Select value={assignUserId} onValueChange={setAssignUserId}>
+              <SelectTrigger><SelectValue placeholder="Select user" /></SelectTrigger>
+              <SelectContent>
+                {salesUsers.map(u => (
+                  <SelectItem key={u.id} value={u.id}>{u.full_name} ({u.role})</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAssignDialog(false)}>Cancel</Button>
+            <Button onClick={confirmAssign} disabled={updateProspect.isPending}>
+              {updateProspect.isPending ? 'Assigning...' : 'Assign'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Convert Confirmation */}
       <AlertDialog open={showConvertDialog} onOpenChange={setShowConvertDialog}>
         <AlertDialogContent>
@@ -290,6 +511,28 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
               disabled={convertToLead.isPending}
             >
               {convertToLead.isPending ? 'Converting...' : 'Convert to Lead'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Prospect</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete "{selectedProspect?.business_name}"? This action will soft-delete the prospect.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={confirmDelete}
+              disabled={updateProspect.isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {updateProspect.isPending ? 'Deleting...' : 'Delete'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
