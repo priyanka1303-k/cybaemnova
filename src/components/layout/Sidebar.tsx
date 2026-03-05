@@ -94,8 +94,7 @@ const defaultNavByRole: Record<string, string[]> = {
   delivery_manager: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory', '/documents'],
   sales_executive: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/tasks', '/team-directory', '/incentives', '/performance'],
   client: ['/dashboard'],
-  lead_partner: ['/dashboard', '/leads'],
-  lead_generator: ['/dashboard', '/prospect-intelligence', '/calling'],
+  lead_partner: ['/dashboard', '/leads', '/prospect-intelligence', '/calling'],
 };
 
 const Sidebar: React.FC = () => {
@@ -110,8 +109,7 @@ const Sidebar: React.FC = () => {
 
   const isItemVisible = (item: NavItem): boolean => {
     if (role === 'admin') return true;
-    if (role === 'lead_partner') return item.path === '/leads';
-    if (role === 'lead_generator') return ['/prospect-intelligence', '/calling'].includes(item.path);
+    if (role === 'lead_partner') return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
     if (item.path === '/reports' && role !== 'founder' && role !== 'tenant_admin') return false;
     if (item.path === '/clients') return false;
     if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();
@@ -181,18 +179,6 @@ const Sidebar: React.FC = () => {
       </div>
 
       {/* Navigation */}
-      {role === 'lead_partner' ? (
-        <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto">
-          <Link to="/leads" onClick={handleNavClick} className={cn('sidebar-link', isActive('/leads') && 'sidebar-link-active')}>
-            <ClipboardList className="w-4 h-4" />
-            <span className="text-sm font-medium">My Leads</span>
-          </Link>
-          <Link to="/leads?action=add" onClick={handleNavClick} className={cn('sidebar-link', location.search === '?action=add' && isActive('/leads') && 'sidebar-link-active')}>
-            <FileText className="w-4 h-4" />
-            <span className="text-sm font-medium">Add Lead</span>
-          </Link>
-        </nav>
-      ) : (
         <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto">
           {navGroups.map(group => {
             const visibleItems = group.items.filter(isItemVisible);
@@ -229,7 +215,6 @@ const Sidebar: React.FC = () => {
             );
           })}
         </nav>
-      )}
 
       {/* Footer */}
       <div className="px-3 py-3 border-t border-sidebar-border">

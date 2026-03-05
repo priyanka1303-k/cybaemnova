@@ -30,7 +30,7 @@ const ProspectIntelligence: React.FC = () => {
   const { role } = useAuth();
   const queryClient = useQueryClient();
   const isAdmin = role === 'admin' || role === 'branch_manager' || role === 'sales_manager';
-  const isLeadGenerator = role === 'lead_generator';
+  const isLeadGenerator = role === 'lead_partner';
 
   // ── Intelligence Engine state ──────────────────────────────────────────────
   const [activeTab, setActiveTab] = useState('intelligence');
