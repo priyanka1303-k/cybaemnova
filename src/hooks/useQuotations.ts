@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Json } from '@/integrations/supabase/types';
 
-export type QuotationStatus = 'draft' | 'sent' | 'revised' | 'approved' | 'rejected' | 'expired';
+export type QuotationStatus = 'draft' | 'sent' | 'revised' | 'approved' | 'rejected' | 'expired' | 'pending_approval' | 'in_review' | 'sent_to_client';
 export type ApprovalStatus = 'draft' | 'pending_approval' | 'approved' | 'rejected' | 'sent_to_client' | 'revised' | 'expired' | 'converted';
 
 export interface QuotationLineItem {

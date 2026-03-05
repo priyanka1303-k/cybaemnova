@@ -73,3 +73,19 @@ export const getPaymentHistoryVariant = (status: string): BadgeVariant => {
     default:         return 'muted';
   }
 };
+
+/** Quotation workflow status */
+export const getQuotationStatusVariant = (status: string): BadgeVariant => {
+  switch (status) {
+    case 'approved':         return 'success';
+    case 'sent':
+    case 'sent_to_client':   return 'primary';
+    case 'pending_approval':
+    case 'in_review':
+    case 'revised':          return 'warning';
+    case 'rejected':
+    case 'expired':          return 'destructive';
+    case 'draft':
+    default:                 return 'muted';
+  }
+};
