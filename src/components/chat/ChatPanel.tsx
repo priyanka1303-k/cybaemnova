@@ -9,7 +9,8 @@ import { useUserStatus, useUserPresence, UserStatusType } from '@/hooks/useUserS
 import { useCallLogs } from '@/hooks/useCallLogs';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAccessControl } from '@/hooks/useAccessControl';
-import { MessageCircle, Circle, Minus, X } from 'lucide-react';
+import { useDraggable } from '@/hooks/useDraggable';
+import { MessageCircle, Circle, Minus, X, GripVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const ChatPanel: React.FC = () => {
@@ -24,6 +25,7 @@ const ChatPanel: React.FC = () => {
   const { initiateCall, endCall } = useCallLogs();
   const { user, isActive, lifecycleState } = useAuth();
   const { hasModuleAccess } = useAccessControl();
+  const { position, isDragging, hasMoved, handlers } = useDraggable();
 
   // Set user presence when chat panel mounts
   useUserPresence();
@@ -83,13 +85,24 @@ const ChatPanel: React.FC = () => {
   // Floating chat button when closed
   if (!isOpen) {
     return (
-      <Button 
-        size="icon" 
-        className="fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg z-50 bg-primary hover:bg-primary/90"
-        onClick={() => setIsOpen(true)}
+      <div
+        style={{ left: position.x, top: position.y, position: 'fixed' }}
+        className="z-50 touch-none"
+        {...handlers}
       >
-        <MessageCircle className="w-6 h-6" />
-      </Button>
+        <Button 
+          size="icon" 
+          className={cn(
+            "w-14 h-14 rounded-full shadow-lg bg-primary hover:bg-primary/90 transition-shadow",
+            isDragging && "shadow-2xl scale-110 cursor-grabbing"
+          )}
+          onClick={() => {
+            if (!hasMoved.current) setIsOpen(true);
+          }}
+        >
+          <MessageCircle className="w-6 h-6" />
+        </Button>
+      </div>
     );
   }
 
