@@ -313,23 +313,34 @@ export const useProspects = (callListId?: string) => {
       description?: string | null;
       source?: ProspectSource;
     }) => {
-      // Check for duplicates
-      const { data: existing } = await supabase
-        .from('prospects')
-        .select('id')
-        .eq('mobile', prospectData.mobile)
-        .eq('call_list_id', prospectData.call_list_id)
-        .single();
+      // Check for duplicates only when call_list_id is provided
+      if (prospectData.call_list_id) {
+        const { data: existing } = await supabase
+          .from('prospects')
+          .select('id')
+          .eq('mobile', prospectData.mobile)
+          .eq('call_list_id', prospectData.call_list_id)
+          .single();
 
-      if (existing) {
-        throw new Error('Prospect with this mobile number already exists in this list');
+        if (existing) {
+          throw new Error('Prospect with this mobile number already exists in this list');
+        }
       }
 
       const { data: authData } = await supabase.auth.getUser();
+      const userId = authData.user?.id;
+      
+      // Get tenant_id from user profile
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('tenant_id')
+        .eq('id', userId)
+        .single();
+
       const { data, error } = await supabase
         .from('prospects')
         .insert({
-          call_list_id: prospectData.call_list_id,
+          call_list_id: prospectData.call_list_id || null,
           business_name: prospectData.business_name,
           contact_person: prospectData.contact_person,
           mobile: prospectData.mobile,
@@ -340,7 +351,8 @@ export const useProspects = (callListId?: string) => {
           notes: prospectData.notes,
           description: prospectData.description,
           source: prospectData.source || 'manual',
-          created_by_user_id: authData.user?.id || null,
+          created_by_user_id: userId || null,
+          tenant_id: profile?.tenant_id,
         } as any)
         .select()
         .single();

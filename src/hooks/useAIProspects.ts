@@ -255,6 +255,15 @@ export const useAIProspects = (filters?: AIProspectFilters) => {
       source_details?: string;
     }) => {
       const { data: authData } = await supabase.auth.getUser();
+      const userId = authData.user?.id;
+      
+      // Get tenant_id from user profile
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('tenant_id')
+        .eq('id', userId)
+        .single();
+
       const { data: result, error } = await supabase
         .from('prospects')
         .insert({
@@ -268,7 +277,8 @@ export const useAIProspects = (filters?: AIProspectFilters) => {
           notes: null,
           status: 'not_called' as any,
           call_list_id: null,
-          created_by_user_id: authData.user?.id || null,
+          created_by_user_id: userId || null,
+          tenant_id: profile?.tenant_id,
         } as any)
         .select()
         .single();
