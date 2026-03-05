@@ -31,6 +31,7 @@ const leadSchema = z.object({
   next_followup_date: z.string().optional(),
   remarks: z.string().max(500).optional(),
   non_relevant_reason: z.string().max(500).optional(),
+  customer_requirement: z.string().max(2000).optional(),
   expected_amount: z.coerce.number().min(1, 'Expected amount must be greater than 0').optional(),
   expected_currency: z.string().optional(),
   // Reference fields
@@ -77,6 +78,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
       next_followup_date: lead?.next_followup_date || '',
       remarks: lead?.remarks || '',
       non_relevant_reason: lead?.non_relevant_reason || '',
+      customer_requirement: lead?.customer_requirement || '',
       expected_amount: lead?.expected_amount || undefined,
       expected_currency: lead?.expected_currency || 'INR',
       reference_type: lead?.reference_type || '',
@@ -106,6 +108,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
         next_followup_date: lead.next_followup_date || '',
         remarks: lead.remarks || '',
         non_relevant_reason: lead.non_relevant_reason || '',
+        customer_requirement: lead.customer_requirement || '',
         expected_amount: lead.expected_amount || undefined,
         expected_currency: lead.expected_currency || 'INR',
         reference_type: lead.reference_type || '',
@@ -130,6 +133,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
       probability: data.probability ?? null,
       next_followup_date: data.next_followup_date || null,
       remarks: data.remarks || null,
+      customer_requirement: data.customer_requirement || null,
       expected_amount: data.expected_amount || null,
       expected_currency: data.expected_currency || 'INR',
       reference_type: data.reference_type || null,
@@ -406,6 +410,20 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
                   <FormLabel>Next Follow-up Date</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="customer_requirement"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Customer Requirement</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Describe the client's specific needs or expectations..." rows={4} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

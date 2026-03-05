@@ -19,6 +19,7 @@ import {
   Clock,
   TrendingUp,
   Target,
+  ClipboardList,
 } from 'lucide-react';
 import { formatDate, formatPhone, formatCurrency, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS } from '@/types/crm';
@@ -27,7 +28,7 @@ import { getCallStatusVariant } from '@/lib/statusUtils';
 import InterestedLeadQuotationPanel from './InterestedLeadQuotationPanel';
 import QuotationListCard from '@/components/quotations/QuotationListCard';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
-import EntityChatPanel from '@/components/chat/EntityChatPanel';
+import LeadTasksPanel from './LeadTasksPanel';
 
 interface LeadDetailSheetProps {
   lead: any;
@@ -113,7 +114,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                   <Badge variant="secondary" className="ml-2 text-xs">!</Badge>
                 )}
               </TabsTrigger>
-              <TabsTrigger value="chat">Chat</TabsTrigger>
+              <TabsTrigger value="tasks">Tasks</TabsTrigger>
               <TabsTrigger value="history">History</TabsTrigger>
             </TabsList>
 
@@ -219,6 +220,21 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                 </CardContent>
               </Card>
 
+              {/* Customer Requirement */}
+              {lead.customer_requirement && (
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm font-medium flex items-center gap-2">
+                      <ClipboardList className="w-4 h-4" />
+                      Customer Requirement
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm whitespace-pre-wrap">{lead.customer_requirement}</p>
+                  </CardContent>
+                </Card>
+              )}
+
               {/* Multi-user assignment */}
               <AssignedUsersSection entityType="lead" entityId={lead.id} />
             </TabsContent>
@@ -244,11 +260,10 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               )}
             </TabsContent>
 
-            <TabsContent value="chat" className="mt-4">
-              <EntityChatPanel
-                entityType="lead"
-                entityId={lead.id}
-                entityName={`Lead #${lead.lead_number}: ${lead.business_name}`}
+            <TabsContent value="tasks" className="mt-4">
+              <LeadTasksPanel
+                leadId={lead.id}
+                leadName={`Lead #${lead.lead_number}: ${lead.business_name}`}
               />
             </TabsContent>
 

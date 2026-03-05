@@ -32,6 +32,7 @@ const leadSchema = z.object({
   probability: z.coerce.number().min(0).max(100).optional(),
   next_followup_date: z.string().optional(),
   remarks: z.string().max(500).optional(),
+  customer_requirement: z.string().max(2000).optional(),
   expected_amount: z.coerce.number().min(1, 'Expected amount must be greater than 0'),
   expected_currency: z.string().min(1, 'Currency is required'),
   // Reference fields
@@ -78,6 +79,7 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
       probability: undefined,
       next_followup_date: '',
       remarks: '',
+      customer_requirement: '',
       expected_amount: undefined,
       expected_currency: 'INR',
       reference_type: '',
@@ -120,6 +122,7 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
       probability: data.probability || null,
       next_followup_date: data.next_followup_date || null,
       remarks: data.remarks || null,
+      customer_requirement: data.customer_requirement || null,
       expected_amount: data.expected_amount,
       expected_currency: data.expected_currency,
       // Reference fields
@@ -411,6 +414,24 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
                   )}
                 />
               </div>
+            </div>
+
+            {/* Section: Customer Requirement */}
+            <div className="space-y-4 rounded-lg border border-border p-4">
+              <h3 className="text-sm font-semibold text-foreground">Customer Requirement</h3>
+              <FormField
+                control={form.control}
+                name="customer_requirement"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Customer Requirement / Expectation</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Describe the client's specific needs, expectations, or requirements..." rows={4} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
 
             {/* Section: Follow-up & Notes */}
