@@ -20,7 +20,7 @@ import { useEntityTags } from '@/hooks/useTags';
 import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatPhone, formatDateTime } from '@/lib/formatters';
-import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS } from '@/types/crm';
+import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS, CLIENT_CATEGORY_LABELS } from '@/types/crm';
 import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2, Brain, Sparkles } from 'lucide-react';
 import AddLeadDialog from '@/components/leads/AddLeadDialog';
 import EditLeadDialog from '@/components/leads/EditLeadDialog';
@@ -122,7 +122,7 @@ const Leads: React.FC = () => {
   const filterConfigs: FilterConfig[] = useMemo(() => [
     {
       field: 'call_status',
-      label: 'Lead Status',
+      label: 'Status',
       type: 'multiselect',
       options: Object.entries(CALL_STATUS_LABELS).map(([value, label]) => ({ value, label })),
     },
@@ -133,11 +133,39 @@ const Leads: React.FC = () => {
       options: Object.entries(LEAD_SOURCE_LABELS).map(([value, label]) => ({ value, label })),
     },
     {
+      field: 'priority',
+      label: 'Priority',
+      type: 'multiselect',
+      options: Object.entries(LEAD_PRIORITY_LABELS).map(([value, label]) => ({ value, label })),
+    },
+    {
+      field: 'client_category',
+      label: 'Category',
+      type: 'multiselect',
+      options: Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
+    },
+    {
+      field: 'sales_executive_id',
+      label: 'Owner',
+      type: 'select',
+      options: profiles.map((p: any) => ({ value: p.id, label: p.full_name || p.id })),
+    },
+    {
+      field: 'city',
+      label: 'City',
+      type: 'text',
+    },
+    {
       field: 'created_at',
-      label: 'Created',
+      label: 'Created Date',
       type: 'date',
     },
-  ], []);
+    {
+      field: 'next_follow_up_date',
+      label: 'Follow-up Date',
+      type: 'date',
+    },
+  ], [profiles]);
 
   // Helper: check if lead is unassigned (no entries in lead_assignments)
   const isUnassigned = (leadId: string) => !assigneeMap[leadId] || assigneeMap[leadId].length === 0;

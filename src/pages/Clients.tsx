@@ -325,7 +325,26 @@ const Clients: React.FC = () => {
     searchableFields: ['business_name', 'mobile', 'email', 'contact_person'],
   });
 
+  const { industries } = useIndustries();
+
   const filterConfigs: FilterConfig[] = useMemo(() => [
+    {
+      field: 'status',
+      label: 'Status',
+      type: 'multiselect',
+      options: [
+        { value: 'active', label: 'Active' },
+        { value: 'inactive', label: 'Inactive' },
+        { value: 'churned', label: 'Churned' },
+        { value: 'merged', label: 'Merged' },
+      ],
+    },
+    {
+      field: 'industry_id',
+      label: 'Industry',
+      type: 'select',
+      options: (industries || []).map((i: any) => ({ value: i.id, label: i.name })),
+    },
     {
       field: 'clv_trend',
       label: 'CLV Trend',
@@ -336,9 +355,21 @@ const Clients: React.FC = () => {
         { value: 'stable', label: 'Stable' },
       ],
     },
+    {
+      field: 'company_size',
+      label: 'Company Size',
+      type: 'select',
+      options: [
+        { value: '1-10', label: '1-10' },
+        { value: '11-50', label: '11-50' },
+        { value: '51-200', label: '51-200' },
+        { value: '201-500', label: '201-500' },
+        { value: '500+', label: '500+' },
+      ],
+    },
     { field: 'total_revenue_collected', label: 'Revenue', type: 'number' },
-    { field: 'created_at', label: 'Created', type: 'date' },
-  ], []);
+    { field: 'created_at', label: 'Created Date', type: 'date' },
+  ], [industries]);
 
   const [mergeDialog, setMergeDialog] = useState<{
     open: boolean; clientA: Client | null; clientB: Client | null; matchReason: string;

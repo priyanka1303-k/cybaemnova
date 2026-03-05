@@ -64,7 +64,7 @@ const Tasks = () => {
     priority: priorityFilter,
     projectId: projectFilter,
   });
-  const { users } = useUsers();
+  const { users, activeUsers } = useUsers();
   const { projects } = useProjects();
   const bulkDelete = useBulkDelete('tasks');
   const { tagsByEntity } = useEntityTags('tasks');
@@ -123,13 +123,20 @@ const Tasks = () => {
       ],
     },
     {
+      field: 'owner_id',
+      label: 'Assignee',
+      type: 'select',
+      options: activeUsers.map(u => ({ value: u.id, label: u.full_name || u.email })),
+    },
+    {
       field: 'project_id',
       label: 'Project',
       type: 'select',
       options: projects.map(p => ({ value: p.id, label: p.project_name })),
     },
     { field: 'due_date', label: 'Due Date', type: 'date' },
-  ], [projects]);
+    { field: 'created_at', label: 'Created Date', type: 'date' },
+  ], [projects, activeUsers]);
 
   const handleCreateTask = () => {
     createTask.mutate({
