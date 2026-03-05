@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -27,6 +28,8 @@ import {
   useProspectSignals,
 } from '@/hooks/useIntelligenceProspects';
 import { IntentBadge, AccountHeatMeter, SignalChips } from './IntentComponents';
+import { ProspectTierBadge } from './ProspectTierBadge';
+import { EnrichmentStatusBadge } from './EnrichmentStatusPanel';
 import { useAuth } from '@/contexts/AuthContext';
 
 // ─── Detail Sheet ────────────────────────────────────────────────────────────
@@ -220,6 +223,7 @@ interface ProspectIntelligenceTableProps {
 
 const ProspectIntelligenceTable: React.FC<ProspectIntelligenceTableProps> = ({ filters }) => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const { prospects, isLoading, updateOutreach, toggleWatchlist, ignoreProspect, deleteProspect } =
     useIntelligenceProspects(filters);
   const [selectedProspect, setSelectedProspect] = useState<IntelligenceProspect | null>(null);
@@ -265,7 +269,9 @@ const ProspectIntelligenceTable: React.FC<ProspectIntelligenceTableProps> = ({ f
                 <TableHead>Location</TableHead>
                 <TableHead>Industry</TableHead>
                 <TableHead>Intent</TableHead>
+                <TableHead>Tier</TableHead>
                 <TableHead>Signals</TableHead>
+                <TableHead>Enrichment</TableHead>
                 <TableHead>Contact</TableHead>
                 <TableHead>Outreach</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
@@ -311,8 +317,14 @@ const ProspectIntelligenceTable: React.FC<ProspectIntelligenceTableProps> = ({ f
                   <TableCell>
                     <IntentBadge level={p.intent_level} score={p.intent_score} />
                   </TableCell>
+                  <TableCell>
+                    <ProspectTierBadge score={p.intent_score} showLabel={false} />
+                  </TableCell>
                   <TableCell onClick={e => e.stopPropagation()}>
                     <SignalChips signals={p.intent_signals || []} max={2} />
+                  </TableCell>
+                  <TableCell>
+                    <EnrichmentStatusBadge status={p.enrichment_status} />
                   </TableCell>
                   <TableCell>
                     {p.primary_contact_name ? (
@@ -348,7 +360,10 @@ const ProspectIntelligenceTable: React.FC<ProspectIntelligenceTableProps> = ({ f
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => setSelectedProspect(p)}>
-                          <Eye className="w-4 h-4 mr-2" /> View Details
+                          <Eye className="w-4 h-4 mr-2" /> Quick View
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => navigate(`/prospect-intelligence/${p.id}`)}>
+                          <ExternalLink className="w-4 h-4 mr-2" /> Full Details
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => toggleWatchlist.mutate({ id: p.id, prospect: p })}>
                           <Star className="w-4 h-4 mr-2" />
