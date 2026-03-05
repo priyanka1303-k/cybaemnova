@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   Table,
   TableBody,
@@ -58,6 +60,9 @@ import {
   Pencil,
   Trash2,
   UserCheck,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
 } from 'lucide-react';
 import { 
   type Prospect, 
@@ -91,6 +96,22 @@ const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | '
   do_not_call: 'destructive',
 };
 
+const getAIScoreLabel = (score: number | null) => {
+  if (score === null || score === undefined) return { label: '-', variant: 'secondary' as const };
+  if (score >= 80) return { label: 'HOT', variant: 'destructive' as const };
+  if (score >= 50) return { label: 'WARM', variant: 'default' as const };
+  return { label: 'COLD', variant: 'secondary' as const };
+};
+
+const getEnrichmentLabel = (intentSignal: string | null, aiScore: number | null) => {
+  if (aiScore !== null && aiScore > 0) return { label: 'Enriched', color: 'bg-green-500/10 text-green-700 border-green-200' };
+  if (intentSignal) return { label: 'Partial', color: 'bg-yellow-500/10 text-yellow-700 border-yellow-200' };
+  return { label: 'Pending', color: 'bg-muted text-muted-foreground' };
+};
+
+type SortField = 'prospect_number' | 'created_at' | 'business_name' | 'status' | 'ai_score' | 'updated_at' | 'contact_person' | 'source';
+type SortDir = 'asc' | 'desc';
+
 export const ProspectTable: React.FC<ProspectTableProps> = ({
   prospects,
   isLoading,
@@ -107,6 +128,9 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showAssignDialog, setShowAssignDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [sortField, setSortField] = useState<SortField>('created_at');
+  const [sortDir, setSortDir] = useState<SortDir>('desc');
 
   // Edit form state
   const [editForm, setEditForm] = useState({
@@ -120,6 +144,56 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
   });
 
   const [assignUserId, setAssignUserId] = useState('');
+
+  // Sort logic
+  const sortedProspects = [...prospects].sort((a, b) => {
+    const dir = sortDir === 'asc' ? 1 : -1;
+    switch (sortField) {
+      case 'prospect_number': return (a.prospect_number - b.prospect_number) * dir;
+      case 'created_at': return (new Date(a.created_at).getTime() - new Date(b.created_at).getTime()) * dir;
+      case 'updated_at': return (new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime()) * dir;
+      case 'business_name': return a.business_name.localeCompare(b.business_name) * dir;
+      case 'contact_person': return (a.contact_person || '').localeCompare(b.contact_person || '') * dir;
+      case 'source': return a.source.localeCompare(b.source) * dir;
+      case 'status': return a.status.localeCompare(b.status) * dir;
+      case 'ai_score': return ((a.ai_score || 0) - (b.ai_score || 0)) * dir;
+      default: return 0;
+    }
+  });
+
+  const toggleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortDir(d => d === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortDir('desc');
+    }
+  };
+
+  const SortIcon = ({ field }: { field: SortField }) => {
+    if (sortField !== field) return <ArrowUpDown className="w-3 h-3 ml-1 opacity-40" />;
+    return sortDir === 'asc' 
+      ? <ArrowUp className="w-3 h-3 ml-1 text-primary" /> 
+      : <ArrowDown className="w-3 h-3 ml-1 text-primary" />;
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedIds(new Set(sortedProspects.map(p => p.id)));
+    } else {
+      setSelectedIds(new Set());
+    }
+  };
+
+  const handleSelectOne = (id: string, checked: boolean) => {
+    const next = new Set(selectedIds);
+    if (checked) next.add(id); else next.delete(id);
+    setSelectedIds(next);
+  };
+
+  // Build a map of created_by_user_id -> user name
+  const creatorIds = [...new Set(prospects.map(p => p.created_by_user_id).filter(Boolean))] as string[];
+  const creatorMap = new Map(users.filter(u => creatorIds.includes(u.id)).map(u => [u.id, u.full_name]));
 
   const handleStartCall = (prospect: Prospect) => {
     setSelectedProspect(prospect);
@@ -247,147 +321,223 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
     <>
       <Card>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Business</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead>Mobile</TableHead>
-                <TableHead>City</TableHead>
-                <TableHead>Source</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Attempts</TableHead>
-                <TableHead>Last Call</TableHead>
-                <TableHead>Assigned To</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {prospects.map((prospect) => (
-                <TableRow key={prospect.id} className={prospect.is_locked ? 'opacity-60' : ''}>
-                  <TableCell className="font-medium">
-                    <div className="flex items-center gap-2">
-                      {prospect.is_locked && <Lock className="w-3 h-3 text-muted-foreground" />}
-                      {prospect.business_name}
-                    </div>
-                  </TableCell>
-                  <TableCell>{prospect.contact_person || '-'}</TableCell>
-                  <TableCell>
-                    <ClickToCallButton mobile={prospect.mobile} size="sm" />
-                  </TableCell>
-                  <TableCell>{prospect.city || '-'}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className="text-xs whitespace-nowrap">
-                      {prospect.source === 'ai_auto_discovery' && <Bot className="w-3 h-3 mr-1 inline" />}
-                      {PROSPECT_SOURCE_LABELS[prospect.source as ProspectSource] || prospect.source}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={statusVariants[prospect.status] || 'secondary'}>
-                      {PROSPECT_STATUS_LABELS[prospect.status]}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1">
-                      <span>{prospect.call_attempt_count}</span>
-                      {prospect.call_attempt_count >= 5 && (
-                        <AlertTriangle className="w-4 h-4 text-yellow-500" />
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    {prospect.last_call_date 
-                      ? format(new Date(prospect.last_call_date), 'MMM d, HH:mm')
-                      : '-'
-                    }
-                  </TableCell>
-                  <TableCell>
-                    {prospect.assigned_user?.full_name || '-'}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      {!prospect.is_locked && prospect.status !== 'converted_to_lead' && (
-                        <Button
-                          size="sm"
-                          onClick={() => handleStartCall(prospect)}
-                        >
-                          <Phone className="w-4 h-4 mr-1" />
-                          Call
-                        </Button>
-                      )}
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => handleViewHistory(prospect)}>
-                            <History className="w-4 h-4 mr-2" />
-                            View Call History
-                          </DropdownMenuItem>
-
-                          {/* Edit prospect */}
-                          {!prospect.is_locked && !isLeadGenerator && (
-                            <DropdownMenuItem onClick={() => handleEditProspect(prospect)}>
-                              <Pencil className="w-4 h-4 mr-2" />
-                              Edit Prospect
-                            </DropdownMenuItem>
-                          )}
-
-                          {/* Assign / Reassign */}
-                          {!prospect.is_locked && isAdmin && (
-                            <DropdownMenuItem onClick={() => handleAssignProspect(prospect)}>
-                              <UserCheck className="w-4 h-4 mr-2" />
-                              {prospect.assigned_sales_executive_id ? 'Reassign' : 'Assign'} Prospect
-                            </DropdownMenuItem>
-                          )}
-
-                          {/* Convert to Lead */}
-                          {prospect.status === 'interested' && !prospect.is_locked && !isLeadGenerator && (
-                            <DropdownMenuItem onClick={() => handleConvertToLead(prospect)}>
-                              <UserPlus className="w-4 h-4 mr-2" />
-                              Convert to Lead
-                            </DropdownMenuItem>
-                          )}
-
-                          {prospect.next_callback_date && (
-                            <DropdownMenuItem>
-                              <Calendar className="w-4 h-4 mr-2" />
-                              Callback: {format(new Date(prospect.next_callback_date), 'MMM d, HH:mm')}
-                            </DropdownMenuItem>
-                          )}
-
-                          {!prospect.is_locked && (
-                            <>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem 
-                                className="text-destructive"
-                                onClick={() => handleMarkDoNotCall(prospect)}
-                              >
-                                Mark as Do Not Call
-                              </DropdownMenuItem>
-                            </>
-                          )}
-
-                          {/* Delete prospect - admin only */}
-                          {isAdmin && !prospect.is_locked && (
-                            <DropdownMenuItem 
-                              className="text-destructive"
-                              onClick={() => handleDeleteProspect(prospect)}
-                            >
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Delete Prospect
-                            </DropdownMenuItem>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="text-xs">
+                  <TableHead className="w-10">
+                    <Checkbox
+                      checked={selectedIds.size === sortedProspects.length && sortedProspects.length > 0}
+                      onCheckedChange={handleSelectAll}
+                    />
+                  </TableHead>
+                  <TableHead className="cursor-pointer whitespace-nowrap" onClick={() => toggleSort('prospect_number')}>
+                    <span className="flex items-center">ID <SortIcon field="prospect_number" /></span>
+                  </TableHead>
+                  <TableHead className="cursor-pointer whitespace-nowrap" onClick={() => toggleSort('created_at')}>
+                    <span className="flex items-center">Date <SortIcon field="created_at" /></span>
+                  </TableHead>
+                  <TableHead className="cursor-pointer whitespace-nowrap" onClick={() => toggleSort('business_name')}>
+                    <span className="flex items-center">Business <SortIcon field="business_name" /></span>
+                  </TableHead>
+                  <TableHead className="cursor-pointer whitespace-nowrap" onClick={() => toggleSort('contact_person')}>
+                    <span className="flex items-center">Contact <SortIcon field="contact_person" /></span>
+                  </TableHead>
+                  <TableHead className="cursor-pointer whitespace-nowrap" onClick={() => toggleSort('source')}>
+                    <span className="flex items-center">Source <SortIcon field="source" /></span>
+                  </TableHead>
+                  <TableHead className="cursor-pointer whitespace-nowrap" onClick={() => toggleSort('status')}>
+                    <span className="flex items-center">Status <SortIcon field="status" /></span>
+                  </TableHead>
+                  <TableHead className="whitespace-nowrap">Priority</TableHead>
+                  <TableHead className="whitespace-nowrap">Assignee</TableHead>
+                  <TableHead className="cursor-pointer whitespace-nowrap" onClick={() => toggleSort('ai_score')}>
+                    <span className="flex items-center">AI Score <SortIcon field="ai_score" /></span>
+                  </TableHead>
+                  <TableHead className="whitespace-nowrap">Enrichment</TableHead>
+                  <TableHead className="whitespace-nowrap">Added By</TableHead>
+                  <TableHead className="cursor-pointer whitespace-nowrap" onClick={() => toggleSort('updated_at')}>
+                    <span className="flex items-center">Updated <SortIcon field="updated_at" /></span>
+                  </TableHead>
+                  <TableHead className="whitespace-nowrap">Tags</TableHead>
+                  <TableHead className="text-right whitespace-nowrap">Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {sortedProspects.map((prospect) => {
+                  const aiLabel = getAIScoreLabel(prospect.ai_score);
+                  const enrichment = getEnrichmentLabel(prospect.intent_signal, prospect.ai_score);
+                  const intentPriority = prospect.ai_score !== null
+                    ? (prospect.ai_score >= 80 ? 'High' : prospect.ai_score >= 50 ? 'Medium' : 'Low')
+                    : null;
+
+                  return (
+                    <TableRow key={prospect.id} className={prospect.is_locked ? 'opacity-60' : ''}>
+                      <TableCell>
+                        <Checkbox
+                          checked={selectedIds.has(prospect.id)}
+                          onCheckedChange={(checked) => handleSelectOne(prospect.id, !!checked)}
+                        />
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground font-mono">
+                        {prospect.prospect_number}
+                      </TableCell>
+                      <TableCell className="text-xs whitespace-nowrap">
+                        {format(new Date(prospect.created_at), 'dd MMM yyyy')}
+                      </TableCell>
+                      <TableCell className="font-medium">
+                        <div className="flex items-center gap-1.5 max-w-[180px]">
+                          {prospect.is_locked && <Lock className="w-3 h-3 text-muted-foreground shrink-0" />}
+                          <span className="truncate">{prospect.business_name}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-sm max-w-[120px] truncate">
+                        {prospect.contact_person || '-'}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="text-xs whitespace-nowrap">
+                          {prospect.source === 'ai_auto_discovery' && <Bot className="w-3 h-3 mr-1 inline" />}
+                          {PROSPECT_SOURCE_LABELS[prospect.source as ProspectSource] || prospect.source}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={statusVariants[prospect.status] || 'secondary'} className="text-xs whitespace-nowrap">
+                          {PROSPECT_STATUS_LABELS[prospect.status]}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {intentPriority ? (
+                          <Badge 
+                            variant="outline" 
+                            className={`text-xs whitespace-nowrap ${
+                              intentPriority === 'High' ? 'border-red-300 text-red-700 bg-red-50' :
+                              intentPriority === 'Medium' ? 'border-yellow-300 text-yellow-700 bg-yellow-50' :
+                              'border-muted'
+                            }`}
+                          >
+                            {intentPriority}
+                          </Badge>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">-</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-sm max-w-[100px] truncate">
+                        {prospect.assigned_user?.full_name || '-'}
+                      </TableCell>
+                      <TableCell>
+                        {prospect.ai_score !== null ? (
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <Badge variant={aiLabel.variant} className="text-xs">
+                                {aiLabel.label} ({prospect.ai_score})
+                              </Badge>
+                            </TooltipTrigger>
+                            <TooltipContent>AI Score: {prospect.ai_score}/100</TooltipContent>
+                          </Tooltip>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">-</span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={`text-xs ${enrichment.color}`}>
+                          {enrichment.label}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground max-w-[100px] truncate">
+                        {prospect.created_by_user_id ? (creatorMap.get(prospect.created_by_user_id) || '-') : '-'}
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                        {format(new Date(prospect.updated_at), 'dd MMM')}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex gap-1 flex-wrap max-w-[120px]">
+                          {prospect.tags && prospect.tags.length > 0 ? (
+                            prospect.tags.slice(0, 2).map((tag, i) => (
+                              <Badge key={i} variant="outline" className="text-[10px] px-1.5 py-0">
+                                {tag}
+                              </Badge>
+                            ))
+                          ) : (
+                            <span className="text-xs text-muted-foreground">-</span>
+                          )}
+                          {prospect.tags && prospect.tags.length > 2 && (
+                            <span className="text-[10px] text-muted-foreground">+{prospect.tags.length - 2}</span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          {!prospect.is_locked && prospect.status !== 'converted_to_lead' && (
+                            <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handleStartCall(prospect)}>
+                              <Phone className="w-3 h-3 mr-1" />
+                              Call
+                            </Button>
+                          )}
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-7 w-7">
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => handleViewHistory(prospect)}>
+                                <History className="w-4 h-4 mr-2" />
+                                View Call History
+                              </DropdownMenuItem>
+                              {!prospect.is_locked && !isLeadGenerator && (
+                                <DropdownMenuItem onClick={() => handleEditProspect(prospect)}>
+                                  <Pencil className="w-4 h-4 mr-2" />
+                                  Edit Prospect
+                                </DropdownMenuItem>
+                              )}
+                              {!prospect.is_locked && isAdmin && (
+                                <DropdownMenuItem onClick={() => handleAssignProspect(prospect)}>
+                                  <UserCheck className="w-4 h-4 mr-2" />
+                                  {prospect.assigned_sales_executive_id ? 'Reassign' : 'Assign'} Prospect
+                                </DropdownMenuItem>
+                              )}
+                              {prospect.status === 'interested' && !prospect.is_locked && !isLeadGenerator && (
+                                <DropdownMenuItem onClick={() => handleConvertToLead(prospect)}>
+                                  <UserPlus className="w-4 h-4 mr-2" />
+                                  Convert to Lead
+                                </DropdownMenuItem>
+                              )}
+                              {prospect.next_callback_date && (
+                                <DropdownMenuItem>
+                                  <Calendar className="w-4 h-4 mr-2" />
+                                  Callback: {format(new Date(prospect.next_callback_date), 'MMM d, HH:mm')}
+                                </DropdownMenuItem>
+                              )}
+                              {!prospect.is_locked && (
+                                <>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuItem 
+                                    className="text-destructive"
+                                    onClick={() => handleMarkDoNotCall(prospect)}
+                                  >
+                                    Mark as Do Not Call
+                                  </DropdownMenuItem>
+                                </>
+                              )}
+                              {isAdmin && !prospect.is_locked && (
+                                <DropdownMenuItem 
+                                  className="text-destructive"
+                                  onClick={() => handleDeleteProspect(prospect)}
+                                >
+                                  <Trash2 className="w-4 h-4 mr-2" />
+                                  Delete Prospect
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 
