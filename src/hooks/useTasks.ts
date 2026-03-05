@@ -29,9 +29,12 @@ export interface Task {
   is_billable?: boolean;
   parent_task_id?: string;
   progress_percent?: number;
+  dependency_task_id?: string;
+  dependency_status?: string;
   owner?: { full_name: string };
   assigner?: { full_name: string };
   project?: { project_name: string };
+  dependency_task?: { id: string; title: string; status: string };
 }
 
 export const useTasks = (filters?: {

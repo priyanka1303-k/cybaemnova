@@ -48,6 +48,7 @@ import QuotationVersionHistory from './QuotationVersionHistory';
 import ProformaInvoiceList from './ProformaInvoiceList';
 import QuotationSlaBadge from './QuotationSlaBadge';
 import QuotationPdfActions from './QuotationPdfActions';
+import QuotationTasksPanel from './QuotationTasksPanel';
 
 interface QuotationListCardProps {
   leadId?: string;
@@ -71,6 +72,9 @@ const STATUS_CONFIG: Record<QuotationStatus, { label: string; color: string; ico
   approved: { label: 'Approved', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300', icon: <CheckCircle className="w-3 h-3" /> },
   rejected: { label: 'Rejected', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300', icon: <XCircle className="w-3 h-3" /> },
   expired: { label: 'Expired', color: 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400', icon: <Clock className="w-3 h-3" /> },
+  pending_approval: { label: 'Pending Approval', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300', icon: <AlertTriangle className="w-3 h-3" /> },
+  in_review: { label: 'In Review', color: 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300', icon: <Eye className="w-3 h-3" /> },
+  sent_to_client: { label: 'Sent to Client', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300', icon: <Send className="w-3 h-3" /> },
 };
 
 const APPROVAL_STATUS_CONFIG: Record<string, { label: string; color: string }> = {
@@ -116,7 +120,7 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
   // Editable if: Draft, Rejected, or Revision Requested
   // NOT editable if: Approved, Accepted by Client
   const canEditQuotation = (q: Quotation) => {
-    const editableStatuses: QuotationStatus[] = ['draft', 'rejected', 'revised'];
+    const editableStatuses: QuotationStatus[] = ['draft', 'rejected', 'revised', 'in_review'];
     const isApprovedOrAccepted = q.approval_status === 'approved' || q.approval_status === 'sent_to_client';
     return editableStatuses.includes(q.status) && !isApprovedOrAccepted;
   };
@@ -392,6 +396,24 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
                           Mark as Rejected
                         </DropdownMenuItem>
                       )}
+                      {quotation.status !== 'pending_approval' && (
+                        <DropdownMenuItem onClick={() => handleStatusChange(quotation, 'pending_approval' as QuotationStatus)}>
+                          <AlertTriangle className="w-4 h-4 mr-2 text-amber-600" />
+                          Mark as Pending Approval
+                        </DropdownMenuItem>
+                      )}
+                      {quotation.status !== 'in_review' && (
+                        <DropdownMenuItem onClick={() => handleStatusChange(quotation, 'in_review' as QuotationStatus)}>
+                          <Eye className="w-4 h-4 mr-2 text-purple-600" />
+                          Mark as In Review
+                        </DropdownMenuItem>
+                      )}
+                      {quotation.status !== 'sent_to_client' && (
+                        <DropdownMenuItem onClick={() => handleStatusChange(quotation, 'sent_to_client' as QuotationStatus)}>
+                          <Send className="w-4 h-4 mr-2 text-blue-600" />
+                          Mark as Sent to Client
+                        </DropdownMenuItem>
+                      )}
                       {quotation.status === 'draft' && (
                         <DropdownMenuItem onClick={() => handleStatusChange(quotation, 'sent')}>
                           <Send className="w-4 h-4 mr-2 text-blue-600" />
@@ -416,6 +438,15 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
           )}
         </CardContent>
       </Card>
+
+      {/* Quotation Tasks */}
+      {quotations.length > 0 && quotations.map(q => (
+        <QuotationTasksPanel
+          key={`tasks-${q.id}`}
+          quotationId={q.id}
+          quotationTitle={q.formatted_number || `Quotation #${q.quotation_number}`}
+        />
+      ))}
 
       {/* Proforma Invoices Section */}
       {showProformas && quotations.some(q => q.approval_status === 'approved') && (

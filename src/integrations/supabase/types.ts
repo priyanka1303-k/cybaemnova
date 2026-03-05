@@ -17352,6 +17352,8 @@ export type Database = {
           created_at: string | null
           deleted_at: string | null
           deleted_by: string | null
+          dependency_status: string | null
+          dependency_task_id: string | null
           description: string | null
           due_date: string | null
           estimated_hours: number | null
@@ -17379,6 +17381,8 @@ export type Database = {
           created_at?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
+          dependency_status?: string | null
+          dependency_task_id?: string | null
           description?: string | null
           due_date?: string | null
           estimated_hours?: number | null
@@ -17406,6 +17410,8 @@ export type Database = {
           created_at?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
+          dependency_status?: string | null
+          dependency_task_id?: string | null
           description?: string | null
           due_date?: string | null
           estimated_hours?: number | null
@@ -17427,6 +17433,13 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "tasks_dependency_task_id_fkey"
+            columns: ["dependency_task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tasks_owner_id_fkey"
             columns: ["owner_id"]
@@ -21425,6 +21438,9 @@ export type Database = {
         | "approved"
         | "rejected"
         | "expired"
+        | "pending_approval"
+        | "in_review"
+        | "sent_to_client"
       rca_category: "process" | "technology" | "people" | "external"
       reference_type:
         | "existing_client"
@@ -21874,6 +21890,9 @@ export const Constants = {
         "approved",
         "rejected",
         "expired",
+        "pending_approval",
+        "in_review",
+        "sent_to_client",
       ],
       rca_category: ["process", "technology", "people", "external"],
       reference_type: [
