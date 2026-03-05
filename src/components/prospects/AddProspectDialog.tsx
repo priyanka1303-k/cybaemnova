@@ -31,7 +31,7 @@ import { useUsers } from '@/hooks/useUsers';
 import { useIndustries } from '@/hooks/useIndustries';
 
 const formSchema = z.object({
-  call_list_id: z.string().min(1, 'Call list is required'),
+  call_list_id: z.string().optional().or(z.literal('')),
   business_name: z.string().min(1, 'Business name is required'),
   contact_person: z.string().optional(),
   mobile: z.string().min(10, 'Valid mobile number is required'),
@@ -89,7 +89,7 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
 
   const onSubmit = async (data: FormData) => {
     await createProspect.mutateAsync({
-      call_list_id: data.call_list_id,
+      call_list_id: data.call_list_id || null,
       business_name: data.business_name,
       contact_person: data.contact_person || null,
       mobile: data.mobile,
@@ -119,7 +119,7 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
               name="call_list_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Call List *</FormLabel>
+                  <FormLabel>Call List</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
