@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { 
@@ -21,6 +22,8 @@ interface QuickAction {
 export const MobileQuickActionBar: React.FC = () => {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
+  const { role } = useAuth();
+  const isPartner = role === 'lead_partner';
   const [isExpanded, setIsExpanded] = useState(false);
 
   const expandedActions: QuickAction[] = [
@@ -86,27 +89,29 @@ export const MobileQuickActionBar: React.FC = () => {
 
         {/* Primary Action Bar */}
         <div className="flex items-center justify-around p-2">
-          {/* New Lead - using AddLeadDialog with trigger */}
-          <AddLeadDialog 
-            trigger={
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-12 w-12 rounded-full bg-primary text-primary-foreground"
-                    >
-                      <Plus className="h-5 w-5" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top">
-                    <p>New Lead</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            }
-          />
+          {/* New Lead - hidden for lead partners */}
+          {!isPartner && (
+            <AddLeadDialog 
+              trigger={
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-12 w-12 rounded-full bg-primary text-primary-foreground"
+                      >
+                        <Plus className="h-5 w-5" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top">
+                      <p>New Lead</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              }
+            />
+          )}
 
           {/* Start Call */}
           <TooltipProvider>

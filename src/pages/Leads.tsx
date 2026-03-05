@@ -323,7 +323,7 @@ const Leads: React.FC = () => {
               <TooltipContent>Toggle AI Score & Intent columns</TooltipContent>
             </Tooltip>
           </TooltipProvider>
-          <AddLeadDialog />
+          {!isPartner && <AddLeadDialog />}
         </div>
       </div>
 
