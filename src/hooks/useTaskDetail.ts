@@ -70,7 +70,7 @@ export const useTaskDetail = (taskId: string) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('tasks')
-        .select('*, project:projects(project_name, client_id, client:clients(business_name)), owner:profiles!tasks_owner_id_fkey(full_name)')
+        .select('*, project:projects(project_name, client_id, client:clients(business_name)), owner:profiles!tasks_owner_id_fkey(full_name), assigner:profiles!tasks_assigned_by_fkey(full_name)')
         .eq('id', taskId)
         .single();
       if (error) throw error;

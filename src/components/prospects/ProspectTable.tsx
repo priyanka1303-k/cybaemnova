@@ -372,8 +372,8 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                     : null;
 
                   return (
-                    <TableRow key={prospect.id} className={prospect.is_locked ? 'opacity-60' : ''}>
-                      <TableCell>
+                    <TableRow key={prospect.id} className={`cursor-pointer ${prospect.is_locked ? 'opacity-60' : ''}`} onClick={() => navigate(`/prospects/${prospect.id}`)}>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
                         <Checkbox
                           checked={selectedIds.has(prospect.id)}
                           onCheckedChange={(checked) => handleSelectOne(prospect.id, !!checked)}
@@ -465,7 +465,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                           )}
                         </div>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1">
                           {!prospect.is_locked && prospect.status !== 'converted_to_lead' && (
                             <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handleStartCall(prospect)}>

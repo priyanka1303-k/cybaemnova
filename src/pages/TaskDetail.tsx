@@ -1,17 +1,23 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
-import { ArrowLeft, Calendar, Clock, User, FolderOpen, AlertTriangle, Link2 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { ArrowLeft, Calendar, Clock, User, FolderOpen, AlertTriangle, Link2, Edit, UserPlus as UserPlusIcon, CalendarDays, FileText, Paperclip } from 'lucide-react';
 import { useTaskDetail } from '@/hooks/useTaskDetail';
-import { useTasks, TaskStatus } from '@/hooks/useTasks';
+import { useTasks, TaskStatus, TaskPriority } from '@/hooks/useTasks';
 import { useTimeEntries } from '@/hooks/useTimeEntries';
 import { useTaskAssignments } from '@/hooks/useTaskAssignments';
+import { useUsers } from '@/hooks/useUsers';
+import { useProjects } from '@/hooks/useProjects';
 import SubtaskList from '@/components/tasks/SubtaskList';
 import TaskComments from '@/components/tasks/TaskComments';
 import TaskActivityTimeline from '@/components/tasks/TaskActivityTimeline';
@@ -28,6 +34,19 @@ const TaskDetail = () => {
   const { updateTask } = useTasks();
   const { activeTimer, startTimer } = useTimeEntries();
   const { assignments, assignUser, removeAssignment } = useTaskAssignments(id);
+  const { users } = useUsers();
+  const { projects } = useProjects();
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [editForm, setEditForm] = useState({
+    title: '',
+    description: '',
+    notes: '',
+    due_date: '',
+    priority: 'medium' as TaskPriority,
+    estimated_hours: '',
+    project_id: '',
+    owner_id: '',
+  });
 
   const {
     task, taskLoading, subtasks, comments, activities, activitiesLoading,
@@ -54,6 +73,41 @@ const TaskDetail = () => {
 
     return () => { supabase.removeChannel(channel); };
   }, [id, queryClient]);
+
+  const openEditDialog = () => {
+    if (!task) return;
+    setEditForm({
+      title: task.title || '',
+      description: task.description || '',
+      notes: task.notes || '',
+      due_date: task.due_date ? task.due_date.slice(0, 16) : '',
+      priority: task.priority || 'medium',
+      estimated_hours: task.estimated_hours?.toString() || '',
+      project_id: task.project_id || '',
+      owner_id: task.owner_id || '',
+    });
+    setShowEditDialog(true);
+  };
+
+  const handleSaveEdit = () => {
+    if (!task) return;
+    updateTask.mutate({
+      id: task.id,
+      title: editForm.title,
+      description: editForm.description || undefined,
+      notes: editForm.notes || undefined,
+      due_date: editForm.due_date || undefined,
+      priority: editForm.priority,
+      estimated_hours: editForm.estimated_hours ? parseFloat(editForm.estimated_hours) : undefined,
+      project_id: editForm.project_id || undefined,
+      owner_id: editForm.owner_id || undefined,
+    } as any, {
+      onSuccess: () => {
+        setShowEditDialog(false);
+        queryClient.invalidateQueries({ queryKey: ['task_detail', id] });
+      },
+    });
+  };
 
   if (taskLoading) {
     return (
@@ -122,20 +176,25 @@ const TaskDetail = () => {
             </div>
             {task.description && <p className="text-muted-foreground mt-1">{task.description}</p>}
           </div>
-          <Select
-            value={task.status}
-            onValueChange={(v) => updateTask.mutate({ id: task.id, status: v as TaskStatus })}
-          >
-            <SelectTrigger className="w-36">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="open">Open</SelectItem>
-              <SelectItem value="in_progress">In Progress</SelectItem>
-              <SelectItem value="done">Done</SelectItem>
-              <SelectItem value="cancelled">Cancelled</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={openEditDialog}>
+              <Edit className="h-4 w-4 mr-1" /> Edit
+            </Button>
+            <Select
+              value={task.status}
+              onValueChange={(v) => updateTask.mutate({ id: task.id, status: v as TaskStatus })}
+            >
+              <SelectTrigger className="w-36">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="open">Open</SelectItem>
+                <SelectItem value="in_progress">In Progress</SelectItem>
+                <SelectItem value="done">Done</SelectItem>
+                <SelectItem value="cancelled">Cancelled</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         {/* Assigned Users */}
@@ -150,7 +209,7 @@ const TaskDetail = () => {
         </Card>
 
         {/* Meta cards */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
           <Card>
             <CardContent className="p-3 flex items-center gap-2">
               <User className="h-4 w-4 text-muted-foreground" />
@@ -162,10 +221,32 @@ const TaskDetail = () => {
           </Card>
           <Card>
             <CardContent className="p-3 flex items-center gap-2">
+              <UserPlusIcon className="h-4 w-4 text-muted-foreground" />
+              <div>
+                <p className="text-xs text-muted-foreground">Created By</p>
+                <p className="text-sm font-medium">{task.assigner?.full_name || '—'}</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-3 flex items-center gap-2">
               <FolderOpen className="h-4 w-4 text-muted-foreground" />
               <div>
                 <p className="text-xs text-muted-foreground">Project</p>
-                <p className="text-sm font-medium">{task.project?.project_name || '—'}</p>
+                <p className="text-sm font-medium cursor-pointer hover:underline" onClick={() => task.project_id && navigate(`/projects/${task.project_id}`)}>
+                  {task.project?.project_name || '—'}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-3 flex items-center gap-2">
+              <CalendarDays className="h-4 w-4 text-muted-foreground" />
+              <div>
+                <p className="text-xs text-muted-foreground">Created</p>
+                <p className="text-sm font-medium">
+                  {task.created_at ? format(new Date(task.created_at), 'MMM d, yyyy') : '—'}
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -174,18 +255,9 @@ const TaskDetail = () => {
               <Calendar className="h-4 w-4 text-muted-foreground" />
               <div>
                 <p className="text-xs text-muted-foreground">Deadline</p>
-                <p className="text-sm font-medium">
+                <p className={`text-sm font-medium ${task.due_date && new Date(task.due_date) < new Date() && task.status !== 'done' ? 'text-destructive' : ''}`}>
                   {task.due_date ? format(new Date(task.due_date), 'MMM d, yyyy') : '—'}
                 </p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-3 flex items-center gap-2">
-              <Clock className="h-4 w-4 text-muted-foreground" />
-              <div>
-                <p className="text-xs text-muted-foreground">Est. Hours</p>
-                <p className="text-sm font-medium">{task.estimated_hours || '—'}</p>
               </div>
             </CardContent>
           </Card>
@@ -199,6 +271,49 @@ const TaskDetail = () => {
             </CardContent>
           </Card>
         </div>
+
+        {/* Notes section */}
+        {task.notes && (
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <FileText className="h-4 w-4 text-muted-foreground" />
+                <span className="text-sm font-medium">Notes</span>
+              </div>
+              <p className="text-sm text-muted-foreground whitespace-pre-wrap">{task.notes}</p>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Time Stats */}
+        {(timeStats.totalHours > 0 || task.estimated_hours) && (
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <Clock className="h-4 w-4 text-muted-foreground" />
+                <span className="text-sm font-medium">Time Tracking</span>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div>
+                  <p className="text-xs text-muted-foreground">Estimated</p>
+                  <p className="text-lg font-semibold">{task.estimated_hours || '—'}h</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Logged</p>
+                  <p className="text-lg font-semibold">{timeStats.totalHours}h</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Billable</p>
+                  <p className="text-lg font-semibold">{timeStats.billableHours}h</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Efficiency</p>
+                  <p className="text-lg font-semibold">{timeStats.efficiency ? `${timeStats.efficiency}%` : '—'}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Dependencies warning */}
         {hasBlockingDeps && (
@@ -288,6 +403,77 @@ const TaskDetail = () => {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Edit Task Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Edit Task</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2 max-h-[60vh] overflow-y-auto">
+            <div>
+              <Label>Title</Label>
+              <Input value={editForm.title} onChange={(e) => setEditForm({ ...editForm, title: e.target.value })} />
+            </div>
+            <div>
+              <Label>Description</Label>
+              <Textarea value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} rows={3} />
+            </div>
+            <div>
+              <Label>Notes</Label>
+              <Textarea value={editForm.notes} onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })} rows={3} placeholder="Internal notes..." />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Due Date</Label>
+                <Input type="datetime-local" value={editForm.due_date} onChange={(e) => setEditForm({ ...editForm, due_date: e.target.value })} />
+              </div>
+              <div>
+                <Label>Priority</Label>
+                <Select value={editForm.priority} onValueChange={(v) => setEditForm({ ...editForm, priority: v as TaskPriority })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="low">Low</SelectItem>
+                    <SelectItem value="medium">Medium</SelectItem>
+                    <SelectItem value="high">High</SelectItem>
+                    <SelectItem value="urgent">Urgent</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Estimated Hours</Label>
+                <Input type="number" step="0.5" value={editForm.estimated_hours} onChange={(e) => setEditForm({ ...editForm, estimated_hours: e.target.value })} />
+              </div>
+              <div>
+                <Label>Owner</Label>
+                <Select value={editForm.owner_id} onValueChange={(v) => setEditForm({ ...editForm, owner_id: v })}>
+                  <SelectTrigger><SelectValue placeholder="Select owner" /></SelectTrigger>
+                  <SelectContent>
+                    {users.map(u => (<SelectItem key={u.id} value={u.id}>{u.full_name}</SelectItem>))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div>
+              <Label>Project</Label>
+              <Select value={editForm.project_id} onValueChange={(v) => setEditForm({ ...editForm, project_id: v })}>
+                <SelectTrigger><SelectValue placeholder="Select project (optional)" /></SelectTrigger>
+                <SelectContent>
+                  {projects.map(p => (<SelectItem key={p.id} value={p.id}>{p.project_name}</SelectItem>))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowEditDialog(false)}>Cancel</Button>
+            <Button onClick={handleSaveEdit} disabled={!editForm.title || updateTask.isPending}>
+              {updateTask.isPending ? 'Saving...' : 'Save Changes'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </MainLayout>
   );
 };

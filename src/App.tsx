@@ -65,6 +65,7 @@ import { AICommandBar } from "./components/ai/AICommandBar";
 import DailyCallingTracker from "./pages/DailyCallingTracker";
 import LeadIntegrations from "./pages/LeadIntegrations";
 import ProspectList from "./pages/ProspectList";
+import ProspectDetailPage from "./pages/ProspectDetailPage";
 import Clients from "./pages/Clients";
 import FounderDashboard from "./pages/founder/FounderDashboard";
 import FounderTeam from "./pages/founder/FounderTeam";
@@ -156,6 +157,7 @@ const App = () => (
                      <Route path="/ai-research" element={<AIResearch />} />
                      <Route path="/prospect-intelligence" element={<ProspectIntelligence />} />
                      <Route path="/prospect-intelligence/:id" element={<ProspectDetail />} />
+                     <Route path="/prospects/:id" element={<ProspectDetailPage />} />
                      <Route path="/prospect-analytics" element={<ProspectAnalytics />} />
                     <Route path="/tasks" element={<Tasks />} />
                     <Route path="/tasks/:id" element={<TaskDetail />} />
