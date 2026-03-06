@@ -70,11 +70,49 @@ export const useTaskDetail = (taskId: string) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('tasks')
-        .select('*, project:projects(project_name, client_id, client:clients(business_name)), owner:profiles!tasks_owner_id_fkey(full_name), assigner:profiles!tasks_assigned_by_fkey(full_name)')
+        .select('*, project:projects(project_name, client_id, client:clients(business_name)), owner:profiles!tasks_owner_id_fkey(full_name)')
         .eq('id', taskId)
         .single();
       if (error) throw error;
-      return data as any;
+
+      // Fetch assigner name separately since there's no FK constraint for assigned_by
+      let assignerName: string | null = null;
+      if (data.assigned_by) {
+        const { data: assignerData } = await supabase
+          .from('profiles')
+          .select('full_name')
+          .eq('id', data.assigned_by)
+          .single();
+        assignerName = assignerData?.full_name || null;
+      }
+
+      // Fetch linked entity details (lead, prospect, etc.)
+      let linkedEntity: { name: string; type: string } | null = null;
+      if (data.linked_entity_type && data.linked_entity_id) {
+        try {
+          if (data.linked_entity_type === 'lead') {
+            const { data: lead } = await supabase
+              .from('leads')
+              .select('business_name')
+              .eq('id', data.linked_entity_id)
+              .single();
+            if (lead) linkedEntity = { name: lead.business_name || 'Unknown Lead', type: 'lead' };
+          } else if (data.linked_entity_type === 'prospect') {
+            const { data: prospect } = await supabase
+              .from('ai_prospects')
+              .select('company_name')
+              .eq('id', data.linked_entity_id)
+              .single();
+            if (prospect) linkedEntity = { name: prospect.company_name || 'Unknown Prospect', type: 'prospect' };
+          } else {
+            linkedEntity = { name: `${data.linked_entity_type} #${data.linked_entity_id.slice(0, 8)}`, type: data.linked_entity_type };
+          }
+        } catch {
+          // Ignore linked entity fetch errors
+        }
+      }
+
+      return { ...data, assigner: assignerName ? { full_name: assignerName } : null, linkedEntity } as any;
     },
     enabled: !!taskId,
   });
