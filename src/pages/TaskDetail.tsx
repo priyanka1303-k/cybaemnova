@@ -239,6 +239,22 @@ const TaskDetail = () => {
               </div>
             </CardContent>
           </Card>
+          {task.linkedEntity && (
+            <Card>
+              <CardContent className="p-3 flex items-center gap-2">
+                <Link2 className="h-4 w-4 text-muted-foreground" />
+                <div>
+                  <p className="text-xs text-muted-foreground capitalize">Linked {task.linkedEntity.type}</p>
+                  <p className="text-sm font-medium cursor-pointer hover:underline" onClick={() => {
+                    if (task.linkedEntity.type === 'lead') navigate(`/leads/${task.linked_entity_id}`);
+                    else if (task.linkedEntity.type === 'prospect') navigate(`/prospects/${task.linked_entity_id}`);
+                  }}>
+                    {task.linkedEntity.name}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
           <Card>
             <CardContent className="p-3 flex items-center gap-2">
               <CalendarDays className="h-4 w-4 text-muted-foreground" />
