@@ -90,7 +90,16 @@ const ProspectList: React.FC = () => {
       prospect.mobile.includes(searchQuery) ||
       prospect.contact_person?.toLowerCase().includes(searchQuery.toLowerCase());
     
-    const matchesStatus = statusFilter === 'all' || prospect.status === statusFilter;
+    let matchesStatus = true;
+    if (statusFilter === 'connected_followup') {
+      matchesStatus = prospect.status === 'connected' || prospect.status === 'callback_scheduled';
+    } else if (statusFilter === 'not_interested') {
+      matchesStatus = prospect.status === 'not_interested' || prospect.status === 'do_not_call';
+    } else if (statusFilter === 'call_attempted') {
+      matchesStatus = prospect.status === 'call_attempted' || prospect.status === 'not_reachable';
+    } else if (statusFilter !== 'all') {
+      matchesStatus = prospect.status === statusFilter;
+    }
     const matchesSource = sourceFilter === 'all' || prospect.source === sourceFilter;
     
     // Priority filter based on AI score
