@@ -20,6 +20,7 @@ import { useUsers } from '@/hooks/useUsers';
 import { useAuth } from '@/contexts/AuthContext';
 import TaskUserAssignment from '@/components/tasks/TaskUserAssignment';
 import { ProspectHistoryDialog } from '@/components/prospects/ProspectHistoryDialog';
+import { EntityComments } from '@/components/shared/EntityComments';
 
 const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   not_called: 'secondary',
