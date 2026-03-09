@@ -17,7 +17,9 @@ import {
   Pencil,
   ClipboardList,
   MessageSquare,
+  Timer,
 } from 'lucide-react';
+import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { formatDate, formatPhone, formatCurrency, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS } from '@/types/crm';
 import StatusBadge from '@/components/common/StatusBadge';
