@@ -43,6 +43,7 @@ export const useTasks = (filters?: {
   linkedEntityType?: string;
   linkedEntityId?: string;
   projectId?: string;
+  ownerId?: string;
 }) => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
