@@ -16,7 +16,9 @@ import {
   Truck,
   ClipboardList,
   Banknote,
+  Timer,
 } from 'lucide-react';
+import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { formatDate, formatPhone, formatCurrency } from '@/lib/formatters';
 import { PAYMENT_STATUS_LABELS } from '@/types/crm';
 import StatusBadge from '@/components/common/StatusBadge';
