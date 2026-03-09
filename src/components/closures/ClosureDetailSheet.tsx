@@ -16,7 +16,9 @@ import {
   Truck,
   ClipboardList,
   Banknote,
+  Timer,
 } from 'lucide-react';
+import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { formatDate, formatPhone, formatCurrency } from '@/lib/formatters';
 import { PAYMENT_STATUS_LABELS } from '@/types/crm';
 import StatusBadge from '@/components/common/StatusBadge';
@@ -86,7 +88,7 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
           )}
 
           <Tabs defaultValue="details">
-            <TabsList className={`grid w-full ${hideFinance ? 'grid-cols-3' : 'grid-cols-8'}`}>
+            <TabsList className={`grid w-full ${hideFinance ? 'grid-cols-4' : 'grid-cols-9'}`}>
               <TabsTrigger value="details">Details</TabsTrigger>
               <TabsTrigger value="ai-coach">AI Coach</TabsTrigger>
               {!hideFinance && <TabsTrigger value="payments">Payments</TabsTrigger>}
@@ -94,8 +96,18 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
               {!hideFinance && <TabsTrigger value="proformas">Proformas</TabsTrigger>}
               {!hideFinance && <TabsTrigger value="invoices">Invoice</TabsTrigger>}
               {!hideFinance && <TabsTrigger value="sop">SOP</TabsTrigger>}
+              <TabsTrigger value="time"><Timer className="h-3 w-3 mr-1" />Time</TabsTrigger>
               <TabsTrigger value="chat">Chat</TabsTrigger>
             </TabsList>
+
+            <TabsContent value="time" className="mt-4">
+              <EntityTimeTracker
+                entityType="deal"
+                entityId={closure.id}
+                entityName={`Deal #${closure.deal_number} - ${closure.business_name}`}
+                projectId={closure.project_id}
+              />
+            </TabsContent>
 
             <TabsContent value="ai-coach" className="mt-4">
               <AIDealCoach closure={closure} />

@@ -17,7 +17,9 @@ import {
   Pencil,
   ClipboardList,
   MessageSquare,
+  Timer,
 } from 'lucide-react';
+import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { formatDate, formatPhone, formatCurrency, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS } from '@/types/crm';
 import StatusBadge from '@/components/common/StatusBadge';
@@ -102,12 +104,23 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
           </div>
 
           <Tabs defaultValue="details">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-5">
               <TabsTrigger value="details">Details</TabsTrigger>
               <TabsTrigger value="tasks">Tasks</TabsTrigger>
+              <TabsTrigger value="time">
+                <Timer className="h-3 w-3 mr-1" />Time
+              </TabsTrigger>
               <TabsTrigger value="comments">Comments</TabsTrigger>
               <TabsTrigger value="history">History</TabsTrigger>
             </TabsList>
+
+            <TabsContent value="time" className="mt-4">
+              <EntityTimeTracker
+                entityType="lead"
+                entityId={lead.id}
+                entityName={`Lead #${lead.lead_number} - ${lead.business_name}`}
+              />
+            </TabsContent>
 
             <TabsContent value="details" className="space-y-4 mt-4">
               {/* Business Info */}

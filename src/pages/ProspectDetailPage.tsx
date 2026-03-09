@@ -12,8 +12,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import {
   ArrowLeft, Building2, Phone, Mail, MapPin, Calendar, User, Edit, UserCheck,
-  Clock, FileText, MessageSquare, Activity,
+  Clock, FileText, MessageSquare, Activity, Timer,
 } from 'lucide-react';
+import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useProspects, PROSPECT_STATUS_LABELS, type ProspectStatus } from '@/hooks/useProspects';
 import { useUsers } from '@/hooks/useUsers';
@@ -246,9 +247,20 @@ const ProspectDetailPage: React.FC = () => {
           <TabsList>
             <TabsTrigger value="details">Details</TabsTrigger>
             <TabsTrigger value="history">Call History</TabsTrigger>
+            <TabsTrigger value="time" className="gap-1"><Timer className="h-3 w-3" />Time</TabsTrigger>
             <TabsTrigger value="comments">Comments</TabsTrigger>
             <TabsTrigger value="activity">Activity</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="time">
+            {prospect && (
+              <EntityTimeTracker
+                entityType="prospect"
+                entityId={prospect.id}
+                entityName={`${prospect.business_name}`}
+              />
+            )}
+          </TabsContent>
 
           <TabsContent value="details">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
