@@ -12,8 +12,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import {
   ArrowLeft, Building2, Phone, Mail, MapPin, Calendar, User, Edit, UserCheck,
-  Clock, FileText, MessageSquare, Activity,
+  Clock, FileText, MessageSquare, Activity, Timer,
 } from 'lucide-react';
+import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useProspects, PROSPECT_STATUS_LABELS, type ProspectStatus } from '@/hooks/useProspects';
 import { useUsers } from '@/hooks/useUsers';
