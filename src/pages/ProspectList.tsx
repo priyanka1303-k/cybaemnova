@@ -26,6 +26,7 @@ import {
   Filter,
   X,
 } from 'lucide-react';
+import { StatusFilterBar } from '@/components/common/StatusFilterBar';
 import { useCallLists, useProspects, PROSPECT_STATUS_LABELS, type ProspectSource } from '@/hooks/useProspects';
 import { CreateCallListDialog } from '@/components/prospects/CreateCallListDialog';
 import { AddProspectDialog } from '@/components/prospects/AddProspectDialog';
@@ -89,7 +90,16 @@ const ProspectList: React.FC = () => {
       prospect.mobile.includes(searchQuery) ||
       prospect.contact_person?.toLowerCase().includes(searchQuery.toLowerCase());
     
-    const matchesStatus = statusFilter === 'all' || prospect.status === statusFilter;
+    let matchesStatus = true;
+    if (statusFilter === 'connected_followup') {
+      matchesStatus = prospect.status === 'connected' || prospect.status === 'callback_scheduled';
+    } else if (statusFilter === 'not_interested') {
+      matchesStatus = prospect.status === 'not_interested' || prospect.status === 'do_not_call';
+    } else if (statusFilter === 'call_attempted') {
+      matchesStatus = prospect.status === 'call_attempted' || prospect.status === 'not_reachable';
+    } else if (statusFilter !== 'all') {
+      matchesStatus = prospect.status === statusFilter;
+    }
     const matchesSource = sourceFilter === 'all' || prospect.source === sourceFilter;
     
     // Priority filter based on AI score
@@ -209,6 +219,21 @@ const ProspectList: React.FC = () => {
           </TabsList>
 
           <TabsContent value="prospects" className="space-y-4">
+            {/* Status Filter Bar */}
+            <StatusFilterBar
+              options={[
+                { value: 'all', label: 'All', count: prospects.length },
+                { value: 'not_called', label: 'New - Not Called', count: prospects.filter(p => p.status === 'not_called').length },
+                { value: 'connected_followup', label: 'Connected - Follow-up Needed', count: prospects.filter(p => p.status === 'connected' || p.status === 'callback_scheduled').length },
+                { value: 'interested', label: 'Interested', count: prospects.filter(p => p.status === 'interested').length },
+                { value: 'converted_to_lead', label: 'Converted to Lead', count: prospects.filter(p => p.status === 'converted_to_lead').length },
+                { value: 'not_interested', label: 'Not Interested', count: prospects.filter(p => p.status === 'not_interested' || p.status === 'do_not_call').length },
+                { value: 'call_attempted', label: 'Call Attempted', count: prospects.filter(p => p.status === 'call_attempted' || p.status === 'not_reachable').length },
+              ]}
+              value={statusFilter}
+              onChange={setStatusFilter}
+            />
+
             {/* Filters */}
             <Card>
               <CardContent className="p-4 space-y-3">
@@ -225,17 +250,6 @@ const ProspectList: React.FC = () => {
                       />
                     </div>
                   </div>
-                  <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="w-[160px]">
-                      <SelectValue placeholder="All Statuses" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Statuses</SelectItem>
-                      {Object.entries(PROSPECT_STATUS_LABELS).map(([value, label]) => (
-                        <SelectItem key={value} value={value}>{label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
                   <Select value={sourceFilter} onValueChange={setSourceFilter}>
                     <SelectTrigger className="w-[160px]">
                       <SelectValue placeholder="All Sources" />

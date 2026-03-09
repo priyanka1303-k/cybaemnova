@@ -22,6 +22,7 @@ import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatPhone, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS, CLIENT_CATEGORY_LABELS } from '@/types/crm';
 import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2, Brain, Sparkles, UserPlus } from 'lucide-react';
+import { StatusFilterBar } from '@/components/common/StatusFilterBar';
 import AddLeadDialog from '@/components/leads/AddLeadDialog';
 import EditLeadDialog from '@/components/leads/EditLeadDialog';
 import ConvertToClosureDialog from '@/components/leads/ConvertToClosureDialog';
@@ -52,6 +53,7 @@ const Leads: React.FC = () => {
   const [isMoving, setIsMoving] = useState(false);
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
   const [showAIView, setShowAIView] = useState(true);
+  const [statusTabFilter, setStatusTabFilter] = useState<string>('all');
 
   // Fetch AI prospect data for leads that have prospect_id
   const prospectIds = useMemo(() => {
@@ -230,9 +232,23 @@ const Leads: React.FC = () => {
     } else if (smartFilterType === 'customer_not_responding') {
       data = data.filter((l: any) => l.call_status === 'customer_not_responding');
     }
-    
+    // Apply status tab filter
+    if (statusTabFilter === 'new_not_contacted') {
+      data = data.filter((l: any) => l.call_status === 'new' || l.call_status === 'not_connected');
+    } else if (statusTabFilter === 'connected_followup') {
+      data = data.filter((l: any) => l.call_status === 'contacted' || l.call_status === 'follow_up');
+    } else if (statusTabFilter === 'qualified_proposal') {
+      data = data.filter((l: any) => l.call_status === 'qualified' || l.call_status === 'proposal_sent');
+    } else if (statusTabFilter === 'negotiation') {
+      data = data.filter((l: any) => l.call_status === 'negotiation' || l.call_status === 'interested');
+    } else if (statusTabFilter === 'closed_won') {
+      data = data.filter((l: any) => l.call_status === 'won');
+    } else if (statusTabFilter === 'not_interested') {
+      data = data.filter((l: any) => l.call_status === 'not_interested' || l.call_status === 'lost' || l.call_status === 'customer_not_responding');
+    }
+
     return filters.paginateData(data) as any[];
-  }, [leads, filters, smartFilterType]);
+  }, [leads, filters, smartFilterType, statusTabFilter]);
 
   const totalFiltered = useMemo(() => {
     if (!leads) return 0;
@@ -349,6 +365,23 @@ const Leads: React.FC = () => {
           </TooltipProvider>
           {!isPartner && <AddLeadDialog />}
         </div>
+      </div>
+
+      {/* Status Tab Filter Bar */}
+      <div className="mb-2">
+        <StatusFilterBar
+          options={[
+            { value: 'all', label: 'All', count: leads?.length || 0 },
+            { value: 'new_not_contacted', label: 'New - Not Contacted', count: leads?.filter((l: any) => l.call_status === 'new' || l.call_status === 'not_connected').length || 0 },
+            { value: 'connected_followup', label: 'Connected - Follow-up Needed', count: leads?.filter((l: any) => l.call_status === 'contacted' || l.call_status === 'follow_up').length || 0 },
+            { value: 'qualified_proposal', label: 'Qualified - Proposal Sent', count: leads?.filter((l: any) => l.call_status === 'qualified' || l.call_status === 'proposal_sent').length || 0 },
+            { value: 'negotiation', label: 'Negotiation / In Discussion', count: leads?.filter((l: any) => l.call_status === 'negotiation' || l.call_status === 'interested').length || 0 },
+            { value: 'closed_won', label: 'Closed / Won', count: leads?.filter((l: any) => l.call_status === 'won').length || 0 },
+            { value: 'not_interested', label: 'Not Interested', count: leads?.filter((l: any) => l.call_status === 'not_interested' || l.call_status === 'lost' || l.call_status === 'customer_not_responding').length || 0 },
+          ]}
+          value={statusTabFilter}
+          onChange={setStatusTabFilter}
+        />
       </div>
 
       {/* Smart Filters */}
