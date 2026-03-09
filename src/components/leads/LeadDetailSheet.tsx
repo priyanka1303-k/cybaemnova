@@ -237,6 +237,10 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               />
             </TabsContent>
 
+            <TabsContent value="comments" className="mt-4">
+              <EntityComments entityType="lead" entityId={lead.id} />
+            </TabsContent>
+
             <TabsContent value="history" className="mt-4">
               <Card>
                 <CardContent className="py-8 text-center text-muted-foreground">
