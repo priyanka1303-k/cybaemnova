@@ -15,6 +15,7 @@ import {
   Pencil,
   Truck,
   ClipboardList,
+  Banknote,
 } from 'lucide-react';
 import { formatDate, formatPhone, formatCurrency } from '@/lib/formatters';
 import { PAYMENT_STATUS_LABELS } from '@/types/crm';
