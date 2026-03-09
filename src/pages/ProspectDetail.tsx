@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useIntelligenceProspects, useProspectSignals } from '@/hooks/useIntelligenceProspects';
+import { EntityComments } from '@/components/shared/EntityComments';
 import { IntentBadge, AccountHeatMeter } from '@/components/intelligence/IntentComponents';
 import { ProspectTierBadge } from '@/components/intelligence/ProspectTierBadge';
 import { EnrichmentStatusPanel } from '@/components/intelligence/EnrichmentStatusPanel';
@@ -127,11 +128,12 @@ const ProspectDetail: React.FC = () => {
 
         {/* Tabbed Content */}
         <Tabs defaultValue="profile" className="space-y-4">
-          <TabsList className="grid grid-cols-5 w-full max-w-2xl">
+          <TabsList className="grid grid-cols-6 w-full max-w-3xl">
             <TabsTrigger value="profile">Company</TabsTrigger>
             <TabsTrigger value="tech">Tech Stack</TabsTrigger>
             <TabsTrigger value="signals">Signals</TabsTrigger>
             <TabsTrigger value="ai">AI Insights</TabsTrigger>
+            <TabsTrigger value="comments">Comments</TabsTrigger>
             <TabsTrigger value="enrichment">Enrichment</TabsTrigger>
           </TabsList>
 
@@ -320,6 +322,11 @@ const ProspectDetail: React.FC = () => {
                 </Card>
               )}
             </div>
+          </TabsContent>
+
+          {/* Comments */}
+          <TabsContent value="comments">
+            <EntityComments entityType="prospect" entityId={prospect.id} />
           </TabsContent>
 
           {/* Enrichment */}

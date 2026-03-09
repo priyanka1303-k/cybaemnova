@@ -20,6 +20,7 @@ import { useUsers } from '@/hooks/useUsers';
 import { useAuth } from '@/contexts/AuthContext';
 import TaskUserAssignment from '@/components/tasks/TaskUserAssignment';
 import { ProspectHistoryDialog } from '@/components/prospects/ProspectHistoryDialog';
+import { EntityComments } from '@/components/shared/EntityComments';
 
 const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   not_called: 'secondary',
@@ -245,6 +246,7 @@ const ProspectDetailPage: React.FC = () => {
           <TabsList>
             <TabsTrigger value="details">Details</TabsTrigger>
             <TabsTrigger value="history">Call History</TabsTrigger>
+            <TabsTrigger value="comments">Comments</TabsTrigger>
             <TabsTrigger value="activity">Activity</TabsTrigger>
           </TabsList>
 
@@ -390,6 +392,10 @@ const ProspectDetailPage: React.FC = () => {
                 </Button>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="comments">
+            <EntityComments entityType="prospect" entityId={prospect.id} />
           </TabsContent>
 
           <TabsContent value="activity">

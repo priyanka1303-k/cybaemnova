@@ -16,6 +16,7 @@ import {
   ArrowRightCircle,
   Pencil,
   ClipboardList,
+  MessageSquare,
 } from 'lucide-react';
 import { formatDate, formatPhone, formatCurrency, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS } from '@/types/crm';
@@ -23,6 +24,7 @@ import StatusBadge from '@/components/common/StatusBadge';
 import { getCallStatusVariant } from '@/lib/statusUtils';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
 import LeadTasksPanel from './LeadTasksPanel';
+import { EntityComments } from '@/components/shared/EntityComments';
 
 interface LeadDetailSheetProps {
   lead: any;
@@ -100,9 +102,10 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
           </div>
 
           <Tabs defaultValue="details">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="details">Details</TabsTrigger>
               <TabsTrigger value="tasks">Tasks</TabsTrigger>
+              <TabsTrigger value="comments">Comments</TabsTrigger>
               <TabsTrigger value="history">History</TabsTrigger>
             </TabsList>
 
@@ -232,6 +235,10 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                 leadId={lead.id}
                 leadName={`Lead #${lead.lead_number}: ${lead.business_name}`}
               />
+            </TabsContent>
+
+            <TabsContent value="comments" className="mt-4">
+              <EntityComments entityType="lead" entityId={lead.id} />
             </TabsContent>
 
             <TabsContent value="history" className="mt-4">
