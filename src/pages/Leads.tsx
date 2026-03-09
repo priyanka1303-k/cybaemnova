@@ -22,6 +22,7 @@ import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatPhone, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS, CLIENT_CATEGORY_LABELS } from '@/types/crm';
 import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2, Brain, Sparkles, UserPlus } from 'lucide-react';
+import { StatusFilterBar } from '@/components/common/StatusFilterBar';
 import AddLeadDialog from '@/components/leads/AddLeadDialog';
 import EditLeadDialog from '@/components/leads/EditLeadDialog';
 import ConvertToClosureDialog from '@/components/leads/ConvertToClosureDialog';
