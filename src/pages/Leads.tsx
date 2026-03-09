@@ -154,6 +154,15 @@ const Leads: React.FC = () => {
       options: profiles.map((p: any) => ({ value: p.id, label: p.full_name || p.id })),
     },
     {
+      field: '_assigned_user',
+      label: 'Assigned User',
+      type: 'select',
+      options: [
+        { value: '_unassigned', label: 'Unassigned' },
+        ...profiles.map((p: any) => ({ value: p.id, label: p.full_name || p.id })),
+      ],
+    },
+    {
       field: 'city',
       label: 'City',
       type: 'text',
@@ -192,6 +201,21 @@ const Leads: React.FC = () => {
   const filteredLeads = useMemo(() => {
     if (!leads) return [];
     let data = filters.filterData(leads as any[]) as any[];
+
+    // Apply assigned user filter (custom logic using lead_assignments junction table)
+    const assignedUserFilter = filters.state.filters.find(f => f.field === '_assigned_user');
+    if (assignedUserFilter) {
+      const filterValue = String(assignedUserFilter.value);
+      if (filterValue === '_unassigned') {
+        data = data.filter((l: any) => isUnassigned(l.id));
+      } else {
+        // Show leads where this user is in lead_assignments
+        const leadsForUser = new Set(
+          leadAssignments.filter((a: any) => a.user_id === filterValue).map((a: any) => a.lead_id)
+        );
+        data = data.filter((l: any) => leadsForUser.has(l.id));
+      }
+    }
     
     // Apply smart filter
     if (smartFilterType === 'hot') {

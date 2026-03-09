@@ -59,10 +59,16 @@ const Tasks = () => {
     return f ? String(f.value) : undefined;
   }, [filters.state.filters]);
 
+  const ownerFilter = useMemo(() => {
+    const f = filters.state.filters.find(f => f.field === 'owner_id');
+    return f ? String(f.value) : undefined;
+  }, [filters.state.filters]);
+
   const { tasks, isLoading, createTask, updateTask, taskStats } = useTasks({
     status: statusFilter,
     priority: priorityFilter,
     projectId: projectFilter,
+    ownerId: ownerFilter,
   });
   const { users, activeUsers } = useUsers();
   const { projects } = useProjects();

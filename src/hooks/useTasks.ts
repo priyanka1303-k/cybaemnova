@@ -43,6 +43,7 @@ export const useTasks = (filters?: {
   linkedEntityType?: string;
   linkedEntityId?: string;
   projectId?: string;
+  ownerId?: string;
 }) => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -71,6 +72,9 @@ export const useTasks = (filters?: {
       }
       if (filters?.projectId) {
         query = query.eq('project_id', filters.projectId);
+      }
+      if (filters?.ownerId) {
+        query = query.eq('owner_id', filters.ownerId);
       }
 
       const { data, error } = await query;
