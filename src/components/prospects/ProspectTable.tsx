@@ -237,7 +237,6 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
   const confirmConversion = async () => {
     if (selectedProspect) {
       await convertToLead.mutateAsync(selectedProspect.id);
-      setShowConvertDialog(false);
       setSelectedProspect(null);
     }
   };
