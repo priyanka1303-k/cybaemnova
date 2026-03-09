@@ -154,6 +154,15 @@ const Leads: React.FC = () => {
       options: profiles.map((p: any) => ({ value: p.id, label: p.full_name || p.id })),
     },
     {
+      field: '_assigned_user',
+      label: 'Assigned User',
+      type: 'select',
+      options: [
+        { value: '_unassigned', label: 'Unassigned' },
+        ...profiles.map((p: any) => ({ value: p.id, label: p.full_name || p.id })),
+      ],
+    },
+    {
       field: 'city',
       label: 'City',
       type: 'text',
