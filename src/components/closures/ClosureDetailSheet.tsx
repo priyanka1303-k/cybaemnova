@@ -101,6 +101,14 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
               <AIDealCoach closure={closure} />
             </TabsContent>
 
+            <TabsContent value="payments" className="mt-4">
+              <PaymentMilestonesCard
+                closureId={closure.id}
+                dealAmount={closure.amount}
+                hideFinance={hideFinance}
+              />
+            </TabsContent>
+
             <TabsContent value="details" className="space-y-4 mt-4">
               {/* Business Info */}
               <Card>
