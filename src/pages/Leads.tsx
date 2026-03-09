@@ -232,9 +232,23 @@ const Leads: React.FC = () => {
     } else if (smartFilterType === 'customer_not_responding') {
       data = data.filter((l: any) => l.call_status === 'customer_not_responding');
     }
-    
+    // Apply status tab filter
+    if (statusTabFilter === 'new_not_contacted') {
+      data = data.filter((l: any) => l.call_status === 'new' || l.call_status === 'not_connected');
+    } else if (statusTabFilter === 'connected_followup') {
+      data = data.filter((l: any) => l.call_status === 'contacted' || l.call_status === 'follow_up');
+    } else if (statusTabFilter === 'qualified_proposal') {
+      data = data.filter((l: any) => l.call_status === 'qualified' || l.call_status === 'proposal_sent');
+    } else if (statusTabFilter === 'negotiation') {
+      data = data.filter((l: any) => l.call_status === 'negotiation' || l.call_status === 'interested');
+    } else if (statusTabFilter === 'closed_won') {
+      data = data.filter((l: any) => l.call_status === 'won');
+    } else if (statusTabFilter === 'not_interested') {
+      data = data.filter((l: any) => l.call_status === 'not_interested' || l.call_status === 'lost' || l.call_status === 'customer_not_responding');
+    }
+
     return filters.paginateData(data) as any[];
-  }, [leads, filters, smartFilterType]);
+  }, [leads, filters, smartFilterType, statusTabFilter]);
 
   const totalFiltered = useMemo(() => {
     if (!leads) return 0;
