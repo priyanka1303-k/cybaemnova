@@ -642,27 +642,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
         </DialogContent>
       </Dialog>
 
-      {/* Convert Confirmation */}
-      <AlertDialog open={showConvertDialog} onOpenChange={setShowConvertDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Convert to Lead</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to convert "{selectedProspect?.business_name}" to a lead?
-              This will create a new lead with the prospect's details and lock this prospect.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction 
-              onClick={confirmConversion}
-              disabled={convertToLead.isPending}
-            >
-              {convertToLead.isPending ? 'Converting...' : 'Convert to Lead'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Convert dialog removed - conversion is now instant */}
 
       {/* Delete Confirmation */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
