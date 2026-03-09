@@ -86,13 +86,14 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
           )}
 
           <Tabs defaultValue="details">
-            <TabsList className={`grid w-full ${hideFinance ? 'grid-cols-3' : 'grid-cols-7'}`}>
+            <TabsList className={`grid w-full ${hideFinance ? 'grid-cols-3' : 'grid-cols-8'}`}>
               <TabsTrigger value="details">Details</TabsTrigger>
               <TabsTrigger value="ai-coach">AI Coach</TabsTrigger>
-              {!hideFinance && <TabsTrigger value="quotations">Quotations</TabsTrigger>}
+              {!hideFinance && <TabsTrigger value="payments">Payments</TabsTrigger>}
+              {!hideFinance && <TabsTrigger value="quotations">Quotes</TabsTrigger>}
               {!hideFinance && <TabsTrigger value="proformas">Proformas</TabsTrigger>}
               {!hideFinance && <TabsTrigger value="invoices">Invoice</TabsTrigger>}
-              {!hideFinance && <TabsTrigger value="sop">Billing SOP</TabsTrigger>}
+              {!hideFinance && <TabsTrigger value="sop">SOP</TabsTrigger>}
               <TabsTrigger value="chat">Chat</TabsTrigger>
             </TabsList>
 
