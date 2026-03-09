@@ -24,6 +24,7 @@ import StatusBadge from '@/components/common/StatusBadge';
 import { getCallStatusVariant } from '@/lib/statusUtils';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
 import LeadTasksPanel from './LeadTasksPanel';
+import { EntityComments } from '@/components/shared/EntityComments';
 
 interface LeadDetailSheetProps {
   lead: any;
