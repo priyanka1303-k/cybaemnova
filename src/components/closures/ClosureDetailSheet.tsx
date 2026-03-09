@@ -15,6 +15,7 @@ import {
   Pencil,
   Truck,
   ClipboardList,
+  Banknote,
 } from 'lucide-react';
 import { formatDate, formatPhone, formatCurrency } from '@/lib/formatters';
 import { PAYMENT_STATUS_LABELS } from '@/types/crm';
@@ -26,6 +27,7 @@ import BillingSopChecklist from '@/components/quotations/BillingSopChecklist';
 import PaymentDialog from '@/components/payments/PaymentDialog';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
 import EntityChatPanel from '@/components/chat/EntityChatPanel';
+import { PaymentMilestonesCard } from '@/components/payments/PaymentMilestonesCard';
 
 interface ClosureDetailSheetProps {
   closure: any;
@@ -84,18 +86,27 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
           )}
 
           <Tabs defaultValue="details">
-            <TabsList className={`grid w-full ${hideFinance ? 'grid-cols-3' : 'grid-cols-7'}`}>
+            <TabsList className={`grid w-full ${hideFinance ? 'grid-cols-3' : 'grid-cols-8'}`}>
               <TabsTrigger value="details">Details</TabsTrigger>
               <TabsTrigger value="ai-coach">AI Coach</TabsTrigger>
-              {!hideFinance && <TabsTrigger value="quotations">Quotations</TabsTrigger>}
+              {!hideFinance && <TabsTrigger value="payments">Payments</TabsTrigger>}
+              {!hideFinance && <TabsTrigger value="quotations">Quotes</TabsTrigger>}
               {!hideFinance && <TabsTrigger value="proformas">Proformas</TabsTrigger>}
               {!hideFinance && <TabsTrigger value="invoices">Invoice</TabsTrigger>}
-              {!hideFinance && <TabsTrigger value="sop">Billing SOP</TabsTrigger>}
+              {!hideFinance && <TabsTrigger value="sop">SOP</TabsTrigger>}
               <TabsTrigger value="chat">Chat</TabsTrigger>
             </TabsList>
 
             <TabsContent value="ai-coach" className="mt-4">
               <AIDealCoach closure={closure} />
+            </TabsContent>
+
+            <TabsContent value="payments" className="mt-4">
+              <PaymentMilestonesCard
+                closureId={closure.id}
+                dealAmount={closure.amount}
+                hideFinance={hideFinance}
+              />
             </TabsContent>
 
             <TabsContent value="details" className="space-y-4 mt-4">
