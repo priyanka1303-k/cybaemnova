@@ -394,6 +394,10 @@ const ProspectDetailPage: React.FC = () => {
             </Card>
           </TabsContent>
 
+          <TabsContent value="comments">
+            <EntityComments entityType="prospect" entityId={prospect.id} />
+          </TabsContent>
+
           <TabsContent value="activity">
             <Card>
               <CardContent className="p-6">
