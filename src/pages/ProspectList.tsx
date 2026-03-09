@@ -26,6 +26,7 @@ import {
   Filter,
   X,
 } from 'lucide-react';
+import { StatusFilterBar } from '@/components/common/StatusFilterBar';
 import { useCallLists, useProspects, PROSPECT_STATUS_LABELS, type ProspectSource } from '@/hooks/useProspects';
 import { CreateCallListDialog } from '@/components/prospects/CreateCallListDialog';
 import { AddProspectDialog } from '@/components/prospects/AddProspectDialog';
