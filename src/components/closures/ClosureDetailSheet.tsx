@@ -27,6 +27,7 @@ import BillingSopChecklist from '@/components/quotations/BillingSopChecklist';
 import PaymentDialog from '@/components/payments/PaymentDialog';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
 import EntityChatPanel from '@/components/chat/EntityChatPanel';
+import { PaymentMilestonesCard } from '@/components/payments/PaymentMilestonesCard';
 
 interface ClosureDetailSheetProps {
   closure: any;
