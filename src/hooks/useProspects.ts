@@ -267,8 +267,11 @@ export const useProspects = (callListId?: string) => {
       if (role === 'lead_partner' && user?.id) {
         query = query.eq('created_by_user_id', user.id);
       }
-      // Sales executive: see assigned + AI-discovered unassigned (RLS handles this)
-      // Admin/branch_manager: see all (RLS handles this)
+      // Sales executive: see only assigned prospects or ones they created
+      else if (role === 'sales_executive' && user?.id) {
+        query = query.or(`assigned_sales_executive_id.eq.${user.id},created_by_user_id.eq.${user.id}`);
+      }
+      // Admin/branch_manager/sales_manager/tenant_admin: see all (RLS handles this)
 
       const { data, error } = await query;
       if (error) throw error;
