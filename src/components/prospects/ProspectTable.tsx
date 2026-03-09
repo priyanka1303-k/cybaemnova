@@ -205,9 +205,8 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
     setShowHistoryDialog(true);
   };
 
-  const handleConvertToLead = (prospect: Prospect) => {
-    setSelectedProspect(prospect);
-    setShowConvertDialog(true);
+  const handleConvertToLead = async (prospect: Prospect) => {
+    await convertToLead.mutateAsync(prospect.id);
   };
 
   const handleEditProspect = (prospect: Prospect) => {
