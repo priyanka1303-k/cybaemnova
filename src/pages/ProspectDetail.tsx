@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useIntelligenceProspects, useProspectSignals } from '@/hooks/useIntelligenceProspects';
+import { EntityComments } from '@/components/shared/EntityComments';
 import { IntentBadge, AccountHeatMeter } from '@/components/intelligence/IntentComponents';
 import { ProspectTierBadge } from '@/components/intelligence/ProspectTierBadge';
 import { EnrichmentStatusPanel } from '@/components/intelligence/EnrichmentStatusPanel';
