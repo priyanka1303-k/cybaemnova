@@ -53,6 +53,7 @@ const Leads: React.FC = () => {
   const [isMoving, setIsMoving] = useState(false);
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
   const [showAIView, setShowAIView] = useState(true);
+  const [statusTabFilter, setStatusTabFilter] = useState<string>('all');
 
   // Fetch AI prospect data for leads that have prospect_id
   const prospectIds = useMemo(() => {
