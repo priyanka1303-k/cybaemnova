@@ -324,6 +324,11 @@ const ProspectDetail: React.FC = () => {
             </div>
           </TabsContent>
 
+          {/* Comments */}
+          <TabsContent value="comments">
+            <EntityComments entityType="prospect" entityId={prospect.id} />
+          </TabsContent>
+
           {/* Enrichment */}
           <TabsContent value="enrichment">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
