@@ -123,7 +123,7 @@ const Sidebar: React.FC = () => {
   const isMobile = useIsMobile();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) => location.pathname === path || (path !== '/hr' && location.pathname.startsWith(path + '/')) || (path.startsWith('/hr') && location.pathname === path);
 
   const isItemVisible = (item: NavItem): boolean => {
     if (role === 'admin' || role === 'tenant_admin' || role === 'founder') return true;
