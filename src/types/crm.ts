@@ -12,7 +12,7 @@ export type LeadSource = 'google_ads' | 'meta' | 'telecalling' | 'whatsapp' | 'r
 
 export type ClientCategory = 'local_service' | 'clinic' | 'real_estate' | 'restaurant' | 'coaching' | 'manufacturer';
 
-export type CallStatus = 'new' | 'not_connected' | 'contacted' | 'interested' | 'not_interested' | 'qualified' | 'follow_up' | 'proposal_sent' | 'negotiation' | 'won' | 'lost' | 'customer_not_responding';
+export type CallStatus = 'new' | 'not_connected' | 'contacted' | 'interested' | 'not_interested' | 'qualified' | 'follow_up' | 'proposal_sent' | 'negotiation' | 'won' | 'lost' | 'customer_not_responding' | 'requirement_discussion' | 'proposal_required' | 'converted_to_deal';
 
 export type PaymentStatus = 'pending' | 'partial' | 'paid';
 
