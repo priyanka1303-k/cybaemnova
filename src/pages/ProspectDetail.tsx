@@ -39,7 +39,7 @@ const ProspectDetail: React.FC = () => {
         <div className="text-center py-20">
           <Building2 className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
           <h2 className="text-lg font-semibold mb-2">Prospect Not Found</h2>
-          <Button variant="outline" onClick={() => navigate('/prospect-intelligence')}>
+          <Button variant="outline" onClick={() => navigate(-1)}>
             <ArrowLeft className="w-4 h-4 mr-2" /> Back to Prospects
           </Button>
         </div>
