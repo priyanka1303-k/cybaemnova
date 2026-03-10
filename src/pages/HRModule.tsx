@@ -28,7 +28,8 @@ import { cn } from '@/lib/utils';
 
 const routeToTab: Record<string, string> = {
   '/hr': 'dashboard', '/hr/openings': 'openings', '/hr/candidates': 'candidates',
-  '/hr/interviews': 'interviews', '/hr/onboarding': 'onboarding', '/hr/employees': 'employees',
+  '/hr/interviews': 'interviews', '/hr/offers': 'offers', '/hr/onboarding': 'onboarding',
+  '/hr/employees': 'employees', '/hr/pipeline': 'pipeline',
 };
 const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).map(([k, v]) => [v, k]));
 

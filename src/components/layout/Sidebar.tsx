@@ -62,12 +62,14 @@ const navGroups: NavGroup[] = [
     label: 'HR & People',
     icon: UserPlus,
     items: [
-      { path: '/hr', label: 'HR Dashboard', icon: BarChart3, moduleKey: 'settings' },
-      { path: '/hr/openings', label: 'Job Openings', icon: Briefcase, moduleKey: 'settings' },
-      { path: '/hr/candidates', label: 'Candidates', icon: Users, moduleKey: 'settings' },
-      { path: '/hr/interviews', label: 'Interviews', icon: Clock, moduleKey: 'settings' },
-      { path: '/hr/onboarding', label: 'Onboarding', icon: ClipboardCheck, moduleKey: 'settings' },
-      { path: '/hr/employees', label: 'Employees', icon: Contact, moduleKey: 'settings' },
+      { path: '/hr', label: 'HR Dashboard', icon: BarChart3, moduleKey: 'hr' },
+      { path: '/hr/openings', label: 'Job Openings', icon: Briefcase, moduleKey: 'hr' },
+      { path: '/hr/candidates', label: 'Candidates', icon: Users, moduleKey: 'hr' },
+      { path: '/hr/interviews', label: 'Interviews', icon: Clock, moduleKey: 'hr' },
+      { path: '/hr/offers', label: 'Offers', icon: FileText, moduleKey: 'hr' },
+      { path: '/hr/onboarding', label: 'Onboarding', icon: ClipboardCheck, moduleKey: 'hr' },
+      { path: '/hr/employees', label: 'Employees', icon: Contact, moduleKey: 'hr' },
+      { path: '/hr/pipeline', label: 'Pipeline', icon: TrendingUp, moduleKey: 'hr' },
     ],
   },
   {
@@ -101,7 +103,7 @@ const navGroups: NavGroup[] = [
 const allNavItems: NavItem[] = navGroups.flatMap(g => g.items);
 
 const defaultNavByRole: Record<string, string[]> = {
-  admin: ['/dashboard', ...allNavItems.map(i => i.path)],
+  admin: ['/dashboard', ...allNavItems.map(i => i.path), '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline'],
   branch_manager: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory'],
   delivery: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory'],
   delivery_manager: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory', '/documents'],
@@ -125,8 +127,12 @@ const Sidebar: React.FC = () => {
 
   const isActive = (path: string) => location.pathname === path || (path !== '/hr' && location.pathname.startsWith(path + '/')) || (path.startsWith('/hr') && location.pathname === path);
 
+  const isHRRole = role === 'admin' || role === 'tenant_admin' || role === 'founder';
+
   const isItemVisible = (item: NavItem): boolean => {
     if (role === 'admin' || role === 'tenant_admin' || role === 'founder') return true;
+    // HR module access - only admin, tenant_admin, founder for now
+    if (item.moduleKey === 'hr') return isHRRole;
     if (role === 'lead_partner') return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
     // Finance roles can see reports and financial modules
     if (item.path === '/reports' && (role === 'finance' || role === 'accounts')) return true;
