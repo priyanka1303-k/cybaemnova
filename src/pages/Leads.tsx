@@ -372,12 +372,14 @@ const Leads: React.FC = () => {
         <StatusFilterBar
           options={[
             { value: 'all', label: 'All', count: leads?.length || 0 },
-            { value: 'new_not_contacted', label: 'New - Not Contacted', count: leads?.filter((l: any) => l.call_status === 'new' || l.call_status === 'not_connected').length || 0 },
-            { value: 'connected_followup', label: 'Connected - Follow-up Needed', count: leads?.filter((l: any) => l.call_status === 'contacted' || l.call_status === 'follow_up').length || 0 },
-            { value: 'qualified_proposal', label: 'Qualified - Proposal Sent', count: leads?.filter((l: any) => l.call_status === 'qualified' || l.call_status === 'proposal_sent').length || 0 },
-            { value: 'negotiation', label: 'Negotiation / In Discussion', count: leads?.filter((l: any) => l.call_status === 'negotiation' || l.call_status === 'interested').length || 0 },
-            { value: 'closed_won', label: 'Closed / Won', count: leads?.filter((l: any) => l.call_status === 'won').length || 0 },
-            { value: 'not_interested', label: 'Not Interested', count: leads?.filter((l: any) => l.call_status === 'not_interested' || l.call_status === 'lost' || l.call_status === 'customer_not_responding').length || 0 },
+            { value: 'new_not_contacted', label: 'New Lead', count: leads?.filter((l: any) => l.call_status === 'new' || l.call_status === 'not_connected').length || 0 },
+            { value: 'connected_followup', label: 'Contacted - Follow-up', count: leads?.filter((l: any) => l.call_status === 'contacted' || l.call_status === 'follow_up').length || 0 },
+            { value: 'requirement_discussion', label: 'Requirement Discussion', count: leads?.filter((l: any) => l.call_status === 'requirement_discussion' || l.call_status === 'interested').length || 0 },
+            { value: 'meeting_scheduled', label: 'Meeting Scheduled', count: leads?.filter((l: any) => l.call_status === 'meeting_scheduled' || l.call_status === 'qualified').length || 0 },
+            { value: 'proposal', label: 'Proposal Required / Sent', count: leads?.filter((l: any) => l.call_status === 'proposal_required' || l.call_status === 'proposal_sent').length || 0 },
+            { value: 'negotiation', label: 'Negotiation', count: leads?.filter((l: any) => l.call_status === 'negotiation').length || 0 },
+            { value: 'converted_to_deal', label: 'Converted to Deal', count: leads?.filter((l: any) => l.call_status === 'converted_to_deal' || l.call_status === 'won').length || 0 },
+            { value: 'not_interested', label: 'Lost / Not Interested', count: leads?.filter((l: any) => l.call_status === 'not_interested' || l.call_status === 'lost' || l.call_status === 'customer_not_responding').length || 0 },
           ]}
           value={statusTabFilter}
           onChange={setStatusTabFilter}
