@@ -59,6 +59,18 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
+    label: 'HR & People',
+    icon: UserPlus,
+    items: [
+      { path: '/hr', label: 'HR Dashboard', icon: BarChart3, moduleKey: 'settings' },
+      { path: '/hr/openings', label: 'Job Openings', icon: Briefcase, moduleKey: 'settings' },
+      { path: '/hr/candidates', label: 'Candidates', icon: Users, moduleKey: 'settings' },
+      { path: '/hr/interviews', label: 'Interviews', icon: Clock, moduleKey: 'settings' },
+      { path: '/hr/onboarding', label: 'Onboarding', icon: ClipboardCheck, moduleKey: 'settings' },
+      { path: '/hr/employees', label: 'Employees', icon: Contact, moduleKey: 'settings' },
+    ],
+  },
+  {
     label: 'Intelligence',
     icon: Brain,
     items: [
@@ -73,7 +85,6 @@ const navGroups: NavGroup[] = [
     icon: Settings,
     items: [
       { path: '/team-directory', label: 'Team Directory', icon: Users, moduleKey: 'dashboard' },
-      { path: '/hr', label: 'HR & Recruitment', icon: UserPlus, moduleKey: 'settings' },
       { path: '/branches', label: 'Branches', icon: Building2, moduleKey: 'settings' },
       { path: '/templates', label: 'Templates', icon: MessageSquare, moduleKey: 'settings' },
       { path: '/integration-center', label: 'Integration Center', icon: Plug, moduleKey: 'integrations' },
