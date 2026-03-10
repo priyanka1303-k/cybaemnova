@@ -114,10 +114,13 @@ const Sidebar: React.FC = () => {
   const isActive = (path: string) => location.pathname === path;
 
   const isItemVisible = (item: NavItem): boolean => {
-    if (role === 'admin') return true;
+    if (role === 'admin' || role === 'tenant_admin' || role === 'founder') return true;
     if (role === 'lead_partner') return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
-    if (item.path === '/reports' && role !== 'founder' && role !== 'tenant_admin') return false;
-    if (item.path === '/clients') return false;
+    // Finance roles can see reports and financial modules
+    if (item.path === '/reports' && (role === 'finance' || role === 'accounts')) return true;
+    if (item.path === '/reports' && role !== 'digital_marketing') return false;
+    // Clients page visible to finance, support, project_manager
+    if (item.path === '/clients' && !['finance', 'support_itsm', 'project_manager', 'digital_marketing'].includes(role || '')) return false;
     if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();
     if (item.path === '/ai-prospects') return !aiAccessLoading && hasAIProspectingAccess();
     if (isLoading || !roles.length || !moduleAccess.length) {
