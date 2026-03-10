@@ -375,7 +375,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                     : null;
 
                   return (
-                    <TableRow key={prospect.id} className={`cursor-pointer ${prospect.is_locked ? 'opacity-60' : ''}`} onClick={() => navigate(`/prospects/${prospect.id}`)}>
+                    <TableRow key={prospect.id} className={`cursor-pointer ${prospect.is_locked ? 'opacity-60' : ''}`} onClick={() => setSheetProspect(prospect)}>
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <Checkbox
                           checked={selectedIds.has(prospect.id)}
