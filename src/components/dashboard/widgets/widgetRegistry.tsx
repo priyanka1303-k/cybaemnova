@@ -31,6 +31,7 @@ const LeadsSubmittedWidget = lazy(() => import('./LeadsSubmittedWidget'));
 const ProjectStatusWidget = lazy(() => import('./ProjectStatusWidget'));
 const MyRevenueWidget = lazy(() => import('./MyRevenueWidget'));
 const MyIncentiveWidget = lazy(() => import('./MyIncentiveWidget'));
+const ModuleSummaryWidget = lazy(() => import('./ModuleSummaryWidget'));
 
 export interface WidgetConfig {
   id: string;
@@ -44,6 +45,16 @@ export interface WidgetConfig {
 }
 
 export const WIDGET_REGISTRY: WidgetConfig[] = [
+  {
+    id: 'module_summary',
+    title: 'My Overview',
+    icon: Zap,
+    component: ModuleSummaryWidget,
+    defaultSize: { w: 12, h: 6 },
+    minSize: { w: 8, h: 4 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'delivery', 'delivery_manager', 'project_manager', 'lead_partner', 'accounts'],
+    category: 'productivity',
+  },
   {
     id: 'focus_today',
     title: 'Focus Today',
@@ -302,36 +313,36 @@ export interface DashboardLayout {
  */
 const ROLE_DEFAULT_WIDGETS: Partial<Record<AppRole, string[]>> = {
   tenant_admin: [
-    'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
+    'module_summary', 'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
     'active_projects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
     'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
   ],
   admin: [
-    'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
+    'module_summary', 'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
     'active_projects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
     'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
   ],
   founder: [
-    'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
+    'module_summary', 'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
     'active_projects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
     'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
   ],
   sales_manager: [
-    'focus_today', 'total_leads', 'total_deals', 'active_deals',
+    'module_summary', 'focus_today', 'total_leads', 'total_deals', 'active_deals',
     'hot_prospects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
     'team_performance', 'recent_activity',
   ],
   sales_executive: [
-    'focus_today', 'total_leads', 'total_deals', 'active_deals',
+    'module_summary', 'focus_today', 'total_leads', 'total_deals', 'active_deals',
     'hot_prospects', 'overdue_tasks', 'target_progress', 'deal_funnel',
-    'my_tasks', 'ai_insights', 'recent_activity',
+    'my_tasks', 'my_incentive', 'ai_insights', 'recent_activity',
   ],
   delivery: [
-    'focus_today', 'active_projects', 'overdue_tasks', 'time_logged', 'utilization',
+    'module_summary', 'focus_today', 'active_projects', 'overdue_tasks', 'time_logged', 'utilization',
     'sla_alerts', 'project_status', 'my_tasks', 'recent_activity',
   ],
   lead_partner: [
-    'total_leads', 'leads_submitted', 'recent_activity',
+    'module_summary', 'total_leads', 'leads_submitted', 'recent_activity',
   ],
 };
 
@@ -379,4 +390,4 @@ export function getDefaultLayout(role: AppRole | null): DashboardLayout {
 }
 
 // Version to detect stale layouts — increment to force reset
-export const LAYOUT_VERSION = 7;
+export const LAYOUT_VERSION = 8;
