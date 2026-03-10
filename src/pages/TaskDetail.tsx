@@ -414,6 +414,19 @@ const TaskDetail = () => {
             </Card>
           </TabsContent>
 
+          <TabsContent value="attachments">
+            <Card>
+              <CardContent className="p-6">
+                <TaskAttachments
+                  attachments={attachments}
+                  onUpload={(file) => uploadAttachment.mutate(file)}
+                  onDelete={(id) => deleteAttachment.mutate(id)}
+                  isUploading={uploadAttachment.isPending}
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           <TabsContent value="activity">
             <Card>
               <CardContent className="p-6">
