@@ -22,6 +22,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import TaskUserAssignment from '@/components/tasks/TaskUserAssignment';
 import { ProspectHistoryDialog } from '@/components/prospects/ProspectHistoryDialog';
 import { EntityComments } from '@/components/shared/EntityComments';
+import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
+import { SERVICE_CATEGORY_OPTIONS } from '@/hooks/useProspects';
 
 const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   not_called: 'secondary',
