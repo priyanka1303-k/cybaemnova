@@ -127,8 +127,12 @@ const Sidebar: React.FC = () => {
 
   const isActive = (path: string) => location.pathname === path || (path !== '/hr' && location.pathname.startsWith(path + '/')) || (path.startsWith('/hr') && location.pathname === path);
 
+  const isHRRole = role === 'admin' || role === 'tenant_admin' || role === 'founder';
+
   const isItemVisible = (item: NavItem): boolean => {
     if (role === 'admin' || role === 'tenant_admin' || role === 'founder') return true;
+    // HR module access - only admin, tenant_admin, founder for now
+    if (item.moduleKey === 'hr') return isHRRole;
     if (role === 'lead_partner') return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
     // Finance roles can see reports and financial modules
     if (item.path === '/reports' && (role === 'finance' || role === 'accounts')) return true;
