@@ -526,6 +526,13 @@ const Leads: React.FC = () => {
                       {formatDateTime(lead.updated_at)}
                     </div>
                   </TableCell>
+                  <TableCell>
+                    <LeadAgingBadge
+                      lastActivityDate={lead.updated_at}
+                      createdAt={lead.created_at}
+                      compact
+                    />
+                  </TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <div className="flex flex-wrap gap-1">
                       {tagsByEntity[lead.id]?.map(tag => (
