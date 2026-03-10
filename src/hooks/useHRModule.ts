@@ -141,13 +141,13 @@ export const useJobOpenings = () => {
 };
 
 export const useHRCandidates = (jobOpeningId?: string) => {
-  const { tenantId } = useTenant();
+  const { tenant } = useTenant();
   const { user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
 
   const query = useQuery({
-    queryKey: ['hr_candidates', tenantId, jobOpeningId],
+    queryKey: ['hr_candidates', tenant?.id, jobOpeningId],
     queryFn: async () => {
       let q = supabase
         .from('hr_candidates')
@@ -158,16 +158,16 @@ export const useHRCandidates = (jobOpeningId?: string) => {
       if (error) throw error;
       return (data || []) as unknown as HRCandidate[];
     },
-    enabled: !!tenantId,
+    enabled: !!tenant?.id,
   });
 
   const create = useMutation({
     mutationFn: async (values: Partial<HRCandidate>) => {
       const { error } = await supabase.from('hr_candidates').insert([{
         ...values,
-        tenant_id: tenantId,
+        tenant_id: tenant!.id,
         created_by: user?.id,
-      }]);
+      } as any]);
       if (error) throw error;
     },
     onSuccess: () => {
