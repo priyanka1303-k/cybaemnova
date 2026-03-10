@@ -293,6 +293,14 @@ const ProspectDetailPage: React.FC = () => {
                         {PROSPECT_STATUS_LABELS[prospect.status]}
                       </Badge>
                     </div>
+                    {(prospect as any).service_category && (
+                      <div>
+                        <p className="text-xs text-muted-foreground">Service Category</p>
+                        <p className="font-medium">
+                          {SERVICE_CATEGORY_OPTIONS.find(o => o.value === (prospect as any).service_category)?.label || (prospect as any).service_category}
+                        </p>
+                      </div>
+                    )}
                     <div>
                       <p className="text-xs text-muted-foreground">Call Attempts</p>
                       <p className="font-medium">{prospect.call_attempt_count}</p>
