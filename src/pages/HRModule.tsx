@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,30 +11,71 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Label } from '@/components/ui/label';
-import { useJobOpenings, useHRCandidates, HR_STATUSES, HR_STATUS_LABELS, HR_STATUS_COLORS, HRCandidate, JobOpening, HRStatus } from '@/hooks/useHRModule';
-import { Plus, Briefcase, Users, UserCheck, Clock, Search, ChevronRight, Building2, MapPin, Calendar } from 'lucide-react';
-import { format } from 'date-fns';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Progress } from '@/components/ui/progress';
+import {
+  useJobOpenings, useHRCandidates, useHRInterviews, useHROnboarding, useHREmployees,
+  HR_STATUSES, HR_STATUS_LABELS, HR_STATUS_COLORS, CANDIDATE_SOURCES, INTERVIEW_TYPES,
+  HRCandidate, JobOpening, HRStatus, HRInterview, HREmployee,
+} from '@/hooks/useHRModule';
+import {
+  Plus, Briefcase, Users, UserCheck, Clock, Search, ChevronRight, Building2,
+  MapPin, Calendar, Star, FileText, UserPlus, BarChart3, ClipboardCheck,
+  TrendingUp, AlertTriangle, CheckCircle2,
+} from 'lucide-react';
+import { format, isToday, isThisMonth, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 
+const routeToTab: Record<string, string> = {
+  '/hr': 'dashboard', '/hr/openings': 'openings', '/hr/candidates': 'candidates',
+  '/hr/interviews': 'interviews', '/hr/onboarding': 'onboarding', '/hr/employees': 'employees',
+};
+const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).map(([k, v]) => [v, k]));
+
 const HRModule: React.FC = () => {
-  const [tab, setTab] = useState('openings');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const initialTab = routeToTab[location.pathname] || 'dashboard';
+  const [tab, setTab] = useState(initialTab);
+
+  useEffect(() => {
+    const t = routeToTab[location.pathname];
+    if (t && t !== tab) setTab(t);
+  }, [location.pathname]);
+
+  const handleTabChange = (t: string) => {
+    setTab(t);
+    const route = tabToRoute[t];
+    if (route && route !== location.pathname) navigate(route, { replace: true });
+  };
 
   return (
     <MainLayout>
-      <div className="space-y-6">
+      <div className="space-y-5">
         <div>
           <h1 className="page-header">HR & Recruitment</h1>
-          <p className="text-sm text-muted-foreground">Manage hiring pipeline and onboarding</p>
+          <p className="text-sm text-muted-foreground">Manage hiring pipeline, onboarding, and employee records</p>
         </div>
-        <HRSummaryCards />
-        <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="grid w-full max-w-md grid-cols-3">
-            <TabsTrigger value="openings">Job Openings</TabsTrigger>
-            <TabsTrigger value="candidates">Candidates</TabsTrigger>
-            <TabsTrigger value="pipeline">Pipeline</TabsTrigger>
-          </TabsList>
+        <Tabs value={tab} onValueChange={handleTabChange}>
+          <div className="overflow-x-auto -mx-1 px-1">
+            <TabsList className="inline-flex h-9 w-max gap-0.5 p-1">
+              <TabsTrigger value="dashboard" className="text-xs px-3">Dashboard</TabsTrigger>
+              <TabsTrigger value="openings" className="text-xs px-3">Job Openings</TabsTrigger>
+              <TabsTrigger value="candidates" className="text-xs px-3">Candidates</TabsTrigger>
+              <TabsTrigger value="interviews" className="text-xs px-3">Interviews</TabsTrigger>
+              <TabsTrigger value="offers" className="text-xs px-3">Offers</TabsTrigger>
+              <TabsTrigger value="onboarding" className="text-xs px-3">Onboarding</TabsTrigger>
+              <TabsTrigger value="employees" className="text-xs px-3">Employees</TabsTrigger>
+              <TabsTrigger value="pipeline" className="text-xs px-3">Pipeline</TabsTrigger>
+            </TabsList>
+          </div>
+          <TabsContent value="dashboard"><HRDashboard /></TabsContent>
           <TabsContent value="openings"><JobOpeningsTab /></TabsContent>
           <TabsContent value="candidates"><CandidatesTab /></TabsContent>
+          <TabsContent value="interviews"><InterviewsTab /></TabsContent>
+          <TabsContent value="offers"><OffersTab /></TabsContent>
+          <TabsContent value="onboarding"><OnboardingTab /></TabsContent>
+          <TabsContent value="employees"><EmployeesTab /></TabsContent>
           <TabsContent value="pipeline"><PipelineTab /></TabsContent>
         </Tabs>
       </div>
@@ -41,53 +83,120 @@ const HRModule: React.FC = () => {
   );
 };
 
-/* ─── Summary Cards ─── */
-const HRSummaryCards: React.FC = () => {
+/* ═══════════════════════════════════════════
+   DASHBOARD
+   ═══════════════════════════════════════════ */
+const HRDashboard: React.FC = () => {
   const { data: openings = [] } = useJobOpenings();
   const { data: candidates = [] } = useHRCandidates();
+  const { data: interviews = [] } = useHRInterviews();
+  const { data: employees = [] } = useHREmployees();
 
   const activeOpenings = openings.filter(o => o.status === 'open').length;
-  const interviewing = candidates.filter(c => c.recruitment_status === 'interview_scheduled' || c.recruitment_status === 'interview_completed').length;
-  const onboarding = candidates.filter(c => c.recruitment_status === 'onboarding_in_progress').length;
-  const hired = candidates.filter(c => c.recruitment_status === 'offer_accepted' || c.recruitment_status === 'onboarding_completed').length;
+  const inPipeline = candidates.filter(c => !['onboarding_completed', 'rejected'].includes(c.recruitment_status)).length;
+  const interviewsToday = interviews.filter(i => i.interview_date && isToday(parseISO(i.interview_date))).length;
+  const offersSent = candidates.filter(c => c.recruitment_status === 'offer_sent').length;
+  const joiningThisMonth = candidates.filter(c => c.joining_date && isThisMonth(parseISO(c.joining_date))).length;
+  const activeEmployees = employees.filter(e => e.employment_status === 'active').length;
+
+  const sourceStats = useMemo(() => {
+    const map: Record<string, number> = {};
+    candidates.forEach(c => { map[c.source || 'unknown'] = (map[c.source || 'unknown'] || 0) + 1; });
+    return Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  }, [candidates]);
+
+  const deptStats = useMemo(() => {
+    const map: Record<string, number> = {};
+    openings.filter(o => o.status === 'open').forEach(o => { map[o.department || 'Other'] = (map[o.department || 'Other'] || 0) + o.positions_count; });
+    return Object.entries(map).sort((a, b) => b[1] - a[1]);
+  }, [openings]);
 
   const cards = [
-    { label: 'Active Openings', value: activeOpenings, icon: Briefcase, color: 'text-blue-600' },
-    { label: 'Total Candidates', value: candidates.length, icon: Users, color: 'text-purple-600' },
-    { label: 'Interviewing', value: interviewing, icon: Clock, color: 'text-amber-600' },
-    { label: 'Hired / Onboarding', value: hired + onboarding, icon: UserCheck, color: 'text-emerald-600' },
+    { label: 'Open Positions', value: activeOpenings, icon: Briefcase, color: 'text-blue-600' },
+    { label: 'In Pipeline', value: inPipeline, icon: Users, color: 'text-purple-600' },
+    { label: 'Interviews Today', value: interviewsToday, icon: Clock, color: 'text-amber-600' },
+    { label: 'Offers Sent', value: offersSent, icon: FileText, color: 'text-indigo-600' },
+    { label: 'Joining This Month', value: joiningThisMonth, icon: UserPlus, color: 'text-emerald-600' },
+    { label: 'Active Employees', value: activeEmployees, icon: UserCheck, color: 'text-teal-600' },
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      {cards.map(c => (
-        <Card key={c.label} className="border border-border/50">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className={cn('p-2 rounded-lg bg-muted', c.color)}>
-              <c.icon className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-foreground">{c.value}</p>
-              <p className="text-xs text-muted-foreground">{c.label}</p>
-            </div>
+    <div className="space-y-5 mt-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        {cards.map(c => (
+          <Card key={c.label} className="border border-border/50">
+            <CardContent className="p-3 flex items-center gap-3">
+              <div className={cn('p-2 rounded-lg bg-muted', c.color)}><c.icon className="w-4 h-4" /></div>
+              <div>
+                <p className="text-xl font-bold text-foreground">{c.value}</p>
+                <p className="text-[10px] text-muted-foreground leading-tight">{c.label}</p>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-4">
+        <Card className="border border-border/50">
+          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><TrendingUp className="w-4 h-4" />Recruitment Sources</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {sourceStats.length === 0 ? <p className="text-xs text-muted-foreground">No data yet</p> : sourceStats.map(([src, count]) => (
+              <div key={src} className="flex items-center justify-between">
+                <span className="text-xs text-foreground capitalize">{src.replace('_', ' ')}</span>
+                <div className="flex items-center gap-2">
+                  <Progress value={(count / candidates.length) * 100} className="w-20 h-1.5" />
+                  <span className="text-xs font-medium text-muted-foreground w-6 text-right">{count}</span>
+                </div>
+              </div>
+            ))}
           </CardContent>
         </Card>
-      ))}
+
+        <Card className="border border-border/50">
+          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Building2 className="w-4 h-4" />Department Hiring</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {deptStats.length === 0 ? <p className="text-xs text-muted-foreground">No open positions</p> : deptStats.map(([dept, count]) => (
+              <div key={dept} className="flex items-center justify-between">
+                <span className="text-xs text-foreground">{dept}</span>
+                <Badge variant="secondary" className="text-[10px]">{count} open</Badge>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };
 
-/* ─── Job Openings Tab ─── */
+/* ═══════════════════════════════════════════
+   JOB OPENINGS TAB
+   ═══════════════════════════════════════════ */
 const JobOpeningsTab: React.FC = () => {
   const { data: openings = [], isLoading, create } = useJobOpenings();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
-  const [form, setForm] = useState({ title: '', department: '', location: '', description: '', requirements: '', positions_count: 1, priority: 'medium' });
+  const [form, setForm] = useState<Record<string, any>>({
+    title: '', department: '', location: '', description: '', requirements: '',
+    required_skills: '', positions_count: 1, priority: 'medium', salary_min: '', salary_max: '',
+    experience_min: '', experience_max: '',
+  });
 
   const filtered = openings.filter(o => o.title.toLowerCase().includes(search.toLowerCase()) || (o.department || '').toLowerCase().includes(search.toLowerCase()));
 
   const handleCreate = () => {
-    create.mutate(form as any, { onSuccess: () => { setOpen(false); setForm({ title: '', department: '', location: '', description: '', requirements: '', positions_count: 1, priority: 'medium' }); } });
+    const { salary_min, salary_max, experience_min, experience_max, ...rest } = form;
+    create.mutate({
+      ...rest,
+      salary_min: salary_min ? +salary_min : null,
+      salary_max: salary_max ? +salary_max : null,
+      experience_min: experience_min ? +experience_min : null,
+      experience_max: experience_max ? +experience_max : null,
+    }, {
+      onSuccess: () => {
+        setOpen(false);
+        setForm({ title: '', department: '', location: '', description: '', requirements: '', required_skills: '', positions_count: 1, priority: 'medium', salary_min: '', salary_max: '', experience_min: '', experience_max: '' });
+      },
+    });
   };
 
   return (
@@ -98,13 +207,11 @@ const JobOpeningsTab: React.FC = () => {
           <Input placeholder="Search openings..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm"><Plus className="w-4 h-4 mr-1" />New Opening</Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-lg">
+          <DialogTrigger asChild><Button size="sm"><Plus className="w-4 h-4 mr-1" />New Opening</Button></DialogTrigger>
+          <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
             <DialogHeader><DialogTitle>Create Job Opening</DialogTitle></DialogHeader>
             <div className="space-y-3">
-              <div><Label>Title *</Label><Input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} /></div>
+              <div><Label>Job Title *</Label><Input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} /></div>
               <div className="grid grid-cols-2 gap-3">
                 <div><Label>Department</Label><Input value={form.department} onChange={e => setForm(f => ({ ...f, department: e.target.value }))} /></div>
                 <div><Label>Location</Label><Input value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))} /></div>
@@ -123,8 +230,17 @@ const JobOpeningsTab: React.FC = () => {
                   </Select>
                 </div>
               </div>
-              <div><Label>Description</Label><Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={3} /></div>
-              <div><Label>Requirements</Label><Textarea value={form.requirements} onChange={e => setForm(f => ({ ...f, requirements: e.target.value }))} rows={3} /></div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Salary Min</Label><Input type="number" value={form.salary_min} onChange={e => setForm(f => ({ ...f, salary_min: e.target.value }))} /></div>
+                <div><Label>Salary Max</Label><Input type="number" value={form.salary_max} onChange={e => setForm(f => ({ ...f, salary_max: e.target.value }))} /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Exp Min (yrs)</Label><Input type="number" step="0.5" value={form.experience_min} onChange={e => setForm(f => ({ ...f, experience_min: e.target.value }))} /></div>
+                <div><Label>Exp Max (yrs)</Label><Input type="number" step="0.5" value={form.experience_max} onChange={e => setForm(f => ({ ...f, experience_max: e.target.value }))} /></div>
+              </div>
+              <div><Label>Required Skills</Label><Input value={form.required_skills} onChange={e => setForm(f => ({ ...f, required_skills: e.target.value }))} placeholder="React, Node.js, SQL..." /></div>
+              <div><Label>Description</Label><Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={2} /></div>
+              <div><Label>Requirements</Label><Textarea value={form.requirements} onChange={e => setForm(f => ({ ...f, requirements: e.target.value }))} rows={2} /></div>
               <Button onClick={handleCreate} disabled={!form.title || create.isPending} className="w-full">
                 {create.isPending ? 'Creating...' : 'Create Opening'}
               </Button>
@@ -133,15 +249,11 @@ const JobOpeningsTab: React.FC = () => {
         </Dialog>
       </div>
 
-      {isLoading ? (
-        <div className="text-center py-12 text-muted-foreground">Loading...</div>
-      ) : filtered.length === 0 ? (
-        <Card><CardContent className="py-12 text-center text-muted-foreground">No job openings yet. Create your first opening to get started.</CardContent></Card>
+      {isLoading ? <p className="text-center py-12 text-muted-foreground">Loading...</p> : filtered.length === 0 ? (
+        <Card><CardContent className="py-12 text-center text-muted-foreground">No job openings. Create your first one.</CardContent></Card>
       ) : (
         <div className="grid gap-3">
-          {filtered.map(o => (
-            <JobOpeningCard key={o.id} opening={o} />
-          ))}
+          {filtered.map(o => <JobOpeningCard key={o.id} opening={o} />)}
         </div>
       )}
     </div>
@@ -149,10 +261,8 @@ const JobOpeningsTab: React.FC = () => {
 };
 
 const priorityColors: Record<string, string> = {
-  low: 'bg-muted text-muted-foreground',
-  medium: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-  high: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300',
-  urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+  low: 'bg-muted text-muted-foreground', medium: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+  high: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300', urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
 };
 
 const JobOpeningCard: React.FC<{ opening: JobOpening }> = ({ opening }) => {
@@ -165,38 +275,41 @@ const JobOpeningCard: React.FC<{ opening: JobOpening }> = ({ opening }) => {
         <CardContent className="p-4">
           <div className="flex items-start justify-between">
             <div className="space-y-1 flex-1">
-              <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-foreground">{opening.title}</h3>
-                <Badge variant="outline" className={priorityColors[opening.priority || 'medium']}>{opening.priority}</Badge>
-                <Badge variant={opening.status === 'open' ? 'default' : 'secondary'}>{opening.status}</Badge>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-semibold text-foreground text-sm">{opening.title}</h3>
+                <Badge variant="outline" className={cn('text-[10px]', priorityColors[opening.priority || 'medium'])}>{opening.priority}</Badge>
+                <Badge variant={opening.status === 'open' ? 'default' : 'secondary'} className="text-[10px]">{opening.status}</Badge>
               </div>
-              <div className="flex items-center gap-4 text-xs text-muted-foreground">
+              <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
                 {opening.department && <span className="flex items-center gap-1"><Building2 className="w-3 h-3" />{opening.department}</span>}
                 {opening.location && <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{opening.location}</span>}
                 <span className="flex items-center gap-1"><Users className="w-3 h-3" />{candidates.length} candidates</span>
                 <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{format(new Date(opening.created_at), 'dd MMM yyyy')}</span>
+                {opening.salary_min && opening.salary_max && <span>₹{(opening.salary_min/100000).toFixed(1)}L – ₹{(opening.salary_max/100000).toFixed(1)}L</span>}
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-muted-foreground mt-1" />
+            <ChevronRight className="w-4 h-4 text-muted-foreground mt-1 shrink-0" />
           </div>
         </CardContent>
       </Card>
-      <JobOpeningSheet opening={opening} open={sheetOpen} onClose={() => setSheetOpen(false)} />
+      {sheetOpen && <JobOpeningSheet opening={opening} open={sheetOpen} onClose={() => setSheetOpen(false)} />}
     </>
   );
 };
 
-/* ─── Job Opening Sheet (Detail + Add Candidate) ─── */
 const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: () => void }> = ({ opening, open, onClose }) => {
   const { data: candidates = [] } = useHRCandidates(opening.id);
   const { create } = useHRCandidates(opening.id);
   const [adding, setAdding] = useState(false);
-  const [form, setForm] = useState({ full_name: '', email: '', phone: '', present_company: '', present_role: '', source: 'direct' });
+  const [form, setForm] = useState({ full_name: '', email: '', phone: '', present_company: '', present_role: '', source: 'direct', expected_salary: '' });
 
   const handleAdd = () => {
-    create.mutate({ ...form, job_opening_id: opening.id, recruitment_status: 'application_received' as HRStatus } as any, {
-      onSuccess: () => { setAdding(false); setForm({ full_name: '', email: '', phone: '', present_company: '', present_role: '', source: 'direct' }); }
-    });
+    create.mutate({
+      ...form,
+      job_opening_id: opening.id,
+      recruitment_status: 'application_received',
+      expected_salary: form.expected_salary ? +form.expected_salary : null,
+    }, { onSuccess: () => { setAdding(false); setForm({ full_name: '', email: '', phone: '', present_company: '', present_role: '', source: 'direct', expected_salary: '' }); } });
   };
 
   return (
@@ -204,17 +317,18 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
       <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
         <SheetHeader>
           <SheetTitle className="text-lg">{opening.title}</SheetTitle>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
             {opening.department && <span>{opening.department}</span>}
             {opening.location && <span>• {opening.location}</span>}
             <span>• {opening.positions_count} position(s)</span>
+            {opening.required_skills && <span>• Skills: {opening.required_skills}</span>}
           </div>
         </SheetHeader>
 
         {opening.description && <p className="text-sm text-muted-foreground mt-3">{opening.description}</p>}
 
-        <div className="mt-6 flex items-center justify-between">
-          <h4 className="font-semibold text-sm text-foreground">Candidates ({candidates.length})</h4>
+        <div className="mt-5 flex items-center justify-between">
+          <h4 className="font-semibold text-sm">Candidates ({candidates.length})</h4>
           <Button size="sm" variant="outline" onClick={() => setAdding(true)}><Plus className="w-3 h-3 mr-1" />Add Candidate</Button>
         </div>
 
@@ -230,16 +344,15 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
                 <Input placeholder="Current Company" value={form.present_company} onChange={e => setForm(f => ({ ...f, present_company: e.target.value }))} />
                 <Input placeholder="Current Role" value={form.present_role} onChange={e => setForm(f => ({ ...f, present_role: e.target.value }))} />
               </div>
-              <Select value={form.source} onValueChange={v => setForm(f => ({ ...f, source: v }))}>
-                <SelectTrigger><SelectValue placeholder="Source" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="direct">Direct</SelectItem>
-                  <SelectItem value="referral">Referral</SelectItem>
-                  <SelectItem value="linkedin">LinkedIn</SelectItem>
-                  <SelectItem value="job_portal">Job Portal</SelectItem>
-                  <SelectItem value="agency">Agency</SelectItem>
-                </SelectContent>
-              </Select>
+              <div className="grid grid-cols-2 gap-2">
+                <Input placeholder="Expected Salary" type="number" value={form.expected_salary} onChange={e => setForm(f => ({ ...f, expected_salary: e.target.value }))} />
+                <Select value={form.source} onValueChange={v => setForm(f => ({ ...f, source: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {CANDIDATE_SOURCES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
               <div className="flex gap-2">
                 <Button size="sm" onClick={handleAdd} disabled={!form.full_name || create.isPending}>{create.isPending ? 'Adding...' : 'Add'}</Button>
                 <Button size="sm" variant="ghost" onClick={() => setAdding(false)}>Cancel</Button>
@@ -249,9 +362,7 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
         )}
 
         <div className="mt-3 space-y-2">
-          {candidates.map(c => (
-            <CandidateRow key={c.id} candidate={c} />
-          ))}
+          {candidates.map(c => <CandidateRow key={c.id} candidate={c} />)}
           {candidates.length === 0 && <p className="text-sm text-muted-foreground py-4 text-center">No candidates yet.</p>}
         </div>
       </SheetContent>
@@ -259,7 +370,7 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
   );
 };
 
-/* ─── Candidate Row with inline status update ─── */
+/* ─── Candidate Row ─── */
 const CandidateRow: React.FC<{ candidate: HRCandidate }> = ({ candidate }) => {
   const { update } = useHRCandidates();
   const [editing, setEditing] = useState(false);
@@ -268,42 +379,33 @@ const CandidateRow: React.FC<{ candidate: HRCandidate }> = ({ candidate }) => {
   return (
     <Card className="border border-border/40">
       <CardContent className="p-3">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="font-medium text-sm text-foreground">{candidate.full_name}</p>
-            <p className="text-xs text-muted-foreground">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="font-medium text-sm text-foreground truncate">{candidate.full_name}</p>
+            <p className="text-xs text-muted-foreground truncate">
               {candidate.present_role && `${candidate.present_role} at `}{candidate.present_company || '—'}
-              {candidate.email && ` • ${candidate.email}`}
             </p>
           </div>
-          <Badge className={cn('text-[10px]', HR_STATUS_COLORS[candidate.recruitment_status])}>
+          <Badge className={cn('text-[10px] shrink-0', HR_STATUS_COLORS[candidate.recruitment_status])}>
             {HR_STATUS_LABELS[candidate.recruitment_status]}
           </Badge>
         </div>
 
-        <div className="mt-2 flex items-center gap-2">
-          <Select
-            value={candidate.recruitment_status}
-            onValueChange={v => update.mutate({ id: candidate.id, recruitment_status: v as HRStatus })}
-          >
-            <SelectTrigger className="h-7 text-xs w-48"><SelectValue /></SelectTrigger>
+        <div className="mt-2 flex items-center gap-2 flex-wrap">
+          <Select value={candidate.recruitment_status} onValueChange={v => update.mutate({ id: candidate.id, recruitment_status: v })}>
+            <SelectTrigger className="h-7 text-xs w-44"><SelectValue /></SelectTrigger>
             <SelectContent>
-              {HR_STATUSES.map(s => (
-                <SelectItem key={s} value={s} className="text-xs">{HR_STATUS_LABELS[s]}</SelectItem>
-              ))}
+              {HR_STATUSES.map(s => <SelectItem key={s} value={s} className="text-xs">{HR_STATUS_LABELS[s]}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setEditing(!editing)}>
-            {editing ? 'Close' : 'Notes'}
-          </Button>
+          <RatingStars rating={candidate.rating} onChange={r => update.mutate({ id: candidate.id, rating: r })} />
+          <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setEditing(!editing)}>Notes</Button>
         </div>
 
         {editing && (
           <div className="mt-2 space-y-2">
             <Textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} placeholder="Interview notes..." className="text-xs" />
-            <Button size="sm" className="h-7 text-xs" onClick={() => { update.mutate({ id: candidate.id, interview_notes: notes }); setEditing(false); }}>
-              Save Notes
-            </Button>
+            <Button size="sm" className="h-7 text-xs" onClick={() => { update.mutate({ id: candidate.id, interview_notes: notes }); setEditing(false); }}>Save</Button>
           </div>
         )}
       </CardContent>
@@ -311,16 +413,29 @@ const CandidateRow: React.FC<{ candidate: HRCandidate }> = ({ candidate }) => {
   );
 };
 
-/* ─── All Candidates Tab ─── */
+/* ─── Star Rating ─── */
+const RatingStars: React.FC<{ rating: number | null; onChange: (r: number) => void }> = ({ rating, onChange }) => (
+  <div className="flex items-center gap-0.5">
+    {[1, 2, 3, 4, 5].map(i => (
+      <button key={i} onClick={() => onChange(i)} className="p-0">
+        <Star className={cn('w-3.5 h-3.5 transition-colors', i <= (rating || 0) ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/30')} />
+      </button>
+    ))}
+  </div>
+);
+
+/* ═══════════════════════════════════════════
+   CANDIDATES TAB
+   ═══════════════════════════════════════════ */
 const CandidatesTab: React.FC = () => {
   const { data: candidates = [], isLoading } = useHRCandidates();
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState('all');
 
   const filtered = candidates.filter(c => {
-    const matchSearch = c.full_name.toLowerCase().includes(search.toLowerCase()) || (c.email || '').toLowerCase().includes(search.toLowerCase());
-    const matchStatus = statusFilter === 'all' || c.recruitment_status === statusFilter;
-    return matchSearch && matchStatus;
+    const matchS = c.full_name.toLowerCase().includes(search.toLowerCase()) || (c.email || '').toLowerCase().includes(search.toLowerCase());
+    const matchSt = statusFilter === 'all' || c.recruitment_status === statusFilter;
+    return matchS && matchSt;
   });
 
   return (
@@ -339,21 +454,22 @@ const CandidatesTab: React.FC = () => {
         </Select>
       </div>
 
-      {isLoading ? (
-        <div className="text-center py-12 text-muted-foreground">Loading...</div>
-      ) : filtered.length === 0 ? (
+      {isLoading ? <p className="text-center py-12 text-muted-foreground">Loading...</p> : filtered.length === 0 ? (
         <Card><CardContent className="py-12 text-center text-muted-foreground">No candidates found.</CardContent></Card>
       ) : (
         <div className="space-y-2">
           {filtered.map(c => (
             <Card key={c.id} className="border border-border/40">
-              <CardContent className="p-4 flex items-center justify-between">
-                <div className="space-y-1">
-                  <p className="font-medium text-sm text-foreground">{c.full_name}</p>
-                  <p className="text-xs text-muted-foreground">
+              <CardContent className="p-3 flex items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="font-medium text-sm text-foreground truncate">{c.full_name}</p>
+                    <RatingStars rating={c.rating} onChange={() => {}} />
+                  </div>
+                  <p className="text-xs text-muted-foreground truncate">
                     {c.job_opening?.title && <span className="font-medium">{c.job_opening.title}</span>}
                     {c.present_company && ` • ${c.present_company}`}
-                    {c.email && ` • ${c.email}`}
+                    {c.source && ` • via ${c.source}`}
                   </p>
                 </div>
                 <Badge className={cn('text-[10px] shrink-0', HR_STATUS_COLORS[c.recruitment_status])}>
@@ -368,35 +484,373 @@ const CandidatesTab: React.FC = () => {
   );
 };
 
-/* ─── Pipeline Tab (Kanban-style columns) ─── */
-const PipelineTab: React.FC = () => {
+/* ═══════════════════════════════════════════
+   INTERVIEWS TAB
+   ═══════════════════════════════════════════ */
+const InterviewsTab: React.FC = () => {
+  const { data: interviews = [], isLoading, create, update } = useHRInterviews();
+  const { data: candidates = [] } = useHRCandidates();
+  const { data: openings = [] } = useJobOpenings();
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ candidate_id: '', job_opening_id: '', interview_type: 'hr', interview_date: '', interviewer_name: '' });
+
+  const handleCreate = () => {
+    create.mutate({ ...form, status: 'scheduled' }, { onSuccess: () => { setOpen(false); setForm({ candidate_id: '', job_opening_id: '', interview_type: 'hr', interview_date: '', interviewer_name: '' }); } });
+  };
+
+  return (
+    <div className="space-y-4 mt-4">
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold text-sm text-foreground">All Interviews</h3>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild><Button size="sm"><Plus className="w-4 h-4 mr-1" />Schedule Interview</Button></DialogTrigger>
+          <DialogContent>
+            <DialogHeader><DialogTitle>Schedule Interview</DialogTitle></DialogHeader>
+            <div className="space-y-3">
+              <div><Label>Candidate *</Label>
+                <Select value={form.candidate_id} onValueChange={v => {
+                  const cand = candidates.find(c => c.id === v);
+                  setForm(f => ({ ...f, candidate_id: v, job_opening_id: cand?.job_opening_id || '' }));
+                }}>
+                  <SelectTrigger><SelectValue placeholder="Select candidate" /></SelectTrigger>
+                  <SelectContent>{candidates.map(c => <SelectItem key={c.id} value={c.id}>{c.full_name}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <div><Label>Interview Type</Label>
+                <Select value={form.interview_type} onValueChange={v => setForm(f => ({ ...f, interview_type: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>{INTERVIEW_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <div><Label>Date & Time</Label><Input type="datetime-local" value={form.interview_date} onChange={e => setForm(f => ({ ...f, interview_date: e.target.value }))} /></div>
+              <div><Label>Interviewer Name</Label><Input value={form.interviewer_name} onChange={e => setForm(f => ({ ...f, interviewer_name: e.target.value }))} /></div>
+              <Button onClick={handleCreate} disabled={!form.candidate_id || create.isPending} className="w-full">
+                {create.isPending ? 'Scheduling...' : 'Schedule'}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {isLoading ? <p className="text-center py-8 text-muted-foreground">Loading...</p> : interviews.length === 0 ? (
+        <Card><CardContent className="py-12 text-center text-muted-foreground">No interviews scheduled.</CardContent></Card>
+      ) : (
+        <div className="space-y-2">
+          {interviews.map(iv => (
+            <InterviewRow key={iv.id} interview={iv} onUpdate={(id, vals) => update.mutate({ id, ...vals })} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const InterviewRow: React.FC<{ interview: HRInterview; onUpdate: (id: string, vals: Record<string, any>) => void }> = ({ interview, onUpdate }) => {
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [feedback, setFeedback] = useState(interview.feedback || '');
+
+  const statusColors: Record<string, string> = {
+    scheduled: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+    completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+    cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+    no_show: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300',
+  };
+
+  return (
+    <Card className="border border-border/40">
+      <CardContent className="p-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="font-medium text-sm text-foreground">{(interview.candidate as any)?.full_name || '—'}</p>
+            <p className="text-xs text-muted-foreground">
+              {(interview.job_opening as any)?.title || '—'} • {INTERVIEW_TYPES.find(t => t.value === interview.interview_type)?.label || interview.interview_type}
+              {interview.interviewer_name && ` • by ${interview.interviewer_name}`}
+            </p>
+            {interview.interview_date && <p className="text-[10px] text-muted-foreground mt-0.5">{format(parseISO(interview.interview_date), 'dd MMM yyyy, hh:mm a')}</p>}
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <RatingStars rating={interview.rating} onChange={r => onUpdate(interview.id, { rating: r })} />
+            <Select value={interview.status} onValueChange={v => onUpdate(interview.id, { status: v })}>
+              <SelectTrigger className="h-7 text-xs w-28"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="scheduled">Scheduled</SelectItem>
+                <SelectItem value="completed">Completed</SelectItem>
+                <SelectItem value="cancelled">Cancelled</SelectItem>
+                <SelectItem value="no_show">No Show</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className="mt-2 flex gap-2">
+          <Button size="sm" variant="ghost" className="h-6 text-[10px]" onClick={() => setShowFeedback(!showFeedback)}>
+            {showFeedback ? 'Close' : 'Feedback'}
+          </Button>
+        </div>
+        {showFeedback && (
+          <div className="mt-2 space-y-2">
+            <Textarea value={feedback} onChange={e => setFeedback(e.target.value)} rows={2} className="text-xs" placeholder="Interview feedback..." />
+            <Button size="sm" className="h-6 text-[10px]" onClick={() => { onUpdate(interview.id, { feedback }); setShowFeedback(false); }}>Save</Button>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
+/* ═══════════════════════════════════════════
+   OFFERS TAB
+   ═══════════════════════════════════════════ */
+const OffersTab: React.FC = () => {
   const { data: candidates = [] } = useHRCandidates();
   const { update } = useHRCandidates();
 
+  const offerCandidates = candidates.filter(c =>
+    ['candidate_selected', 'offer_sent', 'offer_accepted'].includes(c.recruitment_status)
+  );
+
+  return (
+    <div className="space-y-4 mt-4">
+      <h3 className="font-semibold text-sm text-foreground">Offer Management</h3>
+      {offerCandidates.length === 0 ? (
+        <Card><CardContent className="py-12 text-center text-muted-foreground">No candidates at offer stage.</CardContent></Card>
+      ) : (
+        <div className="space-y-2">
+          {offerCandidates.map(c => (
+            <Card key={c.id} className="border border-border/40">
+              <CardContent className="p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-medium text-sm text-foreground">{c.full_name}</p>
+                    <p className="text-xs text-muted-foreground">{c.job_opening?.title} {c.offer_amount && `• ₹${c.offer_amount.toLocaleString()}`}</p>
+                    {c.joining_date && <p className="text-[10px] text-muted-foreground">Joining: {format(parseISO(c.joining_date), 'dd MMM yyyy')}</p>}
+                  </div>
+                  <Badge className={cn('text-[10px]', HR_STATUS_COLORS[c.recruitment_status])}>
+                    {HR_STATUS_LABELS[c.recruitment_status]}
+                  </Badge>
+                </div>
+                <div className="mt-2 flex items-center gap-2 flex-wrap">
+                  <Input type="number" placeholder="Offer Amount" defaultValue={c.offer_amount || ''} className="h-7 text-xs w-32"
+                    onBlur={e => e.target.value && update.mutate({ id: c.id, offer_amount: +e.target.value })} />
+                  <Input type="date" placeholder="Joining Date" defaultValue={c.joining_date?.split('T')[0] || ''} className="h-7 text-xs w-36"
+                    onBlur={e => e.target.value && update.mutate({ id: c.id, joining_date: e.target.value })} />
+                  <Select value={c.recruitment_status} onValueChange={v => update.mutate({ id: c.id, recruitment_status: v })}>
+                    <SelectTrigger className="h-7 text-xs w-36"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="candidate_selected">Selected</SelectItem>
+                      <SelectItem value="offer_sent">Offer Sent</SelectItem>
+                      <SelectItem value="offer_accepted">Offer Accepted</SelectItem>
+                      <SelectItem value="rejected">Rejected</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ═══════════════════════════════════════════
+   ONBOARDING TAB
+   ═══════════════════════════════════════════ */
+const OnboardingTab: React.FC = () => {
+  const { data: candidates = [] } = useHRCandidates();
+  const onboardingCandidates = candidates.filter(c =>
+    ['offer_accepted', 'onboarding_in_progress', 'onboarding_completed'].includes(c.recruitment_status)
+  );
+
+  return (
+    <div className="space-y-4 mt-4">
+      <h3 className="font-semibold text-sm text-foreground">Onboarding Tracker</h3>
+      {onboardingCandidates.length === 0 ? (
+        <Card><CardContent className="py-12 text-center text-muted-foreground">No candidates in onboarding.</CardContent></Card>
+      ) : (
+        <div className="space-y-3">
+          {onboardingCandidates.map(c => <OnboardingCard key={c.id} candidate={c} />)}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const OnboardingCard: React.FC<{ candidate: HRCandidate }> = ({ candidate }) => {
+  const { data: tasks = [], createDefaults, toggleTask } = useHROnboarding(candidate.id);
+  const completed = tasks.filter(t => t.is_completed).length;
+  const progress = tasks.length ? (completed / tasks.length) * 100 : 0;
+
+  return (
+    <Card className="border border-border/50">
+      <CardContent className="p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <p className="font-medium text-sm text-foreground">{candidate.full_name}</p>
+            <p className="text-xs text-muted-foreground">{candidate.job_opening?.title}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">{completed}/{tasks.length}</span>
+            {tasks.length === 0 && (
+              <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => createDefaults.mutate(candidate.id)}>
+                <ClipboardCheck className="w-3 h-3 mr-1" />Init Checklist
+              </Button>
+            )}
+          </div>
+        </div>
+        {tasks.length > 0 && (
+          <>
+            <Progress value={progress} className="h-1.5 mb-3" />
+            <div className="space-y-1.5">
+              {tasks.map(t => (
+                <label key={t.id} className="flex items-center gap-2 text-xs cursor-pointer">
+                  <Checkbox checked={t.is_completed} onCheckedChange={checked => toggleTask.mutate({ id: t.id, completed: !!checked })} />
+                  <span className={cn(t.is_completed && 'line-through text-muted-foreground')}>{t.task_name}</span>
+                </label>
+              ))}
+            </div>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
+/* ═══════════════════════════════════════════
+   EMPLOYEES TAB
+   ═══════════════════════════════════════════ */
+const EmployeesTab: React.FC = () => {
+  const { data: employees = [], isLoading, create, update } = useHREmployees();
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [form, setForm] = useState({ full_name: '', email: '', phone: '', department: '', designation: '', employee_code: '', joining_date: '', salary: '' });
+
+  const filtered = employees.filter(e => {
+    const matchS = e.full_name.toLowerCase().includes(search.toLowerCase());
+    const matchSt = statusFilter === 'all' || e.employment_status === statusFilter;
+    return matchS && matchSt;
+  });
+
+  const handleCreate = () => {
+    create.mutate({ ...form, salary: form.salary ? +form.salary : null }, {
+      onSuccess: () => { setOpen(false); setForm({ full_name: '', email: '', phone: '', department: '', designation: '', employee_code: '', joining_date: '', salary: '' }); },
+    });
+  };
+
+  const empStatusColors: Record<string, string> = {
+    active: 'bg-green-100 text-green-800', on_notice: 'bg-amber-100 text-amber-800', exited: 'bg-red-100 text-red-800',
+  };
+
+  return (
+    <div className="space-y-4 mt-4">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input placeholder="Search employees..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
+        </div>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="on_notice">On Notice</SelectItem>
+            <SelectItem value="exited">Exited</SelectItem>
+          </SelectContent>
+        </Select>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild><Button size="sm"><Plus className="w-4 h-4 mr-1" />Add Employee</Button></DialogTrigger>
+          <DialogContent>
+            <DialogHeader><DialogTitle>Add Employee</DialogTitle></DialogHeader>
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Full Name *</Label><Input value={form.full_name} onChange={e => setForm(f => ({ ...f, full_name: e.target.value }))} /></div>
+                <div><Label>Employee Code</Label><Input value={form.employee_code} onChange={e => setForm(f => ({ ...f, employee_code: e.target.value }))} /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Email</Label><Input value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} /></div>
+                <div><Label>Phone</Label><Input value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Department</Label><Input value={form.department} onChange={e => setForm(f => ({ ...f, department: e.target.value }))} /></div>
+                <div><Label>Designation</Label><Input value={form.designation} onChange={e => setForm(f => ({ ...f, designation: e.target.value }))} /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Joining Date</Label><Input type="date" value={form.joining_date} onChange={e => setForm(f => ({ ...f, joining_date: e.target.value }))} /></div>
+                <div><Label>Salary</Label><Input type="number" value={form.salary} onChange={e => setForm(f => ({ ...f, salary: e.target.value }))} /></div>
+              </div>
+              <Button onClick={handleCreate} disabled={!form.full_name || create.isPending} className="w-full">{create.isPending ? 'Adding...' : 'Add Employee'}</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {isLoading ? <p className="text-center py-8 text-muted-foreground">Loading...</p> : filtered.length === 0 ? (
+        <Card><CardContent className="py-12 text-center text-muted-foreground">No employees found.</CardContent></Card>
+      ) : (
+        <div className="space-y-2">
+          {filtered.map(e => (
+            <Card key={e.id} className="border border-border/40">
+              <CardContent className="p-3 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="font-medium text-sm text-foreground">{e.full_name}</p>
+                    {e.employee_code && <span className="text-[10px] text-muted-foreground">#{e.employee_code}</span>}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {e.designation || '—'} • {e.department || '—'}
+                    {e.joining_date && ` • Joined ${format(parseISO(e.joining_date), 'dd MMM yyyy')}`}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Badge className={cn('text-[10px]', empStatusColors[e.employment_status] || 'bg-muted text-muted-foreground')}>
+                    {e.employment_status}
+                  </Badge>
+                  {e.employment_status === 'active' && (
+                    <Button size="sm" variant="ghost" className="h-6 text-[10px] text-destructive" onClick={() => update.mutate({ id: e.id, employment_status: 'on_notice' })}>
+                      Mark Exit
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ═══════════════════════════════════════════
+   PIPELINE (Kanban)
+   ═══════════════════════════════════════════ */
+const PipelineTab: React.FC = () => {
+  const { data: candidates = [] } = useHRCandidates();
+
   const stages: HRStatus[] = [
-    'application_received', 'interview_scheduled', 'interview_completed',
+    'application_received', 'resume_screening', 'interview_scheduled',
+    'technical_round', 'hr_round', 'interview_completed',
     'candidate_selected', 'offer_sent', 'offer_accepted',
-    'onboarding_in_progress', 'onboarding_completed'
+    'onboarding_in_progress', 'onboarding_completed',
   ];
 
   return (
     <div className="mt-4 overflow-x-auto pb-4">
-      <div className="flex gap-3 min-w-max">
+      <div className="flex gap-2.5 min-w-max">
         {stages.map(stage => {
           const items = candidates.filter(c => c.recruitment_status === stage);
           return (
-            <div key={stage} className="w-56 shrink-0">
+            <div key={stage} className="w-48 shrink-0">
               <div className="flex items-center justify-between mb-2">
-                <h4 className="text-xs font-semibold text-foreground">{HR_STATUS_LABELS[stage]}</h4>
-                <Badge variant="secondary" className="text-[10px]">{items.length}</Badge>
+                <h4 className="text-[10px] font-semibold text-foreground uppercase tracking-wider">{HR_STATUS_LABELS[stage]}</h4>
+                <Badge variant="secondary" className="text-[10px] h-4 px-1.5">{items.length}</Badge>
               </div>
-              <div className="space-y-2 min-h-[200px] bg-muted/30 rounded-lg p-2">
+              <div className="space-y-1.5 min-h-[180px] bg-muted/30 rounded-lg p-1.5">
                 {items.map(c => (
                   <Card key={c.id} className="border border-border/40">
-                    <CardContent className="p-2.5">
-                      <p className="text-xs font-medium text-foreground">{c.full_name}</p>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">{c.job_opening?.title || '—'}</p>
-                      {c.present_company && <p className="text-[10px] text-muted-foreground">{c.present_company}</p>}
+                    <CardContent className="p-2">
+                      <p className="text-xs font-medium text-foreground truncate">{c.full_name}</p>
+                      <p className="text-[10px] text-muted-foreground truncate">{c.job_opening?.title || '—'}</p>
+                      {c.rating && <RatingStars rating={c.rating} onChange={() => {}} />}
                     </CardContent>
                   </Card>
                 ))}

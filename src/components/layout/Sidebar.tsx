@@ -5,7 +5,7 @@ import {
   LogOut, Globe, MessageSquare, Plug, BarChart3, Building2, FileText,
   Settings, PhoneCall, Link2, ClipboardList, UserCircle, CheckSquare,
   FolderOpen, Headphones, Brain, Zap, CreditCard, FolderKanban, Timer,
-  ChevronDown, Menu, X, Shield, Megaphone, UserPlus,
+  ChevronDown, Menu, X, Shield, Megaphone, UserPlus, Briefcase, ClipboardCheck, Contact,
   type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -59,6 +59,18 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
+    label: 'HR & People',
+    icon: UserPlus,
+    items: [
+      { path: '/hr', label: 'HR Dashboard', icon: BarChart3, moduleKey: 'settings' },
+      { path: '/hr/openings', label: 'Job Openings', icon: Briefcase, moduleKey: 'settings' },
+      { path: '/hr/candidates', label: 'Candidates', icon: Users, moduleKey: 'settings' },
+      { path: '/hr/interviews', label: 'Interviews', icon: Clock, moduleKey: 'settings' },
+      { path: '/hr/onboarding', label: 'Onboarding', icon: ClipboardCheck, moduleKey: 'settings' },
+      { path: '/hr/employees', label: 'Employees', icon: Contact, moduleKey: 'settings' },
+    ],
+  },
+  {
     label: 'Intelligence',
     icon: Brain,
     items: [
@@ -73,7 +85,6 @@ const navGroups: NavGroup[] = [
     icon: Settings,
     items: [
       { path: '/team-directory', label: 'Team Directory', icon: Users, moduleKey: 'dashboard' },
-      { path: '/hr', label: 'HR & Recruitment', icon: UserPlus, moduleKey: 'settings' },
       { path: '/branches', label: 'Branches', icon: Building2, moduleKey: 'settings' },
       { path: '/templates', label: 'Templates', icon: MessageSquare, moduleKey: 'settings' },
       { path: '/integration-center', label: 'Integration Center', icon: Plug, moduleKey: 'integrations' },
@@ -112,7 +123,7 @@ const Sidebar: React.FC = () => {
   const isMobile = useIsMobile();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) => location.pathname === path || (path !== '/hr' && location.pathname.startsWith(path + '/')) || (path.startsWith('/hr') && location.pathname === path);
 
   const isItemVisible = (item: NavItem): boolean => {
     if (role === 'admin' || role === 'tenant_admin' || role === 'founder') return true;
