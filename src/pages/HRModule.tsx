@@ -56,7 +56,7 @@ const HRModule: React.FC = () => {
           <h1 className="page-header">HR & Recruitment</h1>
           <p className="text-sm text-muted-foreground">Manage hiring pipeline, onboarding, and employee records</p>
         </div>
-        <Tabs value={tab} onValueChange={setTab}>
+        <Tabs value={tab} onValueChange={handleTabChange}>
           <div className="overflow-x-auto -mx-1 px-1">
             <TabsList className="inline-flex h-9 w-max gap-0.5 p-1">
               <TabsTrigger value="dashboard" className="text-xs px-3">Dashboard</TabsTrigger>
