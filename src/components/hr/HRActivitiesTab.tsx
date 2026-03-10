@@ -226,9 +226,21 @@ const HRActivitiesTab: React.FC = () => {
               onUpdate={(id, vals) => update.mutate({ id, ...vals })}
               onStartTimer={() => startTimer.mutate(activity.id)}
               onStopTimer={() => stopTimer.mutate(activity)}
+              onClick={() => setSelectedActivity(activity)}
             />
           ))}
         </div>
+      )}
+
+      {/* Detail Dialog */}
+      <HRTaskDetailDialog
+        activity={selectedActivity}
+        open={!!selectedActivity}
+        onOpenChange={(open) => { if (!open) setSelectedActivity(null); }}
+        onUpdate={(id, vals) => update.mutate({ id, ...vals })}
+        onStartTimer={() => selectedActivity && startTimer.mutate(selectedActivity.id)}
+        onStopTimer={() => selectedActivity && stopTimer.mutate(selectedActivity)}
+      />
       )}
     </div>
   );
