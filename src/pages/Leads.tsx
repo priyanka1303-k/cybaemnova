@@ -592,7 +592,7 @@ const Leads: React.FC = () => {
               ))}
               {filteredLeads.length === 0 && !isLoading && (
                 <TableRow>
-                  <TableCell colSpan={canViewAllData ? 15 : 14} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={canViewAllData ? 16 : 15} className="text-center py-8 text-muted-foreground">
                     {filters.hasActiveFilters || smartFilterType
                       ? 'No matching leads found. Try adjusting your filters.'
                       : 'No leads yet. Add your first lead!'}
