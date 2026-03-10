@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 
-export type TargetType = 'revenue' | 'leads' | 'closures' | 'pipeline_value' | 'mrr' | 'renewals';
+export type TargetType = 'revenue' | 'leads' | 'closures' | 'pipeline_value' | 'mrr' | 'renewals' | 'lead_generation' | 'mql' | 'conversion_rate' | 'campaign_leads' | 'cost_per_lead';
 export type TargetLevel = 'person' | 'service' | 'pod';
 
 export interface PerformanceTarget {
