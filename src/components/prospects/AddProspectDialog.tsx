@@ -38,6 +38,7 @@ const formSchema = z.object({
   email: z.string().email().optional().or(z.literal('')),
   city: z.string().optional(),
   industry_id: z.string().optional(),
+  service_category: z.string().optional(),
   assigned_sales_executive_id: z.string().optional(),
   description: z.string().optional(),
   notes: z.string().optional(),
