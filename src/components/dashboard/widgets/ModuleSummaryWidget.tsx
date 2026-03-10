@@ -104,8 +104,8 @@ const ModuleSummaryWidget: React.FC = () => {
   const activeDeals = closures.filter(c => c.payment_status !== 'paid').length;
   const totalRevenue = closures.reduce((sum, c) => sum + (c.amount || 0), 0);
   const hotProspects = prospects.filter(p => (p as any).score >= 70).length;
-  const pendingTasks = tasks.filter(t => t.status === 'pending' || t.status === 'in_progress').length;
-  const overdueTasks = tasks.filter(t => t.status !== 'completed' && t.due_date && new Date(t.due_date) < new Date()).length;
+  const pendingTasks = tasks.filter(t => t.status === 'open' || t.status === 'in_progress').length;
+  const overdueTasks = tasks.filter(t => t.status === 'overdue' || (t.status !== 'done' && t.status !== 'cancelled' && t.due_date && new Date(t.due_date) < new Date())).length;
   const activeProjects = projects.filter(p => p.status === 'active').length;
   const totalIncentive = incentives?.reduce((sum, i) => sum + (i.total_incentive || 0), 0) || 0;
   const pendingIncentives = incentives?.filter(i => i.status === 'pending').length || 0;
