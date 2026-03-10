@@ -21571,6 +21571,11 @@ export type Database = {
         | "sales_manager"
         | "delivery_manager"
         | "lead_generator"
+        | "project_manager"
+        | "technical_engineer"
+        | "finance"
+        | "digital_marketing"
+        | "support_itsm"
       approval_status: "pending" | "approved" | "rejected"
       backup_status: "pending" | "in_progress" | "completed" | "failed"
       backup_type: "manual" | "scheduled"
@@ -22018,6 +22023,11 @@ export const Constants = {
         "sales_manager",
         "delivery_manager",
         "lead_generator",
+        "project_manager",
+        "technical_engineer",
+        "finance",
+        "digital_marketing",
+        "support_itsm",
       ],
       approval_status: ["pending", "approved", "rejected"],
       backup_status: ["pending", "in_progress", "completed", "failed"],
