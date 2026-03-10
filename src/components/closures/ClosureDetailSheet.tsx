@@ -1,5 +1,6 @@
 import React from 'react';
 import { AIDealCoach } from '@/components/ai/AIDealCoach';
+import { DealMomentumBadge } from './DealMomentumBadge';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -65,6 +66,12 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 variant={closure.payment_status === 'paid' ? 'success' : closure.payment_status === 'partial' ? 'primary' : 'warning'} 
               />
             )}
+            <DealMomentumBadge
+              createdAt={closure.created_at}
+              updatedAt={closure.updated_at}
+              paymentStatus={closure.payment_status}
+              compact
+            />
           </div>
         </SheetHeader>
 

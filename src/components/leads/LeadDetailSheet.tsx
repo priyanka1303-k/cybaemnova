@@ -18,6 +18,8 @@ import {
   ClipboardList,
   MessageSquare,
   Timer,
+  Brain,
+  Wand2,
 } from 'lucide-react';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { formatDate, formatPhone, formatCurrency, formatDateTime } from '@/lib/formatters';
@@ -27,6 +29,9 @@ import { getCallStatusVariant } from '@/lib/statusUtils';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
 import LeadTasksPanel from './LeadTasksPanel';
 import { EntityComments } from '@/components/shared/EntityComments';
+import { LeadAgingBadge } from './LeadAgingBadge';
+import { AIConversationSummary } from '@/components/ai/AIConversationSummary';
+import { SmartAssignmentEngine } from './SmartAssignmentEngine';
 
 interface LeadDetailSheetProps {
   lead: any;
@@ -81,10 +86,17 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               <Building2 className="w-5 h-5" />
               Lead #{lead.lead_number}
             </SheetTitle>
-            <StatusBadge 
-              status={CALL_STATUS_LABELS[lead.call_status as keyof typeof CALL_STATUS_LABELS]} 
-              variant={getCallStatusVariant(lead.call_status)} 
-            />
+            <div className="flex items-center gap-2">
+              <StatusBadge 
+                status={CALL_STATUS_LABELS[lead.call_status as keyof typeof CALL_STATUS_LABELS]} 
+                variant={getCallStatusVariant(lead.call_status)} 
+              />
+              <LeadAgingBadge
+                lastActivityDate={lead.updated_at}
+                createdAt={lead.created_at}
+                compact
+              />
+            </div>
           </div>
         </SheetHeader>
 
@@ -104,13 +116,19 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
           </div>
 
           <Tabs defaultValue="details">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-7">
               <TabsTrigger value="details">Details</TabsTrigger>
               <TabsTrigger value="tasks">Tasks</TabsTrigger>
               <TabsTrigger value="time">
                 <Timer className="h-3 w-3 mr-1" />Time
               </TabsTrigger>
               <TabsTrigger value="comments">Comments</TabsTrigger>
+              <TabsTrigger value="ai">
+                <Brain className="h-3 w-3 mr-1" />AI
+              </TabsTrigger>
+              <TabsTrigger value="assign">
+                <Wand2 className="h-3 w-3 mr-1" />Assign
+              </TabsTrigger>
               <TabsTrigger value="history">History</TabsTrigger>
             </TabsList>
 
@@ -252,6 +270,26 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
 
             <TabsContent value="comments" className="mt-4">
               <EntityComments entityType="lead" entityId={lead.id} />
+            </TabsContent>
+
+            <TabsContent value="ai" className="mt-4">
+              <AIConversationSummary
+                entityType="lead"
+                entityId={lead.id}
+                entityName={lead.business_name}
+                notes={lead.remarks}
+                status={lead.call_status}
+              />
+            </TabsContent>
+
+            <TabsContent value="assign" className="mt-4">
+              <SmartAssignmentEngine
+                leadId={lead.id}
+                leadCity={lead.city}
+                leadServiceCategory={lead.client_category}
+                leadSource={lead.lead_source}
+                currentAssigneeId={lead.sales_executive_id}
+              />
             </TabsContent>
 
             <TabsContent value="history" className="mt-4">

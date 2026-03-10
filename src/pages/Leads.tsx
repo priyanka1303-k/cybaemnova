@@ -21,7 +21,8 @@ import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatPhone, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS, CLIENT_CATEGORY_LABELS } from '@/types/crm';
-import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2, Brain, Sparkles, UserPlus } from 'lucide-react';
+import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2, Brain, Sparkles, UserPlus, Clock } from 'lucide-react';
+import { LeadAgingBadge } from '@/components/leads/LeadAgingBadge';
 import { StatusFilterBar } from '@/components/common/StatusFilterBar';
 import AddLeadDialog from '@/components/leads/AddLeadDialog';
 import EditLeadDialog from '@/components/leads/EditLeadDialog';
@@ -433,6 +434,7 @@ const Leads: React.FC = () => {
                 {showAIView && <TableHead>Enrichment</TableHead>}
                 {canViewAllData && <TableHead>Added By</TableHead>}
                 <TableHead>Updated</TableHead>
+                <TableHead>Aging</TableHead>
                 <TableHead>Tags</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
@@ -524,6 +526,13 @@ const Leads: React.FC = () => {
                       {formatDateTime(lead.updated_at)}
                     </div>
                   </TableCell>
+                  <TableCell>
+                    <LeadAgingBadge
+                      lastActivityDate={lead.updated_at}
+                      createdAt={lead.created_at}
+                      compact
+                    />
+                  </TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <div className="flex flex-wrap gap-1">
                       {tagsByEntity[lead.id]?.map(tag => (
@@ -583,7 +592,7 @@ const Leads: React.FC = () => {
               ))}
               {filteredLeads.length === 0 && !isLoading && (
                 <TableRow>
-                  <TableCell colSpan={canViewAllData ? 15 : 14} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={canViewAllData ? 16 : 15} className="text-center py-8 text-muted-foreground">
                     {filters.hasActiveFilters || smartFilterType
                       ? 'No matching leads found. Try adjusting your filters.'
                       : 'No leads yet. Add your first lead!'}
