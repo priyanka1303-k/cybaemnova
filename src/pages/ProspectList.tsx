@@ -99,7 +99,7 @@ const ProspectList: React.FC = () => {
     } else if (statusFilter === 'not_interested') {
       matchesStatus = prospect.status === 'not_interested' || prospect.status === 'do_not_call';
     } else if (statusFilter === 'call_attempted') {
-      matchesStatus = prospect.status === 'call_attempted' || prospect.status === 'not_reachable';
+      matchesStatus = prospect.status === 'call_attempted' || prospect.status === 'not_reachable' || prospect.status === 'connected' || prospect.status === 'contacted';
     } else if (statusFilter !== 'all') {
       matchesStatus = prospect.status === statusFilter;
     }
@@ -230,14 +230,16 @@ const ProspectList: React.FC = () => {
             <StatusFilterBar
               options={[
                 { value: 'all', label: 'All', count: prospects.length },
-                { value: 'not_called', label: 'New', count: prospects.filter(p => p.status === 'not_called').length },
-                { value: 'contacted', label: 'Contacted', count: prospects.filter(p => p.status === 'contacted' || p.status === 'connected').length },
+                { value: 'not_called', label: 'New Prospect', count: prospects.filter(p => p.status === 'not_called').length },
+                { value: 'call_attempted', label: 'Contact Attempted', count: prospects.filter(p => p.status === 'call_attempted' || p.status === 'connected' || p.status === 'contacted').length },
                 { value: 'mail_sent', label: 'Mail Sent', count: prospects.filter(p => p.status === 'mail_sent').length },
-                { value: 'follow_up', label: 'Follow-up Required', count: prospects.filter(p => p.status === 'follow_up_required' || p.status === 'callback_scheduled').length },
+                { value: 'follow_up', label: 'Follow-up Scheduled', count: prospects.filter(p => p.status === 'follow_up_required' || p.status === 'callback_scheduled').length },
                 { value: 'meeting_scheduled', label: 'Meeting Scheduled', count: prospects.filter(p => p.status === 'meeting_scheduled').length },
+                { value: 'requirement_received', label: 'Requirement Received', count: prospects.filter(p => p.status === 'requirement_received').length },
                 { value: 'interested', label: 'Interested', count: prospects.filter(p => p.status === 'interested').length },
-                { value: 'proposal_sent', label: 'Proposal Sent', count: prospects.filter(p => p.status === 'proposal_sent').length },
                 { value: 'not_interested', label: 'Not Interested', count: prospects.filter(p => p.status === 'not_interested' || p.status === 'do_not_call').length },
+                { value: 'nurturing', label: 'Nurturing', count: prospects.filter(p => p.status === 'nurturing').length },
+                { value: 'proposal_sent', label: 'Proposal Sent', count: prospects.filter(p => p.status === 'proposal_sent').length },
                 { value: 'converted_to_lead', label: 'Converted to Lead', count: prospects.filter(p => p.status === 'converted_to_lead').length },
               ]}
               value={statusFilter}

@@ -11850,6 +11850,7 @@ export type Database = {
           created_by: string | null
           id: string
           is_locked: boolean | null
+          lead_source: string | null
           locked_at: string | null
           locked_by: string | null
           notes: string | null
@@ -11868,6 +11869,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           is_locked?: boolean | null
+          lead_source?: string | null
           locked_at?: string | null
           locked_by?: string | null
           notes?: string | null
@@ -11886,6 +11888,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           is_locked?: boolean | null
+          lead_source?: string | null
           locked_at?: string | null
           locked_by?: string | null
           notes?: string | null
@@ -20831,12 +20834,15 @@ export type Database = {
         Row: {
           callback_leads: number | null
           closed_leads: number | null
-          conversion_rate_pct: number | null
+          conversion_rate: number | null
           converted_leads: number | null
+          converted_to_deal_leads: number | null
           customer_not_responding_leads: number | null
           interested_leads: number | null
           lost_leads: number | null
           not_connected_leads: number | null
+          proposal_required_leads: number | null
+          requirement_discussion_leads: number | null
           tenant_id: string | null
           total_leads: number | null
         }
@@ -21603,6 +21609,9 @@ export type Database = {
         | "won"
         | "lost"
         | "customer_not_responding"
+        | "requirement_discussion"
+        | "proposal_required"
+        | "converted_to_deal"
       call_type: "cold_call" | "follow_up" | "reference"
       card_style: "flat" | "elevated"
       clear_scope: "transactional" | "full_reset"
@@ -21739,6 +21748,8 @@ export type Database = {
         | "follow_up_required"
         | "meeting_scheduled"
         | "proposal_sent"
+        | "requirement_received"
+        | "nurturing"
       quotation_approval_status:
         | "draft"
         | "pending_approval"
@@ -21785,6 +21796,11 @@ export type Database = {
         | "pipeline_value"
         | "mrr"
         | "renewals"
+        | "lead_generation"
+        | "mql"
+        | "conversion_rate"
+        | "campaign_leads"
+        | "cost_per_lead"
       task_priority: "low" | "medium" | "high" | "urgent"
       task_status: "open" | "in_progress" | "done" | "overdue" | "cancelled"
       team_distribution_type: "equal" | "performance_weighted" | "custom"
@@ -22044,6 +22060,9 @@ export const Constants = {
         "won",
         "lost",
         "customer_not_responding",
+        "requirement_discussion",
+        "proposal_required",
+        "converted_to_deal",
       ],
       call_type: ["cold_call", "follow_up", "reference"],
       card_style: ["flat", "elevated"],
@@ -22194,6 +22213,8 @@ export const Constants = {
         "follow_up_required",
         "meeting_scheduled",
         "proposal_sent",
+        "requirement_received",
+        "nurturing",
       ],
       quotation_approval_status: [
         "draft",
@@ -22244,6 +22265,11 @@ export const Constants = {
         "pipeline_value",
         "mrr",
         "renewals",
+        "lead_generation",
+        "mql",
+        "conversion_rate",
+        "campaign_leads",
+        "cost_per_lead",
       ],
       task_priority: ["low", "medium", "high", "urgent"],
       task_status: ["open", "in_progress", "done", "overdue", "cancelled"],

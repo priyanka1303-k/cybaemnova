@@ -88,6 +88,7 @@ import Automations from "./pages/Automations";
 import Reports from "./pages/Reports";
 import UtilizationPage from "./pages/UtilizationPage";
 import AccessGovernance from "./pages/AccessGovernance";
+import DigitalMarketingDashboard from "./pages/DigitalMarketingDashboard";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -172,6 +173,7 @@ const App = () => (
                      <Route path="/reports" element={<Reports />} />
                      <Route path="/reports/utilization" element={<UtilizationPage />} />
                      <Route path="/access-governance" element={<AccessGovernance />} />
+                     <Route path="/marketing-dashboard" element={<DigitalMarketingDashboard />} />
 
                     {/* Founder routes */}
                     <Route path="/founder" element={<FounderDashboard />} />
