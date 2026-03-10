@@ -16,6 +16,7 @@ import {
   HR_ACTIVITY_TYPES, HR_PRIORITY_OPTIONS, HRActivity, HRActivityStatus,
 } from '@/hooks/useHRActivities';
 import { useAuth } from '@/contexts/AuthContext';
+import HRTaskDetailDialog from './HRTaskDetailDialog';
 import {
   Plus, Search, Clock, Play, Square, AlertTriangle,
   CheckCircle2, User, Calendar, Timer, Filter, Briefcase,
