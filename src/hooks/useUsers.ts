@@ -30,6 +30,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   accounts: 'Accounts',
   lead_partner: 'Lead Partner',
   tenant_admin: 'Tenant Admin',
+  hr_executive: 'HR Executive',
 };
 
 /** Tenant-visible roles (excludes super_admin) */
