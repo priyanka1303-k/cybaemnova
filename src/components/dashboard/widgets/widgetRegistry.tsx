@@ -313,36 +313,36 @@ export interface DashboardLayout {
  */
 const ROLE_DEFAULT_WIDGETS: Partial<Record<AppRole, string[]>> = {
   tenant_admin: [
-    'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
+    'module_summary', 'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
     'active_projects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
     'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
   ],
   admin: [
-    'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
+    'module_summary', 'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
     'active_projects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
     'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
   ],
   founder: [
-    'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
+    'module_summary', 'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
     'active_projects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
     'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
   ],
   sales_manager: [
-    'focus_today', 'total_leads', 'total_deals', 'active_deals',
+    'module_summary', 'focus_today', 'total_leads', 'total_deals', 'active_deals',
     'hot_prospects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
     'team_performance', 'recent_activity',
   ],
   sales_executive: [
-    'focus_today', 'total_leads', 'total_deals', 'active_deals',
+    'module_summary', 'focus_today', 'total_leads', 'total_deals', 'active_deals',
     'hot_prospects', 'overdue_tasks', 'target_progress', 'deal_funnel',
-    'my_tasks', 'ai_insights', 'recent_activity',
+    'my_tasks', 'my_incentive', 'ai_insights', 'recent_activity',
   ],
   delivery: [
-    'focus_today', 'active_projects', 'overdue_tasks', 'time_logged', 'utilization',
+    'module_summary', 'focus_today', 'active_projects', 'overdue_tasks', 'time_logged', 'utilization',
     'sla_alerts', 'project_status', 'my_tasks', 'recent_activity',
   ],
   lead_partner: [
-    'total_leads', 'leads_submitted', 'recent_activity',
+    'module_summary', 'total_leads', 'leads_submitted', 'recent_activity',
   ],
 };
 
