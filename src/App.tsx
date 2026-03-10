@@ -176,6 +176,11 @@ const App = () => (
                      <Route path="/access-governance" element={<AccessGovernance />} />
                      <Route path="/marketing-dashboard" element={<DigitalMarketingDashboard />} />
                      <Route path="/hr" element={<HRModule />} />
+                     <Route path="/hr/openings" element={<HRModule />} />
+                     <Route path="/hr/candidates" element={<HRModule />} />
+                     <Route path="/hr/interviews" element={<HRModule />} />
+                     <Route path="/hr/onboarding" element={<HRModule />} />
+                     <Route path="/hr/employees" element={<HRModule />} />
 
                     {/* Founder routes */}
                     <Route path="/founder" element={<FounderDashboard />} />
