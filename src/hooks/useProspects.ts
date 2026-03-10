@@ -91,28 +91,52 @@ export interface ProspectCallHistory {
 }
 
 export const PROSPECT_STATUS_LABELS: Record<ProspectStatus, string> = {
-  not_called: 'Not Called',
+  not_called: 'New',
   call_attempted: 'Call Attempted',
   connected: 'Connected',
+  contacted: 'Contacted',
   not_reachable: 'Not Reachable',
   interested: 'Interested',
   not_interested: 'Not Interested',
   callback_scheduled: 'Callback Scheduled',
   converted_to_lead: 'Converted to Lead',
   do_not_call: 'Do Not Call',
+  mail_sent: 'Mail Sent',
+  follow_up_required: 'Follow-up Required',
+  meeting_scheduled: 'Meeting Scheduled',
+  proposal_sent: 'Proposal Sent',
 };
 
 export const PROSPECT_STATUS_COLORS: Record<ProspectStatus, string> = {
   not_called: 'secondary',
   call_attempted: 'outline',
   connected: 'default',
+  contacted: 'default',
   not_reachable: 'destructive',
   interested: 'default',
   not_interested: 'destructive',
   callback_scheduled: 'outline',
   converted_to_lead: 'default',
   do_not_call: 'destructive',
+  mail_sent: 'outline',
+  follow_up_required: 'outline',
+  meeting_scheduled: 'default',
+  proposal_sent: 'default',
 };
+
+export const SERVICE_CATEGORY_OPTIONS = [
+  { value: 'hardware', label: 'Hardware' },
+  { value: 'network', label: 'Network' },
+  { value: 'software', label: 'Software' },
+  { value: 'cloud', label: 'Cloud' },
+  { value: 'itsm', label: 'ITSM' },
+  { value: 'website_development', label: 'Website Development' },
+  { value: 'digital_marketing', label: 'Digital Marketing' },
+  { value: 'erp_crm', label: 'ERP / CRM' },
+  { value: 'infrastructure_setup', label: 'Infrastructure Setup' },
+] as const;
+
+export type ServiceCategory = typeof SERVICE_CATEGORY_OPTIONS[number]['value'];
 
 export const CALL_LIST_PRIORITY_LABELS: Record<CallListPriority, string> = {
   low: 'Low',
