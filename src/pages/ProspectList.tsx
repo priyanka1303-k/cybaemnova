@@ -279,7 +279,7 @@ const ProspectList: React.FC = () => {
                 </div>
 
                 {/* Row 2: Advanced filters */}
-                <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
                   <Select value={priorityFilter} onValueChange={setPriorityFilter}>
                     <SelectTrigger className="w-[160px]">
                       <SelectValue placeholder="All Priorities" />
@@ -289,6 +289,17 @@ const ProspectList: React.FC = () => {
                       <SelectItem value="high">High (HOT)</SelectItem>
                       <SelectItem value="medium">Medium (WARM)</SelectItem>
                       <SelectItem value="low">Low (COLD)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Select value={serviceCategoryFilter} onValueChange={setServiceCategoryFilter}>
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="Service Category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Categories</SelectItem>
+                      {SERVICE_CATEGORY_OPTIONS.map(opt => (
+                        <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                   <Select value={enrichmentFilter} onValueChange={setEnrichmentFilter}>
