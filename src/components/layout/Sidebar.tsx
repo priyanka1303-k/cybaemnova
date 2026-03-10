@@ -116,6 +116,7 @@ const defaultNavByRole: Record<string, string[]> = {
   finance: ['/dashboard', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
   digital_marketing: ['/dashboard', '/leads', '/prospect-intelligence', '/marketing-dashboard', '/reports', '/team-directory', '/ai-prospects'],
   support_itsm: ['/dashboard', '/support', '/tasks', '/clients', '/delivery', '/projects', '/team-directory'],
+  hr_executive: ['/dashboard', '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline', '/hr/activities', '/time-tracking', '/team-directory'],
 };
 
 const Sidebar: React.FC = () => {
@@ -128,11 +129,11 @@ const Sidebar: React.FC = () => {
 
   const isActive = (path: string) => location.pathname === path || (path !== '/hr' && location.pathname.startsWith(path + '/')) || (path.startsWith('/hr') && location.pathname === path);
 
-  const isHRRole = role === 'admin' || role === 'tenant_admin' || role === 'founder';
+  const isHRRole = role === 'admin' || role === 'tenant_admin' || role === 'founder' || role === 'hr_executive';
 
   const isItemVisible = (item: NavItem): boolean => {
     if (role === 'admin' || role === 'tenant_admin' || role === 'founder') return true;
-    // HR module access - only admin, tenant_admin, founder for now
+    // HR module access - admin, tenant_admin, founder, hr_executive
     if (item.moduleKey === 'hr') return isHRRole;
     if (role === 'lead_partner') return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
     // Finance roles can see reports and financial modules

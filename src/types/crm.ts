@@ -1,4 +1,8 @@
-export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'delivery_manager' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner' | 'tenant_admin' | 'lead_generator' | 'project_manager' | 'technical_engineer' | 'finance' | 'digital_marketing' | 'support_itsm';
+export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'delivery_manager' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner' | 'tenant_admin' | 'lead_generator' | 'project_manager' | 'technical_engineer' | 'finance' | 'digital_marketing' | 'support_itsm' | 'hr_executive';
+
+/** Helper: Check if a role belongs to the HR department */
+export const isHRRole = (role: AppRole | string | null): boolean =>
+  role === 'hr_executive' || role === 'admin' || role === 'tenant_admin' || role === 'founder';
 
 /** Helper: Check if a role has manager-level access */
 export const isManagerRole = (role: AppRole | string | null): boolean =>

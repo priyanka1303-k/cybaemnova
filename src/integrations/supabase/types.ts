@@ -22451,6 +22451,7 @@ export type Database = {
         | "finance"
         | "digital_marketing"
         | "support_itsm"
+        | "hr_executive"
       approval_status: "pending" | "approved" | "rejected"
       backup_status: "pending" | "in_progress" | "completed" | "failed"
       backup_type: "manual" | "scheduled"
@@ -22903,6 +22904,7 @@ export const Constants = {
         "finance",
         "digital_marketing",
         "support_itsm",
+        "hr_executive",
       ],
       approval_status: ["pending", "approved", "rejected"],
       backup_status: ["pending", "in_progress", "completed", "failed"],
