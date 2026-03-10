@@ -96,6 +96,11 @@ const defaultNavByRole: Record<string, string[]> = {
   sales_executive: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/tasks', '/team-directory', '/incentives', '/performance'],
   client: ['/dashboard'],
   lead_partner: ['/dashboard', '/leads', '/prospect-intelligence', '/calling'],
+  project_manager: ['/dashboard', '/projects', '/tasks', '/time-tracking', '/delivery', '/reports/utilization', '/clients', '/team-directory', '/documents', '/support'],
+  technical_engineer: ['/dashboard', '/projects', '/tasks', '/time-tracking', '/delivery', '/reports/utilization', '/team-directory', '/support'],
+  finance: ['/dashboard', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
+  digital_marketing: ['/dashboard', '/leads', '/prospect-intelligence', '/marketing-dashboard', '/reports', '/team-directory', '/ai-prospects'],
+  support_itsm: ['/dashboard', '/support', '/tasks', '/clients', '/delivery', '/projects', '/team-directory'],
 };
 
 const Sidebar: React.FC = () => {
@@ -109,10 +114,13 @@ const Sidebar: React.FC = () => {
   const isActive = (path: string) => location.pathname === path;
 
   const isItemVisible = (item: NavItem): boolean => {
-    if (role === 'admin') return true;
+    if (role === 'admin' || role === 'tenant_admin' || role === 'founder') return true;
     if (role === 'lead_partner') return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
-    if (item.path === '/reports' && role !== 'founder' && role !== 'tenant_admin') return false;
-    if (item.path === '/clients') return false;
+    // Finance roles can see reports and financial modules
+    if (item.path === '/reports' && (role === 'finance' || role === 'accounts')) return true;
+    if (item.path === '/reports' && role !== 'digital_marketing') return false;
+    // Clients page visible to finance, support, project_manager
+    if (item.path === '/clients' && !['finance', 'support_itsm', 'project_manager', 'digital_marketing'].includes(role || '')) return false;
     if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();
     if (item.path === '/ai-prospects') return !aiAccessLoading && hasAIProspectingAccess();
     if (isLoading || !roles.length || !moduleAccess.length) {

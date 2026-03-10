@@ -1,12 +1,20 @@
-export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'delivery_manager' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner' | 'tenant_admin' | 'lead_generator';
+export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'delivery_manager' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner' | 'tenant_admin' | 'lead_generator' | 'project_manager' | 'technical_engineer' | 'finance' | 'digital_marketing' | 'support_itsm';
 
 /** Helper: Check if a role has manager-level access */
 export const isManagerRole = (role: AppRole | string | null): boolean =>
-  role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'tenant_admin' || role === 'delivery_manager';
+  role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'tenant_admin' || role === 'delivery_manager' || role === 'project_manager';
 
 /** Helper: Check if a role can view financial data (amounts, payments, revenue) */
 export const isFinanceRole = (role: AppRole | string | null): boolean =>
-  role === 'admin' || role === 'tenant_admin' || role === 'founder' || role === 'accounts';
+  role === 'admin' || role === 'tenant_admin' || role === 'founder' || role === 'accounts' || role === 'finance';
+
+/** Helper: Check if a role belongs to the delivery/engineering department */
+export const isDeliveryDeptRole = (role: AppRole | string | null): boolean =>
+  role === 'delivery' || role === 'delivery_manager' || role === 'project_manager' || role === 'technical_engineer';
+
+/** Helper: Check if a role belongs to the support/ITSM department */
+export const isSupportRole = (role: AppRole | string | null): boolean =>
+  role === 'support_itsm';
 
 export type LeadSource = 'google_ads' | 'meta' | 'telecalling' | 'whatsapp' | 'referral' | 'calling';
 
@@ -177,6 +185,11 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   lead_partner: 'Lead Partner',
   tenant_admin: 'Tenant Admin',
   lead_generator: 'Lead Generator',
+  project_manager: 'Project Manager',
+  technical_engineer: 'Technical Engineer',
+  finance: 'Finance',
+  digital_marketing: 'Digital Marketing',
+  support_itsm: 'Support / ITSM',
 };
 
 /** Roles visible to tenants — excludes platform-level super_admin */
@@ -193,6 +206,11 @@ export const TENANT_ROLE_LABELS: Partial<Record<AppRole, string>> = {
   lead_partner: 'Lead Partner',
   tenant_admin: 'Tenant Admin',
   lead_generator: 'Lead Generator',
+  project_manager: 'Project Manager',
+  technical_engineer: 'Technical Engineer',
+  finance: 'Finance',
+  digital_marketing: 'Digital Marketing',
+  support_itsm: 'Support / ITSM',
 };
 
 // Per-deal incentive removed — incentives are now target-based via the enterprise engine
