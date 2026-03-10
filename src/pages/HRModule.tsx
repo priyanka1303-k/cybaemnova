@@ -19,19 +19,25 @@ const HRModule: React.FC = () => {
   const [tab, setTab] = useState('openings');
 
   return (
-    <AppLayout title="HR & Recruitment" subtitle="Manage hiring pipeline and onboarding">
-      <HRSummaryCards />
-      <Tabs value={tab} onValueChange={setTab} className="mt-6">
-        <TabsList className="grid w-full max-w-md grid-cols-3">
-          <TabsTrigger value="openings">Job Openings</TabsTrigger>
-          <TabsTrigger value="candidates">Candidates</TabsTrigger>
-          <TabsTrigger value="pipeline">Pipeline</TabsTrigger>
-        </TabsList>
-        <TabsContent value="openings"><JobOpeningsTab /></TabsContent>
-        <TabsContent value="candidates"><CandidatesTab /></TabsContent>
-        <TabsContent value="pipeline"><PipelineTab /></TabsContent>
-      </Tabs>
-    </AppLayout>
+    <MainLayout>
+      <div className="space-y-6">
+        <div>
+          <h1 className="page-header">HR & Recruitment</h1>
+          <p className="text-sm text-muted-foreground">Manage hiring pipeline and onboarding</p>
+        </div>
+        <HRSummaryCards />
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabsList className="grid w-full max-w-md grid-cols-3">
+            <TabsTrigger value="openings">Job Openings</TabsTrigger>
+            <TabsTrigger value="candidates">Candidates</TabsTrigger>
+            <TabsTrigger value="pipeline">Pipeline</TabsTrigger>
+          </TabsList>
+          <TabsContent value="openings"><JobOpeningsTab /></TabsContent>
+          <TabsContent value="candidates"><CandidatesTab /></TabsContent>
+          <TabsContent value="pipeline"><PipelineTab /></TabsContent>
+        </Tabs>
+      </div>
+    </MainLayout>
   );
 };
 
