@@ -116,6 +116,7 @@ const defaultNavByRole: Record<string, string[]> = {
   finance: ['/dashboard', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
   digital_marketing: ['/dashboard', '/leads', '/prospect-intelligence', '/marketing-dashboard', '/reports', '/team-directory', '/ai-prospects'],
   support_itsm: ['/dashboard', '/support', '/tasks', '/clients', '/delivery', '/projects', '/team-directory'],
+  hr_executive: ['/dashboard', '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline', '/hr/activities', '/time-tracking', '/team-directory'],
 };
 
 const Sidebar: React.FC = () => {
