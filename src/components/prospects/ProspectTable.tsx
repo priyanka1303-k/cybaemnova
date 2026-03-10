@@ -670,6 +670,13 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Prospect Detail Sheet */}
+      <ProspectDetailSheet
+        prospect={sheetProspect}
+        open={!!sheetProspect}
+        onOpenChange={(open) => { if (!open) setSheetProspect(null); }}
+      />
     </>
   );
 };
