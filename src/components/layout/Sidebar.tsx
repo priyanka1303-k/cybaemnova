@@ -5,7 +5,7 @@ import {
   LogOut, Globe, MessageSquare, Plug, BarChart3, Building2, FileText,
   Settings, PhoneCall, Link2, ClipboardList, UserCircle, CheckSquare,
   FolderOpen, Headphones, Brain, Zap, CreditCard, FolderKanban, Timer,
-  ChevronDown, Menu, X, Shield, Megaphone,
+  ChevronDown, Menu, X, Shield, Megaphone, UserPlus,
   type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
