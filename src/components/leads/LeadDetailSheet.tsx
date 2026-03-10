@@ -97,6 +97,8 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                 compact
               />
             </div>
+          </div>
+        </SheetHeader>
 
         <div className="space-y-6">
           {/* Quick Actions */}
