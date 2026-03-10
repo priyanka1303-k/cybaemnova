@@ -29,6 +29,10 @@ const formatPeriodLabel = (target: UserSalesTarget): string => {
     const q = Math.ceil((start.getMonth() + 1) / 3);
     return `Q${q} ${format(start, 'yyyy')}`;
   }
+  if (target.target_period === 'half_yearly') {
+    const h = start.getMonth() < 6 ? 'H1' : 'H2';
+    return `${h} ${format(start, 'yyyy')}`;
+  }
   if (target.target_period === 'yearly') {
     return format(start, 'yyyy');
   }
@@ -65,7 +69,7 @@ const TargetManager: React.FC = () => {
   const [activeView, setActiveView] = useState<'list' | 'quarterly'>('list');
   const [form, setForm] = useState<{
     user_id: string;
-    target_period: 'monthly' | 'quarterly' | 'yearly';
+    target_period: 'monthly' | 'quarterly' | 'half_yearly' | 'yearly';
     target_start_date: string;
     target_end_date: string;
     target_amount: string;
@@ -165,6 +169,7 @@ const TargetManager: React.FC = () => {
     all: allTargets.length,
     monthly: allTargets.filter(t => t.target_period === 'monthly').length,
     quarterly: allTargets.filter(t => t.target_period === 'quarterly').length,
+    half_yearly: allTargets.filter(t => t.target_period === 'half_yearly').length,
     yearly: allTargets.filter(t => t.target_period === 'yearly').length,
   }), [allTargets]);
 
@@ -209,7 +214,7 @@ const TargetManager: React.FC = () => {
         <div className="flex items-center gap-2">
           <Filter className="h-4 w-4 text-muted-foreground" />
           <div className="flex gap-1.5">
-            {(['all', 'monthly', 'quarterly', 'yearly'] as const).map(p => (
+            {(['all', 'monthly', 'quarterly', 'half_yearly', 'yearly'] as const).map(p => (
               <Button
                 key={p}
                 variant={periodFilter === p ? 'default' : 'outline'}
@@ -455,6 +460,7 @@ const TargetManager: React.FC = () => {
                   <SelectContent>
                     <SelectItem value="monthly">Monthly</SelectItem>
                     <SelectItem value="quarterly">Quarterly</SelectItem>
+                    <SelectItem value="half_yearly">Half-Yearly</SelectItem>
                     <SelectItem value="yearly">Yearly</SelectItem>
                   </SelectContent>
                 </Select>

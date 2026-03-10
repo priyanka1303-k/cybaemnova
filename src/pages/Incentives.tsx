@@ -16,7 +16,8 @@ import { formatCurrency } from '@/lib/formatters';
 
 import { 
   Award, Trophy, Users, Calendar, TrendingUp, 
-  DollarSign, Target, BarChart3, Medal, Loader2, Settings, ClipboardCheck, Brain, Layers
+  DollarSign, Target, BarChart3, Medal, Loader2, Settings, ClipboardCheck, Brain, Layers,
+  Flame, Calculator, Building2, FileSpreadsheet, Megaphone
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -31,7 +32,12 @@ const IncentivePlanBuilder = lazy(() => import('@/components/incentives/Incentiv
 const IncentiveTrackingDashboard = lazy(() => import('@/components/incentives/IncentiveTrackingDashboard'));
 const TeamIncentiveEngine = lazy(() => import('@/components/incentives/TeamIncentiveEngine'));
 const AIBonusPanel = lazy(() => import('@/components/incentives/AIBonusPanel'));
-
+const SalesStreakTracker = lazy(() => import('@/components/incentives/SalesStreakTracker'));
+const RevenueForecastWidget = lazy(() => import('@/components/incentives/RevenueForecastWidget'));
+const RevenueVsIncentiveReport = lazy(() => import('@/components/incentives/RevenueVsIncentiveReport'));
+const BranchPerformanceComparison = lazy(() => import('@/components/incentives/BranchPerformanceComparison'));
+const IncentiveSimulator = lazy(() => import('@/components/incentives/IncentiveSimulator'));
+const IncentiveExport = lazy(() => import('@/components/incentives/IncentiveExport'));
 
 const TabSkeleton = () => (
   <div className="space-y-4">
@@ -43,7 +49,6 @@ const TabSkeleton = () => (
   </div>
 );
 
-// Summary card skeleton
 const SummaryCardSkeleton = () => (
   <Card>
     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -64,6 +69,7 @@ const Incentives: React.FC = () => {
   const isBranchManager = role === 'branch_manager';
   const isSalesManager = (role as string) === 'sales_manager';
   const isSalesExecutive = role === 'sales_executive';
+  const isDigitalMarketing = role === 'digital_marketing';
   const isManager = isAdmin || isBranchManager || isSalesManager;
   
   const { teams, teamRecords, isLoading: teamsLoading } = useTeamIncentives();
@@ -85,11 +91,6 @@ const Incentives: React.FC = () => {
     };
   }, [teamRecords, periodRecords]);
 
-  const salesUsers = useMemo(() => 
-    users.filter(u => u.role === 'sales_executive'),
-    [users]
-  );
-
   const historyRecords = useMemo(() => {
     return [...teamRecords, ...periodRecords]
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
@@ -97,7 +98,7 @@ const Incentives: React.FC = () => {
   }, [teamRecords, periodRecords]);
 
   return (
-    <MainLayout allowedRoles={['admin', 'sales_executive', 'sales_manager', 'branch_manager']}>
+    <MainLayout allowedRoles={['admin', 'sales_executive', 'sales_manager', 'branch_manager', 'digital_marketing', 'founder']}>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -117,16 +118,16 @@ const Incentives: React.FC = () => {
         </div>
 
         {/* Summary Cards */}
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-4">
           {summaryLoading ? (
             <>
+              <SummaryCardSkeleton />
               <SummaryCardSkeleton />
               <SummaryCardSkeleton />
               <SummaryCardSkeleton />
             </>
           ) : (
             <>
-
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Team Incentives</CardTitle>
@@ -159,6 +160,17 @@ const Incentives: React.FC = () => {
                   <p className="text-xs text-muted-foreground">awaiting review</p>
                 </CardContent>
               </Card>
+
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Calculations</CardTitle>
+                  <BarChart3 className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{calculations.length}</div>
+                  <p className="text-xs text-muted-foreground">total records</p>
+                </CardContent>
+              </Card>
             </>
           )}
         </div>
@@ -169,10 +181,13 @@ const Incentives: React.FC = () => {
               <DollarSign className="h-4 w-4" />
               My Incentives
             </TabsTrigger>
-            {/* Targets tab visible to all management roles AND sales_executive (to see their own targets) */}
             <TabsTrigger value="targets" className="flex items-center gap-2">
               <Target className="h-4 w-4" />
               Targets
+            </TabsTrigger>
+            <TabsTrigger value="simulator" className="flex items-center gap-2">
+              <Calculator className="h-4 w-4" />
+              Simulator
             </TabsTrigger>
             {isManager && (
               <>
@@ -198,6 +213,26 @@ const Incentives: React.FC = () => {
                   {pendingApprovals > 0 && (
                     <Badge variant="destructive" className="ml-1 h-5 px-1.5">{pendingApprovals}</Badge>
                   )}
+                </TabsTrigger>
+                <TabsTrigger value="streaks" className="flex items-center gap-2">
+                  <Flame className="h-4 w-4" />
+                  Streaks
+                </TabsTrigger>
+                <TabsTrigger value="forecast" className="flex items-center gap-2">
+                  <TrendingUp className="h-4 w-4" />
+                  Forecast
+                </TabsTrigger>
+                <TabsTrigger value="rev-vs-inc" className="flex items-center gap-2">
+                  <DollarSign className="h-4 w-4" />
+                  Rev vs Inc
+                </TabsTrigger>
+                <TabsTrigger value="branches" className="flex items-center gap-2">
+                  <Building2 className="h-4 w-4" />
+                  Branches
+                </TabsTrigger>
+                <TabsTrigger value="export" className="flex items-center gap-2">
+                  <FileSpreadsheet className="h-4 w-4" />
+                  Export
                 </TabsTrigger>
               </>
             )}
@@ -226,10 +261,17 @@ const Incentives: React.FC = () => {
             </Suspense>
           </TabsContent>
 
-          {/* Targets Tab - visible to all roles including sales_executive (sees own targets) */}
+          {/* Targets Tab */}
           <TabsContent value="targets">
             <Suspense fallback={<TabSkeleton />}>
               <TargetManager />
+            </Suspense>
+          </TabsContent>
+
+          {/* Simulator Tab */}
+          <TabsContent value="simulator">
+            <Suspense fallback={<TabSkeleton />}>
+              <IncentiveSimulator />
             </Suspense>
           </TabsContent>
 
@@ -263,6 +305,36 @@ const Incentives: React.FC = () => {
               <TabsContent value="approvals">
                 <Suspense fallback={<TabSkeleton />}>
                   <IncentiveApprovalQueue />
+                </Suspense>
+              </TabsContent>
+
+              <TabsContent value="streaks">
+                <Suspense fallback={<TabSkeleton />}>
+                  <SalesStreakTracker />
+                </Suspense>
+              </TabsContent>
+
+              <TabsContent value="forecast">
+                <Suspense fallback={<TabSkeleton />}>
+                  <RevenueForecastWidget />
+                </Suspense>
+              </TabsContent>
+
+              <TabsContent value="rev-vs-inc">
+                <Suspense fallback={<TabSkeleton />}>
+                  <RevenueVsIncentiveReport />
+                </Suspense>
+              </TabsContent>
+
+              <TabsContent value="branches">
+                <Suspense fallback={<TabSkeleton />}>
+                  <BranchPerformanceComparison />
+                </Suspense>
+              </TabsContent>
+
+              <TabsContent value="export">
+                <Suspense fallback={<TabSkeleton />}>
+                  <IncentiveExport />
                 </Suspense>
               </TabsContent>
             </>
@@ -351,4 +423,3 @@ const Incentives: React.FC = () => {
 };
 
 export default Incentives;
-
