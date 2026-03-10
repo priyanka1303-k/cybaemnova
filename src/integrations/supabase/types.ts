@@ -8839,6 +8839,158 @@ export type Database = {
         }
         Relationships: []
       }
+      hr_candidate_documents: {
+        Row: {
+          candidate_id: string
+          created_at: string
+          file_name: string
+          file_size: number | null
+          file_type: string | null
+          file_url: string
+          id: string
+          tenant_id: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          candidate_id: string
+          created_at?: string
+          file_name: string
+          file_size?: number | null
+          file_type?: string | null
+          file_url: string
+          id?: string
+          tenant_id: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          candidate_id?: string
+          created_at?: string
+          file_name?: string
+          file_size?: number | null
+          file_type?: string | null
+          file_url?: string
+          id?: string
+          tenant_id?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_candidate_documents_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "hr_candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_candidate_documents_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "hr_candidate_documents_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_candidates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          email: string | null
+          expected_salary: number | null
+          experience_years: number | null
+          full_name: string
+          id: string
+          interview_date: string | null
+          interview_notes: string | null
+          job_opening_id: string
+          joining_date: string | null
+          offer_amount: number | null
+          offer_date: string | null
+          phone: string | null
+          present_company: string | null
+          present_role: string | null
+          recruitment_status: string
+          remarks: string | null
+          source: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          expected_salary?: number | null
+          experience_years?: number | null
+          full_name: string
+          id?: string
+          interview_date?: string | null
+          interview_notes?: string | null
+          job_opening_id: string
+          joining_date?: string | null
+          offer_amount?: number | null
+          offer_date?: string | null
+          phone?: string | null
+          present_company?: string | null
+          present_role?: string | null
+          recruitment_status?: string
+          remarks?: string | null
+          source?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          expected_salary?: number | null
+          experience_years?: number | null
+          full_name?: string
+          id?: string
+          interview_date?: string | null
+          interview_notes?: string | null
+          job_opening_id?: string
+          joining_date?: string | null
+          offer_amount?: number | null
+          offer_date?: string | null
+          phone?: string | null
+          present_company?: string | null
+          present_role?: string | null
+          recruitment_status?: string
+          remarks?: string | null
+          source?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_candidates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "hr_candidates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_candidates_job_opening_id_fkey"
+            columns: ["job_opening_id"]
+            isOneToOne: false
+            referencedRelation: "job_openings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       incentive_analytics_snapshots: {
         Row: {
           churn_rate: number | null
@@ -10227,6 +10379,89 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_openings: {
+        Row: {
+          assigned_hr: string | null
+          closed_at: string | null
+          created_at: string
+          created_by: string | null
+          department: string | null
+          description: string | null
+          id: string
+          location: string | null
+          positions_count: number
+          priority: string | null
+          requirements: string | null
+          status: string
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_hr?: string | null
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department?: string | null
+          description?: string | null
+          id?: string
+          location?: string | null
+          positions_count?: number
+          priority?: string | null
+          requirements?: string | null
+          status?: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_hr?: string | null
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department?: string | null
+          description?: string | null
+          id?: string
+          location?: string | null
+          positions_count?: number
+          priority?: string | null
+          requirements?: string | null
+          status?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_openings_assigned_hr_fkey"
+            columns: ["assigned_hr"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "job_openings_assigned_hr_fkey"
+            columns: ["assigned_hr"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_openings_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "job_openings_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]

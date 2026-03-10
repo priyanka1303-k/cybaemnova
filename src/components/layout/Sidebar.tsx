@@ -5,7 +5,7 @@ import {
   LogOut, Globe, MessageSquare, Plug, BarChart3, Building2, FileText,
   Settings, PhoneCall, Link2, ClipboardList, UserCircle, CheckSquare,
   FolderOpen, Headphones, Brain, Zap, CreditCard, FolderKanban, Timer,
-  ChevronDown, Menu, X, Shield, Megaphone,
+  ChevronDown, Menu, X, Shield, Megaphone, UserPlus,
   type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -73,6 +73,7 @@ const navGroups: NavGroup[] = [
     icon: Settings,
     items: [
       { path: '/team-directory', label: 'Team Directory', icon: Users, moduleKey: 'dashboard' },
+      { path: '/hr', label: 'HR & Recruitment', icon: UserPlus, moduleKey: 'settings' },
       { path: '/branches', label: 'Branches', icon: Building2, moduleKey: 'settings' },
       { path: '/templates', label: 'Templates', icon: MessageSquare, moduleKey: 'settings' },
       { path: '/integration-center', label: 'Integration Center', icon: Plug, moduleKey: 'integrations' },
