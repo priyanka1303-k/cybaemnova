@@ -185,6 +185,11 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   lead_partner: 'Lead Partner',
   tenant_admin: 'Tenant Admin',
   lead_generator: 'Lead Generator',
+  project_manager: 'Project Manager',
+  technical_engineer: 'Technical Engineer',
+  finance: 'Finance',
+  digital_marketing: 'Digital Marketing',
+  support_itsm: 'Support / ITSM',
 };
 
 /** Roles visible to tenants — excludes platform-level super_admin */
@@ -201,6 +206,11 @@ export const TENANT_ROLE_LABELS: Partial<Record<AppRole, string>> = {
   lead_partner: 'Lead Partner',
   tenant_admin: 'Tenant Admin',
   lead_generator: 'Lead Generator',
+  project_manager: 'Project Manager',
+  technical_engineer: 'Technical Engineer',
+  finance: 'Finance',
+  digital_marketing: 'Digital Marketing',
+  support_itsm: 'Support / ITSM',
 };
 
 // Per-deal incentive removed — incentives are now target-based via the enterprise engine
