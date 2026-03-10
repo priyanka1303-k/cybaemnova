@@ -95,17 +95,19 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
           )}
 
           <Tabs defaultValue="details">
-            <TabsList className={`grid w-full ${hideFinance ? 'grid-cols-4' : 'grid-cols-9'}`}>
-              <TabsTrigger value="details">Details</TabsTrigger>
-              <TabsTrigger value="ai-coach">AI Coach</TabsTrigger>
-              {!hideFinance && <TabsTrigger value="payments">Payments</TabsTrigger>}
-              {!hideFinance && <TabsTrigger value="quotations">Quotes</TabsTrigger>}
-              {!hideFinance && <TabsTrigger value="proformas">Proformas</TabsTrigger>}
-              {!hideFinance && <TabsTrigger value="invoices">Invoice</TabsTrigger>}
-              {!hideFinance && <TabsTrigger value="sop">SOP</TabsTrigger>}
-              <TabsTrigger value="time"><Timer className="h-3 w-3 mr-1" />Time</TabsTrigger>
-              <TabsTrigger value="chat">Chat</TabsTrigger>
-            </TabsList>
+            <div className="overflow-x-auto -mx-1 px-1">
+              <TabsList className="inline-flex h-9 w-max gap-0.5 p-1">
+                <TabsTrigger value="details" className="text-xs px-2.5 py-1.5">Details</TabsTrigger>
+                <TabsTrigger value="ai-coach" className="text-xs px-2.5 py-1.5">AI Coach</TabsTrigger>
+                {!hideFinance && <TabsTrigger value="payments" className="text-xs px-2.5 py-1.5">Payments</TabsTrigger>}
+                {!hideFinance && <TabsTrigger value="quotations" className="text-xs px-2.5 py-1.5">Quotes</TabsTrigger>}
+                {!hideFinance && <TabsTrigger value="proformas" className="text-xs px-2.5 py-1.5">Proformas</TabsTrigger>}
+                {!hideFinance && <TabsTrigger value="invoices" className="text-xs px-2.5 py-1.5">Invoice</TabsTrigger>}
+                {!hideFinance && <TabsTrigger value="sop" className="text-xs px-2.5 py-1.5">SOP</TabsTrigger>}
+                <TabsTrigger value="time" className="text-xs px-2.5 py-1.5"><Timer className="h-3 w-3 mr-1" />Time</TabsTrigger>
+                <TabsTrigger value="chat" className="text-xs px-2.5 py-1.5">Chat</TabsTrigger>
+              </TabsList>
+            </div>
 
             <TabsContent value="time" className="mt-4">
               <EntityTimeTracker
