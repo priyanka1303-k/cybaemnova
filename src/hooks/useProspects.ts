@@ -17,7 +17,9 @@ export type ProspectStatus =
   | 'mail_sent'
   | 'follow_up_required'
   | 'meeting_scheduled'
-  | 'proposal_sent';
+  | 'proposal_sent'
+  | 'requirement_received'
+  | 'nurturing';
 
 export type CallListPriority = 'low' | 'medium' | 'high' | 'urgent';
 export type ProspectSource = 'excel_upload' | 'manual' | 'campaign' | 'api' | 'ai_auto_discovery' | 'chrome_extension' | 'csv_upload';
