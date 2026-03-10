@@ -123,7 +123,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
   isAdmin,
   isLeadGenerator = false,
 }) => {
-  const navigate = useNavigate();
+  const [sheetProspect, setSheetProspect] = useState<Prospect | null>(null);
   const { convertToLead, updateProspect } = useProspects();
   const { users = [] } = useUsers();
   const [selectedProspect, setSelectedProspect] = useState<Prospect | null>(null);
