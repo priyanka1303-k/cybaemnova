@@ -266,6 +266,7 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
                 </FormItem>
               )}
             />
+            <FormField
               control={form.control}
               name="assigned_sales_executive_id"
               render={({ field }) => (
