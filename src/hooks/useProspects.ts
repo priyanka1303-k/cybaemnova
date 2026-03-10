@@ -7,12 +7,17 @@ export type ProspectStatus =
   | 'not_called'
   | 'call_attempted'
   | 'connected'
+  | 'contacted'
   | 'not_reachable'
   | 'interested'
   | 'not_interested'
   | 'callback_scheduled'
   | 'converted_to_lead'
-  | 'do_not_call';
+  | 'do_not_call'
+  | 'mail_sent'
+  | 'follow_up_required'
+  | 'meeting_scheduled'
+  | 'proposal_sent';
 
 export type CallListPriority = 'low' | 'medium' | 'high' | 'urgent';
 export type ProspectSource = 'excel_upload' | 'manual' | 'campaign' | 'api' | 'ai_auto_discovery' | 'chrome_extension' | 'csv_upload';
