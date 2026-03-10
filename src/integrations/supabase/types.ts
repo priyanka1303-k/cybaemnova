@@ -13391,6 +13391,69 @@ export type Database = {
           },
         ]
       }
+      prospect_assignments: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          id: string
+          prospect_id: string
+          tenant_id: string | null
+          user_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          id?: string
+          prospect_id: string
+          tenant_id?: string | null
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          id?: string
+          prospect_id?: string
+          tenant_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_assignments_assigned_by_fkey"
+            columns: ["assigned_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "prospect_assignments_assigned_by_fkey"
+            columns: ["assigned_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_assignments_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_assignments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "prospect_assignments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       prospect_audit_logs: {
         Row: {
           action: string
@@ -13760,6 +13823,7 @@ export type Database = {
           next_callback_date: string | null
           notes: string | null
           prospect_number: number
+          service_category: string | null
           source: Database["public"]["Enums"]["prospect_source"]
           source_detail: string | null
           status: Database["public"]["Enums"]["prospect_status"]
@@ -13793,6 +13857,7 @@ export type Database = {
           next_callback_date?: string | null
           notes?: string | null
           prospect_number?: number
+          service_category?: string | null
           source?: Database["public"]["Enums"]["prospect_source"]
           source_detail?: string | null
           status?: Database["public"]["Enums"]["prospect_status"]
@@ -13826,6 +13891,7 @@ export type Database = {
           next_callback_date?: string | null
           notes?: string | null
           prospect_number?: number
+          service_category?: string | null
           source?: Database["public"]["Enums"]["prospect_source"]
           source_detail?: string | null
           status?: Database["public"]["Enums"]["prospect_status"]
@@ -21668,6 +21734,11 @@ export type Database = {
         | "callback_scheduled"
         | "converted_to_lead"
         | "do_not_call"
+        | "contacted"
+        | "mail_sent"
+        | "follow_up_required"
+        | "meeting_scheduled"
+        | "proposal_sent"
       quotation_approval_status:
         | "draft"
         | "pending_approval"
@@ -22118,6 +22189,11 @@ export const Constants = {
         "callback_scheduled",
         "converted_to_lead",
         "do_not_call",
+        "contacted",
+        "mail_sent",
+        "follow_up_required",
+        "meeting_scheduled",
+        "proposal_sent",
       ],
       quotation_approval_status: [
         "draft",
