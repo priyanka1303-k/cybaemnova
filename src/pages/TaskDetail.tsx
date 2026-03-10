@@ -12,6 +12,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { ArrowLeft, Calendar, Clock, User, FolderOpen, AlertTriangle, Link2, Edit, UserPlus as UserPlusIcon, CalendarDays, FileText, Paperclip } from 'lucide-react';
+import TaskAttachments from '@/components/tasks/TaskAttachments';
+import { useTaskAttachments } from '@/hooks/useTaskAttachments';
 import { useTaskDetail } from '@/hooks/useTaskDetail';
 import { useTasks, TaskStatus, TaskPriority } from '@/hooks/useTasks';
 import { useTimeEntries } from '@/hooks/useTimeEntries';
@@ -34,6 +36,7 @@ const TaskDetail = () => {
   const { updateTask } = useTasks();
   const { activeTimer, startTimer } = useTimeEntries();
   const { assignments, assignUser, removeAssignment } = useTaskAssignments(id);
+  const { attachments, uploadAttachment, deleteAttachment } = useTaskAttachments(id);
   const { users } = useUsers();
   const { projects } = useProjects();
   const [showEditDialog, setShowEditDialog] = useState(false);
@@ -365,6 +368,7 @@ const TaskDetail = () => {
             <TabsTrigger value="subtasks">Subtasks ({subtasks.length})</TabsTrigger>
             <TabsTrigger value="time">Time Logs ({timeEntries.length})</TabsTrigger>
             <TabsTrigger value="conversation">Conversation ({comments.length})</TabsTrigger>
+            <TabsTrigger value="attachments">Attachments ({attachments.length})</TabsTrigger>
             <TabsTrigger value="activity">Activity</TabsTrigger>
           </TabsList>
 
@@ -405,6 +409,19 @@ const TaskDetail = () => {
                   onAddComment={(c) => addComment.mutate({ content: c })}
                   onUpdateComment={(id, content) => updateComment.mutate({ id, content })}
                   onDeleteComment={(id) => deleteComment.mutate(id)}
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="attachments">
+            <Card>
+              <CardContent className="p-6">
+                <TaskAttachments
+                  attachments={attachments}
+                  onUpload={(file) => uploadAttachment.mutate(file)}
+                  onDelete={(id) => deleteAttachment.mutate(id)}
+                  isUploading={uploadAttachment.isPending}
                 />
               </CardContent>
             </Card>
