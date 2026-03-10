@@ -26,9 +26,28 @@ import {
 import { format, isToday, isThisMonth, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 
-/* ─── Main Page ─── */
+const routeToTab: Record<string, string> = {
+  '/hr': 'dashboard', '/hr/openings': 'openings', '/hr/candidates': 'candidates',
+  '/hr/interviews': 'interviews', '/hr/onboarding': 'onboarding', '/hr/employees': 'employees',
+};
+const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).map(([k, v]) => [v, k]));
+
 const HRModule: React.FC = () => {
-  const [tab, setTab] = useState('dashboard');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const initialTab = routeToTab[location.pathname] || 'dashboard';
+  const [tab, setTab] = useState(initialTab);
+
+  useEffect(() => {
+    const t = routeToTab[location.pathname];
+    if (t && t !== tab) setTab(t);
+  }, [location.pathname]);
+
+  const handleTabChange = (t: string) => {
+    setTab(t);
+    const route = tabToRoute[t];
+    if (route && route !== location.pathname) navigate(route, { replace: true });
+  };
 
   return (
     <MainLayout>
