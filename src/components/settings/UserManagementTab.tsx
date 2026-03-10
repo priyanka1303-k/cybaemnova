@@ -18,6 +18,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import RoleSearchSelect from '@/components/settings/RoleSearchSelect';
 
 const STATUS_COLORS: Record<string, string> = {
   active: 'bg-green-100 text-green-800',
@@ -357,18 +358,12 @@ export const UserManagementTab: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Role *</Label>
-                  <Select value={newUser.role} onValueChange={(val) => setNewUser({ ...newUser, role: val })}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableRoles.map((role) => (
-                        <SelectItem key={role.id} value={role.role_key}>
-                          {role.role_name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <RoleSearchSelect
+                    roles={availableRoles}
+                    value={newUser.role}
+                    onValueChange={(val) => setNewUser({ ...newUser, role: val })}
+                    placeholder="Search & select role..."
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label>Pod</Label>
@@ -606,21 +601,12 @@ export const UserManagementTab: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Role</Label>
-                  <Select 
-                    value={selectedUser.role || 'sales_executive'} 
+                  <RoleSearchSelect
+                    roles={availableRoles}
+                    value={selectedUser.role || 'sales_executive'}
                     onValueChange={(val) => setSelectedUser({ ...selectedUser, role: val })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableRoles.map((role) => (
-                        <SelectItem key={role.id} value={role.role_key}>
-                          {role.role_name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    placeholder="Search & select role..."
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label>Status</Label>
