@@ -103,7 +103,7 @@ const navGroups: NavGroup[] = [
 const allNavItems: NavItem[] = navGroups.flatMap(g => g.items);
 
 const defaultNavByRole: Record<string, string[]> = {
-  admin: ['/dashboard', ...allNavItems.map(i => i.path)],
+  admin: ['/dashboard', ...allNavItems.map(i => i.path), '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline'],
   branch_manager: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory'],
   delivery: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory'],
   delivery_manager: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory', '/documents'],
