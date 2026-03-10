@@ -169,6 +169,7 @@ const TargetManager: React.FC = () => {
     all: allTargets.length,
     monthly: allTargets.filter(t => t.target_period === 'monthly').length,
     quarterly: allTargets.filter(t => t.target_period === 'quarterly').length,
+    half_yearly: allTargets.filter(t => t.target_period === 'half_yearly').length,
     yearly: allTargets.filter(t => t.target_period === 'yearly').length,
   }), [allTargets]);
 
