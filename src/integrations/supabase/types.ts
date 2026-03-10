@@ -20834,12 +20834,15 @@ export type Database = {
         Row: {
           callback_leads: number | null
           closed_leads: number | null
-          conversion_rate_pct: number | null
+          conversion_rate: number | null
           converted_leads: number | null
+          converted_to_deal_leads: number | null
           customer_not_responding_leads: number | null
           interested_leads: number | null
           lost_leads: number | null
           not_connected_leads: number | null
+          proposal_required_leads: number | null
+          requirement_discussion_leads: number | null
           tenant_id: string | null
           total_leads: number | null
         }
