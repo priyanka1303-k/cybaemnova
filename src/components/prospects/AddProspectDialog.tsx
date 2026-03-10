@@ -26,7 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useProspects, type CallList } from '@/hooks/useProspects';
+import { useProspects, type CallList, SERVICE_CATEGORY_OPTIONS } from '@/hooks/useProspects';
 import { useUsers } from '@/hooks/useUsers';
 import { useIndustries } from '@/hooks/useIndustries';
 
