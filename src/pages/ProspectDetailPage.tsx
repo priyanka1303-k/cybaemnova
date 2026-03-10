@@ -360,6 +360,9 @@ const ProspectDetailPage: React.FC = () => {
                 </Card>
               )}
 
+              {/* Assigned Users */}
+              <AssignedUsersSection entityType="prospect" entityId={prospect.id} />
+
               {/* AI Score */}
               {prospect.ai_score !== null && (
                 <Card>
