@@ -255,12 +255,13 @@ interface ActivityCardProps {
   onClick: () => void;
 }
 
-const ActivityCard: React.FC<ActivityCardProps> = ({ activity, isManager, members, onUpdate, onStartTimer, onStopTimer }) => {
+const ActivityCard: React.FC<ActivityCardProps> = ({ activity, isManager, members, onUpdate, onStartTimer, onStopTimer, onClick }) => {
   const breached = isSLABreached(activity);
   const slaText = getSLARemaining(activity);
 
   return (
-    <Card className={cn('border transition-colors', breached && activity.status !== 'completed' ? 'border-destructive/50 bg-destructive/5' : 'border-border/50')}>
+    <Card className={cn('border transition-colors cursor-pointer', breached && activity.status !== 'completed' ? 'border-destructive/50 bg-destructive/5' : 'border-border/50')}
+      onClick={onClick}>
       <CardContent className="p-4">
         <div className="flex flex-col md:flex-row md:items-center gap-3">
           {/* Main info */}
