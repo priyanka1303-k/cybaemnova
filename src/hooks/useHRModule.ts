@@ -91,31 +91,31 @@ export interface HRCandidate {
 }
 
 export const useJobOpenings = () => {
-  const { tenantId } = useTenant();
+  const { tenant } = useTenant();
   const { user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
 
   const query = useQuery({
-    queryKey: ['job_openings', tenantId],
+    queryKey: ['job_openings', tenant?.id],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('job_openings')
-        .select('*, creator:profiles!job_openings_created_by_fkey(full_name), hr_user:profiles!job_openings_assigned_hr_fkey(full_name)')
+        .select('*')
         .order('created_at', { ascending: false });
       if (error) throw error;
       return (data || []) as unknown as JobOpening[];
     },
-    enabled: !!tenantId,
+    enabled: !!tenant?.id,
   });
 
   const create = useMutation({
     mutationFn: async (values: Partial<JobOpening>) => {
       const { error } = await supabase.from('job_openings').insert([{
         ...values,
-        tenant_id: tenantId,
+        tenant_id: tenant!.id,
         created_by: user?.id,
-      }]);
+      } as any]);
       if (error) throw error;
     },
     onSuccess: () => {
