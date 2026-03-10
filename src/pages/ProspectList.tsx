@@ -95,8 +95,8 @@ const ProspectList: React.FC = () => {
       prospect.contact_person?.toLowerCase().includes(searchQuery.toLowerCase());
     
     let matchesStatus = true;
-    if (statusFilter === 'connected_followup') {
-      matchesStatus = prospect.status === 'connected' || prospect.status === 'callback_scheduled';
+    if (statusFilter === 'follow_up') {
+      matchesStatus = prospect.status === 'follow_up_required' || prospect.status === 'callback_scheduled';
     } else if (statusFilter === 'not_interested') {
       matchesStatus = prospect.status === 'not_interested' || prospect.status === 'do_not_call';
     } else if (statusFilter === 'call_attempted') {
