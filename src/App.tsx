@@ -88,6 +88,7 @@ import Automations from "./pages/Automations";
 import Reports from "./pages/Reports";
 import UtilizationPage from "./pages/UtilizationPage";
 import AccessGovernance from "./pages/AccessGovernance";
+import DigitalMarketingDashboard from "./pages/DigitalMarketingDashboard";
 const queryClient = new QueryClient();
 
 const App = () => (
