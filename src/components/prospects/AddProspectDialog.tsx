@@ -101,7 +101,8 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
       description: data.description || null,
       notes: data.notes || null,
       source: 'manual',
-    });
+      service_category: data.service_category || null,
+    } as any);
     form.reset();
     onOpenChange(false);
   };
