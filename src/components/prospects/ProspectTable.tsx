@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { format } from 'date-fns';
-import { useNavigate } from 'react-router-dom';
+import ProspectDetailSheet from './ProspectDetailSheet';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -123,7 +123,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
   isAdmin,
   isLeadGenerator = false,
 }) => {
-  const navigate = useNavigate();
+  const [sheetProspect, setSheetProspect] = useState<Prospect | null>(null);
   const { convertToLead, updateProspect } = useProspects();
   const { users = [] } = useUsers();
   const [selectedProspect, setSelectedProspect] = useState<Prospect | null>(null);
@@ -375,7 +375,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                     : null;
 
                   return (
-                    <TableRow key={prospect.id} className={`cursor-pointer ${prospect.is_locked ? 'opacity-60' : ''}`} onClick={() => navigate(`/prospects/${prospect.id}`)}>
+                    <TableRow key={prospect.id} className={`cursor-pointer ${prospect.is_locked ? 'opacity-60' : ''}`} onClick={() => setSheetProspect(prospect)}>
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <Checkbox
                           checked={selectedIds.has(prospect.id)}
@@ -670,6 +670,13 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Prospect Detail Sheet */}
+      <ProspectDetailSheet
+        prospect={sheetProspect}
+        open={!!sheetProspect}
+        onOpenChange={(open) => { if (!open) setSheetProspect(null); }}
+      />
     </>
   );
 };
