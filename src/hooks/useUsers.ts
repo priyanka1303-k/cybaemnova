@@ -23,6 +23,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   sales_executive: 'Sales Executive',
   sales_manager: 'Sales Manager',
   delivery: 'Delivery Team',
+  delivery_manager: 'Delivery Manager',
   branch_manager: 'Branch Manager',
   client: 'Client',
   super_admin: 'Super Admin',
@@ -30,6 +31,12 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   accounts: 'Accounts',
   lead_partner: 'Lead Partner',
   tenant_admin: 'Tenant Admin',
+  lead_generator: 'Lead Generator',
+  project_manager: 'Project Manager',
+  technical_engineer: 'Technical Engineer',
+  finance: 'Finance',
+  digital_marketing: 'Digital Marketing',
+  support_itsm: 'Support / ITSM',
   hr_executive: 'HR Executive',
 };
 
