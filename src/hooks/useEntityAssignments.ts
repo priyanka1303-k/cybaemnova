@@ -12,16 +12,18 @@ export interface EntityAssignment {
   full_name?: string;
 }
 
-type EntityType = 'lead' | 'closure';
+type EntityType = 'lead' | 'closure' | 'prospect';
 
 const tableMap: Record<EntityType, string> = {
   lead: 'lead_assignments',
   closure: 'closure_assignments',
+  prospect: 'prospect_assignments',
 };
 
 const idColMap: Record<EntityType, string> = {
   lead: 'lead_id',
   closure: 'closure_id',
+  prospect: 'prospect_id',
 };
 
 export const useEntityAssignments = (entityType: EntityType, entityId?: string) => {

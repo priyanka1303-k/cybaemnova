@@ -27,7 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import { StatusFilterBar } from '@/components/common/StatusFilterBar';
-import { useCallLists, useProspects, PROSPECT_STATUS_LABELS, type ProspectSource } from '@/hooks/useProspects';
+import { useCallLists, useProspects, PROSPECT_STATUS_LABELS, SERVICE_CATEGORY_OPTIONS, type ProspectSource } from '@/hooks/useProspects';
 import { CreateCallListDialog } from '@/components/prospects/CreateCallListDialog';
 import { AddProspectDialog } from '@/components/prospects/AddProspectDialog';
 import { ImportProspectsDialog } from '@/components/prospects/ImportProspectsDialog';
@@ -45,6 +45,7 @@ const ProspectList: React.FC = () => {
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
   const [enrichmentFilter, setEnrichmentFilter] = useState<string>('all');
   const [assigneeFilter, setAssigneeFilter] = useState<string>('all');
+  const [serviceCategoryFilter, setServiceCategoryFilter] = useState<string>('all');
   const [showCreateList, setShowCreateList] = useState(false);
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
@@ -72,7 +73,8 @@ const ProspectList: React.FC = () => {
   ).entries()];
 
   const hasActiveFilters = statusFilter !== 'all' || sourceFilter !== 'all' || 
-    priorityFilter !== 'all' || enrichmentFilter !== 'all' || assigneeFilter !== 'all' || searchQuery !== '';
+    priorityFilter !== 'all' || enrichmentFilter !== 'all' || assigneeFilter !== 'all' || 
+    serviceCategoryFilter !== 'all' || searchQuery !== '';
 
   const clearAllFilters = () => {
     setSearchQuery('');
@@ -81,6 +83,7 @@ const ProspectList: React.FC = () => {
     setPriorityFilter('all');
     setEnrichmentFilter('all');
     setAssigneeFilter('all');
+    setServiceCategoryFilter('all');
   };
 
   // Filter prospects
@@ -91,8 +94,8 @@ const ProspectList: React.FC = () => {
       prospect.contact_person?.toLowerCase().includes(searchQuery.toLowerCase());
     
     let matchesStatus = true;
-    if (statusFilter === 'connected_followup') {
-      matchesStatus = prospect.status === 'connected' || prospect.status === 'callback_scheduled';
+    if (statusFilter === 'follow_up') {
+      matchesStatus = prospect.status === 'follow_up_required' || prospect.status === 'callback_scheduled';
     } else if (statusFilter === 'not_interested') {
       matchesStatus = prospect.status === 'not_interested' || prospect.status === 'do_not_call';
     } else if (statusFilter === 'call_attempted') {
@@ -122,8 +125,12 @@ const ProspectList: React.FC = () => {
     // Assignee filter
     const matchesAssignee = assigneeFilter === 'all' || 
       (assigneeFilter === 'unassigned' ? !prospect.assigned_sales_executive_id : prospect.assigned_sales_executive_id === assigneeFilter);
+
+    // Service category filter
+    const matchesServiceCategory = serviceCategoryFilter === 'all' || 
+      (prospect as any).service_category === serviceCategoryFilter;
     
-    return matchesSearch && matchesStatus && matchesSource && matchesPriority && matchesEnrichment && matchesAssignee;
+    return matchesSearch && matchesStatus && matchesSource && matchesPriority && matchesEnrichment && matchesAssignee && matchesServiceCategory;
   });
 
   return (
@@ -223,12 +230,15 @@ const ProspectList: React.FC = () => {
             <StatusFilterBar
               options={[
                 { value: 'all', label: 'All', count: prospects.length },
-                { value: 'not_called', label: 'New - Not Called', count: prospects.filter(p => p.status === 'not_called').length },
-                { value: 'connected_followup', label: 'Connected - Follow-up Needed', count: prospects.filter(p => p.status === 'connected' || p.status === 'callback_scheduled').length },
+                { value: 'not_called', label: 'New', count: prospects.filter(p => p.status === 'not_called').length },
+                { value: 'contacted', label: 'Contacted', count: prospects.filter(p => p.status === 'contacted' || p.status === 'connected').length },
+                { value: 'mail_sent', label: 'Mail Sent', count: prospects.filter(p => p.status === 'mail_sent').length },
+                { value: 'follow_up', label: 'Follow-up Required', count: prospects.filter(p => p.status === 'follow_up_required' || p.status === 'callback_scheduled').length },
+                { value: 'meeting_scheduled', label: 'Meeting Scheduled', count: prospects.filter(p => p.status === 'meeting_scheduled').length },
                 { value: 'interested', label: 'Interested', count: prospects.filter(p => p.status === 'interested').length },
-                { value: 'converted_to_lead', label: 'Converted to Lead', count: prospects.filter(p => p.status === 'converted_to_lead').length },
+                { value: 'proposal_sent', label: 'Proposal Sent', count: prospects.filter(p => p.status === 'proposal_sent').length },
                 { value: 'not_interested', label: 'Not Interested', count: prospects.filter(p => p.status === 'not_interested' || p.status === 'do_not_call').length },
-                { value: 'call_attempted', label: 'Call Attempted', count: prospects.filter(p => p.status === 'call_attempted' || p.status === 'not_reachable').length },
+                { value: 'converted_to_lead', label: 'Converted to Lead', count: prospects.filter(p => p.status === 'converted_to_lead').length },
               ]}
               value={statusFilter}
               onChange={setStatusFilter}
@@ -268,7 +278,7 @@ const ProspectList: React.FC = () => {
                 </div>
 
                 {/* Row 2: Advanced filters */}
-                <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
                   <Select value={priorityFilter} onValueChange={setPriorityFilter}>
                     <SelectTrigger className="w-[160px]">
                       <SelectValue placeholder="All Priorities" />
@@ -278,6 +288,17 @@ const ProspectList: React.FC = () => {
                       <SelectItem value="high">High (HOT)</SelectItem>
                       <SelectItem value="medium">Medium (WARM)</SelectItem>
                       <SelectItem value="low">Low (COLD)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Select value={serviceCategoryFilter} onValueChange={setServiceCategoryFilter}>
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="Service Category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Categories</SelectItem>
+                      {SERVICE_CATEGORY_OPTIONS.map(opt => (
+                        <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                   <Select value={enrichmentFilter} onValueChange={setEnrichmentFilter}>

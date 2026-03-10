@@ -22,17 +22,24 @@ import { useAuth } from '@/contexts/AuthContext';
 import TaskUserAssignment from '@/components/tasks/TaskUserAssignment';
 import { ProspectHistoryDialog } from '@/components/prospects/ProspectHistoryDialog';
 import { EntityComments } from '@/components/shared/EntityComments';
+import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
+import { SERVICE_CATEGORY_OPTIONS } from '@/hooks/useProspects';
 
 const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   not_called: 'secondary',
   call_attempted: 'outline',
   connected: 'default',
+  contacted: 'default',
   not_reachable: 'destructive',
   interested: 'default',
   not_interested: 'destructive',
   callback_scheduled: 'outline',
   converted_to_lead: 'default',
   do_not_call: 'destructive',
+  mail_sent: 'outline',
+  follow_up_required: 'outline',
+  meeting_scheduled: 'default',
+  proposal_sent: 'default',
 };
 
 const ProspectDetailPage: React.FC = () => {
@@ -286,6 +293,14 @@ const ProspectDetailPage: React.FC = () => {
                         {PROSPECT_STATUS_LABELS[prospect.status]}
                       </Badge>
                     </div>
+                    {(prospect as any).service_category && (
+                      <div>
+                        <p className="text-xs text-muted-foreground">Service Category</p>
+                        <p className="font-medium">
+                          {SERVICE_CATEGORY_OPTIONS.find(o => o.value === (prospect as any).service_category)?.label || (prospect as any).service_category}
+                        </p>
+                      </div>
+                    )}
                     <div>
                       <p className="text-xs text-muted-foreground">Call Attempts</p>
                       <p className="font-medium">{prospect.call_attempt_count}</p>
@@ -344,6 +359,9 @@ const ProspectDetailPage: React.FC = () => {
                   </CardContent>
                 </Card>
               )}
+
+              {/* Assigned Users */}
+              <AssignedUsersSection entityType="prospect" entityId={prospect.id} />
 
               {/* AI Score */}
               {prospect.ai_score !== null && (

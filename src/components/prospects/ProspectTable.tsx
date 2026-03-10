@@ -88,12 +88,17 @@ const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | '
   not_called: 'secondary',
   call_attempted: 'outline',
   connected: 'default',
+  contacted: 'default',
   not_reachable: 'destructive',
   interested: 'default',
   not_interested: 'destructive',
   callback_scheduled: 'outline',
   converted_to_lead: 'default',
   do_not_call: 'destructive',
+  mail_sent: 'outline',
+  follow_up_required: 'outline',
+  meeting_scheduled: 'default',
+  proposal_sent: 'default',
 };
 
 const getAIScoreLabel = (score: number | null) => {

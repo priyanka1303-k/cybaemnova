@@ -26,7 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useProspects, type CallList } from '@/hooks/useProspects';
+import { useProspects, type CallList, SERVICE_CATEGORY_OPTIONS } from '@/hooks/useProspects';
 import { useUsers } from '@/hooks/useUsers';
 import { useIndustries } from '@/hooks/useIndustries';
 
@@ -38,6 +38,7 @@ const formSchema = z.object({
   email: z.string().email().optional().or(z.literal('')),
   city: z.string().optional(),
   industry_id: z.string().optional(),
+  service_category: z.string().optional(),
   assigned_sales_executive_id: z.string().optional(),
   description: z.string().optional(),
   notes: z.string().optional(),
@@ -100,7 +101,8 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
       description: data.description || null,
       notes: data.notes || null,
       source: 'manual',
-    });
+      service_category: data.service_category || null,
+    } as any);
     form.reset();
     onOpenChange(false);
   };
@@ -240,6 +242,30 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
               />
             </div>
 
+            <FormField
+              control={form.control}
+              name="service_category"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Service Category</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select service category" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {SERVICE_CATEGORY_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="assigned_sales_executive_id"
