@@ -31,6 +31,7 @@ const LeadsSubmittedWidget = lazy(() => import('./LeadsSubmittedWidget'));
 const ProjectStatusWidget = lazy(() => import('./ProjectStatusWidget'));
 const MyRevenueWidget = lazy(() => import('./MyRevenueWidget'));
 const MyIncentiveWidget = lazy(() => import('./MyIncentiveWidget'));
+const ModuleSummaryWidget = lazy(() => import('./ModuleSummaryWidget'));
 
 export interface WidgetConfig {
   id: string;
