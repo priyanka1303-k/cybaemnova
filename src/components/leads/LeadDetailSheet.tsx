@@ -270,6 +270,26 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               <EntityComments entityType="lead" entityId={lead.id} />
             </TabsContent>
 
+            <TabsContent value="ai" className="mt-4">
+              <AIConversationSummary
+                entityType="lead"
+                entityId={lead.id}
+                entityName={lead.business_name}
+                notes={lead.remarks}
+                status={lead.call_status}
+              />
+            </TabsContent>
+
+            <TabsContent value="assign" className="mt-4">
+              <SmartAssignmentEngine
+                leadId={lead.id}
+                leadCity={lead.city}
+                leadServiceCategory={lead.client_category}
+                leadSource={lead.lead_source}
+                currentAssigneeId={lead.sales_executive_id}
+              />
+            </TabsContent>
+
             <TabsContent value="history" className="mt-4">
               <Card>
                 <CardContent className="py-8 text-center text-muted-foreground">
