@@ -70,6 +70,7 @@ const navGroups: NavGroup[] = [
       { path: '/hr/onboarding', label: 'Onboarding', icon: ClipboardCheck, moduleKey: 'hr' },
       { path: '/hr/employees', label: 'Employees', icon: Contact, moduleKey: 'hr' },
       { path: '/hr/pipeline', label: 'Pipeline', icon: TrendingUp, moduleKey: 'hr' },
+      { path: '/hr/activities', label: 'HR Tasks', icon: CheckSquare, moduleKey: 'hr' },
     ],
   },
   {

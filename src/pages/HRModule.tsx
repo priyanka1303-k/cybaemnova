@@ -68,6 +68,7 @@ const HRModule: React.FC = () => {
               <TabsTrigger value="offers" className="text-xs px-3">Offers</TabsTrigger>
               <TabsTrigger value="onboarding" className="text-xs px-3">Onboarding</TabsTrigger>
               <TabsTrigger value="employees" className="text-xs px-3">Employees</TabsTrigger>
+              <TabsTrigger value="activities" className="text-xs px-3">HR Tasks</TabsTrigger>
               <TabsTrigger value="pipeline" className="text-xs px-3">Pipeline</TabsTrigger>
             </TabsList>
           </div>
@@ -78,6 +79,7 @@ const HRModule: React.FC = () => {
           <TabsContent value="offers"><OffersTab /></TabsContent>
           <TabsContent value="onboarding"><OnboardingTab /></TabsContent>
           <TabsContent value="employees"><EmployeesTab /></TabsContent>
+          <TabsContent value="activities"><HRActivitiesTab /></TabsContent>
           <TabsContent value="pipeline"><PipelineTab /></TabsContent>
         </Tabs>
       </div>
