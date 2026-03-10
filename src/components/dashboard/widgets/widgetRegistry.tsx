@@ -46,6 +46,16 @@ export interface WidgetConfig {
 
 export const WIDGET_REGISTRY: WidgetConfig[] = [
   {
+    id: 'module_summary',
+    title: 'My Overview',
+    icon: Zap,
+    component: ModuleSummaryWidget,
+    defaultSize: { w: 12, h: 6 },
+    minSize: { w: 8, h: 4 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'delivery', 'delivery_manager', 'project_manager', 'lead_partner', 'accounts'],
+    category: 'productivity',
+  },
+  {
     id: 'focus_today',
     title: 'Focus Today',
     icon: Zap,
