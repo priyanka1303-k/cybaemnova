@@ -86,12 +86,17 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               <Building2 className="w-5 h-5" />
               Lead #{lead.lead_number}
             </SheetTitle>
-            <StatusBadge 
-              status={CALL_STATUS_LABELS[lead.call_status as keyof typeof CALL_STATUS_LABELS]} 
-              variant={getCallStatusVariant(lead.call_status)} 
-            />
-          </div>
-        </SheetHeader>
+            <div className="flex items-center gap-2">
+              <StatusBadge 
+                status={CALL_STATUS_LABELS[lead.call_status as keyof typeof CALL_STATUS_LABELS]} 
+                variant={getCallStatusVariant(lead.call_status)} 
+              />
+              <LeadAgingBadge
+                lastActivityDate={lead.updated_at}
+                createdAt={lead.created_at}
+                compact
+              />
+            </div>
 
         <div className="space-y-6">
           {/* Quick Actions */}
