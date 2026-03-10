@@ -8839,6 +8839,182 @@ export type Database = {
         }
         Relationships: []
       }
+      hr_activities: {
+        Row: {
+          activity_type: string
+          assigned_to: string | null
+          candidate_id: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          due_date: string | null
+          id: string
+          is_timer_running: boolean | null
+          job_opening_id: string | null
+          priority: string
+          remarks: string | null
+          sla_breached: boolean | null
+          sla_hours: number | null
+          started_at: string | null
+          status: string
+          tenant_id: string
+          time_spent_minutes: number | null
+          timer_started_at: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          activity_type?: string
+          assigned_to?: string | null
+          candidate_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          is_timer_running?: boolean | null
+          job_opening_id?: string | null
+          priority?: string
+          remarks?: string | null
+          sla_breached?: boolean | null
+          sla_hours?: number | null
+          started_at?: string | null
+          status?: string
+          tenant_id: string
+          time_spent_minutes?: number | null
+          timer_started_at?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          activity_type?: string
+          assigned_to?: string | null
+          candidate_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          is_timer_running?: boolean | null
+          job_opening_id?: string | null
+          priority?: string
+          remarks?: string | null
+          sla_breached?: boolean | null
+          sla_hours?: number | null
+          started_at?: string | null
+          status?: string
+          tenant_id?: string
+          time_spent_minutes?: number | null
+          timer_started_at?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_activities_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "hr_activities_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_activities_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "hr_candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_activities_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "hr_activities_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_activities_job_opening_id_fkey"
+            columns: ["job_opening_id"]
+            isOneToOne: false
+            referencedRelation: "job_openings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_activity_time_logs: {
+        Row: {
+          activity_id: string
+          created_at: string
+          duration_minutes: number | null
+          end_time: string | null
+          id: string
+          notes: string | null
+          start_time: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          activity_id: string
+          created_at?: string
+          duration_minutes?: number | null
+          end_time?: string | null
+          id?: string
+          notes?: string | null
+          start_time: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          activity_id?: string
+          created_at?: string
+          duration_minutes?: number | null
+          end_time?: string | null
+          id?: string
+          notes?: string | null
+          start_time?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_activity_time_logs_activity_id_fkey"
+            columns: ["activity_id"]
+            isOneToOne: false
+            referencedRelation: "hr_activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_activity_time_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "hr_activity_time_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hr_candidate_documents: {
         Row: {
           candidate_id: string

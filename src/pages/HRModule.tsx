@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
+import HRActivitiesTab from '@/components/hr/HRActivitiesTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -29,7 +30,7 @@ import { cn } from '@/lib/utils';
 const routeToTab: Record<string, string> = {
   '/hr': 'dashboard', '/hr/openings': 'openings', '/hr/candidates': 'candidates',
   '/hr/interviews': 'interviews', '/hr/offers': 'offers', '/hr/onboarding': 'onboarding',
-  '/hr/employees': 'employees', '/hr/pipeline': 'pipeline',
+  '/hr/employees': 'employees', '/hr/pipeline': 'pipeline', '/hr/activities': 'activities',
 };
 const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).map(([k, v]) => [v, k]));
 
@@ -67,6 +68,7 @@ const HRModule: React.FC = () => {
               <TabsTrigger value="offers" className="text-xs px-3">Offers</TabsTrigger>
               <TabsTrigger value="onboarding" className="text-xs px-3">Onboarding</TabsTrigger>
               <TabsTrigger value="employees" className="text-xs px-3">Employees</TabsTrigger>
+              <TabsTrigger value="activities" className="text-xs px-3">HR Tasks</TabsTrigger>
               <TabsTrigger value="pipeline" className="text-xs px-3">Pipeline</TabsTrigger>
             </TabsList>
           </div>
@@ -77,6 +79,7 @@ const HRModule: React.FC = () => {
           <TabsContent value="offers"><OffersTab /></TabsContent>
           <TabsContent value="onboarding"><OnboardingTab /></TabsContent>
           <TabsContent value="employees"><EmployeesTab /></TabsContent>
+          <TabsContent value="activities"><HRActivitiesTab /></TabsContent>
           <TabsContent value="pipeline"><PipelineTab /></TabsContent>
         </Tabs>
       </div>
