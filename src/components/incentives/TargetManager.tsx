@@ -214,7 +214,7 @@ const TargetManager: React.FC = () => {
         <div className="flex items-center gap-2">
           <Filter className="h-4 w-4 text-muted-foreground" />
           <div className="flex gap-1.5">
-            {(['all', 'monthly', 'quarterly', 'yearly'] as const).map(p => (
+            {(['all', 'monthly', 'quarterly', 'half_yearly', 'yearly'] as const).map(p => (
               <Button
                 key={p}
                 variant={periodFilter === p ? 'default' : 'outline'}

@@ -11,7 +11,7 @@ export interface UserSalesTarget {
   id: string;
   tenant_id: string;
   user_id: string;
-  target_period: 'monthly' | 'quarterly' | 'yearly';
+  target_period: 'monthly' | 'quarterly' | 'half_yearly' | 'yearly';
   target_start_date: string;
   target_end_date: string;
   target_amount: number;
