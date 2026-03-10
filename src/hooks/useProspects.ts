@@ -93,8 +93,8 @@ export interface ProspectCallHistory {
 }
 
 export const PROSPECT_STATUS_LABELS: Record<ProspectStatus, string> = {
-  not_called: 'New',
-  call_attempted: 'Call Attempted',
+  not_called: 'New Prospect',
+  call_attempted: 'Contact Attempted',
   connected: 'Connected',
   contacted: 'Contacted',
   not_reachable: 'Not Reachable',
@@ -104,9 +104,11 @@ export const PROSPECT_STATUS_LABELS: Record<ProspectStatus, string> = {
   converted_to_lead: 'Converted to Lead',
   do_not_call: 'Do Not Call',
   mail_sent: 'Mail Sent',
-  follow_up_required: 'Follow-up Required',
+  follow_up_required: 'Follow-up Scheduled',
   meeting_scheduled: 'Meeting Scheduled',
   proposal_sent: 'Proposal Sent',
+  requirement_received: 'Requirement Received',
+  nurturing: 'Nurturing',
 };
 
 export const PROSPECT_STATUS_COLORS: Record<ProspectStatus, string> = {
