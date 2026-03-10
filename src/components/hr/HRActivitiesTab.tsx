@@ -241,7 +241,6 @@ const HRActivitiesTab: React.FC = () => {
         onStartTimer={() => selectedActivity && startTimer.mutate(selectedActivity.id)}
         onStopTimer={() => selectedActivity && stopTimer.mutate(selectedActivity)}
       />
-      )}
     </div>
   );
 };
@@ -253,6 +252,7 @@ interface ActivityCardProps {
   onUpdate: (id: string, vals: Record<string, any>) => void;
   onStartTimer: () => void;
   onStopTimer: () => void;
+  onClick: () => void;
 }
 
 const ActivityCard: React.FC<ActivityCardProps> = ({ activity, isManager, members, onUpdate, onStartTimer, onStopTimer }) => {
