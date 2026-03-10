@@ -36,6 +36,7 @@ const TaskDetail = () => {
   const { updateTask } = useTasks();
   const { activeTimer, startTimer } = useTimeEntries();
   const { assignments, assignUser, removeAssignment } = useTaskAssignments(id);
+  const { attachments, uploadAttachment, deleteAttachment } = useTaskAttachments(id);
   const { users } = useUsers();
   const { projects } = useProjects();
   const [showEditDialog, setShowEditDialog] = useState(false);
