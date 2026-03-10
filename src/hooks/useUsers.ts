@@ -45,6 +45,7 @@ export const TENANT_ROLE_OPTIONS: Partial<Record<AppRole, string>> = {
   accounts: 'Accounts',
   lead_partner: 'Lead Partner',
   tenant_admin: 'Tenant Admin',
+  hr_executive: 'HR Executive',
 };
 
 export const useUsers = () => {

@@ -160,6 +160,30 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, Record<string, ModulePermi
     integrations: NO_ACCESS,
     ai_insights: VIEW_ONLY,
   },
+
+  // ─── HR Executive ─────────────────────────────────────────
+  hr_executive: {
+    dashboard: VIEW_ONLY,
+    leads: NO_ACCESS,
+    prospects: NO_ACCESS,
+    closures: NO_ACCESS,
+    delivery: NO_ACCESS,
+    projects: NO_ACCESS,
+    tasks: VIEW_CREATE_EDIT,
+    calling_tracker: NO_ACCESS,
+    performance: NO_ACCESS,
+    targets: NO_ACCESS,
+    incentives: NO_ACCESS,
+    invoices: NO_ACCESS,
+    reports: VIEW_EXPORT,
+    clients: NO_ACCESS,
+    support_tickets: NO_ACCESS,
+    marketing: NO_ACCESS,
+    settings: NO_ACCESS,
+    integrations: NO_ACCESS,
+    ai_insights: VIEW_ONLY,
+    hr: FULL_ACCESS,
+  },
 };
 
 /**
