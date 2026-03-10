@@ -84,6 +84,7 @@ const ProspectList: React.FC = () => {
     setPriorityFilter('all');
     setEnrichmentFilter('all');
     setAssigneeFilter('all');
+    setServiceCategoryFilter('all');
   };
 
   // Filter prospects
