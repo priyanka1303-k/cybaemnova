@@ -126,8 +126,12 @@ const ProspectList: React.FC = () => {
     // Assignee filter
     const matchesAssignee = assigneeFilter === 'all' || 
       (assigneeFilter === 'unassigned' ? !prospect.assigned_sales_executive_id : prospect.assigned_sales_executive_id === assigneeFilter);
+
+    // Service category filter
+    const matchesServiceCategory = serviceCategoryFilter === 'all' || 
+      (prospect as any).service_category === serviceCategoryFilter;
     
-    return matchesSearch && matchesStatus && matchesSource && matchesPriority && matchesEnrichment && matchesAssignee;
+    return matchesSearch && matchesStatus && matchesSource && matchesPriority && matchesEnrichment && matchesAssignee && matchesServiceCategory;
   });
 
   return (
