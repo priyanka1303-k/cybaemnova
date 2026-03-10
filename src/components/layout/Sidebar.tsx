@@ -96,6 +96,11 @@ const defaultNavByRole: Record<string, string[]> = {
   sales_executive: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/tasks', '/team-directory', '/incentives', '/performance'],
   client: ['/dashboard'],
   lead_partner: ['/dashboard', '/leads', '/prospect-intelligence', '/calling'],
+  project_manager: ['/dashboard', '/projects', '/tasks', '/time-tracking', '/delivery', '/reports/utilization', '/clients', '/team-directory', '/documents', '/support'],
+  technical_engineer: ['/dashboard', '/projects', '/tasks', '/time-tracking', '/delivery', '/reports/utilization', '/team-directory', '/support'],
+  finance: ['/dashboard', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
+  digital_marketing: ['/dashboard', '/leads', '/prospect-intelligence', '/marketing-dashboard', '/reports', '/team-directory', '/ai-prospects'],
+  support_itsm: ['/dashboard', '/support', '/tasks', '/clients', '/delivery', '/projects', '/team-directory'],
 };
 
 const Sidebar: React.FC = () => {
