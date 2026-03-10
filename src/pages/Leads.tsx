@@ -434,6 +434,7 @@ const Leads: React.FC = () => {
                 {showAIView && <TableHead>Enrichment</TableHead>}
                 {canViewAllData && <TableHead>Added By</TableHead>}
                 <TableHead>Updated</TableHead>
+                <TableHead>Aging</TableHead>
                 <TableHead>Tags</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
