@@ -69,7 +69,7 @@ const TargetManager: React.FC = () => {
   const [activeView, setActiveView] = useState<'list' | 'quarterly'>('list');
   const [form, setForm] = useState<{
     user_id: string;
-    target_period: 'monthly' | 'quarterly' | 'yearly';
+    target_period: 'monthly' | 'quarterly' | 'half_yearly' | 'yearly';
     target_start_date: string;
     target_end_date: string;
     target_amount: string;
