@@ -99,7 +99,7 @@ const ProspectList: React.FC = () => {
     } else if (statusFilter === 'not_interested') {
       matchesStatus = prospect.status === 'not_interested' || prospect.status === 'do_not_call';
     } else if (statusFilter === 'call_attempted') {
-      matchesStatus = prospect.status === 'call_attempted' || prospect.status === 'not_reachable';
+      matchesStatus = prospect.status === 'call_attempted' || prospect.status === 'not_reachable' || prospect.status === 'connected' || prospect.status === 'contacted';
     } else if (statusFilter !== 'all') {
       matchesStatus = prospect.status === statusFilter;
     }

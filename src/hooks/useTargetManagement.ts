@@ -172,6 +172,11 @@ export const TARGET_TYPE_LABELS: Record<TargetType, string> = {
   pipeline_value: 'Pipeline Value',
   mrr: 'MRR',
   renewals: 'Renewals',
+  lead_generation: 'Lead Generation',
+  mql: 'Marketing Qualified Leads',
+  conversion_rate: 'Conversion Rate',
+  campaign_leads: 'Campaign Leads',
+  cost_per_lead: 'Cost Per Lead',
 };
 
 export const TARGET_LEVEL_LABELS: Record<TargetLevel, string> = {
