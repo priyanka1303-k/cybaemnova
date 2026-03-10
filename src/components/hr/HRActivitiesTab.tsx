@@ -309,7 +309,7 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ activity, isManager, member
           </div>
 
           {/* Time & SLA */}
-          <div className="flex items-center gap-3 flex-shrink-0">
+          <div className="flex items-center gap-3 flex-shrink-0" onClick={e => e.stopPropagation()}>
             <TooltipProvider>
               <div className="text-center">
                 <div className="flex items-center gap-1 text-xs font-medium text-foreground">
