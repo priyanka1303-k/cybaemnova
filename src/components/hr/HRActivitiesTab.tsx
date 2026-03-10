@@ -59,6 +59,7 @@ const HRActivitiesTab: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [jobFilter, setJobFilter] = useState('all');
   const [createOpen, setCreateOpen] = useState(false);
+  const [selectedActivity, setSelectedActivity] = useState<HRActivity | null>(null);
   const isManager = role === 'admin' || role === 'tenant_admin' || role === 'founder';
 
   const { data: activities = [], isLoading, create, update, startTimer, stopTimer } = useHRActivities({ status: statusFilter });
