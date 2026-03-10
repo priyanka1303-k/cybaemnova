@@ -357,18 +357,12 @@ export const UserManagementTab: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Role *</Label>
-                  <Select value={newUser.role} onValueChange={(val) => setNewUser({ ...newUser, role: val })}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableRoles.map((role) => (
-                        <SelectItem key={role.id} value={role.role_key}>
-                          {role.role_name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <RoleSearchSelect
+                    roles={availableRoles}
+                    value={newUser.role}
+                    onValueChange={(val) => setNewUser({ ...newUser, role: val })}
+                    placeholder="Search & select role..."
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label>Pod</Label>
