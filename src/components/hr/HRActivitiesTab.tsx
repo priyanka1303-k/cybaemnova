@@ -16,6 +16,7 @@ import {
   HR_ACTIVITY_TYPES, HR_PRIORITY_OPTIONS, HRActivity, HRActivityStatus,
 } from '@/hooks/useHRActivities';
 import { useAuth } from '@/contexts/AuthContext';
+import HRTaskDetailDialog from './HRTaskDetailDialog';
 import {
   Plus, Search, Clock, Play, Square, AlertTriangle,
   CheckCircle2, User, Calendar, Timer, Filter, Briefcase,
@@ -58,6 +59,7 @@ const HRActivitiesTab: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [jobFilter, setJobFilter] = useState('all');
   const [createOpen, setCreateOpen] = useState(false);
+  const [selectedActivity, setSelectedActivity] = useState<HRActivity | null>(null);
   const isManager = role === 'admin' || role === 'tenant_admin' || role === 'founder';
 
   const { data: activities = [], isLoading, create, update, startTimer, stopTimer } = useHRActivities({ status: statusFilter });
@@ -224,10 +226,21 @@ const HRActivitiesTab: React.FC = () => {
               onUpdate={(id, vals) => update.mutate({ id, ...vals })}
               onStartTimer={() => startTimer.mutate(activity.id)}
               onStopTimer={() => stopTimer.mutate(activity)}
+              onClick={() => setSelectedActivity(activity)}
             />
           ))}
         </div>
       )}
+
+      {/* Detail Dialog */}
+      <HRTaskDetailDialog
+        activity={selectedActivity}
+        open={!!selectedActivity}
+        onOpenChange={(open) => { if (!open) setSelectedActivity(null); }}
+        onUpdate={(id, vals) => update.mutate({ id, ...vals })}
+        onStartTimer={() => selectedActivity && startTimer.mutate(selectedActivity.id)}
+        onStopTimer={() => selectedActivity && stopTimer.mutate(selectedActivity)}
+      />
     </div>
   );
 };
@@ -239,14 +252,16 @@ interface ActivityCardProps {
   onUpdate: (id: string, vals: Record<string, any>) => void;
   onStartTimer: () => void;
   onStopTimer: () => void;
+  onClick: () => void;
 }
 
-const ActivityCard: React.FC<ActivityCardProps> = ({ activity, isManager, members, onUpdate, onStartTimer, onStopTimer }) => {
+const ActivityCard: React.FC<ActivityCardProps> = ({ activity, isManager, members, onUpdate, onStartTimer, onStopTimer, onClick }) => {
   const breached = isSLABreached(activity);
   const slaText = getSLARemaining(activity);
 
   return (
-    <Card className={cn('border transition-colors', breached && activity.status !== 'completed' ? 'border-destructive/50 bg-destructive/5' : 'border-border/50')}>
+    <Card className={cn('border transition-colors cursor-pointer', breached && activity.status !== 'completed' ? 'border-destructive/50 bg-destructive/5' : 'border-border/50')}
+      onClick={onClick}>
       <CardContent className="p-4">
         <div className="flex flex-col md:flex-row md:items-center gap-3">
           {/* Main info */}
@@ -294,7 +309,7 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ activity, isManager, member
           </div>
 
           {/* Time & SLA */}
-          <div className="flex items-center gap-3 flex-shrink-0">
+          <div className="flex items-center gap-3 flex-shrink-0" onClick={e => e.stopPropagation()}>
             <TooltipProvider>
               <div className="text-center">
                 <div className="flex items-center gap-1 text-xs font-medium text-foreground">
