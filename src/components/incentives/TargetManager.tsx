@@ -29,6 +29,10 @@ const formatPeriodLabel = (target: UserSalesTarget): string => {
     const q = Math.ceil((start.getMonth() + 1) / 3);
     return `Q${q} ${format(start, 'yyyy')}`;
   }
+  if (target.target_period === 'half_yearly') {
+    const h = start.getMonth() < 6 ? 'H1' : 'H2';
+    return `${h} ${format(start, 'yyyy')}`;
+  }
   if (target.target_period === 'yearly') {
     return format(start, 'yyyy');
   }
