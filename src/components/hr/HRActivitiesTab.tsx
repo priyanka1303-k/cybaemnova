@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useJobOpenings } from '@/hooks/useHRModule';
 import {
   useHRActivities, useTeamMembers,
   HR_ACTIVITY_STATUSES, HR_ACTIVITY_STATUS_LABELS, HR_ACTIVITY_STATUS_COLORS,
@@ -17,7 +18,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import {
   Plus, Search, Clock, Play, Square, AlertTriangle,
-  CheckCircle2, User, Calendar, Timer, Filter,
+  CheckCircle2, User, Calendar, Timer, Filter, Briefcase,
 } from 'lucide-react';
 import { format, parseISO, differenceInHours, isPast } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -55,26 +56,31 @@ const HRActivitiesTab: React.FC = () => {
   const { role, user } = useAuth();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [jobFilter, setJobFilter] = useState('all');
   const [createOpen, setCreateOpen] = useState(false);
   const isManager = role === 'admin' || role === 'tenant_admin' || role === 'founder';
 
   const { data: activities = [], isLoading, create, update, startTimer, stopTimer } = useHRActivities({ status: statusFilter });
   const { data: members = [] } = useTeamMembers();
+  const { data: openings = [] } = useJobOpenings();
 
   const [form, setForm] = useState({
     title: '', description: '', activity_type: 'general', priority: 'medium',
-    assigned_to: '', sla_hours: '48', due_date: '',
+    assigned_to: '', sla_hours: '48', due_date: '', job_opening_id: '',
   });
 
   const filtered = useMemo(() => {
-    if (!search) return activities;
+    let result = activities;
+    if (jobFilter !== 'all') result = result.filter(a => a.job_opening_id === jobFilter);
+    if (!search) return result;
     const s = search.toLowerCase();
-    return activities.filter(a =>
+    return result.filter(a =>
       a.title.toLowerCase().includes(s) ||
       a.assigned_user?.full_name?.toLowerCase().includes(s) ||
-      a.activity_type.toLowerCase().includes(s)
+      a.activity_type.toLowerCase().includes(s) ||
+      a.job_opening?.title?.toLowerCase().includes(s)
     );
-  }, [activities, search]);
+  }, [activities, search, jobFilter]);
 
   const stats = useMemo(() => ({
     total: activities.length,
@@ -94,8 +100,9 @@ const HRActivitiesTab: React.FC = () => {
       assigned_to: form.assigned_to || null,
       sla_hours: parseInt(form.sla_hours) || 48,
       due_date: form.due_date || null,
+      job_opening_id: form.job_opening_id || null,
     });
-    setForm({ title: '', description: '', activity_type: 'general', priority: 'medium', assigned_to: '', sla_hours: '48', due_date: '' });
+    setForm({ title: '', description: '', activity_type: 'general', priority: 'medium', assigned_to: '', sla_hours: '48', due_date: '', job_opening_id: '' });
     setCreateOpen(false);
   };
 
@@ -136,6 +143,13 @@ const HRActivitiesTab: React.FC = () => {
               {HR_ACTIVITY_STATUSES.map(s => <SelectItem key={s} value={s}>{HR_ACTIVITY_STATUS_LABELS[s]}</SelectItem>)}
             </SelectContent>
           </Select>
+          <Select value={jobFilter} onValueChange={setJobFilter}>
+            <SelectTrigger className="w-44 h-9 text-xs"><Briefcase className="w-3 h-3 mr-1" /><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Job Openings</SelectItem>
+              {openings.map(o => <SelectItem key={o.id} value={o.id}>{o.title}</SelectItem>)}
+            </SelectContent>
+          </Select>
         </div>
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
           <DialogTrigger asChild>
@@ -174,6 +188,13 @@ const HRActivitiesTab: React.FC = () => {
                   <Label className="text-xs">SLA (hours)</Label>
                   <Input type="number" value={form.sla_hours} onChange={e => setForm(p => ({ ...p, sla_hours: e.target.value }))} className="h-9 text-xs mt-1" />
                 </div>
+              </div>
+              <div>
+                <Label className="text-xs">Link to Job Opening</Label>
+                <Select value={form.job_opening_id} onValueChange={v => setForm(p => ({ ...p, job_opening_id: v }))}>
+                  <SelectTrigger className="h-9 text-xs mt-1"><SelectValue placeholder="Select opening" /></SelectTrigger>
+                  <SelectContent>{openings.map(o => <SelectItem key={o.id} value={o.id}>{o.title}</SelectItem>)}</SelectContent>
+                </Select>
               </div>
               <div>
                 <Label className="text-xs">Due Date</Label>
@@ -263,6 +284,11 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ activity, isManager, member
               )}
               {activity.activity_type !== 'general' && (
                 <span className="capitalize">{activity.activity_type.replace(/_/g, ' ')}</span>
+              )}
+              {activity.job_opening?.title && (
+                <span className="flex items-center gap-1 text-primary font-medium">
+                  <Briefcase className="w-3 h-3" />{activity.job_opening.title}
+                </span>
               )}
             </div>
           </div>

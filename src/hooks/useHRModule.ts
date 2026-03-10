@@ -78,6 +78,15 @@ export const ONBOARDING_DEFAULT_TASKS = [
   'Policy Acknowledgement',
 ];
 
+export const RECRUITMENT_WORKFLOW_TASKS = [
+  { title: 'Candidate Sourcing', activity_type: 'general', priority: 'high', sla_hours: 72 },
+  { title: 'Resume Screening', activity_type: 'general', priority: 'high', sla_hours: 48 },
+  { title: 'Interview Scheduling', activity_type: 'schedule_interview', priority: 'high', sla_hours: 72 },
+  { title: 'Interview Feedback Collection', activity_type: 'general', priority: 'medium', sla_hours: 24 },
+  { title: 'Offer Preparation', activity_type: 'send_offer', priority: 'medium', sla_hours: 48 },
+  { title: 'Onboarding Preparation', activity_type: 'onboarding', priority: 'medium', sla_hours: 96 },
+] as const;
+
 /* ─── Interfaces ─── */
 export interface JobOpening {
   id: string;
@@ -206,10 +215,23 @@ export const useJobOpenings = () => {
 
   const create = useMutation({
     mutationFn: async (values: Record<string, any>) => {
-      const { error } = await supabase.from('job_openings').insert([{ ...values, tenant_id: tenantId, created_by: user?.id }] as any);
+      const { data, error } = await supabase.from('job_openings').insert([{ ...values, tenant_id: tenantId, created_by: user?.id }] as any).select('id').single();
       if (error) throw error;
+      // Auto-create recruitment workflow tasks
+      const tasks = RECRUITMENT_WORKFLOW_TASKS.map((t, i) => ({
+        tenant_id: tenantId,
+        created_by: user?.id,
+        job_opening_id: data.id,
+        title: `${t.title} — ${values.title || 'New Opening'}`,
+        activity_type: t.activity_type,
+        priority: t.priority,
+        sla_hours: t.sla_hours,
+        status: i === 0 ? 'in_progress' : 'pending',
+        description: `Auto-generated recruitment task for job opening: ${values.title || 'New Opening'}`,
+      }));
+      await supabase.from('hr_activities').insert(tasks as any);
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['job_openings'] }); toast({ title: 'Job opening created' }); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['job_openings'] }); qc.invalidateQueries({ queryKey: ['hr_activities'] }); toast({ title: 'Job opening created with recruitment tasks' }); },
     onError: (e: Error) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
   });
 
