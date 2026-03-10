@@ -18,6 +18,8 @@ import {
   ClipboardList,
   MessageSquare,
   Timer,
+  Brain,
+  Wand2,
 } from 'lucide-react';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { formatDate, formatPhone, formatCurrency, formatDateTime } from '@/lib/formatters';
@@ -27,6 +29,9 @@ import { getCallStatusVariant } from '@/lib/statusUtils';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
 import LeadTasksPanel from './LeadTasksPanel';
 import { EntityComments } from '@/components/shared/EntityComments';
+import { LeadAgingBadge } from './LeadAgingBadge';
+import { AIConversationSummary } from '@/components/ai/AIConversationSummary';
+import { SmartAssignmentEngine } from './SmartAssignmentEngine';
 
 interface LeadDetailSheetProps {
   lead: any;
