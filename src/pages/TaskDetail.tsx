@@ -368,6 +368,7 @@ const TaskDetail = () => {
             <TabsTrigger value="subtasks">Subtasks ({subtasks.length})</TabsTrigger>
             <TabsTrigger value="time">Time Logs ({timeEntries.length})</TabsTrigger>
             <TabsTrigger value="conversation">Conversation ({comments.length})</TabsTrigger>
+            <TabsTrigger value="attachments">Attachments ({attachments.length})</TabsTrigger>
             <TabsTrigger value="activity">Activity</TabsTrigger>
           </TabsList>
 
