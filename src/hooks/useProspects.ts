@@ -126,6 +126,8 @@ export const PROSPECT_STATUS_COLORS: Record<ProspectStatus, string> = {
   follow_up_required: 'outline',
   meeting_scheduled: 'default',
   proposal_sent: 'default',
+  requirement_received: 'default',
+  nurturing: 'outline',
 };
 
 export const SERVICE_CATEGORY_OPTIONS = [
