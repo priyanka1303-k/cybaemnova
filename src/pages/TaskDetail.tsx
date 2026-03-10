@@ -12,6 +12,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { ArrowLeft, Calendar, Clock, User, FolderOpen, AlertTriangle, Link2, Edit, UserPlus as UserPlusIcon, CalendarDays, FileText, Paperclip } from 'lucide-react';
+import TaskAttachments from '@/components/tasks/TaskAttachments';
+import { useTaskAttachments } from '@/hooks/useTaskAttachments';
 import { useTaskDetail } from '@/hooks/useTaskDetail';
 import { useTasks, TaskStatus, TaskPriority } from '@/hooks/useTasks';
 import { useTimeEntries } from '@/hooks/useTimeEntries';
