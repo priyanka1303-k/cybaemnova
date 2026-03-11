@@ -26,12 +26,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useProspects, type CallList, SERVICE_CATEGORY_OPTIONS } from '@/hooks/useProspects';
+import { useProspects, SERVICE_CATEGORY_OPTIONS } from '@/hooks/useProspects';
 import { useUsers } from '@/hooks/useUsers';
 import { useIndustries } from '@/hooks/useIndustries';
 
 const formSchema = z.object({
-  call_list_id: z.string().optional().or(z.literal('')),
   business_name: z.string().min(1, 'Business name is required'),
   contact_person: z.string().optional(),
   mobile: z.string().min(10, 'Valid mobile number is required'),
@@ -49,15 +48,13 @@ type FormData = z.infer<typeof formSchema>;
 interface AddProspectDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  callListId: string | null;
-  callLists: CallList[];
+  callListId?: string | null;
+  callLists?: any[];
 }
 
 export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
   open,
   onOpenChange,
-  callListId,
-  callLists,
 }) => {
   const { createProspect } = useProspects();
   const { users } = useUsers();
@@ -70,7 +67,6 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      call_list_id: callListId || '',
       business_name: '',
       contact_person: '',
       mobile: '',
@@ -81,16 +77,9 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
     },
   });
 
-  // Update call_list_id when prop changes
-  React.useEffect(() => {
-    if (callListId) {
-      form.setValue('call_list_id', callListId);
-    }
-  }, [callListId, form]);
-
   const onSubmit = async (data: FormData) => {
     await createProspect.mutateAsync({
-      call_list_id: data.call_list_id || null,
+      call_list_id: null,
       business_name: data.business_name,
       contact_person: data.contact_person || null,
       mobile: data.mobile,
@@ -116,31 +105,6 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="call_list_id"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Call List</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select call list" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {callLists.map((list) => (
-                        <SelectItem key={list.id} value={list.id}>
-                          {list.list_name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
             <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
