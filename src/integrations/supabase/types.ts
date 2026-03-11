@@ -15199,6 +15199,57 @@ export type Database = {
           },
         ]
       }
+      purchase_approval_history: {
+        Row: {
+          action: string
+          comments: string | null
+          created_at: string
+          from_status: string | null
+          id: string
+          performed_by: string
+          purchase_request_id: string
+          tenant_id: string | null
+          to_status: string
+        }
+        Insert: {
+          action: string
+          comments?: string | null
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          performed_by: string
+          purchase_request_id: string
+          tenant_id?: string | null
+          to_status: string
+        }
+        Update: {
+          action?: string
+          comments?: string | null
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          performed_by?: string
+          purchase_request_id?: string
+          tenant_id?: string | null
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_approval_history_purchase_request_id_fkey"
+            columns: ["purchase_request_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_approval_history_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       purchase_orders: {
         Row: {
           approved_at: string | null
