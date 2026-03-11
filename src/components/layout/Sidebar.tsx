@@ -52,10 +52,16 @@ const navGroups: NavGroup[] = [
     items: [
       { path: '/projects', label: 'Projects', icon: FolderKanban, moduleKey: 'delivery' },
       { path: '/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'delivery' },
-      { path: '/time-tracking', label: 'Time Tracking', icon: Timer, moduleKey: 'delivery' },
       { path: '/delivery', label: 'Delivery SLA', icon: Clock, moduleKey: 'delivery' },
       { path: '/reports/utilization', label: 'Utilization', icon: BarChart3, moduleKey: 'delivery' },
       { path: '/documents', label: 'Documents', icon: FolderOpen, moduleKey: 'settings' },
+    ],
+  },
+  {
+    label: 'Time Tracker',
+    icon: Timer,
+    items: [
+      { path: '/time-tracking', label: 'Master Time Tracker', icon: Timer, moduleKey: 'delivery' },
     ],
   },
   {
@@ -108,7 +114,8 @@ const defaultNavByRole: Record<string, string[]> = {
   branch_manager: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory'],
   delivery: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory'],
   delivery_manager: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory', '/documents'],
-  sales_executive: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/tasks', '/team-directory', '/incentives', '/performance'],
+  sales_executive: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/tasks', '/time-tracking', '/team-directory', '/incentives', '/performance'],
+  sales_manager: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory'],
   client: ['/dashboard'],
   lead_partner: ['/dashboard', '/leads', '/prospect-intelligence', '/calling'],
   project_manager: ['/dashboard', '/projects', '/tasks', '/time-tracking', '/delivery', '/reports/utilization', '/clients', '/team-directory', '/documents', '/support'],

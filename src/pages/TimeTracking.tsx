@@ -172,6 +172,19 @@ const TimeTracking = () => {
     return Object.entries(map).sort(([, a], [, b]) => b - a);
   }, [filteredEntries]);
 
+  const departmentSummary = useMemo(() => {
+    const map: Record<string, { total: number; billable: number; entries: number; users: Set<string> }> = {};
+    filteredEntries.forEach(e => {
+      const dept = (e.department as string) || (e.module_type as string) || 'General';
+      if (!map[dept]) map[dept] = { total: 0, billable: 0, entries: 0, users: new Set() };
+      map[dept].total += e.duration_minutes || 0;
+      if (e.is_billable) map[dept].billable += e.duration_minutes || 0;
+      map[dept].entries += 1;
+      map[dept].users.add(e.user_id);
+    });
+    return Object.entries(map).sort(([, a], [, b]) => b.total - a.total);
+  }, [filteredEntries]);
+
   const totalFiltered = filteredEntries.reduce((s, e) => s + (e.duration_minutes || 0), 0);
   const maxUserMins = userSummary.length > 0 ? Math.max(...userSummary.map(([, s]) => s.total), 1) : 1;
 
@@ -215,8 +228,8 @@ const TimeTracking = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start gap-3">
           <div>
-            <h1 className="page-header">Time Tracking</h1>
-            <p className="page-subtitle">Centralized time tracking across Sales, Delivery, HR & General activities</p>
+            <h1 className="page-header">Master Time Tracker</h1>
+            <p className="page-subtitle">Centralized time tracking across Sales, Delivery, HR & all departments</p>
           </div>
           <div className="flex gap-2 flex-wrap">
             {/* Export */}
@@ -413,6 +426,7 @@ const TimeTracking = () => {
             <TabsTrigger value="daily" className="gap-1.5 text-xs"><CalendarDays className="h-3.5 w-3.5" />Daily</TabsTrigger>
             {isAdmin && <TabsTrigger value="team" className="gap-1.5 text-xs"><Users className="h-3.5 w-3.5" />Team</TabsTrigger>}
             <TabsTrigger value="projects" className="gap-1.5 text-xs"><FolderKanban className="h-3.5 w-3.5" />Projects</TabsTrigger>
+            {isAdmin && <TabsTrigger value="departments" className="gap-1.5 text-xs"><Building2 className="h-3.5 w-3.5" />Departments</TabsTrigger>}
           </TabsList>
 
           {/* Entries Tab */}
@@ -568,6 +582,42 @@ const TimeTracking = () => {
               )}
             </div>
           </TabsContent>
+          {/* Departments Tab */}
+          {isAdmin && (
+            <TabsContent value="departments" className="mt-3">
+              <div className="space-y-2">
+                {departmentSummary.length === 0 ? (
+                  <Card className="border border-border/50"><CardContent className="p-12 text-center text-muted-foreground text-sm">No department data for selected filters.</CardContent></Card>
+                ) : (
+                  departmentSummary.map(([dept, stat]) => {
+                    const maxDeptMins = Math.max(...departmentSummary.map(([, s]) => s.total), 1);
+                    return (
+                      <Card key={dept} className="border border-border/50">
+                        <CardContent className="p-3">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-lg bg-accent/50"><Building2 className="w-4 h-4 text-accent-foreground" /></div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-sm font-semibold capitalize truncate">{dept}</span>
+                                <span className="text-sm font-bold tabular-nums">{formatDuration(stat.total)}</span>
+                              </div>
+                              <Progress value={(stat.total / maxDeptMins) * 100} className="h-1.5 mb-1" />
+                              <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+                                <span>{stat.users.size} members</span>
+                                <span>{stat.entries} entries</span>
+                                <span className="text-primary">{formatDuration(stat.billable)} billable</span>
+                                <span className="text-green-600 dark:text-green-400">{stat.total > 0 ? Math.round(stat.billable / stat.total * 100) : 0}% util</span>
+                              </div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })
+                )}
+              </div>
+            </TabsContent>
+          )}
         </Tabs>
       </div>
     </MainLayout>
