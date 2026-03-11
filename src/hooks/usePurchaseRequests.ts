@@ -73,16 +73,51 @@ export const usePurchaseRequests = () => {
   const createRequest = useMutation({
     mutationFn: async (payload: Record<string, any>) => {
       const { data: profile } = await supabase.from('profiles').select('tenant_id').eq('id', user!.id).single();
-      const { error } = await supabase.from('purchase_requests').insert([{
+      const tenantId = profile?.tenant_id;
+
+      // Insert the purchase request
+      const { data: prData, error } = await supabase.from('purchase_requests').insert([{
         ...payload,
         requested_by: user!.id,
-        tenant_id: profile?.tenant_id,
-      }] as any);
+        tenant_id: tenantId,
+      }] as any).select('id, request_number, item_name, priority, required_date').single();
       if (error) throw error;
+
+      // Determine SLA hours based on priority
+      const slaMap: Record<string, number> = { urgent: 8, high: 16, medium: 24, low: 48 };
+      const slaHours = slaMap[payload.priority] || 24;
+
+      // Find a purchase_manager to assign the task to
+      let assignTo: string | null = null;
+      const { data: purchaseManagers } = await supabase
+        .from('user_roles')
+        .select('user_id')
+        .eq('role', 'purchase_manager')
+        .limit(1);
+      if (purchaseManagers && purchaseManagers.length > 0) {
+        assignTo = purchaseManagers[0].user_id;
+      }
+
+      // Auto-create a linked purchase task
+      const pr = prData as any;
+      await supabase.from('purchase_activities').insert([{
+        tenant_id: tenantId,
+        title: `Review & Process: PR-${pr.request_number} – ${pr.item_name}`,
+        description: `Auto-generated task for Purchase Request PR-${pr.request_number}.\nItem: ${pr.item_name}\nPriority: ${payload.priority}\nBudget: ₹${payload.estimated_budget?.toLocaleString() || '0'}\nDepartment: ${payload.department || 'N/A'}`,
+        activity_type: 'general',
+        status: 'pending',
+        priority: payload.priority || 'medium',
+        assigned_to: assignTo,
+        created_by: user!.id,
+        purchase_request_id: pr.id,
+        due_date: pr.required_date || null,
+        sla_hours: slaHours,
+      }] as any);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['purchase_requests'] });
-      toast({ title: 'Purchase request created' });
+      qc.invalidateQueries({ queryKey: ['purchase_activities'] });
+      toast({ title: 'Purchase request created', description: 'A tracking task has been auto-generated.' });
     },
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
   });
