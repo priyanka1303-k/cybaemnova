@@ -195,6 +195,13 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   digital_marketing: 'Digital Marketing',
   support_itsm: 'Support / ITSM',
   hr_executive: 'HR Executive',
+  purchase_manager: 'Purchase Manager',
+  purchase_executive: 'Purchase Executive',
+  finance_manager: 'Finance Manager',
+  accounts_executive: 'Accounts Executive',
+  operations_manager: 'Operations Manager',
+  operations_executive: 'Operations Executive',
+  marketing_manager: 'Marketing Manager',
 };
 
 /** Roles visible to tenants — excludes platform-level super_admin */
