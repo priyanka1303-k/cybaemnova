@@ -425,15 +425,17 @@ const TimeTracking = () => {
 
         {/* Tabs */}
         <Tabs defaultValue="entries" className="w-full">
-          <TabsList className="bg-muted/50">
+          <TabsList className="bg-muted/50 flex-wrap h-auto gap-0.5 p-1">
             <TabsTrigger value="entries" className="gap-1.5 text-xs"><Clock className="h-3.5 w-3.5" />Entries</TabsTrigger>
+            <TabsTrigger value="timesheet" className="gap-1.5 text-xs"><CalendarCheck className="h-3.5 w-3.5" />Timesheet</TabsTrigger>
             <TabsTrigger value="daily" className="gap-1.5 text-xs"><CalendarDays className="h-3.5 w-3.5" />Daily</TabsTrigger>
             {isAdmin && <TabsTrigger value="team" className="gap-1.5 text-xs"><Users className="h-3.5 w-3.5" />Team</TabsTrigger>}
             <TabsTrigger value="projects" className="gap-1.5 text-xs"><FolderKanban className="h-3.5 w-3.5" />Projects</TabsTrigger>
             {isAdmin && <TabsTrigger value="departments" className="gap-1.5 text-xs"><Building2 className="h-3.5 w-3.5" />Departments</TabsTrigger>}
+            <TabsTrigger value="productivity" className="gap-1.5 text-xs"><Zap className="h-3.5 w-3.5" />Productivity</TabsTrigger>
+            <TabsTrigger value="analytics" className="gap-1.5 text-xs"><PieChart className="h-3.5 w-3.5" />Analytics</TabsTrigger>
+            {isAdmin && <TabsTrigger value="approvals" className="gap-1.5 text-xs"><Shield className="h-3.5 w-3.5" />Approvals</TabsTrigger>}
           </TabsList>
-
-          {/* Entries Tab */}
           <TabsContent value="entries" className="mt-3">
             <div className="bg-card border rounded-lg">
               <div className="px-4 py-2.5 border-b border-border/50 flex items-center justify-between">
