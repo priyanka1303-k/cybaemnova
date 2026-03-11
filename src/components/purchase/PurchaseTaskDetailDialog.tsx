@@ -160,16 +160,16 @@ const PurchaseTaskDetailDialog: React.FC<Props> = ({ activity, open, onOpenChang
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0">
-        <DialogHeader className="px-6 pt-6 pb-2">
-          <div className="flex items-start justify-between gap-4">
+       <DialogContent className="max-w-3xl h-[85vh] overflow-hidden flex flex-col p-0">
+        <DialogHeader className="px-6 pt-6 pb-2 shrink-0">
+          <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
-              <DialogTitle className="text-lg font-bold">{activity.title}</DialogTitle>
-              <DialogDescription className="mt-1">
+              <DialogTitle className="text-base font-bold leading-tight truncate">{activity.title}</DialogTitle>
+              <DialogDescription className="mt-1 line-clamp-2 text-xs">
                 {activity.description || 'No description provided'}
               </DialogDescription>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
               <Badge className={cn('text-[10px]', PURCHASE_ACTIVITY_STATUS_COLORS[activity.status])}>
                 {PURCHASE_ACTIVITY_STATUS_LABELS[activity.status]}
               </Badge>
