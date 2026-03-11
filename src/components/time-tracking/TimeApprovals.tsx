@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, forwardRef } from 'react';
 import { TimeEntry } from '@/hooks/useTimeEntries';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
