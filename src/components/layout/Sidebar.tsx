@@ -163,7 +163,7 @@ const Sidebar: React.FC = () => {
     // HR module access
     if (item.moduleKey === 'hr') return isHRRole;
     // Purchase module access
-    if (item.moduleKey === 'purchase') return isPurchaseRole || role === 'admin' || role === 'tenant_admin' || role === 'founder';
+    if (item.moduleKey === 'purchase') return isPurchaseRole;
     if (role === 'lead_partner') return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
     // Finance roles can see reports and financial modules
     if (item.path === '/reports' && (role === 'finance' || role === 'accounts' || role === 'finance_manager' || role === 'accounts_executive')) return true;
