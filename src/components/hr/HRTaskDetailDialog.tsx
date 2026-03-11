@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
