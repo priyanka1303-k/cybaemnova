@@ -624,6 +624,28 @@ const TimeTracking = () => {
               </div>
             </TabsContent>
           )}
+
+          {/* Timesheet Tab */}
+          <TabsContent value="timesheet" className="mt-3">
+            <TimesheetView entries={filteredEntries} />
+          </TabsContent>
+
+          {/* Productivity Tab */}
+          <TabsContent value="productivity" className="mt-3">
+            <ProductivityDashboard entries={filteredEntries} isAdmin={isAdmin} />
+          </TabsContent>
+
+          {/* Analytics Tab */}
+          <TabsContent value="analytics" className="mt-3">
+            <TimeAnalytics entries={filteredEntries} isAdmin={isAdmin} />
+          </TabsContent>
+
+          {/* Approvals Tab */}
+          {isAdmin && (
+            <TabsContent value="approvals" className="mt-3">
+              <TimeApprovals entries={filteredEntries} approveEntry={approveEntry} isAdmin={isAdmin} />
+            </TabsContent>
+          )}
         </Tabs>
       </div>
     </MainLayout>
