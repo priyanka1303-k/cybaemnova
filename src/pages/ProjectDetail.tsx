@@ -83,7 +83,7 @@ const ProjectDetail = () => {
     });
   };
 
-  const handleStartTimer = () => { if (id) startTimer.mutate({ project_id: id }); };
+  const handleStartTimer = () => { if (id) startTimer.mutate({ project_id: id, module_type: 'delivery', related_record_id: id, related_record_name: project?.project_name }); };
   const handleStopTimer = () => { if (activeTimer?.id) stopTimer.mutate(activeTimer.id); };
 
   const handleManualEntry = () => {
