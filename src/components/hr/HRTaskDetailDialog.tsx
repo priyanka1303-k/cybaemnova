@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
@@ -211,6 +212,8 @@ const HRTaskDetailContent: React.FC<{
                 totalMinutes={detail.totalLoggedMinutes}
                 activityTimeSpent={activity.time_spent_minutes}
                 slaHours={activity.sla_hours}
+                activityId={activity.id}
+                activityName={activity.title}
                 onAddManual={(data) => detail.addManualTimeLog.mutate(data)}
               />
             </TabsContent>
@@ -435,8 +438,10 @@ const TimeTab: React.FC<{
   totalMinutes: number;
   activityTimeSpent: number;
   slaHours: number;
+  activityId?: string;
+  activityName?: string;
   onAddManual: (data: { duration_minutes: number; notes?: string }) => void;
-}> = ({ timeLogs, totalMinutes, activityTimeSpent, slaHours, onAddManual }) => {
+}> = ({ timeLogs, totalMinutes, activityTimeSpent, slaHours, activityId, activityName, onAddManual }) => {
   const [showAdd, setShowAdd] = useState(false);
   const [hours, setHours] = useState('');
   const [mins, setMins] = useState('');
@@ -454,6 +459,15 @@ const TimeTab: React.FC<{
 
   return (
     <div className="space-y-4">
+      {/* Centralized time tracker for cross-module integration */}
+      {activityId && activityName && (
+        <EntityTimeTracker
+          entityType="hr_task"
+          entityId={activityId}
+          entityName={activityName}
+        />
+      )}
+
       <div className="grid grid-cols-3 gap-3">
         <div className="rounded-lg border border-border p-3 text-center">
           <p className="text-lg font-bold">{totalH}h {totalM}m</p>
