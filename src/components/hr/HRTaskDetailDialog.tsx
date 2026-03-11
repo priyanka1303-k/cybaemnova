@@ -27,6 +27,9 @@ interface HRTaskDetailDialogProps {
   onUpdate: (id: string, vals: Record<string, any>) => void;
   onStartTimer: () => void;
   onStopTimer: () => void;
+  agileStatuses?: string[];
+  agileStatusLabels?: Record<string, string>;
+  agileStatusColors?: Record<string, string>;
 }
 
 const priorityColors: Record<string, string> = {

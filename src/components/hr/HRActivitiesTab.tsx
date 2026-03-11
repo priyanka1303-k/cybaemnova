@@ -102,12 +102,12 @@ const HRActivitiesTab: React.FC = () => {
 
   const stats = useMemo(() => ({
     total: activities.length,
-    backlog: activities.filter(a => a.status === 'backlog').length,
-    pending: activities.filter(a => a.status === 'pending').length,
-    in_progress: activities.filter(a => a.status === 'in_progress').length,
-    review: activities.filter(a => a.status === 'review').length,
-    completed: activities.filter(a => a.status === 'completed').length,
-    overdue: activities.filter(a => isSLABreached(a) && a.status !== 'completed').length,
+    backlog: activities.filter(a => (a.status as string) === 'backlog').length,
+    pending: activities.filter(a => (a.status as string) === 'pending').length,
+    in_progress: activities.filter(a => (a.status as string) === 'in_progress').length,
+    review: activities.filter(a => (a.status as string) === 'review').length,
+    completed: activities.filter(a => (a.status as string) === 'completed').length,
+    overdue: activities.filter(a => isSLABreached(a) && (a.status as string) !== 'completed').length,
   }), [activities]);
 
   const handleCreate = () => {
