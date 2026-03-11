@@ -27,6 +27,9 @@ interface HRTaskDetailDialogProps {
   onUpdate: (id: string, vals: Record<string, any>) => void;
   onStartTimer: () => void;
   onStopTimer: () => void;
+  agileStatuses?: string[];
+  agileStatusLabels?: Record<string, string>;
+  agileStatusColors?: Record<string, string>;
 }
 
 const priorityColors: Record<string, string> = {
@@ -38,8 +41,13 @@ const priorityColors: Record<string, string> = {
 
 const HRTaskDetailDialog: React.FC<HRTaskDetailDialogProps> = ({
   activity, open, onOpenChange, onUpdate, onStartTimer, onStopTimer,
+  agileStatuses, agileStatusLabels, agileStatusColors,
 }) => {
   if (!activity) return null;
+
+  const statuses = agileStatuses || HR_ACTIVITY_STATUSES as unknown as string[];
+  const labels = agileStatusLabels || HR_ACTIVITY_STATUS_LABELS;
+  const colors = agileStatusColors || HR_ACTIVITY_STATUS_COLORS;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -52,6 +60,9 @@ const HRTaskDetailDialog: React.FC<HRTaskDetailDialogProps> = ({
           onUpdate={onUpdate}
           onStartTimer={onStartTimer}
           onStopTimer={onStopTimer}
+          statuses={statuses}
+          statusLabels={labels}
+          statusColors={colors}
         />
       </DialogContent>
     </Dialog>
@@ -63,7 +74,10 @@ const HRTaskDetailContent: React.FC<{
   onUpdate: (id: string, vals: Record<string, any>) => void;
   onStartTimer: () => void;
   onStopTimer: () => void;
-}> = ({ activity, onUpdate, onStartTimer, onStopTimer }) => {
+  statuses: string[];
+  statusLabels: Record<string, string>;
+  statusColors: Record<string, string>;
+}> = ({ activity, onUpdate, onStartTimer, onStopTimer, statuses, statusLabels, statusColors }) => {
   const { user } = useAuth();
   const { data: members = [] } = useTeamMembers();
   const detail = useHRTaskDetail(activity.id);
@@ -85,8 +99,8 @@ const HRTaskDetailContent: React.FC<{
     <div className="flex flex-col h-[75vh]">
       {/* Header bar */}
       <div className="px-4 py-2 flex items-center gap-2 flex-wrap border-b border-border">
-        <Badge className={cn('text-xs', HR_ACTIVITY_STATUS_COLORS[activity.status as HRActivityStatus])}>
-          {HR_ACTIVITY_STATUS_LABELS[activity.status as HRActivityStatus]}
+        <Badge className={cn('text-xs', statusColors[activity.status as string] || '')}>
+          {statusLabels[activity.status as string] || activity.status}
         </Badge>
         <Badge className={cn('text-xs', priorityColors[activity.priority])}>
           {activity.priority}
@@ -111,7 +125,7 @@ const HRTaskDetailContent: React.FC<{
           <Select value={activity.status} onValueChange={v => onUpdate(activity.id, { status: v })}>
             <SelectTrigger className="w-32 h-7 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
-              {HR_ACTIVITY_STATUSES.map(s => <SelectItem key={s} value={s}>{HR_ACTIVITY_STATUS_LABELS[s]}</SelectItem>)}
+              {statuses.map(s => <SelectItem key={s} value={s}>{statusLabels[s] || s}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
