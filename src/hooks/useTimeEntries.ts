@@ -3,10 +3,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 
+export type ModuleType = 'delivery' | 'sales' | 'hr' | 'general';
+
 export interface TimeEntry {
   id: string;
   user_id: string;
-  project_id: string;
+  project_id: string | null;
   sprint_id?: string;
   story_id?: string;
   task_id?: string;
@@ -26,6 +28,10 @@ export interface TimeEntry {
   rejection_reason?: string;
   is_running: boolean;
   tenant_id?: string;
+  module_type?: string;
+  related_record_id?: string;
+  related_record_name?: string;
+  department?: string;
   created_at: string;
   updated_at: string;
   project?: { project_name: string };
@@ -35,14 +41,18 @@ export interface TimeEntry {
   story?: { title: string };
 }
 
-export const useTimeEntries = (filters?: {
+export interface TimeEntryFilters {
   projectId?: string;
   userId?: string;
   dateFrom?: string;
   dateTo?: string;
   sprintId?: string;
   approvalStatus?: string;
-}) => {
+  moduleType?: string;
+  department?: string;
+}
+
+export const useTimeEntries = (filters?: TimeEntryFilters) => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { user } = useAuth();
@@ -61,6 +71,8 @@ export const useTimeEntries = (filters?: {
       if (filters?.dateTo) query = query.lte('entry_date', filters.dateTo);
       if (filters?.sprintId) query = query.eq('sprint_id', filters.sprintId);
       if (filters?.approvalStatus) query = query.eq('approval_status', filters.approvalStatus as any);
+      if (filters?.moduleType) query = query.eq('module_type', filters.moduleType);
+      if (filters?.department) query = query.eq('department', filters.department);
 
       const { data, error } = await query;
       if (error) throw error;
@@ -87,7 +99,7 @@ export const useTimeEntries = (filters?: {
 
   const startTimer = useMutation({
     mutationFn: async (params: {
-      project_id: string;
+      project_id?: string;
       task_id?: string;
       sprint_id?: string;
       story_id?: string;
@@ -95,12 +107,16 @@ export const useTimeEntries = (filters?: {
       notes?: string;
       hourly_rate?: number;
       cost_rate?: number;
+      module_type?: string;
+      related_record_id?: string;
+      related_record_name?: string;
+      department?: string;
     }) => {
       const { data, error } = await supabase
         .from('time_entries')
         .insert([{
           user_id: user!.id,
-          project_id: params.project_id,
+          project_id: params.project_id || null,
           task_id: params.task_id || null,
           sprint_id: params.sprint_id || null,
           story_id: params.story_id || null,
@@ -111,7 +127,11 @@ export const useTimeEntries = (filters?: {
           entry_date: new Date().toISOString().split('T')[0],
           hourly_rate: params.hourly_rate || 0,
           cost_rate: params.cost_rate || 0,
-        }])
+          module_type: params.module_type || 'delivery',
+          related_record_id: params.related_record_id || null,
+          related_record_name: params.related_record_name || null,
+          department: params.department || null,
+        }] as any)
         .select()
         .single();
       if (error) throw error;
@@ -154,7 +174,7 @@ export const useTimeEntries = (filters?: {
 
   const createManualEntry = useMutation({
     mutationFn: async (params: {
-      project_id: string;
+      project_id?: string;
       task_id?: string;
       sprint_id?: string;
       story_id?: string;
@@ -165,6 +185,10 @@ export const useTimeEntries = (filters?: {
       manual_reason?: string;
       hourly_rate?: number;
       cost_rate?: number;
+      module_type?: string;
+      related_record_id?: string;
+      related_record_name?: string;
+      department?: string;
     }) => {
       const start = new Date(params.start_time);
       const end = new Date(params.end_time);
@@ -178,7 +202,7 @@ export const useTimeEntries = (filters?: {
         .from('time_entries')
         .insert([{
           user_id: user!.id,
-          project_id: params.project_id,
+          project_id: params.project_id || null,
           task_id: params.task_id || null,
           sprint_id: params.sprint_id || null,
           story_id: params.story_id || null,
@@ -192,7 +216,11 @@ export const useTimeEntries = (filters?: {
           entry_date: start.toISOString().split('T')[0],
           hourly_rate: params.hourly_rate || 0,
           cost_rate: params.cost_rate || 0,
-        }])
+          module_type: params.module_type || 'delivery',
+          related_record_id: params.related_record_id || null,
+          related_record_name: params.related_record_name || null,
+          department: params.department || null,
+        }] as any)
         .select()
         .single();
       if (error) throw error;
