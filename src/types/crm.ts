@@ -1,4 +1,4 @@
-export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'delivery_manager' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner' | 'tenant_admin' | 'lead_generator' | 'project_manager' | 'technical_engineer' | 'finance' | 'digital_marketing' | 'support_itsm' | 'hr_executive';
+export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'delivery_manager' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner' | 'tenant_admin' | 'lead_generator' | 'project_manager' | 'technical_engineer' | 'finance' | 'digital_marketing' | 'support_itsm' | 'hr_executive' | 'purchase_manager' | 'purchase_executive' | 'finance_manager' | 'accounts_executive' | 'operations_manager' | 'operations_executive' | 'marketing_manager';
 
 /** Helper: Check if a role belongs to the HR department */
 export const isHRRole = (role: AppRole | string | null): boolean =>
@@ -195,6 +195,13 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   digital_marketing: 'Digital Marketing',
   support_itsm: 'Support / ITSM',
   hr_executive: 'HR Executive',
+  purchase_manager: 'Purchase Manager',
+  purchase_executive: 'Purchase Executive',
+  finance_manager: 'Finance Manager',
+  accounts_executive: 'Accounts Executive',
+  operations_manager: 'Operations Manager',
+  operations_executive: 'Operations Executive',
+  marketing_manager: 'Marketing Manager',
 };
 
 /** Roles visible to tenants — excludes platform-level super_admin */
@@ -216,6 +223,14 @@ export const TENANT_ROLE_LABELS: Partial<Record<AppRole, string>> = {
   finance: 'Finance',
   digital_marketing: 'Digital Marketing',
   support_itsm: 'Support / ITSM',
+  hr_executive: 'HR Executive',
+  purchase_manager: 'Purchase Manager',
+  purchase_executive: 'Purchase Executive',
+  finance_manager: 'Finance Manager',
+  accounts_executive: 'Accounts Executive',
+  operations_manager: 'Operations Manager',
+  operations_executive: 'Operations Executive',
+  marketing_manager: 'Marketing Manager',
 };
 
 // Per-deal incentive removed — incentives are now target-based via the enterprise engine

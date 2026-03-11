@@ -6,6 +6,7 @@ import {
   Settings, PhoneCall, Link2, ClipboardList, UserCircle, CheckSquare,
   FolderOpen, Headphones, Brain, Zap, CreditCard, FolderKanban, Timer,
   ChevronDown, Menu, X, Shield, Megaphone, UserPlus, Briefcase, ClipboardCheck, Contact,
+  ShoppingCart, Package, Store, Workflow,
   type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -55,6 +56,16 @@ const navGroups: NavGroup[] = [
       { path: '/delivery', label: 'Delivery SLA', icon: Clock, moduleKey: 'delivery' },
       { path: '/reports/utilization', label: 'Utilization', icon: BarChart3, moduleKey: 'delivery' },
       { path: '/documents', label: 'Documents', icon: FolderOpen, moduleKey: 'settings' },
+    ],
+  },
+  {
+    label: 'Purchase',
+    icon: ShoppingCart,
+    items: [
+      { path: '/purchase', label: 'Dashboard', icon: BarChart3, moduleKey: 'purchase' },
+      { path: '/purchase/requests', label: 'Requests', icon: FileText, moduleKey: 'purchase' },
+      { path: '/purchase/orders', label: 'Purchase Orders', icon: Package, moduleKey: 'purchase' },
+      { path: '/purchase/vendors', label: 'Vendors', icon: Store, moduleKey: 'purchase' },
     ],
   },
   {
@@ -121,9 +132,16 @@ const defaultNavByRole: Record<string, string[]> = {
   project_manager: ['/dashboard', '/projects', '/tasks', '/time-tracking', '/delivery', '/reports/utilization', '/clients', '/team-directory', '/documents', '/support'],
   technical_engineer: ['/dashboard', '/projects', '/tasks', '/time-tracking', '/delivery', '/reports/utilization', '/team-directory', '/support'],
   finance: ['/dashboard', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
+  finance_manager: ['/dashboard', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
+  accounts_executive: ['/dashboard', '/closures', '/incentives', '/clients', '/team-directory', '/billing'],
   digital_marketing: ['/dashboard', '/leads', '/prospect-intelligence', '/marketing-dashboard', '/reports', '/team-directory', '/ai-prospects'],
+  marketing_manager: ['/dashboard', '/leads', '/prospect-intelligence', '/marketing-dashboard', '/reports', '/team-directory', '/ai-prospects'],
   support_itsm: ['/dashboard', '/support', '/tasks', '/clients', '/delivery', '/projects', '/team-directory'],
   hr_executive: ['/dashboard', '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline', '/hr/activities', '/time-tracking', '/team-directory'],
+  purchase_manager: ['/dashboard', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/time-tracking', '/team-directory'],
+  purchase_executive: ['/dashboard', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/time-tracking', '/team-directory'],
+  operations_manager: ['/dashboard', '/projects', '/tasks', '/time-tracking', '/delivery', '/team-directory'],
+  operations_executive: ['/dashboard', '/tasks', '/time-tracking', '/team-directory'],
 };
 
 const Sidebar: React.FC = () => {
@@ -138,16 +156,20 @@ const Sidebar: React.FC = () => {
 
   const isHRRole = role === 'admin' || role === 'tenant_admin' || role === 'founder' || role === 'hr_executive';
 
+  const isPurchaseRole = role === 'purchase_manager' || role === 'purchase_executive';
+
   const isItemVisible = (item: NavItem): boolean => {
     if (role === 'admin' || role === 'tenant_admin' || role === 'founder') return true;
-    // HR module access - admin, tenant_admin, founder, hr_executive
+    // HR module access
     if (item.moduleKey === 'hr') return isHRRole;
+    // Purchase module access
+    if (item.moduleKey === 'purchase') return isPurchaseRole;
     if (role === 'lead_partner') return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
     // Finance roles can see reports and financial modules
-    if (item.path === '/reports' && (role === 'finance' || role === 'accounts')) return true;
-    if (item.path === '/reports' && role !== 'digital_marketing') return false;
+    if (item.path === '/reports' && (role === 'finance' || role === 'accounts' || role === 'finance_manager' || role === 'accounts_executive')) return true;
+    if (item.path === '/reports' && role !== 'digital_marketing' && role !== 'marketing_manager') return false;
     // Clients page visible to finance, support, project_manager
-    if (item.path === '/clients' && !['finance', 'support_itsm', 'project_manager', 'digital_marketing'].includes(role || '')) return false;
+    if (item.path === '/clients' && !['finance', 'finance_manager', 'accounts_executive', 'support_itsm', 'project_manager', 'digital_marketing', 'marketing_manager'].includes(role || '')) return false;
     if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();
     if (item.path === '/ai-prospects') return !aiAccessLoading && hasAIProspectingAccess();
     if (isLoading || !roles.length || !moduleAccess.length) {

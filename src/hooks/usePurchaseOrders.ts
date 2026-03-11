@@ -1,0 +1,92 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/hooks/use-toast';
+
+export interface PurchaseOrder {
+  id: string;
+  tenant_id: string;
+  po_number: number;
+  purchase_request_id: string | null;
+  vendor_id: string;
+  items: any[];
+  total_amount: number;
+  currency: string;
+  tax_amount: number;
+  discount_amount: number;
+  grand_total: number;
+  status: string;
+  payment_status: string;
+  payment_terms: string | null;
+  delivery_date: string | null;
+  delivery_address: string | null;
+  notes: string | null;
+  created_by: string;
+  approved_by: string | null;
+  approved_at: string | null;
+  created_at: string;
+  updated_at: string;
+  vendor?: { vendor_name: string };
+  creator?: { full_name: string };
+}
+
+export const PO_STATUSES = ['draft', 'sent', 'acknowledged', 'in_transit', 'delivered', 'cancelled'] as const;
+
+export const PO_STATUS_LABELS: Record<string, string> = {
+  draft: 'Draft',
+  sent: 'Sent to Vendor',
+  acknowledged: 'Acknowledged',
+  in_transit: 'In Transit',
+  delivered: 'Delivered',
+  cancelled: 'Cancelled',
+};
+
+export const usePurchaseOrders = () => {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const qc = useQueryClient();
+
+  const query = useQuery({
+    queryKey: ['purchase_orders'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('purchase_orders')
+        .select('*, vendor:vendors!purchase_orders_vendor_id_fkey(vendor_name), creator:profiles!purchase_orders_created_by_fkey(full_name)')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data as unknown as PurchaseOrder[]) || [];
+    },
+    enabled: !!user,
+  });
+
+  const createOrder = useMutation({
+    mutationFn: async (payload: Record<string, any>) => {
+      const { data: profile } = await supabase.from('profiles').select('tenant_id').eq('id', user!.id).single();
+      const { error } = await supabase.from('purchase_orders').insert([{
+        ...payload,
+        created_by: user!.id,
+        tenant_id: profile?.tenant_id,
+      }] as any);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['purchase_orders'] });
+      toast({ title: 'Purchase order created' });
+    },
+    onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
+  });
+
+  const updateOrder = useMutation({
+    mutationFn: async ({ id, ...payload }: { id: string } & Record<string, any>) => {
+      const { error } = await supabase.from('purchase_orders').update({ ...payload, updated_at: new Date().toISOString() } as any).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['purchase_orders'] });
+      toast({ title: 'Order updated' });
+    },
+    onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
+  });
+
+  return { ...query, orders: query.data || [], createOrder, updateOrder };
+};

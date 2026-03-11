@@ -15092,6 +15092,249 @@ export type Database = {
           },
         ]
       }
+      purchase_orders: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          created_by: string
+          currency: string | null
+          delivery_address: string | null
+          delivery_date: string | null
+          discount_amount: number | null
+          grand_total: number | null
+          id: string
+          items: Json
+          notes: string | null
+          payment_status: string | null
+          payment_terms: string | null
+          po_number: number
+          purchase_request_id: string | null
+          status: string | null
+          tax_amount: number | null
+          tenant_id: string
+          total_amount: number | null
+          updated_at: string
+          vendor_id: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          created_by: string
+          currency?: string | null
+          delivery_address?: string | null
+          delivery_date?: string | null
+          discount_amount?: number | null
+          grand_total?: number | null
+          id?: string
+          items?: Json
+          notes?: string | null
+          payment_status?: string | null
+          payment_terms?: string | null
+          po_number?: number
+          purchase_request_id?: string | null
+          status?: string | null
+          tax_amount?: number | null
+          tenant_id: string
+          total_amount?: number | null
+          updated_at?: string
+          vendor_id: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string
+          currency?: string | null
+          delivery_address?: string | null
+          delivery_date?: string | null
+          discount_amount?: number | null
+          grand_total?: number | null
+          id?: string
+          items?: Json
+          notes?: string | null
+          payment_status?: string | null
+          payment_terms?: string | null
+          po_number?: number
+          purchase_request_id?: string | null
+          status?: string | null
+          tax_amount?: number | null
+          tenant_id?: string
+          total_amount?: number | null
+          updated_at?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_orders_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_purchase_request_id_fkey"
+            columns: ["purchase_request_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_requests: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          attachments: Json | null
+          created_at: string
+          currency: string | null
+          department: string | null
+          estimated_budget: number | null
+          id: string
+          item_description: string | null
+          item_name: string
+          notes: string | null
+          priority: string | null
+          quantity: number
+          reason: string | null
+          rejection_reason: string | null
+          request_number: number
+          requested_by: string
+          required_date: string | null
+          status: string | null
+          tenant_id: string
+          updated_at: string
+          vendor_id: string | null
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          attachments?: Json | null
+          created_at?: string
+          currency?: string | null
+          department?: string | null
+          estimated_budget?: number | null
+          id?: string
+          item_description?: string | null
+          item_name: string
+          notes?: string | null
+          priority?: string | null
+          quantity?: number
+          reason?: string | null
+          rejection_reason?: string | null
+          request_number?: number
+          requested_by: string
+          required_date?: string | null
+          status?: string | null
+          tenant_id: string
+          updated_at?: string
+          vendor_id?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          attachments?: Json | null
+          created_at?: string
+          currency?: string | null
+          department?: string | null
+          estimated_budget?: number | null
+          id?: string
+          item_description?: string | null
+          item_name?: string
+          notes?: string | null
+          priority?: string | null
+          quantity?: number
+          reason?: string | null
+          rejection_reason?: string | null
+          request_number?: number
+          requested_by?: string
+          required_date?: string | null
+          status?: string | null
+          tenant_id?: string
+          updated_at?: string
+          vendor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_requests_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "purchase_requests_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "purchase_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_requests_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_requests_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quotation_acceptance_audit: {
         Row: {
           acceptance_id: string | null
@@ -21316,6 +21559,97 @@ export type Database = {
         }
         Relationships: []
       }
+      vendors: {
+        Row: {
+          address: string | null
+          bank_details: Json | null
+          category: string | null
+          city: string | null
+          contact_person: string | null
+          country: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          gst_number: string | null
+          id: string
+          is_active: boolean | null
+          notes: string | null
+          pan_number: string | null
+          payment_terms: string | null
+          phone: string | null
+          rating: number | null
+          tenant_id: string
+          updated_at: string
+          vendor_name: string
+        }
+        Insert: {
+          address?: string | null
+          bank_details?: Json | null
+          category?: string | null
+          city?: string | null
+          contact_person?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          gst_number?: string | null
+          id?: string
+          is_active?: boolean | null
+          notes?: string | null
+          pan_number?: string | null
+          payment_terms?: string | null
+          phone?: string | null
+          rating?: number | null
+          tenant_id: string
+          updated_at?: string
+          vendor_name: string
+        }
+        Update: {
+          address?: string | null
+          bank_details?: Json | null
+          category?: string | null
+          city?: string | null
+          contact_person?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          gst_number?: string | null
+          id?: string
+          is_active?: boolean | null
+          notes?: string | null
+          pan_number?: string | null
+          payment_terms?: string | null
+          phone?: string | null
+          rating?: number | null
+          tenant_id?: string
+          updated_at?: string
+          vendor_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendors_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "vendors_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendors_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       webhook_delivery_logs: {
         Row: {
           attempt_number: number
@@ -22804,6 +23138,13 @@ export type Database = {
         | "digital_marketing"
         | "support_itsm"
         | "hr_executive"
+        | "purchase_manager"
+        | "purchase_executive"
+        | "finance_manager"
+        | "accounts_executive"
+        | "operations_manager"
+        | "operations_executive"
+        | "marketing_manager"
       approval_status: "pending" | "approved" | "rejected"
       backup_status: "pending" | "in_progress" | "completed" | "failed"
       backup_type: "manual" | "scheduled"
@@ -23257,6 +23598,13 @@ export const Constants = {
         "digital_marketing",
         "support_itsm",
         "hr_executive",
+        "purchase_manager",
+        "purchase_executive",
+        "finance_manager",
+        "accounts_executive",
+        "operations_manager",
+        "operations_executive",
+        "marketing_manager",
       ],
       approval_status: ["pending", "approved", "rejected"],
       backup_status: ["pending", "in_progress", "completed", "failed"],
