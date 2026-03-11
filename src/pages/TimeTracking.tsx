@@ -172,6 +172,19 @@ const TimeTracking = () => {
     return Object.entries(map).sort(([, a], [, b]) => b - a);
   }, [filteredEntries]);
 
+  const departmentSummary = useMemo(() => {
+    const map: Record<string, { total: number; billable: number; entries: number; users: Set<string> }> = {};
+    filteredEntries.forEach(e => {
+      const dept = (e.department as string) || (e.module_type as string) || 'General';
+      if (!map[dept]) map[dept] = { total: 0, billable: 0, entries: 0, users: new Set() };
+      map[dept].total += e.duration_minutes || 0;
+      if (e.is_billable) map[dept].billable += e.duration_minutes || 0;
+      map[dept].entries += 1;
+      map[dept].users.add(e.user_id);
+    });
+    return Object.entries(map).sort(([, a], [, b]) => b.total - a.total);
+  }, [filteredEntries]);
+
   const totalFiltered = filteredEntries.reduce((s, e) => s + (e.duration_minutes || 0), 0);
   const maxUserMins = userSummary.length > 0 ? Math.max(...userSummary.map(([, s]) => s.total), 1) : 1;
 
