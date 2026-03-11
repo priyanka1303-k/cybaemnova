@@ -96,151 +96,145 @@ const HRTaskDetailContent: React.FC<{
   const slaHoursLeft = slaDeadline ? differenceInHours(slaDeadline, new Date()) : null;
 
   return (
-    <div className="flex flex-col h-[75vh]">
-      {/* Header bar */}
-      <div className="px-4 py-2 flex items-center gap-2 flex-wrap border-b border-border">
-        <Badge className={cn('text-xs', statusColors[activity.status as string] || '')}>
-          {statusLabels[activity.status as string] || activity.status}
-        </Badge>
-        <Badge className={cn('text-xs', priorityColors[activity.priority])}>
-          {activity.priority}
-        </Badge>
-        {breached && activity.status !== 'completed' && (
-          <Badge className="text-xs bg-destructive/10 text-destructive">
-            <AlertTriangle className="w-3 h-3 mr-1" />SLA Breached
+    <div className="flex flex-col h-[80vh]">
+      {/* Header bar with key info */}
+      <div className="px-5 py-3 border-b border-border space-y-3">
+        <div className="flex items-center gap-2 flex-wrap">
+          <Badge className={cn('text-xs', statusColors[activity.status as string] || '')}>
+            {statusLabels[activity.status as string] || activity.status}
           </Badge>
-        )}
-        <div className="ml-auto flex items-center gap-2">
-          {activity.status !== 'completed' && (
-            activity.is_timer_running ? (
-              <Button size="sm" variant="outline" onClick={onStopTimer} className="h-7 text-xs text-destructive">
-                <Square className="w-3 h-3 mr-1" />Stop Timer
-              </Button>
-            ) : (
-              <Button size="sm" variant="outline" onClick={onStartTimer} className="h-7 text-xs">
-                <Play className="w-3 h-3 mr-1" />Start Timer
-              </Button>
-            )
+          <Badge className={cn('text-xs', priorityColors[activity.priority])}>
+            {activity.priority}
+          </Badge>
+          {breached && activity.status !== 'completed' && (
+            <Badge className="text-xs bg-destructive/10 text-destructive">
+              <AlertTriangle className="w-3 h-3 mr-1" />SLA Breached
+            </Badge>
           )}
-          <Select value={activity.status} onValueChange={v => onUpdate(activity.id, { status: v })}>
-            <SelectTrigger className="w-32 h-7 text-xs"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {statuses.map(s => <SelectItem key={s} value={s}>{statusLabels[s] || s}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      {/* Main content */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Left: Tabs */}
-        <div className="flex-1 overflow-hidden">
-          <Tabs defaultValue="details" className="h-full flex flex-col">
-            <TabsList className="mx-4 mt-2 justify-start">
-              <TabsTrigger value="details" className="text-xs">Details</TabsTrigger>
-              <TabsTrigger value="subtasks" className="text-xs">Subtasks ({detail.subtasks.length})</TabsTrigger>
-              <TabsTrigger value="time" className="text-xs">Time</TabsTrigger>
-              <TabsTrigger value="comments" className="text-xs">Comments ({detail.comments.length})</TabsTrigger>
-              <TabsTrigger value="attachments" className="text-xs">Files ({detail.attachments.length})</TabsTrigger>
-              <TabsTrigger value="activity" className="text-xs">Activity</TabsTrigger>
-            </TabsList>
-
-            <ScrollArea className="flex-1 px-4 pb-4">
-              <TabsContent value="details" className="mt-2">
-                <DetailsTab activity={activity} assignments={detail.assignments} members={members}
-                  onAddAssignment={(uid) => detail.addAssignment.mutate(uid)}
-                  onRemoveAssignment={(id) => detail.removeAssignment.mutate(id)}
-                  slaDeadline={slaDeadline} slaHoursLeft={slaHoursLeft} breached={!!breached}
-                />
-              </TabsContent>
-              <TabsContent value="subtasks" className="mt-2">
-                <SubtasksTab
-                  subtasks={detail.subtasks}
-                  progress={detail.subtaskProgress}
-                  members={members}
-                  onCreate={(sub) => detail.createSubtask.mutate(sub)}
-                  onUpdate={(data) => detail.updateSubtask.mutate(data)}
-                  onDelete={(id) => detail.deleteSubtask.mutate(id)}
-                  isCreating={detail.createSubtask.isPending}
-                />
-              </TabsContent>
-              <TabsContent value="time" className="mt-2">
-                <TimeTab
-                  timeLogs={detail.timeLogs}
-                  totalMinutes={detail.totalLoggedMinutes}
-                  activityTimeSpent={activity.time_spent_minutes}
-                  slaHours={activity.sla_hours}
-                  onAddManual={(data) => detail.addManualTimeLog.mutate(data)}
-                />
-              </TabsContent>
-              <TabsContent value="comments" className="mt-2">
-                <CommentsTab
-                  comments={detail.comments}
-                  onAdd={(content) => detail.addComment.mutate(content)}
-                  onDelete={(id) => detail.deleteComment.mutate(id)}
-                  currentUserId={user?.id}
-                />
-              </TabsContent>
-              <TabsContent value="attachments" className="mt-2">
-                <AttachmentsTab
-                  attachments={detail.attachments}
-                  onUpload={(file) => detail.uploadAttachment.mutate(file)}
-                  onDelete={(id) => detail.deleteAttachment.mutate(id)}
-                  isUploading={detail.uploadAttachment.isPending}
-                />
-              </TabsContent>
-              <TabsContent value="activity" className="mt-2">
-                <ActivityTab timeline={detail.timeline} />
-              </TabsContent>
-            </ScrollArea>
-          </Tabs>
+          <div className="ml-auto flex items-center gap-2">
+            {activity.status !== 'completed' && (
+              activity.is_timer_running ? (
+                <Button size="sm" variant="outline" onClick={onStopTimer} className="h-7 text-xs text-destructive">
+                  <Square className="w-3 h-3 mr-1" />Stop Timer
+                </Button>
+              ) : (
+                <Button size="sm" variant="outline" onClick={onStartTimer} className="h-7 text-xs">
+                  <Play className="w-3 h-3 mr-1" />Start Timer
+                </Button>
+              )
+            )}
+            <Select value={activity.status} onValueChange={v => onUpdate(activity.id, { status: v })}>
+              <SelectTrigger className="w-32 h-7 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {statuses.map(s => <SelectItem key={s} value={s}>{statusLabels[s] || s}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
-        {/* Right sidebar: quick info */}
-        <div className="w-56 border-l border-border p-3 space-y-4 overflow-y-auto hidden lg:block">
+        {/* Quick info grid - always visible */}
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 text-xs">
           <div>
-            <p className="text-[10px] text-muted-foreground uppercase font-semibold mb-1">Created By</p>
-            <p className="text-xs font-medium">{activity.creator?.full_name || 'Unknown'}</p>
-            <p className="text-[10px] text-muted-foreground">{format(parseISO(activity.created_at), 'dd MMM yyyy HH:mm')}</p>
+            <p className="text-[10px] text-muted-foreground uppercase font-semibold mb-0.5">Created By</p>
+            <p className="font-medium flex items-center gap-1"><User className="w-3 h-3 text-muted-foreground" />{activity.creator?.full_name || 'Unknown'}</p>
           </div>
           {activity.assigned_user && (
             <div>
-              <p className="text-[10px] text-muted-foreground uppercase font-semibold mb-1">Primary Assignee</p>
-              <p className="text-xs font-medium">{activity.assigned_user.full_name}</p>
+              <p className="text-[10px] text-muted-foreground uppercase font-semibold mb-0.5">Assignee</p>
+              <p className="font-medium flex items-center gap-1"><User className="w-3 h-3 text-muted-foreground" />{activity.assigned_user.full_name}</p>
             </div>
           )}
           {activity.job_opening?.title && (
             <div>
-              <p className="text-[10px] text-muted-foreground uppercase font-semibold mb-1">Job Opening</p>
-              <p className="text-xs font-medium flex items-center gap-1"><Briefcase className="w-3 h-3" />{activity.job_opening.title}</p>
+              <p className="text-[10px] text-muted-foreground uppercase font-semibold mb-0.5">Job Opening</p>
+              <p className="font-medium flex items-center gap-1 text-primary"><Briefcase className="w-3 h-3" />{activity.job_opening.title}</p>
             </div>
           )}
           {activity.due_date && (
             <div>
-              <p className="text-[10px] text-muted-foreground uppercase font-semibold mb-1">Due Date</p>
-              <p className={cn('text-xs font-medium', isPast(parseISO(activity.due_date)) && activity.status !== 'completed' ? 'text-destructive' : '')}>
-                {format(parseISO(activity.due_date), 'dd MMM yyyy HH:mm')}
+              <p className="text-[10px] text-muted-foreground uppercase font-semibold mb-0.5">Due Date</p>
+              <p className={cn('font-medium flex items-center gap-1', isPast(parseISO(activity.due_date)) && activity.status !== 'completed' ? 'text-destructive' : '')}>
+                <Calendar className="w-3 h-3" />{format(parseISO(activity.due_date), 'dd MMM yyyy')}
               </p>
             </div>
           )}
           <div>
-            <p className="text-[10px] text-muted-foreground uppercase font-semibold mb-1">Time Spent</p>
-            <p className="text-xs font-medium flex items-center gap-1">
-              <Timer className="w-3 h-3" />
+            <p className="text-[10px] text-muted-foreground uppercase font-semibold mb-0.5">Time Spent</p>
+            <p className="font-medium flex items-center gap-1">
+              <Timer className="w-3 h-3 text-muted-foreground" />
               {Math.floor((activity.time_spent_minutes || 0) / 60)}h {(activity.time_spent_minutes || 0) % 60}m
             </p>
           </div>
           <div>
-            <p className="text-[10px] text-muted-foreground uppercase font-semibold mb-1">SLA</p>
-            <p className={cn('text-xs font-medium', breached ? 'text-destructive' : '')}>
+            <p className="text-[10px] text-muted-foreground uppercase font-semibold mb-0.5">SLA</p>
+            <p className={cn('font-medium', breached ? 'text-destructive' : '')}>
               {activity.sla_hours}h {breached ? '(Breached)' : slaHoursLeft !== null ? `(${slaHoursLeft}h left)` : ''}
             </p>
           </div>
-          <div>
-            <p className="text-[10px] text-muted-foreground uppercase font-semibold mb-1">Type</p>
-            <p className="text-xs capitalize">{activity.activity_type.replace(/_/g, ' ')}</p>
-          </div>
         </div>
+      </div>
+
+      {/* Tab content */}
+      <div className="flex-1 overflow-hidden">
+        <Tabs defaultValue="details" className="h-full flex flex-col">
+          <TabsList className="mx-5 mt-2 justify-start">
+            <TabsTrigger value="details" className="text-xs">Details</TabsTrigger>
+            <TabsTrigger value="subtasks" className="text-xs">Subtasks ({detail.subtasks.length})</TabsTrigger>
+            <TabsTrigger value="time" className="text-xs">Time</TabsTrigger>
+            <TabsTrigger value="comments" className="text-xs">Comments ({detail.comments.length})</TabsTrigger>
+            <TabsTrigger value="attachments" className="text-xs">Files ({detail.attachments.length})</TabsTrigger>
+            <TabsTrigger value="activity" className="text-xs">Activity</TabsTrigger>
+          </TabsList>
+
+          <ScrollArea className="flex-1 px-5 pb-4">
+            <TabsContent value="details" className="mt-2">
+              <DetailsTab activity={activity} assignments={detail.assignments} members={members}
+                onAddAssignment={(uid) => detail.addAssignment.mutate(uid)}
+                onRemoveAssignment={(id) => detail.removeAssignment.mutate(id)}
+                slaDeadline={slaDeadline} slaHoursLeft={slaHoursLeft} breached={!!breached}
+              />
+            </TabsContent>
+            <TabsContent value="subtasks" className="mt-2">
+              <SubtasksTab
+                subtasks={detail.subtasks}
+                progress={detail.subtaskProgress}
+                members={members}
+                onCreate={(sub) => detail.createSubtask.mutate(sub)}
+                onUpdate={(data) => detail.updateSubtask.mutate(data)}
+                onDelete={(id) => detail.deleteSubtask.mutate(id)}
+                isCreating={detail.createSubtask.isPending}
+              />
+            </TabsContent>
+            <TabsContent value="time" className="mt-2">
+              <TimeTab
+                timeLogs={detail.timeLogs}
+                totalMinutes={detail.totalLoggedMinutes}
+                activityTimeSpent={activity.time_spent_minutes}
+                slaHours={activity.sla_hours}
+                onAddManual={(data) => detail.addManualTimeLog.mutate(data)}
+              />
+            </TabsContent>
+            <TabsContent value="comments" className="mt-2">
+              <CommentsTab
+                comments={detail.comments}
+                onAdd={(content) => detail.addComment.mutate(content)}
+                onDelete={(id) => detail.deleteComment.mutate(id)}
+                currentUserId={user?.id}
+              />
+            </TabsContent>
+            <TabsContent value="attachments" className="mt-2">
+              <AttachmentsTab
+                attachments={detail.attachments}
+                onUpload={(file) => detail.uploadAttachment.mutate(file)}
+                onDelete={(id) => detail.deleteAttachment.mutate(id)}
+                isUploading={detail.uploadAttachment.isPending}
+              />
+            </TabsContent>
+            <TabsContent value="activity" className="mt-2">
+              <ActivityTab timeline={detail.timeline} />
+            </TabsContent>
+          </ScrollArea>
+        </Tabs>
       </div>
     </div>
   );
