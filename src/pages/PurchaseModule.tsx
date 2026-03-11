@@ -1,44 +1,72 @@
-import React, { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PurchaseRequestsTab from '@/components/purchase/PurchaseRequestsTab';
 import PurchaseOrdersTab from '@/components/purchase/PurchaseOrdersTab';
 import VendorsTab from '@/components/purchase/VendorsTab';
 import PurchaseDashboard from '@/components/purchase/PurchaseDashboard';
+import PurchaseTasksTab from '@/components/purchase/PurchaseTasksTab';
+import PurchaseTimeTrackingSummary from '@/components/purchase/PurchaseTimeTrackingSummary';
+import { usePurchaseActivities, useTeamMembers } from '@/hooks/usePurchaseActivities';
 
-const tabMap: Record<string, string> = {
+const routeToTab: Record<string, string> = {
   '/purchase': 'dashboard',
   '/purchase/requests': 'requests',
   '/purchase/orders': 'orders',
   '/purchase/vendors': 'vendors',
+  '/purchase/tasks': 'tasks',
+  '/purchase/time-tracking': 'time-tracking',
 };
+const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).map(([k, v]) => [v, k]));
 
 const PurchaseModule: React.FC = () => {
   const location = useLocation();
-  const defaultTab = tabMap[location.pathname] || 'dashboard';
-  const [tab, setTab] = useState(defaultTab);
+  const navigate = useNavigate();
+  const initialTab = routeToTab[location.pathname] || 'dashboard';
+  const [tab, setTab] = useState(initialTab);
+  const { activities } = usePurchaseActivities();
+  const { data: members = [] } = useTeamMembers();
+
+  useEffect(() => {
+    const t = routeToTab[location.pathname];
+    if (t && t !== tab) setTab(t);
+  }, [location.pathname]);
+
+  const handleTabChange = (t: string) => {
+    setTab(t);
+    const route = tabToRoute[t];
+    if (route && route !== location.pathname) navigate(route, { replace: true });
+  };
 
   return (
     <MainLayout>
-      <div className="space-y-4">
+      <div className="space-y-5">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Purchase & Procurement</h1>
-          <p className="text-sm text-muted-foreground">Manage purchase requests, orders, and vendors</p>
+          <h1 className="page-header">Purchase & Procurement</h1>
+          <p className="text-sm text-muted-foreground">Manage purchase requests, orders, vendors, tasks, and time tracking</p>
         </div>
-
-        <Tabs value={tab} onValueChange={setTab}>
-          <TabsList>
-            <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
-            <TabsTrigger value="requests">Purchase Requests</TabsTrigger>
-            <TabsTrigger value="orders">Purchase Orders</TabsTrigger>
-            <TabsTrigger value="vendors">Vendors</TabsTrigger>
-          </TabsList>
-
+        <Tabs value={tab} onValueChange={handleTabChange}>
+          <div className="overflow-x-auto -mx-1 px-1">
+            <TabsList className="inline-flex h-9 w-max gap-0.5 p-1">
+              <TabsTrigger value="dashboard" className="text-xs px-3">Dashboard</TabsTrigger>
+              <TabsTrigger value="requests" className="text-xs px-3">Requests</TabsTrigger>
+              <TabsTrigger value="orders" className="text-xs px-3">Purchase Orders</TabsTrigger>
+              <TabsTrigger value="vendors" className="text-xs px-3">Vendors</TabsTrigger>
+              <TabsTrigger value="tasks" className="text-xs px-3">Tasks</TabsTrigger>
+              <TabsTrigger value="time-tracking" className="text-xs px-3">Time Tracking</TabsTrigger>
+            </TabsList>
+          </div>
           <TabsContent value="dashboard"><PurchaseDashboard /></TabsContent>
           <TabsContent value="requests"><PurchaseRequestsTab /></TabsContent>
           <TabsContent value="orders"><PurchaseOrdersTab /></TabsContent>
           <TabsContent value="vendors"><VendorsTab /></TabsContent>
+          <TabsContent value="tasks"><PurchaseTasksTab /></TabsContent>
+          <TabsContent value="time-tracking">
+            <div className="mt-4">
+              <PurchaseTimeTrackingSummary activities={activities} members={members} />
+            </div>
+          </TabsContent>
         </Tabs>
       </div>
     </MainLayout>
