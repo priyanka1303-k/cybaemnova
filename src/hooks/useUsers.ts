@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
-export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'delivery_manager' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner' | 'tenant_admin' | 'lead_generator' | 'project_manager' | 'technical_engineer' | 'finance' | 'digital_marketing' | 'support_itsm' | 'hr_executive';
+export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'delivery_manager' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner' | 'tenant_admin' | 'lead_generator' | 'project_manager' | 'technical_engineer' | 'finance' | 'digital_marketing' | 'support_itsm' | 'hr_executive' | 'purchase_manager' | 'purchase_executive' | 'finance_manager' | 'accounts_executive' | 'operations_manager' | 'operations_executive' | 'marketing_manager';
 
 export interface UserWithRole {
   id: string;
@@ -38,6 +38,13 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   digital_marketing: 'Digital Marketing',
   support_itsm: 'Support / ITSM',
   hr_executive: 'HR Executive',
+  purchase_manager: 'Purchase Manager',
+  purchase_executive: 'Purchase Executive',
+  finance_manager: 'Finance Manager',
+  accounts_executive: 'Accounts Executive',
+  operations_manager: 'Operations Manager',
+  operations_executive: 'Operations Executive',
+  marketing_manager: 'Marketing Manager',
 };
 
 /** Tenant-visible roles (excludes super_admin) */
@@ -53,6 +60,13 @@ export const TENANT_ROLE_OPTIONS: Partial<Record<AppRole, string>> = {
   lead_partner: 'Lead Partner',
   tenant_admin: 'Tenant Admin',
   hr_executive: 'HR Executive',
+  purchase_manager: 'Purchase Manager',
+  purchase_executive: 'Purchase Executive',
+  finance_manager: 'Finance Manager',
+  accounts_executive: 'Accounts Executive',
+  operations_manager: 'Operations Manager',
+  operations_executive: 'Operations Executive',
+  marketing_manager: 'Marketing Manager',
 };
 
 export const useUsers = () => {
