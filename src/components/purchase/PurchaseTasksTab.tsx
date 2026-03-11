@@ -252,7 +252,7 @@ const PurchaseTasksTab: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <EntityTimeTracker entityType="hr_task" entityId={activity.id} entityName={activity.title} compact />
+                      <EntityTimeTracker entityType="purchase_task" entityId={activity.id} entityName={activity.title} compact />
                       <Select value={activity.status} onValueChange={v => handleStatusChange(activity.id, v)}>
                         <SelectTrigger className="w-[120px] h-8 text-xs"><SelectValue /></SelectTrigger>
                         <SelectContent>
