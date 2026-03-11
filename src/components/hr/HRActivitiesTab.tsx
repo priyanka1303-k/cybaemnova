@@ -82,6 +82,12 @@ const HRActivitiesTab: React.FC = () => {
   const { data: members = [] } = useTeamMembers();
   const { data: openings = [] } = useJobOpenings();
 
+  // Derive selectedActivity from live query data so timer state stays in sync
+  const selectedActivity = useMemo(() => {
+    if (!selectedActivityId) return null;
+    return activities.find(a => a.id === selectedActivityId) || null;
+  }, [selectedActivityId, activities]);
+
   const [form, setForm] = useState({
     title: '', description: '', activity_type: 'general', priority: 'medium',
     assigned_to: '', sla_hours: '48', due_date: '', job_opening_id: '', status: 'backlog',
