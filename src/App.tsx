@@ -90,6 +90,7 @@ import UtilizationPage from "./pages/UtilizationPage";
 import AccessGovernance from "./pages/AccessGovernance";
 import DigitalMarketingDashboard from "./pages/DigitalMarketingDashboard";
 import HRModule from "./pages/HRModule";
+import PurchaseModule from "./pages/PurchaseModule";
 const queryClient = new QueryClient();
 
 const App = () => (
