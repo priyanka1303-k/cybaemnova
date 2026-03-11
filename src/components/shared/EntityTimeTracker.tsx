@@ -12,7 +12,7 @@ import { Play, Square, Plus, Clock, History } from 'lucide-react';
 import { format, differenceInSeconds } from 'date-fns';
 import { cn } from '@/lib/utils';
 
-export type TrackerEntityType = 'task' | 'lead' | 'deal' | 'prospect' | 'project' | 'hr_task' | 'hr_subtask' | 'job_opening' | 'hr_activity';
+export type TrackerEntityType = 'task' | 'lead' | 'deal' | 'prospect' | 'project' | 'hr_task' | 'hr_subtask' | 'job_opening' | 'hr_activity' | 'purchase_task';
 
 interface EntityTimeTrackerProps {
   entityType: TrackerEntityType;
@@ -34,6 +34,7 @@ const MODULE_MAP: Record<TrackerEntityType, string> = {
   hr_subtask: 'hr',
   job_opening: 'hr',
   hr_activity: 'hr',
+  purchase_task: 'purchase',
 };
 
 const EntityTimeTracker = ({
