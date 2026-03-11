@@ -59,6 +59,16 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
+    label: 'Purchase',
+    icon: ShoppingCart,
+    items: [
+      { path: '/purchase', label: 'Dashboard', icon: BarChart3, moduleKey: 'purchase' },
+      { path: '/purchase/requests', label: 'Requests', icon: FileText, moduleKey: 'purchase' },
+      { path: '/purchase/orders', label: 'Purchase Orders', icon: Package, moduleKey: 'purchase' },
+      { path: '/purchase/vendors', label: 'Vendors', icon: Store, moduleKey: 'purchase' },
+    ],
+  },
+  {
     label: 'Time Tracker',
     icon: Timer,
     items: [
