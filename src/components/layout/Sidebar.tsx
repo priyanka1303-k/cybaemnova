@@ -52,10 +52,16 @@ const navGroups: NavGroup[] = [
     items: [
       { path: '/projects', label: 'Projects', icon: FolderKanban, moduleKey: 'delivery' },
       { path: '/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'delivery' },
-      { path: '/time-tracking', label: 'Time Tracking', icon: Timer, moduleKey: 'delivery' },
       { path: '/delivery', label: 'Delivery SLA', icon: Clock, moduleKey: 'delivery' },
       { path: '/reports/utilization', label: 'Utilization', icon: BarChart3, moduleKey: 'delivery' },
       { path: '/documents', label: 'Documents', icon: FolderOpen, moduleKey: 'settings' },
+    ],
+  },
+  {
+    label: 'Time Tracker',
+    icon: Timer,
+    items: [
+      { path: '/time-tracking', label: 'Master Time Tracker', icon: Timer, moduleKey: 'delivery' },
     ],
   },
   {
