@@ -17,10 +17,14 @@ import { useUsers } from '@/hooks/useUsers';
 import { useAuth } from '@/contexts/AuthContext';
 import { EmptyState } from '@/components/common/EmptyState';
 import { exportTimeTrackingCSV, exportTimeTrackingExcel } from '@/utils/timeTrackingExport';
+import TimesheetView from '@/components/time-tracking/TimesheetView';
+import ProductivityDashboard from '@/components/time-tracking/ProductivityDashboard';
+import TimeApprovals from '@/components/time-tracking/TimeApprovals';
+import TimeAnalytics from '@/components/time-tracking/TimeAnalytics';
 import {
   Play, Square, Plus, Clock, TrendingUp, Timer, CalendarDays, Users,
   BarChart3, Filter, Download, FileSpreadsheet, FileText, Briefcase,
-  FolderKanban, User, Building2, Search,
+  FolderKanban, User, Building2, Search, Shield, Zap, CalendarCheck, PieChart,
 } from 'lucide-react';
 import { format, differenceInSeconds, startOfWeek, endOfWeek, startOfMonth, endOfMonth, isWithinInterval, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
