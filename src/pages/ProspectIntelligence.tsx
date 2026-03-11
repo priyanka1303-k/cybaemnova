@@ -348,8 +348,8 @@ const ProspectIntelligence: React.FC = () => {
                       </SelectContent>
                     </Select>
                     <Select
-                      value={filters.company_size || 'all'}
-                      onValueChange={v => updateFilter('company_size', v)}
+                      value={filters.employee_range || 'all'}
+                      onValueChange={v => updateFilter('employee_range', v)}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Company Size" />
