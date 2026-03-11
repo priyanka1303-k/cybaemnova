@@ -99,8 +99,8 @@ const HRTaskDetailContent: React.FC<{
     <div className="flex flex-col h-[75vh]">
       {/* Header bar */}
       <div className="px-4 py-2 flex items-center gap-2 flex-wrap border-b border-border">
-        <Badge className={cn('text-xs', HR_ACTIVITY_STATUS_COLORS[activity.status as HRActivityStatus])}>
-          {HR_ACTIVITY_STATUS_LABELS[activity.status as HRActivityStatus]}
+        <Badge className={cn('text-xs', statusColors[activity.status as string] || '')}>
+          {statusLabels[activity.status as string] || activity.status}
         </Badge>
         <Badge className={cn('text-xs', priorityColors[activity.priority])}>
           {activity.priority}
