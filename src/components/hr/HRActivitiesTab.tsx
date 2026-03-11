@@ -268,7 +268,7 @@ const HRActivitiesTab: React.FC = () => {
         <HRTaskKanbanBoard
           tasks={filtered}
           onStatusChange={handleStatusChange}
-          onTaskClick={setSelectedActivity}
+          onTaskClick={(task) => setSelectedActivityId(task.id)}
           statusLabels={AGILE_STATUS_LABELS}
           statusColors={AGILE_STATUS_COLORS}
           priorityColors={priorityColors}
