@@ -74,7 +74,10 @@ const HRTaskDetailContent: React.FC<{
   onUpdate: (id: string, vals: Record<string, any>) => void;
   onStartTimer: () => void;
   onStopTimer: () => void;
-}> = ({ activity, onUpdate, onStartTimer, onStopTimer }) => {
+  statuses: string[];
+  statusLabels: Record<string, string>;
+  statusColors: Record<string, string>;
+}> = ({ activity, onUpdate, onStartTimer, onStopTimer, statuses, statusLabels, statusColors }) => {
   const { user } = useAuth();
   const { data: members = [] } = useTeamMembers();
   const detail = useHRTaskDetail(activity.id);
