@@ -221,16 +221,18 @@ const PurchaseTaskDetailDialog: React.FC<Props> = ({ activity, open, onOpenChang
         <Separator />
 
         {/* Tabs */}
-        <Tabs defaultValue="comments" className="flex-1 overflow-hidden flex flex-col">
-          <TabsList className="mx-6 mt-2 w-fit">
-            <TabsTrigger value="comments" className="text-xs gap-1"><MessageSquare className="w-3 h-3" />Comments ({comments.length})</TabsTrigger>
-            <TabsTrigger value="subtasks" className="text-xs gap-1"><ListChecks className="w-3 h-3" />Subtasks ({completedSubtasks}/{subtasks.length})</TabsTrigger>
-            <TabsTrigger value="attachments" className="text-xs gap-1"><Paperclip className="w-3 h-3" />Files ({attachments.length})</TabsTrigger>
-            <TabsTrigger value="time" className="text-xs gap-1"><Clock className="w-3 h-3" />Time</TabsTrigger>
-            <TabsTrigger value="history" className="text-xs gap-1"><History className="w-3 h-3" />History</TabsTrigger>
-          </TabsList>
+        <Tabs defaultValue="comments" className="flex-1 overflow-hidden flex flex-col min-h-0">
+          <div className="mx-6 mt-2 overflow-x-auto shrink-0">
+            <TabsList className="w-max">
+              <TabsTrigger value="comments" className="text-xs gap-1"><MessageSquare className="w-3 h-3" />Comments ({comments.length})</TabsTrigger>
+              <TabsTrigger value="subtasks" className="text-xs gap-1"><ListChecks className="w-3 h-3" />Subtasks ({completedSubtasks}/{subtasks.length})</TabsTrigger>
+              <TabsTrigger value="attachments" className="text-xs gap-1"><Paperclip className="w-3 h-3" />Files ({attachments.length})</TabsTrigger>
+              <TabsTrigger value="time" className="text-xs gap-1"><Clock className="w-3 h-3" />Time</TabsTrigger>
+              <TabsTrigger value="history" className="text-xs gap-1"><History className="w-3 h-3" />History</TabsTrigger>
+            </TabsList>
+          </div>
 
-          <ScrollArea className="flex-1 px-6 pb-6">
+          <ScrollArea className="flex-1 min-h-0 px-6 pb-6">
             {/* ─── Comments ─── */}
             <TabsContent value="comments" className="mt-3 space-y-3">
               <div className="space-y-4 max-h-[350px] overflow-y-auto pr-1">
