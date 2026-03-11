@@ -403,9 +403,9 @@ const SubtasksTab: React.FC<{
         </div>
       )}
 
-      <div className="space-y-0.5">
+      <div className="space-y-1">
         {subtasks.map(sub => (
-          <div key={sub.id} className="flex items-center gap-2 py-1.5 px-2 rounded-md hover:bg-muted/40 group transition-colors">
+          <div key={sub.id} className="flex items-center gap-2 py-2 px-2.5 rounded-md hover:bg-muted/40 group transition-colors border border-transparent hover:border-border/50">
             <button
               className={cn('h-4 w-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors',
                 sub.status === 'completed' ? 'bg-green-500 border-green-500' : 'border-muted-foreground/50 hover:border-primary')}
@@ -413,10 +413,18 @@ const SubtasksTab: React.FC<{
             >
               {sub.status === 'completed' && <CheckCircle2 className="h-3 w-3 text-white" />}
             </button>
-            <span className={cn('flex-1 text-xs', sub.status === 'completed' && 'line-through text-muted-foreground')}>
-              {sub.title}
-            </span>
-            {sub.assignee && <span className="text-[10px] text-muted-foreground hidden sm:inline">{sub.assignee.full_name}</span>}
+            <div className="flex-1 min-w-0">
+              <span className={cn('text-xs block', sub.status === 'completed' && 'line-through text-muted-foreground')}>
+                {sub.title}
+              </span>
+              {sub.assignee && <span className="text-[10px] text-muted-foreground">{sub.assignee.full_name}</span>}
+            </div>
+            <EntityTimeTracker
+              entityType="hr_subtask"
+              entityId={sub.id}
+              entityName={sub.title}
+              compact
+            />
             <Badge className={cn('text-[9px] px-1 py-0 h-4', priorityColors[sub.priority])}>{sub.priority}</Badge>
             <Button variant="ghost" size="icon" className="h-5 w-5 opacity-0 group-hover:opacity-100 text-destructive"
               onClick={() => onDelete(sub.id)}>
