@@ -20320,6 +20320,7 @@ export type Database = {
           approved_by: string | null
           cost_rate: number | null
           created_at: string
+          department: string | null
           duration_minutes: number | null
           end_time: string | null
           entry_date: string
@@ -20329,9 +20330,12 @@ export type Database = {
           is_manual: boolean
           is_running: boolean
           manual_reason: string | null
+          module_type: string | null
           notes: string | null
-          project_id: string
+          project_id: string | null
           rejection_reason: string | null
+          related_record_id: string | null
+          related_record_name: string | null
           sprint_id: string | null
           start_time: string
           story_id: string | null
@@ -20346,6 +20350,7 @@ export type Database = {
           approved_by?: string | null
           cost_rate?: number | null
           created_at?: string
+          department?: string | null
           duration_minutes?: number | null
           end_time?: string | null
           entry_date?: string
@@ -20355,9 +20360,12 @@ export type Database = {
           is_manual?: boolean
           is_running?: boolean
           manual_reason?: string | null
+          module_type?: string | null
           notes?: string | null
-          project_id: string
+          project_id?: string | null
           rejection_reason?: string | null
+          related_record_id?: string | null
+          related_record_name?: string | null
           sprint_id?: string | null
           start_time: string
           story_id?: string | null
@@ -20372,6 +20380,7 @@ export type Database = {
           approved_by?: string | null
           cost_rate?: number | null
           created_at?: string
+          department?: string | null
           duration_minutes?: number | null
           end_time?: string | null
           entry_date?: string
@@ -20381,9 +20390,12 @@ export type Database = {
           is_manual?: boolean
           is_running?: boolean
           manual_reason?: string | null
+          module_type?: string | null
           notes?: string | null
-          project_id?: string
+          project_id?: string | null
           rejection_reason?: string | null
+          related_record_id?: string | null
+          related_record_name?: string | null
           sprint_id?: string | null
           start_time?: string
           story_id?: string | null
