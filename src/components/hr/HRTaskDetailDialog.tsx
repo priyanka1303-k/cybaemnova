@@ -435,8 +435,10 @@ const TimeTab: React.FC<{
   totalMinutes: number;
   activityTimeSpent: number;
   slaHours: number;
+  activityId?: string;
+  activityName?: string;
   onAddManual: (data: { duration_minutes: number; notes?: string }) => void;
-}> = ({ timeLogs, totalMinutes, activityTimeSpent, slaHours, onAddManual }) => {
+}> = ({ timeLogs, totalMinutes, activityTimeSpent, slaHours, activityId, activityName, onAddManual }) => {
   const [showAdd, setShowAdd] = useState(false);
   const [hours, setHours] = useState('');
   const [mins, setMins] = useState('');

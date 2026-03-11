@@ -93,6 +93,7 @@ const ProjectDetail = () => {
         start_time: manualEntry.start_time, end_time: manualEntry.end_time,
         is_billable: manualEntry.is_billable, notes: manualEntry.notes,
         manual_reason: manualEntry.manual_reason,
+        module_type: 'delivery', related_record_id: id, related_record_name: project?.project_name,
       }, {
         onSuccess: () => { setIsManualTimeOpen(false); setManualEntry({ start_time: '', end_time: '', notes: '', is_billable: true, manual_reason: '', task_id: '' }); },
       });
