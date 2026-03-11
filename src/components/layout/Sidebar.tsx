@@ -156,16 +156,20 @@ const Sidebar: React.FC = () => {
 
   const isHRRole = role === 'admin' || role === 'tenant_admin' || role === 'founder' || role === 'hr_executive';
 
+  const isPurchaseRole = role === 'purchase_manager' || role === 'purchase_executive';
+
   const isItemVisible = (item: NavItem): boolean => {
     if (role === 'admin' || role === 'tenant_admin' || role === 'founder') return true;
-    // HR module access - admin, tenant_admin, founder, hr_executive
+    // HR module access
     if (item.moduleKey === 'hr') return isHRRole;
+    // Purchase module access
+    if (item.moduleKey === 'purchase') return isPurchaseRole || role === 'admin' || role === 'tenant_admin' || role === 'founder';
     if (role === 'lead_partner') return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
     // Finance roles can see reports and financial modules
-    if (item.path === '/reports' && (role === 'finance' || role === 'accounts')) return true;
-    if (item.path === '/reports' && role !== 'digital_marketing') return false;
+    if (item.path === '/reports' && (role === 'finance' || role === 'accounts' || role === 'finance_manager' || role === 'accounts_executive')) return true;
+    if (item.path === '/reports' && role !== 'digital_marketing' && role !== 'marketing_manager') return false;
     // Clients page visible to finance, support, project_manager
-    if (item.path === '/clients' && !['finance', 'support_itsm', 'project_manager', 'digital_marketing'].includes(role || '')) return false;
+    if (item.path === '/clients' && !['finance', 'finance_manager', 'accounts_executive', 'support_itsm', 'project_manager', 'digital_marketing', 'marketing_manager'].includes(role || '')) return false;
     if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();
     if (item.path === '/ai-prospects') return !aiAccessLoading && hasAIProspectingAccess();
     if (isLoading || !roles.length || !moduleAccess.length) {
