@@ -19,6 +19,7 @@ import { usePurchaseOrders } from '@/hooks/usePurchaseOrders';
 import { useVendors } from '@/hooks/useVendors';
 import { useAuth } from '@/contexts/AuthContext';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
+import PurchaseTaskDetailDialog from '@/components/purchase/PurchaseTaskDetailDialog';
 import {
   Plus, Search, Clock, AlertTriangle, CheckCircle2, User, Calendar, Filter,
 } from 'lucide-react';
@@ -54,6 +55,7 @@ const PurchaseTasksTab: React.FC = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showAdd, setShowAdd] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<PurchaseActivity | null>(null);
   const [form, setForm] = useState<Record<string, any>>({
     title: '', description: '', activity_type: 'general', priority: 'medium',
     assigned_to: '', purchase_request_id: '', purchase_order_id: '', vendor_id: '',
@@ -94,12 +96,16 @@ const PurchaseTasksTab: React.FC = () => {
     });
   };
 
-  const handleStatusChange = (id: string, status: string) => {
+  const handleStatusChange = (id: string, status: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
     const updates: Record<string, any> = { status };
     if (status === 'in_progress') updates.started_at = new Date().toISOString();
     if (status === 'completed') updates.completed_at = new Date().toISOString();
     update.mutate({ id, ...updates });
   };
+
+  // Keep selectedTask in sync with latest data
+  const currentSelected = selectedTask ? activities.find(a => a.id === selectedTask.id) || selectedTask : null;
 
   return (
     <div className="space-y-4 mt-4">
@@ -221,7 +227,14 @@ const PurchaseTasksTab: React.FC = () => {
           {filtered.map(activity => {
             const breached = isSLABreached(activity);
             return (
-              <Card key={activity.id} className={cn('border transition-shadow hover:shadow-sm', breached && activity.status !== 'completed' && 'border-destructive/40')}>
+              <Card
+                key={activity.id}
+                className={cn(
+                  'border transition-shadow hover:shadow-md cursor-pointer',
+                  breached && activity.status !== 'completed' && 'border-destructive/40'
+                )}
+                onClick={() => setSelectedTask(activity)}
+              >
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0 space-y-1.5">
@@ -251,7 +264,7 @@ const PurchaseTasksTab: React.FC = () => {
                         )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0" onClick={e => e.stopPropagation()}>
                       <EntityTimeTracker entityType="purchase_task" entityId={activity.id} entityName={activity.title} compact />
                       <Select value={activity.status} onValueChange={v => handleStatusChange(activity.id, v)}>
                         <SelectTrigger className="w-[120px] h-8 text-xs"><SelectValue /></SelectTrigger>
@@ -269,6 +282,13 @@ const PurchaseTasksTab: React.FC = () => {
           })}
         </div>
       )}
+
+      {/* Task Detail Dialog */}
+      <PurchaseTaskDetailDialog
+        activity={currentSelected}
+        open={!!selectedTask}
+        onOpenChange={open => { if (!open) setSelectedTask(null); }}
+      />
     </div>
   );
 };
