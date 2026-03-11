@@ -125,7 +125,7 @@ const HRTaskDetailContent: React.FC<{
           <Select value={activity.status} onValueChange={v => onUpdate(activity.id, { status: v })}>
             <SelectTrigger className="w-32 h-7 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
-              {HR_ACTIVITY_STATUSES.map(s => <SelectItem key={s} value={s}>{HR_ACTIVITY_STATUS_LABELS[s]}</SelectItem>)}
+              {statuses.map(s => <SelectItem key={s} value={s}>{statusLabels[s] || s}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
