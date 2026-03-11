@@ -228,8 +228,8 @@ const TimeTracking = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start gap-3">
           <div>
-            <h1 className="page-header">Time Tracking</h1>
-            <p className="page-subtitle">Centralized time tracking across Sales, Delivery, HR & General activities</p>
+            <h1 className="page-header">Master Time Tracker</h1>
+            <p className="page-subtitle">Centralized time tracking across Sales, Delivery, HR & all departments</p>
           </div>
           <div className="flex gap-2 flex-wrap">
             {/* Export */}
