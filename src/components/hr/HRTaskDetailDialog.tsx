@@ -211,6 +211,8 @@ const HRTaskDetailContent: React.FC<{
                 totalMinutes={detail.totalLoggedMinutes}
                 activityTimeSpent={activity.time_spent_minutes}
                 slaHours={activity.sla_hours}
+                activityId={activity.id}
+                activityName={activity.title}
                 onAddManual={(data) => detail.addManualTimeLog.mutate(data)}
               />
             </TabsContent>
