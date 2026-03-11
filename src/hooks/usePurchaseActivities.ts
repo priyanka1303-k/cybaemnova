@@ -95,7 +95,7 @@ export const usePurchaseActivities = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('purchase_activities')
-        .select('*, assigned_user:profiles!assigned_to(full_name), creator:profiles!created_by(full_name), purchase_request:purchase_requests!purchase_request_id(item_name), purchase_order:purchase_orders!purchase_order_id(po_number), vendor:vendors!vendor_id(vendor_name)')
+        .select('*, assigned_user:profiles!purchase_activities_assigned_to_fkey(full_name), creator:profiles!purchase_activities_created_by_fkey(full_name), purchase_request:purchase_requests!purchase_activities_purchase_request_id_fkey(item_name), purchase_order:purchase_orders!purchase_activities_purchase_order_id_fkey(po_number), vendor:vendors!purchase_activities_vendor_id_fkey(vendor_name)')
         .order('created_at', { ascending: false });
       if (error) throw error;
       return (data as unknown as PurchaseActivity[]) || [];
