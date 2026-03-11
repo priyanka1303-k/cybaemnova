@@ -235,7 +235,7 @@ const PurchaseTaskDetailDialog: React.FC<Props> = ({ activity, open, onOpenChang
           <ScrollArea className="flex-1 min-h-0 px-6 pb-6">
             {/* ─── Comments ─── */}
             <TabsContent value="comments" className="mt-3 space-y-3">
-              <div className="space-y-4 max-h-[350px] overflow-y-auto pr-1">
+              <div className="space-y-4 pr-1">
                 {commentsLoading ? (
                   <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
                 ) : comments.length === 0 ? (
