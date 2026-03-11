@@ -313,15 +313,25 @@ const ProjectDetail = () => {
                         </div>
                       </div>
                     </div>
-                    <Select value={task.status} onValueChange={v => updateTask.mutate({ id: task.id, status: v as TaskStatus })}>
-                      <SelectTrigger className="w-[100px] h-7 text-[11px]" onClick={e => e.stopPropagation()}><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="open">Open</SelectItem>
-                        <SelectItem value="in_progress">In Progress</SelectItem>
-                        <SelectItem value="done">Done</SelectItem>
-                        <SelectItem value="cancelled">Cancelled</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <EntityTimeTracker
+                        entityType="task"
+                        entityId={task.id}
+                        entityName={task.title}
+                        projectId={id}
+                        taskId={task.id}
+                        compact
+                      />
+                      <Select value={task.status} onValueChange={v => updateTask.mutate({ id: task.id, status: v as TaskStatus })}>
+                        <SelectTrigger className="w-[100px] h-7 text-[11px]" onClick={e => e.stopPropagation()}><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="open">Open</SelectItem>
+                          <SelectItem value="in_progress">In Progress</SelectItem>
+                          <SelectItem value="done">Done</SelectItem>
+                          <SelectItem value="cancelled">Cancelled</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                 ))}
               </div>
