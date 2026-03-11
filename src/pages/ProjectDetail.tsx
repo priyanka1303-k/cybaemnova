@@ -19,6 +19,7 @@ import { useProjectCategories } from '@/hooks/useProjectCategories';
 import { useAuth } from '@/contexts/AuthContext';
 import { EmptyState } from '@/components/common/EmptyState';
 import ProjectAssignmentsPanel from '@/components/projects/ProjectAssignmentsPanel';
+import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import EnterpriseSprintBoard from '@/components/delivery/EnterpriseSprintBoard';
 import BurndownChart from '@/components/delivery/BurndownChart';
 import VelocityChart from '@/components/delivery/VelocityChart';
