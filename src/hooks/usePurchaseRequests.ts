@@ -31,11 +31,24 @@ export interface PurchaseRequest {
   vendor?: { vendor_name: string };
 }
 
+export interface PurchaseApprovalEntry {
+  id: string;
+  purchase_request_id: string;
+  action: string;
+  from_status: string | null;
+  to_status: string;
+  performed_by: string;
+  comments: string | null;
+  created_at: string;
+  performer?: { full_name: string } | null;
+}
+
 export const PR_STATUSES = [
-  'requested', 'under_review', 'approved', 'rejected', 'ordered', 'delivered', 'closed',
+  'draft', 'requested', 'under_review', 'approved', 'rejected', 'ordered', 'delivered', 'closed',
 ] as const;
 
 export const PR_STATUS_LABELS: Record<string, string> = {
+  draft: 'Draft',
   requested: 'Requested',
   under_review: 'Under Review',
   approved: 'Approved',
@@ -45,11 +58,50 @@ export const PR_STATUS_LABELS: Record<string, string> = {
   closed: 'Closed',
 };
 
+export const PR_STATUS_COLORS: Record<string, string> = {
+  draft: 'bg-slate-100 text-slate-700 dark:bg-slate-800/40 dark:text-slate-300',
+  requested: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+  under_review: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+  approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+  rejected: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+  ordered: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
+  delivered: 'bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300',
+  closed: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300',
+};
+
 export const PR_PRIORITY_LABELS: Record<string, string> = {
   low: 'Low',
   medium: 'Medium',
   high: 'High',
   urgent: 'Urgent',
+};
+
+// Allowed transitions per status
+export const PR_ALLOWED_TRANSITIONS: Record<string, string[]> = {
+  draft: ['requested'],
+  requested: ['under_review', 'rejected'],
+  under_review: ['approved', 'rejected'],
+  approved: ['ordered', 'rejected'],
+  rejected: ['requested'], // can resubmit
+  ordered: ['delivered'],
+  delivered: ['closed'],
+  closed: [],
+};
+
+// Workflow tasks to auto-generate
+const WORKFLOW_TASKS = [
+  { activity_type: 'general', title: 'Review Purchase Request', sla_hours_key: 'review' },
+  { activity_type: 'vendor_evaluation', title: 'Vendor Quotation Collection', sla_hours_key: 'quotation' },
+  { activity_type: 'vendor_evaluation', title: 'Vendor Selection', sla_hours_key: 'selection' },
+  { activity_type: 'general', title: 'Purchase Order Creation', sla_hours_key: 'po_creation' },
+  { activity_type: 'delivery_inspection', title: 'Delivery Confirmation', sla_hours_key: 'delivery' },
+];
+
+const SLA_HOURS: Record<string, Record<string, number>> = {
+  urgent: { review: 4, quotation: 8, selection: 4, po_creation: 4, delivery: 8 },
+  high:   { review: 8, quotation: 16, selection: 8, po_creation: 8, delivery: 16 },
+  medium: { review: 16, quotation: 24, selection: 16, po_creation: 16, delivery: 24 },
+  low:    { review: 24, quotation: 48, selection: 24, po_creation: 24, delivery: 48 },
 };
 
 export const usePurchaseRequests = () => {
@@ -70,24 +122,40 @@ export const usePurchaseRequests = () => {
     enabled: !!user,
   });
 
+  // Fetch approval history for a specific PR
+  const useApprovalHistory = (prId: string | null) => useQuery({
+    queryKey: ['purchase_approval_history', prId],
+    queryFn: async () => {
+      if (!prId) return [];
+      const { data, error } = await supabase
+        .from('purchase_approval_history')
+        .select('*, performer:profiles!purchase_approval_history_performed_by_fkey(full_name)')
+        .eq('purchase_request_id', prId)
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      return (data as unknown as PurchaseApprovalEntry[]) || [];
+    },
+    enabled: !!user && !!prId,
+  });
+
   const createRequest = useMutation({
     mutationFn: async (payload: Record<string, any>) => {
       const { data: profile } = await supabase.from('profiles').select('tenant_id').eq('id', user!.id).single();
       const tenantId = profile?.tenant_id;
 
-      // Insert the purchase request
       const { data: prData, error } = await supabase.from('purchase_requests').insert([{
         ...payload,
+        status: 'requested',
         requested_by: user!.id,
         tenant_id: tenantId,
       }] as any).select('id, request_number, item_name, priority, required_date').single();
       if (error) throw error;
 
-      // Determine SLA hours based on priority
-      const slaMap: Record<string, number> = { urgent: 8, high: 16, medium: 24, low: 48 };
-      const slaHours = slaMap[payload.priority] || 24;
+      const pr = prData as any;
+      const priority = payload.priority || 'medium';
+      const slaConfig = SLA_HOURS[priority] || SLA_HOURS.medium;
 
-      // Find a purchase_manager to assign the task to
+      // Find purchase_manager for assignment
       let assignTo: string | null = null;
       const { data: purchaseManagers } = await supabase
         .from('user_roles')
@@ -98,28 +166,156 @@ export const usePurchaseRequests = () => {
         assignTo = purchaseManagers[0].user_id;
       }
 
-      // Auto-create a linked purchase task
-      const pr = prData as any;
-      await supabase.from('purchase_activities').insert([{
+      // Auto-create all workflow tasks
+      const tasks = WORKFLOW_TASKS.map((wt, idx) => ({
         tenant_id: tenantId,
-        title: `Review & Process: PR-${pr.request_number} – ${pr.item_name}`,
-        description: `Auto-generated task for Purchase Request PR-${pr.request_number}.\nItem: ${pr.item_name}\nPriority: ${payload.priority}\nBudget: ₹${payload.estimated_budget?.toLocaleString() || '0'}\nDepartment: ${payload.department || 'N/A'}`,
-        activity_type: 'general',
-        status: 'pending',
-        priority: payload.priority || 'medium',
+        title: `${wt.title}: PR-${pr.request_number} – ${pr.item_name}`,
+        description: `Auto-generated workflow task for PR-${pr.request_number}.\nStep ${idx + 1} of ${WORKFLOW_TASKS.length}: ${wt.title}`,
+        activity_type: wt.activity_type,
+        status: idx === 0 ? 'pending' : 'pending', // all start as pending
+        priority,
         assigned_to: assignTo,
         created_by: user!.id,
         purchase_request_id: pr.id,
         due_date: pr.required_date || null,
-        sla_hours: slaHours,
+        sla_hours: slaConfig[wt.sla_hours_key],
+      }));
+
+      await supabase.from('purchase_activities').insert(tasks as any);
+
+      // Record approval history entry
+      await supabase.from('purchase_approval_history').insert([{
+        tenant_id: tenantId,
+        purchase_request_id: pr.id,
+        action: 'submitted',
+        from_status: null,
+        to_status: 'requested',
+        performed_by: user!.id,
+        comments: `Purchase request submitted for ${pr.item_name}`,
       }] as any);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['purchase_requests'] });
       qc.invalidateQueries({ queryKey: ['purchase_activities'] });
-      toast({ title: 'Purchase request created', description: 'A tracking task has been auto-generated.' });
+      toast({ title: 'Purchase request created', description: '5 workflow tasks have been auto-generated.' });
     },
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
+  });
+
+  // Approval action mutation
+  const approvalAction = useMutation({
+    mutationFn: async ({ id, action, toStatus, comments }: {
+      id: string; action: string; toStatus: string; comments?: string;
+    }) => {
+      // Get current request
+      const { data: current } = await supabase.from('purchase_requests').select('status, tenant_id').eq('id', id).single() as any;
+      const fromStatus = current?.status;
+
+      // Update request status
+      const updatePayload: Record<string, any> = {
+        status: toStatus,
+        updated_at: new Date().toISOString(),
+      };
+      if (toStatus === 'approved') {
+        updatePayload.approved_by = user!.id;
+        updatePayload.approved_at = new Date().toISOString();
+      }
+      if (toStatus === 'rejected') {
+        updatePayload.rejection_reason = comments || null;
+      }
+
+      const { error } = await supabase.from('purchase_requests').update(updatePayload as any).eq('id', id);
+      if (error) throw error;
+
+      // Record approval history
+      await supabase.from('purchase_approval_history').insert([{
+        tenant_id: current?.tenant_id,
+        purchase_request_id: id,
+        action,
+        from_status: fromStatus,
+        to_status: toStatus,
+        performed_by: user!.id,
+        comments: comments || null,
+      }] as any);
+
+      // Auto-update related tasks based on status transitions
+      if (toStatus === 'under_review') {
+        // Mark "Review Purchase Request" task as in_progress
+        const { data: reviewTasks } = await supabase.from('purchase_activities')
+          .select('id')
+          .eq('purchase_request_id', id)
+          .like('title', '%Review Purchase Request%')
+          .eq('status', 'pending');
+        if (reviewTasks?.length) {
+          await supabase.from('purchase_activities').update({
+            status: 'in_progress', started_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+          } as any).eq('id', reviewTasks[0].id);
+        }
+      }
+      if (toStatus === 'approved') {
+        // Complete review task, start vendor quotation
+        const { data: tasks } = await supabase.from('purchase_activities')
+          .select('id, title')
+          .eq('purchase_request_id', id)
+          .in('status', ['pending', 'in_progress']);
+        for (const t of (tasks || [])) {
+          if (t.title.includes('Review Purchase Request')) {
+            await supabase.from('purchase_activities').update({
+              status: 'completed', completed_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+            } as any).eq('id', t.id);
+          }
+          if (t.title.includes('Vendor Quotation')) {
+            await supabase.from('purchase_activities').update({
+              status: 'in_progress', started_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+            } as any).eq('id', t.id);
+          }
+        }
+      }
+      if (toStatus === 'ordered') {
+        // Complete vendor tasks, start PO creation
+        const { data: tasks } = await supabase.from('purchase_activities')
+          .select('id, title')
+          .eq('purchase_request_id', id)
+          .in('status', ['pending', 'in_progress']);
+        for (const t of (tasks || [])) {
+          if (t.title.includes('Vendor Quotation') || t.title.includes('Vendor Selection') || t.title.includes('Purchase Order')) {
+            await supabase.from('purchase_activities').update({
+              status: 'completed', completed_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+            } as any).eq('id', t.id);
+          }
+        }
+        // Start delivery task
+        const { data: deliveryTasks } = await supabase.from('purchase_activities')
+          .select('id')
+          .eq('purchase_request_id', id)
+          .like('title', '%Delivery Confirmation%')
+          .eq('status', 'pending');
+        if (deliveryTasks?.length) {
+          await supabase.from('purchase_activities').update({
+            status: 'in_progress', started_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+          } as any).eq('id', deliveryTasks[0].id);
+        }
+      }
+      if (toStatus === 'delivered' || toStatus === 'closed') {
+        // Complete all remaining tasks
+        await supabase.from('purchase_activities').update({
+          status: 'completed', completed_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+        } as any).eq('purchase_request_id', id).neq('status', 'completed');
+      }
+      if (toStatus === 'rejected') {
+        // Put all tasks on hold
+        await supabase.from('purchase_activities').update({
+          status: 'on_hold', updated_at: new Date().toISOString(),
+        } as any).eq('purchase_request_id', id).neq('status', 'completed');
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['purchase_requests'] });
+      qc.invalidateQueries({ queryKey: ['purchase_activities'] });
+      qc.invalidateQueries({ queryKey: ['purchase_approval_history'] });
+      toast({ title: 'Status updated successfully' });
+    },
+    onError: (e: Error) => toast({ title: 'Action failed', description: e.message, variant: 'destructive' }),
   });
 
   const updateRequest = useMutation({
@@ -134,5 +330,5 @@ export const usePurchaseRequests = () => {
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
   });
 
-  return { ...query, requests: query.data || [], createRequest, updateRequest };
+  return { ...query, requests: query.data || [], createRequest, updateRequest, approvalAction, useApprovalHistory };
 };
