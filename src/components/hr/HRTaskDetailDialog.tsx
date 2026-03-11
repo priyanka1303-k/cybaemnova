@@ -41,8 +41,13 @@ const priorityColors: Record<string, string> = {
 
 const HRTaskDetailDialog: React.FC<HRTaskDetailDialogProps> = ({
   activity, open, onOpenChange, onUpdate, onStartTimer, onStopTimer,
+  agileStatuses, agileStatusLabels, agileStatusColors,
 }) => {
   if (!activity) return null;
+
+  const statuses = agileStatuses || HR_ACTIVITY_STATUSES as unknown as string[];
+  const labels = agileStatusLabels || HR_ACTIVITY_STATUS_LABELS;
+  const colors = agileStatusColors || HR_ACTIVITY_STATUS_COLORS;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -55,6 +60,9 @@ const HRTaskDetailDialog: React.FC<HRTaskDetailDialogProps> = ({
           onUpdate={onUpdate}
           onStartTimer={onStartTimer}
           onStopTimer={onStopTimer}
+          statuses={statuses}
+          statusLabels={labels}
+          statusColors={colors}
         />
       </DialogContent>
     </Dialog>
