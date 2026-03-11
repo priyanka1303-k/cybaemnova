@@ -582,6 +582,42 @@ const TimeTracking = () => {
               )}
             </div>
           </TabsContent>
+          {/* Departments Tab */}
+          {isAdmin && (
+            <TabsContent value="departments" className="mt-3">
+              <div className="space-y-2">
+                {departmentSummary.length === 0 ? (
+                  <Card className="border border-border/50"><CardContent className="p-12 text-center text-muted-foreground text-sm">No department data for selected filters.</CardContent></Card>
+                ) : (
+                  departmentSummary.map(([dept, stat]) => {
+                    const maxDeptMins = Math.max(...departmentSummary.map(([, s]) => s.total), 1);
+                    return (
+                      <Card key={dept} className="border border-border/50">
+                        <CardContent className="p-3">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-lg bg-accent/50"><Building2 className="w-4 h-4 text-accent-foreground" /></div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-sm font-semibold capitalize truncate">{dept}</span>
+                                <span className="text-sm font-bold tabular-nums">{formatDuration(stat.total)}</span>
+                              </div>
+                              <Progress value={(stat.total / maxDeptMins) * 100} className="h-1.5 mb-1" />
+                              <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+                                <span>{stat.users.size} members</span>
+                                <span>{stat.entries} entries</span>
+                                <span className="text-primary">{formatDuration(stat.billable)} billable</span>
+                                <span className="text-green-600 dark:text-green-400">{stat.total > 0 ? Math.round(stat.billable / stat.total * 100) : 0}% util</span>
+                              </div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })
+                )}
+              </div>
+            </TabsContent>
+          )}
         </Tabs>
       </div>
     </MainLayout>
