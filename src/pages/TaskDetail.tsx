@@ -199,6 +199,13 @@ const TaskDetail = () => {
               </SelectContent>
             </Select>
           </div>
+          <EntityTimeTracker
+            entityType="task"
+            entityId={task.id}
+            entityName={task.title}
+            projectId={task.project_id}
+            taskId={task.id}
+          />
         </div>
 
         {/* Assigned Users */}
