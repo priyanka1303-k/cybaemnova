@@ -187,7 +187,7 @@ export const useHRActivities = (filters?: { status?: string; assignedTo?: string
       } as any).eq('id', activity.id);
       if (error) throw error;
 
-      // Close open time log
+      // Close open HR time log
       const { data: logs } = await supabase
         .from('hr_activity_time_logs')
         .select('id')
@@ -201,8 +201,23 @@ export const useHRActivities = (filters?: { status?: string; assignedTo?: string
           duration_minutes: elapsed,
         } as any).eq('id', logs[0].id);
       }
+
+      // Close matching master time_entries entry
+      const { data: masterEntries } = await supabase
+        .from('time_entries')
+        .select('id')
+        .eq('related_record_id', activity.id)
+        .eq('is_running', true)
+        .eq('user_id', user!.id)
+        .limit(1);
+      if (masterEntries && masterEntries.length > 0) {
+        await supabase.from('time_entries').update({
+          end_time: now.toISOString(),
+          is_running: false,
+        } as any).eq('id', masterEntries[0].id);
+      }
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['hr_activities'] }); toast({ title: 'Timer stopped' }); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['hr_activities'] }); qc.invalidateQueries({ queryKey: ['time_entries'] }); qc.invalidateQueries({ queryKey: ['active_timer'] }); toast({ title: 'Timer stopped' }); },
     onError: (e: Error) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
   });
 
