@@ -5,7 +5,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTimeEntries } from '@/hooks/useTimeEntries';
 import { useProjects } from '@/hooks/useProjects';
 import { useAuth } from '@/contexts/AuthContext';
@@ -13,8 +12,10 @@ import { Play, Square, Plus, Clock, History } from 'lucide-react';
 import { format, differenceInSeconds } from 'date-fns';
 import { cn } from '@/lib/utils';
 
+export type TrackerEntityType = 'task' | 'lead' | 'deal' | 'prospect' | 'project' | 'hr_task' | 'hr_subtask' | 'job_opening' | 'hr_activity';
+
 interface EntityTimeTrackerProps {
-  entityType: 'task' | 'lead' | 'deal' | 'prospect' | 'project';
+  entityType: TrackerEntityType;
   entityId: string;
   entityName: string;
   projectId?: string;
@@ -22,6 +23,18 @@ interface EntityTimeTrackerProps {
   compact?: boolean;
   className?: string;
 }
+
+const MODULE_MAP: Record<TrackerEntityType, string> = {
+  task: 'delivery',
+  project: 'delivery',
+  lead: 'sales',
+  deal: 'sales',
+  prospect: 'sales',
+  hr_task: 'hr',
+  hr_subtask: 'hr',
+  job_opening: 'hr',
+  hr_activity: 'hr',
+};
 
 const EntityTimeTracker = ({
   entityType,
@@ -34,10 +47,13 @@ const EntityTimeTracker = ({
 }: EntityTimeTrackerProps) => {
   const { user } = useAuth();
   const { projects } = useProjects({ status: ['active'] });
+  const moduleType = MODULE_MAP[entityType] || 'general';
+
   const filters: Record<string, string | undefined> = {};
   if (entityType === 'project') filters.projectId = entityId;
+  if (moduleType) filters.moduleType = moduleType;
 
-  const { timeEntries, activeTimer, startTimer, stopTimer, createManualEntry, stats } = useTimeEntries(filters);
+  const { timeEntries, activeTimer, startTimer, stopTimer, createManualEntry } = useTimeEntries(filters);
   const [elapsed, setElapsed] = useState('00:00:00');
   const [isManualOpen, setIsManualOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -49,7 +65,7 @@ const EntityTimeTracker = ({
   const entityEntries = timeEntries.filter((e: any) => {
     if (entityType === 'task') return e.task_id === entityId;
     if (entityType === 'project') return e.project_id === entityId;
-    // For leads/deals/prospects, match via notes containing entity ref
+    if (e.related_record_id === entityId) return true;
     return e.notes?.includes(`[${entityType}:${entityId}]`);
   });
 
@@ -58,6 +74,7 @@ const EntityTimeTracker = ({
 
   const isTimerForEntity = activeTimer?.task_id === taskId ||
     activeTimer?.project_id === projectId ||
+    (activeTimer as any)?.related_record_id === entityId ||
     activeTimer?.notes?.includes(`[${entityType}:${entityId}]`);
 
   useEffect(() => {
@@ -73,13 +90,21 @@ const EntityTimeTracker = ({
   }, [activeTimer, isTimerForEntity]);
 
   const handleStart = () => {
-    const resolvedProjectId = projectId || (entityType === 'project' ? entityId : projects[0]?.id);
-    if (!resolvedProjectId) return;
+    const resolvedProjectId = projectId || (entityType === 'project' ? entityId : undefined);
+    // For HR/sales entities, project_id is optional
+    const needsProject = moduleType === 'delivery';
+    if (needsProject && !resolvedProjectId && projects.length > 0) {
+      // fallback to first project for delivery tasks
+    }
+
     startTimer.mutate({
-      project_id: resolvedProjectId,
+      project_id: resolvedProjectId || (needsProject ? projects[0]?.id : undefined),
       task_id: taskId,
       notes: `[${entityType}:${entityId}] ${entityName}`,
-      is_billable: true,
+      is_billable: moduleType === 'delivery' || moduleType === 'sales',
+      module_type: moduleType,
+      related_record_id: entityId,
+      related_record_name: entityName,
     });
   };
 
@@ -88,15 +113,17 @@ const EntityTimeTracker = ({
   };
 
   const handleManual = () => {
-    const resolvedProjectId = projectId || (entityType === 'project' ? entityId : projects[0]?.id);
-    if (!resolvedProjectId) return;
+    const resolvedProjectId = projectId || (entityType === 'project' ? entityId : undefined);
     createManualEntry.mutate({
-      project_id: resolvedProjectId,
+      project_id: resolvedProjectId || undefined,
       task_id: taskId,
       start_time: manualEntry.start_time,
       end_time: manualEntry.end_time,
       notes: `[${entityType}:${entityId}] ${manualEntry.notes || entityName}`,
       is_billable: manualEntry.is_billable,
+      module_type: moduleType,
+      related_record_id: entityId,
+      related_record_name: entityName,
     }, {
       onSuccess: () => {
         setIsManualOpen(false);
