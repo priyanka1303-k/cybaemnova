@@ -95,10 +95,10 @@ const PurchaseTasksTab: React.FC = () => {
   };
 
   const handleStatusChange = (id: string, status: string) => {
-    const payload: Record<string, any> = { id, status };
-    if (status === 'in_progress') payload.started_at = new Date().toISOString();
-    if (status === 'completed') payload.completed_at = new Date().toISOString();
-    update.mutate(payload);
+    const updates: Record<string, any> = { status };
+    if (status === 'in_progress') updates.started_at = new Date().toISOString();
+    if (status === 'completed') updates.completed_at = new Date().toISOString();
+    update.mutate({ id, ...updates });
   };
 
   return (
