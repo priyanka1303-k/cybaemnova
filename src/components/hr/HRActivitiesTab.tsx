@@ -77,11 +77,6 @@ const HRActivitiesTab: React.FC = () => {
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
   const isManager = role === 'admin' || role === 'tenant_admin' || role === 'founder' || role === 'hr_executive' || role === 'branch_manager';
-  // Derive selectedActivity from live data so it stays in sync (timer state, time_spent, etc.)
-  const selectedActivity = useMemo(() => {
-    if (!selectedActivityId) return null;
-    return activities.find(a => a.id === selectedActivityId) || null;
-  }, [selectedActivityId, activities]);
 
   const { data: activities = [], isLoading, create, update, startTimer, stopTimer } = useHRActivities({ status: statusFilter !== 'all' ? statusFilter : undefined });
   const { data: members = [] } = useTeamMembers();
