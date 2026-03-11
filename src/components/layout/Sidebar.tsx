@@ -132,9 +132,16 @@ const defaultNavByRole: Record<string, string[]> = {
   project_manager: ['/dashboard', '/projects', '/tasks', '/time-tracking', '/delivery', '/reports/utilization', '/clients', '/team-directory', '/documents', '/support'],
   technical_engineer: ['/dashboard', '/projects', '/tasks', '/time-tracking', '/delivery', '/reports/utilization', '/team-directory', '/support'],
   finance: ['/dashboard', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
+  finance_manager: ['/dashboard', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
+  accounts_executive: ['/dashboard', '/closures', '/incentives', '/clients', '/team-directory', '/billing'],
   digital_marketing: ['/dashboard', '/leads', '/prospect-intelligence', '/marketing-dashboard', '/reports', '/team-directory', '/ai-prospects'],
+  marketing_manager: ['/dashboard', '/leads', '/prospect-intelligence', '/marketing-dashboard', '/reports', '/team-directory', '/ai-prospects'],
   support_itsm: ['/dashboard', '/support', '/tasks', '/clients', '/delivery', '/projects', '/team-directory'],
   hr_executive: ['/dashboard', '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline', '/hr/activities', '/time-tracking', '/team-directory'],
+  purchase_manager: ['/dashboard', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/time-tracking', '/team-directory'],
+  purchase_executive: ['/dashboard', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/time-tracking', '/team-directory'],
+  operations_manager: ['/dashboard', '/projects', '/tasks', '/time-tracking', '/delivery', '/team-directory'],
+  operations_executive: ['/dashboard', '/tasks', '/time-tracking', '/team-directory'],
 };
 
 const Sidebar: React.FC = () => {
