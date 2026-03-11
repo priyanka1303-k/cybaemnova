@@ -63,7 +63,7 @@ const TimeTracking = () => {
   const isAdmin = role === 'admin' || role === 'tenant_admin' || role === 'branch_manager' || role === 'founder' || role === 'delivery_manager';
 
   const effectiveUserId = isAdmin ? selectedUserId : user?.id;
-  const { timeEntries, isLoading, activeTimer, startTimer, stopTimer, createManualEntry, stats } = useTimeEntries({
+  const { timeEntries, isLoading, activeTimer, startTimer, stopTimer, createManualEntry, approveEntry, stats } = useTimeEntries({
     userId: effectiveUserId,
     moduleType: moduleFilter !== 'all' ? moduleFilter : undefined,
   });
