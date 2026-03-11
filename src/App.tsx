@@ -189,6 +189,8 @@ const App = () => (
                      <Route path="/purchase/requests" element={<PurchaseModule />} />
                      <Route path="/purchase/orders" element={<PurchaseModule />} />
                      <Route path="/purchase/vendors" element={<PurchaseModule />} />
+                     <Route path="/purchase/tasks" element={<PurchaseModule />} />
+                     <Route path="/purchase/time-tracking" element={<PurchaseModule />} />
 
                     {/* Founder routes */}
                     <Route path="/founder" element={<FounderDashboard />} />

@@ -15092,6 +15092,113 @@ export type Database = {
           },
         ]
       }
+      purchase_activities: {
+        Row: {
+          activity_type: string
+          assigned_to: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          due_date: string | null
+          id: string
+          is_timer_running: boolean
+          priority: string
+          purchase_order_id: string | null
+          purchase_request_id: string | null
+          remarks: string | null
+          sla_breached: boolean
+          sla_hours: number
+          started_at: string | null
+          status: string
+          tenant_id: string | null
+          time_spent_minutes: number
+          timer_started_at: string | null
+          title: string
+          updated_at: string
+          vendor_id: string | null
+        }
+        Insert: {
+          activity_type?: string
+          assigned_to?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          is_timer_running?: boolean
+          priority?: string
+          purchase_order_id?: string | null
+          purchase_request_id?: string | null
+          remarks?: string | null
+          sla_breached?: boolean
+          sla_hours?: number
+          started_at?: string | null
+          status?: string
+          tenant_id?: string | null
+          time_spent_minutes?: number
+          timer_started_at?: string | null
+          title: string
+          updated_at?: string
+          vendor_id?: string | null
+        }
+        Update: {
+          activity_type?: string
+          assigned_to?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          is_timer_running?: boolean
+          priority?: string
+          purchase_order_id?: string | null
+          purchase_request_id?: string | null
+          remarks?: string | null
+          sla_breached?: boolean
+          sla_hours?: number
+          started_at?: string | null
+          status?: string
+          tenant_id?: string | null
+          time_spent_minutes?: number
+          timer_started_at?: string | null
+          title?: string
+          updated_at?: string
+          vendor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_activities_purchase_order_id_fkey"
+            columns: ["purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_activities_purchase_request_id_fkey"
+            columns: ["purchase_request_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_activities_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_activities_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       purchase_orders: {
         Row: {
           approved_at: string | null

@@ -66,6 +66,8 @@ const navGroups: NavGroup[] = [
       { path: '/purchase/requests', label: 'Requests', icon: FileText, moduleKey: 'purchase' },
       { path: '/purchase/orders', label: 'Purchase Orders', icon: Package, moduleKey: 'purchase' },
       { path: '/purchase/vendors', label: 'Vendors', icon: Store, moduleKey: 'purchase' },
+      { path: '/purchase/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'purchase' },
+      { path: '/purchase/time-tracking', label: 'Time Tracking', icon: Clock, moduleKey: 'purchase' },
     ],
   },
   {
@@ -138,8 +140,8 @@ const defaultNavByRole: Record<string, string[]> = {
   marketing_manager: ['/dashboard', '/leads', '/prospect-intelligence', '/marketing-dashboard', '/reports', '/team-directory', '/ai-prospects'],
   support_itsm: ['/dashboard', '/support', '/tasks', '/clients', '/delivery', '/projects', '/team-directory'],
   hr_executive: ['/dashboard', '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline', '/hr/activities', '/time-tracking', '/team-directory'],
-  purchase_manager: ['/dashboard', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/time-tracking', '/team-directory'],
-  purchase_executive: ['/dashboard', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/time-tracking', '/team-directory'],
+  purchase_manager: ['/dashboard', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/purchase/tasks', '/purchase/time-tracking', '/time-tracking', '/team-directory'],
+  purchase_executive: ['/dashboard', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/purchase/tasks', '/purchase/time-tracking', '/time-tracking', '/team-directory'],
   operations_manager: ['/dashboard', '/projects', '/tasks', '/time-tracking', '/delivery', '/team-directory'],
   operations_executive: ['/dashboard', '/tasks', '/time-tracking', '/team-directory'],
 };
