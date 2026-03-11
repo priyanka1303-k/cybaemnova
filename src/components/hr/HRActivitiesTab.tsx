@@ -284,7 +284,7 @@ const HRActivitiesTab: React.FC = () => {
                 className={cn('border cursor-pointer transition-all hover:shadow-sm',
                   isSLABreached(activity) && activity.status !== 'completed' ? 'border-destructive/40 bg-destructive/[0.02]' : 'border-border/50 hover:border-primary/30'
                 )}
-                onClick={() => setSelectedActivity(activity)}>
+                onClick={() => setSelectedActivityId(activity.id)}>
                 <CardContent className="p-3">
                   <div className="flex items-center gap-3">
                     <div className="flex-1 min-w-0">
