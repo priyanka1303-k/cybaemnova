@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, forwardRef } from 'react';
 import { TimeEntry } from '@/hooks/useTimeEntries';
 import { Badge } from '@/components/ui/badge';
 import { format, parseISO, startOfWeek, addDays, isSameDay } from 'date-fns';

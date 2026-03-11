@@ -44,8 +44,6 @@ const HRTaskDetailDialog: React.FC<HRTaskDetailDialogProps> = ({
   activity, open, onOpenChange, onUpdate, onStartTimer, onStopTimer,
   agileStatuses, agileStatusLabels, agileStatusColors,
 }) => {
-  if (!activity) return null;
-
   const statuses = agileStatuses || HR_ACTIVITY_STATUSES as unknown as string[];
   const labels = agileStatusLabels || HR_ACTIVITY_STATUS_LABELS;
   const colors = agileStatusColors || HR_ACTIVITY_STATUS_COLORS;
@@ -53,18 +51,24 @@ const HRTaskDetailDialog: React.FC<HRTaskDetailDialogProps> = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden">
-        <DialogHeader className="p-4 pb-0">
-          <DialogTitle className="text-lg font-bold">{activity.title}</DialogTitle>
-        </DialogHeader>
-        <HRTaskDetailContent
-          activity={activity}
-          onUpdate={onUpdate}
-          onStartTimer={onStartTimer}
-          onStopTimer={onStopTimer}
-          statuses={statuses}
-          statusLabels={labels}
-          statusColors={colors}
-        />
+        {activity ? (
+          <>
+            <DialogHeader className="p-4 pb-0">
+              <DialogTitle className="text-lg font-bold">{activity.title}</DialogTitle>
+            </DialogHeader>
+            <HRTaskDetailContent
+              activity={activity}
+              onUpdate={onUpdate}
+              onStartTimer={onStartTimer}
+              onStopTimer={onStopTimer}
+              statuses={statuses}
+              statusLabels={labels}
+              statusColors={colors}
+            />
+          </>
+        ) : (
+          <div className="p-8 text-center text-muted-foreground text-sm">No task selected</div>
+        )}
       </DialogContent>
     </Dialog>
   );

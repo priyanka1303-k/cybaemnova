@@ -75,12 +75,18 @@ const HRActivitiesTab: React.FC = () => {
   const [jobFilter, setJobFilter] = useState('all');
   const [viewMode, setViewMode] = useState<'board' | 'list' | 'summary'>('board');
   const [createOpen, setCreateOpen] = useState(false);
-  const [selectedActivity, setSelectedActivity] = useState<HRActivity | null>(null);
+  const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
   const isManager = role === 'admin' || role === 'tenant_admin' || role === 'founder' || role === 'hr_executive' || role === 'branch_manager';
 
   const { data: activities = [], isLoading, create, update, startTimer, stopTimer } = useHRActivities({ status: statusFilter !== 'all' ? statusFilter : undefined });
   const { data: members = [] } = useTeamMembers();
   const { data: openings = [] } = useJobOpenings();
+
+  // Derive selectedActivity from live query data so timer state stays in sync
+  const selectedActivity = useMemo(() => {
+    if (!selectedActivityId) return null;
+    return activities.find(a => a.id === selectedActivityId) || null;
+  }, [selectedActivityId, activities]);
 
   const [form, setForm] = useState({
     title: '', description: '', activity_type: 'general', priority: 'medium',
@@ -262,7 +268,7 @@ const HRActivitiesTab: React.FC = () => {
         <HRTaskKanbanBoard
           tasks={filtered}
           onStatusChange={handleStatusChange}
-          onTaskClick={setSelectedActivity}
+          onTaskClick={(task) => setSelectedActivityId(task.id)}
           statusLabels={AGILE_STATUS_LABELS}
           statusColors={AGILE_STATUS_COLORS}
           priorityColors={priorityColors}
@@ -278,7 +284,7 @@ const HRActivitiesTab: React.FC = () => {
                 className={cn('border cursor-pointer transition-all hover:shadow-sm',
                   isSLABreached(activity) && activity.status !== 'completed' ? 'border-destructive/40 bg-destructive/[0.02]' : 'border-border/50 hover:border-primary/30'
                 )}
-                onClick={() => setSelectedActivity(activity)}>
+                onClick={() => setSelectedActivityId(activity.id)}>
                 <CardContent className="p-3">
                   <div className="flex items-center gap-3">
                     <div className="flex-1 min-w-0">
@@ -338,7 +344,7 @@ const HRActivitiesTab: React.FC = () => {
       <HRTaskDetailDialog
         activity={selectedActivity}
         open={!!selectedActivity}
-        onOpenChange={(open) => { if (!open) setSelectedActivity(null); }}
+        onOpenChange={(open) => { if (!open) setSelectedActivityId(null); }}
         onUpdate={(id, vals) => update.mutate({ id, ...vals })}
         onStartTimer={() => selectedActivity && startTimer.mutate(selectedActivity.id)}
         onStopTimer={() => selectedActivity && stopTimer.mutate(selectedActivity)}
