@@ -294,8 +294,8 @@ const ProspectIntelligence: React.FC = () => {
                     </SelectContent>
                   </Select>
                   <Select
-                    value={filters.enrichment_status || 'all'}
-                    onValueChange={v => updateFilter('enrichment_status', v)}
+                    value={filters.source || 'all'}
+                    onValueChange={v => updateFilter('source', v)}
                   >
                     <SelectTrigger className="w-[160px]">
                       <SelectValue placeholder="Enrichment" />
