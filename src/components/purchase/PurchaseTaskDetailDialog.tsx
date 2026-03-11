@@ -160,16 +160,16 @@ const PurchaseTaskDetailDialog: React.FC<Props> = ({ activity, open, onOpenChang
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0">
-        <DialogHeader className="px-6 pt-6 pb-2">
-          <div className="flex items-start justify-between gap-4">
+       <DialogContent className="max-w-3xl h-[85vh] overflow-hidden flex flex-col p-0">
+        <DialogHeader className="px-6 pt-6 pb-2 shrink-0">
+          <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
-              <DialogTitle className="text-lg font-bold">{activity.title}</DialogTitle>
-              <DialogDescription className="mt-1">
+              <DialogTitle className="text-base font-bold leading-tight truncate">{activity.title}</DialogTitle>
+              <DialogDescription className="mt-1 line-clamp-2 text-xs">
                 {activity.description || 'No description provided'}
               </DialogDescription>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
               <Badge className={cn('text-[10px]', PURCHASE_ACTIVITY_STATUS_COLORS[activity.status])}>
                 {PURCHASE_ACTIVITY_STATUS_LABELS[activity.status]}
               </Badge>
@@ -221,19 +221,21 @@ const PurchaseTaskDetailDialog: React.FC<Props> = ({ activity, open, onOpenChang
         <Separator />
 
         {/* Tabs */}
-        <Tabs defaultValue="comments" className="flex-1 overflow-hidden flex flex-col">
-          <TabsList className="mx-6 mt-2 w-fit">
-            <TabsTrigger value="comments" className="text-xs gap-1"><MessageSquare className="w-3 h-3" />Comments ({comments.length})</TabsTrigger>
-            <TabsTrigger value="subtasks" className="text-xs gap-1"><ListChecks className="w-3 h-3" />Subtasks ({completedSubtasks}/{subtasks.length})</TabsTrigger>
-            <TabsTrigger value="attachments" className="text-xs gap-1"><Paperclip className="w-3 h-3" />Files ({attachments.length})</TabsTrigger>
-            <TabsTrigger value="time" className="text-xs gap-1"><Clock className="w-3 h-3" />Time</TabsTrigger>
-            <TabsTrigger value="history" className="text-xs gap-1"><History className="w-3 h-3" />History</TabsTrigger>
-          </TabsList>
+        <Tabs defaultValue="comments" className="flex-1 overflow-hidden flex flex-col min-h-0">
+          <div className="mx-6 mt-2 overflow-x-auto shrink-0">
+            <TabsList className="w-max">
+              <TabsTrigger value="comments" className="text-xs gap-1"><MessageSquare className="w-3 h-3" />Comments ({comments.length})</TabsTrigger>
+              <TabsTrigger value="subtasks" className="text-xs gap-1"><ListChecks className="w-3 h-3" />Subtasks ({completedSubtasks}/{subtasks.length})</TabsTrigger>
+              <TabsTrigger value="attachments" className="text-xs gap-1"><Paperclip className="w-3 h-3" />Files ({attachments.length})</TabsTrigger>
+              <TabsTrigger value="time" className="text-xs gap-1"><Clock className="w-3 h-3" />Time</TabsTrigger>
+              <TabsTrigger value="history" className="text-xs gap-1"><History className="w-3 h-3" />History</TabsTrigger>
+            </TabsList>
+          </div>
 
-          <ScrollArea className="flex-1 px-6 pb-6">
+          <ScrollArea className="flex-1 min-h-0 px-6 pb-6">
             {/* ─── Comments ─── */}
             <TabsContent value="comments" className="mt-3 space-y-3">
-              <div className="space-y-4 max-h-[350px] overflow-y-auto pr-1">
+              <div className="space-y-4 pr-1">
                 {commentsLoading ? (
                   <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
                 ) : comments.length === 0 ? (
