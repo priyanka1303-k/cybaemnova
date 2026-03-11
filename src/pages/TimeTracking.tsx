@@ -426,6 +426,7 @@ const TimeTracking = () => {
             <TabsTrigger value="daily" className="gap-1.5 text-xs"><CalendarDays className="h-3.5 w-3.5" />Daily</TabsTrigger>
             {isAdmin && <TabsTrigger value="team" className="gap-1.5 text-xs"><Users className="h-3.5 w-3.5" />Team</TabsTrigger>}
             <TabsTrigger value="projects" className="gap-1.5 text-xs"><FolderKanban className="h-3.5 w-3.5" />Projects</TabsTrigger>
+            {isAdmin && <TabsTrigger value="departments" className="gap-1.5 text-xs"><Building2 className="h-3.5 w-3.5" />Departments</TabsTrigger>}
           </TabsList>
 
           {/* Entries Tab */}
