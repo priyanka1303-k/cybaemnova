@@ -20,6 +20,10 @@ export const isDeliveryDeptRole = (role: AppRole | string | null): boolean =>
 export const isSupportRole = (role: AppRole | string | null): boolean =>
   role === 'support_itsm';
 
+/** Helper: Check if a role belongs to the Purchase department */
+export const isPurchaseRole = (role: AppRole | string | null): boolean =>
+  role === 'purchase_manager' || role === 'purchase_executive' || role === 'admin' || role === 'tenant_admin' || role === 'founder';
+
 export type LeadSource = 'google_ads' | 'meta' | 'telecalling' | 'whatsapp' | 'referral' | 'calling';
 
 export type ClientCategory = 'local_service' | 'clinic' | 'real_estate' | 'restaurant' | 'coaching' | 'manufacturer';
