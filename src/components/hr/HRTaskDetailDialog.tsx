@@ -119,17 +119,14 @@ const HRTaskDetailContent: React.FC<{
           </div>
 
           {/* Timer + Status controls */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {activity.status !== 'completed' && (
-              activity.is_timer_running ? (
-                <Button size="sm" variant="destructive" onClick={onStopTimer} className="h-8 text-xs gap-1.5 px-3">
-                  <Square className="w-3 h-3" />Stop
-                </Button>
-              ) : (
-                <Button size="sm" onClick={onStartTimer} className="h-8 text-xs gap-1.5 px-3 bg-green-600 hover:bg-green-700 text-white">
-                  <Play className="w-3 h-3" />Start
-                </Button>
-              )
+              <EntityTimeTracker
+                entityType="hr_task"
+                entityId={activity.id}
+                entityName={activity.title}
+                compact
+              />
             )}
             <Select value={activity.status} onValueChange={v => onUpdate(activity.id, { status: v })}>
               <SelectTrigger className="w-[120px] h-8 text-xs"><SelectValue /></SelectTrigger>
