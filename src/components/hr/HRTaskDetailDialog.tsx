@@ -459,6 +459,15 @@ const TimeTab: React.FC<{
 
   return (
     <div className="space-y-4">
+      {/* Centralized time tracker for cross-module integration */}
+      {activityId && activityName && (
+        <EntityTimeTracker
+          entityType="hr_task"
+          entityId={activityId}
+          entityName={activityName}
+        />
+      )}
+
       <div className="grid grid-cols-3 gap-3">
         <div className="rounded-lg border border-border p-3 text-center">
           <p className="text-lg font-bold">{totalH}h {totalM}m</p>
