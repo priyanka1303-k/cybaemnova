@@ -55,7 +55,7 @@ export const ProspectCallDialog: React.FC<ProspectCallDialogProps> = ({
 
   // Timer effect
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: ReturnType<typeof setInterval>;
     if (isCallActive && callStartTime) {
       interval = setInterval(() => {
         setElapsed(Math.floor((Date.now() - callStartTime.getTime()) / 1000));

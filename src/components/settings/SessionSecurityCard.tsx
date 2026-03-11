@@ -24,8 +24,8 @@ const SessionSecurityCard: React.FC = () => {
   const { toast } = useToast();
   const [inactivityTimeout, setInactivityTimeout] = useState('30');
   const [autoLogoutEnabled, setAutoLogoutEnabled] = useState(true);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const warningRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const warningRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [showWarning, setShowWarning] = useState(false);
 
   // Auto-logout on inactivity
