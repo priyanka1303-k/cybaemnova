@@ -31,7 +31,7 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
-import { exportToExcel, exportToCSV } from '@/utils/exportUtils';
+import { exportToCSV } from '@/lib/exportUtils';
 
 const SALES_ENTITY_TYPES = ['lead', 'prospect', 'closure'];
 
