@@ -447,7 +447,8 @@ const MyTimeTracker = () => {
                               </Badge>
                             </TableCell>
                           </TableRow>
-                        ))}
+                          );
+                        })}
                       </TableBody>
                     </Table>
                   </ScrollArea>
