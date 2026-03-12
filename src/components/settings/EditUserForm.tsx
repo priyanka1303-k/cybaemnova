@@ -78,6 +78,10 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     try {
       await removeSecondaryRole.mutateAsync(srId);
       setSecondaryRoles(prev => prev.filter(r => r.id !== srId));
+      // Refresh current user's roles if editing self
+      if (currentUser?.id === selectedUser.id) {
+        await refreshRoles();
+      }
     } catch {
       // error handled in mutation
     }
