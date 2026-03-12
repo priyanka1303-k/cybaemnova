@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Search, Star } from 'lucide-react';
+import { Plus, Search, Star, Upload } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useVendors, VENDOR_CATEGORY_LABELS } from '@/hooks/useVendors';
 import AddVendorDialog from './AddVendorDialog';
+import ImportVendorsDialog from './ImportVendorsDialog';
 import AssignedUsersSection from '@/components/shared/AssignedUsersSection';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -14,6 +15,7 @@ const VendorsTab: React.FC = () => {
   const { vendors, isLoading } = useVendors();
   const [search, setSearch] = useState('');
   const [showAdd, setShowAdd] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [selectedVendor, setSelectedVendor] = useState<any | null>(null);
 
   const filtered = vendors.filter(v => {
@@ -28,6 +30,7 @@ const VendorsTab: React.FC = () => {
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input placeholder="Search vendors..." value={search} onChange={e => setSearch(e.target.value)} className="pl-8" />
         </div>
+        <Button onClick={() => setShowImport(true)} size="sm" variant="outline"><Upload className="w-4 h-4 mr-1" />Import</Button>
         <Button onClick={() => setShowAdd(true)} size="sm"><Plus className="w-4 h-4 mr-1" />Add Vendor</Button>
       </div>
 
@@ -73,6 +76,7 @@ const VendorsTab: React.FC = () => {
       </Card>
 
       <AddVendorDialog open={showAdd} onOpenChange={setShowAdd} />
+      <ImportVendorsDialog open={showImport} onOpenChange={setShowImport} />
 
       <Dialog open={!!selectedVendor} onOpenChange={(open) => { if (!open) setSelectedVendor(null); }}>
         <DialogContent className="max-w-lg">
