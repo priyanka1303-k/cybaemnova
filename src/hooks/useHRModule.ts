@@ -107,6 +107,8 @@ export interface JobOpening {
   hiring_manager_id: string | null;
   created_by: string | null;
   assigned_hr: string | null;
+  client_id: string | null;
+  client_name: string | null;
   created_at: string;
   updated_at: string;
   closed_at: string | null;

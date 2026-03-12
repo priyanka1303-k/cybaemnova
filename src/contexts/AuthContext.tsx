@@ -9,6 +9,7 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   role: AppRole | null;
+  roles: AppRole[];
   tenantId: string | null;
   isActive: boolean;
   lifecycleState: LifecycleState;
@@ -22,6 +23,7 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   session: null,
   role: null,
+  roles: [],
   tenantId: null,
   isActive: true,
   lifecycleState: null,
@@ -35,6 +37,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [role, setRole] = useState<AppRole | null>(null);
+  const [roles, setRoles] = useState<AppRole[]>([]);
   const [tenantId, setTenantId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [isActive, setIsActive] = useState<boolean>(true);
@@ -48,13 +51,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .eq('user_id', userId);
 
     if (!roleError && roleData && roleData.length > 0) {
+      const allRoles = roleData.map((r: any) => r.role as AppRole);
+      setRoles(allRoles);
       // Prioritize super_admin if user has multiple roles
-      const hasSuperAdmin = roleData.some((r: any) => r.role === 'super_admin');
+      const hasSuperAdmin = allRoles.includes('super_admin' as AppRole);
       if (hasSuperAdmin) {
         setRole('super_admin' as AppRole);
       } else {
-        setRole(roleData[0].role as AppRole);
+        setRole(allRoles[0]);
       }
+    }
+
+    // Also fetch secondary roles from user_secondary_roles via custom_roles
+    const { data: secondaryData } = await supabase
+      .from('user_secondary_roles')
+      .select('role_id, custom_roles(role_key)')
+      .eq('user_id', userId);
+
+    if (secondaryData && secondaryData.length > 0) {
+      const secondaryRoleKeys = secondaryData
+        .map((sr: any) => sr.custom_roles?.role_key as AppRole)
+        .filter(Boolean);
+      
+      setRoles(prev => {
+        const combined = new Set([...prev, ...secondaryRoleKeys]);
+        return Array.from(combined) as AppRole[];
+      });
     }
 
     // Fetch active status, lifecycle state, and tenant_id
@@ -88,6 +110,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }, 0);
         } else {
           setRole(null);
+          setRoles([]);
           setLifecycleState(null);
         }
 
@@ -139,12 +162,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
     setSession(null);
     setRole(null);
+    setRoles([]);
     setTenantId(null);
     setLifecycleState(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, role, tenantId, isActive, lifecycleState, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, session, role, roles, tenantId, isActive, lifecycleState, loading, signIn, signUp, signOut }}>
       {children}
     </AuthContext.Provider>
   );
