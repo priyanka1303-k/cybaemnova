@@ -51,13 +51,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .eq('user_id', userId);
 
     if (!roleError && roleData && roleData.length > 0) {
+      const allRoles = roleData.map((r: any) => r.role as AppRole);
+      setRoles(allRoles);
       // Prioritize super_admin if user has multiple roles
-      const hasSuperAdmin = roleData.some((r: any) => r.role === 'super_admin');
+      const hasSuperAdmin = allRoles.includes('super_admin' as AppRole);
       if (hasSuperAdmin) {
         setRole('super_admin' as AppRole);
       } else {
-        setRole(roleData[0].role as AppRole);
+        setRole(allRoles[0]);
       }
+    }
+
+    // Also fetch secondary roles from user_secondary_roles via custom_roles
+    const { data: secondaryData } = await supabase
+      .from('user_secondary_roles')
+      .select('role_id, custom_roles(role_key)')
+      .eq('user_id', userId);
+
+    if (secondaryData && secondaryData.length > 0) {
+      const secondaryRoleKeys = secondaryData
+        .map((sr: any) => sr.custom_roles?.role_key as AppRole)
+        .filter(Boolean);
+      
+      setRoles(prev => {
+        const combined = new Set([...prev, ...secondaryRoleKeys]);
+        return Array.from(combined) as AppRole[];
+      });
     }
 
     // Fetch active status, lifecycle state, and tenant_id
