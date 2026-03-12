@@ -94,6 +94,7 @@ import PurchaseModule from "./pages/PurchaseModule";
 import MyTasks from "./pages/MyTasks";
 import MyTimeTracker from "./pages/MyTimeTracker";
 import SalesTasks from "./pages/SalesTasks";
+import NotificationCenter from "./pages/NotificationCenter";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -173,6 +174,7 @@ const App = () => (
                     <Route path="/projects/:id" element={<ProjectDetail />} />
                     <Route path="/time-tracking" element={<TimeTracking />} />
                     <Route path="/my-time-tracker" element={<MyTimeTracker />} />
+                    <Route path="/notifications" element={<NotificationCenter />} />
                     <Route path="/documents" element={<Documents />} />
                     <Route path="/support" element={<Support />} />
                     <Route path="/profile" element={<MyProfile />} />

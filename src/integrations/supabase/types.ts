@@ -12616,7 +12616,11 @@ export type Database = {
           id: string
           is_read: boolean | null
           message: string
+          module_source: string | null
           notification_type: Database["public"]["Enums"]["notification_type"]
+          priority: string | null
+          related_entity_id: string | null
+          related_entity_type: string | null
           related_id: string | null
           tenant_id: string
           title: string
@@ -12627,7 +12631,11 @@ export type Database = {
           id?: string
           is_read?: boolean | null
           message: string
+          module_source?: string | null
           notification_type: Database["public"]["Enums"]["notification_type"]
+          priority?: string | null
+          related_entity_id?: string | null
+          related_entity_type?: string | null
           related_id?: string | null
           tenant_id?: string
           title: string
@@ -12638,7 +12646,11 @@ export type Database = {
           id?: string
           is_read?: boolean | null
           message?: string
+          module_source?: string | null
           notification_type?: Database["public"]["Enums"]["notification_type"]
+          priority?: string | null
+          related_entity_id?: string | null
+          related_entity_type?: string | null
           related_id?: string | null
           tenant_id?: string
           title?: string
@@ -23483,6 +23495,20 @@ export type Database = {
         Args: { p_prospect_id: string; p_user_id: string }
         Returns: string
       }
+      create_notification: {
+        Args: {
+          p_message: string
+          p_module_source?: string
+          p_priority?: string
+          p_related_entity_id?: string
+          p_related_entity_type?: string
+          p_tenant_id?: string
+          p_title: string
+          p_type: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       current_user_tenant_id: { Args: never; Returns: string }
       detect_duplicate_clients: {
         Args: { p_tenant_id?: string }
@@ -23886,6 +23912,18 @@ export type Database = {
         | "sla_breach"
         | "wrong_commitment"
         | "target_met"
+        | "task_assigned"
+        | "task_updated"
+        | "task_overdue"
+        | "task_comment"
+        | "task_deadline"
+        | "lead_assigned"
+        | "deal_updated"
+        | "purchase_approved"
+        | "hr_update"
+        | "invoice_update"
+        | "reminder"
+        | "general"
       payment_mode: "upi" | "bank" | "cash"
       payment_status: "pending" | "received" | "partial" | "paid"
       performance_status: "green" | "amber" | "red"
@@ -24360,6 +24398,18 @@ export const Constants = {
         "sla_breach",
         "wrong_commitment",
         "target_met",
+        "task_assigned",
+        "task_updated",
+        "task_overdue",
+        "task_comment",
+        "task_deadline",
+        "lead_assigned",
+        "deal_updated",
+        "purchase_approved",
+        "hr_update",
+        "invoice_update",
+        "reminder",
+        "general",
       ],
       payment_mode: ["upi", "bank", "cash"],
       payment_status: ["pending", "received", "partial", "paid"],

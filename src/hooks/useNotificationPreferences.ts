@@ -15,20 +15,22 @@ export interface NotificationPreference {
 }
 
 export const NOTIFICATION_TYPES = [
-  { key: 'lead_assigned', label: 'Lead Assigned', description: 'When a new lead is assigned to you' },
-  { key: 'deal_assigned', label: 'Deal Assigned', description: 'When a deal is assigned to you' },
-  { key: 'deal_closed', label: 'Deal Closed', description: 'When a deal is marked as closed' },
-  { key: 'deal_handover', label: 'Deal Handover', description: 'When a deal is handed to delivery' },
-  { key: 'delivery_delayed', label: 'Delivery Delayed', description: 'When delivery is delayed' },
-  { key: 'sla_breach', label: 'SLA Breach', description: 'When SLA is breached' },
   { key: 'task_assigned', label: 'Task Assigned', description: 'When a task is assigned to you' },
+  { key: 'task_updated', label: 'Task Updated', description: 'When a task status changes' },
   { key: 'task_overdue', label: 'Task Overdue', description: 'When your task becomes overdue' },
-  { key: 'incentive_approved', label: 'Incentive Approved', description: 'When your incentive is approved' },
-  { key: 'incentive_paid', label: 'Incentive Paid', description: 'When your incentive is paid' },
-  { key: 'ai_risk_alert', label: 'AI Risk Alert', description: 'AI-generated risk notifications' },
-  { key: 'client_activity', label: 'Client Activity', description: 'Updates on client activities' },
-  { key: 'target_met', label: 'Target Achieved', description: 'When you meet your targets' },
+  { key: 'task_deadline', label: 'Deadline Approaching', description: 'When a task deadline is near' },
+  { key: 'task_comment', label: 'Task Comment', description: 'When someone comments on your task' },
+  { key: 'lead_assigned', label: 'Lead Assigned', description: 'When a new lead is assigned to you' },
+  { key: 'deal_updated', label: 'Deal Updated', description: 'When a deal status changes' },
+  { key: 'deal_closed', label: 'Deal Closed', description: 'When a deal is marked as closed' },
+  { key: 'purchase_approved', label: 'Purchase Update', description: 'When a purchase request is updated' },
+  { key: 'hr_update', label: 'HR Update', description: 'When HR activities are updated' },
+  { key: 'invoice_update', label: 'Invoice Update', description: 'When invoices or payments change' },
+  { key: 'sla_warning', label: 'SLA Warning', description: 'When SLA deadline is approaching' },
+  { key: 'sla_breach', label: 'SLA Breach', description: 'When SLA is breached' },
   { key: 'wrong_commitment', label: 'Wrong Commitment', description: 'Wrong commitment flagged' },
+  { key: 'target_met', label: 'Target Achieved', description: 'When you meet your targets' },
+  { key: 'reminder', label: 'Reminders', description: 'System reminders for follow-ups' },
 ];
 
 export const useNotificationPreferences = () => {
