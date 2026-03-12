@@ -1,10 +1,13 @@
 import React from 'react';
 import { useTenant } from '@/contexts/TenantContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { AlertTriangle, Clock, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-const TrialBanner: React.FC = () => {
+const PUBLIC_ROUTES = ['/auth', '/', '/product', '/features', '/pricing', '/about', '/contact', '/blog', '/careers'];
+
+/** Inner component that safely calls useTenant (only rendered inside TenantProvider). */
+const TrialBannerInner: React.FC = () => {
   const { isTrial, trialDaysLeft, isReadOnly, isLocked, tenant } = useTenant();
   const navigate = useNavigate();
 
@@ -57,6 +60,19 @@ const TrialBanner: React.FC = () => {
   }
 
   return null;
+};
+
+/** Wrapper that skips rendering on public routes to avoid context errors. */
+const TrialBanner: React.FC = () => {
+  const location = useLocation();
+
+  const isPublic = PUBLIC_ROUTES.some(
+    r => location.pathname === r || location.pathname.startsWith('/blog/')
+  );
+
+  if (isPublic) return null;
+
+  return <TrialBannerInner />;
 };
 
 export default TrialBanner;
