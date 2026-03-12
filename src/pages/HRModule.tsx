@@ -179,43 +179,121 @@ const JobOpeningsTab: React.FC = () => {
   const { data: openings = [], isLoading, create } = useJobOpenings();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [clientFilter, setClientFilter] = useState<string>('all');
   const [form, setForm] = useState<Record<string, any>>({
     title: '', department: '', location: '', description: '', requirements: '',
     required_skills: '', positions_count: 1, priority: 'medium', salary_min: '', salary_max: '',
-    experience_min: '', experience_max: '',
+    experience_min: '', experience_max: '', client_name: '',
   });
 
-  const filtered = openings.filter(o => o.title.toLowerCase().includes(search.toLowerCase()) || (o.department || '').toLowerCase().includes(search.toLowerCase()));
+  // Clients for selection
+  const [clients, setClients] = useState<{ id: string; business_name: string }[]>([]);
+  const [customClientName, setCustomClientName] = useState('');
+  const [clientInputMode, setClientInputMode] = useState<'select' | 'custom'>('select');
+
+  useEffect(() => {
+    const fetchClients = async () => {
+      const { data } = await (await import('@/integrations/supabase/client')).supabase
+        .from('clients')
+        .select('id, business_name')
+        .order('business_name');
+      setClients(data || []);
+    };
+    fetchClients();
+  }, []);
+
+  // Unique client names from openings for filtering
+  const clientNames = useMemo(() => {
+    const names = new Set<string>();
+    openings.forEach(o => {
+      if (o.client_name) names.add(o.client_name);
+    });
+    return Array.from(names).sort();
+  }, [openings]);
+
+  const filtered = openings.filter(o => {
+    const matchesSearch = o.title.toLowerCase().includes(search.toLowerCase()) || (o.department || '').toLowerCase().includes(search.toLowerCase());
+    const matchesClient = clientFilter === 'all' || o.client_name === clientFilter;
+    return matchesSearch && matchesClient;
+  });
 
   const handleCreate = () => {
-    const { salary_min, salary_max, experience_min, experience_max, ...rest } = form;
+    const { salary_min, salary_max, experience_min, experience_max, client_name, ...rest } = form;
+    const finalClientName = clientInputMode === 'custom' ? customClientName : client_name;
+    const selectedClient = clients.find(c => c.business_name === finalClientName);
     create.mutate({
       ...rest,
       salary_min: salary_min ? +salary_min : null,
       salary_max: salary_max ? +salary_max : null,
       experience_min: experience_min ? +experience_min : null,
       experience_max: experience_max ? +experience_max : null,
+      client_id: selectedClient?.id || null,
+      client_name: finalClientName || null,
     }, {
       onSuccess: () => {
         setOpen(false);
-        setForm({ title: '', department: '', location: '', description: '', requirements: '', required_skills: '', positions_count: 1, priority: 'medium', salary_min: '', salary_max: '', experience_min: '', experience_max: '' });
+        setForm({ title: '', department: '', location: '', description: '', requirements: '', required_skills: '', positions_count: 1, priority: 'medium', salary_min: '', salary_max: '', experience_min: '', experience_max: '', client_name: '' });
+        setCustomClientName('');
+        setClientInputMode('select');
       },
     });
   };
 
   return (
     <div className="space-y-4 mt-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-sm">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input placeholder="Search openings..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
         </div>
+        <Select value={clientFilter} onValueChange={setClientFilter}>
+          <SelectTrigger className="w-48">
+            <SelectValue placeholder="Filter by client" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Clients</SelectItem>
+            {clientNames.map(name => (
+              <SelectItem key={name} value={name}>{name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild><Button size="sm"><Plus className="w-4 h-4 mr-1" />New Opening</Button></DialogTrigger>
           <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
             <DialogHeader><DialogTitle>Create Job Opening</DialogTitle></DialogHeader>
             <div className="space-y-3">
               <div><Label>Job Title *</Label><Input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} /></div>
+              
+              {/* Client / Organization Selection */}
+              <div className="space-y-2">
+                <Label>Client / Organization</Label>
+                <div className="flex gap-2 mb-1">
+                  <Button type="button" size="sm" variant={clientInputMode === 'select' ? 'default' : 'outline'} onClick={() => setClientInputMode('select')}>
+                    Select Existing
+                  </Button>
+                  <Button type="button" size="sm" variant={clientInputMode === 'custom' ? 'default' : 'outline'} onClick={() => setClientInputMode('custom')}>
+                    Add New
+                  </Button>
+                </div>
+                {clientInputMode === 'select' ? (
+                  <Select value={form.client_name || ''} onValueChange={v => setForm(f => ({ ...f, client_name: v }))}>
+                    <SelectTrigger><SelectValue placeholder="Select client..." /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="HO">HO (Head Office)</SelectItem>
+                      {clients.map(c => (
+                        <SelectItem key={c.id} value={c.business_name}>{c.business_name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <Input
+                    value={customClientName}
+                    onChange={e => setCustomClientName(e.target.value)}
+                    placeholder="Enter organization name..."
+                  />
+                )}
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div><Label>Department</Label><Input value={form.department} onChange={e => setForm(f => ({ ...f, department: e.target.value }))} /></div>
                 <div><Label>Location</Label><Input value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))} /></div>
@@ -254,7 +332,7 @@ const JobOpeningsTab: React.FC = () => {
       </div>
 
       {isLoading ? <p className="text-center py-12 text-muted-foreground">Loading...</p> : filtered.length === 0 ? (
-        <Card><CardContent className="py-12 text-center text-muted-foreground">No job openings. Create your first one.</CardContent></Card>
+        <Card><CardContent className="py-12 text-center text-muted-foreground">No job openings found.</CardContent></Card>
       ) : (
         <div className="grid gap-3">
           {filtered.map(o => <JobOpeningCard key={o.id} opening={o} />)}
