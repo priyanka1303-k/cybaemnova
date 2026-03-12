@@ -1,11 +1,30 @@
-import React from 'react';
-import { useTenant } from '@/contexts/TenantContext';
-import { useNavigate } from 'react-router-dom';
+import React, { useContext } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { AlertTriangle, Clock, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+// Import context directly to avoid the throw in useTenant on public routes
+const TenantContext = React.createContext<any>(undefined);
+
 const TrialBanner: React.FC = () => {
-  const { isTrial, trialDaysLeft, isReadOnly, isLocked, tenant } = useTenant();
+  const location = useLocation();
+  
+  // Don't render on public/auth routes at all
+  const publicRoutes = ['/auth', '/', '/product', '/features', '/pricing', '/about', '/contact', '/blog', '/careers'];
+  if (publicRoutes.some(r => location.pathname === r || location.pathname.startsWith('/blog/'))) {
+    return null;
+  }
+
+  // Use lazy import to avoid throwing on public pages
+  let tenantContext: any;
+  try {
+    const { useTenant } = require('@/contexts/TenantContext');
+    tenantContext = useTenant();
+  } catch {
+    return null;
+  }
+
+  const { isTrial, trialDaysLeft, isReadOnly, isLocked, tenant } = tenantContext;
   const navigate = useNavigate();
 
   if (!tenant) return null;
