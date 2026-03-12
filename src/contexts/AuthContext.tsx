@@ -23,6 +23,7 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   session: null,
   role: null,
+  roles: [],
   tenantId: null,
   isActive: true,
   lifecycleState: null,
