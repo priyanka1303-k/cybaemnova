@@ -116,8 +116,14 @@ const ListView = ({ tasks, onNavigate }: { tasks: UnifiedTask[]; onNavigate: (ta
               <TableCell className="text-xs">{t.due_date ? format(new Date(t.due_date), 'dd MMM yyyy') : '—'}</TableCell>
               <TableCell>
                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Timer className="h-3 w-3" />
-                  {Math.round(t.time_spent_minutes / 60 * 10) / 10}h
+                  <button
+                    className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+                    title="Open My Time Tracker"
+                    onClick={(e) => { e.stopPropagation(); window.location.href = '/my-time-tracker'; }}
+                  >
+                    <Timer className="h-3 w-3" />
+                    {Math.round(t.time_spent_minutes / 60 * 10) / 10}h
+                  </button>
                   {t.is_timer_running && <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />}
                 </div>
               </TableCell>
