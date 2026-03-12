@@ -418,8 +418,10 @@ const MyTimeTracker = () => {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {filteredEntries.map(e => (
-                          <TableRow key={e.id}>
+                        {filteredEntries.map(e => {
+                          const route = getEntryRoute(e);
+                          return (
+                          <TableRow key={e.id} className={route ? 'cursor-pointer hover:bg-muted/50' : ''} onClick={() => route && navigate(route)}>
                             <TableCell className="text-xs">{format(parseISO(e.entry_date), 'dd MMM yyyy')}</TableCell>
                             <TableCell>
                               <Badge className={cn('text-[9px]', MODULE_BADGE_CLASSES[(e.module_type as string) || 'general'] || MODULE_BADGE_CLASSES.general)}>
