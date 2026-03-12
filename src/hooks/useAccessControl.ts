@@ -58,7 +58,7 @@ export interface FieldVisibility {
 
 export const useAccessControl = () => {
   const queryClient = useQueryClient();
-  const { user, role: userRole } = useAuth();
+  const { user, role: userRole, roles: userRoles } = useAuth();
 
   // Fetch all custom roles
   const { data: roles = [], isLoading: rolesLoading } = useQuery({
@@ -381,57 +381,69 @@ export const useAccessControl = () => {
 
   // Check if current user has module access
   const hasModuleAccess = (moduleKey: string): boolean => {
-    // Admin always has full access
-    if (userRole === 'admin') return true;
-    if (!userRole) return false;
-    
-    // Find the custom_role that matches the user's role_key
-    const role = roles.find(r => r.role_key === userRole && r.is_active);
-    if (!role) {
-      // No matching role found - default to no access for safety
-      return false;
+    const effectiveRoles = userRoles.length > 0 ? userRoles : (userRole ? [userRole] : []);
+    if (effectiveRoles.length === 0) return false;
+
+    // Elevated roles always have access
+    if (effectiveRoles.some(r => r === 'admin' || r === 'super_admin' || r === 'tenant_admin' || r === 'founder')) {
+      return true;
     }
-    
-    const access = moduleAccess.find(m => m.role_key === userRole && m.module_key === moduleKey);
-    return access?.can_view ?? false;
+
+    // Additive permission model: allow if ANY assigned role grants view access
+    return effectiveRoles.some(roleKey => {
+      const activeRole = roles.find(r => r.role_key === roleKey && r.is_active);
+      if (!activeRole) return false;
+      const access = moduleAccess.find(m => m.role_key === roleKey && m.module_key === moduleKey);
+      return access?.can_view ?? false;
+    });
   };
 
   // Check if current user has feature permission
   const hasFeaturePermission = (featureKey: string, action: 'view' | 'create' | 'edit' | 'delete' | 'approve' | 'export'): boolean => {
-    if (!userRole) return false;
-    if (userRole === 'admin') return true;
-    
-    const role = roles.find(r => r.role_key === userRole);
-    if (!role) return false;
-    
-    const permission = featurePermissions.find(f => f.role_id === role.id && f.feature_key === featureKey);
-    if (!permission) return false;
-    
-    switch (action) {
-      case 'view': return permission.can_view;
-      case 'create': return permission.can_create;
-      case 'edit': return permission.can_edit;
-      case 'delete': return permission.can_delete;
-      case 'approve': return permission.can_approve;
-      case 'export': return permission.can_export;
-      default: return false;
+    const effectiveRoles = userRoles.length > 0 ? userRoles : (userRole ? [userRole] : []);
+    if (effectiveRoles.length === 0) return false;
+
+    if (effectiveRoles.some(r => r === 'admin' || r === 'super_admin' || r === 'tenant_admin' || r === 'founder')) {
+      return true;
     }
+
+    // Additive permission model across all assigned roles
+    return effectiveRoles.some(roleKey => {
+      const role = roles.find(r => r.role_key === roleKey && r.is_active);
+      if (!role) return false;
+
+      const permission = featurePermissions.find(f => f.role_id === role.id && f.feature_key === featureKey);
+      if (!permission) return false;
+
+      switch (action) {
+        case 'view': return permission.can_view;
+        case 'create': return permission.can_create;
+        case 'edit': return permission.can_edit;
+        case 'delete': return permission.can_delete;
+        case 'approve': return permission.can_approve;
+        case 'export': return permission.can_export;
+        default: return false;
+      }
+    });
   };
 
   // Check if field is visible for current user
   const isFieldVisible = (entityType: string, fieldKey: string): boolean => {
-    if (!userRole) return true;
-    if (userRole === 'admin') return true;
-    
-    const role = roles.find(r => r.role_key === userRole);
-    if (!role) return true;
-    
-    const visibility = fieldVisibility.find(
-      f => f.role_id === role.id && f.entity_type === entityType && f.field_key === fieldKey
-    );
-    
-    if (!visibility) return true;
-    return visibility.is_visible && !visibility.is_hidden;
+    const effectiveRoles = userRoles.length > 0 ? userRoles : (userRole ? [userRole] : []);
+    if (effectiveRoles.length === 0) return true;
+
+    if (effectiveRoles.some(r => r === 'admin' || r === 'super_admin' || r === 'tenant_admin' || r === 'founder')) {
+      return true;
+    }
+
+    const visibilityEntries = effectiveRoles.flatMap(roleKey => {
+      const role = roles.find(r => r.role_key === roleKey && r.is_active);
+      if (!role) return [] as FieldVisibility[];
+      return fieldVisibility.filter(f => f.role_id === role.id && f.entity_type === entityType && f.field_key === fieldKey);
+    });
+
+    if (visibilityEntries.length === 0) return true;
+    return visibilityEntries.some(v => v.is_visible && !v.is_hidden);
   };
 
   // Get only active roles for assignment dropdowns
