@@ -381,19 +381,21 @@ export const useAccessControl = () => {
 
   // Check if current user has module access
   const hasModuleAccess = (moduleKey: string): boolean => {
-    // Admin always has full access
-    if (userRole === 'admin') return true;
-    if (!userRole) return false;
-    
-    // Find the custom_role that matches the user's role_key
-    const role = roles.find(r => r.role_key === userRole && r.is_active);
-    if (!role) {
-      // No matching role found - default to no access for safety
-      return false;
+    const effectiveRoles = userRoles.length > 0 ? userRoles : (userRole ? [userRole] : []);
+    if (effectiveRoles.length === 0) return false;
+
+    // Elevated roles always have access
+    if (effectiveRoles.some(r => r === 'admin' || r === 'super_admin' || r === 'tenant_admin' || r === 'founder')) {
+      return true;
     }
-    
-    const access = moduleAccess.find(m => m.role_key === userRole && m.module_key === moduleKey);
-    return access?.can_view ?? false;
+
+    // Additive permission model: allow if ANY assigned role grants view access
+    return effectiveRoles.some(roleKey => {
+      const activeRole = roles.find(r => r.role_key === roleKey && r.is_active);
+      if (!activeRole) return false;
+      const access = moduleAccess.find(m => m.role_key === roleKey && m.module_key === moduleKey);
+      return access?.can_view ?? false;
+    });
   };
 
   // Check if current user has feature permission
