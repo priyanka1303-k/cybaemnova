@@ -157,7 +157,7 @@ const BoardView = ({ tasks, onNavigate }: { tasks: UnifiedTask[]; onNavigate: (t
           </div>
           {colTasks.length === 0 && <p className="text-xs text-muted-foreground text-center py-8">No tasks</p>}
           {colTasks.map(t => (
-            <Card key={`${t.source_table}-${t.id}`} className="shadow-sm">
+            <Card key={`${t.source_table}-${t.id}`} className="shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={() => onNavigate(t)}>
               <CardContent className="p-3 space-y-2">
                 <p className="text-sm font-medium leading-tight">{t.title}</p>
                 <div className="flex items-center gap-1.5 flex-wrap">
