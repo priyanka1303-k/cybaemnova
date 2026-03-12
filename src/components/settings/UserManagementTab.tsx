@@ -576,124 +576,24 @@ export const UserManagementTab: React.FC = () => {
         </CardContent>
       </Card>
 
-      {/* Edit User Dialog */}
+      {/* Edit User Dialog with Multi-Role */}
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit User</DialogTitle>
           </DialogHeader>
           {selectedUser && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Full Name</Label>
-                  <Input
-                    value={selectedUser.full_name}
-                    onChange={(e) => setSelectedUser({ ...selectedUser, full_name: e.target.value })}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Mobile</Label>
-                  <Input
-                    value={selectedUser.mobile || ''}
-                    onChange={(e) => setSelectedUser({ ...selectedUser, mobile: e.target.value })}
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Role</Label>
-                  <RoleSearchSelect
-                    roles={availableRoles}
-                    value={selectedUser.role || 'sales_executive'}
-                    onValueChange={(val) => setSelectedUser({ ...selectedUser, role: val })}
-                    placeholder="Search & select role..."
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Status</Label>
-                  <Select 
-                    value={selectedUser.user_status || 'active'} 
-                    onValueChange={(val: any) => setSelectedUser({ ...selectedUser, user_status: val })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="disabled">Disabled</SelectItem>
-                      <SelectItem value="exit">Exit</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Pod</Label>
-                  <Select 
-                    value={selectedUser.pod || 'india'} 
-                    onValueChange={(val: any) => setSelectedUser({ ...selectedUser, pod: val })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="india">India</SelectItem>
-                      <SelectItem value="global">Global</SelectItem>
-                      <SelectItem value="custom">Custom</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label>Team</Label>
-                  <Select 
-                    value={selectedUser.primary_team_id || 'none'} 
-                    onValueChange={(val) => setSelectedUser({ ...selectedUser, primary_team_id: val === 'none' ? null : val })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select team" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">None</SelectItem>
-                      {teams.map((team) => (
-                        <SelectItem key={team.id} value={team.id}>
-                          {team.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label>Reports To</Label>
-                <Select 
-                  value={selectedUser.reports_to || 'none'} 
-                  onValueChange={(val) => setSelectedUser({ ...selectedUser, reports_to: val === 'none' ? null : val })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select manager" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">None</SelectItem>
-                    {users.filter(u => u.id !== selectedUser.id && u.user_status === 'active').map((user) => (
-                      <SelectItem key={user.id} value={user.id}>
-                        {user.full_name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
+            <EditUserForm
+              selectedUser={selectedUser}
+              setSelectedUser={setSelectedUser}
+              availableRoles={availableRoles}
+              users={users}
+              teams={teams}
+              onSave={handleUpdateUser}
+              onCancel={() => setEditDialogOpen(false)}
+              isSaving={updateUser.isPending}
+            />
           )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleUpdateUser} disabled={updateUser.isPending}>
-              {updateUser.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Save Changes
-            </Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
 
