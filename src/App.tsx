@@ -92,6 +92,7 @@ import DigitalMarketingDashboard from "./pages/DigitalMarketingDashboard";
 import HRModule from "./pages/HRModule";
 import PurchaseModule from "./pages/PurchaseModule";
 import MyTasks from "./pages/MyTasks";
+import MyTimeTracker from "./pages/MyTimeTracker";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -169,6 +170,7 @@ const App = () => (
                     <Route path="/projects" element={<Projects />} />
                     <Route path="/projects/:id" element={<ProjectDetail />} />
                     <Route path="/time-tracking" element={<TimeTracking />} />
+                    <Route path="/my-time-tracker" element={<MyTimeTracker />} />
                     <Route path="/documents" element={<Documents />} />
                     <Route path="/support" element={<Support />} />
                     <Route path="/profile" element={<MyProfile />} />
