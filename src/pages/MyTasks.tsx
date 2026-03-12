@@ -119,7 +119,7 @@ const ListView = ({ tasks, onNavigate, onTimeTracker }: { tasks: UnifiedTask[]; 
                   <button
                     className="inline-flex items-center gap-1 hover:text-primary transition-colors"
                     title="Open My Time Tracker"
-                    onClick={(e) => { e.stopPropagation(); window.location.href = '/my-time-tracker'; }}
+                    onClick={(e) => { e.stopPropagation(); onTimeTracker(); }}
                   >
                     <Timer className="h-3 w-3" />
                     {Math.round(t.time_spent_minutes / 60 * 10) / 10}h
