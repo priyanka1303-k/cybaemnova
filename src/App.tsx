@@ -91,6 +91,7 @@ import AccessGovernance from "./pages/AccessGovernance";
 import DigitalMarketingDashboard from "./pages/DigitalMarketingDashboard";
 import HRModule from "./pages/HRModule";
 import PurchaseModule from "./pages/PurchaseModule";
+import MyTasks from "./pages/MyTasks";
 const queryClient = new QueryClient();
 
 const App = () => (
