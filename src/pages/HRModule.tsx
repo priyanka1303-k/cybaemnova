@@ -363,6 +363,7 @@ const JobOpeningCard: React.FC<{ opening: JobOpening }> = ({ opening }) => {
                 <Badge variant={opening.status === 'open' ? 'default' : 'secondary'} className="text-[10px]">{opening.status}</Badge>
               </div>
               <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
+                {opening.client_name && <span className="flex items-center gap-1"><Briefcase className="w-3 h-3" />{opening.client_name}</span>}
                 {opening.department && <span className="flex items-center gap-1"><Building2 className="w-3 h-3" />{opening.department}</span>}
                 {opening.location && <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{opening.location}</span>}
                 <span className="flex items-center gap-1"><Users className="w-3 h-3" />{candidates.length} candidates</span>
