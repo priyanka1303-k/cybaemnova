@@ -84,7 +84,7 @@ const getTaskRoute = (task: UnifiedTask): string => {
 };
 
 // List View
-const ListView = ({ tasks, onNavigate }: { tasks: UnifiedTask[]; onNavigate: (task: UnifiedTask) => void }) => (
+const ListView = ({ tasks, onNavigate, onTimeTracker }: { tasks: UnifiedTask[]; onNavigate: (task: UnifiedTask) => void; onTimeTracker: () => void }) => (
   <Card>
     <CardContent className="p-0">
       <Table>
@@ -116,8 +116,14 @@ const ListView = ({ tasks, onNavigate }: { tasks: UnifiedTask[]; onNavigate: (ta
               <TableCell className="text-xs">{t.due_date ? format(new Date(t.due_date), 'dd MMM yyyy') : '—'}</TableCell>
               <TableCell>
                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Timer className="h-3 w-3" />
-                  {Math.round(t.time_spent_minutes / 60 * 10) / 10}h
+                  <button
+                    className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+                    title="Open My Time Tracker"
+                    onClick={(e) => { e.stopPropagation(); onTimeTracker(); }}
+                  >
+                    <Timer className="h-3 w-3" />
+                    {Math.round(t.time_spent_minutes / 60 * 10) / 10}h
+                  </button>
                   {t.is_timer_running && <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />}
                 </div>
               </TableCell>
@@ -145,7 +151,7 @@ const BOARD_COLUMNS = [
   { key: 'completed', label: 'Completed', color: 'border-green-500/50' },
 ];
 
-const BoardView = ({ tasks, onNavigate }: { tasks: UnifiedTask[]; onNavigate: (task: UnifiedTask) => void }) => (
+const BoardView = ({ tasks, onNavigate, onTimeTracker }: { tasks: UnifiedTask[]; onNavigate: (task: UnifiedTask) => void; onTimeTracker: () => void }) => (
   <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
     {BOARD_COLUMNS.map(col => {
       const colTasks = tasks.filter(t => t.status === col.key);
@@ -175,6 +181,13 @@ const BoardView = ({ tasks, onNavigate }: { tasks: UnifiedTask[]; onNavigate: (t
                     <span className="truncate">{t.linked_entity_label}</span>
                   </div>
                 )}
+                <button
+                  className="flex items-center gap-1 text-[10px] text-muted-foreground hover:text-primary transition-colors"
+                  onClick={(e) => { e.stopPropagation(); onTimeTracker(); }}
+                >
+                  <Timer className="h-2.5 w-2.5" />
+                  <span>{Math.round(t.time_spent_minutes / 60 * 10) / 10}h logged</span>
+                </button>
               </CardContent>
             </Card>
           ))}
@@ -325,8 +338,8 @@ const MyTasks: React.FC = () => {
           </div>
         ) : (
           <>
-            {view === 'list' && <ListView tasks={filtered} onNavigate={handleNavigate} />}
-            {view === 'board' && <BoardView tasks={filtered} onNavigate={handleNavigate} />}
+            {view === 'list' && <ListView tasks={filtered} onNavigate={handleNavigate} onTimeTracker={() => navigate('/my-time-tracker')} />}
+            {view === 'board' && <BoardView tasks={filtered} onNavigate={handleNavigate} onTimeTracker={() => navigate('/my-time-tracker')} />}
             {view === 'calendar' && <CalendarView tasks={filtered} />}
           </>
         )}

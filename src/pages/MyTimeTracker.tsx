@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { format, differenceInSeconds, startOfWeek, endOfWeek, startOfMonth, endOfMonth, isWithinInterval, parseISO, subDays } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { useNavigate } from 'react-router-dom';
 import { PieChart as RechartsPie, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend } from 'recharts';
 
 const MODULE_OPTIONS: { value: string; label: string; icon: any }[] = [
@@ -57,8 +58,19 @@ const formatDuration = (mins: number) => {
 
 const formatHours = (mins: number) => (mins / 60).toFixed(1);
 
+const getEntryRoute = (e: TimeEntry): string | null => {
+  if (e.task_id) return `/tasks/${e.task_id}`;
+  if (e.project_id) return `/projects/${e.project_id}`;
+  const mod = (e.module_type as string) || '';
+  if (mod === 'hr') return '/hr/activities';
+  if (mod === 'purchase') return '/purchase/tasks';
+  if (mod === 'sales') return '/leads';
+  return null;
+};
+
 const MyTimeTracker = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [moduleFilter, setModuleFilter] = useState<string>('all');
   const [dateRange, setDateRange] = useState<'today' | 'week' | 'month' | 'all'>('week');
   const [searchQuery, setSearchQuery] = useState('');
@@ -406,8 +418,10 @@ const MyTimeTracker = () => {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {filteredEntries.map(e => (
-                          <TableRow key={e.id}>
+                        {filteredEntries.map(e => {
+                          const route = getEntryRoute(e);
+                          return (
+                          <TableRow key={e.id} className={route ? 'cursor-pointer hover:bg-muted/50' : ''} onClick={() => route && navigate(route)}>
                             <TableCell className="text-xs">{format(parseISO(e.entry_date), 'dd MMM yyyy')}</TableCell>
                             <TableCell>
                               <Badge className={cn('text-[9px]', MODULE_BADGE_CLASSES[(e.module_type as string) || 'general'] || MODULE_BADGE_CLASSES.general)}>
@@ -433,7 +447,8 @@ const MyTimeTracker = () => {
                               </Badge>
                             </TableCell>
                           </TableRow>
-                        ))}
+                          );
+                        })}
                       </TableBody>
                     </Table>
                   </ScrollArea>
