@@ -217,6 +217,9 @@ const PurchaseTaskDetailDialog: React.FC<Props> = ({ activity, open, onOpenChang
             </Select>
             <EntityTimeTracker entityType="purchase_task" entityId={activity.id} entityName={activity.title} compact />
           </div>
+          <div className="mt-3">
+            <AssignedUsersSection entityType="purchase_task" entityId={activity.id} />
+          </div>
         </DialogHeader>
 
         <Separator />
