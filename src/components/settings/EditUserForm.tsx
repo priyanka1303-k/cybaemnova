@@ -8,6 +8,7 @@ import { DialogFooter } from '@/components/ui/dialog';
 import { Loader2, Plus, X } from 'lucide-react';
 import { EnhancedUser } from '@/hooks/useEnhancedUsers';
 import { useEnhancedUsers } from '@/hooks/useEnhancedUsers';
+import { useAuth } from '@/contexts/AuthContext';
 import RoleSearchSelect from '@/components/settings/RoleSearchSelect';
 
 interface Role {
