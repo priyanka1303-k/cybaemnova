@@ -181,6 +181,13 @@ const BoardView = ({ tasks, onNavigate, onTimeTracker }: { tasks: UnifiedTask[];
                     <span className="truncate">{t.linked_entity_label}</span>
                   </div>
                 )}
+                <button
+                  className="flex items-center gap-1 text-[10px] text-muted-foreground hover:text-primary transition-colors"
+                  onClick={(e) => { e.stopPropagation(); onTimeTracker(); }}
+                >
+                  <Timer className="h-2.5 w-2.5" />
+                  <span>{Math.round(t.time_spent_minutes / 60 * 10) / 10}h logged</span>
+                </button>
               </CardContent>
             </Card>
           ))}
