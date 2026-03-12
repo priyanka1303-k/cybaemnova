@@ -325,8 +325,8 @@ const MyTasks: React.FC = () => {
           </div>
         ) : (
           <>
-            {view === 'list' && <ListView tasks={filtered} />}
-            {view === 'board' && <BoardView tasks={filtered} />}
+            {view === 'list' && <ListView tasks={filtered} onNavigate={handleNavigate} />}
+            {view === 'board' && <BoardView tasks={filtered} onNavigate={handleNavigate} />}
             {view === 'calendar' && <CalendarView tasks={filtered} />}
           </>
         )}
