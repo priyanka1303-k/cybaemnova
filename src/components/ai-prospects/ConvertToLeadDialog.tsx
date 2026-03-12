@@ -22,7 +22,6 @@ import {
   MapPin,
   Target,
   GitMerge,
-  ExternalLink,
 } from 'lucide-react';
 import { useIndustries } from '@/hooks/useIndustries';
 import { useServices } from '@/hooks/useServices';
