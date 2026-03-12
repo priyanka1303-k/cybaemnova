@@ -243,12 +243,15 @@ const CalendarView = ({ tasks }: { tasks: UnifiedTask[] }) => {
 };
 
 const MyTasks: React.FC = () => {
+  const navigate = useNavigate();
   const { tasks, isLoading, summary } = useMyTasks();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [moduleFilter, setModuleFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [view, setView] = useState<'list' | 'board' | 'calendar'>('list');
+
+  const handleNavigate = (task: UnifiedTask) => navigate(getTaskRoute(task));
 
   const filtered = useMemo(() => {
     return tasks.filter(t => {
