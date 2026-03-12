@@ -84,6 +84,7 @@ export default function ConvertToLeadDialog({
   onOpenChange,
   onSuccess 
 }: ConvertToLeadDialogProps) {
+  const navigate = useNavigate();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { industries = [] } = useIndustries();
