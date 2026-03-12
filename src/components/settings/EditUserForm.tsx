@@ -32,6 +32,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   selectedUser, setSelectedUser, availableRoles, users, teams, onSave, onCancel, isSaving
 }) => {
   const { getUserSecondaryRoles, addSecondaryRole, removeSecondaryRole } = useEnhancedUsers();
+  const { user: currentUser, refreshRoles } = useAuth();
   const [secondaryRoles, setSecondaryRoles] = useState<{ id: string; role_id: string; role_name?: string }[]>([]);
   const [loadingSecondary, setLoadingSecondary] = useState(true);
   const [addingRole, setAddingRole] = useState(false);
