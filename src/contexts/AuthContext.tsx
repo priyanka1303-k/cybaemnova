@@ -29,6 +29,7 @@ const AuthContext = createContext<AuthContextType>({
   isActive: true,
   lifecycleState: null,
   loading: true,
+  refreshRoles: async () => {},
   signIn: async () => ({ error: null }),
   signUp: async () => ({ error: null }),
   signOut: async () => {},
