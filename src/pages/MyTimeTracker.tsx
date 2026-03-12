@@ -58,9 +58,19 @@ const formatDuration = (mins: number) => {
 
 const formatHours = (mins: number) => (mins / 60).toFixed(1);
 
+const getEntryRoute = (e: TimeEntry): string | null => {
+  if (e.task_id) return `/tasks/${e.task_id}`;
+  if (e.project_id) return `/projects/${e.project_id}`;
+  const mod = (e.module_type as string) || '';
+  if (mod === 'hr') return '/hr/activities';
+  if (mod === 'purchase') return '/purchase/tasks';
+  if (mod === 'sales') return '/leads';
+  return null;
+};
+
 const MyTimeTracker = () => {
   const { user } = useAuth();
-  const [moduleFilter, setModuleFilter] = useState<string>('all');
+  const navigate = useNavigate();
   const [dateRange, setDateRange] = useState<'today' | 'week' | 'month' | 'all'>('week');
   const [searchQuery, setSearchQuery] = useState('');
 
