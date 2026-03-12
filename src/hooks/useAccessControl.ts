@@ -58,7 +58,7 @@ export interface FieldVisibility {
 
 export const useAccessControl = () => {
   const queryClient = useQueryClient();
-  const { user, role: userRole } = useAuth();
+  const { user, role: userRole, roles: userRoles } = useAuth();
 
   // Fetch all custom roles
   const { data: roles = [], isLoading: rolesLoading } = useQuery({
