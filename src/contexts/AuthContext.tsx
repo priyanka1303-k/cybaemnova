@@ -9,6 +9,7 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   role: AppRole | null;
+  roles: AppRole[];
   tenantId: string | null;
   isActive: boolean;
   lifecycleState: LifecycleState;
