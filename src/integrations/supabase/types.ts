@@ -11271,6 +11271,8 @@ export type Database = {
       job_openings: {
         Row: {
           assigned_hr: string | null
+          client_id: string | null
+          client_name: string | null
           closed_at: string | null
           created_at: string
           created_by: string | null
@@ -11294,6 +11296,8 @@ export type Database = {
         }
         Insert: {
           assigned_hr?: string | null
+          client_id?: string | null
+          client_name?: string | null
           closed_at?: string | null
           created_at?: string
           created_by?: string | null
@@ -11317,6 +11321,8 @@ export type Database = {
         }
         Update: {
           assigned_hr?: string | null
+          client_id?: string | null
+          client_name?: string | null
           closed_at?: string | null
           created_at?: string
           created_by?: string | null
@@ -11352,6 +11358,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_openings_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_openings_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "job_openings_created_by_fkey"
