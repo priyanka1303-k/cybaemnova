@@ -16,14 +16,14 @@ export const useNotifications = () => {
         .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
-        .limit(50);
+        .limit(100);
       if (error) throw error;
       return data;
     },
     enabled: !!user,
   });
 
-  const unreadCount = notifications.filter((n) => !n.is_read).length;
+  const unreadCount = notifications.filter((n: any) => !n.is_read).length;
 
   const markAsRead = useMutation({
     mutationFn: async (id: string) => {
@@ -53,7 +53,7 @@ export const useNotifications = () => {
     },
   });
 
-  // Real-time subscription
+  // Real-time subscription for INSERT and UPDATE
   useEffect(() => {
     if (!user) return;
 
@@ -62,7 +62,7 @@ export const useNotifications = () => {
       .on(
         'postgres_changes',
         {
-          event: 'INSERT',
+          event: '*',
           schema: 'public',
           table: 'notifications',
           filter: `user_id=eq.${user.id}`,
