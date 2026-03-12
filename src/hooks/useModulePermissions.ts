@@ -126,7 +126,7 @@ export const useModulePermissions = () => {
  * Use this in components to guard features.
  */
 export const useCurrentUserPermissions = () => {
-  const { user, role } = useAuth();
+  const { user, role, roles } = useAuth();
   const [permissions, setPermissions] = useState<ModulePermission[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -137,35 +137,45 @@ export const useCurrentUserPermissions = () => {
         return;
       }
 
-      // Get user's role_id from custom_roles
-      const { data: roleData } = await supabase
-        .from('custom_roles')
-        .select('id')
-        .eq('role_key', role)
-        .maybeSingle();
-
-      if (!roleData) {
+      // Collect all role keys (primary + secondary)
+      const allRoleKeys = roles.length > 0 ? roles : (role ? [role] : []);
+      
+      if (allRoleKeys.length === 0) {
         setLoading(false);
         return;
       }
 
+      // Get role IDs for all user roles from custom_roles
+      const { data: roleData } = await supabase
+        .from('custom_roles')
+        .select('id, role_key')
+        .in('role_key', allRoleKeys);
+
+      if (!roleData || roleData.length === 0) {
+        setLoading(false);
+        return;
+      }
+
+      const roleIds = roleData.map(r => r.id);
+
       const { data } = await supabase
         .from('role_module_permissions')
         .select('*')
-        .eq('role_id', roleData.id);
+        .in('role_id', roleIds);
 
       setPermissions((data as unknown as ModulePermission[]) || []);
       setLoading(false);
     };
 
     fetchMyPermissions();
-  }, [user, role]);
+  }, [user, role, roles]);
 
+  // Merge permissions across all roles - grant if ANY role grants the permission
   const can = useCallback((moduleKey: string, action: PermissionFlag): boolean => {
-    if (role === 'super_admin') return true;
-    const perm = permissions.find(p => p.module_key === moduleKey);
-    return perm?.[action] ?? false;
-  }, [permissions, role]);
+    if (role === 'super_admin' || roles.includes('super_admin' as any)) return true;
+    const perms = permissions.filter(p => p.module_key === moduleKey);
+    return perms.some(p => p[action] ?? false);
+  }, [permissions, role, roles]);
 
   const canView = useCallback((moduleKey: string) => can(moduleKey, 'can_view'), [can]);
   const canCreate = useCallback((moduleKey: string) => can(moduleKey, 'can_create'), [can]);
