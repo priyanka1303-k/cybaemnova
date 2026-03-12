@@ -22,13 +22,11 @@ const getInitials = (name?: string) => {
 export const AssignedUsersSection: React.FC<AssignedUsersSectionProps> = ({ entityType, entityId }) => {
   const [open, setOpen] = useState(false);
   const { assignments, assignUser, removeAssignment } = useEntityAssignments(entityType, entityId);
-  const { salesUsers, deliveryUsers } = useUsers();
+  const { activeUsers } = useUsers();
   const { role } = useAuth();
-  const canAssign = role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'sales_executive' || role === 'tenant_admin';
+  const canAssign = role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'sales_executive' || role === 'tenant_admin' || role === 'purchase_manager' || role === 'purchase_executive';
 
-  const allUsers = [...salesUsers, ...deliveryUsers].filter(
-    (u, i, arr) => arr.findIndex(x => x.id === u.id) === i
-  );
+  const allUsers = activeUsers;
   const assignedUserIds = new Set(assignments.map(a => a.user_id));
 
   return (
