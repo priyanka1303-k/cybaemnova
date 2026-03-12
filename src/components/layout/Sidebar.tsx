@@ -81,6 +81,7 @@ const navGroups: NavGroup[] = [
     label: 'Time Tracker',
     icon: Timer,
     items: [
+      { path: '/my-time-tracker', label: 'My Time Tracker', icon: Clock, moduleKey: 'dashboard' },
       { path: '/time-tracking', label: 'Master Time Tracker', icon: Timer, moduleKey: 'dashboard' },
     ],
   },
