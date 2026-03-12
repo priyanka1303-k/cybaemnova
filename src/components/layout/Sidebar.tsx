@@ -71,6 +71,13 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
+    label: 'My Tasks',
+    icon: CheckSquare,
+    items: [
+      { path: '/my-tasks', label: 'My Tasks', icon: CheckSquare, moduleKey: 'dashboard' },
+    ],
+  },
+  {
     label: 'Time Tracker',
     icon: Timer,
     items: [
@@ -123,27 +130,27 @@ const navGroups: NavGroup[] = [
 const allNavItems: NavItem[] = navGroups.flatMap(g => g.items);
 
 const defaultNavByRole: Record<string, string[]> = {
-  admin: ['/dashboard', ...allNavItems.map(i => i.path), '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline'],
-  branch_manager: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory'],
-  delivery: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory'],
-  delivery_manager: ['/dashboard', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory', '/documents'],
-  sales_executive: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/tasks', '/time-tracking', '/team-directory', '/incentives', '/performance'],
-  sales_manager: ['/dashboard', '/prospect-intelligence', '/calling', '/leads', '/closures', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory'],
+  admin: ['/dashboard', '/my-tasks', ...allNavItems.map(i => i.path), '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline'],
+  branch_manager: ['/dashboard', '/my-tasks', '/prospect-intelligence', '/calling', '/leads', '/closures', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory'],
+  delivery: ['/dashboard', '/my-tasks', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory'],
+  delivery_manager: ['/dashboard', '/my-tasks', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory', '/documents'],
+  sales_executive: ['/dashboard', '/my-tasks', '/prospect-intelligence', '/calling', '/leads', '/closures', '/tasks', '/time-tracking', '/team-directory', '/incentives', '/performance'],
+  sales_manager: ['/dashboard', '/my-tasks', '/prospect-intelligence', '/calling', '/leads', '/closures', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory'],
   client: ['/dashboard'],
-  lead_partner: ['/dashboard', '/leads', '/prospect-intelligence', '/calling'],
-  project_manager: ['/dashboard', '/projects', '/tasks', '/time-tracking', '/delivery', '/reports/utilization', '/clients', '/team-directory', '/documents', '/support'],
-  technical_engineer: ['/dashboard', '/projects', '/tasks', '/time-tracking', '/delivery', '/reports/utilization', '/team-directory', '/support'],
-  finance: ['/dashboard', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
-  finance_manager: ['/dashboard', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
-  accounts_executive: ['/dashboard', '/closures', '/incentives', '/clients', '/team-directory', '/billing'],
-  digital_marketing: ['/dashboard', '/leads', '/prospect-intelligence', '/marketing-dashboard', '/reports', '/team-directory', '/ai-prospects'],
-  marketing_manager: ['/dashboard', '/leads', '/prospect-intelligence', '/marketing-dashboard', '/reports', '/team-directory', '/ai-prospects'],
-  support_itsm: ['/dashboard', '/support', '/tasks', '/clients', '/delivery', '/projects', '/team-directory'],
-  hr_executive: ['/dashboard', '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline', '/hr/activities', '/time-tracking', '/team-directory'],
-  purchase_manager: ['/dashboard', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/purchase/tasks', '/purchase/time-tracking', '/time-tracking', '/team-directory'],
-  purchase_executive: ['/dashboard', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/purchase/tasks', '/purchase/time-tracking', '/time-tracking', '/team-directory'],
-  operations_manager: ['/dashboard', '/projects', '/tasks', '/time-tracking', '/delivery', '/team-directory'],
-  operations_executive: ['/dashboard', '/tasks', '/time-tracking', '/team-directory'],
+  lead_partner: ['/dashboard', '/my-tasks', '/leads', '/prospect-intelligence', '/calling'],
+  project_manager: ['/dashboard', '/my-tasks', '/projects', '/tasks', '/time-tracking', '/delivery', '/reports/utilization', '/clients', '/team-directory', '/documents', '/support'],
+  technical_engineer: ['/dashboard', '/my-tasks', '/projects', '/tasks', '/time-tracking', '/delivery', '/reports/utilization', '/team-directory', '/support'],
+  finance: ['/dashboard', '/my-tasks', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
+  finance_manager: ['/dashboard', '/my-tasks', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
+  accounts_executive: ['/dashboard', '/my-tasks', '/closures', '/incentives', '/clients', '/team-directory', '/billing'],
+  digital_marketing: ['/dashboard', '/my-tasks', '/leads', '/prospect-intelligence', '/marketing-dashboard', '/reports', '/team-directory', '/ai-prospects'],
+  marketing_manager: ['/dashboard', '/my-tasks', '/leads', '/prospect-intelligence', '/marketing-dashboard', '/reports', '/team-directory', '/ai-prospects'],
+  support_itsm: ['/dashboard', '/my-tasks', '/support', '/tasks', '/clients', '/delivery', '/projects', '/team-directory'],
+  hr_executive: ['/dashboard', '/my-tasks', '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline', '/hr/activities', '/time-tracking', '/team-directory'],
+  purchase_manager: ['/dashboard', '/my-tasks', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/purchase/tasks', '/purchase/time-tracking', '/time-tracking', '/team-directory'],
+  purchase_executive: ['/dashboard', '/my-tasks', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/purchase/tasks', '/purchase/time-tracking', '/time-tracking', '/team-directory'],
+  operations_manager: ['/dashboard', '/my-tasks', '/projects', '/tasks', '/time-tracking', '/delivery', '/team-directory'],
+  operations_executive: ['/dashboard', '/my-tasks', '/tasks', '/time-tracking', '/team-directory'],
 };
 
 const Sidebar: React.FC = () => {

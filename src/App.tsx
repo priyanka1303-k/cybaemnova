@@ -91,6 +91,7 @@ import AccessGovernance from "./pages/AccessGovernance";
 import DigitalMarketingDashboard from "./pages/DigitalMarketingDashboard";
 import HRModule from "./pages/HRModule";
 import PurchaseModule from "./pages/PurchaseModule";
+import MyTasks from "./pages/MyTasks";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -163,6 +164,7 @@ const App = () => (
                      <Route path="/prospects/:id" element={<ProspectDetailPage />} />
                      <Route path="/prospect-analytics" element={<ProspectAnalytics />} />
                     <Route path="/tasks" element={<Tasks />} />
+                    <Route path="/my-tasks" element={<MyTasks />} />
                     <Route path="/tasks/:id" element={<TaskDetail />} />
                     <Route path="/projects" element={<Projects />} />
                     <Route path="/projects/:id" element={<ProjectDetail />} />
