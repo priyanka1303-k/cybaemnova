@@ -71,6 +71,13 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
+    label: 'My Tasks',
+    icon: CheckSquare,
+    items: [
+      { path: '/my-tasks', label: 'My Tasks', icon: CheckSquare, moduleKey: 'dashboard' },
+    ],
+  },
+  {
     label: 'Time Tracker',
     icon: Timer,
     items: [
