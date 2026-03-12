@@ -148,7 +148,7 @@ const defaultNavByRole: Record<string, string[]> = {
 
 const Sidebar: React.FC = () => {
   const location = useLocation();
-  const { role, signOut, user } = useAuth();
+  const { role, roles: authRoles, signOut, user } = useAuth();
   const { roles, moduleAccess, hasModuleAccess, isLoading } = useAccessControl();
   const { hasAIProspectingAccess, hasAIResearchAccess, isLoading: aiAccessLoading } = useAIAccessControl();
   const isMobile = useIsMobile();
@@ -156,22 +156,27 @@ const Sidebar: React.FC = () => {
 
   const isActive = (path: string) => location.pathname === path || (path !== '/hr' && location.pathname.startsWith(path + '/')) || (path.startsWith('/hr') && location.pathname === path);
 
-  const isHRRole = role === 'admin' || role === 'tenant_admin' || role === 'founder' || role === 'hr_executive';
+  // Helper: check if any of the user's roles (primary + secondary) matches
+  const hasAnyRole = (...checkRoles: string[]) => {
+    const allUserRoles = authRoles.length > 0 ? authRoles : (role ? [role] : []);
+    return checkRoles.some(r => allUserRoles.includes(r as any));
+  };
 
-  const isPurchaseRole = role === 'purchase_manager' || role === 'purchase_executive';
+  const isHRRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'hr_executive');
+  const isPurchaseRole = hasAnyRole('purchase_manager', 'purchase_executive', 'admin', 'tenant_admin', 'founder');
 
   const isItemVisible = (item: NavItem): boolean => {
-    if (role === 'admin' || role === 'tenant_admin' || role === 'founder') return true;
+    if (hasAnyRole('admin', 'tenant_admin', 'founder')) return true;
     // HR module access
     if (item.moduleKey === 'hr') return isHRRole;
     // Purchase module access
     if (item.moduleKey === 'purchase') return isPurchaseRole;
-    if (role === 'lead_partner') return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
+    if (hasAnyRole('lead_partner') && !hasAnyRole('admin', 'tenant_admin', 'founder')) return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
     // Finance roles can see reports and financial modules
-    if (item.path === '/reports' && (role === 'finance' || role === 'accounts' || role === 'finance_manager' || role === 'accounts_executive')) return true;
-    if (item.path === '/reports' && role !== 'digital_marketing' && role !== 'marketing_manager') return false;
+    if (item.path === '/reports' && hasAnyRole('finance', 'accounts', 'finance_manager', 'accounts_executive')) return true;
+    if (item.path === '/reports' && !hasAnyRole('digital_marketing', 'marketing_manager')) return false;
     // Clients page visible to finance, support, project_manager
-    if (item.path === '/clients' && !['finance', 'finance_manager', 'accounts_executive', 'support_itsm', 'project_manager', 'digital_marketing', 'marketing_manager'].includes(role || '')) return false;
+    if (item.path === '/clients' && !hasAnyRole('finance', 'finance_manager', 'accounts_executive', 'support_itsm', 'project_manager', 'digital_marketing', 'marketing_manager')) return false;
     if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();
     if (item.path === '/ai-prospects') return !aiAccessLoading && hasAIProspectingAccess();
     if (isLoading || !roles.length || !moduleAccess.length) {

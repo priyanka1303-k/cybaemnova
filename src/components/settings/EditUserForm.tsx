@@ -8,6 +8,7 @@ import { DialogFooter } from '@/components/ui/dialog';
 import { Loader2, Plus, X } from 'lucide-react';
 import { EnhancedUser } from '@/hooks/useEnhancedUsers';
 import { useEnhancedUsers } from '@/hooks/useEnhancedUsers';
+import { useAuth } from '@/contexts/AuthContext';
 import RoleSearchSelect from '@/components/settings/RoleSearchSelect';
 
 interface Role {
@@ -31,6 +32,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   selectedUser, setSelectedUser, availableRoles, users, teams, onSave, onCancel, isSaving
 }) => {
   const { getUserSecondaryRoles, addSecondaryRole, removeSecondaryRole } = useEnhancedUsers();
+  const { user: currentUser, refreshRoles } = useAuth();
   const [secondaryRoles, setSecondaryRoles] = useState<{ id: string; role_id: string; role_name?: string }[]>([]);
   const [loadingSecondary, setLoadingSecondary] = useState(true);
   const [addingRole, setAddingRole] = useState(false);
@@ -62,6 +64,10 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
       await addSecondaryRole.mutateAsync({ userId: selectedUser.id, roleId: role.id });
       setSecondaryRoles(prev => [...prev, { id: crypto.randomUUID(), role_id: role.id, role_name: role.role_name }]);
       setNewSecondaryRoleKey('');
+      // Refresh current user's roles if editing self
+      if (currentUser?.id === selectedUser.id) {
+        await refreshRoles();
+      }
     } catch {
       // error handled in mutation
     }
@@ -72,6 +78,10 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     try {
       await removeSecondaryRole.mutateAsync(srId);
       setSecondaryRoles(prev => prev.filter(r => r.id !== srId));
+      // Refresh current user's roles if editing self
+      if (currentUser?.id === selectedUser.id) {
+        await refreshRoles();
+      }
     } catch {
       // error handled in mutation
     }

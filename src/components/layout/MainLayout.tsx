@@ -34,7 +34,7 @@ interface MainLayoutProps {
 }
 
 const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
-  const { user, role, isActive, lifecycleState, loading } = useAuth();
+  const { user, role, roles: authRoles, isActive, lifecycleState, loading } = useAuth();
   const { helpModalOpen, setHelpModalOpen } = useKeyboardShortcuts();
   const [plannerOpen, setPlannerOpen] = useState(false);
   const isMobile = useIsMobile();
@@ -66,8 +66,12 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
     );
   }
 
-  if (allowedRoles && role && !allowedRoles.includes(role)) {
-    return <Navigate to="/dashboard" replace />;
+  if (allowedRoles && role) {
+    const allUserRoles = authRoles.length > 0 ? authRoles : [role];
+    const hasAccess = allUserRoles.some(r => allowedRoles.includes(r));
+    if (!hasAccess) {
+      return <Navigate to="/dashboard" replace />;
+    }
   }
 
   const getLifecycleWarning = () => {
