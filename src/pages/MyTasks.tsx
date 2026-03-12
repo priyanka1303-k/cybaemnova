@@ -84,7 +84,7 @@ const getTaskRoute = (task: UnifiedTask): string => {
 };
 
 // List View
-const ListView = ({ tasks, onNavigate }: { tasks: UnifiedTask[]; onNavigate: (task: UnifiedTask) => void }) => (
+const ListView = ({ tasks, onNavigate, onTimeTracker }: { tasks: UnifiedTask[]; onNavigate: (task: UnifiedTask) => void; onTimeTracker: () => void }) => (
   <Card>
     <CardContent className="p-0">
       <Table>
