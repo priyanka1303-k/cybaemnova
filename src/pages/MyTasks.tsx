@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { useMyTasks, UnifiedTask } from '@/hooks/useMyTasks';
 import { Card, CardContent } from '@/components/ui/card';
@@ -72,8 +73,18 @@ const SummaryCards = ({ summary }: { summary: { total: number; pending: number; 
   </div>
 );
 
+// Navigation helper
+const getTaskRoute = (task: UnifiedTask): string => {
+  switch (task.source_table) {
+    case 'tasks': return `/tasks/${task.id}`;
+    case 'hr_activities': return '/hr/activities';
+    case 'purchase_activities': return '/purchase/tasks';
+    default: return '/my-tasks';
+  }
+};
+
 // List View
-const ListView = ({ tasks }: { tasks: UnifiedTask[] }) => (
+const ListView = ({ tasks, onNavigate }: { tasks: UnifiedTask[]; onNavigate: (task: UnifiedTask) => void }) => (
   <Card>
     <CardContent className="p-0">
       <Table>
@@ -92,7 +103,7 @@ const ListView = ({ tasks }: { tasks: UnifiedTask[] }) => (
           {tasks.length === 0 ? (
             <TableRow><TableCell colSpan={7} className="text-center py-12 text-muted-foreground">No tasks found</TableCell></TableRow>
           ) : tasks.map(t => (
-            <TableRow key={`${t.source_table}-${t.id}`} className="group">
+            <TableRow key={`${t.source_table}-${t.id}`} className="group cursor-pointer hover:bg-muted/50" onClick={() => onNavigate(t)}>
               <TableCell>
                 <div>
                   <p className="font-medium text-sm leading-tight">{t.title}</p>
@@ -134,7 +145,7 @@ const BOARD_COLUMNS = [
   { key: 'completed', label: 'Completed', color: 'border-green-500/50' },
 ];
 
-const BoardView = ({ tasks }: { tasks: UnifiedTask[] }) => (
+const BoardView = ({ tasks, onNavigate }: { tasks: UnifiedTask[]; onNavigate: (task: UnifiedTask) => void }) => (
   <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
     {BOARD_COLUMNS.map(col => {
       const colTasks = tasks.filter(t => t.status === col.key);
@@ -146,7 +157,7 @@ const BoardView = ({ tasks }: { tasks: UnifiedTask[] }) => (
           </div>
           {colTasks.length === 0 && <p className="text-xs text-muted-foreground text-center py-8">No tasks</p>}
           {colTasks.map(t => (
-            <Card key={`${t.source_table}-${t.id}`} className="shadow-sm">
+            <Card key={`${t.source_table}-${t.id}`} className="shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={() => onNavigate(t)}>
               <CardContent className="p-3 space-y-2">
                 <p className="text-sm font-medium leading-tight">{t.title}</p>
                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -232,12 +243,15 @@ const CalendarView = ({ tasks }: { tasks: UnifiedTask[] }) => {
 };
 
 const MyTasks: React.FC = () => {
+  const navigate = useNavigate();
   const { tasks, isLoading, summary } = useMyTasks();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [moduleFilter, setModuleFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [view, setView] = useState<'list' | 'board' | 'calendar'>('list');
+
+  const handleNavigate = (task: UnifiedTask) => navigate(getTaskRoute(task));
 
   const filtered = useMemo(() => {
     return tasks.filter(t => {
@@ -311,8 +325,8 @@ const MyTasks: React.FC = () => {
           </div>
         ) : (
           <>
-            {view === 'list' && <ListView tasks={filtered} />}
-            {view === 'board' && <BoardView tasks={filtered} />}
+            {view === 'list' && <ListView tasks={filtered} onNavigate={handleNavigate} />}
+            {view === 'board' && <BoardView tasks={filtered} onNavigate={handleNavigate} />}
             {view === 'calendar' && <CalendarView tasks={filtered} />}
           </>
         )}
