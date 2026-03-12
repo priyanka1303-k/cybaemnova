@@ -76,6 +76,7 @@ const navGroups: NavGroup[] = [
     icon: CheckSquare,
     items: [
       { path: '/my-tasks', label: 'My Tasks', icon: CheckSquare, moduleKey: 'dashboard' },
+      { path: '/notifications', label: 'Notifications', icon: Bell, moduleKey: 'dashboard' },
     ],
   },
   {
