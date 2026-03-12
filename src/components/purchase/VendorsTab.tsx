@@ -30,6 +30,7 @@ const VendorsTab: React.FC = () => {
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input placeholder="Search vendors..." value={search} onChange={e => setSearch(e.target.value)} className="pl-8" />
         </div>
+        <Button onClick={() => setShowImport(true)} size="sm" variant="outline"><Upload className="w-4 h-4 mr-1" />Import</Button>
         <Button onClick={() => setShowAdd(true)} size="sm"><Plus className="w-4 h-4 mr-1" />Add Vendor</Button>
       </div>
 
