@@ -279,9 +279,12 @@ export default function ConvertToLeadDialog({
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Close
             </Button>
-            <Button onClick={() => window.open(`/leads`, '_blank')}>
-              <ExternalLink className="h-4 w-4 mr-2" />
-              View Lead
+            <Button onClick={() => {
+              onOpenChange(false);
+              navigate('/leads');
+            }}>
+              <ArrowRight className="h-4 w-4 mr-2" />
+              Go to Leads
             </Button>
           </DialogFooter>
         </DialogContent>
