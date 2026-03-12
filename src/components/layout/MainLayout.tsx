@@ -66,8 +66,12 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
     );
   }
 
-  if (allowedRoles && role && !allowedRoles.includes(role)) {
-    return <Navigate to="/dashboard" replace />;
+  if (allowedRoles && role) {
+    const allUserRoles = authRoles.length > 0 ? authRoles : [role];
+    const hasAccess = allUserRoles.some(r => allowedRoles.includes(r));
+    if (!hasAccess) {
+      return <Navigate to="/dashboard" replace />;
+    }
   }
 
   const getLifecycleWarning = () => {
