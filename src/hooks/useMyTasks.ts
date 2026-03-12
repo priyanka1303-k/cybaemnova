@@ -145,13 +145,34 @@ export const useMyTasks = () => {
         });
       }
 
-      // 3. Purchase activities
-      const { data: purchaseTasks } = await supabase
-        .from('purchase_activities')
-        .select('*, purchase_request:purchase_requests!purchase_activities_purchase_request_id_fkey(item_name)')
-        .or(`assigned_to.eq.${user.id},created_by.eq.${user.id}`);
+      // 3. Purchase activities (direct assigned_to/created_by + junction table)
+      const [directPurchase, purchaseAssignments] = await Promise.all([
+        supabase
+          .from('purchase_activities')
+          .select('*, purchase_request:purchase_requests!purchase_activities_purchase_request_id_fkey(item_name)')
+          .or(`assigned_to.eq.${user.id},created_by.eq.${user.id}`),
+        supabase
+          .from('purchase_task_assignments')
+          .select('purchase_activity_id')
+          .eq('user_id', user.id),
+      ]);
 
-      for (const t of (purchaseTasks || [])) {
+      const assignedPurchaseIds = (purchaseAssignments.data || []).map((a: any) => a.purchase_activity_id);
+      let junctionPurchaseTasks: any[] = [];
+      if (assignedPurchaseIds.length > 0) {
+        const { data } = await supabase
+          .from('purchase_activities')
+          .select('*, purchase_request:purchase_requests!purchase_activities_purchase_request_id_fkey(item_name)')
+          .in('id', assignedPurchaseIds);
+        junctionPurchaseTasks = data || [];
+      }
+
+      const allPurchaseTasks = [...(directPurchase.data || []), ...junctionPurchaseTasks];
+      const seenPurchaseIds = new Set<string>();
+
+      for (const t of allPurchaseTasks) {
+        if (seenPurchaseIds.has(t.id)) continue;
+        seenPurchaseIds.add(t.id);
         allTasks.push({
           id: t.id,
           title: t.title,
