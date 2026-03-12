@@ -15,6 +15,7 @@ const VendorsTab: React.FC = () => {
   const { vendors, isLoading } = useVendors();
   const [search, setSearch] = useState('');
   const [showAdd, setShowAdd] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [selectedVendor, setSelectedVendor] = useState<any | null>(null);
 
   const filtered = vendors.filter(v => {
