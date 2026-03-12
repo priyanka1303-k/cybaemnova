@@ -26,6 +26,7 @@ import {
   type PurchaseTaskComment,
 } from '@/hooks/usePurchaseTaskDetails';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
+import AssignedUsersSection from '@/components/shared/AssignedUsersSection';
 import { useAuth } from '@/contexts/AuthContext';
 
 const getInitials = (name?: string) => {

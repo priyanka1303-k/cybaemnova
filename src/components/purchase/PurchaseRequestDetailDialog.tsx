@@ -156,6 +156,7 @@ const PurchaseRequestDetailDialog: React.FC<Props> = ({ request, open, onOpenCha
                     <span className="text-sm font-medium">Vendor: {(request as any).vendor?.vendor_name}</span>
                   </div>
                 )}
+                <AssignedUsersSection entityType="purchase_request" entityId={request.id} />
               </TabsContent>
 
               {/* APPROVAL TAB */}
