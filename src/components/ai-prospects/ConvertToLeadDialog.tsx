@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -83,6 +84,7 @@ export default function ConvertToLeadDialog({
   onOpenChange,
   onSuccess 
 }: ConvertToLeadDialogProps) {
+  const navigate = useNavigate();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { industries = [] } = useIndustries();
@@ -278,9 +280,12 @@ export default function ConvertToLeadDialog({
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Close
             </Button>
-            <Button onClick={() => window.open(`/leads`, '_blank')}>
-              <ExternalLink className="h-4 w-4 mr-2" />
-              View Lead
+            <Button onClick={() => {
+              onOpenChange(false);
+              navigate('/leads');
+            }}>
+              <ArrowRight className="h-4 w-4 mr-2" />
+              Go to Leads
             </Button>
           </DialogFooter>
         </DialogContent>
