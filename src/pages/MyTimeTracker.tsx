@@ -71,6 +71,7 @@ const getEntryRoute = (e: TimeEntry): string | null => {
 const MyTimeTracker = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [moduleFilter, setModuleFilter] = useState<string>('all');
   const [dateRange, setDateRange] = useState<'today' | 'week' | 'month' | 'all'>('week');
   const [searchQuery, setSearchQuery] = useState('');
 
