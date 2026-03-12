@@ -1,30 +1,14 @@
-import React, { useContext } from 'react';
+import React from 'react';
+import { useTenant } from '@/contexts/TenantContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { AlertTriangle, Clock, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-// Import context directly to avoid the throw in useTenant on public routes
-const TenantContext = React.createContext<any>(undefined);
+const PUBLIC_ROUTES = ['/auth', '/', '/product', '/features', '/pricing', '/about', '/contact', '/blog', '/careers'];
 
-const TrialBanner: React.FC = () => {
-  const location = useLocation();
-  
-  // Don't render on public/auth routes at all
-  const publicRoutes = ['/auth', '/', '/product', '/features', '/pricing', '/about', '/contact', '/blog', '/careers'];
-  if (publicRoutes.some(r => location.pathname === r || location.pathname.startsWith('/blog/'))) {
-    return null;
-  }
-
-  // Use lazy import to avoid throwing on public pages
-  let tenantContext: any;
-  try {
-    const { useTenant } = require('@/contexts/TenantContext');
-    tenantContext = useTenant();
-  } catch {
-    return null;
-  }
-
-  const { isTrial, trialDaysLeft, isReadOnly, isLocked, tenant } = tenantContext;
+/** Inner component that safely calls useTenant (only rendered inside TenantProvider). */
+const TrialBannerInner: React.FC = () => {
+  const { isTrial, trialDaysLeft, isReadOnly, isLocked, tenant } = useTenant();
   const navigate = useNavigate();
 
   if (!tenant) return null;
@@ -76,6 +60,19 @@ const TrialBanner: React.FC = () => {
   }
 
   return null;
+};
+
+/** Wrapper that skips rendering on public routes to avoid context errors. */
+const TrialBanner: React.FC = () => {
+  const location = useLocation();
+
+  const isPublic = PUBLIC_ROUTES.some(
+    r => location.pathname === r || location.pathname.startsWith('/blog/')
+  );
+
+  if (isPublic) return null;
+
+  return <TrialBannerInner />;
 };
 
 export default TrialBanner;
