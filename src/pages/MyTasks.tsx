@@ -103,7 +103,7 @@ const ListView = ({ tasks, onNavigate }: { tasks: UnifiedTask[]; onNavigate: (ta
           {tasks.length === 0 ? (
             <TableRow><TableCell colSpan={7} className="text-center py-12 text-muted-foreground">No tasks found</TableCell></TableRow>
           ) : tasks.map(t => (
-            <TableRow key={`${t.source_table}-${t.id}`} className="group">
+            <TableRow key={`${t.source_table}-${t.id}`} className="group cursor-pointer hover:bg-muted/50" onClick={() => onNavigate(t)}>
               <TableCell>
                 <div>
                   <p className="font-medium text-sm leading-tight">{t.title}</p>
