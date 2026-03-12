@@ -401,6 +401,7 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
         <SheetHeader>
           <SheetTitle className="text-lg">{opening.title}</SheetTitle>
           <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+            {opening.client_name && <Badge variant="outline" className="text-[10px]">{opening.client_name}</Badge>}
             {opening.department && <span>{opening.department}</span>}
             {opening.location && <span>• {opening.location}</span>}
             <span>• {opening.positions_count} position(s)</span>
