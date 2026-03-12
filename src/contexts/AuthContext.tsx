@@ -46,57 +46,55 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [lifecycleState, setLifecycleState] = useState<LifecycleState>(null);
 
   const fetchUserRole = async (userId: string) => {
-    // Fetch all roles from separate user_roles table
-    const { data: roleData, error: roleError } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', userId);
+    // Fetch primary roles and secondary roles in parallel
+    const [primaryResult, secondaryResult, profileResult] = await Promise.all([
+      supabase.from('user_roles').select('role').eq('user_id', userId),
+      supabase.from('user_secondary_roles').select('role_id, custom_roles(role_key)').eq('user_id', userId),
+      supabase.from('profiles').select('is_active, lifecycle_state, tenant_id').eq('id', userId).maybeSingle(),
+    ]);
 
-    if (!roleError && roleData && roleData.length > 0) {
-      const allRoles = roleData.map((r: any) => r.role as AppRole);
-      setRoles(allRoles);
-      // Prioritize super_admin if user has multiple roles
-      const hasSuperAdmin = allRoles.includes('super_admin' as AppRole);
-      if (hasSuperAdmin) {
-        setRole('super_admin' as AppRole);
-      } else {
-        setRole(allRoles[0]);
-      }
+    // Combine primary + secondary roles into one set
+    const combinedRoles = new Set<AppRole>();
+
+    if (!primaryResult.error && primaryResult.data?.length) {
+      primaryResult.data.forEach((r: any) => combinedRoles.add(r.role as AppRole));
     }
 
-    // Also fetch secondary roles from user_secondary_roles via custom_roles
-    const { data: secondaryData } = await supabase
-      .from('user_secondary_roles')
-      .select('role_id, custom_roles(role_key)')
-      .eq('user_id', userId);
-
-    if (secondaryData && secondaryData.length > 0) {
-      const secondaryRoleKeys = secondaryData
-        .map((sr: any) => sr.custom_roles?.role_key as AppRole)
-        .filter(Boolean);
-      
-      setRoles(prev => {
-        const combined = new Set([...prev, ...secondaryRoleKeys]);
-        return Array.from(combined) as AppRole[];
+    if (secondaryResult.data?.length) {
+      secondaryResult.data.forEach((sr: any) => {
+        const key = sr.custom_roles?.role_key;
+        if (key) combinedRoles.add(key as AppRole);
       });
     }
 
-    // Fetch active status, lifecycle state, and tenant_id
-    const { data: profileData } = await supabase
-      .from('profiles')
-      .select('is_active, lifecycle_state, tenant_id')
-      .eq('id', userId)
-      .maybeSingle();
+    const allRoles = Array.from(combinedRoles);
+    setRoles(allRoles);
 
-    if (profileData) {
+    // Set primary role - prioritize super_admin
+    if (allRoles.includes('super_admin' as AppRole)) {
+      setRole('super_admin' as AppRole);
+    } else if (allRoles.length > 0) {
+      // Use the first primary role as the display role
+      const primaryRole = primaryResult.data?.[0]?.role as AppRole;
+      setRole(primaryRole || allRoles[0]);
+    }
+
+    // Handle profile data
+    if (profileResult.data) {
+      const profileData = profileResult.data;
       setIsActive(profileData.is_active ?? true);
       setLifecycleState((profileData.lifecycle_state as LifecycleState) ?? 'active');
       setTenantId((profileData as any).tenant_id ?? null);
       
-      // Auto-block access for exited/disabled users
       if (profileData.lifecycle_state === 'exited' || profileData.lifecycle_state === 'disabled') {
         setIsActive(false);
       }
+    }
+  };
+
+  const refreshRoles = async () => {
+    if (user) {
+      await fetchUserRole(user.id);
     }
   };
 
