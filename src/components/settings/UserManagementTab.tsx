@@ -487,13 +487,15 @@ export const UserManagementTab: React.FC = () => {
             <TableBody>
               {filteredUsers.map((user) => (
                 <TableRow key={user.id}>
-                  <TableCell className="font-medium">{user.full_name}</TableCell>
-                  <TableCell>{user.email}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className="capitalize">
-                      {user.role?.replace('_', ' ') || 'N/A'}
-                    </Badge>
-                  </TableCell>
+                   <TableCell className="font-medium">{user.full_name}</TableCell>
+                   <TableCell>{user.email}</TableCell>
+                   <TableCell>
+                     <div className="flex flex-wrap gap-1">
+                       <Badge variant="outline" className="capitalize">
+                         {user.role?.replace('_', ' ') || 'N/A'}
+                       </Badge>
+                     </div>
+                   </TableCell>
                   <TableCell>{user.team_name || '-'}</TableCell>
                   <TableCell className="capitalize">{user.pod || '-'}</TableCell>
                   <TableCell>
