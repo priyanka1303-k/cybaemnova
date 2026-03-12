@@ -429,18 +429,21 @@ export const useAccessControl = () => {
 
   // Check if field is visible for current user
   const isFieldVisible = (entityType: string, fieldKey: string): boolean => {
-    if (!userRole) return true;
-    if (userRole === 'admin') return true;
-    
-    const role = roles.find(r => r.role_key === userRole);
-    if (!role) return true;
-    
-    const visibility = fieldVisibility.find(
-      f => f.role_id === role.id && f.entity_type === entityType && f.field_key === fieldKey
-    );
-    
-    if (!visibility) return true;
-    return visibility.is_visible && !visibility.is_hidden;
+    const effectiveRoles = userRoles.length > 0 ? userRoles : (userRole ? [userRole] : []);
+    if (effectiveRoles.length === 0) return true;
+
+    if (effectiveRoles.some(r => r === 'admin' || r === 'super_admin' || r === 'tenant_admin' || r === 'founder')) {
+      return true;
+    }
+
+    const visibilityEntries = effectiveRoles.flatMap(roleKey => {
+      const role = roles.find(r => r.role_key === roleKey && r.is_active);
+      if (!role) return [] as FieldVisibility[];
+      return fieldVisibility.filter(f => f.role_id === role.id && f.entity_type === entityType && f.field_key === fieldKey);
+    });
+
+    if (visibilityEntries.length === 0) return true;
+    return visibilityEntries.some(v => v.is_visible && !v.is_hidden);
   };
 
   // Get only active roles for assignment dropdowns
