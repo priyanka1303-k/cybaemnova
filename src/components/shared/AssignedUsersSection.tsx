@@ -10,7 +10,7 @@ import { useEntityAssignments } from '@/hooks/useEntityAssignments';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface AssignedUsersSectionProps {
-  entityType: 'lead' | 'closure' | 'prospect';
+  entityType: 'lead' | 'closure' | 'prospect' | 'purchase_request' | 'purchase_order' | 'vendor' | 'purchase_task';
   entityId: string;
 }
 

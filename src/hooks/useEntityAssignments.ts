@@ -12,18 +12,26 @@ export interface EntityAssignment {
   full_name?: string;
 }
 
-type EntityType = 'lead' | 'closure' | 'prospect';
+type EntityType = 'lead' | 'closure' | 'prospect' | 'purchase_request' | 'purchase_order' | 'vendor' | 'purchase_task';
 
 const tableMap: Record<EntityType, string> = {
   lead: 'lead_assignments',
   closure: 'closure_assignments',
   prospect: 'prospect_assignments',
+  purchase_request: 'purchase_request_assignments',
+  purchase_order: 'purchase_order_assignments',
+  vendor: 'vendor_assignments',
+  purchase_task: 'purchase_task_assignments',
 };
 
 const idColMap: Record<EntityType, string> = {
   lead: 'lead_id',
   closure: 'closure_id',
   prospect: 'prospect_id',
+  purchase_request: 'purchase_request_id',
+  purchase_order: 'purchase_order_id',
+  vendor: 'vendor_id',
+  purchase_task: 'purchase_activity_id',
 };
 
 export const useEntityAssignments = (entityType: EntityType, entityId?: string) => {
