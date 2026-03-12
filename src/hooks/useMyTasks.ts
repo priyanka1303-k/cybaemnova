@@ -170,7 +170,9 @@ export const useMyTasks = () => {
       const allPurchaseTasks = [...(directPurchase.data || []), ...junctionPurchaseTasks];
       const seenPurchaseIds = new Set<string>();
 
-      for (const t of (purchaseTasks || [])) {
+      for (const t of allPurchaseTasks) {
+        if (seenPurchaseIds.has(t.id)) continue;
+        seenPurchaseIds.add(t.id);
         allTasks.push({
           id: t.id,
           title: t.title,
