@@ -15,6 +15,7 @@ import {
 import { usePurchaseActivities, PURCHASE_ACTIVITY_STATUS_LABELS, PURCHASE_ACTIVITY_STATUS_COLORS, PurchaseActivity } from '@/hooks/usePurchaseActivities';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { useAuth } from '@/contexts/AuthContext';
+import AssignedUsersSection from '@/components/shared/AssignedUsersSection';
 import {
   FileText, CheckCircle2, Clock, AlertTriangle, User, Calendar,
   ShoppingCart, ArrowRight, MessageSquare, Timer, Package, Store,
