@@ -400,24 +400,31 @@ export const useAccessControl = () => {
 
   // Check if current user has feature permission
   const hasFeaturePermission = (featureKey: string, action: 'view' | 'create' | 'edit' | 'delete' | 'approve' | 'export'): boolean => {
-    if (!userRole) return false;
-    if (userRole === 'admin') return true;
-    
-    const role = roles.find(r => r.role_key === userRole);
-    if (!role) return false;
-    
-    const permission = featurePermissions.find(f => f.role_id === role.id && f.feature_key === featureKey);
-    if (!permission) return false;
-    
-    switch (action) {
-      case 'view': return permission.can_view;
-      case 'create': return permission.can_create;
-      case 'edit': return permission.can_edit;
-      case 'delete': return permission.can_delete;
-      case 'approve': return permission.can_approve;
-      case 'export': return permission.can_export;
-      default: return false;
+    const effectiveRoles = userRoles.length > 0 ? userRoles : (userRole ? [userRole] : []);
+    if (effectiveRoles.length === 0) return false;
+
+    if (effectiveRoles.some(r => r === 'admin' || r === 'super_admin' || r === 'tenant_admin' || r === 'founder')) {
+      return true;
     }
+
+    // Additive permission model across all assigned roles
+    return effectiveRoles.some(roleKey => {
+      const role = roles.find(r => r.role_key === roleKey && r.is_active);
+      if (!role) return false;
+
+      const permission = featurePermissions.find(f => f.role_id === role.id && f.feature_key === featureKey);
+      if (!permission) return false;
+
+      switch (action) {
+        case 'view': return permission.can_view;
+        case 'create': return permission.can_create;
+        case 'edit': return permission.can_edit;
+        case 'delete': return permission.can_delete;
+        case 'approve': return permission.can_approve;
+        case 'export': return permission.can_export;
+        default: return false;
+      }
+    });
   };
 
   // Check if field is visible for current user
