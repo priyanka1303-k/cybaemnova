@@ -76,6 +76,7 @@ const VendorsTab: React.FC = () => {
       </Card>
 
       <AddVendorDialog open={showAdd} onOpenChange={setShowAdd} />
+      <ImportVendorsDialog open={showImport} onOpenChange={setShowImport} />
 
       <Dialog open={!!selectedVendor} onOpenChange={(open) => { if (!open) setSelectedVendor(null); }}>
         <DialogContent className="max-w-lg">
