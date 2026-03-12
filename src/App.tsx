@@ -92,6 +92,7 @@ import DigitalMarketingDashboard from "./pages/DigitalMarketingDashboard";
 import HRModule from "./pages/HRModule";
 import PurchaseModule from "./pages/PurchaseModule";
 import MyTasks from "./pages/MyTasks";
+import MyTimeTracker from "./pages/MyTimeTracker";
 const queryClient = new QueryClient();
 
 const App = () => (
