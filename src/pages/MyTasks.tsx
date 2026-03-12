@@ -145,7 +145,7 @@ const BOARD_COLUMNS = [
   { key: 'completed', label: 'Completed', color: 'border-green-500/50' },
 ];
 
-const BoardView = ({ tasks }: { tasks: UnifiedTask[] }) => (
+const BoardView = ({ tasks, onNavigate }: { tasks: UnifiedTask[]; onNavigate: (task: UnifiedTask) => void }) => (
   <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
     {BOARD_COLUMNS.map(col => {
       const colTasks = tasks.filter(t => t.status === col.key);
