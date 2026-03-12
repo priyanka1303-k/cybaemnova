@@ -46,31 +46,20 @@ export const useEntityAssignments = (entityType: EntityType, entityId?: string) 
   const { data: assignments = [], isLoading } = useQuery({
     queryKey,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data: plain, error } = await supabase
         .from(table as any)
-        .select('*, profile:profiles!*_user_id_fkey(full_name)')
+        .select('*')
         .eq(idCol, entityId!);
-      if (error) {
-        // Fallback: fetch without join and resolve names separately
-        const { data: plain, error: e2 } = await supabase
-          .from(table as any)
-          .select('*')
-          .eq(idCol, entityId!);
-        if (e2) throw e2;
-        if (!plain || plain.length === 0) return [];
-        const userIds = plain.map((r: any) => r.user_id);
-        const { data: profiles } = await supabase
-          .from('profiles')
-          .select('id, full_name')
-          .in('id', userIds);
-        const profileMap: Record<string, string> = {};
-        (profiles || []).forEach((p: any) => { profileMap[p.id] = p.full_name; });
-        return plain.map((r: any) => ({ ...r, full_name: profileMap[r.user_id] || 'Unknown' })) as EntityAssignment[];
-      }
-      return (data as any[]).map((r) => ({
-        ...r,
-        full_name: r.profile?.full_name || 'Unknown',
-      })) as EntityAssignment[];
+      if (error) throw error;
+      if (!plain || plain.length === 0) return [];
+      const userIds = plain.map((r: any) => r.user_id);
+      const { data: profiles } = await supabase
+        .from('profiles')
+        .select('id, full_name')
+        .in('id', userIds);
+      const profileMap: Record<string, string> = {};
+      (profiles || []).forEach((p: any) => { profileMap[p.id] = p.full_name; });
+      return plain.map((r: any) => ({ ...r, full_name: profileMap[r.user_id] || 'Unknown' })) as EntityAssignment[];
     },
     enabled: !!entityId,
   });
