@@ -73,8 +73,18 @@ const SummaryCards = ({ summary }: { summary: { total: number; pending: number; 
   </div>
 );
 
+// Navigation helper
+const getTaskRoute = (task: UnifiedTask): string => {
+  switch (task.source_table) {
+    case 'tasks': return `/tasks/${task.id}`;
+    case 'hr_activities': return '/hr/activities';
+    case 'purchase_activities': return '/purchase/tasks';
+    default: return '/my-tasks';
+  }
+};
+
 // List View
-const ListView = ({ tasks }: { tasks: UnifiedTask[] }) => (
+const ListView = ({ tasks, onNavigate }: { tasks: UnifiedTask[]; onNavigate: (task: UnifiedTask) => void }) => (
   <Card>
     <CardContent className="p-0">
       <Table>
