@@ -210,8 +210,7 @@ const SalesTasks = () => {
       'Due Date': t.due_date ? format(new Date(t.due_date), 'yyyy-MM-dd') : '',
       'Created': format(new Date(t.created_at), 'yyyy-MM-dd'),
     }));
-    if (type === 'excel') exportToExcel(rows, 'sales-tasks');
-    else exportToCSV(rows, 'sales-tasks');
+    exportToCSV(rows, `sales-tasks${type === 'excel' ? '.xlsx' : ''}`);
   };
 
   const getPriorityDot = (priority: TaskPriority) => {
