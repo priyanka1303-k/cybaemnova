@@ -26,6 +26,7 @@ import {
   type PurchaseTaskComment,
 } from '@/hooks/usePurchaseTaskDetails';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
+import AssignedUsersSection from '@/components/shared/AssignedUsersSection';
 import { useAuth } from '@/contexts/AuthContext';
 
 const getInitials = (name?: string) => {
@@ -215,6 +216,9 @@ const PurchaseTaskDetailDialog: React.FC<Props> = ({ activity, open, onOpenChang
               </SelectContent>
             </Select>
             <EntityTimeTracker entityType="purchase_task" entityId={activity.id} entityName={activity.title} compact />
+          </div>
+          <div className="mt-3">
+            <AssignedUsersSection entityType="purchase_task" entityId={activity.id} />
           </div>
         </DialogHeader>
 

@@ -15559,6 +15559,41 @@ export type Database = {
           },
         ]
       }
+      purchase_order_assignments: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          id: string
+          purchase_order_id: string
+          tenant_id: string | null
+          user_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          id?: string
+          purchase_order_id: string
+          tenant_id?: string | null
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          id?: string
+          purchase_order_id?: string
+          tenant_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_order_assignments_purchase_order_id_fkey"
+            columns: ["purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       purchase_orders: {
         Row: {
           approved_at: string | null
@@ -15684,6 +15719,41 @@ export type Database = {
           },
         ]
       }
+      purchase_request_assignments: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          id: string
+          purchase_request_id: string
+          tenant_id: string | null
+          user_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          id?: string
+          purchase_request_id: string
+          tenant_id?: string | null
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          id?: string
+          purchase_request_id?: string
+          tenant_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_request_assignments_purchase_request_id_fkey"
+            columns: ["purchase_request_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       purchase_requests: {
         Row: {
           approved_at: string | null
@@ -15798,6 +15868,41 @@ export type Database = {
             columns: ["vendor_id"]
             isOneToOne: false
             referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_task_assignments: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          id: string
+          purchase_activity_id: string
+          tenant_id: string | null
+          user_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          id?: string
+          purchase_activity_id: string
+          tenant_id?: string | null
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          id?: string
+          purchase_activity_id?: string
+          tenant_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_task_assignments_purchase_activity_id_fkey"
+            columns: ["purchase_activity_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_activities"
             referencedColumns: ["id"]
           },
         ]
@@ -22025,6 +22130,41 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      vendor_assignments: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          id: string
+          tenant_id: string | null
+          user_id: string
+          vendor_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          id?: string
+          tenant_id?: string | null
+          user_id: string
+          vendor_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          id?: string
+          tenant_id?: string | null
+          user_id?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_assignments_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       vendors: {
         Row: {
