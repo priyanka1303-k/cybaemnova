@@ -19,6 +19,7 @@ import { toast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import RoleSearchSelect from '@/components/settings/RoleSearchSelect';
+import EditUserForm from '@/components/settings/EditUserForm';
 
 const STATUS_COLORS: Record<string, string> = {
   active: 'bg-green-100 text-green-800',
