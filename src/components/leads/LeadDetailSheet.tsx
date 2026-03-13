@@ -32,6 +32,7 @@ import { EntityComments } from '@/components/shared/EntityComments';
 import { LeadAgingBadge } from './LeadAgingBadge';
 import { AIConversationSummary } from '@/components/ai/AIConversationSummary';
 import { SmartAssignmentEngine } from './SmartAssignmentEngine';
+import InterestedLeadQuotationPanel from './InterestedLeadQuotationPanel';
 
 interface LeadDetailSheetProps {
   lead: any;
