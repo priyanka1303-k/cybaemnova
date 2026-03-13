@@ -38,9 +38,20 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
   const [expectedQuotationDate, setExpectedQuotationDate] = useState(lead.expected_quotation_date || '');
   const [isSaving, setIsSaving] = useState(false);
 
-  // Only show this panel for "interested" leads
-  if (lead.call_status !== 'interested') {
-    return null;
+  // Show quotation panel for interested, won, proposal_required, proposal_sent, negotiation leads
+  const quotationEligibleStatuses = ['interested', 'won', 'proposal_required', 'proposal_sent', 'negotiation', 'requirement_discussion'];
+  const isEligible = quotationEligibleStatuses.includes(lead.call_status);
+
+  if (!isEligible) {
+    return (
+      <Card className="border-muted">
+        <CardContent className="py-8 text-center text-muted-foreground">
+          <FileText className="w-12 h-12 mx-auto mb-2 opacity-50" />
+          <p className="font-medium">Quotation Not Available</p>
+          <p className="text-sm mt-1">Quotation workflow is available when the lead status is Interested, Won, or in Proposal/Negotiation stages.</p>
+        </CardContent>
+      </Card>
+    );
   }
 
   const handleSaveQuotationSettings = async () => {
