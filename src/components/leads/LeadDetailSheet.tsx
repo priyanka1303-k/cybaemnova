@@ -137,6 +137,10 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               <TabsTrigger value="history">History</TabsTrigger>
             </TabsList>
 
+            <TabsContent value="quotation" className="mt-4">
+              <InterestedLeadQuotationPanel lead={lead} />
+            </TabsContent>
+
             <TabsContent value="time" className="mt-4">
               <EntityTimeTracker
                 entityType="lead"
