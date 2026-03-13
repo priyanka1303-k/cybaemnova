@@ -95,6 +95,7 @@ import MyTasks from "./pages/MyTasks";
 import MyTimeTracker from "./pages/MyTimeTracker";
 import SalesTasks from "./pages/SalesTasks";
 import NotificationCenter from "./pages/NotificationCenter";
+import QuotationWorkflowDashboard from "./pages/QuotationWorkflowDashboard";
 const queryClient = new QueryClient();
 
 const App = () => (
