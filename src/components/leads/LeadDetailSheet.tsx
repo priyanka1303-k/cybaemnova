@@ -20,6 +20,7 @@ import {
   Timer,
   Brain,
   Wand2,
+  FileText,
 } from 'lucide-react';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { formatDate, formatPhone, formatCurrency, formatDateTime } from '@/lib/formatters';
