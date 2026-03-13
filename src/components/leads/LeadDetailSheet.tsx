@@ -20,6 +20,7 @@ import {
   Timer,
   Brain,
   Wand2,
+  FileText,
 } from 'lucide-react';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { formatDate, formatPhone, formatCurrency, formatDateTime } from '@/lib/formatters';
@@ -32,6 +33,7 @@ import { EntityComments } from '@/components/shared/EntityComments';
 import { LeadAgingBadge } from './LeadAgingBadge';
 import { AIConversationSummary } from '@/components/ai/AIConversationSummary';
 import { SmartAssignmentEngine } from './SmartAssignmentEngine';
+import InterestedLeadQuotationPanel from './InterestedLeadQuotationPanel';
 
 interface LeadDetailSheetProps {
   lead: any;
@@ -116,8 +118,11 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
           </div>
 
           <Tabs defaultValue="details">
-            <TabsList className="grid w-full grid-cols-7">
+            <TabsList className="grid w-full grid-cols-8">
               <TabsTrigger value="details">Details</TabsTrigger>
+              <TabsTrigger value="quotation">
+                <FileText className="h-3 w-3 mr-1" />Quote
+              </TabsTrigger>
               <TabsTrigger value="tasks">Tasks</TabsTrigger>
               <TabsTrigger value="time">
                 <Timer className="h-3 w-3 mr-1" />Time
@@ -131,6 +136,10 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               </TabsTrigger>
               <TabsTrigger value="history">History</TabsTrigger>
             </TabsList>
+
+            <TabsContent value="quotation" className="mt-4">
+              <InterestedLeadQuotationPanel lead={lead} />
+            </TabsContent>
 
             <TabsContent value="time" className="mt-4">
               <EntityTimeTracker
