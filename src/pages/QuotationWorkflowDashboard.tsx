@@ -274,7 +274,7 @@ const QuotationWorkflowDashboard: React.FC = () => {
           </TabsContent>
         </Tabs>
       </div>
-    </AppLayout>
+    </MainLayout>
   );
 };
 
