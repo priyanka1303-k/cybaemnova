@@ -11744,6 +11744,10 @@ export type Database = {
           prospect_id: string | null
           quotation_owner_id: string | null
           quotation_requested: boolean | null
+          quotation_workflow_notes: string | null
+          quotation_workflow_status: string | null
+          quotation_workflow_updated_at: string | null
+          quotation_workflow_updated_by: string | null
           raw_source_payload: Json | null
           reference_company: string | null
           reference_email: string | null
@@ -11814,6 +11818,10 @@ export type Database = {
           prospect_id?: string | null
           quotation_owner_id?: string | null
           quotation_requested?: boolean | null
+          quotation_workflow_notes?: string | null
+          quotation_workflow_status?: string | null
+          quotation_workflow_updated_at?: string | null
+          quotation_workflow_updated_by?: string | null
           raw_source_payload?: Json | null
           reference_company?: string | null
           reference_email?: string | null
@@ -11884,6 +11892,10 @@ export type Database = {
           prospect_id?: string | null
           quotation_owner_id?: string | null
           quotation_requested?: boolean | null
+          quotation_workflow_notes?: string | null
+          quotation_workflow_status?: string | null
+          quotation_workflow_updated_at?: string | null
+          quotation_workflow_updated_by?: string | null
           raw_source_payload?: Json | null
           reference_company?: string | null
           reference_email?: string | null
