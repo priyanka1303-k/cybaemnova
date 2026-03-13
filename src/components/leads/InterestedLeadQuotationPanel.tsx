@@ -6,15 +6,72 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { FileText, User, Sparkles, AlertCircle, ArrowRight, Clock, CheckCircle2, XCircle, Eye, Send, MessageSquare, ThumbsUp } from 'lucide-react';
+import {
+  FileText, User, Sparkles, AlertCircle, ArrowRight, Clock,
+  CheckCircle2, XCircle, Eye, Send, MessageSquare, ThumbsUp,
+  Ban, Archive, Loader2
+} from 'lucide-react';
 import { useUsers } from '@/hooks/useUsers';
 import { useLeads } from '@/hooks/useLeads';
-import { useQuotations, QuotationStatus } from '@/hooks/useQuotations';
 import { useQuotationWorkflow } from '@/hooks/useQuotationWorkflow';
 import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/formatters';
-import QuotationWorkflowProgress from '@/components/quotations/QuotationWorkflowProgress';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { useQueryClient } from '@tanstack/react-query';
+import { Json } from '@/integrations/supabase/types';
+
+type WorkflowStatus = 'not_started' | 'draft' | 'under_review' | 'sent_to_client' | 'negotiation' | 'approved' | 'rejected' | 'closed';
+
+interface WorkflowStage {
+  key: WorkflowStatus;
+  label: string;
+  icon: React.ReactNode;
+  description: string;
+}
+
+const WORKFLOW_STAGES: WorkflowStage[] = [
+  { key: 'draft', label: 'Draft', icon: <FileText className="w-4 h-4" />, description: 'Quotation is being prepared' },
+  { key: 'under_review', label: 'Under Review', icon: <Eye className="w-4 h-4" />, description: 'Under internal review and approval' },
+  { key: 'sent_to_client', label: 'Sent to Client', icon: <Send className="w-4 h-4" />, description: 'Quotation sent to client' },
+  { key: 'negotiation', label: 'Negotiation', icon: <MessageSquare className="w-4 h-4" />, description: 'Client negotiation in progress' },
+  { key: 'approved', label: 'Approved', icon: <ThumbsUp className="w-4 h-4" />, description: 'Client approved the quotation' },
+  { key: 'rejected', label: 'Rejected', icon: <XCircle className="w-4 h-4" />, description: 'Quotation was rejected' },
+  { key: 'closed', label: 'Closed', icon: <Archive className="w-4 h-4" />, description: 'Quotation process closed' },
+];
+
+const STATUS_ORDER: Record<string, number> = {
+  not_started: -1,
+  draft: 0,
+  under_review: 1,
+  sent_to_client: 2,
+  negotiation: 3,
+  approved: 4,
+  rejected: 5,
+  closed: 6,
+};
+
+const STAGE_TASKS: Record<string, { title: string; description: string; priority: string }> = {
+  draft: { title: 'Prepare Quotation', description: 'Draft and finalize quotation content, pricing, and terms', priority: 'high' },
+  under_review: { title: 'Internal Review', description: 'Review quotation for accuracy, pricing compliance, and completeness', priority: 'high' },
+  sent_to_client: { title: 'Send Quotation to Client', description: 'Send quotation and follow up with client', priority: 'medium' },
+  negotiation: { title: 'Negotiate Pricing', description: 'Handle client negotiations and revise quotation if needed', priority: 'high' },
+  approved: { title: 'Finalize Deal', description: 'Quotation approved - proceed to deal conversion', priority: 'high' },
+  rejected: { title: 'Review Rejection', description: 'Analyze rejection reasons and plan next steps', priority: 'medium' },
+  closed: { title: 'Close Quotation Process', description: 'Quotation process closed - update records', priority: 'low' },
+};
+
+const STATUS_COLORS: Record<string, string> = {
+  not_started: 'bg-muted text-muted-foreground',
+  draft: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200',
+  under_review: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200',
+  sent_to_client: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200',
+  negotiation: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-200',
+  approved: 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200',
+  rejected: 'bg-destructive/10 text-destructive',
+  closed: 'bg-muted text-muted-foreground',
+};
 
 interface InterestedLeadQuotationPanelProps {
   lead: {
@@ -31,35 +88,26 @@ interface InterestedLeadQuotationPanelProps {
     quotation_requested?: boolean;
     quotation_owner_id?: string;
     expected_quotation_date?: string;
+    quotation_workflow_status?: string;
+    quotation_workflow_updated_at?: string;
+    quotation_workflow_notes?: string;
   };
 }
-
-const WORKFLOW_STAGES: { key: QuotationStatus; label: string; icon: React.ReactNode }[] = [
-  { key: 'draft', label: 'Draft', icon: <FileText className="w-4 h-4" /> },
-  { key: 'in_review', label: 'Internal Review', icon: <Eye className="w-4 h-4" /> },
-  { key: 'sent_to_client', label: 'Sent to Client', icon: <Send className="w-4 h-4" /> },
-  { key: 'revised', label: 'Negotiation', icon: <MessageSquare className="w-4 h-4" /> },
-  { key: 'approved', label: 'Approved', icon: <ThumbsUp className="w-4 h-4" /> },
-  { key: 'rejected', label: 'Rejected', icon: <XCircle className="w-4 h-4" /> },
-  { key: 'expired', label: 'Expired', icon: <Clock className="w-4 h-4" /> },
-];
 
 const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> = ({ lead }) => {
   const { users } = useUsers();
   const { updateLead } = useLeads();
-  const { quotations } = useQuotations();
-  const { advanceWorkflow } = useQuotationWorkflow();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
+  const currentStatus = (lead.quotation_workflow_status || 'not_started') as WorkflowStatus;
   const [quotationOwnerId, setQuotationOwnerId] = useState(lead.quotation_owner_id || '');
   const [statusNote, setStatusNote] = useState('');
+  const [isUpdating, setIsUpdating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const quotationEligibleStatuses = ['interested', 'won', 'proposal_required', 'proposal_sent', 'negotiation', 'requirement_discussion'];
   const isEligible = quotationEligibleStatuses.includes(lead.call_status);
-
-  // Find quotations linked to this lead
-  const leadQuotations = quotations?.filter(q => q.lead_id === lead.id) || [];
-  const activeQuotation = leadQuotations.length > 0 ? leadQuotations[0] : null;
 
   if (!isEligible) {
     return (
@@ -67,7 +115,7 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
         <CardContent className="py-8 text-center text-muted-foreground">
           <FileText className="w-12 h-12 mx-auto mb-2 opacity-50" />
           <p className="font-medium">Quotation Workflow Not Available</p>
-          <p className="text-sm mt-1">Quotation workflow tracking is available when the lead status is Interested, Won, or in Proposal/Negotiation stages.</p>
+          <p className="text-sm mt-1">Available when lead status is Interested, Won, or in Proposal/Negotiation stages.</p>
         </CardContent>
       </Card>
     );
@@ -81,23 +129,99 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
         quotation_owner_id: quotationOwnerId || null,
         quotation_requested: true,
       });
+      toast({ title: 'Assigned', description: 'Quotation responsibility assigned successfully.' });
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleStatusChange = async (newStatus: QuotationStatus) => {
-    if (!activeQuotation) return;
-    await advanceWorkflow.mutateAsync({
-      quotationId: activeQuotation.id,
-      newStatus,
-      ownerId: quotationOwnerId || undefined,
-      leadId: lead.id,
-    });
-    setStatusNote('');
+  const handleStatusChange = async (newStatus: WorkflowStatus) => {
+    if (newStatus === currentStatus) return;
+    setIsUpdating(true);
+    try {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error('Not authenticated');
+
+      // Update lead workflow status
+      const { error } = await supabase
+        .from('leads')
+        .update({
+          quotation_workflow_status: newStatus,
+          quotation_workflow_updated_at: new Date().toISOString(),
+          quotation_workflow_updated_by: userData.user.id,
+          quotation_workflow_notes: statusNote || null,
+        } as any)
+        .eq('id', lead.id);
+
+      if (error) throw error;
+
+      // Log audit
+      await supabase.from('quotation_audit_log').insert({
+        quotation_id: lead.id,
+        action_type: 'workflow_status_change',
+        action_by: userData.user.id,
+        new_values: { status: newStatus, note: statusNote } as unknown as Json,
+        notes: `Quotation workflow status changed to ${newStatus} for lead ${lead.business_name}`,
+      });
+
+      // Auto-create sales task
+      const taskConfig = STAGE_TASKS[newStatus];
+      if (taskConfig) {
+        const taskOwnerId = quotationOwnerId || lead.quotation_owner_id || userData.user.id;
+        const { data: profile } = await supabase.from('profiles').select('tenant_id').eq('id', userData.user.id).single();
+
+        await supabase.from('tasks').insert([{
+          title: `${taskConfig.title} - ${lead.business_name}`,
+          description: taskConfig.description,
+          linked_entity_type: 'lead',
+          linked_entity_id: lead.id,
+          priority: taskConfig.priority as any,
+          status: 'open' as any,
+          owner_id: taskOwnerId,
+          assigned_by: userData.user.id,
+          tenant_id: profile?.tenant_id || '',
+          due_date: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+          is_auto_created: true,
+          auto_trigger_type: `quotation_${newStatus}`,
+        }]);
+
+        // Create notification
+        try {
+          await supabase.from('notifications').insert([{
+            user_id: taskOwnerId,
+            notification_type: 'task_assigned' as any,
+            title: `Quotation Task: ${taskConfig.title}`,
+            message: `New task for lead ${lead.business_name}: ${taskConfig.title}`,
+            module_source: 'sales',
+            related_entity_type: 'lead',
+            related_entity_id: lead.id,
+            priority: taskConfig.priority === 'urgent' ? 'high' : taskConfig.priority,
+            tenant_id: profile?.tenant_id || '',
+          }]);
+        } catch {
+          // Best-effort
+        }
+      }
+
+      queryClient.invalidateQueries({ queryKey: ['leads'] });
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['sales_tasks'] });
+      toast({
+        title: 'Status Updated',
+        description: `Quotation workflow moved to ${newStatus.replace(/_/g, ' ')}`,
+      });
+      setStatusNote('');
+    } catch (err: any) {
+      toast({ title: 'Error', description: err.message, variant: 'destructive' });
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
-  const ownerUser = users.find(u => u.id === quotationOwnerId);
+  const ownerUser = users.find(u => u.id === (quotationOwnerId || lead.quotation_owner_id));
+  const currentIndex = STATUS_ORDER[currentStatus] ?? -1;
+  const progressStages = WORKFLOW_STAGES.filter(s => !['rejected', 'closed'].includes(s.key));
+  const isTerminal = currentStatus === 'rejected' || currentStatus === 'closed';
 
   return (
     <div className="space-y-4">
@@ -108,10 +232,10 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
             <Sparkles className="w-5 h-5 text-amber-600" />
             <div>
               <p className="font-medium text-amber-800 dark:text-amber-200">
-                Quotation Workflow Tracking
+                Quotation Workflow Progress
               </p>
               <p className="text-sm text-amber-700 dark:text-amber-300">
-                Track and update quotation progress for this lead. Quotations are created from the Quotation module.
+                Track and update quotation progress for this lead. Similar to Purchase Request approval workflow.
               </p>
             </div>
           </div>
@@ -160,160 +284,162 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
         </CardContent>
       </Card>
 
-      {/* Workflow Progress */}
-      {activeQuotation ? (
-        <>
-          <QuotationWorkflowProgress
-            status={activeQuotation.status}
-            approvalStatus={activeQuotation.approval_status}
-            createdAt={activeQuotation.created_at}
-            updatedAt={activeQuotation.updated_at}
-          />
-
-          {/* Status Update */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <ArrowRight className="w-5 h-5" />
-                Update Quotation Status
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="space-y-2">
-                <Label>Move to Status</Label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {WORKFLOW_STAGES.map((stage) => {
-                    const isCurrent = activeQuotation.status === stage.key;
-                    return (
-                      <Button
-                        key={stage.key}
-                        variant={isCurrent ? 'default' : 'outline'}
-                        size="sm"
-                        disabled={isCurrent || advanceWorkflow.isPending}
-                        onClick={() => handleStatusChange(stage.key)}
-                        className={cn('text-xs gap-1.5', isCurrent && 'pointer-events-none')}
-                      >
-                        {stage.icon}
-                        {stage.label}
-                      </Button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label>Note (optional)</Label>
-                <Textarea
-                  value={statusNote}
-                  onChange={(e) => setStatusNote(e.target.value)}
-                  placeholder="Add a note about this status update..."
-                  rows={2}
-                />
-              </div>
-
-              {/* Info notice */}
-              <div className="flex items-start gap-2 p-3 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                <AlertCircle className="w-4 h-4 text-blue-600 mt-0.5" />
-                <div className="text-sm text-blue-800 dark:text-blue-200">
-                  <p className="font-medium">Auto Task Generation</p>
-                  <p>Each status change automatically creates a Sales Task for the assigned user in the My Tasks module.</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Quotation Details Summary */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <FileText className="w-5 h-5" />
-                Quotation Details
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-3 text-sm">
-                <div>
-                  <span className="text-muted-foreground">Quotation #</span>
-                  <p className="font-medium">{activeQuotation.formatted_number || `#${activeQuotation.quotation_number}`}</p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Status</span>
-                  <p><Badge variant="outline">{activeQuotation.status.replace(/_/g, ' ')}</Badge></p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Value</span>
-                  <p className="font-medium">{activeQuotation.currency} {activeQuotation.total_amount?.toLocaleString()}</p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Created</span>
-                  <p className="font-medium">{formatDate(activeQuotation.created_at)}</p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Last Updated</span>
-                  <p className="font-medium">{formatDate(activeQuotation.updated_at)}</p>
-                </div>
-                {activeQuotation.quotation_owner && (
-                  <div>
-                    <span className="text-muted-foreground">Owner</span>
-                    <p className="font-medium">{activeQuotation.quotation_owner.full_name}</p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Time Tracker */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Clock className="w-5 h-5" />
-                Time Tracking
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <EntityTimeTracker
-                entityType="quotation"
-                entityId={activeQuotation.id}
-                entityName={`Quotation ${activeQuotation.formatted_number || activeQuotation.quotation_number} - ${lead.business_name}`}
-              />
-            </CardContent>
-          </Card>
-
-          {/* Activity Summary */}
-          {leadQuotations.length > 1 && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">All Linked Quotations ({leadQuotations.length})</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {leadQuotations.map(q => (
-                  <div key={q.id} className="flex items-center justify-between p-2 rounded-md bg-muted/50">
-                    <div className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-muted-foreground" />
-                      <span className="text-sm font-medium">{q.formatted_number || `#${q.quotation_number}`}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="text-xs capitalize">{q.status.replace(/_/g, ' ')}</Badge>
-                      <span className="text-xs text-muted-foreground">{q.currency} {q.total_amount?.toLocaleString()}</span>
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
+      {/* Visual Progress Tracker */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-base flex items-center gap-2">
+              <ArrowRight className="w-5 h-5" />
+              Workflow Progress
+            </CardTitle>
+            {lead.quotation_workflow_updated_at && (
+              <span className="text-xs text-muted-foreground">
+                Last updated: {formatDate(lead.quotation_workflow_updated_at)}
+              </span>
+            )}
+          </div>
+        </CardHeader>
+        <CardContent>
+          {isTerminal && (
+            <div className={cn('flex items-center gap-2 p-3 rounded-lg border mb-4', STATUS_COLORS[currentStatus])}>
+              {currentStatus === 'rejected' ? <XCircle className="w-4 h-4" /> : <Archive className="w-4 h-4" />}
+              <span className="font-medium capitalize">{currentStatus.replace(/_/g, ' ')}</span>
+              {lead.quotation_workflow_updated_at && (
+                <span className="text-xs ml-auto">on {formatDate(lead.quotation_workflow_updated_at)}</span>
+              )}
+            </div>
           )}
-        </>
-      ) : (
-        /* No quotation linked yet */
-        <Card className="border-dashed">
-          <CardContent className="py-8 text-center text-muted-foreground">
-            <FileText className="w-10 h-10 mx-auto mb-2 opacity-40" />
-            <p className="font-medium">No Quotation Linked</p>
-            <p className="text-sm mt-1">
-              Create a quotation for this lead from the <span className="font-semibold text-foreground">Quotation module</span>, then return here to track its workflow progress.
-            </p>
+
+          <div className="flex items-center justify-between">
+            {progressStages.map((stage, idx) => {
+              const stageIndex = STATUS_ORDER[stage.key];
+              const isCompleted = currentIndex > stageIndex;
+              const isCurrent = stage.key === currentStatus;
+
+              return (
+                <React.Fragment key={stage.key}>
+                  <div className="flex flex-col items-center gap-1.5 min-w-0">
+                    <div className={cn(
+                      'w-9 h-9 rounded-full flex items-center justify-center border-2 transition-all',
+                      isCompleted
+                        ? 'bg-primary border-primary text-primary-foreground'
+                        : isCurrent
+                          ? 'border-primary bg-primary/10 text-primary ring-4 ring-primary/20'
+                          : 'border-muted-foreground/30 text-muted-foreground/50'
+                    )}>
+                      {isCompleted ? <CheckCircle2 className="w-4 h-4" /> : stage.icon}
+                    </div>
+                    <span className={cn(
+                      'text-[10px] text-center leading-tight max-w-[70px]',
+                      isCurrent ? 'font-semibold text-primary' : isCompleted ? 'text-foreground' : 'text-muted-foreground'
+                    )}>
+                      {stage.label}
+                    </span>
+                  </div>
+                  {idx < progressStages.length - 1 && (
+                    <div className={cn(
+                      'flex-1 h-0.5 mx-1 mt-[-16px]',
+                      isCompleted ? 'bg-primary' : 'bg-muted-foreground/20'
+                    )} />
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </div>
+
+          {currentStatus !== 'not_started' && (
+            <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
+              <span>
+                Stage {Math.min(currentIndex + 1, progressStages.length)} of {progressStages.length}
+              </span>
+              <Badge className={cn('text-xs', STATUS_COLORS[currentStatus])}>
+                {currentStatus.replace(/_/g, ' ')}
+              </Badge>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Status Update Buttons */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <CheckCircle2 className="w-5 h-5" />
+            Update Status
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {WORKFLOW_STAGES.map((stage) => {
+              const isCurrent = currentStatus === stage.key;
+              return (
+                <Button
+                  key={stage.key}
+                  variant={isCurrent ? 'default' : 'outline'}
+                  size="sm"
+                  disabled={isCurrent || isUpdating}
+                  onClick={() => handleStatusChange(stage.key)}
+                  className={cn('text-xs gap-1.5', isCurrent && 'pointer-events-none')}
+                >
+                  {isUpdating ? <Loader2 className="w-3 h-3 animate-spin" /> : stage.icon}
+                  {stage.label}
+                </Button>
+              );
+            })}
+          </div>
+
+          <div className="space-y-2">
+            <Label>Note (optional)</Label>
+            <Textarea
+              value={statusNote}
+              onChange={(e) => setStatusNote(e.target.value)}
+              placeholder="Add a note about this status update..."
+              rows={2}
+            />
+          </div>
+
+          {/* Task auto-generation notice */}
+          <div className="flex items-start gap-2 p-3 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+            <AlertCircle className="w-4 h-4 text-blue-600 mt-0.5" />
+            <div className="text-sm text-blue-800 dark:text-blue-200">
+              <p className="font-medium">Auto Task Generation</p>
+              <p>Each status change automatically creates a Sales Task for the assigned user in the My Tasks module.</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Activity History */}
+      {lead.quotation_workflow_notes && (
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <MessageSquare className="w-5 h-5" />
+              Latest Note
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">{lead.quotation_workflow_notes}</p>
           </CardContent>
         </Card>
       )}
+
+      {/* Time Tracker */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Clock className="w-5 h-5" />
+            Time Tracking
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <EntityTimeTracker
+            entityType="lead"
+            entityId={lead.id}
+            entityName={`Quotation Work - ${lead.business_name}`}
+          />
+        </CardContent>
+      </Card>
     </div>
   );
 };
