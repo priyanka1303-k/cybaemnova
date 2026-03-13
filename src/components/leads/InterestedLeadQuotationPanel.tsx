@@ -1,19 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import {
   FileText, User, Sparkles, AlertCircle, ArrowRight, Clock,
   CheckCircle2, XCircle, Eye, Send, MessageSquare, ThumbsUp,
-  Ban, Archive, Loader2
+  Archive, Loader2
 } from 'lucide-react';
 import { useUsers } from '@/hooks/useUsers';
 import { useLeads } from '@/hooks/useLeads';
-import { useQuotationWorkflow } from '@/hooks/useQuotationWorkflow';
 import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/formatters';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
@@ -42,14 +40,7 @@ const WORKFLOW_STAGES: WorkflowStage[] = [
 ];
 
 const STATUS_ORDER: Record<string, number> = {
-  not_started: -1,
-  draft: 0,
-  under_review: 1,
-  sent_to_client: 2,
-  negotiation: 3,
-  approved: 4,
-  rejected: 5,
-  closed: 6,
+  not_started: -1, draft: 0, under_review: 1, sent_to_client: 2, negotiation: 3, approved: 4, rejected: 5, closed: 6,
 };
 
 const STAGE_TASKS: Record<string, { title: string; description: string; priority: string }> = {
@@ -100,7 +91,20 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const currentStatus = (lead.quotation_workflow_status || 'not_started') as WorkflowStatus;
+  // Local optimistic state - syncs from prop but updates immediately on change
+  const [localStatus, setLocalStatus] = useState<WorkflowStatus>(
+    (lead.quotation_workflow_status || 'not_started') as WorkflowStatus
+  );
+  const [localUpdatedAt, setLocalUpdatedAt] = useState(lead.quotation_workflow_updated_at);
+  const [localNotes, setLocalNotes] = useState(lead.quotation_workflow_notes);
+
+  // Sync from prop when lead data refreshes
+  useEffect(() => {
+    setLocalStatus((lead.quotation_workflow_status || 'not_started') as WorkflowStatus);
+    setLocalUpdatedAt(lead.quotation_workflow_updated_at);
+    setLocalNotes(lead.quotation_workflow_notes);
+  }, [lead.quotation_workflow_status, lead.quotation_workflow_updated_at, lead.quotation_workflow_notes]);
+
   const [quotationOwnerId, setQuotationOwnerId] = useState(lead.quotation_owner_id || '');
   const [statusNote, setStatusNote] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
@@ -136,18 +140,26 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
   };
 
   const handleStatusChange = async (newStatus: WorkflowStatus) => {
-    if (newStatus === currentStatus) return;
+    if (newStatus === localStatus) return;
     setIsUpdating(true);
+
+    // Optimistic update
+    const prevStatus = localStatus;
+    const prevUpdatedAt = localUpdatedAt;
+    const now = new Date().toISOString();
+    setLocalStatus(newStatus);
+    setLocalUpdatedAt(now);
+    setLocalNotes(statusNote || localNotes);
+
     try {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
 
-      // Update lead workflow status
       const { error } = await supabase
         .from('leads')
         .update({
           quotation_workflow_status: newStatus,
-          quotation_workflow_updated_at: new Date().toISOString(),
+          quotation_workflow_updated_at: now,
           quotation_workflow_updated_by: userData.user.id,
           quotation_workflow_notes: statusNote || null,
         } as any)
@@ -185,7 +197,6 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
           auto_trigger_type: `quotation_${newStatus}`,
         }]);
 
-        // Create notification
         try {
           await supabase.from('notifications').insert([{
             user_id: taskOwnerId,
@@ -203,7 +214,8 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
         }
       }
 
-      queryClient.invalidateQueries({ queryKey: ['leads'] });
+      // Invalidate to sync parent
+      await queryClient.invalidateQueries({ queryKey: ['leads'] });
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       queryClient.invalidateQueries({ queryKey: ['sales_tasks'] });
       toast({
@@ -212,6 +224,9 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
       });
       setStatusNote('');
     } catch (err: any) {
+      // Rollback optimistic update
+      setLocalStatus(prevStatus);
+      setLocalUpdatedAt(prevUpdatedAt);
       toast({ title: 'Error', description: err.message, variant: 'destructive' });
     } finally {
       setIsUpdating(false);
@@ -219,9 +234,9 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
   };
 
   const ownerUser = users.find(u => u.id === (quotationOwnerId || lead.quotation_owner_id));
-  const currentIndex = STATUS_ORDER[currentStatus] ?? -1;
+  const currentIndex = STATUS_ORDER[localStatus] ?? -1;
   const progressStages = WORKFLOW_STAGES.filter(s => !['rejected', 'closed'].includes(s.key));
-  const isTerminal = currentStatus === 'rejected' || currentStatus === 'closed';
+  const isTerminal = localStatus === 'rejected' || localStatus === 'closed';
 
   return (
     <div className="space-y-4">
@@ -235,7 +250,7 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
                 Quotation Workflow Progress
               </p>
               <p className="text-sm text-amber-700 dark:text-amber-300">
-                Track and update quotation progress for this lead. Similar to Purchase Request approval workflow.
+                Track and update quotation progress for this lead.
               </p>
             </div>
           </div>
@@ -292,20 +307,20 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
               <ArrowRight className="w-5 h-5" />
               Workflow Progress
             </CardTitle>
-            {lead.quotation_workflow_updated_at && (
+            {localUpdatedAt && (
               <span className="text-xs text-muted-foreground">
-                Last updated: {formatDate(lead.quotation_workflow_updated_at)}
+                Last updated: {formatDate(localUpdatedAt)}
               </span>
             )}
           </div>
         </CardHeader>
         <CardContent>
           {isTerminal && (
-            <div className={cn('flex items-center gap-2 p-3 rounded-lg border mb-4', STATUS_COLORS[currentStatus])}>
-              {currentStatus === 'rejected' ? <XCircle className="w-4 h-4" /> : <Archive className="w-4 h-4" />}
-              <span className="font-medium capitalize">{currentStatus.replace(/_/g, ' ')}</span>
-              {lead.quotation_workflow_updated_at && (
-                <span className="text-xs ml-auto">on {formatDate(lead.quotation_workflow_updated_at)}</span>
+            <div className={cn('flex items-center gap-2 p-3 rounded-lg border mb-4', STATUS_COLORS[localStatus])}>
+              {localStatus === 'rejected' ? <XCircle className="w-4 h-4" /> : <Archive className="w-4 h-4" />}
+              <span className="font-medium capitalize">{localStatus.replace(/_/g, ' ')}</span>
+              {localUpdatedAt && (
+                <span className="text-xs ml-auto">on {formatDate(localUpdatedAt)}</span>
               )}
             </div>
           )}
@@ -314,7 +329,7 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
             {progressStages.map((stage, idx) => {
               const stageIndex = STATUS_ORDER[stage.key];
               const isCompleted = currentIndex > stageIndex;
-              const isCurrent = stage.key === currentStatus;
+              const isCurrent = stage.key === localStatus;
 
               return (
                 <React.Fragment key={stage.key}>
@@ -347,13 +362,11 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
             })}
           </div>
 
-          {currentStatus !== 'not_started' && (
+          {localStatus !== 'not_started' && (
             <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
-              <span>
-                Stage {Math.min(currentIndex + 1, progressStages.length)} of {progressStages.length}
-              </span>
-              <Badge className={cn('text-xs', STATUS_COLORS[currentStatus])}>
-                {currentStatus.replace(/_/g, ' ')}
+              <span>Stage {Math.min(currentIndex + 1, progressStages.length)} of {progressStages.length}</span>
+              <Badge className={cn('text-xs', STATUS_COLORS[localStatus])}>
+                {localStatus.replace(/_/g, ' ')}
               </Badge>
             </div>
           )}
@@ -371,7 +384,7 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
         <CardContent className="space-y-3">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {WORKFLOW_STAGES.map((stage) => {
-              const isCurrent = currentStatus === stage.key;
+              const isCurrent = localStatus === stage.key;
               return (
                 <Button
                   key={stage.key}
@@ -398,7 +411,6 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
             />
           </div>
 
-          {/* Task auto-generation notice */}
           <div className="flex items-start gap-2 p-3 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg">
             <AlertCircle className="w-4 h-4 text-blue-600 mt-0.5" />
             <div className="text-sm text-blue-800 dark:text-blue-200">
@@ -409,8 +421,8 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
         </CardContent>
       </Card>
 
-      {/* Activity History */}
-      {lead.quotation_workflow_notes && (
+      {/* Latest Note */}
+      {localNotes && (
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
@@ -419,7 +431,7 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">{lead.quotation_workflow_notes}</p>
+            <p className="text-sm text-muted-foreground">{localNotes}</p>
           </CardContent>
         </Card>
       )}
