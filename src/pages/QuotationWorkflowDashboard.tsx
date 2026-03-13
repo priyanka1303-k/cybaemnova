@@ -15,7 +15,7 @@ import {
 import { formatCurrency, formatDate } from '@/lib/formatters';
 import QuotationWorkflowProgress from '@/components/quotations/QuotationWorkflowProgress';
 import { useUsers } from '@/hooks/useUsers';
-import EntityTimeTracker from '@/components/time-tracking/EntityTimeTracker';
+import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { Quotation, QuotationStatus } from '@/hooks/useQuotations';
 
 const STATUS_OPTIONS: { value: string; label: string }[] = [
