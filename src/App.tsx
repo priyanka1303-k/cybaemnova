@@ -169,6 +169,7 @@ const App = () => (
                      <Route path="/prospect-analytics" element={<ProspectAnalytics />} />
                     <Route path="/tasks" element={<Tasks />} />
                      <Route path="/sales/tasks" element={<SalesTasks />} />
+                     <Route path="/sales/quotation-workflow" element={<QuotationWorkflowDashboard />} />
                     <Route path="/my-tasks" element={<MyTasks />} />
                     <Route path="/tasks/:id" element={<TaskDetail />} />
                     <Route path="/projects" element={<Projects />} />
