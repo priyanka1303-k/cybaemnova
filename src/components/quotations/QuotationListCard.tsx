@@ -49,6 +49,7 @@ import ProformaInvoiceList from './ProformaInvoiceList';
 import QuotationSlaBadge from './QuotationSlaBadge';
 import QuotationPdfActions from './QuotationPdfActions';
 import QuotationTasksPanel from './QuotationTasksPanel';
+import QuotationWorkflowProgress from './QuotationWorkflowProgress';
 
 interface QuotationListCardProps {
   leadId?: string;
