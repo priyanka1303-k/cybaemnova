@@ -35,6 +35,7 @@ const MODULE_MAP: Record<TrackerEntityType, string> = {
   job_opening: 'hr',
   hr_activity: 'hr',
   purchase_task: 'purchase',
+  quotation: 'sales',
 };
 
 const EntityTimeTracker = ({

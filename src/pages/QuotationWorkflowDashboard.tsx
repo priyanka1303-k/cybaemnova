@@ -227,7 +227,7 @@ const QuotationWorkflowDashboard: React.FC = () => {
                         <EntityTimeTracker
                           entityType="quotation"
                           entityId={q.id}
-                          entityTitle={q.formatted_number || `Quotation #${q.quotation_number}`}
+                          entityName={q.formatted_number || `Quotation #${q.quotation_number}`}
                         />
                       </div>
                     )}
