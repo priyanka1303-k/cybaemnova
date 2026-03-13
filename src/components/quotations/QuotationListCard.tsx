@@ -294,6 +294,9 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
                       <span>Valid till: {formatDate(quotation.valid_till)}</span>
                     )}
                   </div>
+                  <div className="mt-2">
+                    <QuotationWorkflowProgress status={quotation.status} compact />
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2">
