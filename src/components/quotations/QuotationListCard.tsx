@@ -49,6 +49,7 @@ import ProformaInvoiceList from './ProformaInvoiceList';
 import QuotationSlaBadge from './QuotationSlaBadge';
 import QuotationPdfActions from './QuotationPdfActions';
 import QuotationTasksPanel from './QuotationTasksPanel';
+import QuotationWorkflowProgress from './QuotationWorkflowProgress';
 
 interface QuotationListCardProps {
   leadId?: string;
@@ -292,6 +293,9 @@ const QuotationListCard: React.FC<QuotationListCardProps> = ({
                     {quotation.valid_till && (
                       <span>Valid till: {formatDate(quotation.valid_till)}</span>
                     )}
+                  </div>
+                  <div className="mt-2">
+                    <QuotationWorkflowProgress status={quotation.status} compact />
                   </div>
                 </div>
 

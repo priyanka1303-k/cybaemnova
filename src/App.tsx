@@ -95,6 +95,7 @@ import MyTasks from "./pages/MyTasks";
 import MyTimeTracker from "./pages/MyTimeTracker";
 import SalesTasks from "./pages/SalesTasks";
 import NotificationCenter from "./pages/NotificationCenter";
+import QuotationWorkflowDashboard from "./pages/QuotationWorkflowDashboard";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -168,6 +169,7 @@ const App = () => (
                      <Route path="/prospect-analytics" element={<ProspectAnalytics />} />
                     <Route path="/tasks" element={<Tasks />} />
                      <Route path="/sales/tasks" element={<SalesTasks />} />
+                     <Route path="/sales/quotation-workflow" element={<QuotationWorkflowDashboard />} />
                     <Route path="/my-tasks" element={<MyTasks />} />
                     <Route path="/tasks/:id" element={<TaskDetail />} />
                     <Route path="/projects" element={<Projects />} />
