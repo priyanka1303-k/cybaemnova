@@ -104,7 +104,7 @@ const PurchaseRequestDetailDialog: React.FC<Props> = ({ request, open, onOpenCha
               <div className="p-2 rounded-lg bg-primary/10">
                 <ShoppingCart className="w-5 h-5 text-primary" />
               </div>
-              <div className="flex-1">
+                <div className="flex-1">
                 <DialogTitle className="text-base">PR-{request.request_number}: {request.item_name}</DialogTitle>
                 <div className="flex items-center gap-2 mt-1 flex-wrap">
                   <Badge className={cn('text-[10px]', PR_STATUS_COLORS[request.status])}>{PR_STATUS_LABELS[request.status]}</Badge>
@@ -115,6 +115,11 @@ const PurchaseRequestDetailDialog: React.FC<Props> = ({ request, open, onOpenCha
                   {totalMins > 0 && <span className="text-xs text-muted-foreground">• {Math.floor(totalMins/60)}h {totalMins%60}m logged</span>}
                 </div>
               </div>
+              {canEdit && (
+                <Button variant="outline" size="sm" onClick={() => setShowEdit(true)} className="shrink-0">
+                  <Pencil className="w-3.5 h-3.5 mr-1" />Edit
+                </Button>
+              )}
             </div>
           </DialogHeader>
         </div>
