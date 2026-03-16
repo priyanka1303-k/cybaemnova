@@ -18,8 +18,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import AssignedUsersSection from '@/components/shared/AssignedUsersSection';
 import {
   FileText, CheckCircle2, Clock, AlertTriangle, User, Calendar,
-  ShoppingCart, ArrowRight, MessageSquare, Timer, Package, Store,
+  ShoppingCart, ArrowRight, MessageSquare, Timer, Package, Store, Pencil,
 } from 'lucide-react';
+import EditPurchaseRequestDialog from './EditPurchaseRequestDialog';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 
