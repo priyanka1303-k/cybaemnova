@@ -383,8 +383,45 @@ const JobOpeningCard: React.FC<{ opening: JobOpening }> = ({ opening }) => {
 const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: () => void }> = ({ opening, open, onClose }) => {
   const { data: candidates = [] } = useHRCandidates(opening.id);
   const { create } = useHRCandidates(opening.id);
+  const { update } = useJobOpenings();
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ full_name: '', email: '', phone: '', present_company: '', present_role: '', source: 'direct', expected_salary: '' });
+
+  // Edit form state
+  const [editForm, setEditForm] = useState<Record<string, any>>({});
+  const [clients, setClients] = useState<{ id: string; business_name: string }[]>([]);
+  const [clientInputMode, setClientInputMode] = useState<'select' | 'custom'>('select');
+  const [customClientName, setCustomClientName] = useState('');
+
+  useEffect(() => {
+    if (editing) {
+      setEditForm({
+        title: opening.title || '',
+        department: opening.department || '',
+        location: opening.location || '',
+        description: opening.description || '',
+        requirements: opening.requirements || '',
+        required_skills: opening.required_skills || '',
+        positions_count: opening.positions_count || 1,
+        priority: opening.priority || 'medium',
+        status: opening.status || 'open',
+        salary_min: opening.salary_min || '',
+        salary_max: opening.salary_max || '',
+        experience_min: opening.experience_min || '',
+        experience_max: opening.experience_max || '',
+        client_name: opening.client_name || '',
+      });
+      setCustomClientName('');
+      setClientInputMode('select');
+      const fetchClients = async () => {
+        const { data } = await (await import('@/integrations/supabase/client')).supabase
+          .from('clients').select('id, business_name').order('business_name');
+        setClients(data || []);
+      };
+      fetchClients();
+    }
+  }, [editing, opening]);
 
   const handleAdd = () => {
     create.mutate({
@@ -395,11 +432,32 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
     }, { onSuccess: () => { setAdding(false); setForm({ full_name: '', email: '', phone: '', present_company: '', present_role: '', source: 'direct', expected_salary: '' }); } });
   };
 
+  const handleUpdate = () => {
+    const { salary_min, salary_max, experience_min, experience_max, client_name, ...rest } = editForm;
+    const finalClientName = clientInputMode === 'custom' ? customClientName : client_name;
+    const selectedClient = clients.find(c => c.business_name === finalClientName);
+    update.mutate({
+      id: opening.id,
+      ...rest,
+      salary_min: salary_min ? +salary_min : null,
+      salary_max: salary_max ? +salary_max : null,
+      experience_min: experience_min ? +experience_min : null,
+      experience_max: experience_max ? +experience_max : null,
+      client_id: selectedClient?.id || opening.client_id || null,
+      client_name: finalClientName || null,
+    }, { onSuccess: () => setEditing(false) });
+  };
+
   return (
     <Sheet open={open} onOpenChange={v => !v && onClose()}>
       <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
         <SheetHeader>
-          <SheetTitle className="text-lg">{opening.title}</SheetTitle>
+          <div className="flex items-center justify-between gap-2">
+            <SheetTitle className="text-lg">{opening.title}</SheetTitle>
+            <Button size="sm" variant="outline" onClick={() => setEditing(!editing)} className="shrink-0">
+              <Pencil className="w-3.5 h-3.5 mr-1" />{editing ? 'Cancel Edit' : 'Edit'}
+            </Button>
+          </div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
             {opening.client_name && <Badge variant="outline" className="text-[10px]">{opening.client_name}</Badge>}
             {opening.department && <span>{opening.department}</span>}
@@ -409,7 +467,82 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
           </div>
         </SheetHeader>
 
-        {opening.description && <p className="text-sm text-muted-foreground mt-3">{opening.description}</p>}
+        {/* ── Edit Form ── */}
+        {editing && (
+          <Card className="mt-4 border border-primary/20">
+            <CardContent className="p-4 space-y-3">
+              <h4 className="font-semibold text-sm text-foreground">Edit Job Opening</h4>
+              <div><Label>Job Title *</Label><Input value={editForm.title} onChange={e => setEditForm(f => ({ ...f, title: e.target.value }))} /></div>
+              
+              <div className="space-y-2">
+                <Label>Client / Organization</Label>
+                <div className="flex gap-2 mb-1">
+                  <Button type="button" size="sm" variant={clientInputMode === 'select' ? 'default' : 'outline'} onClick={() => setClientInputMode('select')}>Select Existing</Button>
+                  <Button type="button" size="sm" variant={clientInputMode === 'custom' ? 'default' : 'outline'} onClick={() => setClientInputMode('custom')}>Add New</Button>
+                </div>
+                {clientInputMode === 'select' ? (
+                  <Select value={editForm.client_name || ''} onValueChange={v => setEditForm(f => ({ ...f, client_name: v }))}>
+                    <SelectTrigger><SelectValue placeholder="Select client..." /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="HO">HO (Head Office)</SelectItem>
+                      {clients.map(c => <SelectItem key={c.id} value={c.business_name}>{c.business_name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <Input value={customClientName} onChange={e => setCustomClientName(e.target.value)} placeholder="Enter organization name..." />
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Department</Label><Input value={editForm.department} onChange={e => setEditForm(f => ({ ...f, department: e.target.value }))} /></div>
+                <div><Label>Location</Label><Input value={editForm.location} onChange={e => setEditForm(f => ({ ...f, location: e.target.value }))} /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Positions</Label><Input type="number" min={1} value={editForm.positions_count} onChange={e => setEditForm(f => ({ ...f, positions_count: +e.target.value }))} /></div>
+                <div><Label>Priority</Label>
+                  <Select value={editForm.priority} onValueChange={v => setEditForm(f => ({ ...f, priority: v }))}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Low</SelectItem>
+                      <SelectItem value="medium">Medium</SelectItem>
+                      <SelectItem value="high">High</SelectItem>
+                      <SelectItem value="urgent">Urgent</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div><Label>Status</Label>
+                <Select value={editForm.status} onValueChange={v => setEditForm(f => ({ ...f, status: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="open">Open</SelectItem>
+                    <SelectItem value="on_hold">On Hold</SelectItem>
+                    <SelectItem value="closed">Closed</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Salary Min</Label><Input type="number" value={editForm.salary_min} onChange={e => setEditForm(f => ({ ...f, salary_min: e.target.value }))} /></div>
+                <div><Label>Salary Max</Label><Input type="number" value={editForm.salary_max} onChange={e => setEditForm(f => ({ ...f, salary_max: e.target.value }))} /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Exp Min (yrs)</Label><Input type="number" step="0.5" value={editForm.experience_min} onChange={e => setEditForm(f => ({ ...f, experience_min: e.target.value }))} /></div>
+                <div><Label>Exp Max (yrs)</Label><Input type="number" step="0.5" value={editForm.experience_max} onChange={e => setEditForm(f => ({ ...f, experience_max: e.target.value }))} /></div>
+              </div>
+              <div><Label>Required Skills</Label><Input value={editForm.required_skills} onChange={e => setEditForm(f => ({ ...f, required_skills: e.target.value }))} placeholder="React, Node.js, SQL..." /></div>
+              <div><Label>Description</Label><Textarea value={editForm.description} onChange={e => setEditForm(f => ({ ...f, description: e.target.value }))} rows={2} /></div>
+              <div><Label>Requirements</Label><Textarea value={editForm.requirements} onChange={e => setEditForm(f => ({ ...f, requirements: e.target.value }))} rows={2} /></div>
+              <div className="flex gap-2">
+                <Button onClick={handleUpdate} disabled={!editForm.title || update.isPending} className="flex-1">
+                  {update.isPending ? 'Saving...' : 'Save Changes'}
+                </Button>
+                <Button variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {opening.description && !editing && <p className="text-sm text-muted-foreground mt-3">{opening.description}</p>}
 
         <div className="mt-5 flex items-center justify-between">
           <h4 className="font-semibold text-sm">Candidates ({candidates.length})</h4>
