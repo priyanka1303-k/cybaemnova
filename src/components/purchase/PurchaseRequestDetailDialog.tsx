@@ -18,8 +18,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import AssignedUsersSection from '@/components/shared/AssignedUsersSection';
 import {
   FileText, CheckCircle2, Clock, AlertTriangle, User, Calendar,
-  ShoppingCart, ArrowRight, MessageSquare, Timer, Package, Store,
+  ShoppingCart, ArrowRight, MessageSquare, Timer, Package, Store, Pencil,
 } from 'lucide-react';
+import EditPurchaseRequestDialog from './EditPurchaseRequestDialog';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 
@@ -35,14 +36,24 @@ const getInitials = (name?: string) => {
 };
 
 const PurchaseRequestDetailDialog: React.FC<Props> = ({ request, open, onOpenChange }) => {
-  const { role } = useAuth();
+  const { user, role } = useAuth();
   const { approvalAction, useApprovalHistory } = usePurchaseRequests();
   const { activities } = usePurchaseActivities();
   const { data: approvalHistory = [], isLoading: historyLoading } = useApprovalHistory(request.id);
   const [comments, setComments] = useState('');
   const [tab, setTab] = useState('details');
+  const [showEdit, setShowEdit] = useState(false);
 
   const isManager = role === 'admin' || role === 'tenant_admin' || role === 'founder' || role === 'purchase_manager';
+  const isRequester = user?.id === request.requested_by;
+
+  // Determine if edit is possible
+  const canEdit = (() => {
+    if (['draft', 'requested', 'rejected'].includes(request.status)) return isRequester || isManager;
+    if (request.status === 'under_review') return isManager;
+    if (['approved', 'ordered'].includes(request.status)) return isManager;
+    return false;
+  })();
   const allowedTransitions = PR_ALLOWED_TRANSITIONS[request.status] || [];
 
   // Filter tasks linked to this PR
@@ -93,7 +104,7 @@ const PurchaseRequestDetailDialog: React.FC<Props> = ({ request, open, onOpenCha
               <div className="p-2 rounded-lg bg-primary/10">
                 <ShoppingCart className="w-5 h-5 text-primary" />
               </div>
-              <div className="flex-1">
+                <div className="flex-1">
                 <DialogTitle className="text-base">PR-{request.request_number}: {request.item_name}</DialogTitle>
                 <div className="flex items-center gap-2 mt-1 flex-wrap">
                   <Badge className={cn('text-[10px]', PR_STATUS_COLORS[request.status])}>{PR_STATUS_LABELS[request.status]}</Badge>
@@ -104,6 +115,11 @@ const PurchaseRequestDetailDialog: React.FC<Props> = ({ request, open, onOpenCha
                   {totalMins > 0 && <span className="text-xs text-muted-foreground">• {Math.floor(totalMins/60)}h {totalMins%60}m logged</span>}
                 </div>
               </div>
+              {canEdit && (
+                <Button variant="outline" size="sm" onClick={() => setShowEdit(true)} className="shrink-0">
+                  <Pencil className="w-3.5 h-3.5 mr-1" />Edit
+                </Button>
+              )}
             </div>
           </DialogHeader>
         </div>
@@ -354,6 +370,18 @@ const PurchaseRequestDetailDialog: React.FC<Props> = ({ request, open, onOpenCha
             </Tabs>
           </div>
         </ScrollArea>
+
+        <EditPurchaseRequestDialog
+          request={request}
+          open={showEdit}
+          onOpenChange={(v) => {
+            setShowEdit(v);
+            if (!v) {
+              // Close and reopen detail to refresh data
+              onOpenChange(false);
+            }
+          }}
+        />
       </DialogContent>
     </Dialog>
   );
