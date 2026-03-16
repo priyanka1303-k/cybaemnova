@@ -22,7 +22,7 @@ import {
 import {
   Plus, Briefcase, Users, UserCheck, Clock, Search, ChevronRight, Building2,
   MapPin, Calendar, Star, FileText, UserPlus, BarChart3, ClipboardCheck,
-  TrendingUp, AlertTriangle, CheckCircle2,
+  TrendingUp, AlertTriangle, CheckCircle2, Pencil,
 } from 'lucide-react';
 import { format, isToday, isThisMonth, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
