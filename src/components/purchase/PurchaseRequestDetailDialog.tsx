@@ -370,6 +370,18 @@ const PurchaseRequestDetailDialog: React.FC<Props> = ({ request, open, onOpenCha
             </Tabs>
           </div>
         </ScrollArea>
+
+        <EditPurchaseRequestDialog
+          request={request}
+          open={showEdit}
+          onOpenChange={(v) => {
+            setShowEdit(v);
+            if (!v) {
+              // Close and reopen detail to refresh data
+              onOpenChange(false);
+            }
+          }}
+        />
       </DialogContent>
     </Dialog>
   );
