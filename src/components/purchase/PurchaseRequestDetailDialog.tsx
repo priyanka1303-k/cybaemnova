@@ -36,14 +36,24 @@ const getInitials = (name?: string) => {
 };
 
 const PurchaseRequestDetailDialog: React.FC<Props> = ({ request, open, onOpenChange }) => {
-  const { role } = useAuth();
+  const { user, role } = useAuth();
   const { approvalAction, useApprovalHistory } = usePurchaseRequests();
   const { activities } = usePurchaseActivities();
   const { data: approvalHistory = [], isLoading: historyLoading } = useApprovalHistory(request.id);
   const [comments, setComments] = useState('');
   const [tab, setTab] = useState('details');
+  const [showEdit, setShowEdit] = useState(false);
 
   const isManager = role === 'admin' || role === 'tenant_admin' || role === 'founder' || role === 'purchase_manager';
+  const isRequester = user?.id === request.requested_by;
+
+  // Determine if edit is possible
+  const canEdit = (() => {
+    if (['draft', 'requested', 'rejected'].includes(request.status)) return isRequester || isManager;
+    if (request.status === 'under_review') return isManager;
+    if (['approved', 'ordered'].includes(request.status)) return isManager;
+    return false;
+  })();
   const allowedTransitions = PR_ALLOWED_TRANSITIONS[request.status] || [];
 
   // Filter tasks linked to this PR
