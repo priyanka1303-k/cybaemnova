@@ -344,6 +344,14 @@ const ROLE_DEFAULT_WIDGETS: Partial<Record<AppRole, string[]>> = {
   lead_partner: [
     'module_summary', 'total_leads', 'leads_submitted', 'recent_activity',
   ],
+  digital_marketing: [
+    'module_summary', 'focus_today', 'total_leads', 'overdue_tasks',
+    'target_progress', 'my_tasks', 'recent_activity',
+  ],
+  marketing_manager: [
+    'module_summary', 'focus_today', 'total_leads', 'overdue_tasks',
+    'target_progress', 'leads_pipeline', 'team_performance', 'my_tasks', 'recent_activity',
+  ],
 };
 
 export function getDefaultLayout(role: AppRole | null): DashboardLayout {
