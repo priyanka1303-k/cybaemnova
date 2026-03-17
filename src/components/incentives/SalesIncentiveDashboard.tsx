@@ -71,6 +71,9 @@ export const SalesIncentiveDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      {/* Wallet Overview */}
+      <IncentiveWalletCard />
+
       {/* Summary Cards */}
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
