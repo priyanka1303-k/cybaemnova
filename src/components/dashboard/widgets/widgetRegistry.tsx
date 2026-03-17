@@ -52,7 +52,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: ModuleSummaryWidget,
     defaultSize: { w: 12, h: 6 },
     minSize: { w: 8, h: 4 },
-    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'delivery', 'delivery_manager', 'project_manager', 'lead_partner', 'accounts'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'delivery', 'delivery_manager', 'project_manager', 'lead_partner', 'accounts', 'digital_marketing', 'marketing_manager'],
     category: 'productivity',
   },
   {
