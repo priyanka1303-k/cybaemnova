@@ -92,10 +92,38 @@ const Incentives: React.FC = () => {
   }, [teamRecords, periodRecords]);
 
   const historyRecords = useMemo(() => {
-    return [...teamRecords, ...periodRecords]
+    // Combine team records, period records, AND enterprise calculations
+    const enterpriseCalcs = calculations.map(c => ({
+      id: c.id,
+      type: 'Enterprise' as const,
+      period_start: c.period_start,
+      period_end: c.period_end,
+      amount: c.total_incentive,
+      status: c.status,
+      created_at: c.created_at,
+    }));
+    const teamMapped = teamRecords.map(r => ({
+      id: r.id,
+      type: 'Team Bonus' as const,
+      period_start: r.period_start,
+      period_end: r.period_end,
+      amount: r.total_incentive,
+      status: r.payout_status,
+      created_at: r.created_at,
+    }));
+    const periodMapped = periodRecords.map(r => ({
+      id: r.id,
+      type: 'Period Bonus' as const,
+      period_start: r.period_start,
+      period_end: r.period_end,
+      amount: r.incentive_amount,
+      status: r.payout_status,
+      created_at: r.created_at,
+    }));
+    return [...enterpriseCalcs, ...teamMapped, ...periodMapped]
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-      .slice(0, 10);
-  }, [teamRecords, periodRecords]);
+      .slice(0, 20);
+  }, [teamRecords, periodRecords, calculations]);
 
   return (
     <MainLayout allowedRoles={['admin', 'sales_executive', 'sales_manager', 'branch_manager', 'digital_marketing', 'founder']}>
