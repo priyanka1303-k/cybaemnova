@@ -74,6 +74,34 @@ export const useLeads = () => {
         return data;
       }
 
+      // Marketing roles: only leads assigned via lead_assignments
+      if (role === 'digital_marketing' || role === 'marketing_manager') {
+        const { data: assignedRows } = await supabase
+          .from('lead_assignments')
+          .select('lead_id')
+          .eq('user_id', userData.user.id);
+
+        const assignedLeadIds = (assignedRows || []).map((r: any) => r.lead_id);
+
+        let query = supabase
+          .from('leads')
+          .select('*')
+          .eq('is_archived', false)
+          .order('created_at', { ascending: false });
+
+        if (assignedLeadIds.length > 0) {
+          query = query.or(
+            `created_by_user_id.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
+          );
+        } else {
+          query = query.eq('created_by_user_id', userData.user.id);
+        }
+
+        const { data, error } = await query;
+        if (error) throw error;
+        return data;
+      }
+
       // Admin / branch_manager: see all leads
       const { data, error } = await supabase
         .from('leads')
