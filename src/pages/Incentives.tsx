@@ -264,6 +264,14 @@ const Incentives: React.FC = () => {
                   <FileSpreadsheet className="h-4 w-4" />
                   Export
                 </TabsTrigger>
+                <TabsTrigger value="distribution" className="flex items-center gap-2">
+                  <Users className="h-4 w-4" />
+                  Distribution
+                </TabsTrigger>
+                <TabsTrigger value="penalties" className="flex items-center gap-2">
+                  <Megaphone className="h-4 w-4" />
+                  Penalties
+                </TabsTrigger>
               </>
             )}
             <TabsTrigger value="leaderboards" className="flex items-center gap-2">
