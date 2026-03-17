@@ -12437,6 +12437,107 @@ export type Database = {
           },
         ]
       }
+      marketing_campaigns: {
+        Row: {
+          budget: number | null
+          campaign_name: string
+          campaign_owner: string | null
+          channel: string
+          conversion_rate: number | null
+          cost_per_lead: number | null
+          created_at: string
+          created_by: string | null
+          deals_converted: number | null
+          description: string | null
+          end_date: string | null
+          id: string
+          leads_generated: number | null
+          prospects_created: number | null
+          spent: number | null
+          start_date: string | null
+          status: string
+          tags: string[] | null
+          target_audience: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          budget?: number | null
+          campaign_name: string
+          campaign_owner?: string | null
+          channel?: string
+          conversion_rate?: number | null
+          cost_per_lead?: number | null
+          created_at?: string
+          created_by?: string | null
+          deals_converted?: number | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          leads_generated?: number | null
+          prospects_created?: number | null
+          spent?: number | null
+          start_date?: string | null
+          status?: string
+          tags?: string[] | null
+          target_audience?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          budget?: number | null
+          campaign_name?: string
+          campaign_owner?: string | null
+          channel?: string
+          conversion_rate?: number | null
+          cost_per_lead?: number | null
+          created_at?: string
+          created_by?: string | null
+          deals_converted?: number | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          leads_generated?: number | null
+          prospects_created?: number | null
+          spent?: number | null
+          start_date?: string | null
+          status?: string
+          tags?: string[] | null
+          target_audience?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_campaigns_campaign_owner_fkey"
+            columns: ["campaign_owner"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "marketing_campaigns_campaign_owner_fkey"
+            columns: ["campaign_owner"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketing_campaigns_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "marketing_campaigns_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       message_templates: {
         Row: {
           created_at: string
