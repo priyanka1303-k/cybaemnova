@@ -102,13 +102,44 @@ export const useLeads = () => {
         return data;
       }
 
-      // Admin / branch_manager: see all leads
-      const { data, error } = await supabase
+      // Admin / branch_manager / tenant_admin / founder / sales_manager: see all leads
+      const adminRoles = ['admin', 'branch_manager', 'tenant_admin', 'founder', 'super_admin', 'sales_manager'];
+      if (adminRoles.includes(role as string)) {
+        const { data, error } = await supabase
+          .from('leads')
+          .select('*')
+          .eq('is_archived', false)
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        return data;
+      }
+
+      // All other roles: only leads they created or are assigned to
+      const { data: assignedRows } = await supabase
+        .from('lead_assignments')
+        .select('lead_id')
+        .eq('user_id', userData.user.id);
+
+      const assignedLeadIds = (assignedRows || []).map((r: any) => r.lead_id);
+
+      let fallbackQuery = supabase
         .from('leads')
         .select('*')
         .eq('is_archived', false)
         .order('created_at', { ascending: false });
 
+      if (assignedLeadIds.length > 0) {
+        fallbackQuery = fallbackQuery.or(
+          `created_by_user_id.eq.${userData.user.id},sales_executive_id.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
+        );
+      } else {
+        fallbackQuery = fallbackQuery.or(
+          `created_by_user_id.eq.${userData.user.id},sales_executive_id.eq.${userData.user.id}`
+        );
+      }
+
+      const { data, error } = await fallbackQuery;
       if (error) throw error;
       return data;
     },
