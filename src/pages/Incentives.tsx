@@ -38,6 +38,8 @@ const RevenueVsIncentiveReport = lazy(() => import('@/components/incentives/Reve
 const BranchPerformanceComparison = lazy(() => import('@/components/incentives/BranchPerformanceComparison'));
 const IncentiveSimulator = lazy(() => import('@/components/incentives/IncentiveSimulator'));
 const IncentiveExport = lazy(() => import('@/components/incentives/IncentiveExport'));
+const IncentiveDistributionView = lazy(() => import('@/components/incentives/IncentiveDistributionView'));
+const PenaltyManager = lazy(() => import('@/components/incentives/PenaltyManager'));
 
 const TabSkeleton = () => (
   <div className="space-y-4">
