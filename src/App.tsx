@@ -189,8 +189,10 @@ const App = () => (
                      <Route path="/marketing-dashboard" element={<DigitalMarketingDashboard />} />
                      <Route path="/marketing" element={<MarketingModule />} />
                      <Route path="/marketing/campaigns" element={<MarketingModule />} />
+                     <Route path="/marketing/leads" element={<MarketingModule />} />
                      <Route path="/marketing/tasks" element={<MarketingModule />} />
                      <Route path="/marketing/time-tracking" element={<MarketingModule />} />
+                     <Route path="/marketing/reports" element={<MarketingModule />} />
                      <Route path="/hr" element={<HRModule />} />
                      <Route path="/hr/openings" element={<HRModule />} />
                      <Route path="/hr/candidates" element={<HRModule />} />

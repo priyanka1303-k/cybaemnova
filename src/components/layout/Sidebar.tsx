@@ -34,7 +34,7 @@ interface NavGroup {
 
 const navGroups: NavGroup[] = [
   {
-    label: 'Sales',
+    label: 'Sales & Marketing',
     icon: TrendingUp,
     items: [
       { path: '/prospect-intelligence', label: 'Prospects Hub', icon: Brain, moduleKey: 'calling_tracker' },
@@ -46,16 +46,12 @@ const navGroups: NavGroup[] = [
       { path: '/sales/quotation-workflow', label: 'Quotation Workflow', icon: FileText, moduleKey: 'leads' },
       { path: '/performance', label: 'Leaderboard', icon: TrendingUp, moduleKey: 'targets' },
       { path: '/incentives', label: 'Incentives', icon: Award, moduleKey: 'incentives' },
-    ],
-  },
-  {
-    label: 'Marketing',
-    icon: Megaphone,
-    items: [
-      { path: '/marketing', label: 'Dashboard', icon: BarChart3, moduleKey: 'marketing' },
+      { path: '/marketing', label: 'Marketing Hub', icon: Megaphone, moduleKey: 'marketing' },
       { path: '/marketing/campaigns', label: 'Campaigns', icon: Megaphone, moduleKey: 'marketing' },
-      { path: '/marketing/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'marketing' },
-      { path: '/marketing/time-tracking', label: 'Time Tracking', icon: Clock, moduleKey: 'marketing' },
+      { path: '/marketing/leads', label: 'Marketing Leads', icon: Users, moduleKey: 'marketing' },
+      { path: '/marketing/tasks', label: 'Marketing Tasks', icon: CheckSquare, moduleKey: 'marketing' },
+      { path: '/marketing/time-tracking', label: 'Marketing Time', icon: Clock, moduleKey: 'marketing' },
+      { path: '/marketing/reports', label: 'Marketing Reports', icon: BarChart3, moduleKey: 'marketing' },
     ],
   },
   {
@@ -156,8 +152,8 @@ const defaultNavByRole: Record<string, string[]> = {
   finance: ['/dashboard', '/my-tasks', '/my-time-tracker', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
   finance_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
   accounts_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/closures', '/incentives', '/clients', '/team-directory', '/billing'],
-  digital_marketing: ['/dashboard', '/my-tasks', '/my-time-tracker', '/leads', '/prospect-intelligence', '/marketing', '/marketing/campaigns', '/marketing/tasks', '/marketing/time-tracking', '/reports', '/team-directory', '/ai-prospects'],
-  marketing_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/leads', '/prospect-intelligence', '/marketing', '/marketing/campaigns', '/marketing/tasks', '/marketing/time-tracking', '/reports', '/team-directory', '/ai-prospects'],
+  digital_marketing: ['/dashboard', '/my-tasks', '/my-time-tracker', '/leads', '/prospect-intelligence', '/marketing', '/marketing/campaigns', '/marketing/leads', '/marketing/tasks', '/marketing/time-tracking', '/marketing/reports', '/reports', '/team-directory', '/ai-prospects'],
+  marketing_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/leads', '/prospect-intelligence', '/marketing', '/marketing/campaigns', '/marketing/leads', '/marketing/tasks', '/marketing/time-tracking', '/marketing/reports', '/reports', '/team-directory', '/ai-prospects'],
   support_itsm: ['/dashboard', '/my-tasks', '/my-time-tracker', '/support', '/tasks', '/clients', '/delivery', '/projects', '/team-directory'],
   hr_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline', '/hr/activities', '/time-tracking', '/team-directory'],
   purchase_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/purchase/tasks', '/purchase/time-tracking', '/time-tracking', '/team-directory'],
