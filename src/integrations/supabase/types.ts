@@ -12704,6 +12704,150 @@ export type Database = {
           },
         ]
       }
+      marketing_lead_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          marketing_lead_id: string
+          metadata: Json | null
+          score_impact: number
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_type: string
+          id?: string
+          marketing_lead_id: string
+          metadata?: Json | null
+          score_impact?: number
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          marketing_lead_id?: string
+          metadata?: Json | null
+          score_impact?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_lead_events_marketing_lead_id_fkey"
+            columns: ["marketing_lead_id"]
+            isOneToOne: false
+            referencedRelation: "marketing_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketing_lead_events_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketing_leads: {
+        Row: {
+          assigned_to: string | null
+          campaign_id: string | null
+          company_name: string | null
+          converted_at: string | null
+          converted_by: string | null
+          converted_to_lead_id: string | null
+          created_at: string
+          created_by: string | null
+          designation: string | null
+          email: string | null
+          id: string
+          lead_name: string
+          lead_score: number
+          lead_source: string
+          notes: string | null
+          phone: string | null
+          score_breakdown: Json | null
+          status: string
+          tenant_id: string
+          updated_at: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }
+        Insert: {
+          assigned_to?: string | null
+          campaign_id?: string | null
+          company_name?: string | null
+          converted_at?: string | null
+          converted_by?: string | null
+          converted_to_lead_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          designation?: string | null
+          email?: string | null
+          id?: string
+          lead_name: string
+          lead_score?: number
+          lead_source?: string
+          notes?: string | null
+          phone?: string | null
+          score_breakdown?: Json | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          campaign_id?: string | null
+          company_name?: string | null
+          converted_at?: string | null
+          converted_by?: string | null
+          converted_to_lead_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          designation?: string | null
+          email?: string | null
+          id?: string
+          lead_name?: string
+          lead_score?: number
+          lead_source?: string
+          notes?: string | null
+          phone?: string | null
+          score_breakdown?: Json | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_leads_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "marketing_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketing_leads_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       message_templates: {
         Row: {
           created_at: string
