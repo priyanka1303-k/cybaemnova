@@ -89,7 +89,7 @@ export const PenaltyManager: React.FC = () => {
     },
   });
 
-  const getUserName = (uid: string) => users.find(u => u.id === uid)?.name || uid.slice(0, 8);
+  const getUserName = (uid: string) => users.find(u => u.id === uid)?.full_name || uid.slice(0, 8);
 
   return (
     <Card>
