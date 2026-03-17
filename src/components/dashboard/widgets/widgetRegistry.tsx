@@ -62,7 +62,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: FocusTodayWidgetWrapper,
     defaultSize: { w: 12, h: 5 },
     minSize: { w: 6, h: 3 },
-    allowedRoles: ['admin', 'tenant_admin', 'sales_executive', 'sales_manager', 'delivery', 'founder'],
+    allowedRoles: ['admin', 'tenant_admin', 'sales_executive', 'sales_manager', 'delivery', 'founder', 'digital_marketing', 'marketing_manager'],
     category: 'productivity',
   },
   {
