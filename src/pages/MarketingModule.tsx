@@ -2,13 +2,17 @@ import React from 'react';
 import { useLocation } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Megaphone, BarChart3, FolderKanban, CheckSquare, Clock, Users, PieChart } from 'lucide-react';
+import { Megaphone, BarChart3, FolderKanban, CheckSquare, Clock, Users, PieChart, Zap, Workflow, Globe } from 'lucide-react';
 import CampaignList from '@/components/marketing/CampaignList';
 
 const MarketingDashboardContent = React.lazy(() => import('@/components/marketing/MarketingDashboardContent'));
 const MarketingLeadsList = React.lazy(() => import('@/components/marketing/MarketingLeadsList'));
+const MarketingLeadScoring = React.lazy(() => import('@/components/marketing/MarketingLeadScoring'));
+const MarketingLeadNurturing = React.lazy(() => import('@/components/marketing/MarketingLeadNurturing'));
+const MarketingLeadSources = React.lazy(() => import('@/components/marketing/MarketingLeadSources'));
 const MarketingTasksPlaceholder = React.lazy(() => import('@/components/marketing/MarketingTasks'));
 const MarketingTimeTracking = React.lazy(() => import('@/components/marketing/MarketingTimeTracking'));
+const MarketingCampaignAnalytics = React.lazy(() => import('@/components/marketing/MarketingCampaignAnalytics'));
 const MarketingReports = React.lazy(() => import('@/components/marketing/MarketingReports'));
 
 const Loading = () => <div className="py-8 text-center text-muted-foreground">Loading...</div>;
@@ -17,13 +21,14 @@ const tabFromPath: Record<string, string> = {
   '/marketing': 'dashboard',
   '/marketing/campaigns': 'campaigns',
   '/marketing/leads': 'leads',
+  '/marketing/lead-scoring': 'lead-scoring',
+  '/marketing/lead-nurturing': 'lead-nurturing',
+  '/marketing/lead-sources': 'lead-sources',
   '/marketing/tasks': 'tasks',
   '/marketing/time-tracking': 'time-tracking',
+  '/marketing/analytics': 'analytics',
   '/marketing/reports': 'reports',
 };
-
-// Support direct navigation from sidebar to specific tabs
-
 
 const MarketingModule: React.FC = () => {
   const location = useLocation();
@@ -51,49 +56,58 @@ const MarketingModule: React.FC = () => {
             <TabsTrigger value="leads" className="gap-1.5">
               <Users className="w-4 h-4" /> Leads
             </TabsTrigger>
+            <TabsTrigger value="lead-scoring" className="gap-1.5">
+              <Zap className="w-4 h-4" /> Lead Scoring
+            </TabsTrigger>
+            <TabsTrigger value="lead-nurturing" className="gap-1.5">
+              <Workflow className="w-4 h-4" /> Nurturing
+            </TabsTrigger>
+            <TabsTrigger value="lead-sources" className="gap-1.5">
+              <Globe className="w-4 h-4" /> Lead Sources
+            </TabsTrigger>
             <TabsTrigger value="tasks" className="gap-1.5">
               <CheckSquare className="w-4 h-4" /> Tasks
             </TabsTrigger>
             <TabsTrigger value="time-tracking" className="gap-1.5">
               <Clock className="w-4 h-4" /> Time Tracking
             </TabsTrigger>
+            <TabsTrigger value="analytics" className="gap-1.5">
+              <PieChart className="w-4 h-4" /> Analytics
+            </TabsTrigger>
             <TabsTrigger value="reports" className="gap-1.5">
-              <PieChart className="w-4 h-4" /> Reports
+              <BarChart3 className="w-4 h-4" /> Reports
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="dashboard">
-            <React.Suspense fallback={<Loading />}>
-              <MarketingDashboardContent />
-            </React.Suspense>
+            <React.Suspense fallback={<Loading />}><MarketingDashboardContent /></React.Suspense>
           </TabsContent>
-
           <TabsContent value="campaigns">
             <CampaignList />
           </TabsContent>
-
           <TabsContent value="leads">
-            <React.Suspense fallback={<Loading />}>
-              <MarketingLeadsList />
-            </React.Suspense>
+            <React.Suspense fallback={<Loading />}><MarketingLeadsList /></React.Suspense>
           </TabsContent>
-
+          <TabsContent value="lead-scoring">
+            <React.Suspense fallback={<Loading />}><MarketingLeadScoring /></React.Suspense>
+          </TabsContent>
+          <TabsContent value="lead-nurturing">
+            <React.Suspense fallback={<Loading />}><MarketingLeadNurturing /></React.Suspense>
+          </TabsContent>
+          <TabsContent value="lead-sources">
+            <React.Suspense fallback={<Loading />}><MarketingLeadSources /></React.Suspense>
+          </TabsContent>
           <TabsContent value="tasks">
-            <React.Suspense fallback={<Loading />}>
-              <MarketingTasksPlaceholder />
-            </React.Suspense>
+            <React.Suspense fallback={<Loading />}><MarketingTasksPlaceholder /></React.Suspense>
           </TabsContent>
-
           <TabsContent value="time-tracking">
-            <React.Suspense fallback={<Loading />}>
-              <MarketingTimeTracking />
-            </React.Suspense>
+            <React.Suspense fallback={<Loading />}><MarketingTimeTracking /></React.Suspense>
           </TabsContent>
-
+          <TabsContent value="analytics">
+            <React.Suspense fallback={<Loading />}><MarketingCampaignAnalytics /></React.Suspense>
+          </TabsContent>
           <TabsContent value="reports">
-            <React.Suspense fallback={<Loading />}>
-              <MarketingReports />
-            </React.Suspense>
+            <React.Suspense fallback={<Loading />}><MarketingReports /></React.Suspense>
           </TabsContent>
         </Tabs>
       </div>
