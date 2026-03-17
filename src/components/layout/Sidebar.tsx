@@ -34,7 +34,7 @@ interface NavGroup {
 
 const navGroups: NavGroup[] = [
   {
-    label: 'Sales',
+    label: 'Sales & Marketing',
     icon: TrendingUp,
     items: [
       { path: '/prospect-intelligence', label: 'Prospects Hub', icon: Brain, moduleKey: 'calling_tracker' },
@@ -46,16 +46,12 @@ const navGroups: NavGroup[] = [
       { path: '/sales/quotation-workflow', label: 'Quotation Workflow', icon: FileText, moduleKey: 'leads' },
       { path: '/performance', label: 'Leaderboard', icon: TrendingUp, moduleKey: 'targets' },
       { path: '/incentives', label: 'Incentives', icon: Award, moduleKey: 'incentives' },
-    ],
-  },
-  {
-    label: 'Marketing',
-    icon: Megaphone,
-    items: [
-      { path: '/marketing', label: 'Dashboard', icon: BarChart3, moduleKey: 'marketing' },
+      { path: '/marketing', label: 'Marketing Hub', icon: Megaphone, moduleKey: 'marketing' },
       { path: '/marketing/campaigns', label: 'Campaigns', icon: Megaphone, moduleKey: 'marketing' },
-      { path: '/marketing/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'marketing' },
-      { path: '/marketing/time-tracking', label: 'Time Tracking', icon: Clock, moduleKey: 'marketing' },
+      { path: '/marketing/leads', label: 'Marketing Leads', icon: Users, moduleKey: 'marketing' },
+      { path: '/marketing/tasks', label: 'Marketing Tasks', icon: CheckSquare, moduleKey: 'marketing' },
+      { path: '/marketing/time-tracking', label: 'Marketing Time', icon: Clock, moduleKey: 'marketing' },
+      { path: '/marketing/reports', label: 'Marketing Reports', icon: BarChart3, moduleKey: 'marketing' },
     ],
   },
   {
