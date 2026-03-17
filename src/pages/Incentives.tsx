@@ -341,26 +341,18 @@ const Incentives: React.FC = () => {
           )}
 
           {/* Leaderboards Tab */}
-          {isFeatureEnabled('leaderboards_enabled') && (
-            <TabsContent value="leaderboards">
-              {activeTab === 'leaderboards' && (
-                <Suspense fallback={<TabSkeleton />}>
-                  <Leaderboards />
-                </Suspense>
-              )}
-            </TabsContent>
-          )}
+          <TabsContent value="leaderboards">
+            <Suspense fallback={<TabSkeleton />}>
+              <Leaderboards />
+            </Suspense>
+          </TabsContent>
 
           {/* Badges Tab */}
-          {isFeatureEnabled('badges_enabled') && (
-            <TabsContent value="badges">
-              {activeTab === 'badges' && (
-                <Suspense fallback={<TabSkeleton />}>
-                  <UserBadgesCard />
-                </Suspense>
-              )}
-            </TabsContent>
-          )}
+          <TabsContent value="badges">
+            <Suspense fallback={<TabSkeleton />}>
+              <UserBadgesCard />
+            </Suspense>
+          </TabsContent>
 
           {/* History Tab */}
           <TabsContent value="history">
