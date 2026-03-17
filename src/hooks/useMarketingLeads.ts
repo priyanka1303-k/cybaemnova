@@ -178,17 +178,17 @@ export const useMarketingLeads = () => {
         .eq('id', user!.id)
         .single();
 
-      // Create sales lead
+      // Create sales lead with correct column names
       const { data: salesLead, error: leadError } = await supabase
         .from('leads')
         .insert([{
           tenant_id: profile?.tenant_id,
-          client_name: lead.lead_name,
-          client_email: lead.email || '',
-          client_phone: lead.phone || '',
-          company_name: lead.company_name || '',
-          designation: lead.designation || '',
+          contact_person: lead.lead_name,
+          email: lead.email || '',
+          mobile: lead.phone || '',
+          business_name: lead.company_name || '',
           lead_source: lead.lead_source,
+          campaign_name: lead.campaign_id ? (lead.campaign?.campaign_name || '') : '',
           call_status: 'new',
           is_archived: false,
           is_converted: false,
