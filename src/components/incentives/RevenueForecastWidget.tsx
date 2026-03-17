@@ -76,10 +76,27 @@ const RevenueForecastWidget: React.FC = () => {
       deals: 0,
     });
 
-    // Estimated incentive (rough: 5% of revenue above target)
-    const projectedIncentive = projectedRevenue > totalTarget && totalTarget > 0
-      ? (projectedRevenue - totalTarget) * 0.05
-      : 0;
+    // Estimated incentive based on plan slabs if available, otherwise use reasonable estimate
+    let projectedIncentive = 0;
+    const activeTarget = targets.find(t => 
+      new Date(t.target_start_date) >= currentMonthStart && 
+      new Date(t.target_start_date) <= currentMonthEnd && 
+      t.target_type === 'revenue' && t.is_active
+    );
+    
+    if (activeTarget && totalTarget > 0) {
+      const projectedPctOfTarget = (projectedRevenue / totalTarget) * 100;
+      // Tiered estimate: 0% below 80%, 3% at 80-100%, 5% at 100-120%, 8% above 120%
+      if (projectedPctOfTarget >= 120) {
+        projectedIncentive = projectedRevenue * 0.08;
+      } else if (projectedPctOfTarget >= 100) {
+        projectedIncentive = projectedRevenue * 0.05;
+      } else if (projectedPctOfTarget >= 80) {
+        projectedIncentive = projectedRevenue * 0.03;
+      }
+    } else if (projectedRevenue > totalTarget && totalTarget > 0) {
+      projectedIncentive = (projectedRevenue - totalTarget) * 0.05;
+    }
 
     return {
       currentMonthRevenue,
