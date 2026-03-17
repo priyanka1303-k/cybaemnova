@@ -122,7 +122,17 @@ export const useMarketingLeads = () => {
         .single();
       if (error) throw error;
 
-      // 2. Auto-sync to Sales leads table
+      // 2. Auto-sync to Sales leads table — resolve campaign name if linked
+      let campaignName = '';
+      if (lead.campaign_id) {
+        const { data: camp } = await (supabase as any)
+          .from('marketing_campaigns')
+          .select('campaign_name')
+          .eq('id', lead.campaign_id)
+          .single();
+        campaignName = camp?.campaign_name || '';
+      }
+
       try {
         await supabase
           .from('leads')
@@ -134,7 +144,7 @@ export const useMarketingLeads = () => {
             business_name: lead.company_name || '',
             designation: lead.designation || '',
             lead_source: lead.lead_source || 'website',
-            campaign_name: lead.campaign_id ? '' : '',
+            campaign_name: campaignName,
             source_channel_detail: `Auto-synced from Marketing Lead #${data.id?.slice(0, 8)}`,
             call_status: 'new',
             is_archived: false,
