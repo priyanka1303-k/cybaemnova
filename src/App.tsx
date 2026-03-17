@@ -190,8 +190,12 @@ const App = () => (
                      <Route path="/marketing" element={<MarketingModule />} />
                      <Route path="/marketing/campaigns" element={<MarketingModule />} />
                      <Route path="/marketing/leads" element={<MarketingModule />} />
+                     <Route path="/marketing/lead-scoring" element={<MarketingModule />} />
+                     <Route path="/marketing/lead-nurturing" element={<MarketingModule />} />
+                     <Route path="/marketing/lead-sources" element={<MarketingModule />} />
                      <Route path="/marketing/tasks" element={<MarketingModule />} />
                      <Route path="/marketing/time-tracking" element={<MarketingModule />} />
+                     <Route path="/marketing/analytics" element={<MarketingModule />} />
                      <Route path="/marketing/reports" element={<MarketingModule />} />
                      <Route path="/hr" element={<HRModule />} />
                      <Route path="/hr/openings" element={<HRModule />} />
