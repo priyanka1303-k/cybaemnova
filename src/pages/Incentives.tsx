@@ -371,6 +371,18 @@ const Incentives: React.FC = () => {
                   <IncentiveExport />
                 </Suspense>
               </TabsContent>
+
+              <TabsContent value="distribution">
+                <Suspense fallback={<TabSkeleton />}>
+                  <IncentiveDistributionView />
+                </Suspense>
+              </TabsContent>
+
+              <TabsContent value="penalties">
+                <Suspense fallback={<TabSkeleton />}>
+                  <PenaltyManager />
+                </Suspense>
+              </TabsContent>
             </>
           )}
 
