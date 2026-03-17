@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Megaphone, BarChart3, FolderKanban, CheckSquare, Clock, Users, PieChart, Zap, Workflow, Globe } from 'lucide-react';
@@ -30,9 +30,21 @@ const tabFromPath: Record<string, string> = {
   '/marketing/reports': 'reports',
 };
 
+const pathFromTab: Record<string, string> = Object.fromEntries(
+  Object.entries(tabFromPath).map(([path, tab]) => [tab, path])
+);
+
 const MarketingModule: React.FC = () => {
   const location = useLocation();
-  const defaultTab = tabFromPath[location.pathname] || 'dashboard';
+  const navigate = useNavigate();
+  const activeTab = tabFromPath[location.pathname] || 'dashboard';
+
+  const handleTabChange = (tab: string) => {
+    const path = pathFromTab[tab];
+    if (path && path !== location.pathname) {
+      navigate(path);
+    }
+  };
 
   return (
     <MainLayout>
@@ -45,7 +57,7 @@ const MarketingModule: React.FC = () => {
           <p className="text-muted-foreground text-sm">Campaign management, lead generation, scoring & analytics</p>
         </div>
 
-        <Tabs defaultValue={defaultTab} className="space-y-4">
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
           <TabsList className="flex-wrap h-auto gap-1">
             <TabsTrigger value="dashboard" className="gap-1.5">
               <BarChart3 className="w-4 h-4" /> Dashboard
