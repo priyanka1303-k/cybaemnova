@@ -95,7 +95,7 @@ export const SalesIncentiveDashboard: React.FC = () => {
               {formatCurrency(userSummary?.total_incentive || currentPeriodStats.totalEarned)}
             </div>
             <p className="text-xs text-muted-foreground">
-              {userSummary?.deals_count || 0} deals closed
+              {userSummary?.deals_count || currentPeriodStats.records.length} deals closed
             </p>
           </CardContent>
         </Card>

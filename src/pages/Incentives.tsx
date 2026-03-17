@@ -92,10 +92,38 @@ const Incentives: React.FC = () => {
   }, [teamRecords, periodRecords]);
 
   const historyRecords = useMemo(() => {
-    return [...teamRecords, ...periodRecords]
+    // Combine team records, period records, AND enterprise calculations
+    const enterpriseCalcs = calculations.map(c => ({
+      id: c.id,
+      type: 'Enterprise' as const,
+      period_start: c.period_start,
+      period_end: c.period_end,
+      amount: c.total_incentive,
+      status: c.status,
+      created_at: c.created_at,
+    }));
+    const teamMapped = teamRecords.map(r => ({
+      id: r.id,
+      type: 'Team Bonus' as const,
+      period_start: r.period_start,
+      period_end: r.period_end,
+      amount: r.total_incentive,
+      status: r.payout_status,
+      created_at: r.created_at,
+    }));
+    const periodMapped = periodRecords.map(r => ({
+      id: r.id,
+      type: 'Period Bonus' as const,
+      period_start: r.period_start,
+      period_end: r.period_end,
+      amount: r.incentive_amount,
+      status: r.payout_status,
+      created_at: r.created_at,
+    }));
+    return [...enterpriseCalcs, ...teamMapped, ...periodMapped]
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-      .slice(0, 10);
-  }, [teamRecords, periodRecords]);
+      .slice(0, 20);
+  }, [teamRecords, periodRecords, calculations]);
 
   return (
     <MainLayout allowedRoles={['admin', 'sales_executive', 'sales_manager', 'branch_manager', 'digital_marketing', 'founder']}>
@@ -236,18 +264,14 @@ const Incentives: React.FC = () => {
                 </TabsTrigger>
               </>
             )}
-            {isFeatureEnabled('leaderboards_enabled') && (
-              <TabsTrigger value="leaderboards" className="flex items-center gap-2">
-                <Trophy className="h-4 w-4" />
-                Leaderboards
-              </TabsTrigger>
-            )}
-            {isFeatureEnabled('badges_enabled') && (
-              <TabsTrigger value="badges" className="flex items-center gap-2">
-                <Medal className="h-4 w-4" />
-                Badges
-              </TabsTrigger>
-            )}
+            <TabsTrigger value="leaderboards" className="flex items-center gap-2">
+              <Trophy className="h-4 w-4" />
+              Leaderboards
+            </TabsTrigger>
+            <TabsTrigger value="badges" className="flex items-center gap-2">
+              <Medal className="h-4 w-4" />
+              Badges
+            </TabsTrigger>
             <TabsTrigger value="history" className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4" />
               History
@@ -341,33 +365,25 @@ const Incentives: React.FC = () => {
           )}
 
           {/* Leaderboards Tab */}
-          {isFeatureEnabled('leaderboards_enabled') && (
-            <TabsContent value="leaderboards">
-              {activeTab === 'leaderboards' && (
-                <Suspense fallback={<TabSkeleton />}>
-                  <Leaderboards />
-                </Suspense>
-              )}
-            </TabsContent>
-          )}
+          <TabsContent value="leaderboards">
+            <Suspense fallback={<TabSkeleton />}>
+              <Leaderboards />
+            </Suspense>
+          </TabsContent>
 
           {/* Badges Tab */}
-          {isFeatureEnabled('badges_enabled') && (
-            <TabsContent value="badges">
-              {activeTab === 'badges' && (
-                <Suspense fallback={<TabSkeleton />}>
-                  <UserBadgesCard />
-                </Suspense>
-              )}
-            </TabsContent>
-          )}
+          <TabsContent value="badges">
+            <Suspense fallback={<TabSkeleton />}>
+              <UserBadgesCard />
+            </Suspense>
+          </TabsContent>
 
           {/* History Tab */}
           <TabsContent value="history">
             <Card>
               <CardHeader>
                 <CardTitle>Incentive Payout History</CardTitle>
-                <CardDescription>Recent incentive calculations and payouts (last 10)</CardDescription>
+                <CardDescription>Recent incentive calculations and payouts (last 20)</CardDescription>
               </CardHeader>
               <CardContent>
                 <Table>
@@ -381,33 +397,27 @@ const Incentives: React.FC = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {historyRecords.map(record => {
-                      const isTeamRecord = 'team_id' in record;
-                      const amount = isTeamRecord 
-                        ? (record as typeof teamRecords[0]).total_incentive 
-                        : (record as typeof periodRecords[0]).incentive_amount;
-                      return (
-                        <TableRow key={record.id}>
-                          <TableCell>{isTeamRecord ? 'Team Bonus' : 'Period Bonus'}</TableCell>
-                          <TableCell>
-                            {new Date(record.period_start).toLocaleDateString()} - {new Date(record.period_end).toLocaleDateString()}
-                          </TableCell>
-                          <TableCell className="font-medium">{formatCurrency(amount)}</TableCell>
-                          <TableCell>
-                            <Badge variant={record.payout_status === 'paid' ? 'default' : record.payout_status === 'approved' ? 'secondary' : 'outline'}>
-                              {record.payout_status}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-muted-foreground">
-                            {new Date(record.created_at).toLocaleDateString()}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
+                    {historyRecords.map(record => (
+                      <TableRow key={record.id}>
+                        <TableCell>{record.type}</TableCell>
+                        <TableCell>
+                          {new Date(record.period_start).toLocaleDateString()} - {new Date(record.period_end).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="font-medium">{formatCurrency(record.amount)}</TableCell>
+                        <TableCell>
+                          <Badge variant={record.status === 'paid' || record.status === 'admin_approved' ? 'default' : record.status === 'approved' || record.status === 'branch_approved' ? 'secondary' : record.status === 'rejected' ? 'destructive' : 'outline'}>
+                            {record.status.replace('_', ' ')}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {new Date(record.created_at).toLocaleDateString()}
+                        </TableCell>
+                      </TableRow>
+                    ))}
                     {historyRecords.length === 0 && (
                       <TableRow>
                         <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
-                          No incentive records yet
+                          No incentive records yet. Close deals to start earning!
                         </TableCell>
                       </TableRow>
                     )}
