@@ -108,21 +108,63 @@ export const useMarketingLeads = () => {
         .eq('id', user!.id)
         .single();
 
+      const tenantId = profile?.tenant_id;
+
+      // 1. Create marketing lead
       const { data, error } = await (supabase as any)
         .from('marketing_leads')
         .insert([{
           ...lead,
-          tenant_id: profile?.tenant_id,
+          tenant_id: tenantId,
           created_by: user!.id,
         }])
         .select()
         .single();
       if (error) throw error;
+
+      // 2. Auto-sync to Sales leads table
+      try {
+        await supabase
+          .from('leads')
+          .insert([{
+            tenant_id: tenantId,
+            contact_person: lead.lead_name || '',
+            email: lead.email || '',
+            mobile: lead.phone || '',
+            business_name: lead.company_name || '',
+            designation: lead.designation || '',
+            lead_source: lead.lead_source || 'website',
+            campaign_name: lead.campaign_id ? '' : '',
+            source_channel_detail: `Auto-synced from Marketing Lead #${data.id?.slice(0, 8)}`,
+            call_status: 'new',
+            is_archived: false,
+            is_converted: false,
+            created_by: user!.id,
+            created_by_user_id: user!.id,
+            remarks: lead.notes || `Auto-created from Marketing module. Source: ${lead.lead_source || 'website'}`,
+          } as any])
+          .select()
+          .single()
+          .then(async (salesResult) => {
+            if (salesResult.data && !salesResult.error) {
+              // Link back: store sales lead id on marketing lead
+              await (supabase as any)
+                .from('marketing_leads')
+                .update({ converted_to_lead_id: salesResult.data.id })
+                .eq('id', data.id);
+            }
+          });
+      } catch (syncErr) {
+        console.error('Auto-sync to sales failed:', syncErr);
+        // Don't block marketing lead creation if sync fails
+      }
+
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['marketing-leads'] });
-      toast.success('Marketing lead created');
+      queryClient.invalidateQueries({ queryKey: ['leads'] });
+      toast.success('Marketing lead created & synced to Sales');
     },
     onError: (e: Error) => toast.error(e.message),
   });
