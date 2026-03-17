@@ -178,7 +178,8 @@ export const useMarketingLeads = () => {
         .eq('id', user!.id)
         .single();
 
-      // Create sales lead with correct column names
+      // Create sales lead with correct column names matching the leads table schema
+      const campaignName = lead.campaign?.campaign_name || '';
       const { data: salesLead, error: leadError } = await supabase
         .from('leads')
         .insert([{
@@ -188,11 +189,13 @@ export const useMarketingLeads = () => {
           mobile: lead.phone || '',
           business_name: lead.company_name || '',
           lead_source: lead.lead_source,
-          campaign_name: lead.campaign_id ? (lead.campaign?.campaign_name || '') : '',
+          campaign_name: campaignName,
+          source_channel_detail: `Marketing Lead #${lead.id.slice(0, 8)} | Score: ${lead.lead_score}`,
           call_status: 'new',
           is_archived: false,
           is_converted: false,
           created_by: user!.id,
+          remarks: lead.notes || `Converted from Marketing. Source: ${lead.lead_source}${campaignName ? `, Campaign: ${campaignName}` : ''}`,
         } as any])
         .select()
         .single();
