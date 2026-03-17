@@ -184,6 +184,7 @@ const Sidebar: React.FC = () => {
 
   const isHRRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'hr_executive');
   const isPurchaseRole = hasAnyRole('purchase_manager', 'purchase_executive', 'admin', 'tenant_admin', 'founder');
+  const isMarketingRole = hasAnyRole('digital_marketing', 'marketing_manager', 'admin', 'tenant_admin', 'founder');
 
   const isItemVisible = (item: NavItem): boolean => {
     if (hasAnyRole('admin', 'tenant_admin', 'founder')) return true;
@@ -191,6 +192,8 @@ const Sidebar: React.FC = () => {
     if (item.moduleKey === 'hr') return isHRRole;
     // Purchase module access
     if (item.moduleKey === 'purchase') return isPurchaseRole;
+    // Marketing module access
+    if (item.moduleKey === 'marketing') return isMarketingRole;
     if (hasAnyRole('lead_partner') && !hasAnyRole('admin', 'tenant_admin', 'founder')) return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
     // Finance roles can see reports and financial modules
     if (item.path === '/reports' && hasAnyRole('finance', 'accounts', 'finance_manager', 'accounts_executive')) return true;
