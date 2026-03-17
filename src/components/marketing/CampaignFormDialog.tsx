@@ -102,7 +102,7 @@ const CampaignFormDialog: React.FC<Props> = ({ open, onOpenChange, campaign }) =
             </div>
             <div>
               <Label>Status</Label>
-              <Select value={form.status} onValueChange={v => setForm(f => ({ ...f, status: v }))}>
+              <Select value={form.status} onValueChange={v => setForm(f => ({ ...f, status: v as MarketingCampaign['status'] }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {CAMPAIGN_STATUS_OPTIONS.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
