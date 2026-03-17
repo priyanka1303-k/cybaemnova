@@ -398,4 +398,4 @@ export function getDefaultLayout(role: AppRole | null): DashboardLayout {
 }
 
 // Version to detect stale layouts — increment to force reset
-export const LAYOUT_VERSION = 8;
+export const LAYOUT_VERSION = 9;
