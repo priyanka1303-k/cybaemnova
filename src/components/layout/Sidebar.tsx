@@ -46,7 +46,16 @@ const navGroups: NavGroup[] = [
       { path: '/sales/quotation-workflow', label: 'Quotation Workflow', icon: FileText, moduleKey: 'leads' },
       { path: '/performance', label: 'Leaderboard', icon: TrendingUp, moduleKey: 'targets' },
       { path: '/incentives', label: 'Incentives', icon: Award, moduleKey: 'incentives' },
-      { path: '/marketing-dashboard', label: 'Marketing', icon: Megaphone, moduleKey: 'leads' },
+    ],
+  },
+  {
+    label: 'Marketing',
+    icon: Megaphone,
+    items: [
+      { path: '/marketing', label: 'Dashboard', icon: BarChart3, moduleKey: 'marketing' },
+      { path: '/marketing/campaigns', label: 'Campaigns', icon: Megaphone, moduleKey: 'marketing' },
+      { path: '/marketing/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'marketing' },
+      { path: '/marketing/time-tracking', label: 'Time Tracking', icon: Clock, moduleKey: 'marketing' },
     ],
   },
   {
