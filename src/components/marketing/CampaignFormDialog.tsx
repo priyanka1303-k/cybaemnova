@@ -28,7 +28,7 @@ const CampaignFormDialog: React.FC<Props> = ({ open, onOpenChange, campaign }) =
     start_date: '',
     end_date: '',
     target_audience: '',
-    status: 'draft' as string,
+    status: 'draft' as MarketingCampaign['status'],
     description: '',
     leads_generated: 0,
     prospects_created: 0,

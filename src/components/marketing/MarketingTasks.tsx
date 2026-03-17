@@ -15,7 +15,7 @@ const MarketingTasks: React.FC = () => {
   const { data: tasks = [], isLoading } = useQuery({
     queryKey: ['marketing_tasks'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('tasks')
         .select('*, creator:profiles!tasks_created_by_fkey(full_name), owner:profiles!tasks_owner_id_fkey(full_name)')
         .eq('module_type', 'marketing')
