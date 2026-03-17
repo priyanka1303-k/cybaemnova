@@ -236,18 +236,14 @@ const Incentives: React.FC = () => {
                 </TabsTrigger>
               </>
             )}
-            {isFeatureEnabled('leaderboards_enabled') && (
-              <TabsTrigger value="leaderboards" className="flex items-center gap-2">
-                <Trophy className="h-4 w-4" />
-                Leaderboards
-              </TabsTrigger>
-            )}
-            {isFeatureEnabled('badges_enabled') && (
-              <TabsTrigger value="badges" className="flex items-center gap-2">
-                <Medal className="h-4 w-4" />
-                Badges
-              </TabsTrigger>
-            )}
+            <TabsTrigger value="leaderboards" className="flex items-center gap-2">
+              <Trophy className="h-4 w-4" />
+              Leaderboards
+            </TabsTrigger>
+            <TabsTrigger value="badges" className="flex items-center gap-2">
+              <Medal className="h-4 w-4" />
+              Badges
+            </TabsTrigger>
             <TabsTrigger value="history" className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4" />
               History
