@@ -113,7 +113,7 @@ export const PenaltyManager: React.FC = () => {
                 <Select value={form.user_id} onValueChange={v => setForm(p => ({ ...p, user_id: v }))}>
                   <SelectTrigger><SelectValue placeholder="Select user" /></SelectTrigger>
                   <SelectContent>
-                    {users.map(u => <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}
+                    {users.map(u => <SelectItem key={u.id} value={u.id}>{u.full_name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
