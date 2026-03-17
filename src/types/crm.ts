@@ -6,7 +6,7 @@ export const isHRRole = (role: AppRole | string | null): boolean =>
 
 /** Helper: Check if a role has manager-level access */
 export const isManagerRole = (role: AppRole | string | null): boolean =>
-  role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'tenant_admin' || role === 'delivery_manager' || role === 'project_manager';
+  role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'tenant_admin' || role === 'delivery_manager' || role === 'project_manager' || role === 'marketing_manager';
 
 /** Helper: Check if a role can view financial data (amounts, payments, revenue) */
 export const isFinanceRole = (role: AppRole | string | null): boolean =>

@@ -89,6 +89,7 @@ import Reports from "./pages/Reports";
 import UtilizationPage from "./pages/UtilizationPage";
 import AccessGovernance from "./pages/AccessGovernance";
 import DigitalMarketingDashboard from "./pages/DigitalMarketingDashboard";
+import MarketingModule from "./pages/MarketingModule";
 import HRModule from "./pages/HRModule";
 import PurchaseModule from "./pages/PurchaseModule";
 import MyTasks from "./pages/MyTasks";
@@ -186,6 +187,10 @@ const App = () => (
                      <Route path="/reports/utilization" element={<UtilizationPage />} />
                      <Route path="/access-governance" element={<AccessGovernance />} />
                      <Route path="/marketing-dashboard" element={<DigitalMarketingDashboard />} />
+                     <Route path="/marketing" element={<MarketingModule />} />
+                     <Route path="/marketing/campaigns" element={<MarketingModule />} />
+                     <Route path="/marketing/tasks" element={<MarketingModule />} />
+                     <Route path="/marketing/time-tracking" element={<MarketingModule />} />
                      <Route path="/hr" element={<HRModule />} />
                      <Route path="/hr/openings" element={<HRModule />} />
                      <Route path="/hr/candidates" element={<HRModule />} />

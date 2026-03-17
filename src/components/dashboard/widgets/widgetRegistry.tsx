@@ -52,7 +52,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: ModuleSummaryWidget,
     defaultSize: { w: 12, h: 6 },
     minSize: { w: 8, h: 4 },
-    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'delivery', 'delivery_manager', 'project_manager', 'lead_partner', 'accounts'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'delivery', 'delivery_manager', 'project_manager', 'lead_partner', 'accounts', 'digital_marketing', 'marketing_manager'],
     category: 'productivity',
   },
   {
@@ -62,7 +62,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: FocusTodayWidgetWrapper,
     defaultSize: { w: 12, h: 5 },
     minSize: { w: 6, h: 3 },
-    allowedRoles: ['admin', 'tenant_admin', 'sales_executive', 'sales_manager', 'delivery', 'founder'],
+    allowedRoles: ['admin', 'tenant_admin', 'sales_executive', 'sales_manager', 'delivery', 'founder', 'digital_marketing', 'marketing_manager'],
     category: 'productivity',
   },
   {
@@ -72,7 +72,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: TotalLeadsWidget,
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
-    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_manager', 'sales_executive', 'lead_partner'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_manager', 'sales_executive', 'lead_partner', 'digital_marketing', 'marketing_manager'],
     category: 'sales',
   },
   {
@@ -344,6 +344,14 @@ const ROLE_DEFAULT_WIDGETS: Partial<Record<AppRole, string[]>> = {
   lead_partner: [
     'module_summary', 'total_leads', 'leads_submitted', 'recent_activity',
   ],
+  digital_marketing: [
+    'module_summary', 'focus_today', 'total_leads', 'overdue_tasks',
+    'target_progress', 'my_tasks', 'recent_activity',
+  ],
+  marketing_manager: [
+    'module_summary', 'focus_today', 'total_leads', 'overdue_tasks',
+    'target_progress', 'leads_pipeline', 'team_performance', 'my_tasks', 'recent_activity',
+  ],
 };
 
 export function getDefaultLayout(role: AppRole | null): DashboardLayout {
@@ -390,4 +398,4 @@ export function getDefaultLayout(role: AppRole | null): DashboardLayout {
 }
 
 // Version to detect stale layouts — increment to force reset
-export const LAYOUT_VERSION = 8;
+export const LAYOUT_VERSION = 9;
