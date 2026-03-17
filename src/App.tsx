@@ -89,6 +89,7 @@ import Reports from "./pages/Reports";
 import UtilizationPage from "./pages/UtilizationPage";
 import AccessGovernance from "./pages/AccessGovernance";
 import DigitalMarketingDashboard from "./pages/DigitalMarketingDashboard";
+import MarketingModule from "./pages/MarketingModule";
 import HRModule from "./pages/HRModule";
 import PurchaseModule from "./pages/PurchaseModule";
 import MyTasks from "./pages/MyTasks";
