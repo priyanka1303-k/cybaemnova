@@ -72,7 +72,7 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     component: TotalLeadsWidget,
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
-    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_manager', 'sales_executive', 'lead_partner'],
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_manager', 'sales_executive', 'lead_partner', 'digital_marketing', 'marketing_manager'],
     category: 'sales',
   },
   {
