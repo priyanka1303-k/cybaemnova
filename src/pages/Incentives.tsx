@@ -383,7 +383,7 @@ const Incentives: React.FC = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Incentive Payout History</CardTitle>
-                <CardDescription>Recent incentive calculations and payouts (last 10)</CardDescription>
+                <CardDescription>Recent incentive calculations and payouts (last 20)</CardDescription>
               </CardHeader>
               <CardContent>
                 <Table>
@@ -397,33 +397,27 @@ const Incentives: React.FC = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {historyRecords.map(record => {
-                      const isTeamRecord = 'team_id' in record;
-                      const amount = isTeamRecord 
-                        ? (record as typeof teamRecords[0]).total_incentive 
-                        : (record as typeof periodRecords[0]).incentive_amount;
-                      return (
-                        <TableRow key={record.id}>
-                          <TableCell>{isTeamRecord ? 'Team Bonus' : 'Period Bonus'}</TableCell>
-                          <TableCell>
-                            {new Date(record.period_start).toLocaleDateString()} - {new Date(record.period_end).toLocaleDateString()}
-                          </TableCell>
-                          <TableCell className="font-medium">{formatCurrency(amount)}</TableCell>
-                          <TableCell>
-                            <Badge variant={record.payout_status === 'paid' ? 'default' : record.payout_status === 'approved' ? 'secondary' : 'outline'}>
-                              {record.payout_status}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-muted-foreground">
-                            {new Date(record.created_at).toLocaleDateString()}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
+                    {historyRecords.map(record => (
+                      <TableRow key={record.id}>
+                        <TableCell>{record.type}</TableCell>
+                        <TableCell>
+                          {new Date(record.period_start).toLocaleDateString()} - {new Date(record.period_end).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="font-medium">{formatCurrency(record.amount)}</TableCell>
+                        <TableCell>
+                          <Badge variant={record.status === 'paid' || record.status === 'admin_approved' ? 'default' : record.status === 'approved' || record.status === 'branch_approved' ? 'secondary' : record.status === 'rejected' ? 'destructive' : 'outline'}>
+                            {record.status.replace('_', ' ')}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {new Date(record.created_at).toLocaleDateString()}
+                        </TableCell>
+                      </TableRow>
+                    ))}
                     {historyRecords.length === 0 && (
                       <TableRow>
                         <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
-                          No incentive records yet
+                          No incentive records yet. Close deals to start earning!
                         </TableCell>
                       </TableRow>
                     )}
