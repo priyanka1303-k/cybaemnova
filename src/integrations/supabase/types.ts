@@ -10094,6 +10094,7 @@ export type Database = {
           created_at: string | null
           deductions: number | null
           id: string
+          is_locked: boolean
           paid_at: string | null
           payment_reference: string | null
           period_end: string
@@ -10121,6 +10122,7 @@ export type Database = {
           created_at?: string | null
           deductions?: number | null
           id?: string
+          is_locked?: boolean
           paid_at?: string | null
           payment_reference?: string | null
           period_end: string
@@ -10148,6 +10150,7 @@ export type Database = {
           created_at?: string | null
           deductions?: number | null
           id?: string
+          is_locked?: boolean
           paid_at?: string | null
           payment_reference?: string | null
           period_end?: string
@@ -10272,6 +10275,66 @@ export type Database = {
           },
         ]
       }
+      incentive_distribution: {
+        Row: {
+          attributed_amount: number
+          closure_id: string | null
+          created_at: string
+          deal_amount: number
+          id: string
+          incentive_amount: number
+          role_level: string
+          split_percentage: number
+          status: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          attributed_amount?: number
+          closure_id?: string | null
+          created_at?: string
+          deal_amount?: number
+          id?: string
+          incentive_amount?: number
+          role_level?: string
+          split_percentage?: number
+          status?: string
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          attributed_amount?: number
+          closure_id?: string | null
+          created_at?: string
+          deal_amount?: number
+          id?: string
+          incentive_amount?: number
+          role_level?: string
+          split_percentage?: number
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incentive_distribution_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incentive_distribution_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       incentive_global_config: {
         Row: {
           config_key: string
@@ -10304,6 +10367,65 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: []
+      }
+      incentive_penalties: {
+        Row: {
+          applied_at: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_reversed: boolean
+          penalty_amount: number
+          penalty_type: string
+          reason: string | null
+          reference_id: string | null
+          reference_type: string | null
+          reversed_at: string | null
+          reversed_by: string | null
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          applied_at?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_reversed?: boolean
+          penalty_amount?: number
+          penalty_type?: string
+          reason?: string | null
+          reference_id?: string | null
+          reference_type?: string | null
+          reversed_at?: string | null
+          reversed_by?: string | null
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          applied_at?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_reversed?: boolean
+          penalty_amount?: number
+          penalty_type?: string
+          reason?: string | null
+          reference_id?: string | null
+          reference_type?: string | null
+          reversed_at?: string | null
+          reversed_by?: string | null
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incentive_penalties_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       incentive_summary_cache: {
         Row: {
@@ -10355,6 +10477,50 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: []
+      }
+      incentive_wallet: {
+        Row: {
+          id: string
+          last_updated: string
+          tenant_id: string
+          total_approved: number
+          total_deductions: number
+          total_earned: number
+          total_paid: number
+          total_pending: number
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          last_updated?: string
+          tenant_id: string
+          total_approved?: number
+          total_deductions?: number
+          total_earned?: number
+          total_paid?: number
+          total_pending?: number
+          user_id: string
+        }
+        Update: {
+          id?: string
+          last_updated?: string
+          tenant_id?: string
+          total_approved?: number
+          total_deductions?: number
+          total_earned?: number
+          total_paid?: number
+          total_pending?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incentive_wallet_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       incentives: {
         Row: {
