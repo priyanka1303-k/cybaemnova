@@ -34,7 +34,7 @@ interface NavGroup {
 
 const navGroups: NavGroup[] = [
   {
-    label: 'Sales & Marketing',
+    label: 'Sales',
     icon: TrendingUp,
     items: [
       { path: '/prospect-intelligence', label: 'Prospects Hub', icon: Brain, moduleKey: 'calling_tracker' },
@@ -46,12 +46,22 @@ const navGroups: NavGroup[] = [
       { path: '/sales/quotation-workflow', label: 'Quotation Workflow', icon: FileText, moduleKey: 'leads' },
       { path: '/performance', label: 'Leaderboard', icon: TrendingUp, moduleKey: 'targets' },
       { path: '/incentives', label: 'Incentives', icon: Award, moduleKey: 'incentives' },
-      { path: '/marketing', label: 'Marketing Hub', icon: Megaphone, moduleKey: 'marketing' },
-      { path: '/marketing/campaigns', label: 'Campaigns', icon: Megaphone, moduleKey: 'marketing' },
+    ],
+  },
+  {
+    label: 'Marketing',
+    icon: Megaphone,
+    items: [
+      { path: '/marketing', label: 'Marketing Dashboard', icon: BarChart3, moduleKey: 'marketing' },
+      { path: '/marketing/campaigns', label: 'Campaigns', icon: FolderKanban, moduleKey: 'marketing' },
       { path: '/marketing/leads', label: 'Marketing Leads', icon: Users, moduleKey: 'marketing' },
+      { path: '/marketing/lead-scoring', label: 'Lead Scoring', icon: Zap, moduleKey: 'marketing' },
+      { path: '/marketing/lead-nurturing', label: 'Lead Nurturing', icon: Workflow, moduleKey: 'marketing' },
+      { path: '/marketing/lead-sources', label: 'Lead Sources', icon: Globe, moduleKey: 'marketing' },
       { path: '/marketing/tasks', label: 'Marketing Tasks', icon: CheckSquare, moduleKey: 'marketing' },
-      { path: '/marketing/time-tracking', label: 'Marketing Time', icon: Clock, moduleKey: 'marketing' },
-      { path: '/marketing/reports', label: 'Marketing Reports', icon: BarChart3, moduleKey: 'marketing' },
+      { path: '/marketing/time-tracking', label: 'Time Tracking', icon: Clock, moduleKey: 'marketing' },
+      { path: '/marketing/analytics', label: 'Campaign Analytics', icon: PieChart, moduleKey: 'marketing' },
+      { path: '/marketing/reports', label: 'Reports', icon: BarChart3, moduleKey: 'marketing' },
     ],
   },
   {
