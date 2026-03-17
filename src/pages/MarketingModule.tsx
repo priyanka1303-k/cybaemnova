@@ -22,6 +22,9 @@ const tabFromPath: Record<string, string> = {
   '/marketing/reports': 'reports',
 };
 
+// Support direct navigation from sidebar to specific tabs
+
+
 const MarketingModule: React.FC = () => {
   const location = useLocation();
   const defaultTab = tabFromPath[location.pathname] || 'dashboard';
