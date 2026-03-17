@@ -38,6 +38,8 @@ const RevenueVsIncentiveReport = lazy(() => import('@/components/incentives/Reve
 const BranchPerformanceComparison = lazy(() => import('@/components/incentives/BranchPerformanceComparison'));
 const IncentiveSimulator = lazy(() => import('@/components/incentives/IncentiveSimulator'));
 const IncentiveExport = lazy(() => import('@/components/incentives/IncentiveExport'));
+const IncentiveDistributionView = lazy(() => import('@/components/incentives/IncentiveDistributionView'));
+const PenaltyManager = lazy(() => import('@/components/incentives/PenaltyManager'));
 
 const TabSkeleton = () => (
   <div className="space-y-4">
@@ -262,6 +264,14 @@ const Incentives: React.FC = () => {
                   <FileSpreadsheet className="h-4 w-4" />
                   Export
                 </TabsTrigger>
+                <TabsTrigger value="distribution" className="flex items-center gap-2">
+                  <Users className="h-4 w-4" />
+                  Distribution
+                </TabsTrigger>
+                <TabsTrigger value="penalties" className="flex items-center gap-2">
+                  <Megaphone className="h-4 w-4" />
+                  Penalties
+                </TabsTrigger>
               </>
             )}
             <TabsTrigger value="leaderboards" className="flex items-center gap-2">
@@ -359,6 +369,18 @@ const Incentives: React.FC = () => {
               <TabsContent value="export">
                 <Suspense fallback={<TabSkeleton />}>
                   <IncentiveExport />
+                </Suspense>
+              </TabsContent>
+
+              <TabsContent value="distribution">
+                <Suspense fallback={<TabSkeleton />}>
+                  <IncentiveDistributionView />
+                </Suspense>
+              </TabsContent>
+
+              <TabsContent value="penalties">
+                <Suspense fallback={<TabSkeleton />}>
+                  <PenaltyManager />
                 </Suspense>
               </TabsContent>
             </>

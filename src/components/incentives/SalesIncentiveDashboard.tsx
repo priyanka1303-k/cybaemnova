@@ -10,6 +10,7 @@ import {
   Target, TrendingUp, DollarSign, Clock, CheckCircle, 
   XCircle, AlertCircle, Loader2, Calendar
 } from 'lucide-react';
+import { IncentiveWalletCard } from './IncentiveWalletCard';
 
 const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secondary' | 'outline' | 'destructive'; icon: React.ElementType }> = {
   pending: { label: 'Pending', variant: 'outline', icon: Clock },
@@ -70,6 +71,9 @@ export const SalesIncentiveDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      {/* Wallet Overview */}
+      <IncentiveWalletCard />
+
       {/* Summary Cards */}
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
