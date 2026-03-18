@@ -312,27 +312,53 @@ export const useProspects = (callListId?: string) => {
       if (error) throw error;
 
       // Fetch related data
+      const prospectIds = data.map(p => p.id);
       const userIds = [...new Set(data.map(p => p.assigned_sales_executive_id).filter(Boolean))] as string[];
       const industryIds = [...new Set(data.map(p => p.industry_id).filter(Boolean))] as string[];
 
-      const [profilesRes, industriesRes] = await Promise.all([
+      const [profilesRes, industriesRes, assignmentsRes] = await Promise.all([
         userIds.length > 0 
           ? supabase.from('profiles').select('id, full_name').in('id', userIds)
           : { data: [] as { id: string; full_name: string }[] },
         industryIds.length > 0
           ? supabase.from('industries').select('id, name').in('id', industryIds)
           : { data: [] as { id: string; name: string }[] },
+        prospectIds.length > 0
+          ? supabase.from('prospect_assignments').select('prospect_id, user_id').in('prospect_id', prospectIds)
+          : { data: [] as { prospect_id: string; user_id: string }[] },
       ]);
 
-      const profileMap = new Map((profilesRes.data || []).map(p => [p.id, p] as const));
+      // Fetch profile names for assigned users from junction table
+      const assignmentUserIds = [...new Set((assignmentsRes.data || []).map(a => a.user_id))];
+      const allUserIds = [...new Set([...userIds, ...assignmentUserIds])];
+      let allProfileMap = new Map((profilesRes.data || []).map(p => [p.id, p] as const));
+      
+      if (assignmentUserIds.length > 0) {
+        const missingIds = assignmentUserIds.filter(id => !allProfileMap.has(id));
+        if (missingIds.length > 0) {
+          const { data: extraProfiles } = await supabase.from('profiles').select('id, full_name').in('id', missingIds);
+          (extraProfiles || []).forEach(p => allProfileMap.set(p.id, p));
+        }
+      }
+
       const industryMap = new Map((industriesRes.data || []).map(i => [i.id, i] as const));
+
+      // Group assignments by prospect
+      const prospectAssignmentsMap = new Map<string, { user_id: string; full_name: string }[]>();
+      (assignmentsRes.data || []).forEach(a => {
+        const list = prospectAssignmentsMap.get(a.prospect_id) || [];
+        const profile = allProfileMap.get(a.user_id);
+        list.push({ user_id: a.user_id, full_name: profile?.full_name || 'Unknown' });
+        prospectAssignmentsMap.set(a.prospect_id, list);
+      });
 
       return data.map(prospect => ({
         ...prospect,
         assigned_user: prospect.assigned_sales_executive_id 
-          ? profileMap.get(prospect.assigned_sales_executive_id) 
+          ? allProfileMap.get(prospect.assigned_sales_executive_id) 
           : undefined,
         industry: prospect.industry_id ? industryMap.get(prospect.industry_id) : undefined,
+        prospect_assignments: prospectAssignmentsMap.get(prospect.id) || [],
       })) as Prospect[];
     },
   });
