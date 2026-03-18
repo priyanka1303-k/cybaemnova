@@ -205,6 +205,14 @@ const Leads: React.FC = () => {
     if (!leads) return [];
     let data = filters.filterData(leads as any[]) as any[];
 
+    // Default view: hide won, lost, not_interested unless a status tab explicitly shows them
+    const closedStatuses = ['won', 'lost', 'not_interested'];
+    const showsClosedTab = statusTabFilter === 'converted_to_deal' || statusTabFilter === 'not_interested' || statusTabFilter === 'won' || statusTabFilter === 'lost';
+    const hasStatusFilter = filters.state.filters.some(f => f.field === 'call_status');
+    if (!showsClosedTab && !hasStatusFilter) {
+      data = data.filter((l: any) => !closedStatuses.includes(l.call_status));
+    }
+
     // Apply assigned user filter (custom logic using lead_assignments junction table)
     const assignedUserFilter = filters.state.filters.find(f => f.field === '_assigned_user');
     if (assignedUserFilter) {
