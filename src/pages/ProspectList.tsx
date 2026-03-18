@@ -112,8 +112,8 @@ const ProspectList: React.FC = () => {
       else if (enrichmentFilter === 'pending') matchesEnrichment = !prospect.intent_signal && (prospect.ai_score === null || prospect.ai_score === 0);
     }
 
-    const matchesAssignee = assigneeFilter === 'all' || 
-      (assigneeFilter === 'unassigned' ? !prospect.assigned_sales_executive_id : prospect.assigned_sales_executive_id === assigneeFilter);
+    const matchesAssignee = assigneeFilter.length === 0 || 
+      (prospect.assigned_sales_executive_id && assigneeFilter.includes(prospect.assigned_sales_executive_id));
 
     const matchesServiceCategory = serviceCategoryFilter === 'all' || 
       (prospect as any).service_category === serviceCategoryFilter;
