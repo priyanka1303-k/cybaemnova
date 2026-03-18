@@ -332,7 +332,7 @@ export const useProspects = (callListId?: string) => {
       // Fetch profile names for assigned users from junction table
       const assignmentUserIds = [...new Set((assignmentsRes.data || []).map(a => a.user_id))];
       const allUserIds = [...new Set([...userIds, ...assignmentUserIds])];
-      let allProfileMap = new Map((profilesRes.data || []).map(p => [p.id, p] as const));
+      let allProfileMap = new Map<string, { id: string; full_name: string }>((profilesRes.data || []).map(p => [p.id, p] as const));
       
       if (assignmentUserIds.length > 0) {
         const missingIds = assignmentUserIds.filter(id => !allProfileMap.has(id));
