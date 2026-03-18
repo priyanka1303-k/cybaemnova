@@ -55,11 +55,15 @@ const ProspectList: React.FC = () => {
     totalConverted: prospects.filter(p => p.status === 'converted_to_lead').length,
   };
 
-  const assigneeOptions = [...new Map(
-    prospects
-      .filter(p => p.assigned_sales_executive_id && p.assigned_user?.full_name)
-      .map(p => [p.assigned_sales_executive_id!, p.assigned_user!.full_name])
-  ).entries()];
+  const assigneeOptions = useMemo(() => {
+    const userMap = new Map<string, string>();
+    prospects.forEach(p => {
+      if (p.assigned_sales_executive_id && p.assigned_user?.full_name) {
+        userMap.set(p.assigned_sales_executive_id, p.assigned_user.full_name);
+      }
+    });
+    return Array.from(userMap.entries()).map(([id, name]) => ({ value: id, label: name }));
+  }, [prospects]);
 
   const hasActiveFilters = statusFilter !== 'all' || sourceFilter !== 'all' || 
     priorityFilter !== 'all' || enrichmentFilter !== 'all' || assigneeFilter !== 'all' || 
