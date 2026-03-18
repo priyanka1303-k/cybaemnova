@@ -38,11 +38,29 @@ const MarketingLeadsList: React.FC = () => {
   const [sourceFilter, setSourceFilter] = useState<string>('all');
   const [campaignFilter, setCampaignFilter] = useState<string>('all');
   const [scoreFilter, setScoreFilter] = useState<string>('all');
+  const [assignedUserFilter, setAssignedUserFilter] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<SortKey>('latest');
   const [createOpen, setCreateOpen] = useState(false);
   const [editLead, setEditLead] = useState<MarketingLead | null>(null);
   const [viewLead, setViewLead] = useState<string | null>(null);
   const [trashOpen, setTrashOpen] = useState(false);
+
+  // Fetch profiles for assigned user filter
+  const { data: profiles = [] } = useQuery({
+    queryKey: ['profiles-minimal-marketing'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name');
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  const userOptions = useMemo(() => 
+    profiles.map((p: any) => ({ value: p.id, label: p.full_name || p.id })),
+    [profiles]
+  );
 
   const filtered = useMemo(() => {
     const closedStatuses = ['converted', 'won', 'lost', 'closed'];
