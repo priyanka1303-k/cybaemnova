@@ -216,16 +216,25 @@ const Leads: React.FC = () => {
     // Apply assigned user filter (custom logic using lead_assignments junction table)
     const assignedUserFilter = filters.state.filters.find(f => f.field === '_assigned_user');
     if (assignedUserFilter) {
-      const filterValue = String(assignedUserFilter.value);
-      if (filterValue === '_unassigned') {
-        data = data.filter((l: any) => isUnassigned(l.id));
-      } else {
-        // Show leads where this user is in lead_assignments
-        const leadsForUser = new Set(
-          leadAssignments.filter((a: any) => a.user_id === filterValue).map((a: any) => a.lead_id)
-        );
-        data = data.filter((l: any) => leadsForUser.has(l.id));
-      }
+      const filterValues = Array.isArray(assignedUserFilter.value) 
+        ? (assignedUserFilter.value as string[]) 
+        : [String(assignedUserFilter.value)];
+      
+      const wantsUnassigned = filterValues.includes('_unassigned');
+      const userIds = filterValues.filter(v => v !== '_unassigned');
+      
+      // Build set of lead IDs that match any of the selected users
+      const leadsForUsers = new Set(
+        leadAssignments
+          .filter((a: any) => userIds.includes(a.user_id))
+          .map((a: any) => a.lead_id)
+      );
+      
+      data = data.filter((l: any) => {
+        if (wantsUnassigned && isUnassigned(l.id)) return true;
+        if (userIds.length > 0 && leadsForUsers.has(l.id)) return true;
+        return false;
+      });
     }
     
     // Apply smart filter
