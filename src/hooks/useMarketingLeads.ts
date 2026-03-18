@@ -27,6 +27,9 @@ export interface MarketingLead {
   converted_at: string | null;
   converted_by: string | null;
   created_by: string | null;
+  is_deleted: boolean;
+  deleted_at: string | null;
+  deleted_by: string | null;
   created_at: string;
   updated_at: string;
   campaign?: { campaign_name: string } | null;
@@ -73,24 +76,55 @@ export const SCORING_EVENTS = [
   { type: 'ad_clicked', label: 'Ad Clicked', score: 10 },
 ];
 
+const ADMIN_ROLES = ['admin', 'super_admin', 'founder', 'tenant_admin', 'branch_manager', 'sales_manager', 'marketing_manager'];
+
 export const useMarketingLeads = () => {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { user, role, roles } = useAuth();
 
+  const isManager = roles?.some(r => ADMIN_ROLES.includes(r)) || ADMIN_ROLES.includes(role || '');
+
+  // Active leads
   const { data: leads = [], isLoading } = useQuery({
     queryKey: ['marketing-leads'],
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from('marketing_leads')
         .select('*, campaign:marketing_campaigns(campaign_name), assignee:profiles!marketing_leads_assigned_to_fkey(full_name)')
+        .eq('is_deleted', false)
         .order('created_at', { ascending: false })
-        .limit(200);
+        .limit(500);
       if (error) {
-        // Fallback without join if FK doesn't exist
         const { data: d2, error: e2 } = await (supabase as any)
           .from('marketing_leads')
           .select('*')
+          .eq('is_deleted', false)
           .order('created_at', { ascending: false })
+          .limit(500);
+        if (e2) throw e2;
+        return (d2 || []) as MarketingLead[];
+      }
+      return (data || []) as MarketingLead[];
+    },
+    staleTime: 60_000,
+  });
+
+  // Trash leads
+  const { data: trashedLeads = [], isLoading: isLoadingTrash } = useQuery({
+    queryKey: ['marketing-leads-trash'],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('marketing_leads')
+        .select('*, campaign:marketing_campaigns(campaign_name)')
+        .eq('is_deleted', true)
+        .order('deleted_at', { ascending: false })
+        .limit(200);
+      if (error) {
+        const { data: d2, error: e2 } = await (supabase as any)
+          .from('marketing_leads')
+          .select('*')
+          .eq('is_deleted', true)
+          .order('deleted_at', { ascending: false })
           .limit(200);
         if (e2) throw e2;
         return (d2 || []) as MarketingLead[];
@@ -110,19 +144,19 @@ export const useMarketingLeads = () => {
 
       const tenantId = profile?.tenant_id;
 
-      // 1. Create marketing lead
       const { data, error } = await (supabase as any)
         .from('marketing_leads')
         .insert([{
           ...lead,
           tenant_id: tenantId,
           created_by: user!.id,
+          is_deleted: false,
         }])
         .select()
         .single();
       if (error) throw error;
 
-      // 2. Auto-sync to Sales leads table — resolve campaign name if linked
+      // Auto-sync to Sales leads table
       let campaignName = '';
       if (lead.campaign_id) {
         const { data: camp } = await (supabase as any)
@@ -157,7 +191,6 @@ export const useMarketingLeads = () => {
           .single()
           .then(async (salesResult) => {
             if (salesResult.data && !salesResult.error) {
-              // Link back: store sales lead id on marketing lead
               await (supabase as any)
                 .from('marketing_leads')
                 .update({ converted_to_lead_id: salesResult.data.id })
@@ -166,7 +199,6 @@ export const useMarketingLeads = () => {
           });
       } catch (syncErr) {
         console.error('Auto-sync to sales failed:', syncErr);
-        // Don't block marketing lead creation if sync fails
       }
 
       return data;
@@ -186,9 +218,29 @@ export const useMarketingLeads = () => {
         .update({ ...updates, updated_at: new Date().toISOString() })
         .eq('id', id);
       if (error) throw error;
+
+      // Sync edits to linked sales lead if converted
+      const lead = leads.find(l => l.id === id);
+      if (lead?.converted_to_lead_id) {
+        const syncPayload: Record<string, unknown> = {};
+        if (updates.lead_name) syncPayload.contact_person = updates.lead_name;
+        if (updates.email !== undefined) syncPayload.email = updates.email || '';
+        if (updates.phone !== undefined) syncPayload.mobile = updates.phone || '';
+        if (updates.company_name !== undefined) syncPayload.business_name = updates.company_name || '';
+        if (updates.designation !== undefined) syncPayload.designation = updates.designation || '';
+        if (updates.lead_source) syncPayload.lead_source = updates.lead_source;
+        if (updates.notes !== undefined) syncPayload.remarks = updates.notes || '';
+        if (Object.keys(syncPayload).length > 0) {
+          await supabase
+            .from('leads')
+            .update(syncPayload as any)
+            .eq('id', lead.converted_to_lead_id);
+        }
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['marketing-leads'] });
+      queryClient.invalidateQueries({ queryKey: ['leads'] });
       toast.success('Lead updated');
     },
     onError: (e: Error) => toast.error(e.message),
@@ -230,7 +282,6 @@ export const useMarketingLeads = () => {
         .eq('id', user!.id)
         .single();
 
-      // Create sales lead with correct column names matching the leads table schema
       const campaignName = lead.campaign?.campaign_name || '';
       const { data: salesLead, error: leadError } = await supabase
         .from('leads')
@@ -253,7 +304,6 @@ export const useMarketingLeads = () => {
         .single();
       if (leadError) throw leadError;
 
-      // Mark marketing lead as converted
       await (supabase as any)
         .from('marketing_leads')
         .update({
@@ -265,16 +315,6 @@ export const useMarketingLeads = () => {
         })
         .eq('id', leadId);
 
-      // Update campaign metrics if linked
-      if (lead.campaign_id) {
-        await (supabase as any)
-          .from('marketing_campaigns')
-          .update({
-            leads_generated: (supabase as any).rpc ? undefined : undefined,
-          })
-          .eq('id', lead.campaign_id);
-      }
-
       return salesLead;
     },
     onSuccess: () => {
@@ -285,8 +325,54 @@ export const useMarketingLeads = () => {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const deleteLead = useMutation({
+  // Soft delete
+  const softDeleteLead = useMutation({
     mutationFn: async (id: string) => {
+      const { error } = await (supabase as any)
+        .from('marketing_leads')
+        .update({
+          is_deleted: true,
+          deleted_at: new Date().toISOString(),
+          deleted_by: user!.id,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['marketing-leads'] });
+      queryClient.invalidateQueries({ queryKey: ['marketing-leads-trash'] });
+      toast.success('Lead moved to trash');
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  // Restore
+  const restoreLead = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await (supabase as any)
+        .from('marketing_leads')
+        .update({
+          is_deleted: false,
+          deleted_at: null,
+          deleted_by: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['marketing-leads'] });
+      queryClient.invalidateQueries({ queryKey: ['marketing-leads-trash'] });
+      toast.success('Lead restored');
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  // Hard delete (admin only)
+  const hardDeleteLead = useMutation({
+    mutationFn: async (id: string) => {
+      if (!isManager) throw new Error('Only managers can permanently delete leads');
       const { error } = await (supabase as any)
         .from('marketing_leads')
         .delete()
@@ -295,12 +381,13 @@ export const useMarketingLeads = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['marketing-leads'] });
-      toast.success('Lead deleted');
+      queryClient.invalidateQueries({ queryKey: ['marketing-leads-trash'] });
+      toast.success('Lead permanently deleted');
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
-  // Stats
+  // Stats (active leads only)
   const stats = {
     total: leads.length,
     new: leads.filter(l => l.status === 'new').length,
@@ -311,5 +398,21 @@ export const useMarketingLeads = () => {
     avgScore: leads.length > 0 ? Math.round(leads.reduce((s, l) => s + l.lead_score, 0) / leads.length) : 0,
   };
 
-  return { leads, isLoading, stats, createLead, updateLead, logEvent, convertToSalesLead, deleteLead };
+  // Check ownership for role-based access
+  const canEditLead = (lead: MarketingLead) => {
+    if (isManager) return true;
+    return lead.created_by === user?.id || lead.assigned_to === user?.id;
+  };
+
+  const canDeleteLead = (lead: MarketingLead) => {
+    if (isManager) return true;
+    return lead.created_by === user?.id || lead.assigned_to === user?.id;
+  };
+
+  return {
+    leads, isLoading, stats, trashedLeads, isLoadingTrash,
+    createLead, updateLead, logEvent, convertToSalesLead,
+    softDeleteLead, restoreLead, hardDeleteLead,
+    isManager, canEditLead, canDeleteLead,
+  };
 };
