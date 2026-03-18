@@ -38,7 +38,7 @@ const ProspectList: React.FC = () => {
   const [sourceFilter, setSourceFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
   const [enrichmentFilter, setEnrichmentFilter] = useState<string>('all');
-  const [assigneeFilter, setAssigneeFilter] = useState<string>('all');
+  const [assigneeFilter, setAssigneeFilter] = useState<string[]>([]);
   const [serviceCategoryFilter, setServiceCategoryFilter] = useState<string>('all');
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
