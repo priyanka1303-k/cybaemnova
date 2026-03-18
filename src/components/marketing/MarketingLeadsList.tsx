@@ -80,6 +80,10 @@ const MarketingLeadsList: React.FC = () => {
       if (scoreFilter === 'high' && l.lead_score < 70) return false;
       if (scoreFilter === 'medium' && (l.lead_score < 40 || l.lead_score >= 70)) return false;
       if (scoreFilter === 'low' && l.lead_score >= 40) return false;
+      // Assigned user filter: check if lead's assigned_to is in the selected users
+      if (assignedUserFilter.length > 0) {
+        if (!l.assigned_to || !assignedUserFilter.includes(l.assigned_to)) return false;
+      }
       return true;
     });
 
@@ -95,7 +99,7 @@ const MarketingLeadsList: React.FC = () => {
     });
 
     return result;
-  }, [leads, search, statusFilter, sourceFilter, campaignFilter, scoreFilter, sortBy]);
+  }, [leads, search, statusFilter, sourceFilter, campaignFilter, scoreFilter, assignedUserFilter, sortBy]);
 
   const getStatusConfig = (status: string) => LEAD_STATUS_OPTIONS.find(s => s.value === status);
   const getScoreColor = (score: number) => {
