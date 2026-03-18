@@ -77,6 +77,7 @@ export interface Prospect {
   call_list?: CallList;
   assigned_user?: { full_name: string };
   industry?: { name: string };
+  prospect_assignments?: { user_id: string; full_name: string }[];
 }
 
 export interface ProspectCallHistory {
