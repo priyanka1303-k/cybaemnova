@@ -12759,9 +12759,12 @@ export type Database = {
           converted_to_lead_id: string | null
           created_at: string
           created_by: string | null
+          deleted_at: string | null
+          deleted_by: string | null
           designation: string | null
           email: string | null
           id: string
+          is_deleted: boolean
           lead_name: string
           lead_score: number
           lead_source: string
@@ -12786,9 +12789,12 @@ export type Database = {
           converted_to_lead_id?: string | null
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           designation?: string | null
           email?: string | null
           id?: string
+          is_deleted?: boolean
           lead_name: string
           lead_score?: number
           lead_source?: string
@@ -12813,9 +12819,12 @@ export type Database = {
           converted_to_lead_id?: string | null
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
           designation?: string | null
           email?: string | null
           id?: string
+          is_deleted?: boolean
           lead_name?: string
           lead_score?: number
           lead_source?: string
