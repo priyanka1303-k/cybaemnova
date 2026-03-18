@@ -66,7 +66,7 @@ const ProspectList: React.FC = () => {
   }, [prospects]);
 
   const hasActiveFilters = statusFilter !== 'all' || sourceFilter !== 'all' || 
-    priorityFilter !== 'all' || enrichmentFilter !== 'all' || assigneeFilter !== 'all' || 
+    priorityFilter !== 'all' || enrichmentFilter !== 'all' || assigneeFilter.length > 0 || 
     serviceCategoryFilter !== 'all' || searchQuery !== '';
 
   const clearAllFilters = () => {
