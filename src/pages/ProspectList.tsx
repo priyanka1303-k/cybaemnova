@@ -75,7 +75,7 @@ const ProspectList: React.FC = () => {
     setSourceFilter('all');
     setPriorityFilter('all');
     setEnrichmentFilter('all');
-    setAssigneeFilter('all');
+    setAssigneeFilter([]);
     setServiceCategoryFilter('all');
   };
 
