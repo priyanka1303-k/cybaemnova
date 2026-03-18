@@ -171,6 +171,14 @@ const MarketingLeadsList: React.FC = () => {
               <SelectItem value="low">Low (&lt;40)</SelectItem>
             </SelectContent>
           </Select>
+          <div className="min-w-[160px] max-w-[200px]">
+            <MultiSelect
+              options={userOptions}
+              selected={assignedUserFilter}
+              onChange={setAssignedUserFilter}
+              placeholder="Assigned User"
+            />
+          </div>
           <Select value={sortBy} onValueChange={v => setSortBy(v as SortKey)}>
             <SelectTrigger className="w-[140px]">
               <ArrowUpDown className="w-3 h-3 mr-1" /><SelectValue />
