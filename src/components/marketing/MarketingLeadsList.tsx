@@ -1,9 +1,12 @@
 import React, { useState, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { MultiSelect } from '@/components/ui/multi-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Plus, Search, Loader2, ArrowRight, Zap, Eye, Pencil, Trash2, ArrowUpDown } from 'lucide-react';
 import { useMarketingLeads, MarketingLead, LEAD_STATUS_OPTIONS, LEAD_SOURCE_OPTIONS } from '@/hooks/useMarketingLeads';
@@ -35,11 +38,29 @@ const MarketingLeadsList: React.FC = () => {
   const [sourceFilter, setSourceFilter] = useState<string>('all');
   const [campaignFilter, setCampaignFilter] = useState<string>('all');
   const [scoreFilter, setScoreFilter] = useState<string>('all');
+  const [assignedUserFilter, setAssignedUserFilter] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<SortKey>('latest');
   const [createOpen, setCreateOpen] = useState(false);
   const [editLead, setEditLead] = useState<MarketingLead | null>(null);
   const [viewLead, setViewLead] = useState<string | null>(null);
   const [trashOpen, setTrashOpen] = useState(false);
+
+  // Fetch profiles for assigned user filter
+  const { data: profiles = [] } = useQuery({
+    queryKey: ['profiles-minimal-marketing'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name');
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  const userOptions = useMemo(() => 
+    profiles.map((p: any) => ({ value: p.id, label: p.full_name || p.id })),
+    [profiles]
+  );
 
   const filtered = useMemo(() => {
     const closedStatuses = ['converted', 'won', 'lost', 'closed'];
@@ -59,6 +80,10 @@ const MarketingLeadsList: React.FC = () => {
       if (scoreFilter === 'high' && l.lead_score < 70) return false;
       if (scoreFilter === 'medium' && (l.lead_score < 40 || l.lead_score >= 70)) return false;
       if (scoreFilter === 'low' && l.lead_score >= 40) return false;
+      // Assigned user filter: check if lead's assigned_to is in the selected users
+      if (assignedUserFilter.length > 0) {
+        if (!l.assigned_to || !assignedUserFilter.includes(l.assigned_to)) return false;
+      }
       return true;
     });
 
@@ -74,7 +99,7 @@ const MarketingLeadsList: React.FC = () => {
     });
 
     return result;
-  }, [leads, search, statusFilter, sourceFilter, campaignFilter, scoreFilter, sortBy]);
+  }, [leads, search, statusFilter, sourceFilter, campaignFilter, scoreFilter, assignedUserFilter, sortBy]);
 
   const getStatusConfig = (status: string) => LEAD_STATUS_OPTIONS.find(s => s.value === status);
   const getScoreColor = (score: number) => {
@@ -146,6 +171,14 @@ const MarketingLeadsList: React.FC = () => {
               <SelectItem value="low">Low (&lt;40)</SelectItem>
             </SelectContent>
           </Select>
+          <div className="min-w-[160px] max-w-[200px]">
+            <MultiSelect
+              options={userOptions}
+              selected={assignedUserFilter}
+              onChange={setAssignedUserFilter}
+              placeholder="Assigned User"
+            />
+          </div>
           <Select value={sortBy} onValueChange={v => setSortBy(v as SortKey)}>
             <SelectTrigger className="w-[140px]">
               <ArrowUpDown className="w-3 h-3 mr-1" /><SelectValue />

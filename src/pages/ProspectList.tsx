@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { MultiSelect } from '@/components/ui/multi-select';
 import { 
   Plus, 
   Upload, 
@@ -37,7 +38,7 @@ const ProspectList: React.FC = () => {
   const [sourceFilter, setSourceFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
   const [enrichmentFilter, setEnrichmentFilter] = useState<string>('all');
-  const [assigneeFilter, setAssigneeFilter] = useState<string>('all');
+  const [assigneeFilter, setAssigneeFilter] = useState<string[]>([]);
   const [serviceCategoryFilter, setServiceCategoryFilter] = useState<string>('all');
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
@@ -54,14 +55,18 @@ const ProspectList: React.FC = () => {
     totalConverted: prospects.filter(p => p.status === 'converted_to_lead').length,
   };
 
-  const assigneeOptions = [...new Map(
-    prospects
-      .filter(p => p.assigned_sales_executive_id && p.assigned_user?.full_name)
-      .map(p => [p.assigned_sales_executive_id!, p.assigned_user!.full_name])
-  ).entries()];
+  const assigneeOptions = useMemo(() => {
+    const userMap = new Map<string, string>();
+    prospects.forEach(p => {
+      if (p.assigned_sales_executive_id && p.assigned_user?.full_name) {
+        userMap.set(p.assigned_sales_executive_id, p.assigned_user.full_name);
+      }
+    });
+    return Array.from(userMap.entries()).map(([id, name]) => ({ value: id, label: name }));
+  }, [prospects]);
 
   const hasActiveFilters = statusFilter !== 'all' || sourceFilter !== 'all' || 
-    priorityFilter !== 'all' || enrichmentFilter !== 'all' || assigneeFilter !== 'all' || 
+    priorityFilter !== 'all' || enrichmentFilter !== 'all' || assigneeFilter.length > 0 || 
     serviceCategoryFilter !== 'all' || searchQuery !== '';
 
   const clearAllFilters = () => {
@@ -70,7 +75,7 @@ const ProspectList: React.FC = () => {
     setSourceFilter('all');
     setPriorityFilter('all');
     setEnrichmentFilter('all');
-    setAssigneeFilter('all');
+    setAssigneeFilter([]);
     setServiceCategoryFilter('all');
   };
 
@@ -107,8 +112,8 @@ const ProspectList: React.FC = () => {
       else if (enrichmentFilter === 'pending') matchesEnrichment = !prospect.intent_signal && (prospect.ai_score === null || prospect.ai_score === 0);
     }
 
-    const matchesAssignee = assigneeFilter === 'all' || 
-      (assigneeFilter === 'unassigned' ? !prospect.assigned_sales_executive_id : prospect.assigned_sales_executive_id === assigneeFilter);
+    const matchesAssignee = assigneeFilter.length === 0 || 
+      (prospect.assigned_sales_executive_id && assigneeFilter.includes(prospect.assigned_sales_executive_id));
 
     const matchesServiceCategory = serviceCategoryFilter === 'all' || 
       (prospect as any).service_category === serviceCategoryFilter;
@@ -272,18 +277,14 @@ const ProspectList: React.FC = () => {
                   <SelectItem value="pending">Pending</SelectItem>
                 </SelectContent>
               </Select>
-              <Select value={assigneeFilter} onValueChange={setAssigneeFilter}>
-                <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="All Assignees" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Assignees</SelectItem>
-                  <SelectItem value="unassigned">Unassigned</SelectItem>
-                  {assigneeOptions.map(([id, name]) => (
-                    <SelectItem key={id} value={id}>{name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div className="min-w-[180px] max-w-[220px]">
+                <MultiSelect
+                  options={assigneeOptions}
+                  selected={assigneeFilter}
+                  onChange={setAssigneeFilter}
+                  placeholder="All Assignees"
+                />
+              </div>
               {hasActiveFilters && (
                 <Button variant="ghost" size="sm" onClick={clearAllFilters} className="text-muted-foreground">
                   <X className="w-4 h-4 mr-1" />
