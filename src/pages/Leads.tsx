@@ -257,7 +257,11 @@ const Leads: React.FC = () => {
     } else if (statusTabFilter === 'converted_to_deal') {
       data = data.filter((l: any) => l.call_status === 'converted_to_deal' || l.call_status === 'won');
     } else if (statusTabFilter === 'not_interested') {
-      data = data.filter((l: any) => l.call_status === 'not_interested' || l.call_status === 'lost' || l.call_status === 'customer_not_responding');
+      data = data.filter((l: any) => l.call_status === 'not_interested' || l.call_status === 'customer_not_responding');
+    } else if (statusTabFilter === 'won') {
+      data = data.filter((l: any) => l.call_status === 'won');
+    } else if (statusTabFilter === 'lost') {
+      data = data.filter((l: any) => l.call_status === 'lost');
     }
 
     return filters.paginateData(data) as any[];

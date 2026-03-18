@@ -42,7 +42,10 @@ const MarketingLeadsList: React.FC = () => {
   const [trashOpen, setTrashOpen] = useState(false);
 
   const filtered = useMemo(() => {
+    const closedStatuses = ['converted', 'won', 'lost', 'closed'];
     let result = leads.filter(l => {
+      // Default view: hide closed/won/lost unless explicitly filtered
+      if (statusFilter === 'all' && closedStatuses.includes(l.status)) return false;
       if (search) {
         const q = search.toLowerCase();
         if (!l.lead_name.toLowerCase().includes(q) &&
