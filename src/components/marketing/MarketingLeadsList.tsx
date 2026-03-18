@@ -1,9 +1,12 @@
 import React, { useState, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { MultiSelect } from '@/components/ui/multi-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Plus, Search, Loader2, ArrowRight, Zap, Eye, Pencil, Trash2, ArrowUpDown } from 'lucide-react';
 import { useMarketingLeads, MarketingLead, LEAD_STATUS_OPTIONS, LEAD_SOURCE_OPTIONS } from '@/hooks/useMarketingLeads';
