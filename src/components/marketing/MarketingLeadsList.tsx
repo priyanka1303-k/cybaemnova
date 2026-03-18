@@ -1,34 +1,77 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Search, Loader2, ArrowRight, Zap, Eye } from 'lucide-react';
-import { useMarketingLeads, LEAD_STATUS_OPTIONS, LEAD_SOURCE_OPTIONS } from '@/hooks/useMarketingLeads';
+import { Plus, Search, Loader2, ArrowRight, Zap, Eye, Pencil, Trash2, ArrowUpDown } from 'lucide-react';
+import { useMarketingLeads, MarketingLead, LEAD_STATUS_OPTIONS, LEAD_SOURCE_OPTIONS } from '@/hooks/useMarketingLeads';
 import { useMarketingCampaigns } from '@/hooks/useMarketingCampaigns';
 import { format } from 'date-fns';
 import MarketingLeadFormDialog from './MarketingLeadFormDialog';
+import MarketingLeadEditDialog from './MarketingLeadEditDialog';
 import MarketingLeadDetailDialog from './MarketingLeadDetailDialog';
+import MarketingLeadTrashDialog from './MarketingLeadTrashDialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+
+type SortKey = 'latest' | 'oldest' | 'score_high' | 'score_low' | 'name_az' | 'name_za';
 
 const MarketingLeadsList: React.FC = () => {
-  const { leads, isLoading, stats, convertToSalesLead } = useMarketingLeads();
+  const { leads, isLoading, stats, convertToSalesLead, softDeleteLead, canEditLead, canDeleteLead, trashedLeads } = useMarketingLeads();
   const { campaigns } = useMarketingCampaigns();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [sourceFilter, setSourceFilter] = useState<string>('all');
+  const [campaignFilter, setCampaignFilter] = useState<string>('all');
+  const [scoreFilter, setScoreFilter] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<SortKey>('latest');
   const [createOpen, setCreateOpen] = useState(false);
+  const [editLead, setEditLead] = useState<MarketingLead | null>(null);
   const [viewLead, setViewLead] = useState<string | null>(null);
+  const [trashOpen, setTrashOpen] = useState(false);
 
-  const filtered = leads.filter(l => {
-    if (search && !l.lead_name.toLowerCase().includes(search.toLowerCase()) && 
-        !l.email?.toLowerCase().includes(search.toLowerCase()) &&
-        !l.company_name?.toLowerCase().includes(search.toLowerCase())) return false;
-    if (statusFilter !== 'all' && l.status !== statusFilter) return false;
-    if (sourceFilter !== 'all' && l.lead_source !== sourceFilter) return false;
-    return true;
-  });
+  const filtered = useMemo(() => {
+    let result = leads.filter(l => {
+      if (search) {
+        const q = search.toLowerCase();
+        if (!l.lead_name.toLowerCase().includes(q) &&
+            !l.email?.toLowerCase().includes(q) &&
+            !l.phone?.toLowerCase().includes(q) &&
+            !l.company_name?.toLowerCase().includes(q)) return false;
+      }
+      if (statusFilter !== 'all' && l.status !== statusFilter) return false;
+      if (sourceFilter !== 'all' && l.lead_source !== sourceFilter) return false;
+      if (campaignFilter !== 'all' && l.campaign_id !== campaignFilter) return false;
+      if (scoreFilter === 'high' && l.lead_score < 70) return false;
+      if (scoreFilter === 'medium' && (l.lead_score < 40 || l.lead_score >= 70)) return false;
+      if (scoreFilter === 'low' && l.lead_score >= 40) return false;
+      return true;
+    });
+
+    result.sort((a, b) => {
+      switch (sortBy) {
+        case 'oldest': return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+        case 'score_high': return b.lead_score - a.lead_score;
+        case 'score_low': return a.lead_score - b.lead_score;
+        case 'name_az': return a.lead_name.localeCompare(b.lead_name);
+        case 'name_za': return b.lead_name.localeCompare(a.lead_name);
+        default: return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      }
+    });
+
+    return result;
+  }, [leads, search, statusFilter, sourceFilter, campaignFilter, scoreFilter, sortBy]);
 
   const getStatusConfig = (status: string) => LEAD_STATUS_OPTIONS.find(s => s.value === status);
   const getScoreColor = (score: number) => {
@@ -65,29 +108,63 @@ const MarketingLeadsList: React.FC = () => {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-3 items-center justify-between">
-        <div className="flex gap-3 items-center flex-1 min-w-0">
-          <div className="relative flex-1 max-w-xs">
+        <div className="flex gap-2 items-center flex-wrap flex-1 min-w-0">
+          <div className="relative flex-1 min-w-[180px] max-w-xs">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input placeholder="Search leads..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
+            <Input placeholder="Search name, email, phone..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[130px]"><SelectValue placeholder="Status" /></SelectTrigger>
+            <SelectTrigger className="w-[120px]"><SelectValue placeholder="Status" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Status</SelectItem>
               {LEAD_STATUS_OPTIONS.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={sourceFilter} onValueChange={setSourceFilter}>
-            <SelectTrigger className="w-[140px]"><SelectValue placeholder="Source" /></SelectTrigger>
+            <SelectTrigger className="w-[130px]"><SelectValue placeholder="Source" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Sources</SelectItem>
               {LEAD_SOURCE_OPTIONS.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
             </SelectContent>
           </Select>
+          <Select value={campaignFilter} onValueChange={setCampaignFilter}>
+            <SelectTrigger className="w-[140px]"><SelectValue placeholder="Campaign" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Campaigns</SelectItem>
+              {campaigns.map(c => <SelectItem key={c.id} value={c.id}>{c.campaign_name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={scoreFilter} onValueChange={setScoreFilter}>
+            <SelectTrigger className="w-[120px]"><SelectValue placeholder="Score" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Scores</SelectItem>
+              <SelectItem value="high">High (70+)</SelectItem>
+              <SelectItem value="medium">Medium (40-69)</SelectItem>
+              <SelectItem value="low">Low (&lt;40)</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={sortBy} onValueChange={v => setSortBy(v as SortKey)}>
+            <SelectTrigger className="w-[140px]">
+              <ArrowUpDown className="w-3 h-3 mr-1" /><SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="latest">Latest First</SelectItem>
+              <SelectItem value="oldest">Oldest First</SelectItem>
+              <SelectItem value="score_high">Score: High→Low</SelectItem>
+              <SelectItem value="score_low">Score: Low→High</SelectItem>
+              <SelectItem value="name_az">Name: A→Z</SelectItem>
+              <SelectItem value="name_za">Name: Z→A</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="w-4 h-4 mr-2" /> Add Lead
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setTrashOpen(true)}>
+            <Trash2 className="w-4 h-4 mr-1" /> Trash {trashedLeads.length > 0 && `(${trashedLeads.length})`}
+          </Button>
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus className="w-4 h-4 mr-2" /> Add Lead
+          </Button>
+        </div>
       </div>
 
       {/* Table */}
@@ -143,9 +220,40 @@ const MarketingLeadsList: React.FC = () => {
                       </TableCell>
                       <TableCell className="text-right" onClick={e => e.stopPropagation()}>
                         <div className="flex gap-1 justify-end">
-                          <Button variant="ghost" size="icon" onClick={() => setViewLead(lead.id)}>
+                          <Button variant="ghost" size="icon" onClick={() => setViewLead(lead.id)} title="View">
                             <Eye className="w-4 h-4" />
                           </Button>
+                          {canEditLead(lead) && (
+                            <Button variant="ghost" size="icon" onClick={() => setEditLead(lead)} title="Edit">
+                              <Pencil className="w-4 h-4" />
+                            </Button>
+                          )}
+                          {canDeleteLead(lead) && (
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button variant="ghost" size="icon" title="Delete">
+                                  <Trash2 className="w-4 h-4 text-destructive" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Move to trash?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    "{lead.lead_name}" will be moved to trash. You can restore it later.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => softDeleteLead.mutate(lead.id)}
+                                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                  >
+                                    Move to Trash
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          )}
                           {lead.status === 'sql' && (
                             <Button
                               variant="outline"
@@ -169,6 +277,14 @@ const MarketingLeadsList: React.FC = () => {
       </Card>
 
       <MarketingLeadFormDialog open={createOpen} onOpenChange={setCreateOpen} campaigns={campaigns} />
+      {editLead && (
+        <MarketingLeadEditDialog
+          open={!!editLead}
+          onOpenChange={() => setEditLead(null)}
+          lead={editLead}
+          campaigns={campaigns}
+        />
+      )}
       {viewLead && (
         <MarketingLeadDetailDialog
           open={!!viewLead}
@@ -176,6 +292,7 @@ const MarketingLeadsList: React.FC = () => {
           leadId={viewLead}
         />
       )}
+      <MarketingLeadTrashDialog open={trashOpen} onOpenChange={setTrashOpen} />
     </div>
   );
 };
