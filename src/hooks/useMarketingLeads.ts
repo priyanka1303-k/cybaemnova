@@ -51,6 +51,9 @@ export const LEAD_STATUS_OPTIONS = [
   { value: 'mql', label: 'MQL', color: 'bg-amber-500/15 text-amber-700 dark:text-amber-400' },
   { value: 'sql', label: 'SQL', color: 'bg-green-500/15 text-green-700 dark:text-green-400' },
   { value: 'converted', label: 'Converted', color: 'bg-primary/15 text-primary' },
+  { value: 'won', label: 'Won', color: 'bg-green-600/15 text-green-700 dark:text-green-400' },
+  { value: 'lost', label: 'Lost', color: 'bg-destructive/15 text-destructive' },
+  { value: 'closed', label: 'Closed', color: 'bg-muted text-muted-foreground' },
 ];
 
 export const LEAD_SOURCE_OPTIONS = [
