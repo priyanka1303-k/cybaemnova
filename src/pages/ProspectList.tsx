@@ -277,18 +277,14 @@ const ProspectList: React.FC = () => {
                   <SelectItem value="pending">Pending</SelectItem>
                 </SelectContent>
               </Select>
-              <Select value={assigneeFilter} onValueChange={setAssigneeFilter}>
-                <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="All Assignees" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Assignees</SelectItem>
-                  <SelectItem value="unassigned">Unassigned</SelectItem>
-                  {assigneeOptions.map(([id, name]) => (
-                    <SelectItem key={id} value={id}>{name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div className="min-w-[180px] max-w-[220px]">
+                <MultiSelect
+                  options={assigneeOptions}
+                  selected={assigneeFilter}
+                  onChange={setAssigneeFilter}
+                  placeholder="All Assignees"
+                />
+              </div>
               {hasActiveFilters && (
                 <Button variant="ghost" size="sm" onClick={clearAllFilters} className="text-muted-foreground">
                   <X className="w-4 h-4 mr-1" />
