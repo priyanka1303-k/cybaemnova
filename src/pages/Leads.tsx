@@ -159,7 +159,7 @@ const Leads: React.FC = () => {
     {
       field: '_assigned_user',
       label: 'Assigned User',
-      type: 'select',
+      type: 'multiselect',
       options: [
         { value: '_unassigned', label: 'Unassigned' },
         ...profiles.map((p: any) => ({ value: p.id, label: p.full_name || p.id })),
