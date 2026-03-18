@@ -42,7 +42,10 @@ const MarketingLeadsList: React.FC = () => {
   const [trashOpen, setTrashOpen] = useState(false);
 
   const filtered = useMemo(() => {
+    const closedStatuses = ['converted', 'won', 'lost', 'closed'];
     let result = leads.filter(l => {
+      // Default view: hide closed/won/lost unless explicitly filtered
+      if (statusFilter === 'all' && closedStatuses.includes(l.status)) return false;
       if (search) {
         const q = search.toLowerCase();
         if (!l.lead_name.toLowerCase().includes(q) &&
@@ -116,7 +119,7 @@ const MarketingLeadsList: React.FC = () => {
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[120px]"><SelectValue placeholder="Status" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="all">Active Leads</SelectItem>
               {LEAD_STATUS_OPTIONS.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
             </SelectContent>
           </Select>

@@ -205,6 +205,14 @@ const Leads: React.FC = () => {
     if (!leads) return [];
     let data = filters.filterData(leads as any[]) as any[];
 
+    // Default view: hide won, lost, not_interested unless a status tab explicitly shows them
+    const closedStatuses = ['won', 'lost', 'not_interested'];
+    const showsClosedTab = statusTabFilter === 'converted_to_deal' || statusTabFilter === 'not_interested' || statusTabFilter === 'won' || statusTabFilter === 'lost';
+    const hasStatusFilter = filters.state.filters.some(f => f.field === 'call_status');
+    if (!showsClosedTab && !hasStatusFilter) {
+      data = data.filter((l: any) => !closedStatuses.includes(l.call_status));
+    }
+
     // Apply assigned user filter (custom logic using lead_assignments junction table)
     const assignedUserFilter = filters.state.filters.find(f => f.field === '_assigned_user');
     if (assignedUserFilter) {
@@ -249,7 +257,11 @@ const Leads: React.FC = () => {
     } else if (statusTabFilter === 'converted_to_deal') {
       data = data.filter((l: any) => l.call_status === 'converted_to_deal' || l.call_status === 'won');
     } else if (statusTabFilter === 'not_interested') {
-      data = data.filter((l: any) => l.call_status === 'not_interested' || l.call_status === 'lost' || l.call_status === 'customer_not_responding');
+      data = data.filter((l: any) => l.call_status === 'not_interested' || l.call_status === 'customer_not_responding');
+    } else if (statusTabFilter === 'won') {
+      data = data.filter((l: any) => l.call_status === 'won');
+    } else if (statusTabFilter === 'lost') {
+      data = data.filter((l: any) => l.call_status === 'lost');
     }
 
     return filters.paginateData(data) as any[];
@@ -376,7 +388,7 @@ const Leads: React.FC = () => {
       <div className="mb-2">
         <StatusFilterBar
           options={[
-            { value: 'all', label: 'All', count: leads?.length || 0 },
+            { value: 'all', label: 'Active', count: leads?.filter((l: any) => !['won', 'lost', 'not_interested'].includes(l.call_status)).length || 0 },
             { value: 'new_not_contacted', label: 'New Lead', count: leads?.filter((l: any) => l.call_status === 'new' || l.call_status === 'not_connected').length || 0 },
             { value: 'connected_followup', label: 'Contacted - Follow-up', count: leads?.filter((l: any) => l.call_status === 'contacted' || l.call_status === 'follow_up').length || 0 },
             { value: 'requirement_discussion', label: 'Requirement Discussion', count: leads?.filter((l: any) => l.call_status === 'requirement_discussion' || l.call_status === 'interested').length || 0 },
@@ -384,7 +396,9 @@ const Leads: React.FC = () => {
             { value: 'proposal', label: 'Proposal Required / Sent', count: leads?.filter((l: any) => l.call_status === 'proposal_required' || l.call_status === 'proposal_sent').length || 0 },
             { value: 'negotiation', label: 'Negotiation', count: leads?.filter((l: any) => l.call_status === 'negotiation').length || 0 },
             { value: 'converted_to_deal', label: 'Converted to Deal', count: leads?.filter((l: any) => l.call_status === 'converted_to_deal' || l.call_status === 'won').length || 0 },
-            { value: 'not_interested', label: 'Lost / Not Interested', count: leads?.filter((l: any) => l.call_status === 'not_interested' || l.call_status === 'lost' || l.call_status === 'customer_not_responding').length || 0 },
+            { value: 'won', label: 'Won', count: leads?.filter((l: any) => l.call_status === 'won').length || 0 },
+            { value: 'lost', label: 'Lost', count: leads?.filter((l: any) => l.call_status === 'lost').length || 0 },
+            { value: 'not_interested', label: 'Not Interested', count: leads?.filter((l: any) => l.call_status === 'not_interested' || l.call_status === 'customer_not_responding').length || 0 },
           ]}
           value={statusTabFilter}
           onChange={setStatusTabFilter}
