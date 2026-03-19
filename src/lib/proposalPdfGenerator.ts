@@ -1,0 +1,748 @@
+import { format } from 'date-fns';
+
+export interface ProposalPdfConfig {
+  // Company details
+  companyName: string;
+  companyLogo?: string | null;
+  companyAddress?: string;
+  companyPhone?: string;
+  companyEmail?: string;
+  companyWebsite?: string;
+  companyGst?: string;
+
+  // Proposal meta
+  proposalNumber: number;
+  proposalTitle: string;
+  createdAt: string;
+  currency: string;
+  amount: number;
+  status: string;
+
+  // Client details
+  clientName?: string;
+  clientCompany?: string;
+  clientEmail?: string;
+  clientPhone?: string;
+  clientAddress?: string;
+
+  // Sections content
+  sections: Record<string, string>;
+
+  // Branding
+  primaryColor?: string;
+}
+
+const getCurrencySymbol = (currency: string): string => {
+  const symbols: Record<string, string> = { INR: '₹', USD: '$', EUR: '€', GBP: '£', AED: 'AED' };
+  return symbols[currency] || currency;
+};
+
+const formatAmount = (amount: number, currency: string): string => {
+  const symbol = getCurrencySymbol(currency);
+  const formatted = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(amount);
+  return `${symbol}${formatted}`;
+};
+
+const escapeHtml = (str: string): string =>
+  str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const formatSectionContent = (text: string): string => {
+  const lines = text.split('\n');
+  const formatted = lines.map(line => {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('•') || trimmed.startsWith('-') || trimmed.startsWith('*')) {
+      return `<li>${escapeHtml(trimmed.replace(/^[•\-*]\s*/, ''))}</li>`;
+    }
+    return escapeHtml(trimmed);
+  });
+
+  let result = '';
+  let inList = false;
+  for (const line of formatted) {
+    if (line.startsWith('<li>')) {
+      if (!inList) { result += '<ul>'; inList = true; }
+      result += line;
+    } else {
+      if (inList) { result += '</ul>'; inList = false; }
+      if (line) result += `<p>${line}</p>`;
+    }
+  }
+  if (inList) result += '</ul>';
+  return result;
+};
+
+export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
+  const color = config.primaryColor || '#1e3a5f';
+  const colorLight = color + '12';
+  const dateStr = format(new Date(config.createdAt), 'dd MMMM yyyy');
+  const amountStr = formatAmount(config.amount, config.currency);
+  const year = new Date().getFullYear();
+
+  const sectionEntries = Object.entries(config.sections).filter(([, v]) => v?.trim());
+
+  // Separate "Terms" and "Pricing" sections for special rendering
+  const pricingKey = sectionEntries.find(([k]) => k.toLowerCase().includes('pricing') || k.toLowerCase().includes('budget'))?.[0];
+  const termsKey = sectionEntries.find(([k]) => k.toLowerCase().includes('terms') || k.toLowerCase().includes('condition'))?.[0];
+  const regularSections = sectionEntries.filter(([k]) => k !== pricingKey && k !== termsKey);
+  const pricingContent = pricingKey ? config.sections[pricingKey] : '';
+  const termsContent = termsKey ? config.sections[termsKey] : '';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${escapeHtml(config.proposalTitle)} - Proposal #${config.proposalNumber}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --brand: ${color};
+    --brand-light: ${colorLight};
+    --text: #1f2937;
+    --text-secondary: #6b7280;
+    --border: #e5e7eb;
+    --bg-subtle: #f9fafb;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 11pt;
+    background: #fff;
+  }
+
+  /* ─── COVER PAGE ─── */
+  .cover {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+  }
+
+  .cover-top-bar {
+    height: 8px;
+    background: var(--brand);
+    width: 100%;
+  }
+
+  .cover-header {
+    padding: 40px 60px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .cover-logo img {
+    max-height: 56px;
+    max-width: 180px;
+    object-fit: contain;
+  }
+
+  .cover-logo-text {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--brand);
+    letter-spacing: -0.5px;
+  }
+
+  .cover-company-info {
+    text-align: right;
+    font-size: 9pt;
+    color: var(--text-secondary);
+    line-height: 1.8;
+  }
+
+  .cover-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 60px;
+  }
+
+  .cover-label {
+    font-size: 11pt;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--brand);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .cover-title {
+    font-size: 36pt;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.15;
+    margin-bottom: 24px;
+    max-width: 520px;
+    letter-spacing: -1px;
+  }
+
+  .cover-divider {
+    width: 80px;
+    height: 4px;
+    background: var(--brand);
+    border-radius: 2px;
+    margin-bottom: 32px;
+  }
+
+  .cover-meta {
+    display: flex;
+    gap: 48px;
+  }
+
+  .cover-meta-group { }
+
+  .cover-meta-label {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .cover-meta-value {
+    font-size: 13pt;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .cover-footer {
+    padding: 30px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+  }
+
+  .cover-footer-left {
+    font-size: 9pt;
+    color: var(--text-secondary);
+  }
+
+  .cover-footer-right {
+    font-size: 9pt;
+    color: var(--text-secondary);
+    text-align: right;
+  }
+
+  .cover-accent {
+    position: absolute;
+    right: -80px;
+    top: 35%;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: var(--brand);
+    opacity: 0.04;
+  }
+
+  .cover-accent-2 {
+    position: absolute;
+    right: -30px;
+    top: 42%;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: var(--brand);
+    opacity: 0.06;
+  }
+
+  /* ─── CONTENT PAGES ─── */
+  .page {
+    padding: 50px 60px 80px;
+    position: relative;
+    min-height: 100vh;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--brand);
+  }
+
+  .page-header-logo img {
+    max-height: 32px;
+  }
+
+  .page-header-text {
+    font-size: 14pt;
+    font-weight: 700;
+    color: var(--brand);
+    letter-spacing: -0.3px;
+  }
+
+  .page-header-ref {
+    font-size: 8pt;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ─── CLIENT DETAILS ─── */
+  .client-section {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px 32px;
+    margin-bottom: 36px;
+  }
+
+  .client-section-title {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--brand);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .client-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 40px;
+  }
+
+  .client-field-label {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+  }
+
+  .client-field-value {
+    font-size: 10.5pt;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  /* ─── SECTIONS ─── */
+  .section {
+    margin-bottom: 32px;
+    page-break-inside: avoid;
+  }
+
+  .section-number {
+    font-size: 32pt;
+    font-weight: 800;
+    color: var(--brand);
+    opacity: 0.12;
+    position: absolute;
+    margin-top: -12px;
+    margin-left: -4px;
+    line-height: 1;
+  }
+
+  .section-heading {
+    font-size: 14pt;
+    font-weight: 700;
+    color: var(--brand);
+    margin-bottom: 4px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+    position: relative;
+  }
+
+  .section-heading::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 40px;
+    height: 2px;
+    background: var(--brand);
+  }
+
+  .section-body {
+    font-size: 10.5pt;
+    color: var(--text);
+    line-height: 1.75;
+    margin-top: 14px;
+  }
+
+  .section-body ul {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .section-body li {
+    padding: 6px 0 6px 24px;
+    position: relative;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  .section-body li:last-child { border-bottom: none; }
+
+  .section-body li::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 14px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand);
+    opacity: 0.3;
+  }
+
+  .section-body p {
+    margin-bottom: 8px;
+  }
+
+  /* ─── PRICING BOX ─── */
+  .pricing-section {
+    margin: 36px 0;
+    page-break-inside: avoid;
+  }
+
+  .pricing-box {
+    background: var(--brand);
+    color: white;
+    border-radius: 12px;
+    padding: 32px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+  }
+
+  .pricing-label {
+    font-size: 12pt;
+    font-weight: 500;
+    opacity: 0.9;
+  }
+
+  .pricing-sublabel {
+    font-size: 8pt;
+    opacity: 0.65;
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .pricing-amount {
+    font-size: 28pt;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .pricing-details {
+    margin-top: 16px;
+  }
+
+  /* ─── TERMS ─── */
+  .terms-section {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px 32px;
+    margin: 32px 0;
+    page-break-inside: avoid;
+  }
+
+  .terms-title {
+    font-size: 12pt;
+    font-weight: 700;
+    color: var(--brand);
+    margin-bottom: 12px;
+  }
+
+  /* ─── SIGNATURE ─── */
+  .signature-section {
+    margin-top: 60px;
+    display: flex;
+    justify-content: space-between;
+    gap: 60px;
+    page-break-inside: avoid;
+  }
+
+  .signature-block {
+    flex: 1;
+    border-top: 2px solid var(--border);
+    padding-top: 16px;
+  }
+
+  .signature-label {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .signature-line {
+    height: 60px;
+    border-bottom: 1px dashed var(--border);
+    margin-bottom: 8px;
+  }
+
+  .signature-name {
+    font-size: 10pt;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .signature-role {
+    font-size: 8pt;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .signature-date-label {
+    font-size: 8pt;
+    color: var(--text-secondary);
+    margin-top: 12px;
+  }
+
+  .signature-date-line {
+    border-bottom: 1px solid var(--border);
+    width: 150px;
+    height: 20px;
+  }
+
+  /* ─── FOOTER ─── */
+  .page-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 7.5pt;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border);
+    background: white;
+  }
+
+  .page-footer-brand {
+    font-weight: 600;
+    color: var(--brand);
+  }
+
+  .confidential {
+    text-align: center;
+    font-size: 7.5pt;
+    color: var(--text-secondary);
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-style: italic;
+  }
+
+  @media print {
+    .cover { height: 100vh; }
+    .page-footer { position: fixed; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ─── COVER PAGE ─── -->
+  <div class="cover">
+    <div class="cover-top-bar"></div>
+    <div class="cover-header">
+      <div class="cover-logo">
+        ${config.companyLogo
+          ? `<img src="${config.companyLogo}" alt="${escapeHtml(config.companyName)}" />`
+          : `<div class="cover-logo-text">${escapeHtml(config.companyName)}</div>`
+        }
+      </div>
+      <div class="cover-company-info">
+        ${config.companyAddress ? `${escapeHtml(config.companyAddress)}<br/>` : ''}
+        ${config.companyPhone ? `${escapeHtml(config.companyPhone)}<br/>` : ''}
+        ${config.companyEmail ? `${escapeHtml(config.companyEmail)}<br/>` : ''}
+        ${config.companyGst ? `GST: ${escapeHtml(config.companyGst)}` : ''}
+      </div>
+    </div>
+
+    <div class="cover-body">
+      <div class="cover-label">Proposal</div>
+      <div class="cover-title">${escapeHtml(config.proposalTitle)}</div>
+      <div class="cover-divider"></div>
+      <div class="cover-meta">
+        <div class="cover-meta-group">
+          <div class="cover-meta-label">Prepared For</div>
+          <div class="cover-meta-value">${escapeHtml(config.clientCompany || config.clientName || 'Client')}</div>
+        </div>
+        <div class="cover-meta-group">
+          <div class="cover-meta-label">Date</div>
+          <div class="cover-meta-value">${dateStr}</div>
+        </div>
+        <div class="cover-meta-group">
+          <div class="cover-meta-label">Reference</div>
+          <div class="cover-meta-value">#${config.proposalNumber}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-footer">
+      <div class="cover-footer-left">
+        <strong style="color: var(--brand);">${escapeHtml(config.companyName)}</strong><br/>
+        ${config.companyWebsite ? escapeHtml(config.companyWebsite) : ''}
+      </div>
+      <div class="cover-footer-right">
+        Confidential &amp; Proprietary
+      </div>
+    </div>
+
+    <div class="cover-accent"></div>
+    <div class="cover-accent-2"></div>
+  </div>
+
+  <!-- ─── CONTENT PAGES ─── -->
+  <div class="page">
+    <div class="page-header">
+      <div>
+        ${config.companyLogo
+          ? `<div class="page-header-logo"><img src="${config.companyLogo}" /></div>`
+          : `<div class="page-header-text">${escapeHtml(config.companyName)}</div>`
+        }
+      </div>
+      <div class="page-header-ref">Proposal #${config.proposalNumber} &nbsp;|&nbsp; ${dateStr}</div>
+    </div>
+
+    <!-- Client Details -->
+    ${(config.clientName || config.clientCompany) ? `
+    <div class="client-section">
+      <div class="client-section-title">Client Details</div>
+      <div class="client-grid">
+        ${config.clientName ? `
+          <div>
+            <div class="client-field-label">Contact Person</div>
+            <div class="client-field-value">${escapeHtml(config.clientName)}</div>
+          </div>` : ''}
+        ${config.clientCompany ? `
+          <div>
+            <div class="client-field-label">Company</div>
+            <div class="client-field-value">${escapeHtml(config.clientCompany)}</div>
+          </div>` : ''}
+        ${config.clientEmail ? `
+          <div>
+            <div class="client-field-label">Email</div>
+            <div class="client-field-value">${escapeHtml(config.clientEmail)}</div>
+          </div>` : ''}
+        ${config.clientPhone ? `
+          <div>
+            <div class="client-field-label">Phone</div>
+            <div class="client-field-value">${escapeHtml(config.clientPhone)}</div>
+          </div>` : ''}
+        ${config.clientAddress ? `
+          <div style="grid-column: span 2;">
+            <div class="client-field-label">Address</div>
+            <div class="client-field-value">${escapeHtml(config.clientAddress)}</div>
+          </div>` : ''}
+      </div>
+    </div>` : ''}
+
+    <!-- Regular Sections -->
+    ${regularSections.map(([title, content], idx) => `
+      <div class="section">
+        <div class="section-heading">${escapeHtml(title)}</div>
+        <div class="section-body">${formatSectionContent(content)}</div>
+      </div>
+    `).join('')}
+
+    <!-- Pricing -->
+    ${pricingKey ? `
+    <div class="pricing-section">
+      <div class="section-heading">${escapeHtml(pricingKey)}</div>
+      <div class="pricing-box">
+        <div>
+          <div class="pricing-label">Total Investment</div>
+          <div class="pricing-sublabel">All inclusive</div>
+        </div>
+        <div class="pricing-amount">${amountStr}</div>
+      </div>
+      ${pricingContent ? `<div class="pricing-details section-body">${formatSectionContent(pricingContent)}</div>` : ''}
+    </div>` : `
+    <div class="pricing-section">
+      <div class="section-heading">Investment</div>
+      <div class="pricing-box">
+        <div>
+          <div class="pricing-label">Total Investment</div>
+          <div class="pricing-sublabel">All inclusive</div>
+        </div>
+        <div class="pricing-amount">${amountStr}</div>
+      </div>
+    </div>`}
+
+    <!-- Terms & Conditions -->
+    ${termsContent ? `
+    <div class="terms-section">
+      <div class="terms-title">${escapeHtml(termsKey || 'Terms & Conditions')}</div>
+      <div class="section-body">${formatSectionContent(termsContent)}</div>
+    </div>` : ''}
+
+    <!-- Signature Section -->
+    <div class="signature-section">
+      <div class="signature-block">
+        <div class="signature-label">Authorized Signatory</div>
+        <div class="signature-line"></div>
+        <div class="signature-name">${escapeHtml(config.companyName)}</div>
+        <div class="signature-role">Authorized Representative</div>
+        <div class="signature-date-label">Date</div>
+        <div class="signature-date-line"></div>
+      </div>
+      <div class="signature-block">
+        <div class="signature-label">Client Acceptance</div>
+        <div class="signature-line"></div>
+        <div class="signature-name">${escapeHtml(config.clientName || config.clientCompany || 'Client')}</div>
+        <div class="signature-role">Authorized Representative</div>
+        <div class="signature-date-label">Date</div>
+        <div class="signature-date-line"></div>
+      </div>
+    </div>
+
+    <div class="confidential">
+      This proposal is confidential and intended solely for ${escapeHtml(config.clientCompany || config.clientName || 'the recipient')}.
+      &copy; ${year} ${escapeHtml(config.companyName)}. All rights reserved.
+    </div>
+  </div>
+
+  <!-- Page Footer -->
+  <div class="page-footer">
+    <span class="page-footer-brand">${escapeHtml(config.companyName)}</span>
+    <span>${config.companyWebsite ? escapeHtml(config.companyWebsite) : ''}</span>
+    <span>Proposal #${config.proposalNumber}</span>
+  </div>
+
+</body>
+</html>`;
+};
+
+export const openProposalPdf = (config: ProposalPdfConfig): void => {
+  const html = generateProposalPdfHtml(config);
+  const w = window.open('', '_blank');
+  if (!w) { alert('Please allow popups to generate the PDF'); return; }
+  w.document.write(html);
+  w.document.close();
+};
+
+export const printProposalPdf = (config: ProposalPdfConfig): void => {
+  const html = generateProposalPdfHtml(config);
+  const w = window.open('', '_blank');
+  if (!w) { alert('Please allow popups to generate the PDF'); return; }
+  w.document.write(html);
+  w.document.close();
+  w.onload = () => w.print();
+};
