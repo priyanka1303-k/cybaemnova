@@ -145,6 +145,7 @@ const navGroups: NavGroup[] = [
       { path: '/support', label: 'Support', icon: Headphones, moduleKey: 'settings' },
       { path: '/settings', label: 'Settings', icon: Settings, moduleKey: 'settings' },
       { path: '/billing', label: 'Billing', icon: CreditCard, moduleKey: 'settings' },
+      { path: '/billing/recurring', label: 'Recurring Billing', icon: RefreshCw, moduleKey: 'settings' },
     ],
   },
 ];
