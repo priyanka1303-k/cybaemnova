@@ -33,7 +33,7 @@ export const useClientSubscriptions = () => {
   const { data: subscriptions = [], isLoading } = useQuery({
     queryKey: ['client-subscriptions', tenant?.id],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('client_subscriptions')
         .select('*, clients(company_name, contact_person)')
         .order('created_at', { ascending: false });
