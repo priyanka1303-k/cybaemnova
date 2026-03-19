@@ -14952,7 +14952,7 @@ export type Database = {
         Row: {
           accepted_at: string | null
           amount: number
-          closure_id: string
+          closure_id: string | null
           content: Json | null
           created_at: string
           created_by: string
@@ -14969,7 +14969,7 @@ export type Database = {
         Insert: {
           accepted_at?: string | null
           amount: number
-          closure_id: string
+          closure_id?: string | null
           content?: Json | null
           created_at?: string
           created_by: string
@@ -14986,7 +14986,7 @@ export type Database = {
         Update: {
           accepted_at?: string | null
           amount?: number
-          closure_id?: string
+          closure_id?: string | null
           content?: Json | null
           created_at?: string
           created_by?: string
