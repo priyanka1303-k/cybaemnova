@@ -150,7 +150,7 @@ export const useProposals = (closureId?: string) => {
 
   const createProposal = useMutation({
     mutationFn: async (proposalData: {
-      closure_id: string;
+      closure_id?: string;
       title: string;
       content?: Record<string, any>;
       amount: number;
