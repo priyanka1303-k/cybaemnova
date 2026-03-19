@@ -97,6 +97,10 @@ import MyTimeTracker from "./pages/MyTimeTracker";
 import SalesTasks from "./pages/SalesTasks";
 import NotificationCenter from "./pages/NotificationCenter";
 import QuotationWorkflowDashboard from "./pages/QuotationWorkflowDashboard";
+import SalesForecasting from "./pages/SalesForecasting";
+import EmailDripSequences from "./pages/EmailDripSequences";
+import RecurringBilling from "./pages/RecurringBilling";
+import ProposalBuilder from "./pages/ProposalBuilder";
 const queryClient = new QueryClient();
 
 const App = () => (
