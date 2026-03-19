@@ -44,7 +44,7 @@ export const useEmailSequences = () => {
   const { data: sequences = [], isLoading } = useQuery({
     queryKey: ['email-sequences', tenant?.id],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('email_sequences')
         .select('*')
         .order('created_at', { ascending: false });
