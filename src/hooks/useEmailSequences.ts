@@ -118,9 +118,9 @@ export const useSequenceSteps = (sequenceId?: string) => {
 
   const addStep = useMutation({
     mutationFn: async (step: Omit<SequenceStep, 'id' | 'is_active'>) => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('email_sequence_steps')
-        .insert(step as any)
+        .insert(step)
         .select()
         .single();
       if (error) throw error;
