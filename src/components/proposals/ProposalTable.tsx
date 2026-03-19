@@ -92,7 +92,7 @@ const ProposalTable: React.FC<ProposalTableProps> = ({
       clientPhone: client.phone || '',
       clientAddress: client.address || '',
       sections: content.sections || {},
-      primaryColor: '#1e3a5f',
+      primaryColor: companyInfo?.brand_color || '#1e3a5f',
     };
   };
 
