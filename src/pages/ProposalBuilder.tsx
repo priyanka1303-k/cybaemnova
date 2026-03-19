@@ -7,12 +7,20 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
 import { useProposals } from '@/hooks/useInvoices';
+import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
 import { supabase } from '@/integrations/supabase/client';
-import { FileText, Plus, Download, Loader2 } from 'lucide-react';
+import { FileText, Plus, Download, Eye, Loader2, Printer } from 'lucide-react';
 import { format } from 'date-fns';
 import { useQuery } from '@tanstack/react-query';
+import { openProposalPdf, printProposalPdf, type ProposalPdfConfig } from '@/lib/proposalPdfGenerator';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const STATUS_COLORS: Record<string, string> = {
   draft: 'bg-muted text-muted-foreground',
@@ -72,10 +80,12 @@ const TEMPLATE_DEFAULTS: Record<string, { name: string; sections: Record<string,
 
 const ProposalBuilder: React.FC = () => {
   const { proposals, isLoading, createProposal, updateProposalStatus } = useProposals();
+  const { companyInfo } = useOrganizationSettings();
   const [showCreate, setShowCreate] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('standard');
   const [form, setForm] = useState({
     closure_id: '', title: '', amount: '', currency: 'INR',
+    clientName: '', clientCompany: '', clientEmail: '', clientPhone: '', clientAddress: '',
     sections: { ...TEMPLATE_DEFAULTS.standard.sections },
   });
 
@@ -85,7 +95,7 @@ const ProposalBuilder: React.FC = () => {
     queryFn: async () => {
       const { data } = await supabase
         .from('closures')
-        .select('id, deal_number, business_name, amount')
+        .select('id, deal_number, business_name, amount, client_email, mobile')
         .eq('is_archived', false)
         .is('deleted_at', null)
         .order('created_at', { ascending: false })
@@ -102,58 +112,70 @@ const ProposalBuilder: React.FC = () => {
     }
   }, [selectedTemplate]);
 
+  // When deal is selected, auto-fill client info
+  const handleDealChange = (dealId: string) => {
+    setForm(prev => ({ ...prev, closure_id: dealId === 'none' ? '' : dealId }));
+    if (dealId !== 'none') {
+      const deal = deals.find((d: any) => d.id === dealId);
+      if (deal) {
+        setForm(prev => ({
+          ...prev,
+          closure_id: dealId,
+          clientCompany: (deal as any).business_name || prev.clientCompany,
+          clientEmail: (deal as any).client_email || prev.clientEmail,
+          clientPhone: (deal as any).mobile || prev.clientPhone,
+        }));
+      }
+    }
+  };
+
   const handleCreate = async () => {
     await createProposal.mutateAsync({
       closure_id: form.closure_id || undefined as any,
       title: form.title,
       amount: Number(form.amount),
       currency: form.currency,
-      content: { template: selectedTemplate, sections: form.sections },
+      content: {
+        template: selectedTemplate,
+        sections: form.sections,
+        client: {
+          name: form.clientName,
+          company: form.clientCompany,
+          email: form.clientEmail,
+          phone: form.clientPhone,
+          address: form.clientAddress,
+        },
+      },
     });
     setShowCreate(false);
-    setForm({ closure_id: '', title: '', amount: '', currency: 'INR', sections: { ...TEMPLATE_DEFAULTS.standard.sections } });
+    setForm({
+      closure_id: '', title: '', amount: '', currency: 'INR',
+      clientName: '', clientCompany: '', clientEmail: '', clientPhone: '', clientAddress: '',
+      sections: { ...TEMPLATE_DEFAULTS.standard.sections },
+    });
     setSelectedTemplate('standard');
   };
 
-  const handleGeneratePDF = (proposal: any) => {
+  const buildPdfConfig = (proposal: any): ProposalPdfConfig => {
     const content = proposal.content || {};
-    const sections = content.sections || {};
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) return;
-
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>${proposal.title}</title>
-        <style>
-          body { font-family: 'Segoe UI', system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; color: #1a1a1a; }
-          h1 { color: #1e40af; border-bottom: 3px solid #1e40af; padding-bottom: 12px; }
-          h2 { color: #374151; margin-top: 32px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
-          .meta { display: flex; justify-content: space-between; color: #6b7280; font-size: 14px; margin-bottom: 24px; }
-          .amount { font-size: 24px; font-weight: bold; color: #059669; margin: 16px 0; }
-          .section-content { line-height: 1.7; white-space: pre-wrap; }
-          .footer { margin-top: 48px; padding-top: 16px; border-top: 2px solid #e5e7eb; color: #9ca3af; font-size: 12px; text-align: center; }
-          @media print { body { margin: 0; padding: 20px; } }
-        </style>
-      </head>
-      <body>
-        <h1>${proposal.title}</h1>
-        <div class="meta">
-          <span>Proposal #${proposal.proposal_number}</span>
-          <span>Date: ${format(new Date(proposal.created_at), 'dd MMM yyyy')}</span>
-        </div>
-        <div class="amount">${proposal.currency === 'INR' ? '₹' : '$'}${Number(proposal.amount).toLocaleString()}</div>
-        ${Object.entries(sections).map(([key, val]) => `
-          <h2>${key}</h2>
-          <div class="section-content">${val}</div>
-        `).join('')}
-        <div class="footer">Generated on ${format(new Date(), 'dd MMM yyyy, HH:mm')}</div>
-      </body>
-      </html>
-    `);
-    printWindow.document.close();
-    setTimeout(() => printWindow.print(), 500);
+    const client = content.client || {};
+    return {
+      companyName: companyInfo?.name || 'Company',
+      companyLogo: companyInfo?.logo_url || undefined,
+      proposalNumber: proposal.proposal_number,
+      proposalTitle: proposal.title,
+      createdAt: proposal.created_at,
+      currency: proposal.currency || 'INR',
+      amount: Number(proposal.amount),
+      status: proposal.status,
+      clientName: client.name || '',
+      clientCompany: client.company || '',
+      clientEmail: client.email || '',
+      clientPhone: client.phone || '',
+      clientAddress: client.address || '',
+      sections: content.sections || {},
+      primaryColor: '#1e3a5f',
+    };
   };
 
   const sectionKeys = Object.keys(TEMPLATE_DEFAULTS[selectedTemplate]?.sections || {});
@@ -174,12 +196,16 @@ const ProposalBuilder: React.FC = () => {
               <Button><Plus className="h-4 w-4 mr-1" /> New Proposal</Button>
             </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
-              <DialogHeader><DialogTitle>Create Proposal</DialogTitle></DialogHeader>
+              <DialogHeader>
+                <DialogTitle>Create Proposal</DialogTitle>
+                <DialogDescription>Fill in proposal details and select a template to get started.</DialogDescription>
+              </DialogHeader>
               <div className="space-y-4">
+                {/* Proposal basics */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <Label>Title *</Label>
-                    <Input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} placeholder="Website Redesign Proposal" />
+                    <Label>Proposal Title *</Label>
+                    <Input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} placeholder="CRM Implementation Proposal" />
                   </div>
                   <div>
                     <Label>Template</Label>
@@ -211,8 +237,8 @@ const ProposalBuilder: React.FC = () => {
                     </Select>
                   </div>
                   <div>
-                    <Label>Link to Deal (optional)</Label>
-                    <Select value={form.closure_id || 'none'} onValueChange={v => setForm(p => ({ ...p, closure_id: v === 'none' ? '' : v }))}>
+                    <Label>Link to Deal</Label>
+                    <Select value={form.closure_id || 'none'} onValueChange={handleDealChange}>
                       <SelectTrigger><SelectValue placeholder="No deal linked" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="none">No deal linked</SelectItem>
@@ -226,8 +252,36 @@ const ProposalBuilder: React.FC = () => {
                   </div>
                 </div>
 
+                {/* Client Details */}
+                <div className="border border-border rounded-lg p-3 space-y-3">
+                  <p className="text-sm font-medium text-muted-foreground">Client Details (appears on PDF)</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label className="text-xs">Contact Person</Label>
+                      <Input value={form.clientName} onChange={e => setForm(p => ({ ...p, clientName: e.target.value }))} placeholder="John Doe" />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Company Name</Label>
+                      <Input value={form.clientCompany} onChange={e => setForm(p => ({ ...p, clientCompany: e.target.value }))} placeholder="Acme Corp" />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Email</Label>
+                      <Input value={form.clientEmail} onChange={e => setForm(p => ({ ...p, clientEmail: e.target.value }))} placeholder="john@acme.com" />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Phone</Label>
+                      <Input value={form.clientPhone} onChange={e => setForm(p => ({ ...p, clientPhone: e.target.value }))} placeholder="+91 98765 43210" />
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-xs">Address</Label>
+                    <Input value={form.clientAddress} onChange={e => setForm(p => ({ ...p, clientAddress: e.target.value }))} placeholder="123 Business Park, City" />
+                  </div>
+                </div>
+
+                {/* Template Sections */}
                 <div className="border border-border rounded-lg p-3 space-y-4">
-                  <p className="text-sm font-medium text-muted-foreground">Template Sections — edit as needed</p>
+                  <p className="text-sm font-medium text-muted-foreground">Proposal Sections — edit as needed</p>
                   {sectionKeys.map(section => (
                     <div key={section}>
                       <Label className="text-sm">{section}</Label>
@@ -241,7 +295,7 @@ const ProposalBuilder: React.FC = () => {
                   ))}
                 </div>
 
-                <Button onClick={handleCreate} disabled={!form.title || !form.amount || createProposal.isPending}>
+                <Button onClick={handleCreate} disabled={!form.title || !form.amount || createProposal.isPending} className="w-full">
                   {createProposal.isPending && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
                   Create Proposal
                 </Button>
@@ -290,9 +344,21 @@ const ProposalBuilder: React.FC = () => {
                         <Button size="sm" variant="outline" className="text-destructive" onClick={() => updateProposalStatus.mutate({ id: p.id, status: 'rejected' })}>Reject</Button>
                       </>
                     )}
-                    <Button size="sm" variant="ghost" onClick={() => handleGeneratePDF(p)}>
-                      <Download className="h-4 w-4" />
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button size="sm" variant="outline">
+                          <FileText className="h-4 w-4 mr-1" /> PDF
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => openProposalPdf(buildPdfConfig(p))}>
+                          <Eye className="h-4 w-4 mr-2" /> Preview
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => printProposalPdf(buildPdfConfig(p))}>
+                          <Printer className="h-4 w-4 mr-2" /> Print / Download
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </CardContent>
               </Card>
