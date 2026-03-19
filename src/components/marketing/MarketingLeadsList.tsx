@@ -195,6 +195,10 @@ const MarketingLeadsList: React.FC = () => {
               <SelectItem value="name_za">Name: Z→A</SelectItem>
             </SelectContent>
           </Select>
+          <div className="flex items-center gap-2">
+            <Switch id="show-closed" checked={showClosed} onCheckedChange={setShowClosed} />
+            <Label htmlFor="show-closed" className="text-xs text-muted-foreground whitespace-nowrap cursor-pointer">Show Closed</Label>
+          </div>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setTrashOpen(true)}>
