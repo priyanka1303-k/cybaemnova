@@ -16,6 +16,11 @@ export interface OrganizationSetting {
 export interface CompanyInfo {
   name: string;
   logo_url: string | null;
+  email?: string;
+  phone?: string;
+  address?: string;
+  website?: string;
+  gst?: string;
 }
 
 export interface RegionalSettings {

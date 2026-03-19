@@ -43,6 +43,11 @@ export const OrganizationSettingsTab: React.FC = () => {
 
   // Local state for form
   const [companyName, setCompanyName] = useState('');
+  const [companyEmail, setCompanyEmail] = useState('');
+  const [companyPhone, setCompanyPhone] = useState('');
+  const [companyAddress, setCompanyAddress] = useState('');
+  const [companyWebsite, setCompanyWebsite] = useState('');
+  const [companyGst, setCompanyGst] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -58,6 +63,11 @@ export const OrganizationSettingsTab: React.FC = () => {
   useEffect(() => {
     if (companyInfo) {
       setCompanyName(companyInfo.name || '');
+      setCompanyEmail(companyInfo.email || '');
+      setCompanyPhone(companyInfo.phone || '');
+      setCompanyAddress(companyInfo.address || '');
+      setCompanyWebsite(companyInfo.website || '');
+      setCompanyGst(companyInfo.gst || '');
       setLogoUrl(companyInfo.logo_url || '');
       setLogoPreview(companyInfo.logo_url || null);
     }
@@ -145,7 +155,15 @@ export const OrganizationSettingsTab: React.FC = () => {
   const handleSaveCompanyInfo = () => {
     updateSetting.mutate({
       key: 'company_info',
-      value: { name: companyName, logo_url: logoUrl || logoPreview || null },
+      value: {
+        name: companyName,
+        logo_url: logoUrl || logoPreview || null,
+        email: companyEmail || null,
+        phone: companyPhone || null,
+        address: companyAddress || null,
+        website: companyWebsite || null,
+        gst: companyGst || null,
+      },
     });
   };
 
@@ -203,6 +221,26 @@ export const OrganizationSettingsTab: React.FC = () => {
                   onChange={(e) => setCompanyName(e.target.value)}
                   placeholder="Enter company name"
                 />
+               </div>
+              <div className="space-y-2">
+                <Label htmlFor="company-email">Email</Label>
+                <Input id="company-email" value={companyEmail} onChange={(e) => setCompanyEmail(e.target.value)} placeholder="info@company.com" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="company-phone">Phone</Label>
+                <Input id="company-phone" value={companyPhone} onChange={(e) => setCompanyPhone(e.target.value)} placeholder="+91 98765 43210" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="company-address">Address</Label>
+                <Input id="company-address" value={companyAddress} onChange={(e) => setCompanyAddress(e.target.value)} placeholder="123 Business Park, City" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="company-website">Website</Label>
+                <Input id="company-website" value={companyWebsite} onChange={(e) => setCompanyWebsite(e.target.value)} placeholder="https://www.company.com" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="company-gst">GST / Registration No.</Label>
+                <Input id="company-gst" value={companyGst} onChange={(e) => setCompanyGst(e.target.value)} placeholder="GST123456789" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="logo-url">Logo URL (Optional)</Label>
