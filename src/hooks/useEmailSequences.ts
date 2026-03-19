@@ -58,9 +58,9 @@ export const useEmailSequences = () => {
     mutationFn: async (seq: { name: string; description?: string; trigger_type: string; trigger_config?: Record<string, any> }) => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user || !tenant) throw new Error('Not authenticated');
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('email_sequences')
-        .insert({ ...seq, tenant_id: tenant.id, created_by: userData.user.id } as any)
+        .insert({ ...seq, tenant_id: tenant.id, created_by: userData.user.id })
         .select()
         .single();
       if (error) throw error;
