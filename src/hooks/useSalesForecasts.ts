@@ -36,36 +36,39 @@ export const useSalesForecasts = (periodType: 'monthly' | 'quarterly' = 'monthly
         const startStr = format(pStart, 'yyyy-MM-dd');
         const endStr = format(pEnd, 'yyyy-MM-dd');
 
-        // Get closures (deals) in this period
-        const { data: closures } = await (supabase as any)
+        // Get closures (deals) in this period — use correct column names
+        const { data: closures } = await supabase
           .from('closures')
-          .select('id, total_amount, probability, status, payment_status')
+          .select('id, amount, deal_probability, payment_status')
+          .eq('is_archived', false)
+          .is('deleted_at', null)
           .gte('created_at', pStart.toISOString())
           .lte('created_at', pEnd.toISOString());
 
-        const deals = (closures as any[]) || [];
-        const wonDeals = deals.filter(d => d.status === 'won' || d.payment_status === 'received');
-        const lostDeals = deals.filter(d => d.status === 'lost');
-        const openDeals = deals.filter(d => d.status !== 'won' && d.status !== 'lost');
+        const deals = closures || [];
+        // payment_status: paid = won, pending/partial = open
+        const wonDeals = deals.filter(d => d.payment_status === 'paid');
+        const lostDeals: typeof deals = []; // closures don't have a 'lost' status — they only exist if won
+        const openDeals = deals.filter(d => d.payment_status !== 'paid');
 
-        const pipelineValue = openDeals.reduce((sum, d) => sum + (Number(d.total_amount) || 0), 0);
+        const pipelineValue = openDeals.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
         const expectedRevenue = openDeals.reduce((sum, d) => {
-          const prob = Number(d.probability) || 50;
-          return sum + ((Number(d.total_amount) || 0) * prob / 100);
+          const prob = Number(d.deal_probability) || 50;
+          return sum + ((Number(d.amount) || 0) * prob / 100);
         }, 0);
-        const achievementAmount = wonDeals.reduce((sum, d) => sum + (Number(d.total_amount) || 0), 0);
+        const achievementAmount = wonDeals.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
         const avgProb = deals.length > 0
-          ? deals.reduce((sum, d) => sum + (Number(d.probability) || 0), 0) / deals.length
+          ? deals.reduce((sum, d) => sum + (Number(d.deal_probability) || 0), 0) / deals.length
           : 0;
 
-        // Get target for this period
-        const { data: targets } = await (supabase as any)
-          .from('targets')
+        // Get target for this period from sales_targets
+        const { data: targets } = await supabase
+          .from('sales_targets')
           .select('target_amount')
           .gte('month', startStr)
           .lte('month', endStr);
 
-        const targetAmount = (targets as any[] || []).reduce((sum, t) => sum + (Number(t.target_amount) || 0), 0);
+        const targetAmount = (targets || []).reduce((sum, t) => sum + (Number(t.target_amount) || 0), 0);
 
         periods.push({
           period: periodType === 'quarterly'
