@@ -105,7 +105,7 @@ export const useSequenceSteps = (sequenceId?: string) => {
   const { data: steps = [], isLoading } = useQuery({
     queryKey: ['sequence-steps', sequenceId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('email_sequence_steps')
         .select('*')
         .eq('sequence_id', sequenceId!)
