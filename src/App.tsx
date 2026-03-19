@@ -97,6 +97,10 @@ import MyTimeTracker from "./pages/MyTimeTracker";
 import SalesTasks from "./pages/SalesTasks";
 import NotificationCenter from "./pages/NotificationCenter";
 import QuotationWorkflowDashboard from "./pages/QuotationWorkflowDashboard";
+import SalesForecasting from "./pages/SalesForecasting";
+import EmailDripSequences from "./pages/EmailDripSequences";
+import RecurringBilling from "./pages/RecurringBilling";
+import ProposalBuilder from "./pages/ProposalBuilder";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -183,6 +187,10 @@ const App = () => (
                     <Route path="/profile" element={<MyProfile />} />
                     <Route path="/team-directory" element={<TeamDirectory />} />
                      <Route path="/automations" element={<Automations />} />
+                     <Route path="/sales/forecasting" element={<SalesForecasting />} />
+                     <Route path="/sales/drip-sequences" element={<EmailDripSequences />} />
+                     <Route path="/billing/recurring" element={<RecurringBilling />} />
+                     <Route path="/sales/proposal-builder" element={<ProposalBuilder />} />
                      <Route path="/reports" element={<Reports />} />
                      <Route path="/reports/utilization" element={<UtilizationPage />} />
                      <Route path="/access-governance" element={<AccessGovernance />} />

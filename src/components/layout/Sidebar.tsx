@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, Handshake, Clock, TrendingUp, Award,
-  LogOut, Globe, MessageSquare, Plug, BarChart3, Building2, FileText,
+  LogOut, Globe, MessageSquare, Plug, BarChart3, Building2, FileText, RefreshCw,
   Settings, PhoneCall, Link2, ClipboardList, UserCircle, CheckSquare,
   FolderOpen, Headphones, Brain, Zap, CreditCard, FolderKanban, Timer,
   ChevronDown, Menu, X, Shield, Megaphone, UserPlus, Briefcase, ClipboardCheck, Contact,
@@ -44,6 +44,9 @@ const navGroups: NavGroup[] = [
       { path: '/clients', label: 'Clients', icon: UserCircle, moduleKey: 'clients' },
       { path: '/sales/tasks', label: 'Sales Tasks', icon: CheckSquare, moduleKey: 'leads' },
       { path: '/sales/quotation-workflow', label: 'Quotation Workflow', icon: FileText, moduleKey: 'leads' },
+      { path: '/sales/forecasting', label: 'Sales Forecasting', icon: TrendingUp, moduleKey: 'targets' },
+      { path: '/sales/proposal-builder', label: 'Proposal Builder', icon: FileText, moduleKey: 'leads' },
+      { path: '/sales/drip-sequences', label: 'Drip Sequences', icon: MessageSquare, moduleKey: 'leads' },
       { path: '/performance', label: 'Leaderboard', icon: TrendingUp, moduleKey: 'targets' },
       { path: '/incentives', label: 'Incentives', icon: Award, moduleKey: 'incentives' },
     ],
@@ -142,6 +145,7 @@ const navGroups: NavGroup[] = [
       { path: '/support', label: 'Support', icon: Headphones, moduleKey: 'settings' },
       { path: '/settings', label: 'Settings', icon: Settings, moduleKey: 'settings' },
       { path: '/billing', label: 'Billing', icon: CreditCard, moduleKey: 'settings' },
+      { path: '/billing/recurring', label: 'Recurring Billing', icon: RefreshCw, moduleKey: 'settings' },
     ],
   },
 ];
