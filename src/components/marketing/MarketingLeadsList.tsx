@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -40,6 +42,7 @@ const MarketingLeadsList: React.FC = () => {
   const [scoreFilter, setScoreFilter] = useState<string>('all');
   const [assignedUserFilter, setAssignedUserFilter] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<SortKey>('latest');
+  const [showClosed, setShowClosed] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [editLead, setEditLead] = useState<MarketingLead | null>(null);
   const [viewLead, setViewLead] = useState<string | null>(null);
@@ -65,8 +68,8 @@ const MarketingLeadsList: React.FC = () => {
   const filtered = useMemo(() => {
     const closedStatuses = ['converted', 'won', 'lost', 'closed'];
     let result = leads.filter(l => {
-      // Default view: hide closed/won/lost unless explicitly filtered
-      if (statusFilter === 'all' && closedStatuses.includes(l.status)) return false;
+      // Default view: hide closed/won/lost unless toggle is on or status explicitly filtered
+      if (!showClosed && statusFilter === 'all' && closedStatuses.includes(l.status)) return false;
       if (search) {
         const q = search.toLowerCase();
         if (!l.lead_name.toLowerCase().includes(q) &&
@@ -99,7 +102,7 @@ const MarketingLeadsList: React.FC = () => {
     });
 
     return result;
-  }, [leads, search, statusFilter, sourceFilter, campaignFilter, scoreFilter, assignedUserFilter, sortBy]);
+  }, [leads, search, statusFilter, sourceFilter, campaignFilter, scoreFilter, assignedUserFilter, sortBy, showClosed]);
 
   const getStatusConfig = (status: string) => LEAD_STATUS_OPTIONS.find(s => s.value === status);
   const getScoreColor = (score: number) => {
@@ -192,6 +195,10 @@ const MarketingLeadsList: React.FC = () => {
               <SelectItem value="name_za">Name: Z→A</SelectItem>
             </SelectContent>
           </Select>
+          <div className="flex items-center gap-2">
+            <Switch id="show-closed" checked={showClosed} onCheckedChange={setShowClosed} />
+            <Label htmlFor="show-closed" className="text-xs text-muted-foreground whitespace-nowrap cursor-pointer">Show Closed</Label>
+          </div>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setTrashOpen(true)}>
