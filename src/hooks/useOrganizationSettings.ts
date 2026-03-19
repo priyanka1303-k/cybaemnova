@@ -21,6 +21,7 @@ export interface CompanyInfo {
   address?: string;
   website?: string;
   gst?: string;
+  brand_color?: string;
 }
 
 export interface RegionalSettings {
@@ -60,12 +61,59 @@ export const useOrganizationSettings = () => {
     },
   });
 
+  // Fetch real company data from tenant_organization_profile
+  const { data: orgProfile } = useQuery({
+    queryKey: ['org-profile-for-branding'],
+    queryFn: async () => {
+      // Get current user's tenant_id
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return null;
+
+      const { data: profileData } = await supabase
+        .from('profiles')
+        .select('tenant_id')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (!profileData?.tenant_id) return null;
+
+      const { data, error } = await supabase
+        .from('tenant_organization_profile')
+        .select('*')
+        .eq('tenant_id', profileData.tenant_id)
+        .maybeSingle();
+
+      if (error) throw error;
+      return data;
+    },
+  });
+
   const getSetting = <T>(key: string, defaultValue: T): T => {
     const setting = settings.find(s => s.setting_key === key);
     return setting ? (setting.setting_value as unknown as T) : defaultValue;
   };
 
-  const companyInfo = getSetting<CompanyInfo>('company_info', { name: 'Company', logo_url: null });
+  // Build companyInfo from tenant_organization_profile (real data source)
+  const companyInfo: CompanyInfo = orgProfile
+    ? {
+        name: orgProfile.company_name || 'Company',
+        logo_url: orgProfile.logo_url || null,
+        email: orgProfile.primary_email || undefined,
+        phone: orgProfile.primary_phone || undefined,
+        address: [
+          orgProfile.address_line1,
+          orgProfile.address_line2,
+          orgProfile.city,
+          orgProfile.state,
+          orgProfile.country,
+          orgProfile.postal_code,
+        ].filter(Boolean).join(', ') || undefined,
+        website: orgProfile.website || undefined,
+        gst: orgProfile.gst_number || orgProfile.tax_id || undefined,
+        brand_color: orgProfile.brand_color_primary || undefined,
+      }
+    : getSetting<CompanyInfo>('company_info', { name: 'Company', logo_url: null });
+
   const regional = getSetting<RegionalSettings>('regional', { base_currency: 'INR', timezone: 'Asia/Kolkata' });
   const workingHours = getSetting<WorkingHours>('working_hours', { days: [], start_time: '09:00', end_time: '18:00' });
   const slaDefaults = getSetting<SlaDefaults>('sla_defaults', { default_hours: 48, warning_threshold_hours: 6 });
