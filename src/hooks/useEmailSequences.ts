@@ -134,7 +134,7 @@ export const useSequenceSteps = (sequenceId?: string) => {
 
   const deleteStep = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('email_sequence_steps').delete().eq('id', id);
+      const { error } = await (supabase as any).from('email_sequence_steps').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['sequence-steps'] }),

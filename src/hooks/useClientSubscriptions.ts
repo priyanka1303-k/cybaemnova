@@ -88,9 +88,9 @@ export const useClientSubscriptions = () => {
 
   const updateStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('client_subscriptions')
-        .update({ status, updated_at: new Date().toISOString() } as any)
+        .update({ status, updated_at: new Date().toISOString() })
         .eq('id', id);
       if (error) throw error;
     },

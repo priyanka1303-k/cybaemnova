@@ -59,7 +59,7 @@ export const useSalesForecasts = (periodType: 'monthly' | 'quarterly' = 'monthly
           : 0;
 
         // Get target for this period
-        const { data: targets } = await supabase
+        const { data: targets } = await (supabase as any)
           .from('targets')
           .select('target_amount')
           .gte('month', startStr)
