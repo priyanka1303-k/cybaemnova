@@ -102,7 +102,7 @@ const MarketingLeadsList: React.FC = () => {
     });
 
     return result;
-  }, [leads, search, statusFilter, sourceFilter, campaignFilter, scoreFilter, assignedUserFilter, sortBy]);
+  }, [leads, search, statusFilter, sourceFilter, campaignFilter, scoreFilter, assignedUserFilter, sortBy, showClosed]);
 
   const getStatusConfig = (status: string) => LEAD_STATUS_OPTIONS.find(s => s.value === status);
   const getScoreColor = (score: number) => {
