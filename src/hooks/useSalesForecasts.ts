@@ -37,7 +37,7 @@ export const useSalesForecasts = (periodType: 'monthly' | 'quarterly' = 'monthly
         const endStr = format(pEnd, 'yyyy-MM-dd');
 
         // Get closures (deals) in this period
-        const { data: closures } = await supabase
+        const { data: closures } = await (supabase as any)
           .from('closures')
           .select('id, total_amount, probability, status, payment_status')
           .gte('created_at', pStart.toISOString())
