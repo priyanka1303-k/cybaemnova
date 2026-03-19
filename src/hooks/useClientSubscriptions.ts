@@ -66,14 +66,14 @@ export const useClientSubscriptions = () => {
       const nextBilling = new Date(start);
       nextBilling.setMonth(nextBilling.getMonth() + intervalMonths);
 
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('client_subscriptions')
         .insert({
           ...sub,
           tenant_id: tenant.id,
           created_by: userData.user.id,
           next_billing_date: nextBilling.toISOString().split('T')[0],
-        } as any)
+        })
         .select()
         .single();
       if (error) throw error;
