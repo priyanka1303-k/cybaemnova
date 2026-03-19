@@ -63,6 +63,11 @@ export const OrganizationSettingsTab: React.FC = () => {
   useEffect(() => {
     if (companyInfo) {
       setCompanyName(companyInfo.name || '');
+      setCompanyEmail(companyInfo.email || '');
+      setCompanyPhone(companyInfo.phone || '');
+      setCompanyAddress(companyInfo.address || '');
+      setCompanyWebsite(companyInfo.website || '');
+      setCompanyGst(companyInfo.gst || '');
       setLogoUrl(companyInfo.logo_url || '');
       setLogoPreview(companyInfo.logo_url || null);
     }
