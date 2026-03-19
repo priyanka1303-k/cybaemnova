@@ -155,7 +155,15 @@ export const OrganizationSettingsTab: React.FC = () => {
   const handleSaveCompanyInfo = () => {
     updateSetting.mutate({
       key: 'company_info',
-      value: { name: companyName, logo_url: logoUrl || logoPreview || null },
+      value: {
+        name: companyName,
+        logo_url: logoUrl || logoPreview || null,
+        email: companyEmail || null,
+        phone: companyPhone || null,
+        address: companyAddress || null,
+        website: companyWebsite || null,
+        gst: companyGst || null,
+      },
     });
   };
 
