@@ -75,6 +75,11 @@ const ProposalTable: React.FC<ProposalTableProps> = ({
     return {
       companyName: companyInfo?.name || 'Company',
       companyLogo: companyInfo?.logo_url || undefined,
+      companyEmail: companyInfo?.email || undefined,
+      companyPhone: companyInfo?.phone || undefined,
+      companyAddress: companyInfo?.address || undefined,
+      companyWebsite: companyInfo?.website || undefined,
+      companyGst: companyInfo?.gst || undefined,
       proposalNumber: p.proposal_number,
       proposalTitle: p.title,
       createdAt: p.created_at,
