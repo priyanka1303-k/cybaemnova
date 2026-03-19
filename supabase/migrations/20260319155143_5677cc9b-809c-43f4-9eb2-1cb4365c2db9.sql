@@ -1,0 +1,1 @@
+ALTER TABLE public.proposals ALTER COLUMN closure_id DROP NOT NULL;
