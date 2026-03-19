@@ -42,6 +42,7 @@ const MarketingLeadsList: React.FC = () => {
   const [scoreFilter, setScoreFilter] = useState<string>('all');
   const [assignedUserFilter, setAssignedUserFilter] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<SortKey>('latest');
+  const [showClosed, setShowClosed] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [editLead, setEditLead] = useState<MarketingLead | null>(null);
   const [viewLead, setViewLead] = useState<string | null>(null);
