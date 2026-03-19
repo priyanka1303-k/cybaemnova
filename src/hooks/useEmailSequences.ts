@@ -75,9 +75,9 @@ export const useEmailSequences = () => {
 
   const toggleSequence = useMutation({
     mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('email_sequences')
-        .update({ is_active } as any)
+        .update({ is_active })
         .eq('id', id);
       if (error) throw error;
     },
