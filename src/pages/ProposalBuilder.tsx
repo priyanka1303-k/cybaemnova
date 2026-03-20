@@ -88,6 +88,8 @@ const ProposalBuilder: React.FC = () => {
   const [form, setForm] = useState({
     closure_id: '', lead_id: '', title: '', amount: '', currency: 'INR',
     clientName: '', clientCompany: '', clientEmail: '', clientPhone: '', clientAddress: '',
+    taxMode: 'exclusive' as 'exclusive' | 'inclusive',
+    taxRate: '18',
     sections: { ...TEMPLATE_DEFAULTS.standard.sections },
   });
 
