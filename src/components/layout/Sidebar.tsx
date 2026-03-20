@@ -224,8 +224,18 @@ const Sidebar: React.FC = () => {
     if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();
     if (item.path === '/ai-prospects') return !aiAccessLoading && hasAIProspectingAccess();
     if (isLoading || !roles.length || !moduleAccess.length) {
-      const defaultPaths = defaultNavByRole[role || 'sales_executive'] || defaultNavByRole.sales_executive;
-      return defaultPaths.includes(item.path);
+      // Merge default paths from ALL user roles (primary + secondary)
+      const allUserRoles = authRoles.length > 0 ? authRoles : (role ? [role] : ['sales_executive']);
+      const mergedPaths = new Set<string>();
+      allUserRoles.forEach(r => {
+        const paths = defaultNavByRole[r] || [];
+        paths.forEach(p => mergedPaths.add(p));
+      });
+      // Fallback to primary role if no merged paths found
+      if (mergedPaths.size === 0) {
+        (defaultNavByRole[role || 'sales_executive'] || defaultNavByRole.sales_executive).forEach(p => mergedPaths.add(p));
+      }
+      return mergedPaths.has(item.path);
     }
     if (item.moduleKey) return hasModuleAccess(item.moduleKey);
     return true;
