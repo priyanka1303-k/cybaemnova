@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ArrowUpDown, ArrowUp, ArrowDown, MoreHorizontal, Eye, Trash2, Copy, Download, Send, CheckCircle, XCircle, Share2, MessageCircle, AlertTriangle, Clock, Link2 } from 'lucide-react';
+import { ArrowUpDown, ArrowUp, ArrowDown, MoreHorizontal, Eye, Trash2, Copy, Download, Send, CheckCircle, XCircle, Share2, MessageCircle, AlertTriangle, Clock, Link2, Pencil } from 'lucide-react';
 import { format, addDays } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { Proposal } from '@/hooks/useInvoices';
