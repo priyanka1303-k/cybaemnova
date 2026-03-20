@@ -35,15 +35,16 @@ const severityBadge = (severity: string) => {
   return <Badge className={`text-[10px] ${map[severity] || ''}`}>{severity}</Badge>;
 };
 
-const UsageBar: React.FC<{ value: number; label: string; icon: React.ReactNode }> = ({ value, label, icon }) => (
-  <div className="space-y-1">
+const UsageBar = React.forwardRef<HTMLDivElement, { value: number; label: string; icon: React.ReactNode }>(({ value, label, icon }, ref) => (
+  <div className="space-y-1" ref={ref}>
     <div className="flex items-center justify-between text-xs">
       <span className="flex items-center gap-1 text-muted-foreground">{icon}{label}</span>
       <span className={`font-medium ${value > 90 ? 'text-red-500' : value > 70 ? 'text-yellow-500' : 'text-green-500'}`}>{value}%</span>
     </div>
     <Progress value={value} className="h-1.5" />
   </div>
-);
+));
+UsageBar.displayName = 'UsageBar';
 
 const ITOperations: React.FC = () => {
   const { data: servers } = useServerMonitors();
