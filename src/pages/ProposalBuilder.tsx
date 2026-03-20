@@ -493,6 +493,7 @@ const ProposalBuilder: React.FC = () => {
               onStatusChange={(id, status) => updateProposalStatus.mutate({ id, status })}
               onDuplicate={(p) => mgmt.duplicateProposal.mutate(p)}
               onDelete={(id) => mgmt.deleteProposal.mutate(id)}
+              onEdit={handleEditOpen}
               companyInfo={companyInfo}
             />
           </Card>
