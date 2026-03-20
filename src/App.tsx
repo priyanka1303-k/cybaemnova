@@ -102,8 +102,10 @@ import EmailDripSequences from "./pages/EmailDripSequences";
 import RecurringBilling from "./pages/RecurringBilling";
 import ProposalBuilder from "./pages/ProposalBuilder";
 import AssetManagement from "./pages/AssetManagement";
+import AssetDetail from "./pages/AssetDetail";
 import AMCManagement from "./pages/AMCManagement";
 import ITOperations from "./pages/ITOperations";
+import ITAssetsDashboard from "./pages/ITAssetsDashboard";
 const queryClient = new QueryClient();
 
 const App = () => (
