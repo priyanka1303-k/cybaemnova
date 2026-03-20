@@ -80,6 +80,7 @@ const ProposalTable: React.FC<ProposalTableProps> = ({
   onStatusChange,
   onDuplicate,
   onDelete,
+  onEdit,
   companyInfo,
 }) => {
   const allSelected = proposals.length > 0 && selectedIds.size === proposals.length;
