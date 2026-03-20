@@ -71,6 +71,7 @@ const navGroups: NavGroup[] = [
     label: 'Delivery',
     icon: FolderKanban,
     items: [
+      { path: '/delivery-management', label: 'Delivery Hub', icon: Zap, moduleKey: 'delivery' },
       { path: '/projects', label: 'Projects', icon: FolderKanban, moduleKey: 'delivery' },
       { path: '/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'delivery' },
       { path: '/delivery', label: 'Delivery SLA', icon: Clock, moduleKey: 'delivery' },
