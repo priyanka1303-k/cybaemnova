@@ -106,6 +106,7 @@ import AssetDetail from "./pages/AssetDetail";
 import AMCManagement from "./pages/AMCManagement";
 import ITOperations from "./pages/ITOperations";
 import ITAssetsDashboard from "./pages/ITAssetsDashboard";
+import DeliveryManagement from "./pages/DeliveryManagement";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -232,6 +233,7 @@ const App = () => (
                      <Route path="/assets/:id" element={<AssetDetail />} />
                      <Route path="/amc" element={<AMCManagement />} />
                      <Route path="/it-operations" element={<ITOperations />} />
+                     <Route path="/delivery-management" element={<DeliveryManagement />} />
 
                     {/* Founder routes */}
                     <Route path="/founder" element={<FounderDashboard />} />
