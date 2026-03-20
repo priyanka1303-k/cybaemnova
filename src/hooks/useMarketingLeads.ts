@@ -530,6 +530,39 @@ export const useMarketingLeads = () => {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  // Retry failed prospect sync
+  const retryProspectSync = useMutation({
+    mutationFn: async (leadId: string) => {
+      const lead = leads.find(l => l.id === leadId);
+      if (!lead) throw new Error('Lead not found');
+      if (lead.prospect_sync_status === 'synced') throw new Error('Already synced');
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('tenant_id')
+        .eq('id', user!.id)
+        .single();
+
+      let campaignName = '';
+      if (lead.campaign_id) {
+        const { data: camp } = await (supabase as any)
+          .from('marketing_campaigns')
+          .select('campaign_name')
+          .eq('id', lead.campaign_id)
+          .single();
+        campaignName = camp?.campaign_name || '';
+      }
+
+      await syncMarketingLeadToProspect(lead, profile?.tenant_id, campaignName);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['marketing-leads'] });
+      queryClient.invalidateQueries({ queryKey: ['ai-prospects'] });
+      toast.success('Prospect sync successful');
+    },
+    onError: (e: Error) => toast.error(`Sync failed: ${e.message}`),
+  });
+
   // Stats (active leads only)
   const stats = {
     total: leads.length,
@@ -539,6 +572,8 @@ export const useMarketingLeads = () => {
     sql: leads.filter(l => l.status === 'sql').length,
     converted: leads.filter(l => l.status === 'converted').length,
     avgScore: leads.length > 0 ? Math.round(leads.reduce((s, l) => s + l.lead_score, 0) / leads.length) : 0,
+    synced: leads.filter(l => l.prospect_sync_status === 'synced').length,
+    syncFailed: leads.filter(l => l.prospect_sync_status === 'failed').length,
   };
 
   // Check ownership for role-based access
@@ -555,7 +590,7 @@ export const useMarketingLeads = () => {
   return {
     leads, isLoading, stats, trashedLeads, isLoadingTrash,
     createLead, updateLead, logEvent, convertToSalesLead,
-    softDeleteLead, restoreLead, hardDeleteLead,
+    softDeleteLead, restoreLead, hardDeleteLead, retryProspectSync,
     isManager, canEditLead, canDeleteLead,
   };
 };
