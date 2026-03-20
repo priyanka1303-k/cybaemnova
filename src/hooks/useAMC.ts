@@ -96,7 +96,7 @@ export const useUpdateAMC = () => {
   const { toast } = useToast();
   return useMutation({
     mutationFn: async ({ id, ...updates }: Partial<AMCContract> & { id: string }) => {
-      const { error } = await supabase.from('amc_contracts').update(updates).eq('id', id);
+      const { error } = await supabase.from('amc_contracts').update(updates as any).eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['amc-contracts'] }); toast({ title: 'AMC Contract Updated' }); },
