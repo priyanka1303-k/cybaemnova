@@ -82,7 +82,7 @@ export const useCreateAMC = () => {
   const { tenant } = useTenant();
   return useMutation({
     mutationFn: async (contract: Partial<AMCContract>) => {
-      const { data, error } = await supabase.from('amc_contracts').insert({ ...contract, tenant_id: tenant!.id }).select().single();
+      const { data, error } = await supabase.from('amc_contracts').insert({ ...contract, tenant_id: tenant!.id } as any).select().single();
       if (error) throw error;
       return data;
     },
