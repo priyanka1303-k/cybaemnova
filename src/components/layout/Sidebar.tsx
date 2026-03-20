@@ -258,7 +258,7 @@ const Sidebar: React.FC = () => {
           </div>
           <div>
             <h1 className="text-sm font-bold text-sidebar-foreground leading-tight">Cybaem Nova</h1>
-            <p className="text-[10px] text-sidebar-foreground/50">CRM</p>
+            <p className="text-[10px] text-sidebar-foreground/50">AI-Powered Business Operating System</p>
           </div>
         </div>
         {role === 'admin' && <ModeSwitcher />}

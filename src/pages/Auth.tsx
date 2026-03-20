@@ -120,7 +120,7 @@ const Auth: React.FC = () => {
             <Globe className="w-8 h-8 text-primary-foreground" />
           </div>
           <h1 className="text-2xl font-bold text-foreground">Cybaem Nova</h1>
-          <p className="text-muted-foreground mt-1">Sales & Service Management</p>
+          <p className="text-muted-foreground mt-1">AI-Powered Business Operating System</p>
         </div>
 
         <Card className="border-border/50 shadow-xl">
