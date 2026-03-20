@@ -115,7 +115,8 @@ export const useCreateAsset = () => {
   const { tenant } = useTenant();
   return useMutation({
     mutationFn: async (asset: Partial<Asset>) => {
-      const { data, error } = await supabase.from('assets').insert({ ...asset, tenant_id: tenant!.id }).select().single();
+      const { tenant_id: _, ...rest } = asset;
+      const { data, error } = await supabase.from('assets').insert({ ...rest, tenant_id: tenant!.id } as any).select().single();
       if (error) throw error;
       return data;
     },
