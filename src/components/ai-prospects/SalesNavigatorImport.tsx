@@ -430,7 +430,7 @@ const SalesNavigatorImport: React.FC<SalesNavigatorImportProps> = ({ onProspectC
         <div className="flex items-start gap-2 p-2 rounded bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
           <AlertCircle className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
           <p className="text-[10px] text-blue-700 dark:text-blue-300">
-            <strong>Tip:</strong> Install the Cybaem AI Chrome extension for one-click capture 
+            <strong>Tip:</strong> Install the Cybaem Nova AI Chrome extension for one-click capture 
             directly from LinkedIn and Sales Navigator pages.
           </p>
         </div>

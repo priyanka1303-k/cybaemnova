@@ -18,7 +18,7 @@ const Dashboard: React.FC = () => {
           </div>
           <Badge variant="outline" className="text-xs h-6">
             <Zap className="h-3 w-3 mr-1" />
-            Cybaem Tech CRM
+            Cybaem Nova — AI-Powered Business OS
           </Badge>
         </div>
       </div>

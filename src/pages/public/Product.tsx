@@ -31,7 +31,7 @@ const Product: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-12 text-center">
         <Badge variant="outline" className="mb-4">Product</Badge>
         <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-4">
-          What is Cybaem Tech CRM?
+          What is Cybaem Nova?
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-6 leading-relaxed">
           An AI-powered, multi-tenant CRM built for IT services, MSPs, agencies, and B2B sales teams.
@@ -67,7 +67,7 @@ const Product: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
         <h2 className="text-2xl font-bold text-center mb-3">Core Problems We Solve</h2>
         <p className="text-muted-foreground text-center mb-10 max-w-xl mx-auto">
-          Most B2B teams struggle with these critical challenges. Cybaem Tech CRM eliminates them.
+          Most B2B teams struggle with these critical challenges. Cybaem Nova eliminates them.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
           {PROBLEMS.map((p, i) => (

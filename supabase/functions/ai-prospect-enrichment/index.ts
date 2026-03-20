@@ -124,9 +124,9 @@ serve(async (req) => {
         let systemPrompt = "";
         let userPrompt = "";
 
-        // IT Needs Analysis (Core differentiator for Cybaem AI)
+        // IT Needs Analysis (Core differentiator for Cybaem Nova AI)
         if (enrichmentType === "it_needs_analysis" || enrichmentType === "full_enrichment") {
-          systemPrompt = `You are Cybaem AI, an expert B2B IT sales intelligence analyst specializing in identifying companies that need IT services RIGHT NOW. You analyze company profiles, hiring patterns, tech stacks, and growth signals to detect active IT requirements. Focus on:
+          systemPrompt = `You are Cybaem Nova AI, an expert B2B IT sales intelligence analyst specializing in identifying companies that need IT services RIGHT NOW. You analyze company profiles, hiring patterns, tech stacks, and growth signals to detect active IT requirements. Focus on:
 - Cloud/DevOps needs (AWS, Azure, GCP migrations)
 - Cybersecurity gaps
 - IT infrastructure scaling
@@ -150,7 +150,7 @@ Provide a COMPREHENSIVE JSON response with this EXACT structure:
 {
   "ai_research_summary": "3-4 paragraph executive summary covering: company overview, market position, technology maturity, and IT service opportunity potential",
   
-  "ai_it_needs_summary": "Focused 2-paragraph summary of their likely IT pain points and how Cybaem Tech can help. Be specific about services.",
+  "ai_it_needs_summary": "Focused 2-paragraph summary of their likely IT pain points and how Cybaem Nova can help. Be specific about services.",
   
   "ai_business_challenges": ["List 5 likely business/tech challenges they face based on industry, size, and tech signals"],
   
@@ -203,7 +203,7 @@ Provide a COMPREHENSIVE JSON response with this EXACT structure:
 
         // Generate Outreach Templates
         if (enrichmentType === "generate_outreach") {
-          systemPrompt = `You are an expert B2B sales copywriter for Cybaem Tech, an IT services company. Create personalized, professional outreach messages that:
+          systemPrompt = `You are an expert B2B sales copywriter for Cybaem Nova, an IT services company. Create personalized, professional outreach messages that:
 - Reference specific company details and pain points
 - Lead with value, not pitch
 - Are concise and action-oriented
@@ -229,7 +229,7 @@ Generate JSON with:
 
         // Standard company research (enhanced)
         if (enrichmentType === "company_research") {
-          systemPrompt = `You are a B2B sales intelligence analyst for Cybaem Tech. Analyze company profiles and generate actionable sales insights focused on IT service opportunities.`;
+          systemPrompt = `You are a B2B sales intelligence analyst for Cybaem Nova. Analyze company profiles and generate actionable sales insights focused on IT service opportunities.`;
           
           userPrompt = `Analyze this B2B prospect and provide sales intelligence:
 

@@ -30,7 +30,7 @@ interface EmailTemplate {
 }
 
 const defaultTemplates: EmailTemplate[] = [
-  { key: 'welcome', name: 'Welcome / Signup', subject: 'Welcome to Cybaem CRM!', body: 'Hi {{name}},\n\nWelcome to Cybaem Tech CRM. Your trial is active for {{trial_days}} days.\n\nGet started at {{login_url}}.', enabled: true },
+  { key: 'welcome', name: 'Welcome / Signup', subject: 'Welcome to Cybaem CRM!', body: 'Hi {{name}},\n\nWelcome to Cybaem Nova. Your trial is active for {{trial_days}} days.\n\nGet started at {{login_url}}.', enabled: true },
   { key: 'trial_expiry', name: 'Trial Expiring', subject: 'Your trial expires in {{days}} days', body: 'Hi {{name}},\n\nYour Cybaem CRM trial expires in {{days}} days. Upgrade now to continue.\n\nPlan: Core CRM at ₹{{core_price}}/user/month.', enabled: true },
   { key: 'payment_failed', name: 'Payment Failed', subject: 'Payment failed — Action required', body: 'Hi {{name}},\n\nWe were unable to process your payment. Please update your billing details within {{grace_days}} days to avoid service interruption.', enabled: true },
   { key: 'subscription_suspended', name: 'Subscription Suspended', subject: 'Your subscription has been suspended', body: 'Hi {{name}},\n\nYour Cybaem CRM subscription has been suspended due to non-payment. Contact support to reactivate.', enabled: true },

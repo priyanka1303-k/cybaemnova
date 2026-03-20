@@ -30,7 +30,7 @@ Generated: ${new Date().toLocaleString()}
 DATA COLLECTION PRACTICES
 ═══════════════════════════════════════════════════════════════
 
-Cybaem AI uses only publicly available LinkedIn data that can be accessed 
+Cybaem Nova AI uses only publicly available LinkedIn data that can be accessed 
 without authentication. We do NOT:
 
 ✗ Store LinkedIn login credentials
@@ -44,7 +44,7 @@ without authentication. We do NOT:
 DATA SOURCES
 ═══════════════════════════════════════════════════════════════
 
-All LinkedIn data in Cybaem AI is obtained through:
+All LinkedIn data in Cybaem Nova AI is obtained through:
 
 1. PUBLIC PROFILES
    - Company pages visible to non-authenticated users
@@ -77,7 +77,7 @@ USER CONSENT & CONTROL
 ENTERPRISE COMPLIANCE
 ═══════════════════════════════════════════════════════════════
 
-Cybaem AI is designed for enterprise compliance:
+Cybaem Nova AI is designed for enterprise compliance:
 
 ✓ GDPR-ready data handling practices
 ✓ Transparent data sourcing
@@ -88,9 +88,9 @@ Cybaem AI is designed for enterprise compliance:
 ═══════════════════════════════════════════════════════════════
 
 For questions about this compliance statement, contact your 
-Cybaem AI administrator or legal@cybaem.com
+Cybaem Nova AI administrator or legal@cybaem.com
 
-© ${new Date().getFullYear()} Cybaem Tech. All rights reserved.
+© ${new Date().getFullYear()} Cybaem Nova. All rights reserved.
     `;
 
     // Create and download as text file (can be converted to PDF)
@@ -163,7 +163,7 @@ Cybaem AI administrator or legal@cybaem.com
                 Official Compliance Statement
               </p>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                Cybaem AI uses only publicly available LinkedIn data, user-authorized access, 
+                Cybaem Nova AI uses only publicly available LinkedIn data, user-authorized access, 
                 and manual actions. No private data scraping, credential storage, or automated 
                 LinkedIn actions are performed. All outreach messages are suggestions only 
                 and require manual user action to send.

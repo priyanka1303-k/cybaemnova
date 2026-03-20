@@ -59,7 +59,7 @@ const QUICK_ACTIONS: QuickAction[] = [
     id: 'service_match',
     label: 'Services',
     icon: <Briefcase className="w-3 h-3" />,
-    prompt: (name) => `What Cybaem Tech services match ${name}'s needs?`,
+    prompt: (name) => `What Cybaem Nova services match ${name}'s needs?`,
   },
   {
     id: 'pitch',

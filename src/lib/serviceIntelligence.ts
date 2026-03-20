@@ -1,4 +1,4 @@
-// Cybaem Tech Service Intelligence Mapping
+// Cybaem Nova Service Intelligence Mapping
 // Maps intent signals to services and sales pitches
 
 export interface ServiceRecommendation {
@@ -14,7 +14,7 @@ export interface SignalServiceMapping {
   services: ServiceRecommendation[];
 }
 
-// Cybaem Tech Services Catalog
+// Cybaem Nova Services Catalog
 export const CYBAEM_SERVICES = {
   india: [
     { id: 'it_infra', name: 'IT Infrastructure Management', shortName: 'IT Infra' },

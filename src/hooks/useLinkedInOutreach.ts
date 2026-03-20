@@ -210,7 +210,7 @@ Best regards`,
 
       day2_followup: `Dear ${firstName},
 
-Thank you for connecting. I wanted to follow up briefly to introduce Cybaem Tech's capabilities.
+Thank you for connecting. I wanted to follow up briefly to introduce Cybaem Nova's capabilities.
 
 We specialize in ${recommendedService} and have helped similar organizations streamline their IT operations.
 
@@ -252,7 +252,7 @@ Would love to connect and share ideas!`,
 
       day2_followup: `Hey ${firstName}!
 
-Thanks for connecting! Quick intro - I'm with Cybaem Tech, and we help companies like yours with ${recommendedService}.
+Thanks for connecting! Quick intro - I'm with Cybaem Nova, and we help companies like yours with ${recommendedService}.
 
 Always curious - what's your biggest tech challenge right now? Would love to hear your perspective.
 
@@ -282,7 +282,7 @@ Up for a quick chat?`,
     direct: {
       connection_request: `${firstName},
 
-${companyName} + Cybaem Tech = potential synergy.
+${companyName} + Cybaem Nova = potential synergy.
 
 ${personalNote ? `Your ${personalNote.toLowerCase()} caught my attention.` : 'Your company profile caught my attention.'}
 

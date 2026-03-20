@@ -163,7 +163,7 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({
       const { data, error } = await supabase.functions.invoke('send-email', {
         body: {
           to: formData.from_email,
-          subject: 'SMTP Test - Cybaem Tech CRM',
+          subject: 'SMTP Test - Cybaem Nova',
           html: '<h1>Test Email</h1><p>If you received this email, your SMTP configuration is working correctly.</p>',
           test_mode: true,
           smtp_config: {
@@ -300,7 +300,7 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({
               <Input
                 value={formData.smtp_from_name}
                 onChange={(e) => setFormData({ ...formData, smtp_from_name: e.target.value })}
-                placeholder="Cybaem Tech CRM"
+                placeholder="Cybaem Nova"
               />
             </div>
             <div className="space-y-2">

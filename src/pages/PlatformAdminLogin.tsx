@@ -91,7 +91,7 @@ const PlatformAdminLogin: React.FC = () => {
             <Shield className="w-8 h-8 text-destructive" />
           </div>
           <h1 className="text-2xl font-bold text-foreground">Platform Administration</h1>
-          <p className="text-muted-foreground mt-1">Cybaem Tech CRM — Super Admin Access</p>
+          <p className="text-muted-foreground mt-1">Cybaem Nova — Super Admin Access</p>
         </div>
 
         <Card className="border-border/50 shadow-xl">
