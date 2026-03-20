@@ -160,7 +160,7 @@ export const useCreateMaintenanceLog = () => {
   const { tenant } = useTenant();
   return useMutation({
     mutationFn: async (log: Partial<MaintenanceLog>) => {
-      const { data, error } = await supabase.from('maintenance_logs').insert({ ...log, tenant_id: tenant!.id }).select().single();
+      const { data, error } = await supabase.from('maintenance_logs').insert({ ...log, tenant_id: tenant!.id } as any).select().single();
       if (error) throw error;
       return data;
     },

@@ -110,7 +110,7 @@ export const useCreateServiceVisit = () => {
   const { tenant } = useTenant();
   return useMutation({
     mutationFn: async (visit: Partial<ServiceVisit>) => {
-      const { data, error } = await supabase.from('amc_service_visits').insert({ ...visit, tenant_id: tenant!.id }).select().single();
+      const { data, error } = await supabase.from('amc_service_visits').insert({ ...visit, tenant_id: tenant!.id } as any).select().single();
       if (error) throw error;
       return data;
     },
