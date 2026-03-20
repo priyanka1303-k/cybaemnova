@@ -14963,6 +14963,10 @@ export type Database = {
           proposal_number: number
           sent_at: string | null
           status: string
+          subtotal: number
+          tax_amount: number
+          tax_mode: string
+          tax_rate: number
           tenant_id: string
           title: string
           updated_at: string
@@ -14981,6 +14985,10 @@ export type Database = {
           proposal_number?: number
           sent_at?: string | null
           status?: string
+          subtotal?: number
+          tax_amount?: number
+          tax_mode?: string
+          tax_rate?: number
           tenant_id?: string
           title: string
           updated_at?: string
@@ -14999,6 +15007,10 @@ export type Database = {
           proposal_number?: number
           sent_at?: string | null
           status?: string
+          subtotal?: number
+          tax_amount?: number
+          tax_mode?: string
+          tax_rate?: number
           tenant_id?: string
           title?: string
           updated_at?: string
