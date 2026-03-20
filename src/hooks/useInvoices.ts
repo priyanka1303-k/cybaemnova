@@ -202,5 +202,25 @@ export const useProposals = (closureId?: string) => {
     },
   });
 
-  return { proposals, isLoading, createProposal, updateProposalStatus };
+  const updateProposal = useMutation({
+    mutationFn: async ({ id, ...updateData }: { id: string; [key: string]: any }) => {
+      const { data, error } = await supabase
+        .from('proposals')
+        .update(updateData)
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['proposals'] });
+      toast({ title: 'Proposal updated successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Failed to update proposal', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  return { proposals, isLoading, createProposal, updateProposalStatus, updateProposal };
 };

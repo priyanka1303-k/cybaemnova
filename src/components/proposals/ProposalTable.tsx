@@ -37,6 +37,7 @@ interface ProposalTableProps {
   onStatusChange: (id: string, status: string) => void;
   onDuplicate: (proposal: Proposal) => void;
   onDelete: (id: string) => void;
+  onEdit?: (proposal: Proposal) => void;
   companyInfo?: any;
 }
 
