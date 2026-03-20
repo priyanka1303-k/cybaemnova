@@ -14958,6 +14958,7 @@ export type Database = {
           created_by: string
           currency: string | null
           id: string
+          lead_id: string | null
           pdf_url: string | null
           proposal_number: number
           sent_at: string | null
@@ -14975,6 +14976,7 @@ export type Database = {
           created_by: string
           currency?: string | null
           id?: string
+          lead_id?: string | null
           pdf_url?: string | null
           proposal_number?: number
           sent_at?: string | null
@@ -14992,6 +14994,7 @@ export type Database = {
           created_by?: string
           currency?: string | null
           id?: string
+          lead_id?: string | null
           pdf_url?: string | null
           proposal_number?: number
           sent_at?: string | null
@@ -15006,6 +15009,13 @@ export type Database = {
             columns: ["closure_id"]
             isOneToOne: false
             referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposals_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
             referencedColumns: ["id"]
           },
         ]
