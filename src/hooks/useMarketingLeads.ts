@@ -207,15 +207,152 @@ export const useMarketingLeads = () => {
         console.error('Auto-sync to sales failed:', syncErr);
       }
 
+      // Auto-sync to AI Prospects (with dedup)
+      try {
+        await syncMarketingLeadToProspect(data, tenantId, campaignName);
+      } catch (prospectErr) {
+        console.error('Auto-sync to prospects failed:', prospectErr);
+        await (supabase as any)
+          .from('marketing_leads')
+          .update({
+            prospect_sync_status: 'failed',
+            prospect_sync_error: prospectErr instanceof Error ? prospectErr.message : 'Unknown error',
+          })
+          .eq('id', data.id);
+      }
+
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['marketing-leads'] });
       queryClient.invalidateQueries({ queryKey: ['leads'] });
-      toast.success('Marketing lead created & synced to Sales');
+      queryClient.invalidateQueries({ queryKey: ['ai-prospects'] });
+      toast.success('Marketing lead created & synced to Sales + Prospects');
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  // Prospect sync helper with dedup by email/phone
+  const syncMarketingLeadToProspect = async (
+    marketingLead: any,
+    tenantId: string | undefined,
+    campaignName: string
+  ) => {
+    const email = marketingLead.email?.trim().toLowerCase();
+    const phone = marketingLead.phone?.trim();
+
+    // Dedup check: find existing prospect by email or phone
+    let existingProspect: any = null;
+
+    if (email) {
+      const { data } = await (supabase as any)
+        .from('ai_prospects')
+        .select('id')
+        .eq('primary_contact_email', email)
+        .limit(1)
+        .maybeSingle();
+      if (data) existingProspect = data;
+    }
+
+    if (!existingProspect && phone) {
+      const { data } = await (supabase as any)
+        .from('ai_prospects')
+        .select('id')
+        .eq('primary_contact_phone', phone)
+        .limit(1)
+        .maybeSingle();
+      if (data) existingProspect = data;
+    }
+
+    if (existingProspect) {
+      // Link existing prospect — don't create duplicate
+      await (supabase as any)
+        .from('ai_prospects')
+        .update({
+          marketing_lead_id: marketingLead.id,
+          source_details: `Marketing: ${campaignName || marketingLead.lead_source || 'Direct'}`,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', existingProspect.id);
+
+      await (supabase as any)
+        .from('marketing_leads')
+        .update({
+          synced_prospect_id: existingProspect.id,
+          prospect_sync_status: 'synced',
+          prospect_sync_error: null,
+        })
+        .eq('id', marketingLead.id);
+
+      return;
+    }
+
+    // Round-robin assignment: pick SE with fewest open prospects
+    let assignToId: string | null = null;
+    try {
+      const { data: salesExecs } = await supabase
+        .from('user_roles')
+        .select('user_id')
+        .eq('role', 'sales_executive' as any);
+
+      if (salesExecs && salesExecs.length > 0) {
+        // Simple round-robin: pick first SE (lightweight approach)
+        const seIds = salesExecs.map((s: any) => s.user_id);
+        const { data: counts } = await (supabase as any)
+          .from('ai_prospects')
+          .select('assigned_to')
+          .in('assigned_to', seIds)
+          .is('converted_lead_id', null);
+
+        const countMap: Record<string, number> = {};
+        seIds.forEach((id: string) => { countMap[id] = 0; });
+        (counts || []).forEach((r: any) => {
+          if (r.assigned_to) countMap[r.assigned_to] = (countMap[r.assigned_to] || 0) + 1;
+        });
+
+        // Pick SE with lowest count
+        assignToId = seIds.reduce((min: string, id: string) =>
+          (countMap[id] || 0) < (countMap[min] || 0) ? id : min
+        , seIds[0]);
+      }
+    } catch {
+      // Assignment is best-effort
+    }
+
+    // Create new prospect
+    const { data: newProspect, error: prospectError } = await (supabase as any)
+      .from('ai_prospects')
+      .insert([{
+        tenant_id: tenantId,
+        company_name: marketingLead.company_name || marketingLead.lead_name,
+        primary_contact_name: marketingLead.lead_name,
+        primary_contact_email: email || null,
+        primary_contact_phone: phone || null,
+        primary_contact_title: marketingLead.designation || null,
+        data_source: 'manual',
+        source_details: `Marketing: ${campaignName || marketingLead.lead_source || 'Direct'}`,
+        status: 'new',
+        marketing_lead_id: marketingLead.id,
+        created_by: user!.id,
+        assigned_to: assignToId,
+        assigned_at: assignToId ? new Date().toISOString() : null,
+      }])
+      .select()
+      .single();
+
+    if (prospectError) throw prospectError;
+
+    // Link back
+    await (supabase as any)
+      .from('marketing_leads')
+      .update({
+        synced_prospect_id: newProspect.id,
+        prospect_sync_status: 'synced',
+        prospect_sync_error: null,
+      })
+      .eq('id', marketingLead.id);
+  };
+
 
   const updateLead = useMutation({
     mutationFn: async ({ id, ...updates }: Partial<MarketingLead> & { id: string }) => {
