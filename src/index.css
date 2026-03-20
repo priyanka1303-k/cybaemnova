@@ -113,14 +113,14 @@
     --input: 234 10% 25%;
     --ring: 234 89% 64%;
 
-    --sidebar-background: 222 47% 6%;
-    --sidebar-foreground: 248 0.3% 98.4%;
-    --sidebar-primary: 264 24.3% 48.8%;
-    --sidebar-primary-foreground: 248 0.3% 98.4%;
-    --sidebar-accent: 260 4.1% 27.9%;
-    --sidebar-accent-foreground: 248 0.3% 98.4%;
-    --sidebar-border: 0 0% 100% / 10%;
-    --sidebar-ring: 264 2.7% 55.1%;
+    --sidebar-background: 234 47% 6%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 234 89% 64%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 234 30% 18%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 234 20% 15%;
+    --sidebar-ring: 234 89% 64%;
     --chart-1: 264 24.3% 48.8%;
     --chart-2: 162 17% 69.6%;
     --chart-3: 70 18.8% 76.9%;
