@@ -6,7 +6,7 @@ import {
   Settings, PhoneCall, Link2, ClipboardList, UserCircle, CheckSquare,
   FolderOpen, Headphones, Brain, Zap, CreditCard, FolderKanban, Timer,
   ChevronDown, Menu, X, Shield, Megaphone, UserPlus, Briefcase, ClipboardCheck, Contact,
-  ShoppingCart, Package, Store, Workflow, Bell, PieChart,
+  ShoppingCart, Package, Store, Workflow, Bell, PieChart, Server, Wifi, HardDrive, Activity, QrCode,
   type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
