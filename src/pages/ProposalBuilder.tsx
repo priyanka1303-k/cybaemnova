@@ -297,7 +297,7 @@ const ProposalBuilder: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div><Label>Amount *</Label><Input type="number" value={form.amount} onChange={e => setForm(p => ({ ...p, amount: e.target.value }))} placeholder="100000" /></div>
+                  <div><Label>{form.taxMode === 'inclusive' ? 'Total Amount (Tax Inclusive) *' : 'Subtotal (Before Tax) *'}</Label><Input type="number" value={form.amount} onChange={e => setForm(p => ({ ...p, amount: e.target.value }))} placeholder="100000" /></div>
                   <div><Label>Currency</Label>
                     <Select value={form.currency} onValueChange={v => setForm(p => ({ ...p, currency: v }))}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
@@ -307,6 +307,44 @@ const ProposalBuilder: React.FC = () => {
                       </SelectContent>
                     </Select>
                   </div>
+                </div>
+
+                {/* Tax Mode & Rate */}
+                <div className="border border-border rounded-lg p-3 space-y-3">
+                  <p className="text-sm font-medium text-muted-foreground">Tax Configuration</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label className="text-xs">Tax Mode</Label>
+                      <Select value={form.taxMode} onValueChange={(v: 'exclusive' | 'inclusive') => setForm(p => ({ ...p, taxMode: v }))}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="exclusive">Exclusive (Add tax on top)</SelectItem>
+                          <SelectItem value="inclusive">Inclusive (Tax included in amount)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs">Tax Rate (%)</Label>
+                      <Input type="number" min="0" max="100" value={form.taxRate} onChange={e => setForm(p => ({ ...p, taxRate: e.target.value }))} placeholder="18" />
+                    </div>
+                  </div>
+                  {/* Real-time calculation preview */}
+                  {rawAmount > 0 && (
+                    <div className="bg-muted/50 rounded-md p-3 space-y-1.5 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Subtotal</span>
+                        <span className="font-medium tabular-nums">{form.currency === 'INR' ? '₹' : form.currency === 'USD' ? '$' : form.currency === 'EUR' ? '€' : '£'}{taxCalc.subtotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Tax ({taxRate}%{form.taxMode === 'inclusive' ? ' incl.' : ''})</span>
+                        <span className="font-medium tabular-nums">{form.currency === 'INR' ? '₹' : form.currency === 'USD' ? '$' : form.currency === 'EUR' ? '€' : '£'}{taxCalc.taxAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                      </div>
+                      <div className="flex justify-between border-t border-border pt-1.5">
+                        <span className="font-semibold">Grand Total</span>
+                        <span className="font-bold tabular-nums">{form.currency === 'INR' ? '₹' : form.currency === 'USD' ? '$' : form.currency === 'EUR' ? '€' : '£'}{taxCalc.total.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="border border-border rounded-lg p-3 space-y-3">
