@@ -7826,6 +7826,123 @@ export type Database = {
           },
         ]
       }
+      delivery_team_members: {
+        Row: {
+          id: string
+          is_active: boolean
+          joined_at: string
+          role: string
+          team_id: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          is_active?: boolean
+          joined_at?: string
+          role?: string
+          team_id: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          is_active?: boolean
+          joined_at?: string
+          role?: string
+          team_id?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_team_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_team_members_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_team_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "delivery_team_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      delivery_teams: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          lead_user_id: string | null
+          team_name: string
+          team_type: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          lead_user_id?: string | null
+          team_name: string
+          team_type?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          lead_user_id?: string | null
+          team_name?: string
+          team_type?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_teams_lead_user_id_fkey"
+            columns: ["lead_user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "delivery_teams_lead_user_id_fkey"
+            columns: ["lead_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_teams_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       demo_reset_logs: {
         Row: {
           backup_created_before: boolean | null
@@ -7938,6 +8055,97 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "performance_leaderboard"
             referencedColumns: ["branch_id"]
+          },
+        ]
+      }
+      deployments: {
+        Row: {
+          changelog: string | null
+          created_at: string
+          deploy_notes: string | null
+          deployed_at: string | null
+          deployed_by: string | null
+          environment: string
+          id: string
+          project_id: string | null
+          rollback_at: string | null
+          status: string
+          tenant_id: string
+          updated_at: string
+          version: string
+        }
+        Insert: {
+          changelog?: string | null
+          created_at?: string
+          deploy_notes?: string | null
+          deployed_at?: string | null
+          deployed_by?: string | null
+          environment?: string
+          id?: string
+          project_id?: string | null
+          rollback_at?: string | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
+          version: string
+        }
+        Update: {
+          changelog?: string | null
+          created_at?: string
+          deploy_notes?: string | null
+          deployed_at?: string | null
+          deployed_by?: string | null
+          environment?: string
+          id?: string
+          project_id?: string | null
+          rollback_at?: string | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deployments_deployed_by_fkey"
+            columns: ["deployed_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "deployments_deployed_by_fkey"
+            columns: ["deployed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deployments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deployments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_risk"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "deployments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_profitability"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "deployments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -9130,6 +9338,103 @@ export type Database = {
             columns: ["field_definition_id"]
             isOneToOne: false
             referencedRelation: "custom_field_definitions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      field_service_visits: {
+        Row: {
+          assigned_user_id: string | null
+          check_in_time: string | null
+          check_out_time: string | null
+          client_id: string | null
+          created_at: string
+          customer_signature: boolean | null
+          id: string
+          location: string | null
+          report_notes: string | null
+          scheduled_time: string | null
+          status: string
+          tenant_id: string
+          updated_at: string
+          visit_date: string
+          work_order_id: string | null
+        }
+        Insert: {
+          assigned_user_id?: string | null
+          check_in_time?: string | null
+          check_out_time?: string | null
+          client_id?: string | null
+          created_at?: string
+          customer_signature?: boolean | null
+          id?: string
+          location?: string | null
+          report_notes?: string | null
+          scheduled_time?: string | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
+          visit_date: string
+          work_order_id?: string | null
+        }
+        Update: {
+          assigned_user_id?: string | null
+          check_in_time?: string | null
+          check_out_time?: string | null
+          client_id?: string | null
+          created_at?: string
+          customer_signature?: boolean | null
+          id?: string
+          location?: string | null
+          report_notes?: string | null
+          scheduled_time?: string | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+          visit_date?: string
+          work_order_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "field_service_visits_assigned_user_id_fkey"
+            columns: ["assigned_user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "field_service_visits_assigned_user_id_fkey"
+            columns: ["assigned_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "field_service_visits_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "field_service_visits_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "field_service_visits_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "field_service_visits_work_order_id_fkey"
+            columns: ["work_order_id"]
+            isOneToOne: false
+            referencedRelation: "work_orders"
             referencedColumns: ["id"]
           },
         ]
@@ -19660,6 +19965,124 @@ export type Database = {
           },
         ]
       }
+      service_requests: {
+        Row: {
+          assigned_team_id: string | null
+          assigned_user_id: string | null
+          client_id: string | null
+          created_at: string
+          description: string | null
+          id: string
+          priority: string
+          request_number: number
+          request_source: string
+          requested_by: string | null
+          status: string
+          tenant_id: string
+          title: string
+          updated_at: string
+          work_order_id: string | null
+        }
+        Insert: {
+          assigned_team_id?: string | null
+          assigned_user_id?: string | null
+          client_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          priority?: string
+          request_number?: number
+          request_source?: string
+          requested_by?: string | null
+          status?: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+          work_order_id?: string | null
+        }
+        Update: {
+          assigned_team_id?: string | null
+          assigned_user_id?: string | null
+          client_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          priority?: string
+          request_number?: number
+          request_source?: string
+          requested_by?: string | null
+          status?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+          work_order_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_requests_assigned_team_id_fkey"
+            columns: ["assigned_team_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_requests_assigned_user_id_fkey"
+            columns: ["assigned_user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "service_requests_assigned_user_id_fkey"
+            columns: ["assigned_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_requests_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_requests_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "service_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "service_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_requests_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_requests_work_order_id_fkey"
+            columns: ["work_order_id"]
+            isOneToOne: false
+            referencedRelation: "work_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_work_items: {
         Row: {
           assigned_at: string | null
@@ -20045,6 +20468,70 @@ export type Database = {
             columns: ["delivery_sla_id"]
             isOneToOne: false
             referencedRelation: "delivery_sla"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sla_definitions: {
+        Row: {
+          created_at: string
+          escalate_to: string | null
+          escalation_after_hours: number | null
+          id: string
+          is_active: boolean
+          priority: string
+          resolution_hours: number
+          response_hours: number
+          service_type: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          escalate_to?: string | null
+          escalation_after_hours?: number | null
+          id?: string
+          is_active?: boolean
+          priority?: string
+          resolution_hours?: number
+          response_hours?: number
+          service_type: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          escalate_to?: string | null
+          escalation_after_hours?: number | null
+          id?: string
+          is_active?: boolean
+          priority?: string
+          resolution_hours?: number
+          response_hours?: number
+          service_type?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sla_definitions_escalate_to_fkey"
+            columns: ["escalate_to"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "sla_definitions_escalate_to_fkey"
+            columns: ["escalate_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sla_definitions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -24257,6 +24744,170 @@ export type Database = {
             columns: ["work_item_id"]
             isOneToOne: true
             referencedRelation: "service_work_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      work_orders: {
+        Row: {
+          assigned_team_id: string | null
+          assigned_user_id: string | null
+          client_id: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          linked_amc_id: string | null
+          linked_asset_id: string | null
+          linked_project_id: string | null
+          order_number: number
+          priority: string
+          sla_deadline: string | null
+          sla_hours: number | null
+          started_at: string | null
+          status: string
+          tenant_id: string
+          title: string
+          updated_at: string
+          work_type: string
+        }
+        Insert: {
+          assigned_team_id?: string | null
+          assigned_user_id?: string | null
+          client_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          linked_amc_id?: string | null
+          linked_asset_id?: string | null
+          linked_project_id?: string | null
+          order_number?: number
+          priority?: string
+          sla_deadline?: string | null
+          sla_hours?: number | null
+          started_at?: string | null
+          status?: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+          work_type?: string
+        }
+        Update: {
+          assigned_team_id?: string | null
+          assigned_user_id?: string | null
+          client_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          linked_amc_id?: string | null
+          linked_asset_id?: string | null
+          linked_project_id?: string | null
+          order_number?: number
+          priority?: string
+          sla_deadline?: string | null
+          sla_hours?: number | null
+          started_at?: string | null
+          status?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+          work_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_orders_assigned_team_id_fkey"
+            columns: ["assigned_team_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_orders_assigned_user_id_fkey"
+            columns: ["assigned_user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "work_orders_assigned_user_id_fkey"
+            columns: ["assigned_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_orders_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_orders_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "work_orders_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "work_orders_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_orders_linked_amc_id_fkey"
+            columns: ["linked_amc_id"]
+            isOneToOne: false
+            referencedRelation: "amc_contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_orders_linked_asset_id_fkey"
+            columns: ["linked_asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_orders_linked_project_id_fkey"
+            columns: ["linked_project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_orders_linked_project_id_fkey"
+            columns: ["linked_project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_risk"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "work_orders_linked_project_id_fkey"
+            columns: ["linked_project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_profitability"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "work_orders_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
