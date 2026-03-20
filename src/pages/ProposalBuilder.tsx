@@ -76,13 +76,15 @@ const TEMPLATE_DEFAULTS: Record<string, { name: string; sections: Record<string,
 };
 
 const ProposalBuilder: React.FC = () => {
-  const { proposals, isLoading, createProposal, updateProposalStatus } = useProposals();
+  const { proposals, isLoading, createProposal, updateProposalStatus, updateProposal } = useProposals();
   const { companyInfo } = useOrganizationSettings();
   const { user, role } = useAuth();
   const isManager = isManagerRole(role);
   const mgmt = useProposalManagement(proposals);
 
   const [showCreate, setShowCreate] = useState(false);
+  const [editingProposal, setEditingProposal] = useState<any>(null);
+  const [showEdit, setShowEdit] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('standard');
   const [linkType, setLinkType] = useState<'none' | 'lead' | 'deal'>('none');
   const [form, setForm] = useState({
