@@ -234,6 +234,11 @@ const ProposalTable: React.FC<ProposalTableProps> = ({
                     <DropdownMenuItem onClick={() => onDuplicate(p)}>
                       <Copy className="h-4 w-4 mr-2" /> Duplicate
                     </DropdownMenuItem>
+                    {onEdit && (p.status === 'draft' || p.status === 'sent') && (
+                      <DropdownMenuItem onClick={() => onEdit(p)}>
+                        <Pencil className="h-4 w-4 mr-2" /> Edit Proposal
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuSeparator />
                     {p.status === 'draft' && (
                       <DropdownMenuItem onClick={() => onStatusChange(p.id, 'sent')}>
