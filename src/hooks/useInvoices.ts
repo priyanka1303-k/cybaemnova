@@ -26,6 +26,7 @@ export interface Invoice {
 export interface Proposal {
   id: string;
   closure_id: string;
+  lead_id?: string | null;
   proposal_number: number;
   title: string;
   content: Record<string, any>;
@@ -151,6 +152,7 @@ export const useProposals = (closureId?: string) => {
   const createProposal = useMutation({
     mutationFn: async (proposalData: {
       closure_id?: string;
+      lead_id?: string;
       title: string;
       content?: Record<string, any>;
       amount: number;

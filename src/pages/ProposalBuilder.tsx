@@ -10,8 +10,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { useProposals } from '@/hooks/useInvoices';
 import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
 import { useProposalManagement } from '@/hooks/useProposalManagement';
+import { useAuth } from '@/contexts/AuthContext';
+import { isManagerRole } from '@/types/crm';
 import { supabase } from '@/integrations/supabase/client';
-import { FileText, Plus, Loader2, DollarSign, Send, CheckCircle, XCircle, TrendingUp } from 'lucide-react';
+import { FileText, Plus, Loader2, Send, CheckCircle, TrendingUp, Link2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import ProposalTable from '@/components/proposals/ProposalTable';
 import ProposalFiltersBar from '@/components/proposals/ProposalFilters';
@@ -76,16 +78,20 @@ const TEMPLATE_DEFAULTS: Record<string, { name: string; sections: Record<string,
 const ProposalBuilder: React.FC = () => {
   const { proposals, isLoading, createProposal, updateProposalStatus } = useProposals();
   const { companyInfo } = useOrganizationSettings();
+  const { user, role } = useAuth();
+  const isManager = isManagerRole(role);
   const mgmt = useProposalManagement(proposals);
 
   const [showCreate, setShowCreate] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('standard');
+  const [linkType, setLinkType] = useState<'none' | 'lead' | 'deal'>('none');
   const [form, setForm] = useState({
-    closure_id: '', title: '', amount: '', currency: 'INR',
+    closure_id: '', lead_id: '', title: '', amount: '', currency: 'INR',
     clientName: '', clientCompany: '', clientEmail: '', clientPhone: '', clientAddress: '',
     sections: { ...TEMPLATE_DEFAULTS.standard.sections },
   });
 
+  // Fetch deals (RLS already filters by tenant; for non-managers we further filter)
   const { data: deals = [] } = useQuery({
     queryKey: ['deals-for-proposals'],
     queryFn: async () => {
@@ -100,13 +106,33 @@ const ProposalBuilder: React.FC = () => {
     },
   });
 
+  // Fetch leads for linking
+  const { data: leads = [] } = useQuery({
+    queryKey: ['leads-for-proposals'],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('leads')
+        .select('id, lead_number, business_name, contact_person, email, mobile, city')
+        .is('deleted_at', null)
+        .eq('is_archived', false)
+        .order('created_at', { ascending: false })
+        .limit(200);
+      return data || [];
+    },
+  });
+
   useEffect(() => {
     const tmpl = TEMPLATE_DEFAULTS[selectedTemplate];
     if (tmpl) setForm(prev => ({ ...prev, sections: { ...tmpl.sections } }));
   }, [selectedTemplate]);
 
+  const handleLinkTypeChange = (type: string) => {
+    setLinkType(type as 'none' | 'lead' | 'deal');
+    setForm(prev => ({ ...prev, closure_id: '', lead_id: '' }));
+  };
+
   const handleDealChange = (dealId: string) => {
-    setForm(prev => ({ ...prev, closure_id: dealId === 'none' ? '' : dealId }));
+    setForm(prev => ({ ...prev, closure_id: dealId === 'none' ? '' : dealId, lead_id: '' }));
     if (dealId !== 'none') {
       const deal = deals.find((d: any) => d.id === dealId);
       if (deal) {
@@ -115,14 +141,31 @@ const ProposalBuilder: React.FC = () => {
           clientCompany: (deal as any).business_name || prev.clientCompany,
           clientEmail: (deal as any).client_email || prev.clientEmail,
           clientPhone: (deal as any).mobile || prev.clientPhone,
+          amount: String((deal as any).amount || prev.amount),
+        }));
+      }
+    }
+  };
+
+  const handleLeadChange = (leadId: string) => {
+    setForm(prev => ({ ...prev, lead_id: leadId === 'none' ? '' : leadId, closure_id: '' }));
+    if (leadId !== 'none') {
+      const lead = leads.find((l: any) => l.id === leadId);
+      if (lead) {
+        setForm(prev => ({
+          ...prev, lead_id: leadId,
+          clientCompany: (lead as any).business_name || prev.clientCompany,
+          clientName: (lead as any).contact_person || prev.clientName,
+          clientEmail: (lead as any).email || prev.clientEmail,
+          clientPhone: (lead as any).mobile || prev.clientPhone,
+          clientAddress: (lead as any).city || prev.clientAddress,
         }));
       }
     }
   };
 
   const handleCreate = async () => {
-    await createProposal.mutateAsync({
-      closure_id: form.closure_id || undefined as any,
+    const insertData: any = {
       title: form.title,
       amount: Number(form.amount),
       currency: form.currency,
@@ -130,11 +173,17 @@ const ProposalBuilder: React.FC = () => {
         template: selectedTemplate,
         sections: form.sections,
         client: { name: form.clientName, company: form.clientCompany, email: form.clientEmail, phone: form.clientPhone, address: form.clientAddress },
+        linked_type: linkType !== 'none' ? linkType : undefined,
       },
-    });
+    };
+    if (form.closure_id) insertData.closure_id = form.closure_id;
+    if (form.lead_id) insertData.lead_id = form.lead_id;
+
+    await createProposal.mutateAsync(insertData);
     setShowCreate(false);
-    setForm({ closure_id: '', title: '', amount: '', currency: 'INR', clientName: '', clientCompany: '', clientEmail: '', clientPhone: '', clientAddress: '', sections: { ...TEMPLATE_DEFAULTS.standard.sections } });
+    setForm({ closure_id: '', lead_id: '', title: '', amount: '', currency: 'INR', clientName: '', clientCompany: '', clientEmail: '', clientPhone: '', clientAddress: '', sections: { ...TEMPLATE_DEFAULTS.standard.sections } });
     setSelectedTemplate('standard');
+    setLinkType('none');
   };
 
   const sectionKeys = Object.keys(TEMPLATE_DEFAULTS[selectedTemplate]?.sections || {});
@@ -149,7 +198,10 @@ const ProposalBuilder: React.FC = () => {
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <FileText className="h-6 w-6 text-primary" /> Proposal Builder
             </h1>
-            <p className="text-muted-foreground text-sm">Create, manage and send professional proposals</p>
+            <p className="text-muted-foreground text-sm">
+              Create, manage and send professional proposals
+              {!isManager && <span className="ml-1 text-xs">(Showing your proposals only)</span>}
+            </p>
           </div>
           <Dialog open={showCreate} onOpenChange={setShowCreate}>
             <DialogTrigger asChild>
@@ -170,7 +222,56 @@ const ProposalBuilder: React.FC = () => {
                     </Select>
                   </div>
                 </div>
-                <div className="grid grid-cols-3 gap-3">
+
+                {/* Link To Section */}
+                <div className="border border-border rounded-lg p-3 space-y-3">
+                  <p className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
+                    <Link2 className="h-4 w-4" /> Link Proposal To
+                  </p>
+                  <div className="grid grid-cols-3 gap-3">
+                    <div>
+                      <Label className="text-xs">Link Type</Label>
+                      <Select value={linkType} onValueChange={handleLinkTypeChange}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">No Link</SelectItem>
+                          <SelectItem value="lead">Lead</SelectItem>
+                          <SelectItem value="deal">Deal</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    {linkType === 'deal' && (
+                      <div className="col-span-2">
+                        <Label className="text-xs">Select Deal</Label>
+                        <Select value={form.closure_id || 'none'} onValueChange={handleDealChange}>
+                          <SelectTrigger><SelectValue placeholder="Choose a deal..." /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">— Select —</SelectItem>
+                            {deals.map((d: any) => (
+                              <SelectItem key={d.id} value={d.id}>{d.business_name} {d.deal_number ? `(#${d.deal_number})` : ''}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+                    {linkType === 'lead' && (
+                      <div className="col-span-2">
+                        <Label className="text-xs">Select Lead</Label>
+                        <Select value={form.lead_id || 'none'} onValueChange={handleLeadChange}>
+                          <SelectTrigger><SelectValue placeholder="Choose a lead..." /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">— Select —</SelectItem>
+                            {leads.map((l: any) => (
+                              <SelectItem key={l.id} value={l.id}>{l.business_name} {l.lead_number ? `(#${l.lead_number})` : ''}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
                   <div><Label>Amount *</Label><Input type="number" value={form.amount} onChange={e => setForm(p => ({ ...p, amount: e.target.value }))} placeholder="100000" /></div>
                   <div><Label>Currency</Label>
                     <Select value={form.currency} onValueChange={v => setForm(p => ({ ...p, currency: v }))}>
@@ -181,16 +282,8 @@ const ProposalBuilder: React.FC = () => {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div><Label>Link to Deal</Label>
-                    <Select value={form.closure_id || 'none'} onValueChange={handleDealChange}>
-                      <SelectTrigger><SelectValue placeholder="No deal linked" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">No deal linked</SelectItem>
-                        {deals.map((d: any) => (<SelectItem key={d.id} value={d.id}>{d.business_name} {d.deal_number ? `(#${d.deal_number})` : ''}</SelectItem>))}
-                      </SelectContent>
-                    </Select>
-                  </div>
                 </div>
+
                 <div className="border border-border rounded-lg p-3 space-y-3">
                   <p className="text-sm font-medium text-muted-foreground">Client Details</p>
                   <div className="grid grid-cols-2 gap-3">
@@ -228,12 +321,12 @@ const ProposalBuilder: React.FC = () => {
             <div><p className="text-xs text-muted-foreground">Draft</p><p className="text-2xl font-bold">{stats.draft}</p></div>
           </CardContent></Card>
           <Card><CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center"><Send className="h-5 w-5 text-blue-600" /></div>
-            <div><p className="text-xs text-muted-foreground">Sent</p><p className="text-2xl font-bold text-blue-600">{stats.sent}</p></div>
+            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center"><Send className="h-5 w-5 text-primary" /></div>
+            <div><p className="text-xs text-muted-foreground">Sent</p><p className="text-2xl font-bold">{stats.sent}</p></div>
           </CardContent></Card>
           <Card><CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-green-500/10 flex items-center justify-center"><CheckCircle className="h-5 w-5 text-green-600" /></div>
-            <div><p className="text-xs text-muted-foreground">Accepted</p><p className="text-2xl font-bold text-green-600">{stats.accepted}</p></div>
+            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center"><CheckCircle className="h-5 w-5 text-primary" /></div>
+            <div><p className="text-xs text-muted-foreground">Accepted</p><p className="text-2xl font-bold">{stats.accepted}</p></div>
           </CardContent></Card>
           <Card className="md:col-span-1 col-span-2"><CardContent className="p-4 flex items-center gap-3">
             <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center"><TrendingUp className="h-5 w-5 text-primary" /></div>
