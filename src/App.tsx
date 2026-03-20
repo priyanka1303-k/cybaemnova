@@ -226,6 +226,13 @@ const App = () => (
                      <Route path="/purchase/tasks" element={<PurchaseModule />} />
                      <Route path="/purchase/time-tracking" element={<PurchaseModule />} />
 
+                     {/* IT & Assets */}
+                     <Route path="/it-dashboard" element={<ITAssetsDashboard />} />
+                     <Route path="/assets" element={<AssetManagement />} />
+                     <Route path="/assets/:id" element={<AssetDetail />} />
+                     <Route path="/amc" element={<AMCManagement />} />
+                     <Route path="/it-operations" element={<ITOperations />} />
+
                     {/* Founder routes */}
                     <Route path="/founder" element={<FounderDashboard />} />
                     <Route path="/founder/team" element={<FounderTeam />} />
