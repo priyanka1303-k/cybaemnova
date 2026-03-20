@@ -10,8 +10,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ArrowUpDown, ArrowUp, ArrowDown, MoreHorizontal, Eye, Edit, Trash2, Copy, Download, Send, CheckCircle, XCircle, Share2, MessageCircle, AlertTriangle, Clock } from 'lucide-react';
-import { format, addDays, isAfter, isBefore } from 'date-fns';
+import { ArrowUpDown, ArrowUp, ArrowDown, MoreHorizontal, Eye, Trash2, Copy, Download, Send, CheckCircle, XCircle, Share2, MessageCircle, AlertTriangle, Clock, Link2 } from 'lucide-react';
+import { format, addDays } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { Proposal } from '@/hooks/useInvoices';
 import type { SortField, SortDir } from '@/hooks/useProposalManagement';
@@ -51,6 +51,20 @@ const getExpiryStatus = (createdAt: string) => {
   const daysLeft = Math.ceil((validTill.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
   if (daysLeft <= 0) return { label: 'Expired', icon: AlertTriangle, className: 'text-destructive' };
   if (daysLeft <= 7) return { label: `${daysLeft}d left`, icon: Clock, className: 'text-amber-500' };
+  return null;
+};
+
+const getLinkedInfo = (p: Proposal): { type: string; name: string } | null => {
+  const content = p.content || {};
+  const linkedType = content.linked_type;
+  const client = content.client || {};
+
+  if (linkedType === 'lead' || (p as any).lead_id) {
+    return { type: 'Lead', name: client.company || client.name || 'Linked Lead' };
+  }
+  if (linkedType === 'deal' || p.closure_id) {
+    return { type: 'Deal', name: client.company || client.name || 'Linked Deal' };
+  }
   return null;
 };
 
@@ -130,6 +144,7 @@ const ProposalTable: React.FC<ProposalTableProps> = ({
             <span className="flex items-center">Proposal Name <SortIcon field="title" current={sortField} dir={sortDir} /></span>
           </TableHead>
           <TableHead>Client</TableHead>
+          <TableHead>Linked To</TableHead>
           <TableHead className="cursor-pointer select-none" onClick={() => onToggleSort('amount')}>
             <span className="flex items-center">Amount <SortIcon field="amount" current={sortField} dir={sortDir} /></span>
           </TableHead>
@@ -150,6 +165,7 @@ const ProposalTable: React.FC<ProposalTableProps> = ({
           const expiry = getExpiryStatus(p.created_at);
           const validTill = addDays(new Date(p.created_at), 30);
           const sym = CURRENCY_SYMBOLS[p.currency] || '';
+          const linked = getLinkedInfo(p);
 
           return (
             <TableRow key={p.id} data-state={selectedIds.has(p.id) ? 'selected' : undefined} className={cn(expiry?.label === 'Expired' && p.status !== 'accepted' && p.status !== 'rejected' && 'bg-destructive/5')}>
@@ -163,6 +179,21 @@ const ProposalTable: React.FC<ProposalTableProps> = ({
               <TableCell>
                 <p className="text-sm">{client.company || client.name || '—'}</p>
                 {client.email && <p className="text-xs text-muted-foreground">{client.email}</p>}
+              </TableCell>
+              <TableCell>
+                {linked ? (
+                  <div className="flex items-center gap-1.5">
+                    <Link2 className="h-3.5 w-3.5 text-muted-foreground" />
+                    <div>
+                      <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                        {linked.type}
+                      </Badge>
+                      <p className="text-xs text-muted-foreground mt-0.5 truncate max-w-[120px]">{linked.name}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <span className="text-xs text-muted-foreground">—</span>
+                )}
               </TableCell>
               <TableCell className="font-medium tabular-nums">{sym}{Number(p.amount).toLocaleString()}</TableCell>
               <TableCell>
