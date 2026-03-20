@@ -106,6 +106,7 @@ import AssetDetail from "./pages/AssetDetail";
 import AMCManagement from "./pages/AMCManagement";
 import ITOperations from "./pages/ITOperations";
 import ITAssetsDashboard from "./pages/ITAssetsDashboard";
+import DeliveryManagement from "./pages/DeliveryManagement";
 const queryClient = new QueryClient();
 
 const App = () => (
