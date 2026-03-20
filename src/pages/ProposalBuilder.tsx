@@ -166,16 +166,39 @@ const ProposalBuilder: React.FC = () => {
     }
   };
 
+  // Tax calculations
+  const rawAmount = Number(form.amount) || 0;
+  const taxRate = Math.max(0, Math.min(100, Number(form.taxRate) || 0));
+  const taxCalc = (() => {
+    if (form.taxMode === 'inclusive') {
+      const subtotal = Math.round((rawAmount / (1 + taxRate / 100)) * 100) / 100;
+      const taxAmount = Math.round((rawAmount - subtotal) * 100) / 100;
+      return { subtotal, taxAmount, total: rawAmount };
+    }
+    const taxAmount = Math.round((rawAmount * (taxRate / 100)) * 100) / 100;
+    const total = Math.round((rawAmount + taxAmount) * 100) / 100;
+    return { subtotal: rawAmount, taxAmount, total };
+  })();
+
   const handleCreate = async () => {
     const insertData: any = {
       title: form.title,
-      amount: Number(form.amount),
+      amount: taxCalc.total,
+      subtotal: taxCalc.subtotal,
+      tax_rate: taxRate,
+      tax_mode: form.taxMode,
+      tax_amount: taxCalc.taxAmount,
       currency: form.currency,
       content: {
         template: selectedTemplate,
         sections: form.sections,
         client: { name: form.clientName, company: form.clientCompany, email: form.clientEmail, phone: form.clientPhone, address: form.clientAddress },
         linked_type: linkType !== 'none' ? linkType : undefined,
+        tax_mode: form.taxMode,
+        tax_rate: taxRate,
+        subtotal: taxCalc.subtotal,
+        tax_amount: taxCalc.taxAmount,
+        total: taxCalc.total,
       },
     };
     if (form.closure_id) insertData.closure_id = form.closure_id;
@@ -183,7 +206,7 @@ const ProposalBuilder: React.FC = () => {
 
     await createProposal.mutateAsync(insertData);
     setShowCreate(false);
-    setForm({ closure_id: '', lead_id: '', title: '', amount: '', currency: 'INR', clientName: '', clientCompany: '', clientEmail: '', clientPhone: '', clientAddress: '', sections: { ...TEMPLATE_DEFAULTS.standard.sections } });
+    setForm({ closure_id: '', lead_id: '', title: '', amount: '', currency: 'INR', clientName: '', clientCompany: '', clientEmail: '', clientPhone: '', clientAddress: '', taxMode: 'exclusive', taxRate: '18', sections: { ...TEMPLATE_DEFAULTS.standard.sections } });
     setSelectedTemplate('standard');
     setLinkType('none');
   };
