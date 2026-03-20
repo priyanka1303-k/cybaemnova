@@ -223,6 +223,7 @@ const MarketingLeadsList: React.FC = () => {
                 <TableHead>Campaign</TableHead>
                 <TableHead className="text-center">Score</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead className="text-center">Prospect Sync</TableHead>
                 <TableHead>Created</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
