@@ -130,7 +130,7 @@ export const useUpdateAsset = () => {
   const { toast } = useToast();
   return useMutation({
     mutationFn: async ({ id, ...updates }: Partial<Asset> & { id: string }) => {
-      const { error } = await supabase.from('assets').update(updates).eq('id', id);
+      const { error } = await supabase.from('assets').update(updates as any).eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['assets'] }); toast({ title: 'Asset Updated' }); },
