@@ -213,7 +213,67 @@ const ProposalBuilder: React.FC = () => {
     setLinkType('none');
   };
 
+  // Edit proposal handler
+  const handleEditOpen = (proposal: any) => {
+    const content = proposal.content || {};
+    const client = content.client || {};
+    const tmplKey = content.template || 'standard';
+    setEditingProposal(proposal);
+    setSelectedTemplate(tmplKey);
+    setLinkType(content.linked_type || (proposal.lead_id ? 'lead' : proposal.closure_id ? 'deal' : 'none'));
+    setForm({
+      closure_id: proposal.closure_id || '',
+      lead_id: proposal.lead_id || '',
+      title: proposal.title || '',
+      amount: String(content.tax_mode === 'inclusive' ? (content.total || proposal.amount) : (content.subtotal || proposal.amount)),
+      currency: proposal.currency || 'INR',
+      clientName: client.name || '',
+      clientCompany: client.company || '',
+      clientEmail: client.email || '',
+      clientPhone: client.phone || '',
+      clientAddress: client.address || '',
+      taxMode: (content.tax_mode || 'exclusive') as 'exclusive' | 'inclusive',
+      taxRate: String(content.tax_rate ?? 18),
+      sections: content.sections || { ...TEMPLATE_DEFAULTS[tmplKey]?.sections || {} },
+    });
+    setShowEdit(true);
+  };
+
+  const handleEditSave = async () => {
+    if (!editingProposal) return;
+    const updateData: any = {
+      id: editingProposal.id,
+      title: form.title,
+      amount: taxCalc.total,
+      subtotal: taxCalc.subtotal,
+      tax_rate: taxRate,
+      tax_mode: form.taxMode,
+      tax_amount: taxCalc.taxAmount,
+      currency: form.currency,
+      content: {
+        template: selectedTemplate,
+        sections: form.sections,
+        client: { name: form.clientName, company: form.clientCompany, email: form.clientEmail, phone: form.clientPhone, address: form.clientAddress },
+        linked_type: linkType !== 'none' ? linkType : undefined,
+        tax_mode: form.taxMode,
+        tax_rate: taxRate,
+        subtotal: taxCalc.subtotal,
+        tax_amount: taxCalc.taxAmount,
+        total: taxCalc.total,
+      },
+    };
+    if (form.closure_id) updateData.closure_id = form.closure_id;
+    else updateData.closure_id = null;
+    if (form.lead_id) updateData.lead_id = form.lead_id;
+    else updateData.lead_id = null;
+
+    await updateProposal.mutateAsync(updateData);
+    setShowEdit(false);
+    setEditingProposal(null);
+  };
+
   const sectionKeys = Object.keys(TEMPLATE_DEFAULTS[selectedTemplate]?.sections || {});
+  const editSectionKeys = showEdit && editingProposal ? Object.keys(form.sections) : sectionKeys;
   const { stats } = mgmt;
 
   return (
