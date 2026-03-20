@@ -13,7 +13,7 @@ import { useProposalManagement } from '@/hooks/useProposalManagement';
 import { useAuth } from '@/contexts/AuthContext';
 import { isManagerRole } from '@/types/crm';
 import { supabase } from '@/integrations/supabase/client';
-import { FileText, Plus, Loader2, Send, CheckCircle, TrendingUp, Link2 } from 'lucide-react';
+import { FileText, Plus, Loader2, Send, CheckCircle, TrendingUp, Link2, Pencil } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import ProposalTable from '@/components/proposals/ProposalTable';
 import ProposalFiltersBar from '@/components/proposals/ProposalFilters';
