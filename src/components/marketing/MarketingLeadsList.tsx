@@ -34,7 +34,7 @@ import {
 type SortKey = 'latest' | 'oldest' | 'score_high' | 'score_low' | 'name_az' | 'name_za';
 
 const MarketingLeadsList: React.FC = () => {
-  const { leads, isLoading, stats, convertToSalesLead, softDeleteLead, canEditLead, canDeleteLead, trashedLeads } = useMarketingLeads();
+  const { leads, isLoading, stats, convertToSalesLead, softDeleteLead, canEditLead, canDeleteLead, trashedLeads, retryProspectSync } = useMarketingLeads();
   const { campaigns } = useMarketingCampaigns();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
