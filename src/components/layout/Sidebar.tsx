@@ -257,7 +257,7 @@ const Sidebar: React.FC = () => {
             <Globe className="w-4 h-4 text-sidebar-primary-foreground" />
           </div>
           <div>
-            <h1 className="text-sm font-bold text-sidebar-foreground leading-tight">Cybaem Tech</h1>
+            <h1 className="text-sm font-bold text-sidebar-foreground leading-tight">Cybaem Nova</h1>
             <p className="text-[10px] text-sidebar-foreground/50">CRM</p>
           </div>
         </div>

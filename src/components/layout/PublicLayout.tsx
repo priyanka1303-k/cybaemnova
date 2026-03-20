@@ -26,7 +26,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
             <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-primary">
               <Globe className="w-5 h-5 text-primary-foreground" />
             </div>
-            <span className="font-bold text-lg tracking-tight">Cybaem Tech</span>
+            <span className="font-bold text-lg tracking-tight">Cybaem Nova</span>
           </Link>
 
           {/* Desktop nav */}
@@ -98,7 +98,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
                 <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary">
                   <Globe className="w-4 h-4 text-primary-foreground" />
                 </div>
-                <span className="font-bold">Cybaem Tech</span>
+                <span className="font-bold">Cybaem Nova</span>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 AI-Powered Sales, Prospecting & Revenue Intelligence Platform for modern B2B teams.
@@ -136,7 +136,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
           </div>
 
           <div className="border-t mt-8 pt-6 text-center text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Cybaem Tech. All rights reserved.
+            © {new Date().getFullYear()} Cybaem Nova. All rights reserved.
           </div>
         </div>
       </footer>

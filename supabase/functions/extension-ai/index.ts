@@ -71,9 +71,9 @@ serve(async (req) => {
     }
 
     // Build prompt based on query type
-    let systemPrompt = `You are a B2B sales intelligence assistant for Cybaem Tech, an IT services company.
+    let systemPrompt = `You are a B2B sales intelligence assistant for Cybaem Nova, an IT services company.
     
-Cybaem Tech Services:
+Cybaem Nova Services:
 - IT Infrastructure Management
 - Managed IT Services / AMC
 - Cloud Services & DevOps
@@ -106,7 +106,7 @@ Provide a brief YES/NO assessment with 2-3 bullet points explaining why.`;
       case "service":
         userPrompt = `${companyInfo}
 
-What Cybaem Tech service would best fit this company? Consider the detected signals and provide:
+What Cybaem Nova service would best fit this company? Consider the detected signals and provide:
 1. Primary recommended service
 2. Secondary service to pitch
 3. One-line value proposition for each`;
@@ -114,11 +114,11 @@ What Cybaem Tech service would best fit this company? Consider the detected sign
 
       case "linkedin":
         userPrompt = `${companyInfo}
-Sender: ${profile?.full_name || "Sales Executive"} from Cybaem Tech
+Sender: ${profile?.full_name || "Sales Executive"} from Cybaem Nova
 
 Write a short LinkedIn connection request/message (under 100 words) that:
 1. References something specific about their company
-2. Mentions a relevant Cybaem Tech service
+2. Mentions a relevant Cybaem Nova service
 3. Ends with a soft ask (no hard sell)
 
 Make it personal and professional.`;
@@ -126,12 +126,12 @@ Make it personal and professional.`;
 
       case "email":
         userPrompt = `${companyInfo}
-Sender: ${profile?.full_name || "Sales Executive"} from Cybaem Tech
+Sender: ${profile?.full_name || "Sales Executive"} from Cybaem Nova
 
 Write a cold email (under 150 words) that:
 1. Has a compelling subject line
 2. Opens with a pain point or observation
-3. Briefly mentions how Cybaem Tech can help
+3. Briefly mentions how Cybaem Nova can help
 4. Ends with a clear CTA
 
 Format: 

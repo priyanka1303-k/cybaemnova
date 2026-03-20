@@ -119,7 +119,7 @@ const Home: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-20 text-center">
         <h2 className="text-2xl font-bold mb-3">Built For Modern B2B Teams</h2>
         <p className="text-muted-foreground max-w-xl mx-auto mb-8">
-          IT Services, MSPs, Agencies, Consulting Firms & B2B Sales Teams trust Cybaem Tech CRM.
+          IT Services, MSPs, Agencies, Consulting Firms & B2B Sales Teams trust Cybaem Nova.
         </p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto">
           {['IT Services', 'MSPs', 'Agencies', 'B2B Sales'].map(industry => (

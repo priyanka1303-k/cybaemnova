@@ -40,7 +40,7 @@ serve(async (req) => {
 
     const { command } = await req.json();
 
-    const systemPrompt = `You are an AI command interpreter for Cybaem Tech CRM. The user typed a natural language command.
+    const systemPrompt = `You are an AI command interpreter for Cybaem Nova. The user typed a natural language command.
 
 User roles: ${roles.join(", ")}
 Tenant ID: ${tenantId}

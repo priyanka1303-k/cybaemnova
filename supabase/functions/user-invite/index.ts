@@ -183,7 +183,7 @@ async function handleSendInvite(supabase: any, payload: any, invitedBy: string) 
     .eq('setting_key', 'company_name')
     .maybeSingle();
 
-  const companyName = orgSettings?.setting_value || 'Cybaem Tech';
+  const companyName = orgSettings?.setting_value || 'Cybaem Nova';
 
   // Queue invite email
   const inviteUrl = `${Deno.env.get('SUPABASE_URL')?.replace('.supabase.co', '.lovable.app')}/accept-invite?token=${rawToken}`;
@@ -300,7 +300,7 @@ async function handleResendInvite(supabase: any, payload: any, invitedBy: string
     .eq('setting_key', 'company_name')
     .maybeSingle();
 
-  const companyName = orgSettings?.setting_value || 'Cybaem Tech';
+  const companyName = orgSettings?.setting_value || 'Cybaem Nova';
   const inviteUrl = `${Deno.env.get('SUPABASE_URL')?.replace('.supabase.co', '.lovable.app')}/accept-invite?token=${rawToken}`;
 
   await supabase.from('email_queue').insert({

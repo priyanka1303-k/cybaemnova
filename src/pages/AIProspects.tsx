@@ -318,7 +318,7 @@ const AIProspects: React.FC = () => {
                       <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold shrink-0">3</div>
                       <div>
                         <p className="font-medium text-sm">Paste & Import</p>
-                        <p className="text-xs text-muted-foreground">Paste the URL and let Cybaem AI do the rest</p>
+                        <p className="text-xs text-muted-foreground">Paste the URL and let Cybaem Nova AI do the rest</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">

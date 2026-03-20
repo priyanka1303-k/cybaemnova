@@ -212,7 +212,7 @@ async function handleRequestReset(supabase: any, email: string | undefined, clie
     .eq('setting_key', 'company_name')
     .maybeSingle();
 
-  const companyName = orgSettings?.setting_value || 'Cybaem Tech';
+  const companyName = orgSettings?.setting_value || 'Cybaem Nova';
   const resetUrl = `${Deno.env.get('SUPABASE_URL')?.replace('.supabase.co', '.lovable.app')}/reset-password?token=${rawToken}`;
 
   // Queue email

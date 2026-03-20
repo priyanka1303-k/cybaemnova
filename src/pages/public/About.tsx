@@ -20,7 +20,7 @@ const About: React.FC = () => {
       <section className="max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-12 text-center">
         <Badge variant="outline" className="mb-4">About</Badge>
         <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-4">
-          About Cybaem Tech
+          About Cybaem Nova
         </h1>
         <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
           We're building the AI-powered CRM that modern B2B teams deserve.
@@ -71,7 +71,7 @@ const About: React.FC = () => {
       {/* CTA */}
       <section className="bg-primary/5 border-t">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center">
-          <h2 className="text-2xl font-bold mb-3">Join Teams Who Trust Cybaem Tech</h2>
+          <h2 className="text-2xl font-bold mb-3">Join Teams Who Trust Cybaem Nova</h2>
           <p className="text-muted-foreground mb-6">Start your free trial and experience the difference.</p>
           <Button size="lg" asChild>
             <Link to="/register">Get Started Free <ArrowRight className="ml-2 h-4 w-4" /></Link>

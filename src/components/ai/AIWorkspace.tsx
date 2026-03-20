@@ -545,7 +545,7 @@ export const AIWorkspace: React.FC<AIWorkspaceProps> = ({
             <CardContent className="text-sm text-muted-foreground space-y-2">
               <p>• Be specific about company size and industry</p>
               <p>• Mention any known signals (hiring, funding, etc.)</p>
-              <p>• AI considers Cybaem Tech's full service catalog</p>
+              <p>• AI considers Cybaem Nova's full service catalog</p>
               <p>• Results are context-aware when viewing entities</p>
             </CardContent>
           </Card>

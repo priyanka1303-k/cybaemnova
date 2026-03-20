@@ -229,7 +229,7 @@ Return ONLY a valid JSON array. No markdown, no explanation:
     "buying_probability": number (0-100),
     "account_heat": number (0-100),
     "ai_summary": "2-3 sentences: company context + why they need IT services",
-    "ai_recommended_service": "specific service recommendation for Cybaem Tech",
+    "ai_recommended_service": "specific service recommendation for Cybaem Nova",
     "ai_talking_points": ["string", "string", "string"],
     "primary_contact_name": "string (realistic ${countryContext} name)",
     "primary_contact_title": "string (CTO/VP IT/IT Manager/Head of Technology)",

@@ -123,7 +123,7 @@ const Features: React.FC = () => {
           Powerful Features for Every Team
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-          From AI prospecting to revenue collection — discover everything Cybaem Tech CRM can do for your business.
+          From AI prospecting to revenue collection — discover everything Cybaem Nova can do for your business.
         </p>
       </section>
 

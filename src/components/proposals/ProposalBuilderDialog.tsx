@@ -114,7 +114,7 @@ Keep it concise (3-4 paragraphs), professional, and focused on business value.`;
 Include typical deliverables and timeline milestones. Format with bullet points.`;
           break;
         case 'why_us':
-          prompt = `Write a compelling "Why Choose Us" section for Cybaem Tech, an IT services company.
+          prompt = `Write a compelling "Why Choose Us" section for Cybaem Nova, an IT services company.
 Highlight expertise, reliability, customer success, and value proposition. Keep it professional and persuasive.`;
           break;
       }
@@ -317,7 +317,7 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
               </div>
 
               <div className="space-y-2">
-                <Label>About Cybaem Tech</Label>
+                <Label>About Cybaem Nova</Label>
                 <Textarea
                   value={aboutCompany}
                   onChange={(e) => setAboutCompany(e.target.value)}

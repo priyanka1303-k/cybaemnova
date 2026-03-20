@@ -292,7 +292,7 @@ async function getEntityContext(
 
 function buildSystemPrompt(task: string, context: Record<string, unknown>): string {
   const cybaemServices = `
-Cybaem Tech Services:
+Cybaem Nova Services:
 - IT Infrastructure Management (India)
 - Managed IT Services & AMC (India)
 - Cloud Services & DevOps (Global)
@@ -304,7 +304,7 @@ Cybaem Tech Services:
 `;
 
   const baseContext = `
-You are Cybaem AI, an intelligent sales and research assistant for Cybaem Tech, an IT services company.
+You are Cybaem Nova AI, an intelligent sales and research assistant for Cybaem Nova, an IT services company.
 You help sales teams research companies, identify IT needs, and generate personalized outreach.
 
 ${cybaemServices}
@@ -319,7 +319,7 @@ ${JSON.stringify(context, null, 2)}
 Task: Deep company research
 - Analyze the company's business, size, and industry
 - Identify potential IT needs and pain points
-- Suggest relevant Cybaem Tech services
+- Suggest relevant Cybaem Nova services
 - Find key decision makers if possible
 
 Provide structured, actionable insights.`,
@@ -329,7 +329,7 @@ Provide structured, actionable insights.`,
 Task: Generate sales pitch
 - Create a compelling 2-3 sentence pitch
 - Reference specific company needs/signals
-- Match to relevant Cybaem Tech services
+- Match to relevant Cybaem Nova services
 - Be conversational but professional
 
 Output a JSON with: { pitch, key_points: [], recommended_service, confidence }`,
@@ -395,7 +395,7 @@ Output: { decision_makers: [{ name?, role, department, confidence }], approach_s
 
     service_match: `${baseContext}
 
-Task: Match Cybaem Tech services
+Task: Match Cybaem Nova services
 - Analyze company signals and needs
 - Match to specific Cybaem services
 - Provide pitch points for each match

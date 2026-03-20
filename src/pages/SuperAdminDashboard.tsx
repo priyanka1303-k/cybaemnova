@@ -177,7 +177,7 @@ const SuperAdminDashboardContent: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Platform Overview</h1>
-          <p className="text-muted-foreground text-sm">Cybaem Tech CRM SaaS Management</p>
+          <p className="text-muted-foreground text-sm">Cybaem Nova SaaS Management</p>
         </div>
         <Button onClick={() => setShowCreateTenant(true)}>
           <Building2 className="h-4 w-4 mr-2" /> Create Tenant

@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
     const faqContext = faqEntries?.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n\n') || '';
     const servicesContext = services?.map(s => `${s.name}: ${s.description || 'No description'} (SLA: ${s.default_sla_hours} hours)`).join('\n') || '';
 
-    const systemPrompt = `You are the Cybaem Tech CRM AI Assistant. You help answer questions about our services, pricing, SLA, payments, and support processes.
+    const systemPrompt = `You are the Cybaem Nova AI Assistant. You help answer questions about our services, pricing, SLA, payments, and support processes.
 
 KNOWLEDGE BASE:
 ${faqContext}

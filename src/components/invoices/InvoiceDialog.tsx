@@ -131,7 +131,7 @@ const InvoiceDialog: React.FC<InvoiceDialogProps> = ({ closure, trigger }) => {
       await supabase.functions.invoke('send-email', {
         body: {
           to: closure.client_email,
-          subject: `Invoice #${invoice.invoice_number} from Cybaem Tech`,
+          subject: `Invoice #${invoice.invoice_number} from Cybaem Nova`,
           html: `
             <div style="font-family: Arial, sans-serif; padding: 20px;">
               <h2>Invoice #${invoice.invoice_number}</h2>

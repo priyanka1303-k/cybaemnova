@@ -74,7 +74,7 @@ const CombinedPdfActions: React.FC<CombinedPdfActionsProps> = ({
     ...quotationData,
     ...clientData,
     status: 'Final',
-    companyName: companyInfo?.name || 'Cybaem Tech',
+    companyName: companyInfo?.name || 'Cybaem Nova',
     companyLogo: companyInfo?.logo_url || undefined,
     includeAcceptance,
   });
