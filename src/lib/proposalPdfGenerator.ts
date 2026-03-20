@@ -669,28 +669,45 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     `).join('')}
 
     <!-- Pricing -->
-    ${pricingKey ? `
+    ${(() => {
+      const hasTax = (config.taxRate || 0) > 0;
+      const isInclusive = config.taxMode === 'inclusive';
+      const subtotalVal = config.subtotal ?? config.amount;
+      const taxAmountVal = config.taxAmount ?? 0;
+      const totalVal = config.amount;
+      const subtotalStr = formatAmount(subtotalVal, config.currency);
+      const taxStr = formatAmount(taxAmountVal, config.currency);
+      const totalStr = formatAmount(totalVal, config.currency);
+      const taxLabel = isInclusive ? `Tax Included (${config.taxRate || 0}%)` : `Tax (${config.taxRate || 0}%)`;
+
+      return `
     <div class="pricing-section">
-      <div class="section-heading">${escapeHtml(pricingKey)}</div>
-      <div class="pricing-box">
-        <div>
-          <div class="pricing-label">Total Investment</div>
-          <div class="pricing-sublabel">All inclusive</div>
-        </div>
-        <div class="pricing-amount">${amountStr}</div>
-      </div>
+      <div class="section-heading">${pricingKey ? escapeHtml(pricingKey) : 'Investment'}</div>
       ${pricingContent ? `<div class="pricing-details section-body">${formatSectionContent(pricingContent)}</div>` : ''}
-    </div>` : `
-    <div class="pricing-section">
-      <div class="section-heading">Investment</div>
+      ${hasTax ? `
+      <div style="margin-top:16px;border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+        <div style="display:flex;justify-content:space-between;padding:12px 24px;background:var(--bg-subtle);">
+          <span style="font-size:10pt;color:var(--text-secondary);">${isInclusive ? 'Net Amount' : 'Subtotal'}</span>
+          <span style="font-size:10pt;font-weight:600;">${subtotalStr}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:12px 24px;border-top:1px solid var(--border);">
+          <span style="font-size:10pt;color:var(--text-secondary);">${taxLabel}</span>
+          <span style="font-size:10pt;font-weight:600;">${taxStr}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:16px 24px;border-top:2px solid var(--brand);background:var(--brand);color:white;">
+          <span style="font-size:12pt;font-weight:600;">${isInclusive ? 'Total (Inclusive of Tax)' : 'Grand Total'}</span>
+          <span style="font-size:18pt;font-weight:800;">${totalStr}</span>
+        </div>
+      </div>` : `
       <div class="pricing-box">
         <div>
           <div class="pricing-label">Total Investment</div>
           <div class="pricing-sublabel">All inclusive</div>
         </div>
         <div class="pricing-amount">${amountStr}</div>
-      </div>
-    </div>`}
+      </div>`}
+    </div>`;
+    })()}
 
     <!-- Terms & Conditions -->
     ${termsContent ? `
