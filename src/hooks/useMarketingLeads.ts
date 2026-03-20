@@ -30,6 +30,9 @@ export interface MarketingLead {
   is_deleted: boolean;
   deleted_at: string | null;
   deleted_by: string | null;
+  synced_prospect_id: string | null;
+  prospect_sync_status: 'not_synced' | 'synced' | 'failed';
+  prospect_sync_error: string | null;
   created_at: string;
   updated_at: string;
   campaign?: { campaign_name: string } | null;
