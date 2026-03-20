@@ -45,8 +45,8 @@ export const useServiceRequests = () => {
         teamIds.length ? supabase.from('delivery_teams').select('id, team_name').in('id', teamIds).then(r => r.data || []) : [],
       ]);
 
-      const clientMap = new Map(clients.map(c => [c.id, c.business_name]));
-      const teamMap = new Map(teams.map(t => [t.id, t.team_name]));
+      const clientMap = new Map<string, string>(clients.map(c => [c.id, c.business_name]));
+      const teamMap = new Map<string, string>(teams.map(t => [t.id, t.team_name]));
 
       return (data || []).map(r => ({
         ...r,

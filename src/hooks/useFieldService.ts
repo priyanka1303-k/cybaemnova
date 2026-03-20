@@ -43,8 +43,8 @@ export const useFieldService = () => {
         userIds.length ? supabase.from('profiles').select('id, full_name').in('id', userIds).then(r => r.data || []) : [],
       ]);
 
-      const clientMap = new Map(clients.map(c => [c.id, c.business_name]));
-      const userMap = new Map(users.map(u => [u.id, u.full_name]));
+      const clientMap = new Map<string, string>(clients.map(c => [c.id, c.business_name]));
+      const userMap = new Map<string, string>(users.map(u => [u.id, u.full_name]));
 
       return (data || []).map(v => ({
         ...v,

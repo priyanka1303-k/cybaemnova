@@ -43,8 +43,8 @@ export const useDeployments = () => {
         userIds.length ? supabase.from('profiles').select('id, full_name').in('id', userIds).then(r => r.data || []) : [],
       ]);
 
-      const projMap = new Map(projects.map(p => [p.id, p.project_name]));
-      const userMap = new Map(users.map(u => [u.id, u.full_name]));
+      const projMap = new Map<string, string>(projects.map(p => [p.id, p.project_name]));
+      const userMap = new Map<string, string>(users.map(u => [u.id, u.full_name]));
 
       return (data || []).map(d => ({
         ...d,
