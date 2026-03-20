@@ -10,7 +10,8 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MultiSelect } from '@/components/ui/multi-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Search, Loader2, ArrowRight, Zap, Eye, Pencil, Trash2, ArrowUpDown } from 'lucide-react';
+import { Plus, Search, Loader2, ArrowRight, Zap, Eye, Pencil, Trash2, ArrowUpDown, RefreshCw, Link2 } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useMarketingLeads, MarketingLead, LEAD_STATUS_OPTIONS, LEAD_SOURCE_OPTIONS } from '@/hooks/useMarketingLeads';
 import { useMarketingCampaigns } from '@/hooks/useMarketingCampaigns';
 import { format } from 'date-fns';
@@ -33,7 +34,7 @@ import {
 type SortKey = 'latest' | 'oldest' | 'score_high' | 'score_low' | 'name_az' | 'name_za';
 
 const MarketingLeadsList: React.FC = () => {
-  const { leads, isLoading, stats, convertToSalesLead, softDeleteLead, canEditLead, canDeleteLead, trashedLeads } = useMarketingLeads();
+  const { leads, isLoading, stats, convertToSalesLead, softDeleteLead, canEditLead, canDeleteLead, trashedLeads, retryProspectSync } = useMarketingLeads();
   const { campaigns } = useMarketingCampaigns();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -222,6 +223,7 @@ const MarketingLeadsList: React.FC = () => {
                 <TableHead>Campaign</TableHead>
                 <TableHead className="text-center">Score</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead className="text-center">Prospect Sync</TableHead>
                 <TableHead>Created</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -229,7 +231,7 @@ const MarketingLeadsList: React.FC = () => {
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                     No marketing leads found. Add your first lead to get started.
                   </TableCell>
                 </TableRow>
@@ -257,6 +259,38 @@ const MarketingLeadsList: React.FC = () => {
                       </TableCell>
                       <TableCell>
                         <Badge className={`text-xs ${statusCfg?.color || ''}`}>{statusCfg?.label || lead.status}</Badge>
+                      </TableCell>
+                      <TableCell className="text-center" onClick={e => e.stopPropagation()}>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              {lead.prospect_sync_status === 'synced' ? (
+                                <Badge className="text-xs bg-green-500/15 text-green-700 dark:text-green-400">
+                                  <Link2 className="w-3 h-3 mr-1" /> Synced
+                                </Badge>
+                              ) : lead.prospect_sync_status === 'failed' ? (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="text-xs text-destructive"
+                                  onClick={() => retryProspectSync.mutate(lead.id)}
+                                  disabled={retryProspectSync.isPending}
+                                >
+                                  <RefreshCw className={`w-3 h-3 mr-1 ${retryProspectSync.isPending ? 'animate-spin' : ''}`} /> Retry
+                                </Button>
+                              ) : (
+                                <Badge variant="outline" className="text-xs text-muted-foreground">Not Synced</Badge>
+                              )}
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              {lead.prospect_sync_status === 'synced'
+                                ? 'Linked to Sales Prospect'
+                                : lead.prospect_sync_status === 'failed'
+                                ? `Sync failed: ${lead.prospect_sync_error || 'Unknown error'}. Click to retry.`
+                                : 'Not yet synced to Prospects'}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground">
                         {format(new Date(lead.created_at), 'dd MMM yyyy')}

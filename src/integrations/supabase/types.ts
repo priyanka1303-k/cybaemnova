@@ -1942,6 +1942,7 @@ export type Database = {
             | null
           lead_score: number | null
           lookalike_source_id: string | null
+          marketing_lead_id: string | null
           next_refresh_at: string | null
           primary_contact_email: string | null
           primary_contact_linkedin: string | null
@@ -2026,6 +2027,7 @@ export type Database = {
             | null
           lead_score?: number | null
           lookalike_source_id?: string | null
+          marketing_lead_id?: string | null
           next_refresh_at?: string | null
           primary_contact_email?: string | null
           primary_contact_linkedin?: string | null
@@ -2110,6 +2112,7 @@ export type Database = {
             | null
           lead_score?: number | null
           lookalike_source_id?: string | null
+          marketing_lead_id?: string | null
           next_refresh_at?: string | null
           primary_contact_email?: string | null
           primary_contact_linkedin?: string | null
@@ -2174,6 +2177,13 @@ export type Database = {
             columns: ["duplicate_of_id"]
             isOneToOne: false
             referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_prospects_marketing_lead_id_fkey"
+            columns: ["marketing_lead_id"]
+            isOneToOne: false
+            referencedRelation: "marketing_leads"
             referencedColumns: ["id"]
           },
         ]
@@ -12770,8 +12780,11 @@ export type Database = {
           lead_source: string
           notes: string | null
           phone: string | null
+          prospect_sync_error: string | null
+          prospect_sync_status: string
           score_breakdown: Json | null
           status: string
+          synced_prospect_id: string | null
           tenant_id: string
           updated_at: string
           utm_campaign: string | null
@@ -12800,8 +12813,11 @@ export type Database = {
           lead_source?: string
           notes?: string | null
           phone?: string | null
+          prospect_sync_error?: string | null
+          prospect_sync_status?: string
           score_breakdown?: Json | null
           status?: string
+          synced_prospect_id?: string | null
           tenant_id: string
           updated_at?: string
           utm_campaign?: string | null
@@ -12830,8 +12846,11 @@ export type Database = {
           lead_source?: string
           notes?: string | null
           phone?: string | null
+          prospect_sync_error?: string | null
+          prospect_sync_status?: string
           score_breakdown?: Json | null
           status?: string
+          synced_prospect_id?: string | null
           tenant_id?: string
           updated_at?: string
           utm_campaign?: string | null
@@ -12846,6 +12865,13 @@ export type Database = {
             columns: ["campaign_id"]
             isOneToOne: false
             referencedRelation: "marketing_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketing_leads_synced_prospect_id_fkey"
+            columns: ["synced_prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
             referencedColumns: ["id"]
           },
           {
