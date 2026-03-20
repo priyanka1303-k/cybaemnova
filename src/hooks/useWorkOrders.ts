@@ -56,9 +56,9 @@ export const useWorkOrders = () => {
         userIds.length ? supabase.from('profiles').select('id, full_name').in('id', userIds).then(r => r.data || []) : [],
       ]);
 
-      const clientMap = new Map<string, string>(clients.map(c => [c.id, c.business_name]));
-      const teamMap = new Map<string, string>(teams.map(t => [t.id, t.team_name]));
-      const userMap = new Map<string, string>(users.map(u => [u.id, u.full_name]));
+      const clientMap = new Map(clients.map(c => [c.id, c.business_name] as [string, string]));
+      const teamMap = new Map(teams.map(t => [t.id, t.team_name] as [string, string]));
+      const userMap = new Map(users.map(u => [u.id, u.full_name] as [string, string]));
 
       return (data || []).map(w => ({
         ...w,
