@@ -144,10 +144,9 @@ export const useCreateAllocation = () => {
   const { tenant } = useTenant();
   return useMutation({
     mutationFn: async (alloc: Partial<AssetAllocation>) => {
-      const { data, error } = await supabase.from('asset_allocations').insert({ ...alloc, tenant_id: tenant!.id }).select().single();
+      const { data, error } = await supabase.from('asset_allocations').insert({ ...alloc, tenant_id: tenant!.id } as any).select().single();
       if (error) throw error;
-      // Update asset status to allocated
-      await supabase.from('assets').update({ status: 'allocated' }).eq('id', alloc.asset_id!);
+      await supabase.from('assets').update({ status: 'allocated' } as any).eq('id', alloc.asset_id!);
       return data;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['assets'] }); qc.invalidateQueries({ queryKey: ['asset-allocations'] }); toast({ title: 'Asset Allocated' }); },
