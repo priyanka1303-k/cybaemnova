@@ -2776,6 +2776,200 @@ export type Database = {
         }
         Relationships: []
       }
+      amc_contracts: {
+        Row: {
+          auto_renew: boolean | null
+          billing_frequency: string | null
+          client_id: string | null
+          contract_number: string
+          contract_value: number
+          covered_assets: string[] | null
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          description: string | null
+          end_date: string
+          id: string
+          renewal_reminder_days: number | null
+          sla_resolution_hours: number | null
+          sla_response_hours: number | null
+          start_date: string
+          status: Database["public"]["Enums"]["amc_status"]
+          tenant_id: string
+          terms: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          auto_renew?: boolean | null
+          billing_frequency?: string | null
+          client_id?: string | null
+          contract_number: string
+          contract_value?: number
+          covered_assets?: string[] | null
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          description?: string | null
+          end_date: string
+          id?: string
+          renewal_reminder_days?: number | null
+          sla_resolution_hours?: number | null
+          sla_response_hours?: number | null
+          start_date: string
+          status?: Database["public"]["Enums"]["amc_status"]
+          tenant_id: string
+          terms?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          auto_renew?: boolean | null
+          billing_frequency?: string | null
+          client_id?: string | null
+          contract_number?: string
+          contract_value?: number
+          covered_assets?: string[] | null
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          description?: string | null
+          end_date?: string
+          id?: string
+          renewal_reminder_days?: number | null
+          sla_resolution_hours?: number | null
+          sla_response_hours?: number | null
+          start_date?: string
+          status?: Database["public"]["Enums"]["amc_status"]
+          tenant_id?: string
+          terms?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "amc_contracts_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "amc_contracts_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "amc_contracts_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "amc_contracts_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "amc_contracts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      amc_service_visits: {
+        Row: {
+          actions_taken: string | null
+          client_feedback: string | null
+          contract_id: string
+          cost: number | null
+          created_at: string
+          engineer_id: string | null
+          id: string
+          issues_found: string | null
+          next_visit_date: string | null
+          parts_replaced: string | null
+          status: Database["public"]["Enums"]["service_visit_status"]
+          summary: string | null
+          tenant_id: string
+          updated_at: string
+          visit_date: string
+          visit_type: string | null
+        }
+        Insert: {
+          actions_taken?: string | null
+          client_feedback?: string | null
+          contract_id: string
+          cost?: number | null
+          created_at?: string
+          engineer_id?: string | null
+          id?: string
+          issues_found?: string | null
+          next_visit_date?: string | null
+          parts_replaced?: string | null
+          status?: Database["public"]["Enums"]["service_visit_status"]
+          summary?: string | null
+          tenant_id: string
+          updated_at?: string
+          visit_date: string
+          visit_type?: string | null
+        }
+        Update: {
+          actions_taken?: string | null
+          client_feedback?: string | null
+          contract_id?: string
+          cost?: number | null
+          created_at?: string
+          engineer_id?: string | null
+          id?: string
+          issues_found?: string | null
+          next_visit_date?: string | null
+          parts_replaced?: string | null
+          status?: Database["public"]["Enums"]["service_visit_status"]
+          summary?: string | null
+          tenant_id?: string
+          updated_at?: string
+          visit_date?: string
+          visit_type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "amc_service_visits_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "amc_contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "amc_service_visits_engineer_id_fkey"
+            columns: ["engineer_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "amc_service_visits_engineer_id_fkey"
+            columns: ["engineer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "amc_service_visits_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       anonymization_logs: {
         Row: {
           anonymization_scope: string
@@ -3047,6 +3241,229 @@ export type Database = {
             columns: ["api_key_id"]
             isOneToOne: false
             referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      asset_allocations: {
+        Row: {
+          actual_return_date: string | null
+          allocated_by: string | null
+          allocated_to_client_id: string | null
+          allocated_to_employee_id: string | null
+          allocation_date: string
+          allocation_type: Database["public"]["Enums"]["allocation_type"]
+          asset_id: string
+          condition_at_allocation:
+            | Database["public"]["Enums"]["asset_condition"]
+            | null
+          condition_at_return:
+            | Database["public"]["Enums"]["asset_condition"]
+            | null
+          created_at: string
+          expected_return_date: string | null
+          id: string
+          is_active: boolean
+          notes: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          actual_return_date?: string | null
+          allocated_by?: string | null
+          allocated_to_client_id?: string | null
+          allocated_to_employee_id?: string | null
+          allocation_date?: string
+          allocation_type: Database["public"]["Enums"]["allocation_type"]
+          asset_id: string
+          condition_at_allocation?:
+            | Database["public"]["Enums"]["asset_condition"]
+            | null
+          condition_at_return?:
+            | Database["public"]["Enums"]["asset_condition"]
+            | null
+          created_at?: string
+          expected_return_date?: string | null
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          actual_return_date?: string | null
+          allocated_by?: string | null
+          allocated_to_client_id?: string | null
+          allocated_to_employee_id?: string | null
+          allocation_date?: string
+          allocation_type?: Database["public"]["Enums"]["allocation_type"]
+          asset_id?: string
+          condition_at_allocation?:
+            | Database["public"]["Enums"]["asset_condition"]
+            | null
+          condition_at_return?:
+            | Database["public"]["Enums"]["asset_condition"]
+            | null
+          created_at?: string
+          expected_return_date?: string | null
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "asset_allocations_allocated_by_fkey"
+            columns: ["allocated_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "asset_allocations_allocated_by_fkey"
+            columns: ["allocated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "asset_allocations_allocated_to_client_id_fkey"
+            columns: ["allocated_to_client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "asset_allocations_allocated_to_client_id_fkey"
+            columns: ["allocated_to_client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "asset_allocations_allocated_to_employee_id_fkey"
+            columns: ["allocated_to_employee_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "asset_allocations_allocated_to_employee_id_fkey"
+            columns: ["allocated_to_employee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "asset_allocations_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "asset_allocations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assets: {
+        Row: {
+          asset_tag: string
+          category: Database["public"]["Enums"]["asset_category"]
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          department: string | null
+          description: string | null
+          id: string
+          location: string | null
+          manufacturer: string | null
+          model: string | null
+          name: string
+          notes: string | null
+          purchase_cost: number | null
+          purchase_date: string | null
+          serial_number: string | null
+          specifications: Json | null
+          status: Database["public"]["Enums"]["asset_status"]
+          tenant_id: string
+          updated_at: string
+          vendor: string | null
+          warranty_expiry: string | null
+        }
+        Insert: {
+          asset_tag: string
+          category?: Database["public"]["Enums"]["asset_category"]
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          department?: string | null
+          description?: string | null
+          id?: string
+          location?: string | null
+          manufacturer?: string | null
+          model?: string | null
+          name: string
+          notes?: string | null
+          purchase_cost?: number | null
+          purchase_date?: string | null
+          serial_number?: string | null
+          specifications?: Json | null
+          status?: Database["public"]["Enums"]["asset_status"]
+          tenant_id: string
+          updated_at?: string
+          vendor?: string | null
+          warranty_expiry?: string | null
+        }
+        Update: {
+          asset_tag?: string
+          category?: Database["public"]["Enums"]["asset_category"]
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          department?: string | null
+          description?: string | null
+          id?: string
+          location?: string | null
+          manufacturer?: string | null
+          model?: string | null
+          name?: string
+          notes?: string | null
+          purchase_cost?: number | null
+          purchase_date?: string | null
+          serial_number?: string | null
+          specifications?: Json | null
+          status?: Database["public"]["Enums"]["asset_status"]
+          tenant_id?: string
+          updated_at?: string
+          vendor?: string | null
+          warranty_expiry?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assets_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "assets_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assets_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -11394,6 +11811,380 @@ export type Database = {
           },
         ]
       }
+      it_alerts: {
+        Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          alert_type: string
+          asset_id: string | null
+          auto_task_created: boolean | null
+          created_at: string
+          description: string | null
+          id: string
+          resolved_at: string | null
+          resolved_by: string | null
+          severity: Database["public"]["Enums"]["alert_severity"]
+          source_id: string | null
+          source_type: string | null
+          status: Database["public"]["Enums"]["alert_status_it"]
+          task_id: string | null
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type: string
+          asset_id?: string | null
+          auto_task_created?: boolean | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: Database["public"]["Enums"]["alert_severity"]
+          source_id?: string | null
+          source_type?: string | null
+          status?: Database["public"]["Enums"]["alert_status_it"]
+          task_id?: string | null
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type?: string
+          asset_id?: string | null
+          auto_task_created?: boolean | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: Database["public"]["Enums"]["alert_severity"]
+          source_id?: string | null
+          source_type?: string | null
+          status?: Database["public"]["Enums"]["alert_status_it"]
+          task_id?: string | null
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "it_alerts_acknowledged_by_fkey"
+            columns: ["acknowledged_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "it_alerts_acknowledged_by_fkey"
+            columns: ["acknowledged_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "it_alerts_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "it_alerts_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "it_alerts_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "it_alerts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      it_backup_monitors: {
+        Row: {
+          backup_name: string
+          backup_type: string | null
+          created_at: string
+          destination: string | null
+          error_message: string | null
+          id: string
+          last_backup_at: string | null
+          next_backup_at: string | null
+          retention_days: number | null
+          server_id: string | null
+          size_gb: number | null
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          backup_name: string
+          backup_type?: string | null
+          created_at?: string
+          destination?: string | null
+          error_message?: string | null
+          id?: string
+          last_backup_at?: string | null
+          next_backup_at?: string | null
+          retention_days?: number | null
+          server_id?: string | null
+          size_gb?: number | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          backup_name?: string
+          backup_type?: string | null
+          created_at?: string
+          destination?: string | null
+          error_message?: string | null
+          id?: string
+          last_backup_at?: string | null
+          next_backup_at?: string | null
+          retention_days?: number | null
+          server_id?: string | null
+          size_gb?: number | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "it_backup_monitors_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "it_server_monitors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "it_backup_monitors_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      it_network_monitors: {
+        Row: {
+          asset_id: string | null
+          bandwidth_mbps: number | null
+          created_at: string
+          device_name: string
+          device_type: string | null
+          id: string
+          ip_address: string | null
+          last_checked_at: string | null
+          latency_ms: number | null
+          packet_loss_percent: number | null
+          status: Database["public"]["Enums"]["monitor_status"]
+          tenant_id: string
+          updated_at: string
+          uptime_percent: number | null
+        }
+        Insert: {
+          asset_id?: string | null
+          bandwidth_mbps?: number | null
+          created_at?: string
+          device_name: string
+          device_type?: string | null
+          id?: string
+          ip_address?: string | null
+          last_checked_at?: string | null
+          latency_ms?: number | null
+          packet_loss_percent?: number | null
+          status?: Database["public"]["Enums"]["monitor_status"]
+          tenant_id: string
+          updated_at?: string
+          uptime_percent?: number | null
+        }
+        Update: {
+          asset_id?: string | null
+          bandwidth_mbps?: number | null
+          created_at?: string
+          device_name?: string
+          device_type?: string | null
+          id?: string
+          ip_address?: string | null
+          last_checked_at?: string | null
+          latency_ms?: number | null
+          packet_loss_percent?: number | null
+          status?: Database["public"]["Enums"]["monitor_status"]
+          tenant_id?: string
+          updated_at?: string
+          uptime_percent?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "it_network_monitors_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "it_network_monitors_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      it_security_monitors: {
+        Row: {
+          antivirus_last_scan: string | null
+          antivirus_status: Database["public"]["Enums"]["monitor_status"] | null
+          created_at: string
+          firewall_status: Database["public"]["Enums"]["monitor_status"] | null
+          id: string
+          last_login_alert: string | null
+          last_login_alert_at: string | null
+          notes: string | null
+          open_vulnerabilities: number | null
+          patches_pending: number | null
+          server_id: string | null
+          ssl_expiry: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          antivirus_last_scan?: string | null
+          antivirus_status?:
+            | Database["public"]["Enums"]["monitor_status"]
+            | null
+          created_at?: string
+          firewall_status?: Database["public"]["Enums"]["monitor_status"] | null
+          id?: string
+          last_login_alert?: string | null
+          last_login_alert_at?: string | null
+          notes?: string | null
+          open_vulnerabilities?: number | null
+          patches_pending?: number | null
+          server_id?: string | null
+          ssl_expiry?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          antivirus_last_scan?: string | null
+          antivirus_status?:
+            | Database["public"]["Enums"]["monitor_status"]
+            | null
+          created_at?: string
+          firewall_status?: Database["public"]["Enums"]["monitor_status"] | null
+          id?: string
+          last_login_alert?: string | null
+          last_login_alert_at?: string | null
+          notes?: string | null
+          open_vulnerabilities?: number | null
+          patches_pending?: number | null
+          server_id?: string | null
+          ssl_expiry?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "it_security_monitors_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "it_server_monitors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "it_security_monitors_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      it_server_monitors: {
+        Row: {
+          asset_id: string | null
+          cpu_usage: number | null
+          created_at: string
+          disk_usage: number | null
+          hostname: string
+          id: string
+          ip_address: string | null
+          last_checked_at: string | null
+          os: string | null
+          ram_usage: number | null
+          status: Database["public"]["Enums"]["monitor_status"]
+          tenant_id: string
+          updated_at: string
+          uptime_hours: number | null
+        }
+        Insert: {
+          asset_id?: string | null
+          cpu_usage?: number | null
+          created_at?: string
+          disk_usage?: number | null
+          hostname: string
+          id?: string
+          ip_address?: string | null
+          last_checked_at?: string | null
+          os?: string | null
+          ram_usage?: number | null
+          status?: Database["public"]["Enums"]["monitor_status"]
+          tenant_id: string
+          updated_at?: string
+          uptime_hours?: number | null
+        }
+        Update: {
+          asset_id?: string | null
+          cpu_usage?: number | null
+          created_at?: string
+          disk_usage?: number | null
+          hostname?: string
+          id?: string
+          ip_address?: string | null
+          last_checked_at?: string | null
+          os?: string | null
+          ram_usage?: number | null
+          status?: Database["public"]["Enums"]["monitor_status"]
+          tenant_id?: string
+          updated_at?: string
+          uptime_hours?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "it_server_monitors_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "it_server_monitors_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       itil_escalation_matrix: {
         Row: {
           created_at: string | null
@@ -12606,6 +13397,92 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "linkedin_usage_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      maintenance_logs: {
+        Row: {
+          asset_id: string
+          cost: number | null
+          created_at: string
+          description: string | null
+          end_date: string | null
+          id: string
+          is_warranty_claim: boolean | null
+          maintenance_type: Database["public"]["Enums"]["maintenance_type"]
+          parts_used: string | null
+          performed_by: string | null
+          resolution: string | null
+          start_date: string
+          tenant_id: string
+          title: string
+          updated_at: string
+          vendor_name: string | null
+        }
+        Insert: {
+          asset_id: string
+          cost?: number | null
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          is_warranty_claim?: boolean | null
+          maintenance_type?: Database["public"]["Enums"]["maintenance_type"]
+          parts_used?: string | null
+          performed_by?: string | null
+          resolution?: string | null
+          start_date?: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+          vendor_name?: string | null
+        }
+        Update: {
+          asset_id?: string
+          cost?: number | null
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          is_warranty_claim?: boolean | null
+          maintenance_type?: Database["public"]["Enums"]["maintenance_type"]
+          parts_used?: string | null
+          performed_by?: string | null
+          resolution?: string | null
+          start_date?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+          vendor_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_logs_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "maintenance_logs_performed_by_fkey"
+            columns: ["performed_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "maintenance_logs_performed_by_fkey"
+            columns: ["performed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "maintenance_logs_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -24234,6 +25111,10 @@ export type Database = {
         | "converted"
         | "disqualified"
         | "stale"
+      alert_severity: "critical" | "high" | "medium" | "low" | "info"
+      alert_status_it: "active" | "acknowledged" | "resolved" | "auto_resolved"
+      allocation_type: "client" | "employee"
+      amc_status: "active" | "expired" | "pending_renewal" | "cancelled"
       app_role:
         | "admin"
         | "sales_executive"
@@ -24262,6 +25143,23 @@ export type Database = {
         | "operations_executive"
         | "marketing_manager"
       approval_status: "pending" | "approved" | "rejected"
+      asset_category:
+        | "desktop"
+        | "laptop"
+        | "server"
+        | "network_device"
+        | "software"
+        | "peripheral"
+        | "mobile"
+        | "other"
+      asset_condition: "new" | "good" | "fair" | "poor" | "damaged"
+      asset_status:
+        | "available"
+        | "allocated"
+        | "under_maintenance"
+        | "retired"
+        | "disposed"
+        | "lost"
       backup_status: "pending" | "in_progress" | "completed" | "failed"
       backup_type: "manual" | "scheduled"
       badge_type:
@@ -24387,6 +25285,8 @@ export type Database = {
         | "website"
         | "custom_api"
         | "calling"
+      maintenance_type: "preventive" | "corrective" | "emergency" | "upgrade"
+      monitor_status: "healthy" | "warning" | "critical" | "offline" | "unknown"
       notification_type:
         | "deal_closed"
         | "payment_received"
@@ -24485,6 +25385,12 @@ export type Database = {
       restore_mode: "full" | "partial"
       sequence_status: "active" | "paused" | "completed" | "stopped"
       service_status_tag: "kill" | "scale" | "maintain"
+      service_visit_status:
+        | "scheduled"
+        | "in_progress"
+        | "completed"
+        | "cancelled"
+        | "missed"
       sidebar_mode: "compact" | "expanded"
       sla_risk_level: "on_track" | "at_risk" | "breached"
       sla_status: "pending" | "on_time" | "delayed"
@@ -24706,6 +25612,10 @@ export const Constants = {
         "disqualified",
         "stale",
       ],
+      alert_severity: ["critical", "high", "medium", "low", "info"],
+      alert_status_it: ["active", "acknowledged", "resolved", "auto_resolved"],
+      allocation_type: ["client", "employee"],
+      amc_status: ["active", "expired", "pending_renewal", "cancelled"],
       app_role: [
         "admin",
         "sales_executive",
@@ -24735,6 +25645,25 @@ export const Constants = {
         "marketing_manager",
       ],
       approval_status: ["pending", "approved", "rejected"],
+      asset_category: [
+        "desktop",
+        "laptop",
+        "server",
+        "network_device",
+        "software",
+        "peripheral",
+        "mobile",
+        "other",
+      ],
+      asset_condition: ["new", "good", "fair", "poor", "damaged"],
+      asset_status: [
+        "available",
+        "allocated",
+        "under_maintenance",
+        "retired",
+        "disposed",
+        "lost",
+      ],
       backup_status: ["pending", "in_progress", "completed", "failed"],
       backup_type: ["manual", "scheduled"],
       badge_type: [
@@ -24873,6 +25802,8 @@ export const Constants = {
         "custom_api",
         "calling",
       ],
+      maintenance_type: ["preventive", "corrective", "emergency", "upgrade"],
+      monitor_status: ["healthy", "warning", "critical", "offline", "unknown"],
       notification_type: [
         "deal_closed",
         "payment_received",
@@ -24979,6 +25910,13 @@ export const Constants = {
       restore_mode: ["full", "partial"],
       sequence_status: ["active", "paused", "completed", "stopped"],
       service_status_tag: ["kill", "scale", "maintain"],
+      service_visit_status: [
+        "scheduled",
+        "in_progress",
+        "completed",
+        "cancelled",
+        "missed",
+      ],
       sidebar_mode: ["compact", "expanded"],
       sla_risk_level: ["on_track", "at_risk", "breached"],
       sla_status: ["pending", "on_time", "delayed"],
