@@ -18,6 +18,12 @@ export interface ProposalPdfConfig {
   amount: number;
   status: string;
 
+  // Tax fields
+  taxMode?: 'exclusive' | 'inclusive';
+  taxRate?: number;
+  taxAmount?: number;
+  subtotal?: number;
+
   // Client details
   clientName?: string;
   clientCompany?: string;
