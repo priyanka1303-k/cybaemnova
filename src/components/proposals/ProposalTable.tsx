@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ArrowUpDown, ArrowUp, ArrowDown, MoreHorizontal, Eye, Trash2, Copy, Download, Send, CheckCircle, XCircle, Share2, MessageCircle, AlertTriangle, Clock, Link2 } from 'lucide-react';
+import { ArrowUpDown, ArrowUp, ArrowDown, MoreHorizontal, Eye, Trash2, Copy, Download, Send, CheckCircle, XCircle, Share2, MessageCircle, AlertTriangle, Clock, Link2, Pencil } from 'lucide-react';
 import { format, addDays } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { Proposal } from '@/hooks/useInvoices';
@@ -37,6 +37,7 @@ interface ProposalTableProps {
   onStatusChange: (id: string, status: string) => void;
   onDuplicate: (proposal: Proposal) => void;
   onDelete: (id: string) => void;
+  onEdit?: (proposal: Proposal) => void;
   companyInfo?: any;
 }
 
@@ -79,6 +80,7 @@ const ProposalTable: React.FC<ProposalTableProps> = ({
   onStatusChange,
   onDuplicate,
   onDelete,
+  onEdit,
   companyInfo,
 }) => {
   const allSelected = proposals.length > 0 && selectedIds.size === proposals.length;
@@ -232,6 +234,11 @@ const ProposalTable: React.FC<ProposalTableProps> = ({
                     <DropdownMenuItem onClick={() => onDuplicate(p)}>
                       <Copy className="h-4 w-4 mr-2" /> Duplicate
                     </DropdownMenuItem>
+                    {onEdit && (p.status === 'draft' || p.status === 'sent') && (
+                      <DropdownMenuItem onClick={() => onEdit(p)}>
+                        <Pencil className="h-4 w-4 mr-2" /> Edit Proposal
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuSeparator />
                     {p.status === 'draft' && (
                       <DropdownMenuItem onClick={() => onStatusChange(p.id, 'sent')}>

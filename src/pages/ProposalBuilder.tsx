@@ -13,7 +13,7 @@ import { useProposalManagement } from '@/hooks/useProposalManagement';
 import { useAuth } from '@/contexts/AuthContext';
 import { isManagerRole } from '@/types/crm';
 import { supabase } from '@/integrations/supabase/client';
-import { FileText, Plus, Loader2, Send, CheckCircle, TrendingUp, Link2 } from 'lucide-react';
+import { FileText, Plus, Loader2, Send, CheckCircle, TrendingUp, Link2, Pencil } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import ProposalTable from '@/components/proposals/ProposalTable';
 import ProposalFiltersBar from '@/components/proposals/ProposalFilters';
@@ -76,13 +76,15 @@ const TEMPLATE_DEFAULTS: Record<string, { name: string; sections: Record<string,
 };
 
 const ProposalBuilder: React.FC = () => {
-  const { proposals, isLoading, createProposal, updateProposalStatus } = useProposals();
+  const { proposals, isLoading, createProposal, updateProposalStatus, updateProposal } = useProposals();
   const { companyInfo } = useOrganizationSettings();
   const { user, role } = useAuth();
   const isManager = isManagerRole(role);
   const mgmt = useProposalManagement(proposals);
 
   const [showCreate, setShowCreate] = useState(false);
+  const [editingProposal, setEditingProposal] = useState<any>(null);
+  const [showEdit, setShowEdit] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('standard');
   const [linkType, setLinkType] = useState<'none' | 'lead' | 'deal'>('none');
   const [form, setForm] = useState({
@@ -211,7 +213,67 @@ const ProposalBuilder: React.FC = () => {
     setLinkType('none');
   };
 
+  // Edit proposal handler
+  const handleEditOpen = (proposal: any) => {
+    const content = proposal.content || {};
+    const client = content.client || {};
+    const tmplKey = content.template || 'standard';
+    setEditingProposal(proposal);
+    setSelectedTemplate(tmplKey);
+    setLinkType(content.linked_type || (proposal.lead_id ? 'lead' : proposal.closure_id ? 'deal' : 'none'));
+    setForm({
+      closure_id: proposal.closure_id || '',
+      lead_id: proposal.lead_id || '',
+      title: proposal.title || '',
+      amount: String(content.tax_mode === 'inclusive' ? (content.total || proposal.amount) : (content.subtotal || proposal.amount)),
+      currency: proposal.currency || 'INR',
+      clientName: client.name || '',
+      clientCompany: client.company || '',
+      clientEmail: client.email || '',
+      clientPhone: client.phone || '',
+      clientAddress: client.address || '',
+      taxMode: (content.tax_mode || 'exclusive') as 'exclusive' | 'inclusive',
+      taxRate: String(content.tax_rate ?? 18),
+      sections: content.sections || { ...TEMPLATE_DEFAULTS[tmplKey]?.sections || {} },
+    });
+    setShowEdit(true);
+  };
+
+  const handleEditSave = async () => {
+    if (!editingProposal) return;
+    const updateData: any = {
+      id: editingProposal.id,
+      title: form.title,
+      amount: taxCalc.total,
+      subtotal: taxCalc.subtotal,
+      tax_rate: taxRate,
+      tax_mode: form.taxMode,
+      tax_amount: taxCalc.taxAmount,
+      currency: form.currency,
+      content: {
+        template: selectedTemplate,
+        sections: form.sections,
+        client: { name: form.clientName, company: form.clientCompany, email: form.clientEmail, phone: form.clientPhone, address: form.clientAddress },
+        linked_type: linkType !== 'none' ? linkType : undefined,
+        tax_mode: form.taxMode,
+        tax_rate: taxRate,
+        subtotal: taxCalc.subtotal,
+        tax_amount: taxCalc.taxAmount,
+        total: taxCalc.total,
+      },
+    };
+    if (form.closure_id) updateData.closure_id = form.closure_id;
+    else updateData.closure_id = null;
+    if (form.lead_id) updateData.lead_id = form.lead_id;
+    else updateData.lead_id = null;
+
+    await updateProposal.mutateAsync(updateData);
+    setShowEdit(false);
+    setEditingProposal(null);
+  };
+
   const sectionKeys = Object.keys(TEMPLATE_DEFAULTS[selectedTemplate]?.sections || {});
+  const editSectionKeys = showEdit && editingProposal ? Object.keys(form.sections) : sectionKeys;
   const { stats } = mgmt;
 
   return (
@@ -431,10 +493,150 @@ const ProposalBuilder: React.FC = () => {
               onStatusChange={(id, status) => updateProposalStatus.mutate({ id, status })}
               onDuplicate={(p) => mgmt.duplicateProposal.mutate(p)}
               onDelete={(id) => mgmt.deleteProposal.mutate(id)}
+              onEdit={handleEditOpen}
               companyInfo={companyInfo}
             />
           </Card>
         )}
+
+        {/* Edit Proposal Dialog */}
+        <Dialog open={showEdit} onOpenChange={(open) => { setShowEdit(open); if (!open) setEditingProposal(null); }}>
+          <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2"><Pencil className="h-4 w-4" /> Edit Proposal</DialogTitle>
+              <DialogDescription>Update proposal details and content.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Proposal Title *</Label><Input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} /></div>
+                <div><Label>Template</Label>
+                  <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{Object.entries(TEMPLATE_DEFAULTS).map(([id, t]) => (<SelectItem key={id} value={id}>{t.name}</SelectItem>))}</SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* Link To */}
+              <div className="border border-border rounded-lg p-3 space-y-3">
+                <p className="text-sm font-medium text-muted-foreground flex items-center gap-1.5"><Link2 className="h-4 w-4" /> Link Proposal To</p>
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <Label className="text-xs">Link Type</Label>
+                    <Select value={linkType} onValueChange={handleLinkTypeChange}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">No Link</SelectItem>
+                        <SelectItem value="lead">Lead</SelectItem>
+                        <SelectItem value="deal">Deal</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  {linkType === 'deal' && (
+                    <div className="col-span-2">
+                      <Label className="text-xs">Select Deal</Label>
+                      <Select value={form.closure_id || 'none'} onValueChange={handleDealChange}>
+                        <SelectTrigger><SelectValue placeholder="Choose a deal..." /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">— Select —</SelectItem>
+                          {deals.map((d: any) => (<SelectItem key={d.id} value={d.id}>{d.business_name} {d.deal_number ? `(#${d.deal_number})` : ''}</SelectItem>))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                  {linkType === 'lead' && (
+                    <div className="col-span-2">
+                      <Label className="text-xs">Select Lead</Label>
+                      <Select value={form.lead_id || 'none'} onValueChange={handleLeadChange}>
+                        <SelectTrigger><SelectValue placeholder="Choose a lead..." /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">— Select —</SelectItem>
+                          {leads.map((l: any) => (<SelectItem key={l.id} value={l.id}>{l.business_name} {l.lead_number ? `(#${l.lead_number})` : ''}</SelectItem>))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>{form.taxMode === 'inclusive' ? 'Total Amount (Tax Inclusive) *' : 'Subtotal (Before Tax) *'}</Label><Input type="number" value={form.amount} onChange={e => setForm(p => ({ ...p, amount: e.target.value }))} /></div>
+                <div><Label>Currency</Label>
+                  <Select value={form.currency} onValueChange={v => setForm(p => ({ ...p, currency: v }))}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="INR">INR (₹)</SelectItem><SelectItem value="USD">USD ($)</SelectItem>
+                      <SelectItem value="EUR">EUR (€)</SelectItem><SelectItem value="GBP">GBP (£)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* Tax Config */}
+              <div className="border border-border rounded-lg p-3 space-y-3">
+                <p className="text-sm font-medium text-muted-foreground">Tax Configuration</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label className="text-xs">Tax Mode</Label>
+                    <Select value={form.taxMode} onValueChange={(v: 'exclusive' | 'inclusive') => setForm(p => ({ ...p, taxMode: v }))}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="exclusive">Exclusive (Add tax on top)</SelectItem>
+                        <SelectItem value="inclusive">Inclusive (Tax included)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label className="text-xs">Tax Rate (%)</Label>
+                    <Input type="number" min="0" max="100" value={form.taxRate} onChange={e => setForm(p => ({ ...p, taxRate: e.target.value }))} />
+                  </div>
+                </div>
+                {rawAmount > 0 && (
+                  <div className="bg-muted/50 rounded-md p-3 space-y-1.5 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Subtotal</span>
+                      <span className="font-medium tabular-nums">{form.currency === 'INR' ? '₹' : form.currency === 'USD' ? '$' : form.currency === 'EUR' ? '€' : '£'}{taxCalc.subtotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Tax ({taxRate}%{form.taxMode === 'inclusive' ? ' incl.' : ''})</span>
+                      <span className="font-medium tabular-nums">{form.currency === 'INR' ? '₹' : form.currency === 'USD' ? '$' : form.currency === 'EUR' ? '€' : '£'}{taxCalc.taxAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                    </div>
+                    <div className="flex justify-between border-t border-border pt-1.5">
+                      <span className="font-semibold">Grand Total</span>
+                      <span className="font-bold tabular-nums">{form.currency === 'INR' ? '₹' : form.currency === 'USD' ? '$' : form.currency === 'EUR' ? '€' : '£'}{taxCalc.total.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Client Details */}
+              <div className="border border-border rounded-lg p-3 space-y-3">
+                <p className="text-sm font-medium text-muted-foreground">Client Details</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div><Label className="text-xs">Contact Person</Label><Input value={form.clientName} onChange={e => setForm(p => ({ ...p, clientName: e.target.value }))} /></div>
+                  <div><Label className="text-xs">Company Name</Label><Input value={form.clientCompany} onChange={e => setForm(p => ({ ...p, clientCompany: e.target.value }))} /></div>
+                  <div><Label className="text-xs">Email</Label><Input value={form.clientEmail} onChange={e => setForm(p => ({ ...p, clientEmail: e.target.value }))} /></div>
+                  <div><Label className="text-xs">Phone</Label><Input value={form.clientPhone} onChange={e => setForm(p => ({ ...p, clientPhone: e.target.value }))} /></div>
+                </div>
+                <div><Label className="text-xs">Address</Label><Input value={form.clientAddress} onChange={e => setForm(p => ({ ...p, clientAddress: e.target.value }))} /></div>
+              </div>
+
+              {/* Sections */}
+              <div className="border border-border rounded-lg p-3 space-y-4">
+                <p className="text-sm font-medium text-muted-foreground">Proposal Sections</p>
+                {editSectionKeys.map(section => (
+                  <div key={section}><Label className="text-sm">{section}</Label>
+                    <Textarea rows={4} value={form.sections[section] || ''} onChange={e => setForm(p => ({ ...p, sections: { ...p.sections, [section]: e.target.value } }))} />
+                  </div>
+                ))}
+              </div>
+
+              <Button onClick={handleEditSave} disabled={!form.title || !form.amount || updateProposal.isPending} className="w-full">
+                {updateProposal.isPending && <Loader2 className="h-4 w-4 animate-spin mr-1" />} Save Changes
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </MainLayout>
   );
