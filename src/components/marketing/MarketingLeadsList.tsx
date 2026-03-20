@@ -260,6 +260,38 @@ const MarketingLeadsList: React.FC = () => {
                       <TableCell>
                         <Badge className={`text-xs ${statusCfg?.color || ''}`}>{statusCfg?.label || lead.status}</Badge>
                       </TableCell>
+                      <TableCell className="text-center" onClick={e => e.stopPropagation()}>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              {lead.prospect_sync_status === 'synced' ? (
+                                <Badge className="text-xs bg-green-500/15 text-green-700 dark:text-green-400">
+                                  <Link2 className="w-3 h-3 mr-1" /> Synced
+                                </Badge>
+                              ) : lead.prospect_sync_status === 'failed' ? (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="text-xs text-destructive"
+                                  onClick={() => retryProspectSync.mutate(lead.id)}
+                                  disabled={retryProspectSync.isPending}
+                                >
+                                  <RefreshCw className={`w-3 h-3 mr-1 ${retryProspectSync.isPending ? 'animate-spin' : ''}`} /> Retry
+                                </Button>
+                              ) : (
+                                <Badge variant="outline" className="text-xs text-muted-foreground">Not Synced</Badge>
+                              )}
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              {lead.prospect_sync_status === 'synced'
+                                ? 'Linked to Sales Prospect'
+                                : lead.prospect_sync_status === 'failed'
+                                ? `Sync failed: ${lead.prospect_sync_error || 'Unknown error'}. Click to retry.`
+                                : 'Not yet synced to Prospects'}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableCell>
                       <TableCell className="text-xs text-muted-foreground">
                         {format(new Date(lead.created_at), 'dd MMM yyyy')}
                       </TableCell>
