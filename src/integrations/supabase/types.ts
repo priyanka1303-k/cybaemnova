@@ -13891,6 +13891,63 @@ export type Database = {
         }
         Relationships: []
       }
+      monitoring_logs: {
+        Row: {
+          asset_id: string | null
+          cpu_usage: number | null
+          created_at: string
+          disk_usage: number | null
+          id: string
+          payload: Json | null
+          ram_usage: number | null
+          recorded_at: string
+          server_id: string | null
+          status: string | null
+          tenant_id: string
+        }
+        Insert: {
+          asset_id?: string | null
+          cpu_usage?: number | null
+          created_at?: string
+          disk_usage?: number | null
+          id?: string
+          payload?: Json | null
+          ram_usage?: number | null
+          recorded_at?: string
+          server_id?: string | null
+          status?: string | null
+          tenant_id: string
+        }
+        Update: {
+          asset_id?: string | null
+          cpu_usage?: number | null
+          created_at?: string
+          disk_usage?: number | null
+          id?: string
+          payload?: Json | null
+          ram_usage?: number | null
+          recorded_at?: string
+          server_id?: string | null
+          status?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monitoring_logs_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "monitoring_logs_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "it_server_monitors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_queue: {
         Row: {
           channel: string

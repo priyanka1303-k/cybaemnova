@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -10,9 +9,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useAssets, useCreateAsset, useUpdateAsset, useAssetAllocations, useMaintenanceLogs, useCreateAllocation, useCreateMaintenanceLog } from '@/hooks/useAssets';
-import { Monitor, Laptop, Server, Wifi, Package, Plus, Search, Wrench, UserPlus, Loader2, HardDrive, AlertTriangle } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useAssets, useCreateAsset, type Asset } from '@/hooks/useAssets';
+import { Monitor, Laptop, Server, Wifi, Package, Plus, Search, Wrench, UserPlus, Loader2, HardDrive, AlertTriangle, QrCode, MoreHorizontal, Eye } from 'lucide-react';
 import { format } from 'date-fns';
+import { Link } from 'react-router-dom';
+import AssetQRDialog from '@/components/assets/AssetQRDialog';
+import AssetAllocateDialog from '@/components/assets/AssetAllocateDialog';
+import MaintenanceLogDialog from '@/components/assets/MaintenanceLogDialog';
 
 const categoryIcons: Record<string, React.ReactNode> = {
   desktop: <Monitor className="w-4 h-4" />, laptop: <Laptop className="w-4 h-4" />,
@@ -30,14 +34,15 @@ const statusColors: Record<string, string> = {
 
 const AssetManagement: React.FC = () => {
   const { data: assets, isLoading } = useAssets();
-  const { data: allocations } = useAssetAllocations();
-  const { data: maintenanceLogs } = useMaintenanceLogs();
   const createAsset = useCreateAsset();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState<Record<string, any>>({});
+  const [qrAsset, setQrAsset] = useState<Asset | null>(null);
+  const [allocateAsset, setAllocateAsset] = useState<Asset | null>(null);
+  const [maintenanceAsset, setMaintenanceAsset] = useState<Asset | null>(null);
 
   const filtered = (assets || []).filter(a => {
     if (search && !a.name.toLowerCase().includes(search.toLowerCase()) && !a.asset_tag.toLowerCase().includes(search.toLowerCase())) return false;
@@ -181,18 +186,19 @@ const AssetManagement: React.FC = () => {
                     <TableHead>Status</TableHead>
                     <TableHead>Warranty</TableHead>
                     <TableHead>Cost</TableHead>
+                    <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filtered.length === 0 ? (
-                    <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">No assets found</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">No assets found</TableCell></TableRow>
                   ) : filtered.map(asset => (
                     <TableRow key={asset.id}>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {categoryIcons[asset.category] || <Package className="w-4 h-4" />}
                           <div>
-                            <p className="font-medium text-sm">{asset.name}</p>
+                            <Link to={`/assets/${asset.id}`} className="font-medium text-sm hover:text-primary transition-colors">{asset.name}</Link>
                             <p className="text-xs text-muted-foreground">{asset.asset_tag}</p>
                           </div>
                         </div>
@@ -210,6 +216,19 @@ const AssetManagement: React.FC = () => {
                         ) : '—'}
                       </TableCell>
                       <TableCell className="text-xs">{asset.purchase_cost ? `₹${asset.purchase_cost.toLocaleString()}` : '—'}</TableCell>
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm" className="h-7 w-7 p-0"><MoreHorizontal className="w-4 h-4" /></Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem asChild><Link to={`/assets/${asset.id}`}><Eye className="w-3 h-3 mr-2" /> View Details</Link></DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setAllocateAsset(asset)}><UserPlus className="w-3 h-3 mr-2" /> Allocate</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setMaintenanceAsset(asset)}><Wrench className="w-3 h-3 mr-2" /> Service Log</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setQrAsset(asset)}><QrCode className="w-3 h-3 mr-2" /> Generate QR</DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -218,6 +237,10 @@ const AssetManagement: React.FC = () => {
           </CardContent>
         </Card>
       </div>
+
+      <AssetQRDialog asset={qrAsset} open={!!qrAsset} onOpenChange={o => !o && setQrAsset(null)} />
+      <AssetAllocateDialog asset={allocateAsset} open={!!allocateAsset} onOpenChange={o => !o && setAllocateAsset(null)} />
+      <MaintenanceLogDialog asset={maintenanceAsset} open={!!maintenanceAsset} onOpenChange={o => !o && setMaintenanceAsset(null)} />
     </MainLayout>
   );
 };

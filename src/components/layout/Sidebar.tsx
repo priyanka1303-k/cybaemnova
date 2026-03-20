@@ -6,7 +6,7 @@ import {
   Settings, PhoneCall, Link2, ClipboardList, UserCircle, CheckSquare,
   FolderOpen, Headphones, Brain, Zap, CreditCard, FolderKanban, Timer,
   ChevronDown, Menu, X, Shield, Megaphone, UserPlus, Briefcase, ClipboardCheck, Contact,
-  ShoppingCart, Package, Store, Workflow, Bell, PieChart,
+  ShoppingCart, Package, Store, Workflow, Bell, PieChart, Server, Wifi, HardDrive, Activity, QrCode,
   type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -91,6 +91,16 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
+    label: 'IT & Assets',
+    icon: Server,
+    items: [
+      { path: '/it-dashboard', label: 'IT Dashboard', icon: Activity, moduleKey: 'settings' },
+      { path: '/assets', label: 'Assets', icon: Package, moduleKey: 'settings' },
+      { path: '/amc', label: 'AMC Contracts', icon: FileText, moduleKey: 'settings' },
+      { path: '/it-operations', label: 'Monitoring', icon: Server, moduleKey: 'settings' },
+    ],
+  },
+  {
     label: 'My Tasks',
     icon: CheckSquare,
     items: [
@@ -168,12 +178,12 @@ const defaultNavByRole: Record<string, string[]> = {
   accounts_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/closures', '/incentives', '/clients', '/team-directory', '/billing'],
   digital_marketing: ['/dashboard', '/my-tasks', '/my-time-tracker', '/leads', '/prospect-intelligence', '/marketing', '/marketing/campaigns', '/marketing/leads', '/marketing/lead-scoring', '/marketing/lead-nurturing', '/marketing/lead-sources', '/marketing/tasks', '/marketing/time-tracking', '/marketing/analytics', '/marketing/reports', '/reports', '/team-directory', '/ai-prospects'],
   marketing_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/leads', '/prospect-intelligence', '/marketing', '/marketing/campaigns', '/marketing/leads', '/marketing/lead-scoring', '/marketing/lead-nurturing', '/marketing/lead-sources', '/marketing/tasks', '/marketing/time-tracking', '/marketing/analytics', '/marketing/reports', '/reports', '/team-directory', '/ai-prospects'],
-  support_itsm: ['/dashboard', '/my-tasks', '/my-time-tracker', '/support', '/tasks', '/clients', '/delivery', '/projects', '/team-directory'],
+  support_itsm: ['/dashboard', '/my-tasks', '/my-time-tracker', '/support', '/tasks', '/clients', '/delivery', '/projects', '/team-directory', '/it-dashboard', '/assets', '/amc', '/it-operations'],
   hr_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline', '/hr/activities', '/time-tracking', '/team-directory'],
   purchase_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/purchase/tasks', '/purchase/time-tracking', '/time-tracking', '/team-directory'],
   purchase_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/purchase/tasks', '/purchase/time-tracking', '/time-tracking', '/team-directory'],
-  operations_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/time-tracking', '/delivery', '/team-directory'],
-  operations_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/tasks', '/time-tracking', '/team-directory'],
+  operations_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/time-tracking', '/delivery', '/team-directory', '/it-dashboard', '/assets', '/amc', '/it-operations'],
+  operations_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/tasks', '/time-tracking', '/team-directory', '/it-dashboard', '/assets', '/it-operations'],
 };
 
 const Sidebar: React.FC = () => {

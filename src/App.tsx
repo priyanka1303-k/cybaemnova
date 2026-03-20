@@ -102,8 +102,10 @@ import EmailDripSequences from "./pages/EmailDripSequences";
 import RecurringBilling from "./pages/RecurringBilling";
 import ProposalBuilder from "./pages/ProposalBuilder";
 import AssetManagement from "./pages/AssetManagement";
+import AssetDetail from "./pages/AssetDetail";
 import AMCManagement from "./pages/AMCManagement";
 import ITOperations from "./pages/ITOperations";
+import ITAssetsDashboard from "./pages/ITAssetsDashboard";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -223,6 +225,13 @@ const App = () => (
                      <Route path="/purchase/vendors" element={<PurchaseModule />} />
                      <Route path="/purchase/tasks" element={<PurchaseModule />} />
                      <Route path="/purchase/time-tracking" element={<PurchaseModule />} />
+
+                     {/* IT & Assets */}
+                     <Route path="/it-dashboard" element={<ITAssetsDashboard />} />
+                     <Route path="/assets" element={<AssetManagement />} />
+                     <Route path="/assets/:id" element={<AssetDetail />} />
+                     <Route path="/amc" element={<AMCManagement />} />
+                     <Route path="/it-operations" element={<ITOperations />} />
 
                     {/* Founder routes */}
                     <Route path="/founder" element={<FounderDashboard />} />
