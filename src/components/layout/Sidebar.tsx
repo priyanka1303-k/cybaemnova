@@ -91,6 +91,16 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
+    label: 'IT & Assets',
+    icon: Server,
+    items: [
+      { path: '/it-dashboard', label: 'IT Dashboard', icon: Activity, moduleKey: 'settings' },
+      { path: '/assets', label: 'Assets', icon: Package, moduleKey: 'settings' },
+      { path: '/amc', label: 'AMC Contracts', icon: FileText, moduleKey: 'settings' },
+      { path: '/it-operations', label: 'Monitoring', icon: Server, moduleKey: 'settings' },
+    ],
+  },
+  {
     label: 'My Tasks',
     icon: CheckSquare,
     items: [
