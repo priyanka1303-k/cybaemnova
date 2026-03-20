@@ -1,0 +1,6 @@
+
+ALTER TABLE public.proposals 
+  ADD COLUMN IF NOT EXISTS tax_mode text NOT NULL DEFAULT 'exclusive',
+  ADD COLUMN IF NOT EXISTS tax_rate numeric NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS tax_amount numeric NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS subtotal numeric NOT NULL DEFAULT 0;
