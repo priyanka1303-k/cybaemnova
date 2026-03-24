@@ -152,6 +152,11 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
       return;
     }
 
+    // Calculate totals from line items if present
+    const hasLineItems = lineItems.length > 0;
+    const calc = hasLineItems ? calculateLineItemTotals(lineItems, discountAmount, taxRate, taxMode) : null;
+    const finalAmount = calc ? calc.grandTotal : (parseFloat(totalAmount) || 0);
+
     await createProposal.mutateAsync({
       lead_id: leadId,
       closure_id: closureId,
@@ -171,10 +176,19 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
       commercials_summary: commercialsSummary,
       why_us: whyUs,
       terms_and_next_steps: termsAndNextSteps,
-      total_amount: parseFloat(totalAmount) || 0,
+      total_amount: finalAmount,
       currency,
       valid_till: validTill || undefined,
       use_company_branding: useCompanyBranding,
+      line_items: hasLineItems ? lineItems : undefined,
+      subtotal: calc?.subtotal,
+      tax_mode: taxMode,
+      tax_rate: taxRate,
+      tax_amount: calc?.taxAmount,
+      discount_amount: discountAmount || undefined,
+      delivery_timeline: deliveryTimeline || undefined,
+      warranty_details: warrantyDetails || undefined,
+      installation_scope: installationScope || undefined,
     });
 
     onOpenChange(false);
