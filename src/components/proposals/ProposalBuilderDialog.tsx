@@ -424,7 +424,27 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
               </div>
             </TabsContent>
 
-            {/* Commercials Tab */}
+            {/* Hardware Items Tab */}
+            <TabsContent value="hardware" className="space-y-4">
+              <HardwareLineItemsEditor
+                lineItems={lineItems}
+                onLineItemsChange={setLineItems}
+                taxMode={taxMode}
+                onTaxModeChange={setTaxMode}
+                taxRate={taxRate}
+                onTaxRateChange={setTaxRate}
+                discountAmount={discountAmount}
+                onDiscountAmountChange={setDiscountAmount}
+                currency={currency}
+                deliveryTimeline={deliveryTimeline}
+                onDeliveryTimelineChange={setDeliveryTimeline}
+                warrantyDetails={warrantyDetails}
+                onWarrantyDetailsChange={setWarrantyDetails}
+                installationScope={installationScope}
+                onInstallationScopeChange={setInstallationScope}
+              />
+            </TabsContent>
+
             <TabsContent value="commercials" className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
