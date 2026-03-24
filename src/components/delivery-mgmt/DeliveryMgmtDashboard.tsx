@@ -1,15 +1,16 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { useWorkOrders } from '@/hooks/useWorkOrders';
 import { useServiceRequests } from '@/hooks/useServiceRequests';
 import { useDeliveryTeams } from '@/hooks/useDeliveryTeams';
 import { useFieldService } from '@/hooks/useFieldService';
 import { useDeployments } from '@/hooks/useDeployments';
-import { ClipboardList, Users, AlertTriangle, CheckCircle, Clock, MapPin, Rocket, TrendingUp, Activity } from 'lucide-react';
-import { format, differenceInHours } from 'date-fns';
+import { ClipboardList, Users, AlertTriangle, CheckCircle, Clock, MapPin, Rocket, TrendingUp, Activity, FolderOpen, ListTodo, ArrowRight } from 'lucide-react';
+import { format } from 'date-fns';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 const DeliveryMgmtDashboard: React.FC = () => {
   const { workOrders } = useWorkOrders();
@@ -18,6 +19,19 @@ const DeliveryMgmtDashboard: React.FC = () => {
   const { visits } = useFieldService();
   const { deployments } = useDeployments();
 
+  // Fetch active projects with work order counts
+  const { data: projectStats = [] } = useQuery({
+    queryKey: ['delivery-project-stats'],
+    queryFn: async () => {
+      const { data: projects } = await supabase
+        .from('projects')
+        .select('id, project_name, status, end_date')
+        .in('status', ['active', 'at_risk', 'delayed'])
+        .order('end_date', { ascending: true });
+      return projects || [];
+    },
+  });
+
   const openWOs = workOrders.filter(w => w.status === 'open').length;
   const inProgressWOs = workOrders.filter(w => w.status === 'in_progress').length;
   const completedWOs = workOrders.filter(w => w.status === 'completed').length;
@@ -25,39 +39,36 @@ const DeliveryMgmtDashboard: React.FC = () => {
   const overdueWOs = workOrders.filter(w => w.sla_deadline && new Date(w.sla_deadline) < new Date() && w.status !== 'completed').length;
   const newRequests = requests.filter(r => r.status === 'new').length;
   const scheduledVisits = visits.filter(v => v.status === 'scheduled').length;
-  const recentDeployments = deployments.filter(d => d.status === 'completed').length;
 
   const hasData = workOrders.length > 0 || teams.length > 0;
 
   const stats = [
-    { label: 'Open Work Orders', value: hasData ? openWOs : 5, icon: ClipboardList, color: 'text-blue-500', bg: 'bg-blue-500/10' },
-    { label: 'In Progress', value: hasData ? inProgressWOs : 3, icon: Activity, color: 'text-yellow-500', bg: 'bg-yellow-500/10' },
-    { label: 'Completed', value: hasData ? completedWOs : 12, icon: CheckCircle, color: 'text-green-500', bg: 'bg-green-500/10' },
-    { label: 'Critical', value: hasData ? criticalWOs : 1, icon: AlertTriangle, color: 'text-red-500', bg: 'bg-red-500/10' },
-    { label: 'Overdue (SLA)', value: hasData ? overdueWOs : 2, icon: Clock, color: 'text-destructive', bg: 'bg-destructive/10' },
-    { label: 'Active Teams', value: hasData ? teams.length : 3, icon: Users, color: 'text-purple-500', bg: 'bg-purple-500/10' },
-    { label: 'New Requests', value: hasData ? newRequests : 4, icon: ClipboardList, color: 'text-orange-500', bg: 'bg-orange-500/10' },
-    { label: 'Scheduled Visits', value: hasData ? scheduledVisits : 2, icon: MapPin, color: 'text-teal-500', bg: 'bg-teal-500/10' },
+    { label: 'Open Work Orders', value: hasData ? openWOs : 5, icon: ClipboardList, color: 'text-primary', bg: 'bg-primary/10' },
+    { label: 'In Progress', value: hasData ? inProgressWOs : 3, icon: Activity, color: 'text-primary', bg: 'bg-primary/10' },
+    { label: 'Completed', value: hasData ? completedWOs : 12, icon: CheckCircle, color: 'text-primary', bg: 'bg-primary/10' },
+    { label: 'Critical', value: hasData ? criticalWOs : 1, icon: AlertTriangle, color: 'text-destructive', bg: 'bg-destructive/10' },
+    { label: 'SLA Breaches', value: hasData ? overdueWOs : 2, icon: Clock, color: 'text-destructive', bg: 'bg-destructive/10' },
+    { label: 'Active Teams', value: hasData ? teams.length : 3, icon: Users, color: 'text-primary', bg: 'bg-primary/10' },
+    { label: 'New Requests', value: hasData ? newRequests : 4, icon: ClipboardList, color: 'text-primary', bg: 'bg-primary/10' },
+    { label: 'Scheduled Visits', value: hasData ? scheduledVisits : 2, icon: MapPin, color: 'text-primary', bg: 'bg-primary/10' },
   ];
 
-  const recentWOs = hasData ? workOrders.slice(0, 5) : [
-    { id: '1', title: 'Server Migration - Phase 2', client_name: 'Acme Corp', team_name: 'Cloud Operations', priority: 'high', status: 'in_progress' },
-    { id: '2', title: 'Network Setup - Branch Office', client_name: 'TechStart Ltd', team_name: 'IT Support', priority: 'medium', status: 'open' },
-    { id: '3', title: 'Email Migration to M365', client_name: 'Global Traders', team_name: 'Cloud Operations', priority: 'critical', status: 'in_progress' },
-    { id: '4', title: 'Firewall Configuration', client_name: 'SecureBank', team_name: 'IT Support', priority: 'high', status: 'open' },
-    { id: '5', title: 'Backup System Setup', client_name: 'Acme Corp', team_name: 'IT Support', priority: 'low', status: 'completed' },
-  ] as any[];
-
-  const teamData = hasData ? teams : [
-    { id: '1', team_name: 'IT Support', member_count: 5, lead_name: 'Rahul Sharma' },
-    { id: '2', team_name: 'Cloud Operations', member_count: 3, lead_name: 'Priya Mehta' },
-    { id: '3', team_name: 'Software Development', member_count: 8, lead_name: 'Ganesh Kale' },
-  ] as any[];
-
-  // Calculate SLA compliance
+  // SLA compliance
   const totalWithSLA = workOrders.filter(w => w.sla_deadline).length;
   const metSLA = workOrders.filter(w => w.sla_deadline && w.status === 'completed' && w.completed_at && new Date(w.completed_at) <= new Date(w.sla_deadline)).length;
   const slaPercent = totalWithSLA > 0 ? Math.round((metSLA / totalWithSLA) * 100) : (hasData ? 0 : 87);
+
+  // Project hierarchy data
+  const projectHierarchy = projectStats.map((p: any) => {
+    const projectWOs = workOrders.filter(w => w.linked_project_id === p.id);
+    return {
+      ...p,
+      woCount: projectWOs.length,
+      taskCount: projectWOs.reduce((sum, w) => sum + (w.task_count || 0), 0),
+      openWOs: projectWOs.filter(w => w.status !== 'completed' && w.status !== 'cancelled').length,
+      slaBreaches: projectWOs.filter(w => w.sla_deadline && new Date(w.sla_deadline) < new Date() && w.status !== 'completed').length,
+    };
+  });
 
   return (
     <div className="space-y-6">
@@ -92,10 +103,10 @@ const DeliveryMgmtDashboard: React.FC = () => {
         <CardContent className="py-4 px-5">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <CheckCircle className="h-4 w-4 text-green-500" />
+              <CheckCircle className="h-4 w-4 text-primary" />
               <span className="text-sm font-medium">SLA Compliance</span>
             </div>
-            <span className={`text-sm font-bold ${slaPercent >= 90 ? 'text-green-500' : slaPercent >= 70 ? 'text-yellow-500' : 'text-red-500'}`}>
+            <span className={`text-sm font-bold ${slaPercent >= 90 ? 'text-primary' : slaPercent >= 70 ? 'text-accent-foreground' : 'text-destructive'}`}>
               {slaPercent}%
             </span>
           </div>
@@ -107,26 +118,47 @@ const DeliveryMgmtDashboard: React.FC = () => {
       </Card>
 
       <div className="grid md:grid-cols-2 gap-6">
-        {/* Recent Work Orders */}
+        {/* Project → Work Order → Task Hierarchy */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Recent Work Orders</CardTitle>
+            <CardTitle className="text-sm flex items-center gap-1.5">
+              <FolderOpen className="h-4 w-4" /> Delivery Hierarchy
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-2">
-              {recentWOs.map((wo: any) => (
-                <div key={wo.id} className="flex items-center justify-between p-2.5 rounded-lg bg-muted/40 hover:bg-muted/60 transition-colors">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium truncate">{wo.title}</p>
-                    <p className="text-[11px] text-muted-foreground">{wo.client_name || 'No client'} · {wo.team_name || 'Unassigned'}</p>
+            {projectHierarchy.length > 0 ? (
+              <div className="space-y-2">
+                {projectHierarchy.slice(0, 5).map((p: any) => (
+                  <div key={p.id} className="p-3 rounded-lg bg-muted/40 hover:bg-muted/60 transition-colors">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <div className="flex items-center gap-1.5">
+                        <FolderOpen className="h-3.5 w-3.5 text-primary" />
+                        <span className="text-sm font-medium truncate">{p.project_name}</span>
+                      </div>
+                      <Badge variant={p.status === 'at_risk' ? 'destructive' : p.status === 'delayed' ? 'default' : 'secondary'} className="text-[9px]">
+                        {p.status?.replace('_', ' ')}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-3 text-[10px] text-muted-foreground ml-5">
+                      <span className="flex items-center gap-0.5">
+                        <ClipboardList className="h-2.5 w-2.5" /> {p.woCount} Work Orders
+                      </span>
+                      <ArrowRight className="h-2.5 w-2.5" />
+                      <span className="flex items-center gap-0.5">
+                        <ListTodo className="h-2.5 w-2.5" /> {p.taskCount} Tasks
+                      </span>
+                      {p.slaBreaches > 0 && (
+                        <span className="flex items-center gap-0.5 text-destructive">
+                          <AlertTriangle className="h-2.5 w-2.5" /> {p.slaBreaches} SLA breach
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                    <Badge variant={wo.priority === 'critical' ? 'destructive' : wo.priority === 'high' ? 'default' : 'secondary'} className="text-[9px] px-1.5">{wo.priority}</Badge>
-                    <Badge variant="outline" className="text-[9px] px-1.5">{wo.status?.replace('_', ' ')}</Badge>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-center text-muted-foreground text-sm py-8">No active projects</p>
+            )}
           </CardContent>
         </Card>
 
@@ -137,7 +169,11 @@ const DeliveryMgmtDashboard: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {teamData.map((team: any) => {
+              {(hasData ? teams : [
+                { id: '1', team_name: 'IT Support', member_count: 5, lead_name: 'Rahul Sharma' },
+                { id: '2', team_name: 'Cloud Operations', member_count: 3, lead_name: 'Priya Mehta' },
+                { id: '3', team_name: 'Software Development', member_count: 8, lead_name: 'Ganesh Kale' },
+              ] as any[]).map((team: any) => {
                 const teamWOs = workOrders.filter(w => w.assigned_team_id === team.id && w.status !== 'completed');
                 const activeCount = hasData ? teamWOs.length : Math.floor(Math.random() * 5) + 1;
                 const utilization = Math.min(100, (activeCount / Math.max(1, team.member_count || 3)) * 30);
@@ -167,6 +203,29 @@ const DeliveryMgmtDashboard: React.FC = () => {
 
       {/* Bottom row */}
       <div className="grid md:grid-cols-3 gap-4">
+        {/* Recent Work Orders */}
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm flex items-center gap-1.5"><ClipboardList className="h-3.5 w-3.5" />Recent Work Orders</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {(workOrders.length > 0 ? workOrders.slice(0, 4) : [
+              { id: '1', title: 'Server Migration', priority: 'high', status: 'in_progress', project_name: 'Acme Cloud', client_name: 'Acme Corp' },
+              { id: '2', title: 'Network Setup', priority: 'medium', status: 'open', client_name: 'TechStart' },
+            ] as any[]).map((wo: any) => (
+              <div key={wo.id} className="flex items-center justify-between p-2 rounded bg-muted/30 mb-1.5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-medium truncate">{wo.title}</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    {wo.project_name && `${wo.project_name} · `}{wo.client_name || 'No client'}
+                  </p>
+                </div>
+                <Badge variant={wo.priority === 'critical' ? 'destructive' : 'secondary'} className="text-[9px]">{wo.status?.replace('_', ' ')}</Badge>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
         {/* Deployments */}
         <Card>
           <CardHeader className="pb-2">
@@ -174,8 +233,8 @@ const DeliveryMgmtDashboard: React.FC = () => {
           </CardHeader>
           <CardContent>
             {(deployments.length > 0 ? deployments.slice(0, 3) : [
-              { id: '1', version: 'v2.4.1', environment: 'production', status: 'completed', deployed_at: new Date().toISOString() },
-              { id: '2', version: 'v2.4.0', environment: 'staging', status: 'completed', deployed_at: new Date(Date.now() - 86400000).toISOString() },
+              { id: '1', version: 'v2.4.1', environment: 'production', status: 'completed' },
+              { id: '2', version: 'v2.4.0', environment: 'staging', status: 'completed' },
             ] as any[]).map((d: any) => (
               <div key={d.id} className="flex items-center justify-between p-2 rounded bg-muted/30 mb-1.5">
                 <div>
@@ -188,38 +247,17 @@ const DeliveryMgmtDashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* Field Service */}
+        {/* Open Requests */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" />Upcoming Visits</CardTitle>
+            <CardTitle className="text-sm flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" />Open Requests</CardTitle>
           </CardHeader>
           <CardContent>
-            {(visits.filter(v => v.status !== 'completed').length > 0 ? visits.filter(v => v.status !== 'completed').slice(0, 3) : [
-              { id: '1', client_name: 'Acme Corp', location: 'Pune Office', status: 'scheduled', visit_date: new Date(Date.now() + 86400000).toISOString() },
-              { id: '2', client_name: 'TechStart', location: 'Mumbai HQ', status: 'in_transit', visit_date: new Date().toISOString() },
-            ] as any[]).map((v: any) => (
-              <div key={v.id} className="flex items-center justify-between p-2 rounded bg-muted/30 mb-1.5">
-                <div>
-                  <p className="text-xs font-medium">{v.client_name || 'Client'}</p>
-                  <p className="text-[10px] text-muted-foreground">{v.location || 'No location'}</p>
-                </div>
-                <Badge variant={v.status === 'on_site' ? 'default' : 'secondary'} className="text-[9px]">{v.status?.replace('_', ' ')}</Badge>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        {/* Service Requests */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm flex items-center gap-1.5"><ClipboardList className="h-3.5 w-3.5" />Open Requests</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {(requests.filter(r => r.status !== 'resolved' && r.status !== 'closed').length > 0 
-              ? requests.filter(r => r.status !== 'resolved' && r.status !== 'closed').slice(0, 3) 
+            {(requests.filter(r => r.status !== 'resolved' && r.status !== 'closed').length > 0
+              ? requests.filter(r => r.status !== 'resolved' && r.status !== 'closed').slice(0, 3)
               : [
                   { id: '1', title: 'VPN Access Request', priority: 'medium', status: 'new', client_name: 'Internal' },
-                  { id: '2', title: 'Printer Setup - Floor 3', priority: 'low', status: 'assigned', client_name: 'Internal' },
+                  { id: '2', title: 'Printer Setup', priority: 'low', status: 'assigned', client_name: 'Internal' },
                 ] as any[]
             ).map((r: any) => (
               <div key={r.id} className="flex items-center justify-between p-2 rounded bg-muted/30 mb-1.5">
