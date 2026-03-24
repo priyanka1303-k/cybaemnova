@@ -13,7 +13,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useAccessControl } from '@/hooks/useAccessControl';
 import { useAIAccessControl } from '@/hooks/useAIAccessControl';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
-import { isCoreGroup, getAddonForSidebarGroup } from '@/lib/addonDefinitions';
 import { cn } from '@/lib/utils';
 import ModeSwitcher from './ModeSwitcher';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -195,7 +194,7 @@ const Sidebar: React.FC = () => {
   const { role, roles: authRoles, signOut, user } = useAuth();
   const { roles, moduleAccess, hasModuleAccess, isLoading } = useAccessControl();
   const { hasAIProspectingAccess, hasAIResearchAccess, isLoading: aiAccessLoading } = useAIAccessControl();
-  const { hasAddon, loading: addonsLoading } = useFeatureAccess();
+  const { hasModuleAccess: hasPlanModuleAccess } = useFeatureAccess();
   const isMobile = useIsMobile();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -227,6 +226,7 @@ const Sidebar: React.FC = () => {
     if (item.path === '/clients' && !hasAnyRole('finance', 'finance_manager', 'accounts_executive', 'support_itsm', 'project_manager', 'digital_marketing', 'marketing_manager')) return false;
     if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();
     if (item.path === '/ai-prospects') return !aiAccessLoading && hasAIProspectingAccess();
+    if (item.moduleKey && hasPlanModuleAccess(item.moduleKey)) return true;
     if (isLoading || !roles.length || !moduleAccess.length) {
       // Merge default paths from ALL user roles (primary + secondary)
       const allUserRoles = authRoles.length > 0 ? authRoles : (role ? [role] : ['sales_executive']);
@@ -304,11 +304,6 @@ const Sidebar: React.FC = () => {
       {/* Navigation */}
         <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto">
           {navGroups.map(group => {
-            // Gate entire group by addon purchase status
-            if (!isCoreGroup(group.label)) {
-              const addon = getAddonForSidebarGroup(group.label);
-              if (addon && !addonsLoading && !hasAddon(addon.key)) return null;
-            }
             const visibleItems = group.items.filter(isItemVisible);
             if (visibleItems.length === 0) return null;
             const isOpen = openGroups.has(group.label);
