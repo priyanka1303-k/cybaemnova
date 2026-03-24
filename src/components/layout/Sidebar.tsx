@@ -105,10 +105,10 @@ const navGroups: NavGroup[] = [
     icon: Server,
     section: 'operations',
     items: [
-      { path: '/it-dashboard', label: 'IT Dashboard', icon: Activity, moduleKey: 'settings' },
-      { path: '/assets', label: 'Assets', icon: Package, moduleKey: 'settings' },
-      { path: '/amc', label: 'AMC Contracts', icon: FileText, moduleKey: 'settings' },
-      { path: '/it-operations', label: 'Monitoring', icon: Server, moduleKey: 'settings' },
+      { path: '/it-dashboard', label: 'IT Dashboard', icon: Activity, moduleKey: 'it_assets' },
+      { path: '/assets', label: 'Assets', icon: Package, moduleKey: 'it_assets' },
+      { path: '/amc', label: 'AMC Contracts', icon: FileText, moduleKey: 'it_assets' },
+      { path: '/it-operations', label: 'Monitoring', icon: Server, moduleKey: 'it_assets' },
     ],
   },
   {
