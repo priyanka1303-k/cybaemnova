@@ -223,9 +223,13 @@ export const useProposals = (leadId?: string, closureId?: string) => {
         .eq('id', id)
         .single();
 
+      const updatePayload: Record<string, unknown> = { ...updateData };
+      if (updateData.line_items) {
+        updatePayload.line_items = JSON.stringify(updateData.line_items);
+      }
       const { data, error } = await supabase
         .from('sales_proposals')
-        .update(updateData)
+        .update(updatePayload as any)
         .eq('id', id)
         .select()
         .single();
