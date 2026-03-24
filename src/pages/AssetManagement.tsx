@@ -11,9 +11,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useAssets, useCreateAsset, type Asset } from '@/hooks/useAssets';
+import { useDeliveryRBAC } from '@/hooks/useDeliveryRBAC';
 import { Monitor, Laptop, Server, Wifi, Package, Plus, Search, Wrench, UserPlus, Loader2, HardDrive, AlertTriangle, QrCode, MoreHorizontal, Eye } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import AssetQRDialog from '@/components/assets/AssetQRDialog';
 import AssetAllocateDialog from '@/components/assets/AssetAllocateDialog';
 import MaintenanceLogDialog from '@/components/assets/MaintenanceLogDialog';
@@ -35,6 +38,7 @@ const statusColors: Record<string, string> = {
 const AssetManagement: React.FC = () => {
   const { data: assets, isLoading } = useAssets();
   const createAsset = useCreateAsset();
+  const { isEngineer, hideFinancials, canManage, currentUserId } = useDeliveryRBAC();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -44,7 +48,25 @@ const AssetManagement: React.FC = () => {
   const [allocateAsset, setAllocateAsset] = useState<Asset | null>(null);
   const [maintenanceAsset, setMaintenanceAsset] = useState<Asset | null>(null);
 
-  const filtered = (assets || []).filter(a => {
+  // For engineers, only show assigned assets
+  const { data: assignedAssetIds } = useQuery({
+    queryKey: ['my-asset-ids', currentUserId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('asset_allocations')
+        .select('asset_id')
+        .eq('allocated_to_employee_id', currentUserId!)
+        .eq('is_active', true);
+      return new Set((data || []).map(a => a.asset_id));
+    },
+    enabled: isEngineer && !!currentUserId,
+  });
+
+  const visibleAssets = isEngineer && assignedAssetIds
+    ? (assets || []).filter(a => assignedAssetIds.has(a.id))
+    : (assets || []);
+
+  const filtered = visibleAssets.filter(a => {
     if (search && !a.name.toLowerCase().includes(search.toLowerCase()) && !a.asset_tag.toLowerCase().includes(search.toLowerCase())) return false;
     if (categoryFilter !== 'all' && a.category !== categoryFilter) return false;
     if (statusFilter !== 'all' && a.status !== statusFilter) return false;
@@ -52,11 +74,11 @@ const AssetManagement: React.FC = () => {
   });
 
   const stats = {
-    total: assets?.length || 0,
-    available: assets?.filter(a => a.status === 'available').length || 0,
-    allocated: assets?.filter(a => a.status === 'allocated').length || 0,
-    maintenance: assets?.filter(a => a.status === 'under_maintenance').length || 0,
-    warrantyExpiring: assets?.filter(a => a.warranty_expiry && new Date(a.warranty_expiry) <= new Date(Date.now() + 30 * 86400000)).length || 0,
+    total: visibleAssets.length,
+    available: visibleAssets.filter(a => a.status === 'available').length,
+    allocated: visibleAssets.filter(a => a.status === 'allocated').length,
+    maintenance: visibleAssets.filter(a => a.status === 'under_maintenance').length,
+    warrantyExpiring: visibleAssets.filter(a => a.warranty_expiry && new Date(a.warranty_expiry) <= new Date(Date.now() + 30 * 86400000)).length,
   };
 
   const handleCreate = () => {
@@ -64,7 +86,7 @@ const AssetManagement: React.FC = () => {
       asset_tag: form.asset_tag, name: form.name, category: form.category || 'other',
       serial_number: form.serial_number, vendor: form.vendor, model: form.model,
       manufacturer: form.manufacturer, purchase_date: form.purchase_date || null,
-      purchase_cost: form.purchase_cost ? parseFloat(form.purchase_cost) : null,
+      purchase_cost: hideFinancials ? null : (form.purchase_cost ? parseFloat(form.purchase_cost) : null),
       warranty_expiry: form.warranty_expiry || null, location: form.location,
       department: form.department, description: form.description,
     }, { onSuccess: () => { setShowCreate(false); setForm({}); } });
@@ -75,64 +97,68 @@ const AssetManagement: React.FC = () => {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-lg font-bold">Asset Management</h1>
-            <p className="text-xs text-muted-foreground">Track, allocate, and maintain your IT assets</p>
+            <h1 className="text-lg font-bold">{isEngineer ? 'My Assets' : 'Asset Management'}</h1>
+            <p className="text-xs text-muted-foreground">
+              {isEngineer ? 'Assets assigned to you' : 'Track, allocate, and maintain your IT assets'}
+            </p>
           </div>
-          <Dialog open={showCreate} onOpenChange={setShowCreate}>
-            <DialogTrigger asChild>
-              <Button size="sm"><Plus className="w-4 h-4 mr-1" /> Add Asset</Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
-              <DialogHeader><DialogTitle>Add New Asset</DialogTitle></DialogHeader>
-              <div className="grid gap-3">
-                <div className="grid grid-cols-2 gap-3">
-                  <div><Label>Asset Tag *</Label><Input value={form.asset_tag || ''} onChange={e => setForm(f => ({ ...f, asset_tag: e.target.value }))} placeholder="AST-001" /></div>
-                  <div><Label>Name *</Label><Input value={form.name || ''} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="MacBook Pro 16" /></div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div><Label>Category</Label>
-                    <Select value={form.category || 'other'} onValueChange={v => setForm(f => ({ ...f, category: v }))}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {['desktop','laptop','server','network_device','software','peripheral','mobile','other'].map(c =>
-                          <SelectItem key={c} value={c}>{c.replace('_', ' ').replace(/^\w/, l => l.toUpperCase())}</SelectItem>
-                        )}
-                      </SelectContent>
-                    </Select>
+          {canManage && (
+            <Dialog open={showCreate} onOpenChange={setShowCreate}>
+              <DialogTrigger asChild>
+                <Button size="sm"><Plus className="w-4 h-4 mr-1" /> Add Asset</Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+                <DialogHeader><DialogTitle>Add New Asset</DialogTitle></DialogHeader>
+                <div className="grid gap-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div><Label>Asset Tag *</Label><Input value={form.asset_tag || ''} onChange={e => setForm(f => ({ ...f, asset_tag: e.target.value }))} placeholder="AST-001" /></div>
+                    <div><Label>Name *</Label><Input value={form.name || ''} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="MacBook Pro 16" /></div>
                   </div>
-                  <div><Label>Serial Number</Label><Input value={form.serial_number || ''} onChange={e => setForm(f => ({ ...f, serial_number: e.target.value }))} /></div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div><Label>Category</Label>
+                      <Select value={form.category || 'other'} onValueChange={v => setForm(f => ({ ...f, category: v }))}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {['desktop','laptop','server','network_device','software','peripheral','mobile','other'].map(c =>
+                            <SelectItem key={c} value={c}>{c.replace('_', ' ').replace(/^\w/, l => l.toUpperCase())}</SelectItem>
+                          )}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div><Label>Serial Number</Label><Input value={form.serial_number || ''} onChange={e => setForm(f => ({ ...f, serial_number: e.target.value }))} /></div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div><Label>Vendor</Label><Input value={form.vendor || ''} onChange={e => setForm(f => ({ ...f, vendor: e.target.value }))} /></div>
+                    <div><Label>Model</Label><Input value={form.model || ''} onChange={e => setForm(f => ({ ...f, model: e.target.value }))} /></div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div><Label>Manufacturer</Label><Input value={form.manufacturer || ''} onChange={e => setForm(f => ({ ...f, manufacturer: e.target.value }))} /></div>
+                    <div><Label>Location</Label><Input value={form.location || ''} onChange={e => setForm(f => ({ ...f, location: e.target.value }))} /></div>
+                  </div>
+                  <div className={`grid ${hideFinancials ? 'grid-cols-2' : 'grid-cols-3'} gap-3`}>
+                    <div><Label>Purchase Date</Label><Input type="date" value={form.purchase_date || ''} onChange={e => setForm(f => ({ ...f, purchase_date: e.target.value }))} /></div>
+                    {!hideFinancials && <div><Label>Purchase Cost</Label><Input type="number" value={form.purchase_cost || ''} onChange={e => setForm(f => ({ ...f, purchase_cost: e.target.value }))} /></div>}
+                    <div><Label>Warranty Expiry</Label><Input type="date" value={form.warranty_expiry || ''} onChange={e => setForm(f => ({ ...f, warranty_expiry: e.target.value }))} /></div>
+                  </div>
+                  <div><Label>Department</Label><Input value={form.department || ''} onChange={e => setForm(f => ({ ...f, department: e.target.value }))} /></div>
+                  <div><Label>Description</Label><Textarea value={form.description || ''} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={2} /></div>
+                  <Button onClick={handleCreate} disabled={!form.asset_tag || !form.name || createAsset.isPending}>
+                    {createAsset.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Plus className="w-4 h-4 mr-1" />} Create Asset
+                  </Button>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div><Label>Vendor</Label><Input value={form.vendor || ''} onChange={e => setForm(f => ({ ...f, vendor: e.target.value }))} /></div>
-                  <div><Label>Model</Label><Input value={form.model || ''} onChange={e => setForm(f => ({ ...f, model: e.target.value }))} /></div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div><Label>Manufacturer</Label><Input value={form.manufacturer || ''} onChange={e => setForm(f => ({ ...f, manufacturer: e.target.value }))} /></div>
-                  <div><Label>Location</Label><Input value={form.location || ''} onChange={e => setForm(f => ({ ...f, location: e.target.value }))} /></div>
-                </div>
-                <div className="grid grid-cols-3 gap-3">
-                  <div><Label>Purchase Date</Label><Input type="date" value={form.purchase_date || ''} onChange={e => setForm(f => ({ ...f, purchase_date: e.target.value }))} /></div>
-                  <div><Label>Purchase Cost</Label><Input type="number" value={form.purchase_cost || ''} onChange={e => setForm(f => ({ ...f, purchase_cost: e.target.value }))} /></div>
-                  <div><Label>Warranty Expiry</Label><Input type="date" value={form.warranty_expiry || ''} onChange={e => setForm(f => ({ ...f, warranty_expiry: e.target.value }))} /></div>
-                </div>
-                <div><Label>Department</Label><Input value={form.department || ''} onChange={e => setForm(f => ({ ...f, department: e.target.value }))} /></div>
-                <div><Label>Description</Label><Textarea value={form.description || ''} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={2} /></div>
-                <Button onClick={handleCreate} disabled={!form.asset_tag || !form.name || createAsset.isPending}>
-                  {createAsset.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Plus className="w-4 h-4 mr-1" />} Create Asset
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
+              </DialogContent>
+            </Dialog>
+          )}
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           {[
             { label: 'Total Assets', value: stats.total, icon: <Package className="w-4 h-4 text-primary" /> },
-            { label: 'Available', value: stats.available, icon: <Monitor className="w-4 h-4 text-green-500" /> },
-            { label: 'Allocated', value: stats.allocated, icon: <UserPlus className="w-4 h-4 text-blue-500" /> },
-            { label: 'Maintenance', value: stats.maintenance, icon: <Wrench className="w-4 h-4 text-yellow-500" /> },
-            { label: 'Warranty Expiring', value: stats.warrantyExpiring, icon: <AlertTriangle className="w-4 h-4 text-red-500" /> },
+            { label: 'Available', value: stats.available, icon: <Monitor className="w-4 h-4 text-primary" /> },
+            { label: 'Allocated', value: stats.allocated, icon: <UserPlus className="w-4 h-4 text-primary" /> },
+            { label: 'Maintenance', value: stats.maintenance, icon: <Wrench className="w-4 h-4 text-primary" /> },
+            { label: 'Warranty Expiring', value: stats.warrantyExpiring, icon: <AlertTriangle className="w-4 h-4 text-destructive" /> },
           ].map(s => (
             <Card key={s.label}>
               <CardContent className="p-3 flex items-center gap-3">
@@ -185,13 +211,13 @@ const AssetManagement: React.FC = () => {
                     <TableHead>Location</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Warranty</TableHead>
-                    <TableHead>Cost</TableHead>
+                    {!hideFinancials && <TableHead>Cost</TableHead>}
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filtered.length === 0 ? (
-                    <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">No assets found</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={hideFinancials ? 8 : 9} className="text-center py-8 text-muted-foreground">No assets found</TableCell></TableRow>
                   ) : filtered.map(asset => (
                     <TableRow key={asset.id}>
                       <TableCell>
@@ -210,12 +236,14 @@ const AssetManagement: React.FC = () => {
                       <TableCell><Badge className={`text-[10px] ${statusColors[asset.status] || ''}`}>{asset.status.replace('_', ' ')}</Badge></TableCell>
                       <TableCell className="text-xs">
                         {asset.warranty_expiry ? (
-                          <span className={new Date(asset.warranty_expiry) < new Date() ? 'text-red-500' : ''}>
+                          <span className={new Date(asset.warranty_expiry) < new Date() ? 'text-destructive' : ''}>
                             {format(new Date(asset.warranty_expiry), 'dd MMM yyyy')}
                           </span>
                         ) : '—'}
                       </TableCell>
-                      <TableCell className="text-xs">{asset.purchase_cost ? `₹${asset.purchase_cost.toLocaleString()}` : '—'}</TableCell>
+                      {!hideFinancials && (
+                        <TableCell className="text-xs">{asset.purchase_cost ? `₹${asset.purchase_cost.toLocaleString()}` : '—'}</TableCell>
+                      )}
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
@@ -223,7 +251,7 @@ const AssetManagement: React.FC = () => {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem asChild><Link to={`/assets/${asset.id}`}><Eye className="w-3 h-3 mr-2" /> View Details</Link></DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setAllocateAsset(asset)}><UserPlus className="w-3 h-3 mr-2" /> Allocate</DropdownMenuItem>
+                            {canManage && <DropdownMenuItem onClick={() => setAllocateAsset(asset)}><UserPlus className="w-3 h-3 mr-2" /> Allocate</DropdownMenuItem>}
                             <DropdownMenuItem onClick={() => setMaintenanceAsset(asset)}><Wrench className="w-3 h-3 mr-2" /> Service Log</DropdownMenuItem>
                             <DropdownMenuItem onClick={() => setQrAsset(asset)}><QrCode className="w-3 h-3 mr-2" /> Generate QR</DropdownMenuItem>
                           </DropdownMenuContent>
