@@ -124,6 +124,7 @@ const App = () => (
                   <Toaster />
                   <Sonner />
                   <BrowserRouter>
+                  <ConsentGate>
                   <TrialBanner />
                   <Routes>
                     {/* Public marketing pages */}
