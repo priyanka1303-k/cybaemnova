@@ -22,23 +22,39 @@ const TIMEOUT_OPTIONS = [
 const SessionSecurityCard: React.FC = () => {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
-  const [inactivityTimeout, setInactivityTimeout] = useState('30');
+  const [inactivityTimeout, setInactivityTimeout] = useState('480');
   const [autoLogoutEnabled, setAutoLogoutEnabled] = useState(true);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const warningRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastActiveUpdateRef = useRef<number>(0);
   const [showWarning, setShowWarning] = useState(false);
+
+  // Update last_active in backend (throttled to once per 5 min)
+  const updateLastActive = React.useCallback(async () => {
+    if (!user) return;
+    const now = Date.now();
+    if (now - lastActiveUpdateRef.current < 5 * 60 * 1000) return;
+    lastActiveUpdateRef.current = now;
+    try {
+      await supabase.rpc('update_last_active');
+    } catch (e) {
+      // silent - non-critical
+    }
+  }, [user]);
 
   // Auto-logout on inactivity
   useEffect(() => {
     if (!autoLogoutEnabled || !user) return;
 
     const timeoutMs = parseInt(inactivityTimeout) * 60 * 1000;
-    const warningMs = timeoutMs - 60000; // 1 minute warning
+    const warningMs = Math.max(timeoutMs - 60000, 0); // 1 minute warning
 
     const resetTimer = () => {
       setShowWarning(false);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       if (warningRef.current) clearTimeout(warningRef.current);
+
+      updateLastActive();
 
       warningRef.current = setTimeout(() => {
         setShowWarning(true);
@@ -50,7 +66,7 @@ const SessionSecurityCard: React.FC = () => {
       }, timeoutMs);
     };
 
-    const events = ['mousedown', 'keydown', 'scroll', 'touchstart'];
+    const events = ['mousedown', 'keydown', 'scroll', 'touchstart', 'mousemove'];
     events.forEach(e => window.addEventListener(e, resetTimer));
     resetTimer();
 
@@ -59,7 +75,7 @@ const SessionSecurityCard: React.FC = () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       if (warningRef.current) clearTimeout(warningRef.current);
     };
-  }, [autoLogoutEnabled, inactivityTimeout, user]);
+  }, [autoLogoutEnabled, inactivityTimeout, user, updateLastActive]);
 
   return (
     <Card>
