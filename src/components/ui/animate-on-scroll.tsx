@@ -4,7 +4,7 @@ import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 interface Props {
   children: React.ReactNode;
   className?: string;
-  delay?: number; // ms
+  delay?: number;
   animation?: 'fade-up' | 'scale-in' | 'fade-in';
 }
 
@@ -33,7 +33,10 @@ export const AnimateOnScroll: React.FC<Props> = ({
     <div
       ref={ref}
       className={`transition-all duration-700 ease-out ${isVisible ? anim.visible : anim.initial} ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
+      style={{
+        transitionDelay: `${delay}ms`,
+        willChange: isVisible ? 'auto' : 'opacity, transform',
+      }}
     >
       {children}
     </div>
