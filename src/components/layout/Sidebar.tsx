@@ -304,11 +304,6 @@ const Sidebar: React.FC = () => {
       {/* Navigation */}
         <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto">
           {navGroups.map(group => {
-            // Gate entire group by addon purchase status
-            if (!isCoreGroup(group.label)) {
-              const addon = getAddonForSidebarGroup(group.label);
-              if (addon && !addonsLoading && !hasAddon(addon.key)) return null;
-            }
             const visibleItems = group.items.filter(isItemVisible);
             if (visibleItems.length === 0) return null;
             const isOpen = openGroups.has(group.label);
