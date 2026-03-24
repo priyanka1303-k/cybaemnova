@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
+import AgentSetupPanel from '@/components/it-operations/AgentSetupPanel';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -136,6 +137,7 @@ const ITOperations: React.FC = () => {
   const [activeScanId, setActiveScanId] = useState<string | null>(null);
   const [showCreateTicket, setShowCreateTicket] = useState(false);
   const [ticketForm, setTicketForm] = useState<Record<string, any>>({});
+  const [createdDevice, setCreatedDevice] = useState<any>(null);
 
   const { data: deviceMetrics } = useDeviceMetrics(selectedDevice?.id);
 
@@ -187,7 +189,7 @@ const ITOperations: React.FC = () => {
       snmp_community: form.snmp_community || null,
       snmp_version: form.snmp_version || 'v2c',
     } as any, {
-      onSuccess: () => { setShowAddDevice(false); setForm({}); },
+      onSuccess: (data) => { setForm({}); setCreatedDevice(data); },
     });
   };
 
@@ -309,26 +311,14 @@ const ITOperations: React.FC = () => {
               )}
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Terminal className="w-4 h-4" /> Agent Configuration</CardTitle></CardHeader>
-            <CardContent className="space-y-3">
-              <div className="bg-muted/50 rounded p-3 space-y-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-medium">API Endpoint</p>
-                  <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => copyToClipboard(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/monitor-ingest`)}><Copy className="w-3 h-3 mr-1" />Copy</Button>
-                </div>
-                <code className="text-xs block bg-background rounded p-2 break-all">{`POST ${import.meta.env.VITE_SUPABASE_URL}/functions/v1/monitor-ingest`}</code>
-              </div>
-              <div className="flex items-center justify-between bg-muted/50 rounded p-3">
-                <div><p className="text-xs font-medium">Device ID</p><code className="text-xs text-muted-foreground">{d.id}</code></div>
-                <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => copyToClipboard(d.id)}><Copy className="w-3 h-3" /></Button>
-              </div>
-              <div className="flex items-center justify-between bg-muted/50 rounded p-3">
-                <div><p className="text-xs font-medium">API Key</p><code className="text-xs text-muted-foreground">{d.api_key ? `${d.api_key.slice(0, 8)}...` : 'Not set'}</code></div>
-                {d.api_key && <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => copyToClipboard(d.api_key!)}><Copy className="w-3 h-3" /></Button>}
-              </div>
-            </CardContent>
-          </Card>
+          <AgentSetupPanel
+            deviceId={d.id}
+            deviceName={d.device_name}
+            apiKey={d.api_key}
+            ipAddress={d.ip_address}
+            lastMetricAt={d.last_metric_at}
+            status={d.status}
+          />
         </div>
       </MainLayout>
     );
@@ -803,13 +793,40 @@ const ITOperations: React.FC = () => {
         </Tabs>
 
         {/* Add Device Dialog */}
-        <Dialog open={showAddDevice} onOpenChange={setShowAddDevice}>
+        <Dialog open={showAddDevice} onOpenChange={o => { if (!o) { setShowAddDevice(false); setCreatedDevice(null); setForm({}); } }}>
           <DialogContent className="max-w-lg">
-            <DialogHeader><DialogTitle>Add Device</DialogTitle></DialogHeader>
-            <DeviceFormFields />
-            <Button onClick={handleAddDevice} disabled={!form.device_name || createDevice.isPending} className="mt-2">
-              {createDevice.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Plus className="w-4 h-4 mr-1" />} Add Device
-            </Button>
+            {createdDevice ? (
+              <>
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <CheckCircle className="w-5 h-5 text-green-500" /> Device Added Successfully
+                  </DialogTitle>
+                </DialogHeader>
+                <p className="text-sm text-muted-foreground">
+                  <strong>{createdDevice.device_name}</strong> has been added. Set up the monitoring agent to start collecting data.
+                </p>
+                <AgentSetupPanel
+                  deviceId={createdDevice.id}
+                  deviceName={createdDevice.device_name}
+                  apiKey={createdDevice.api_key}
+                  ipAddress={createdDevice.ip_address}
+                  lastMetricAt={null}
+                  status="pending"
+                  compact
+                />
+                <Button variant="outline" onClick={() => { setShowAddDevice(false); setCreatedDevice(null); }}>
+                  Done
+                </Button>
+              </>
+            ) : (
+              <>
+                <DialogHeader><DialogTitle>Add Device</DialogTitle></DialogHeader>
+                <DeviceFormFields />
+                <Button onClick={handleAddDevice} disabled={!form.device_name || createDevice.isPending} className="mt-2">
+                  {createDevice.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Plus className="w-4 h-4 mr-1" />} Add Device
+                </Button>
+              </>
+            )}
           </DialogContent>
         </Dialog>
 
