@@ -24005,43 +24005,55 @@ export type Database = {
       user_theme_preferences: {
         Row: {
           accent_color: string | null
+          border_radius: string
           created_at: string
           dashboard_layout: Database["public"]["Enums"]["dashboard_layout"]
+          density_mode: string
           font_size: Database["public"]["Enums"]["font_size"]
           high_contrast: boolean
           id: string
           primary_color: string | null
           reduced_motion: boolean
           sidebar_mode: Database["public"]["Enums"]["sidebar_mode"]
+          sidebar_style: string
           theme_mode: Database["public"]["Enums"]["theme_mode"]
+          ui_scale: string
           updated_at: string
           user_id: string
         }
         Insert: {
           accent_color?: string | null
+          border_radius?: string
           created_at?: string
           dashboard_layout?: Database["public"]["Enums"]["dashboard_layout"]
+          density_mode?: string
           font_size?: Database["public"]["Enums"]["font_size"]
           high_contrast?: boolean
           id?: string
           primary_color?: string | null
           reduced_motion?: boolean
           sidebar_mode?: Database["public"]["Enums"]["sidebar_mode"]
+          sidebar_style?: string
           theme_mode?: Database["public"]["Enums"]["theme_mode"]
+          ui_scale?: string
           updated_at?: string
           user_id: string
         }
         Update: {
           accent_color?: string | null
+          border_radius?: string
           created_at?: string
           dashboard_layout?: Database["public"]["Enums"]["dashboard_layout"]
+          density_mode?: string
           font_size?: Database["public"]["Enums"]["font_size"]
           high_contrast?: boolean
           id?: string
           primary_color?: string | null
           reduced_motion?: boolean
           sidebar_mode?: Database["public"]["Enums"]["sidebar_mode"]
+          sidebar_style?: string
           theme_mode?: Database["public"]["Enums"]["theme_mode"]
+          ui_scale?: string
           updated_at?: string
           user_id?: string
         }
