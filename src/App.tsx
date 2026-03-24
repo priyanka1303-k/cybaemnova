@@ -161,6 +161,8 @@ const App = () => (
                     <Route path="/reset-password" element={<ResetPassword />} />
                     <Route path="/terms-of-service" element={<TermsOfService />} />
                     <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                    <Route path="/cookie-policy" element={<CookiePolicy />} />
+                    <Route path="/refund-policy" element={<RefundPolicy />} />
 
                     {/* App routes */}
                     <Route path="/dashboard" element={<Dashboard />} />

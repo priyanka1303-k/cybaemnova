@@ -232,6 +232,8 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li><Link to="/privacy-policy" className="hover:text-foreground transition-colors">Privacy Policy</Link></li>
                 <li><Link to="/terms-of-service" className="hover:text-foreground transition-colors">Terms of Service</Link></li>
+                <li><Link to="/cookie-policy" className="hover:text-foreground transition-colors">Cookie Policy</Link></li>
+                <li><Link to="/refund-policy" className="hover:text-foreground transition-colors">Refund Policy</Link></li>
               </ul>
               <p className="text-sm text-muted-foreground mt-4">
                 contact@cybaemtech.com
