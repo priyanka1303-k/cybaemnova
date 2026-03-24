@@ -71,9 +71,9 @@ const CookieConsentBanner = () => {
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 100, opacity: 0 }}
-        className="fixed bottom-0 left-0 right-0 z-[9999] p-4"
+        className="fixed bottom-0 left-0 right-0 z-[9999] p-4 pointer-events-none"
       >
-        <div className="max-w-2xl mx-auto bg-card border border-border rounded-xl shadow-2xl p-5">
+        <div className="max-w-2xl mx-auto bg-card border border-border rounded-xl shadow-2xl p-5 pointer-events-auto">
           <div className="flex items-start gap-3 mb-3">
             <div className="p-2 rounded-lg bg-primary/10 shrink-0">
               <Cookie className="w-5 h-5 text-primary" />
