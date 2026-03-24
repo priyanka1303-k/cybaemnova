@@ -147,11 +147,11 @@ const SASubscriptions: React.FC = () => {
     setProcessing(true);
     try {
       // Update tenant plan field directly so it reflects immediately
-      const planToSet = subForm.plan_name || editSubDialog.plan;
+      const planToSet = (subForm.plan_name || editSubDialog.plan) as any;
       const isFreeOrTrial = planToSet === 'free' || planToSet === 'trial';
       await supabase.from('tenants').update({
         plan: planToSet,
-        status: isFreeOrTrial ? planToSet : 'active',
+        status: isFreeOrTrial ? (planToSet === 'free' ? 'active' : 'trial') : 'active' as any,
         is_read_only: false,
       }).eq('id', editSubDialog.id);
 
@@ -159,8 +159,8 @@ const SASubscriptions: React.FC = () => {
       const sub = getSubForTenant(editSubDialog.id);
       if (sub) {
         await supabase.from('tenant_subscriptions').update({
-          plan_name: subForm.plan_name || sub.plan_name,
-          billing_interval: subForm.billing_interval || sub.billing_interval,
+          plan_name: (subForm.plan_name || sub.plan_name) as any,
+          billing_interval: (subForm.billing_interval || sub.billing_interval) as any,
           discount_percent: subForm.discount_percent ? Number(subForm.discount_percent) : sub.discount_percent,
           price_per_user: subForm.price_per_user ? Number(subForm.price_per_user) : sub.price_per_user,
           is_active: true,
