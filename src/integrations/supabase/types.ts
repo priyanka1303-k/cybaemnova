@@ -21626,6 +21626,7 @@ export type Database = {
           tenant_id: string
           title: string
           updated_at: string | null
+          work_order_id: string | null
         }
         Insert: {
           assigned_by?: string | null
@@ -21655,6 +21656,7 @@ export type Database = {
           tenant_id?: string
           title: string
           updated_at?: string | null
+          work_order_id?: string | null
         }
         Update: {
           assigned_by?: string | null
@@ -21684,6 +21686,7 @@ export type Database = {
           tenant_id?: string
           title?: string
           updated_at?: string | null
+          work_order_id?: string | null
         }
         Relationships: [
           {
@@ -21734,6 +21737,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_project_profitability"
             referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "tasks_work_order_id_fkey"
+            columns: ["work_order_id"]
+            isOneToOne: false
+            referencedRelation: "work_orders"
+            referencedColumns: ["id"]
           },
         ]
       }
