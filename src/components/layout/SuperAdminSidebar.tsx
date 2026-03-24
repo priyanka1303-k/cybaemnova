@@ -1,27 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Building2,
-  CreditCard,
-  Settings2,
-  Activity,
-  AlertTriangle,
-  Rocket,
-  Shield,
-  LogOut,
-  BarChart3,
-  Mail,
-  Tag,
-  ShieldCheck,
-  FileText,
-  LayoutGrid,
+  Building2, CreditCard, Settings2, Activity, AlertTriangle, Rocket, Shield, LogOut, BarChart3, Mail, Tag, ShieldCheck, FileText, LayoutGrid, Menu,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
 
 const SuperAdminSidebar: React.FC = () => {
   const location = useLocation();
   const { signOut, user } = useAuth();
+  const isMobile = useIsMobile();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -41,49 +33,72 @@ const SuperAdminSidebar: React.FC = () => {
     { path: '/super-admin/settings', label: 'Platform Settings', icon: Settings2 },
   ];
 
-  return (
-    <aside className="fixed left-0 top-0 h-screen w-64 bg-sidebar flex flex-col z-50">
-      <div className="p-6 border-b border-sidebar-border">
+  const handleNavClick = () => { if (isMobile) setMobileOpen(false); };
+
+  const sidebarContent = (
+    <div className="flex flex-col h-full">
+      <div className="p-5 border-b border-sidebar-border">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-center">
-            <Shield className="w-5 h-5 text-destructive" />
+          <div className="w-9 h-9 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-center">
+            <Shield className="w-4.5 h-4.5 text-destructive" />
           </div>
           <div>
             <h1 className="text-sm font-bold text-sidebar-foreground leading-tight">Super Admin</h1>
-            <p className="text-xs text-sidebar-foreground/60">Platform Control</p>
+            <p className="text-[10px] text-sidebar-foreground/60">Platform Control</p>
           </div>
         </div>
       </div>
 
-      <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+      <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
         {links.map((link) => (
           <Link
             key={link.path}
             to={link.path}
-            className={cn(
-              'sidebar-link',
-              isActive(link.path) && 'sidebar-link-active'
-            )}
+            onClick={handleNavClick}
+            className={cn('sidebar-link', isActive(link.path) && 'sidebar-link-active')}
           >
-            <link.icon className="w-5 h-5" />
-            <span className="font-medium">{link.label}</span>
+            <link.icon className="w-4 h-4" />
+            <span className="text-sm font-medium">{link.label}</span>
           </Link>
         ))}
       </nav>
 
-      <div className="p-4 border-t border-sidebar-border">
-        <div className="mb-3 px-3">
-          <p className="text-xs text-sidebar-foreground/60 truncate">{user?.email}</p>
-          <p className="text-xs text-destructive font-semibold">Super Admin</p>
+      <div className="p-3 border-t border-sidebar-border">
+        <div className="mb-2 px-3">
+          <p className="text-[11px] text-sidebar-foreground/50 truncate">{user?.email}</p>
+          <p className="text-[11px] text-destructive font-semibold">Super Admin</p>
         </div>
-        <button
-          onClick={signOut}
-          className="sidebar-link w-full text-sidebar-foreground/60 hover:text-destructive"
-        >
-          <LogOut className="w-5 h-5" />
+        <button onClick={signOut} className="sidebar-link w-full text-sidebar-foreground/50 hover:text-destructive text-sm">
+          <LogOut className="w-4 h-4" />
           <span className="font-medium">Sign Out</span>
         </button>
       </div>
+    </div>
+  );
+
+  if (isMobile) {
+    return (
+      <>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="fixed top-3 left-3 z-50 h-10 w-10 md:hidden bg-background/80 backdrop-blur-sm shadow-sm border border-border"
+          onClick={() => setMobileOpen(true)}
+        >
+          <Menu className="h-5 w-5" />
+        </Button>
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetContent side="left" className="w-[280px] p-0 bg-sidebar text-sidebar-foreground border-sidebar-border">
+            {sidebarContent}
+          </SheetContent>
+        </Sheet>
+      </>
+    );
+  }
+
+  return (
+    <aside className="fixed left-0 top-0 h-screen w-64 bg-sidebar flex flex-col z-50">
+      {sidebarContent}
     </aside>
   );
 };
