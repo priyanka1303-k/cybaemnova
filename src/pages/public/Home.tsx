@@ -106,7 +106,7 @@ const Home: React.FC = () => {
                   <Button size="lg" className="w-full sm:w-auto text-base px-8 bg-white text-[hsl(234,47%,10%)] hover:bg-white/90 font-semibold shadow-lg shadow-white/10" asChild>
                     <Link to="/register">Start Free Trial <ArrowRight className="ml-2 h-4 w-4" /></Link>
                   </Button>
-                  <Button size="lg" variant="outline" className="w-full sm:w-auto text-base px-8 border-amber-400/60 text-amber-300 hover:bg-amber-400/20 backdrop-blur animate-pulse font-semibold shadow-lg shadow-amber-400/10" asChild>
+                  <Button size="lg" variant="outline" className="w-full sm:w-auto text-base px-8 border-red-500/60 text-red-400 hover:bg-red-500/20 backdrop-blur animate-pulse font-semibold shadow-lg shadow-red-500/10" asChild>
                     <Link to="/contact"><Play className="mr-2 h-4 w-4" /> Book Demo</Link>
                   </Button>
                 </div>
