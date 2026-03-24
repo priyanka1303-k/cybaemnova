@@ -152,7 +152,7 @@ const navGroups: NavGroup[] = [
     items: [
       { path: '/ai-research', label: 'AI Research', icon: Brain, moduleKey: 'ai_insights' },
       { path: '/ai-prospects', label: 'AI Prospects', icon: TrendingUp, moduleKey: 'ai_insights' },
-      { path: '/reports', label: 'Reports & Analytics', icon: BarChart3, moduleKey: 'dashboard' },
+      { path: '/reports', label: 'Reports & Analytics', icon: BarChart3, moduleKey: 'reports' },
       { path: '/investor', label: 'Investor View', icon: BarChart3, moduleKey: 'board_dashboard' },
     ],
   },
