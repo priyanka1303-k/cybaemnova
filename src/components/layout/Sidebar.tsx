@@ -13,7 +13,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useAccessControl } from '@/hooks/useAccessControl';
 import { useAIAccessControl } from '@/hooks/useAIAccessControl';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
-import { isCoreGroup, getAddonForSidebarGroup } from '@/lib/addonDefinitions';
 import { cn } from '@/lib/utils';
 import ModeSwitcher from './ModeSwitcher';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
