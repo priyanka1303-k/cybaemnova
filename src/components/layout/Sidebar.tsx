@@ -299,9 +299,7 @@ const Sidebar: React.FC = () => {
       {/* Brand */}
       <div className="flex-shrink-0 px-4 pt-5 pb-4">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-md shadow-primary/20">
-            <Layers className="w-4.5 h-4.5 text-white" />
-          </div>
+          <img src={logoIcon} alt="Cybaem Tech" className="w-9 h-9 object-contain" />
           {!collapsed && (
             <div className="flex-1 min-w-0">
               <h1 className="text-sm font-bold text-sidebar-foreground leading-none tracking-tight">Cybaem Nova</h1>
