@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 }
 
 Deno.serve(async (req) => {
@@ -32,9 +32,9 @@ Deno.serve(async (req) => {
     }
 
     const userId = user.id
-    const { tenantId, users, billingInterval, targetPlan } = await req.json()
+    const body = await req.json()
+    const { tenantId, users, billingInterval, planKey, planId, action, gateway } = body
     const interval = billingInterval === 'yearly' ? 'yearly' : 'monthly'
-    const planName = targetPlan || 'standard'
 
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL')!,
@@ -56,17 +56,41 @@ Deno.serve(async (req) => {
       })
     }
 
-    // Get platform pricing config
-    const { data: pricingConfig } = await supabaseAdmin
-      .from('platform_pricing_config')
-      .select('base_price_per_user, yearly_discount_percent')
-      .limit(1)
-      .maybeSingle()
+    // Get plan pricing
+    let pricePerUser: number
+    let planName: string
+    let maxUsers: number
 
-    const pricePerUser = pricingConfig?.base_price_per_user || 1999
-    const yearlyDiscountPercent = pricingConfig?.yearly_discount_percent || 5
+    if (planId) {
+      const { data: plan } = await supabaseAdmin
+        .from('plans_master')
+        .select('*')
+        .eq('id', planId)
+        .single()
 
-    // Get actual active user count from memberships for accuracy
+      if (!plan) {
+        return new Response(JSON.stringify({ error: 'Plan not found' }), {
+          status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        })
+      }
+
+      pricePerUser = interval === 'yearly' ? plan.yearly_price_per_user : plan.monthly_price_per_user
+      planName = plan.plan_key || plan.plan_name
+      maxUsers = plan.max_users
+    } else {
+      // Fallback to platform pricing config
+      const { data: pricingConfig } = await supabaseAdmin
+        .from('platform_pricing_config')
+        .select('base_price_per_user, yearly_discount_percent')
+        .limit(1)
+        .maybeSingle()
+
+      pricePerUser = pricingConfig?.base_price_per_user || 1999
+      planName = planKey || 'standard'
+      maxUsers = 50
+    }
+
+    // Get actual user count
     const { count: actualUserCount } = await supabaseAdmin
       .from('tenant_memberships')
       .select('id', { count: 'exact', head: true })
@@ -75,80 +99,184 @@ Deno.serve(async (req) => {
 
     const userCount = Math.max(1, actualUserCount || users || 1)
 
+    // Handle downgrade — schedule for next billing cycle
+    if (action === 'downgrade') {
+      const { data: existingSub } = await supabaseAdmin
+        .from('tenant_subscriptions')
+        .select('id, current_period_end')
+        .eq('tenant_id', tenantId)
+        .eq('is_active', true)
+        .maybeSingle()
+
+      if (existingSub) {
+        // Store pending downgrade
+        await supabaseAdmin
+          .from('tenant_subscriptions')
+          .update({
+            pending_plan: planName,
+            pending_plan_id: planId || null,
+            updated_at: new Date().toISOString(),
+          } as any)
+          .eq('id', existingSub.id)
+
+        return new Response(JSON.stringify({
+          success: true,
+          message: `Downgrade to ${planName} scheduled for ${existingSub.current_period_end || 'next billing cycle'}`,
+          scheduled: true,
+        }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        })
+      }
+    }
+
     // Calculate amount
     let totalAmount: number
     let periodDays: number
 
     if (interval === 'yearly') {
-      const monthlyTotal = pricePerUser * userCount
-      const yearlyBeforeDiscount = monthlyTotal * 12
-      const discount = Math.round(yearlyBeforeDiscount * yearlyDiscountPercent / 100)
-      totalAmount = yearlyBeforeDiscount - discount
+      totalAmount = pricePerUser * userCount * 12
       periodDays = 365
     } else {
       totalAmount = pricePerUser * userCount
       periodDays = 30
     }
 
+    // If payment gateway is specified, try to create a checkout session
+    if (gateway === 'razorpay') {
+      const razorpayKeyId = Deno.env.get('RAZORPAY_KEY_ID')
+      const razorpayKeySecret = Deno.env.get('RAZORPAY_KEY_SECRET')
+
+      if (razorpayKeyId && razorpayKeySecret) {
+        // Create Razorpay order
+        const orderRes = await fetch('https://api.razorpay.com/v1/orders', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Basic ' + btoa(`${razorpayKeyId}:${razorpayKeySecret}`),
+          },
+          body: JSON.stringify({
+            amount: totalAmount * 100, // paise
+            currency: 'INR',
+            receipt: `sub_${tenantId}_${Date.now()}`,
+            notes: {
+              tenant_id: tenantId,
+              plan: planName,
+              billing_interval: interval,
+              users: userCount,
+            },
+          }),
+        })
+
+        if (orderRes.ok) {
+          const order = await orderRes.json()
+          return new Response(JSON.stringify({
+            success: true,
+            gateway: 'razorpay',
+            orderId: order.id,
+            amount: totalAmount,
+            currency: 'INR',
+            keyId: razorpayKeyId,
+            tenantId,
+            planName,
+            interval,
+          }), {
+            status: 200,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          })
+        }
+      }
+      // Fall through to manual if Razorpay not configured
+    }
+
+    if (gateway === 'stripe') {
+      const stripeKey = Deno.env.get('STRIPE_SECRET_KEY')
+      if (stripeKey) {
+        // Create Stripe Checkout session (simplified)
+        const params = new URLSearchParams()
+        params.append('mode', 'subscription')
+        params.append('success_url', `${Deno.env.get('SITE_URL') || 'https://app.cybaem.com'}/billing?success=true`)
+        params.append('cancel_url', `${Deno.env.get('SITE_URL') || 'https://app.cybaem.com'}/billing?cancelled=true`)
+        params.append('line_items[0][price_data][currency]', 'inr')
+        params.append('line_items[0][price_data][unit_amount]', String(pricePerUser * 100))
+        params.append('line_items[0][price_data][recurring][interval]', interval === 'yearly' ? 'year' : 'month')
+        params.append('line_items[0][price_data][product_data][name]', `Cybaem Nova - ${planName}`)
+        params.append('line_items[0][quantity]', String(userCount))
+        params.append('metadata[tenant_id]', tenantId)
+        params.append('metadata[plan_name]', planName)
+        params.append('metadata[user_id]', userId)
+
+        const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${stripeKey}`,
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: params.toString(),
+        })
+
+        if (stripeRes.ok) {
+          const session = await stripeRes.json()
+          return new Response(JSON.stringify({
+            success: true,
+            gateway: 'stripe',
+            url: session.url,
+          }), {
+            status: 200,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          })
+        }
+      }
+      // Fall through to manual if Stripe not configured
+    }
+
+    // Manual activation (no payment gateway configured)
     const now = new Date()
     const periodEnd = new Date(now.getTime() + periodDays * 24 * 60 * 60 * 1000)
 
-    // Create or update subscription
     const { data: existingSub } = await supabaseAdmin
       .from('tenant_subscriptions')
       .select('id')
       .eq('tenant_id', tenantId)
       .maybeSingle()
 
-    if (existingSub) {
-      await supabaseAdmin
-        .from('tenant_subscriptions')
-        .update({
-          is_active: true,
-          plan_name: planName,
-          active_users: userCount,
-          price_per_user: pricePerUser,
-          billing_interval: interval,
-          current_period_start: now.toISOString(),
-          current_period_end: periodEnd.toISOString(),
-          cancelled_at: null,
-          updated_at: now.toISOString(),
-        })
-        .eq('id', existingSub.id)
-    } else {
-      await supabaseAdmin
-        .from('tenant_subscriptions')
-        .insert({
-          tenant_id: tenantId,
-          plan_name: planName,
-          price_per_user: pricePerUser,
-          currency: 'INR',
-          billing_interval: interval,
-          active_users: userCount,
-          is_active: true,
-          current_period_start: now.toISOString(),
-          current_period_end: periodEnd.toISOString(),
-        })
+    const subPayload = {
+      is_active: true,
+      plan_name: planName,
+      plan_id: planId || null,
+      active_users: userCount,
+      price_per_user: pricePerUser,
+      billing_interval: interval,
+      current_period_start: now.toISOString(),
+      current_period_end: periodEnd.toISOString(),
+      cancelled_at: null,
+      updated_at: now.toISOString(),
     }
 
-    // Update tenant status
+    if (existingSub) {
+      await supabaseAdmin.from('tenant_subscriptions').update(subPayload as any).eq('id', existingSub.id)
+    } else {
+      await supabaseAdmin.from('tenant_subscriptions').insert({
+        tenant_id: tenantId,
+        currency: 'INR',
+        ...subPayload,
+      } as any)
+    }
+
+    // Update tenant
     await supabaseAdmin
       .from('tenants')
       .update({
         status: 'active',
         plan: planName,
         is_read_only: false,
-        max_users: Math.max(userCount, 5),
-        user_limit: Math.max(userCount, 5),
+        max_users: Math.max(maxUsers, userCount),
+        user_limit: Math.max(maxUsers, userCount),
       })
       .eq('id', tenantId)
 
     // Create invoice
     const invoiceNumber = `INV-${Date.now().toString(36).toUpperCase()}`
-    const lineDescription = interval === 'yearly'
-      ? `${userCount} user(s) × ₹${pricePerUser}/mo × 12mo – ${yearlyDiscountPercent}% discount`
-      : `${userCount} user(s) × ₹${pricePerUser}/mo`
-
     await supabaseAdmin
       .from('tenant_invoices')
       .insert({
@@ -160,15 +288,14 @@ Deno.serve(async (req) => {
         payment_provider: 'manual',
         invoice_date: now.toISOString(),
         paid_at: now.toISOString(),
-        line_items: [{ description: lineDescription, amount: totalAmount }],
-      })
+        line_items: [{ description: `${planName} plan - ${userCount} users - ${interval}`, amount: totalAmount }],
+      } as any)
 
     return new Response(JSON.stringify({
       success: true,
       message: 'Subscription activated',
       invoiceNumber,
       amount: totalAmount,
-      billingInterval: interval,
     }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
