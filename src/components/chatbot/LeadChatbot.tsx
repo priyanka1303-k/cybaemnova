@@ -133,12 +133,15 @@ const LeadChatbot: React.FC = () => {
       {!open && (
         <button
           onClick={handleOpen}
-          className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-xl hover:shadow-2xl transition-all duration-300 flex items-center justify-center group"
+          className="fixed bottom-6 right-6 z-50 w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-[0_8px_30px_hsl(234,89%,54%,0.35)] hover:shadow-[0_12px_40px_hsl(234,89%,54%,0.5)] hover:scale-105 transition-all duration-300 flex items-center justify-center group"
           aria-label="Open chat"
         >
-          <MessageCircle className="h-6 w-6 group-hover:scale-110 transition-transform" />
+          <img src={logoIcon} alt="Chat" className="w-9 h-9 rounded-lg group-hover:scale-110 transition-transform drop-shadow-md" />
           {pulse && (
-            <span className="absolute -top-1 -right-1 w-4 h-4 bg-destructive rounded-full animate-ping" />
+            <>
+              <span className="absolute -top-1 -right-1 w-4 h-4 bg-success rounded-full animate-ping" />
+              <span className="absolute -top-1 -right-1 w-4 h-4 bg-success rounded-full" />
+            </>
           )}
         </button>
       )}
