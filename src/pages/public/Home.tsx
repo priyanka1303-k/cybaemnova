@@ -401,8 +401,8 @@ const Home: React.FC = () => {
 
                 <div className="rounded-xl bg-primary/5 border border-primary/20 p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
-                      <Globe className="h-5 w-5 text-primary-foreground" />
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center">
+                      <img src={logoIcon} alt="Cybaem Tech" className="w-10 h-10" />
                     </div>
                     <div>
                       <p className="font-semibold text-sm">Core CRM</p>
