@@ -69,6 +69,13 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
   const [currency, setCurrency] = useState(defaultData?.currency || 'INR');
   const [validTill, setValidTill] = useState('');
   const [useCompanyBranding, setUseCompanyBranding] = useState(true);
+  const [lineItems, setLineItems] = useState<ProposalLineItem[]>([]);
+  const [taxMode, setTaxMode] = useState('exclusive');
+  const [taxRate, setTaxRate] = useState(18);
+  const [discountAmount, setDiscountAmount] = useState(0);
+  const [deliveryTimeline, setDeliveryTimeline] = useState('');
+  const [warrantyDetails, setWarrantyDetails] = useState('');
+  const [installationScope, setInstallationScope] = useState('');
 
   // Apply template
   React.useEffect(() => {
