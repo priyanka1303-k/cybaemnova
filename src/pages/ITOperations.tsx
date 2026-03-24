@@ -310,26 +310,14 @@ const ITOperations: React.FC = () => {
               )}
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Terminal className="w-4 h-4" /> Agent Configuration</CardTitle></CardHeader>
-            <CardContent className="space-y-3">
-              <div className="bg-muted/50 rounded p-3 space-y-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-medium">API Endpoint</p>
-                  <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => copyToClipboard(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/monitor-ingest`)}><Copy className="w-3 h-3 mr-1" />Copy</Button>
-                </div>
-                <code className="text-xs block bg-background rounded p-2 break-all">{`POST ${import.meta.env.VITE_SUPABASE_URL}/functions/v1/monitor-ingest`}</code>
-              </div>
-              <div className="flex items-center justify-between bg-muted/50 rounded p-3">
-                <div><p className="text-xs font-medium">Device ID</p><code className="text-xs text-muted-foreground">{d.id}</code></div>
-                <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => copyToClipboard(d.id)}><Copy className="w-3 h-3" /></Button>
-              </div>
-              <div className="flex items-center justify-between bg-muted/50 rounded p-3">
-                <div><p className="text-xs font-medium">API Key</p><code className="text-xs text-muted-foreground">{d.api_key ? `${d.api_key.slice(0, 8)}...` : 'Not set'}</code></div>
-                {d.api_key && <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => copyToClipboard(d.api_key!)}><Copy className="w-3 h-3" /></Button>}
-              </div>
-            </CardContent>
-          </Card>
+          <AgentSetupPanel
+            deviceId={d.id}
+            deviceName={d.device_name}
+            apiKey={d.api_key}
+            ipAddress={d.ip_address}
+            lastMetricAt={d.last_metric_at}
+            status={d.status}
+          />
         </div>
       </MainLayout>
     );
