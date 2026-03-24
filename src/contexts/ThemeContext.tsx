@@ -287,21 +287,22 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           .maybeSingle();
 
         if (userPrefs) {
+          const p = userPrefs as any;
           const prefs: UserThemePreferences = {
-            id: userPrefs.id,
-            user_id: userPrefs.user_id,
-            theme_mode: userPrefs.theme_mode as ThemeMode,
-            accent_color: userPrefs.accent_color,
-            primary_color: (userPrefs as any).primary_color ?? null,
-            sidebar_mode: userPrefs.sidebar_mode as SidebarMode,
-            sidebar_style: ((userPrefs as any).sidebar_style as SidebarStyle) ?? 'solid',
-            font_size: userPrefs.font_size as FontSize,
-            dashboard_layout: userPrefs.dashboard_layout as DashboardLayout,
-            density_mode: ((userPrefs as any).density_mode as DensityMode) ?? 'comfortable',
-            border_radius: ((userPrefs as any).border_radius as BorderRadiusSize) ?? 'medium',
-            ui_scale: ((userPrefs as any).ui_scale as UIScale) ?? '100',
-            reduced_motion: userPrefs.reduced_motion,
-            high_contrast: userPrefs.high_contrast,
+            id: p.id,
+            user_id: p.user_id,
+            theme_mode: p.theme_mode as ThemeMode,
+            accent_color: p.accent_color,
+            primary_color: p.primary_color ?? null,
+            sidebar_mode: p.sidebar_mode as SidebarMode,
+            sidebar_style: (p.sidebar_style as SidebarStyle) ?? 'solid',
+            font_size: p.font_size as FontSize,
+            dashboard_layout: p.dashboard_layout as DashboardLayout,
+            density_mode: (p.density_mode as DensityMode) ?? 'comfortable',
+            border_radius: (p.border_radius as BorderRadiusSize) ?? 'medium',
+            ui_scale: (p.ui_scale as UIScale) ?? '100',
+            reduced_motion: p.reduced_motion,
+            high_contrast: p.high_contrast,
           };
           setPreferences(prefs);
         }
@@ -342,15 +343,20 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setPreferences(updatedPrefs);
 
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('user_theme_preferences')
         .upsert({
           user_id: user.id,
           theme_mode: updatedPrefs.theme_mode,
           accent_color: updatedPrefs.accent_color,
+          primary_color: updatedPrefs.primary_color,
           sidebar_mode: updatedPrefs.sidebar_mode,
+          sidebar_style: updatedPrefs.sidebar_style,
           font_size: updatedPrefs.font_size,
           dashboard_layout: updatedPrefs.dashboard_layout,
+          density_mode: updatedPrefs.density_mode,
+          border_radius: updatedPrefs.border_radius,
+          ui_scale: updatedPrefs.ui_scale,
           reduced_motion: updatedPrefs.reduced_motion,
           high_contrast: updatedPrefs.high_contrast,
         }, { onConflict: 'user_id' });

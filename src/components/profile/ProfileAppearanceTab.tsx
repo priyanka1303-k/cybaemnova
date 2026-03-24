@@ -3,12 +3,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import {
   Sun, Moon, Monitor, PanelLeft, PanelLeftClose, RotateCcw, Palette,
-  Maximize, Minimize, Square, Circle, RectangleHorizontal,
-  Layers, Eye, Sparkles, GalleryVerticalEnd
+  Maximize, Minimize, Eye, Sparkles, Accessibility
 } from 'lucide-react';
 import {
   useTheme,
@@ -79,7 +77,6 @@ const ProfileAppearanceTab = () => {
 
   const confirmPreview = useCallback(async () => {
     if (previewPreferences) {
-      // Save all preview preferences
       await setPrimaryColor(previewPreferences.primary_color);
       await setAccentColor(previewPreferences.accent_color);
       await setThemeMode(previewPreferences.theme_mode);
@@ -93,35 +90,34 @@ const ProfileAppearanceTab = () => {
     setIsPreviewMode(false);
   }, [previewPreferences, setPrimaryColor, setAccentColor, setThemeMode, setSidebarStyle, setBorderRadius, setDensityMode, setUIScale, setFontSize, setPreviewPreferences]);
 
-  // Update preview or live depending on mode
   const updatePref = useCallback(<K extends keyof UserThemePreferences>(key: K, value: UserThemePreferences[K]) => {
     if (isPreviewMode && previewPreferences) {
       setPreviewPreferences({ ...previewPreferences, [key]: value });
     }
   }, [isPreviewMode, previewPreferences, setPreviewPreferences]);
 
-  const modes: { value: ThemeMode; label: string; icon: React.ReactNode }[] = [
-    { value: 'light', label: 'Light', icon: <Sun className="h-4 w-4" /> },
-    { value: 'dark', label: 'Dark', icon: <Moon className="h-4 w-4" /> },
-    { value: 'system', label: 'System', icon: <Monitor className="h-4 w-4" /> },
+  const modes: { value: ThemeMode; label: string; icon: React.ReactNode; desc: string }[] = [
+    { value: 'light', label: 'Light', icon: <Sun className="h-5 w-5" />, desc: 'Bright & clean' },
+    { value: 'dark', label: 'Dark', icon: <Moon className="h-5 w-5" />, desc: 'Easy on eyes' },
+    { value: 'system', label: 'Auto', icon: <Monitor className="h-5 w-5" />, desc: 'Follow OS' },
   ];
 
-  const fontSizes: { value: FontSize; label: string }[] = [
-    { value: 'small', label: 'Small' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'large', label: 'Large' },
+  const fontSizes: { value: FontSize; label: string; sample: string }[] = [
+    { value: 'small', label: 'Small', sample: 'Aa' },
+    { value: 'medium', label: 'Medium', sample: 'Aa' },
+    { value: 'large', label: 'Large', sample: 'Aa' },
   ];
 
   const sidebarStyles: { value: SidebarStyle; label: string; desc: string }[] = [
-    { value: 'solid', label: 'Solid', desc: 'Classic dark sidebar' },
-    { value: 'glass', label: 'Glass', desc: 'Frosted glass effect' },
+    { value: 'solid', label: 'Solid', desc: 'Classic dark' },
+    { value: 'glass', label: 'Glass', desc: 'Frosted effect' },
     { value: 'minimal', label: 'Minimal', desc: 'Light & clean' },
   ];
 
-  const borderRadii: { value: BorderRadiusSize; label: string }[] = [
-    { value: 'small', label: 'Sharp' },
-    { value: 'medium', label: 'Rounded' },
-    { value: 'large', label: 'Pill' },
+  const borderRadii: { value: BorderRadiusSize; label: string; radius: string }[] = [
+    { value: 'small', label: 'Sharp', radius: '2px' },
+    { value: 'medium', label: 'Rounded', radius: '6px' },
+    { value: 'large', label: 'Pill', radius: '14px' },
   ];
 
   const densityModes: { value: DensityMode; label: string; icon: React.ReactNode }[] = [
@@ -138,69 +134,83 @@ const ProfileAppearanceTab = () => {
   const currentPrefs = isPreviewMode && previewPreferences ? previewPreferences : preferences;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-4xl">
       {/* Preview Mode Banner */}
       {isPreviewMode && (
-        <Card className="border-primary bg-primary/5">
-          <CardContent className="flex items-center justify-between py-3">
+        <Card className="border-primary/50 bg-primary/5 shadow-sm">
+          <CardContent className="flex items-center justify-between py-3 px-4">
             <div className="flex items-center gap-2">
               <Eye className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium">Live Preview Mode — Changes are temporary</span>
+              <span className="text-sm font-medium">Live Preview Mode — Changes are temporary until saved</span>
             </div>
             <div className="flex gap-2">
               <Button size="sm" variant="outline" onClick={cancelPreview}>Cancel</Button>
-              <Button size="sm" onClick={confirmPreview}>Save Changes</Button>
+              <Button size="sm" onClick={confirmPreview}>
+                <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+                Apply Changes
+              </Button>
             </div>
           </CardContent>
         </Card>
       )}
 
       {/* Theme Mode */}
-      <Card>
-        <CardHeader>
+      <Card className="border-border/60 shadow-sm">
+        <CardHeader className="pb-4">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="flex items-center gap-2">
-                <Palette className="h-5 w-5" />
-                Theme & Appearance
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Palette className="h-5 w-5 text-primary" />
+                Theme & Colors
               </CardTitle>
-              <CardDescription>
-                Personalize how the CRM looks. Changes persist across sessions.
+              <CardDescription className="mt-1">
+                Personalize how the app looks. All changes persist across sessions.
               </CardDescription>
             </div>
-            {!isPreviewMode && (
-              <Button variant="outline" size="sm" onClick={startPreview} className="flex items-center gap-2">
-                <Eye className="h-4 w-4" />
-                Live Preview
-              </Button>
-            )}
+            <div className="flex gap-2">
+              {!isPreviewMode && (
+                <Button variant="outline" size="sm" onClick={startPreview} className="flex items-center gap-2">
+                  <Eye className="h-4 w-4" />
+                  Preview
+                </Button>
+              )}
+            </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
-          {/* Theme Mode */}
+          {/* Theme Mode Cards */}
           {permissions.can_change_theme_mode && (
             <div className="space-y-3">
-              <Label className="text-sm font-medium">Theme Mode</Label>
-              <div className="flex gap-2">
+              <Label className="text-sm font-semibold">Mode</Label>
+              <div className="grid grid-cols-3 gap-3">
                 {modes.map((mode) => (
-                  <Button
+                  <button
                     key={mode.value}
-                    variant={currentPrefs.theme_mode === mode.value ? 'default' : 'outline'}
-                    size="sm"
                     onClick={() => {
                       if (isPreviewMode) updatePref('theme_mode', mode.value);
                       else setThemeMode(mode.value);
                     }}
-                    className="flex items-center gap-2"
+                    className={cn(
+                      'flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all duration-200',
+                      currentPrefs.theme_mode === mode.value
+                        ? 'border-primary bg-primary/5 shadow-sm'
+                        : 'border-border hover:border-primary/40 hover:bg-muted/30'
+                    )}
                   >
-                    {mode.icon}
-                    {mode.label}
-                  </Button>
+                    <div className={cn(
+                      'p-2.5 rounded-full transition-colors',
+                      currentPrefs.theme_mode === mode.value ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
+                    )}>
+                      {mode.icon}
+                    </div>
+                    <span className="text-sm font-medium">{mode.label}</span>
+                    <span className="text-[10px] text-muted-foreground">{mode.desc}</span>
+                  </button>
                 ))}
               </div>
               {currentPrefs.theme_mode === 'system' && (
                 <p className="text-xs text-muted-foreground">
-                  Currently using: {resolvedTheme === 'dark' ? 'Dark' : 'Light'} mode
+                  Currently using: <span className="font-medium">{resolvedTheme === 'dark' ? 'Dark' : 'Light'}</span> mode
                 </p>
               )}
             </div>
@@ -211,9 +221,9 @@ const ProfileAppearanceTab = () => {
           {/* Primary Color */}
           {permissions.can_change_accent && (
             <div className="space-y-3">
-              <Label className="text-sm font-medium">Primary Brand Color</Label>
-              <p className="text-xs text-muted-foreground">Controls buttons, links, active states, and sidebar accents</p>
-              <div className="flex flex-wrap gap-2">
+              <Label className="text-sm font-semibold">Brand Color</Label>
+              <p className="text-xs text-muted-foreground">Controls buttons, links, active states, and sidebar</p>
+              <div className="flex flex-wrap gap-2.5">
                 {PRIMARY_COLORS.map((color) => (
                   <button
                     key={color.name}
@@ -222,17 +232,20 @@ const ProfileAppearanceTab = () => {
                       else setPrimaryColor(color.value);
                     }}
                     className={cn(
-                      'w-9 h-9 rounded-full border-2 transition-all relative',
+                      'w-10 h-10 rounded-full border-2 transition-all duration-200 relative group',
                       currentPrefs.primary_color === color.value
                         ? 'border-foreground scale-110 ring-2 ring-foreground/20'
-                        : 'border-muted hover:scale-105'
+                        : 'border-transparent hover:scale-110 hover:border-foreground/30'
                     )}
                     style={{ backgroundColor: `hsl(${color.hsl})` }}
                     title={color.name}
                   >
                     {currentPrefs.primary_color === color.value && (
-                      <span className="absolute inset-0 flex items-center justify-center text-white text-xs font-bold">✓</span>
+                      <span className="absolute inset-0 flex items-center justify-center text-white text-xs font-bold drop-shadow">✓</span>
                     )}
+                    <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[9px] text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                      {color.name}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -241,10 +254,10 @@ const ProfileAppearanceTab = () => {
 
           {/* Accent Color */}
           {permissions.can_change_accent && (
-            <div className="space-y-3">
-              <Label className="text-sm font-medium">Accent Color</Label>
+            <div className="space-y-3 pt-2">
+              <Label className="text-sm font-semibold">Accent Color</Label>
               <p className="text-xs text-muted-foreground">Controls hover backgrounds and highlights</p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2.5">
                 {ACCENT_COLORS.map((color) => (
                   <button
                     key={color.name}
@@ -253,10 +266,10 @@ const ProfileAppearanceTab = () => {
                       else setAccentColor(color.value);
                     }}
                     className={cn(
-                      'w-8 h-8 rounded-full border-2 transition-all',
+                      'w-9 h-9 rounded-full border-2 transition-all duration-200',
                       currentPrefs.accent_color === color.value
-                        ? 'border-foreground scale-110'
-                        : 'border-muted hover:scale-105'
+                        ? 'border-foreground scale-110 ring-2 ring-foreground/20'
+                        : 'border-transparent hover:scale-110 hover:border-foreground/30'
                     )}
                     style={{ backgroundColor: `hsl(${color.hsl})` }}
                     title={color.name}
@@ -265,14 +278,24 @@ const ProfileAppearanceTab = () => {
               </div>
             </div>
           )}
+        </CardContent>
+      </Card>
 
-          <Separator />
-
+      {/* Layout & Sidebar */}
+      <Card className="border-border/60 shadow-sm">
+        <CardHeader className="pb-4">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <PanelLeft className="h-5 w-5 text-primary" />
+            Layout & Sidebar
+          </CardTitle>
+          <CardDescription>Configure sidebar style, density, and layout preferences</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
           {/* Sidebar Style */}
           {permissions.can_change_sidebar && (
             <div className="space-y-3">
-              <Label className="text-sm font-medium">Sidebar Style</Label>
-              <div className="grid grid-cols-3 gap-2">
+              <Label className="text-sm font-semibold">Sidebar Style</Label>
+              <div className="grid grid-cols-3 gap-3">
                 {sidebarStyles.map((style) => (
                   <button
                     key={style.value}
@@ -281,14 +304,14 @@ const ProfileAppearanceTab = () => {
                       else setSidebarStyle(style.value);
                     }}
                     className={cn(
-                      'p-3 rounded-lg border-2 text-left transition-all',
+                      'p-3 rounded-lg border-2 text-left transition-all duration-200',
                       currentPrefs.sidebar_style === style.value
-                        ? 'border-primary bg-primary/5'
+                        ? 'border-primary bg-primary/5 shadow-sm'
                         : 'border-border hover:border-primary/40'
                     )}
                   >
                     <span className="text-sm font-medium">{style.label}</span>
-                    <p className="text-xs text-muted-foreground mt-0.5">{style.desc}</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">{style.desc}</p>
                   </button>
                 ))}
               </div>
@@ -298,8 +321,8 @@ const ProfileAppearanceTab = () => {
           {/* Sidebar Layout */}
           {permissions.can_change_sidebar && (
             <div className="space-y-3">
-              <Label className="text-sm font-medium">Sidebar Layout</Label>
-              <div className="flex gap-2">
+              <Label className="text-sm font-semibold">Sidebar Layout</Label>
+              <div className="flex gap-3">
                 <Button
                   variant={currentPrefs.sidebar_mode === 'expanded' ? 'default' : 'outline'}
                   size="sm"
@@ -330,105 +353,117 @@ const ProfileAppearanceTab = () => {
 
           <Separator />
 
-          {/* Border Radius */}
-          <div className="space-y-3">
-            <Label className="text-sm font-medium">Corner Rounding</Label>
-            <div className="flex gap-2">
-              {borderRadii.map((r) => (
-                <Button
-                  key={r.value}
-                  variant={currentPrefs.border_radius === r.value ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => {
-                    if (isPreviewMode) updatePref('border_radius', r.value);
-                    else setBorderRadius(r.value);
-                  }}
-                  style={{
-                    borderRadius: r.value === 'small' ? '4px' : r.value === 'medium' ? '6px' : '12px',
-                  }}
-                >
-                  {r.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          {/* Density Mode */}
-          <div className="space-y-3">
-            <Label className="text-sm font-medium">UI Density</Label>
-            <div className="flex gap-2">
-              {densityModes.map((d) => (
-                <Button
-                  key={d.value}
-                  variant={currentPrefs.density_mode === d.value ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => {
-                    if (isPreviewMode) updatePref('density_mode', d.value);
-                    else setDensityMode(d.value);
-                  }}
-                  className="flex items-center gap-2"
-                >
-                  {d.icon}
-                  {d.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          {/* Font Size */}
-          {permissions.can_change_font_size && (
+          {/* UI Density & Corner Rounding side by side */}
+          <div className="grid gap-6 sm:grid-cols-2">
+            {/* Density */}
             <div className="space-y-3">
-              <Label className="text-sm font-medium">Font Size</Label>
+              <Label className="text-sm font-semibold">UI Density</Label>
               <div className="flex gap-2">
-                {fontSizes.map((size) => (
+                {densityModes.map((d) => (
                   <Button
-                    key={size.value}
-                    variant={currentPrefs.font_size === size.value ? 'default' : 'outline'}
+                    key={d.value}
+                    variant={currentPrefs.density_mode === d.value ? 'default' : 'outline'}
                     size="sm"
                     onClick={() => {
-                      if (isPreviewMode) updatePref('font_size', size.value);
-                      else setFontSize(size.value);
+                      if (isPreviewMode) updatePref('density_mode', d.value);
+                      else setDensityMode(d.value);
                     }}
+                    className="flex items-center gap-2"
                   >
-                    {size.label}
+                    {d.icon}
+                    {d.label}
                   </Button>
                 ))}
               </div>
             </div>
-          )}
 
-          {/* UI Scale */}
-          <div className="space-y-3">
-            <Label className="text-sm font-medium">UI Scale</Label>
-            <div className="flex gap-2">
-              {uiScales.map((s) => (
-                <Button
-                  key={s.value}
-                  variant={currentPrefs.ui_scale === s.value ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => {
-                    if (isPreviewMode) updatePref('ui_scale', s.value);
-                    else setUIScale(s.value);
-                  }}
-                >
-                  {s.label}
-                </Button>
-              ))}
+            {/* Corner Rounding */}
+            <div className="space-y-3">
+              <Label className="text-sm font-semibold">Corner Rounding</Label>
+              <div className="flex gap-2">
+                {borderRadii.map((r) => (
+                  <Button
+                    key={r.value}
+                    variant={currentPrefs.border_radius === r.value ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => {
+                      if (isPreviewMode) updatePref('border_radius', r.value);
+                      else setBorderRadius(r.value);
+                    }}
+                    style={{ borderRadius: r.radius }}
+                  >
+                    {r.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <Separator />
+
+          {/* Font Size & UI Scale side by side */}
+          <div className="grid gap-6 sm:grid-cols-2">
+            {/* Font Size */}
+            {permissions.can_change_font_size && (
+              <div className="space-y-3">
+                <Label className="text-sm font-semibold">Font Size</Label>
+                <div className="flex gap-2">
+                  {fontSizes.map((size) => (
+                    <Button
+                      key={size.value}
+                      variant={currentPrefs.font_size === size.value ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => {
+                        if (isPreviewMode) updatePref('font_size', size.value);
+                        else setFontSize(size.value);
+                      }}
+                    >
+                      <span style={{ fontSize: size.value === 'small' ? '12px' : size.value === 'large' ? '16px' : '14px' }}>
+                        {size.label}
+                      </span>
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* UI Scale */}
+            <div className="space-y-3">
+              <Label className="text-sm font-semibold">UI Scale</Label>
+              <div className="flex gap-2">
+                {uiScales.map((s) => (
+                  <Button
+                    key={s.value}
+                    variant={currentPrefs.ui_scale === s.value ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => {
+                      if (isPreviewMode) updatePref('ui_scale', s.value);
+                      else setUIScale(s.value);
+                    }}
+                  >
+                    {s.label}
+                  </Button>
+                ))}
+              </div>
             </div>
           </div>
         </CardContent>
       </Card>
 
       {/* Accessibility */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Accessibility</CardTitle>
+      <Card className="border-border/60 shadow-sm">
+        <CardHeader className="pb-4">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Accessibility className="h-5 w-5 text-primary" />
+            Accessibility
+          </CardTitle>
+          <CardDescription>Settings to improve usability and comfort</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between py-1">
             <div>
               <Label className="text-sm font-medium">Reduced Motion</Label>
-              <p className="text-xs text-muted-foreground">Disable animations</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Disable animations and transitions</p>
             </div>
             <Switch
               checked={currentPrefs.reduced_motion}
@@ -438,10 +473,11 @@ const ProfileAppearanceTab = () => {
               }}
             />
           </div>
-          <div className="flex items-center justify-between">
+          <Separator />
+          <div className="flex items-center justify-between py-1">
             <div>
               <Label className="text-sm font-medium">High Contrast</Label>
-              <p className="text-xs text-muted-foreground">Increase contrast for visibility</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Increase contrast for better visibility</p>
             </div>
             <Switch
               checked={currentPrefs.high_contrast}
@@ -455,10 +491,10 @@ const ProfileAppearanceTab = () => {
       </Card>
 
       {/* Reset */}
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={resetToDefaults} className="flex items-center gap-2">
+      <div className="flex justify-end pb-4">
+        <Button variant="outline" size="sm" onClick={resetToDefaults} className="flex items-center gap-2">
           <RotateCcw className="h-4 w-4" />
-          Reset to Defaults
+          Reset All to Defaults
         </Button>
       </div>
     </div>
