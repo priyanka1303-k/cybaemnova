@@ -73,7 +73,10 @@ const ProspectList: React.FC = () => {
         userMap.set(a.user_id, a.full_name);
       });
     });
-    return Array.from(userMap.entries()).map(([id, name]) => ({ value: id, label: name }));
+    return [
+      { value: '_unassigned', label: 'Unassigned' },
+      ...Array.from(userMap.entries()).map(([id, name]) => ({ value: id, label: name })),
+    ];
   }, [prospects]);
 
   const hasActiveFilters = statusFilter !== 'active' || sourceFilter !== 'all' || 
