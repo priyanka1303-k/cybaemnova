@@ -12604,6 +12604,127 @@ export type Database = {
           },
         ]
       }
+      it_tickets: {
+        Row: {
+          alert_id: string | null
+          asset_id: string | null
+          assigned_team: string | null
+          assigned_to: string | null
+          client_id: string | null
+          closed_at: string | null
+          contract_id: string | null
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          device_id: string | null
+          escalated: boolean | null
+          escalated_at: string | null
+          escalation_level: number | null
+          first_response_at: string | null
+          id: string
+          priority: string
+          resolution_notes: string | null
+          resolved_at: string | null
+          sla_hours: number
+          sla_response_hours: number
+          sla_response_status: string | null
+          sla_started_at: string | null
+          sla_status: string | null
+          source: string
+          status: string
+          tenant_id: string
+          ticket_number: string
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          alert_id?: string | null
+          asset_id?: string | null
+          assigned_team?: string | null
+          assigned_to?: string | null
+          client_id?: string | null
+          closed_at?: string | null
+          contract_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          device_id?: string | null
+          escalated?: boolean | null
+          escalated_at?: string | null
+          escalation_level?: number | null
+          first_response_at?: string | null
+          id?: string
+          priority?: string
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          sla_hours?: number
+          sla_response_hours?: number
+          sla_response_status?: string | null
+          sla_started_at?: string | null
+          sla_status?: string | null
+          source?: string
+          status?: string
+          tenant_id: string
+          ticket_number: string
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          alert_id?: string | null
+          asset_id?: string | null
+          assigned_team?: string | null
+          assigned_to?: string | null
+          client_id?: string | null
+          closed_at?: string | null
+          contract_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          device_id?: string | null
+          escalated?: boolean | null
+          escalated_at?: string | null
+          escalation_level?: number | null
+          first_response_at?: string | null
+          id?: string
+          priority?: string
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          sla_hours?: number
+          sla_response_hours?: number
+          sla_response_status?: string | null
+          sla_started_at?: string | null
+          sla_status?: string | null
+          source?: string
+          status?: string
+          tenant_id?: string
+          ticket_number?: string
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "it_tickets_alert_id_fkey"
+            columns: ["alert_id"]
+            isOneToOne: false
+            referencedRelation: "it_alerts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "it_tickets_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "monitored_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "it_tickets_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       itil_escalation_matrix: {
         Row: {
           created_at: string | null
@@ -14506,6 +14627,59 @@ export type Database = {
           },
           {
             foreignKeyName: "monitoring_metrics_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      network_scans: {
+        Row: {
+          completed_at: string | null
+          created_at: string | null
+          created_by: string | null
+          devices_added: number | null
+          devices_found: number | null
+          id: string
+          ip_range: string
+          results: Json | null
+          scan_type: string
+          started_at: string | null
+          status: string
+          tenant_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          devices_added?: number | null
+          devices_found?: number | null
+          id?: string
+          ip_range: string
+          results?: Json | null
+          scan_type?: string
+          started_at?: string | null
+          status?: string
+          tenant_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          devices_added?: number | null
+          devices_found?: number | null
+          id?: string
+          ip_range?: string
+          results?: Json | null
+          scan_type?: string
+          started_at?: string | null
+          status?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "network_scans_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"

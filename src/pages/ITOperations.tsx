@@ -8,25 +8,25 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Slider } from '@/components/ui/slider';
-import { Switch } from '@/components/ui/switch';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   useServerMonitors, useBackupMonitors, useSecurityMonitors, useNetworkMonitors,
   useITAlerts, useAcknowledgeAlert, useResolveAlert,
   useMonitoredDevices, useCreateDevice, useUpdateDevice, useDeviceMetrics,
   type MonitoredDevice
 } from '@/hooks/useITOperations';
+import { useNetworkScans, useRunNetworkScan, useAddDiscoveredDevices, type DiscoveredDevice } from '@/hooks/useNetworkDiscovery';
+import { useITTickets, useCreateITTicket, useCreateTicketFromAlert, useUpdateITTicket, getSLAInfo } from '@/hooks/useITTickets';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAssets } from '@/hooks/useAssets';
 import {
   Server, HardDrive, Shield, Wifi, Bell, AlertTriangle, CheckCircle, XCircle,
   Activity, Cpu, MemoryStick, Database, Clock, Eye, Check, Plus, Monitor,
-  Settings, Copy, Loader2, MoreHorizontal, Edit, ArrowLeft, BarChart3,
-  Download, Key, Globe, Terminal, Laptop, Router
+  Settings, Copy, Loader2, ArrowLeft, Terminal, Laptop, Router, Search,
+  Ticket, Timer, Zap, Radio, Network
 } from 'lucide-react';
 import { format, differenceInMinutes } from 'date-fns';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -41,12 +41,17 @@ const statusBadge = (status: string) => {
     critical: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     offline: 'bg-muted text-muted-foreground',
     pending: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-    unknown: 'bg-muted text-muted-foreground',
+    open: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    in_progress: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    resolved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    closed: 'bg-muted text-muted-foreground',
     success: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
     failed: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-    in_progress: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    running: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    discovered: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
   };
-  return <Badge className={`text-[10px] ${map[status] || 'bg-muted text-muted-foreground'}`}>{status.replace('_', ' ')}</Badge>;
+  return <Badge className={`text-[10px] ${map[status] || 'bg-muted text-muted-foreground'}`}>{status.replace(/_/g, ' ')}</Badge>;
 };
 
 const severityBadge = (severity: string) => {
@@ -58,6 +63,17 @@ const severityBadge = (severity: string) => {
     info: 'bg-muted text-muted-foreground',
   };
   return <Badge className={`text-[10px] ${map[severity] || ''}`}>{severity}</Badge>;
+};
+
+const slaBadge = (status: string) => {
+  const map: Record<string, string> = {
+    on_track: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    at_risk: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    breached: 'bg-red-500 text-white',
+    met: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    pending: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+  };
+  return <Badge className={`text-[10px] ${map[status] || 'bg-muted text-muted-foreground'}`}>{status.replace(/_/g, ' ')}</Badge>;
 };
 
 const UsageBar = React.forwardRef<HTMLDivElement, { value: number; label: string; icon: React.ReactNode }>(({ value, label, icon }, ref) => (
@@ -88,10 +104,17 @@ const ITOperations: React.FC = () => {
   const { data: network } = useNetworkMonitors();
   const { data: alerts } = useITAlerts();
   const { data: devices } = useMonitoredDevices();
+  const { data: scans } = useNetworkScans();
+  const { data: tickets } = useITTickets();
   const acknowledgeAlert = useAcknowledgeAlert();
   const resolveAlert = useResolveAlert();
   const createDevice = useCreateDevice();
   const updateDevice = useUpdateDevice();
+  const runScan = useRunNetworkScan();
+  const addDiscoveredDevices = useAddDiscoveredDevices();
+  const createTicketFromAlert = useCreateTicketFromAlert();
+  const createTicket = useCreateITTicket();
+  const updateTicket = useUpdateITTicket();
   const { toast } = useToast();
 
   const { data: clients } = useQuery({
@@ -108,19 +131,30 @@ const ITOperations: React.FC = () => {
   const [selectedDevice, setSelectedDevice] = useState<MonitoredDevice | null>(null);
   const [editDevice, setEditDevice] = useState<MonitoredDevice | null>(null);
   const [form, setForm] = useState<Record<string, any>>({});
+  const [scanForm, setScanForm] = useState({ ip_range: '', scan_type: 'ping' });
+  const [scanResults, setScanResults] = useState<DiscoveredDevice[]>([]);
+  const [activeScanId, setActiveScanId] = useState<string | null>(null);
+  const [showCreateTicket, setShowCreateTicket] = useState(false);
+  const [ticketForm, setTicketForm] = useState<Record<string, any>>({});
 
   const { data: deviceMetrics } = useDeviceMetrics(selectedDevice?.id);
 
   const activeAlerts = alerts?.filter(a => a.status === 'active') || [];
   const onlineDevices = devices?.filter(d => d.status === 'online').length || 0;
   const totalDevices = devices?.length || 0;
+  const openTickets = tickets?.filter(t => t.status === 'open' || t.status === 'in_progress') || [];
+  const breachedTickets = tickets?.filter(t => {
+    if (t.status === 'closed' || t.status === 'resolved') return false;
+    const sla = getSLAInfo(t);
+    return sla.status === 'breached';
+  }) || [];
+  const slaCompliance = tickets?.length ? Math.round(((tickets.length - breachedTickets.length) / tickets.length) * 100) : 100;
 
   // Simulated data fallbacks
   const hasServerData = (servers?.length || 0) > 0;
   const simulatedServers = hasServerData ? servers! : [
     { id: '1', hostname: 'prod-web-01', ip_address: '10.0.1.10', os: 'Ubuntu 22.04', status: 'healthy', cpu_usage: 45, ram_usage: 62, disk_usage: 71, uptime_hours: 2160, last_checked_at: new Date().toISOString() },
     { id: '2', hostname: 'prod-db-01', ip_address: '10.0.1.20', os: 'CentOS 8', status: 'warning', cpu_usage: 78, ram_usage: 85, disk_usage: 64, uptime_hours: 720, last_checked_at: new Date().toISOString() },
-    { id: '3', hostname: 'prod-app-01', ip_address: '10.0.1.30', os: 'Windows Server 2022', status: 'healthy', cpu_usage: 32, ram_usage: 48, disk_usage: 55, uptime_hours: 4320, last_checked_at: new Date().toISOString() },
   ] as any[];
 
   const simulatedBackups = (backups?.length || 0) > 0 ? backups! : [
@@ -160,40 +194,24 @@ const ITOperations: React.FC = () => {
   const handleEditDevice = (d: MonitoredDevice) => {
     setEditDevice(d);
     setForm({
-      device_name: d.device_name,
-      ip_address: d.ip_address || '',
-      device_type: d.device_type,
-      os_type: d.os_type || '',
-      client_id: d.client_id || '',
-      asset_id: d.asset_id || '',
-      monitoring_method: d.monitoring_method,
-      threshold_cpu: String(d.threshold_cpu),
-      threshold_ram: String(d.threshold_ram),
-      threshold_disk: String(d.threshold_disk),
-      snmp_community: d.snmp_community || '',
-      snmp_version: d.snmp_version || 'v2c',
+      device_name: d.device_name, ip_address: d.ip_address || '', device_type: d.device_type,
+      os_type: d.os_type || '', client_id: d.client_id || '', asset_id: d.asset_id || '',
+      monitoring_method: d.monitoring_method, threshold_cpu: String(d.threshold_cpu),
+      threshold_ram: String(d.threshold_ram), threshold_disk: String(d.threshold_disk),
+      snmp_community: d.snmp_community || '', snmp_version: d.snmp_version || 'v2c',
     });
   };
 
   const handleUpdateDevice = () => {
     if (!editDevice) return;
     updateDevice.mutate({
-      id: editDevice.id,
-      device_name: form.device_name,
-      ip_address: form.ip_address || null,
-      device_type: form.device_type,
-      os_type: form.os_type || null,
-      client_id: form.client_id || null,
-      asset_id: form.asset_id || null,
-      monitoring_method: form.monitoring_method,
-      threshold_cpu: parseInt(form.threshold_cpu || '90'),
-      threshold_ram: parseInt(form.threshold_ram || '85'),
-      threshold_disk: parseInt(form.threshold_disk || '85'),
-      snmp_community: form.snmp_community || null,
+      id: editDevice.id, device_name: form.device_name, ip_address: form.ip_address || null,
+      device_type: form.device_type, os_type: form.os_type || null, client_id: form.client_id || null,
+      asset_id: form.asset_id || null, monitoring_method: form.monitoring_method,
+      threshold_cpu: parseInt(form.threshold_cpu || '90'), threshold_ram: parseInt(form.threshold_ram || '85'),
+      threshold_disk: parseInt(form.threshold_disk || '85'), snmp_community: form.snmp_community || null,
       snmp_version: form.snmp_version || 'v2c',
-    } as any, {
-      onSuccess: () => { setEditDevice(null); setForm({}); },
-    });
+    } as any, { onSuccess: () => { setEditDevice(null); setForm({}); } });
   };
 
   const copyToClipboard = (text: string) => {
@@ -201,25 +219,45 @@ const ITOperations: React.FC = () => {
     toast({ title: 'Copied to clipboard' });
   };
 
+  const handleRunScan = () => {
+    if (!scanForm.ip_range) return;
+    runScan.mutate({ ip_range: scanForm.ip_range, scan_type: scanForm.scan_type }, {
+      onSuccess: (data) => {
+        setScanResults((data.results.devices || []).map((d: any) => ({ ...d, selected: !d.already_monitored })));
+        setActiveScanId(data.scan.id);
+      },
+    });
+  };
+
+  const handleAddSelectedDevices = () => {
+    const selected = scanResults.filter(d => d.selected && !d.already_monitored);
+    if (!selected.length || !activeScanId) return;
+    addDiscoveredDevices.mutate({ devices: selected, scanId: activeScanId }, {
+      onSuccess: () => { setScanResults([]); setActiveScanId(null); },
+    });
+  };
+
+  const handleAutoCreateTicket = (alert: any) => {
+    createTicketFromAlert.mutate({
+      id: alert.id, title: alert.title, description: alert.description,
+      severity: alert.severity, source_id: alert.source_id, asset_id: alert.asset_id,
+    });
+  };
+
   const metricsChartData = (deviceMetrics || []).slice().reverse().map(m => ({
     time: format(new Date(m.recorded_at), 'HH:mm'),
-    cpu: m.cpu_usage,
-    ram: m.ram_usage,
-    disk: m.disk_usage,
+    cpu: m.cpu_usage, ram: m.ram_usage, disk: m.disk_usage,
   }));
 
   // Device Details View
   if (selectedDevice) {
     const d = selectedDevice;
     const isStale = d.last_metric_at ? differenceInMinutes(new Date(), new Date(d.last_metric_at)) > 10 : true;
-
     return (
       <MainLayout>
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={() => setSelectedDevice(null)}>
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
+            <Button variant="ghost" size="icon" onClick={() => setSelectedDevice(null)}><ArrowLeft className="w-4 h-4" /></Button>
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 {deviceTypeIcon(d.device_type)}
@@ -229,34 +267,22 @@ const ITOperations: React.FC = () => {
               </div>
               <p className="text-xs text-muted-foreground">{d.ip_address} • {d.os_type || 'Unknown OS'} • {d.device_type} • {d.client_name || 'No client'}</p>
             </div>
-            <Button size="sm" variant="outline" onClick={() => handleEditDevice(d)}>
-              <Settings className="w-3 h-3 mr-1" /> Configure
-            </Button>
+            <Button size="sm" variant="outline" onClick={() => handleEditDevice(d)}><Settings className="w-3 h-3 mr-1" /> Configure</Button>
           </div>
-
-          {/* Current Metrics */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <Card>
-              <CardContent className="p-3">
-                <p className="text-xs text-muted-foreground flex items-center gap-1"><Cpu className="w-3 h-3" /> CPU</p>
-                <p className={`text-2xl font-bold ${(d.last_cpu || 0) > d.threshold_cpu ? 'text-red-500' : 'text-green-600'}`}>{d.last_cpu ?? '—'}%</p>
-                <p className="text-[10px] text-muted-foreground">Threshold: {d.threshold_cpu}%</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-3">
-                <p className="text-xs text-muted-foreground flex items-center gap-1"><MemoryStick className="w-3 h-3" /> RAM</p>
-                <p className={`text-2xl font-bold ${(d.last_ram || 0) > d.threshold_ram ? 'text-red-500' : 'text-green-600'}`}>{d.last_ram ?? '—'}%</p>
-                <p className="text-[10px] text-muted-foreground">Threshold: {d.threshold_ram}%</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-3">
-                <p className="text-xs text-muted-foreground flex items-center gap-1"><Database className="w-3 h-3" /> Disk</p>
-                <p className={`text-2xl font-bold ${(d.last_disk || 0) > d.threshold_disk ? 'text-red-500' : 'text-green-600'}`}>{d.last_disk ?? '—'}%</p>
-                <p className="text-[10px] text-muted-foreground">Threshold: {d.threshold_disk}%</p>
-              </CardContent>
-            </Card>
+            {[
+              { label: 'CPU', icon: <Cpu className="w-3 h-3" />, val: d.last_cpu, thresh: d.threshold_cpu },
+              { label: 'RAM', icon: <MemoryStick className="w-3 h-3" />, val: d.last_ram, thresh: d.threshold_ram },
+              { label: 'Disk', icon: <Database className="w-3 h-3" />, val: d.last_disk, thresh: d.threshold_disk },
+            ].map(m => (
+              <Card key={m.label}>
+                <CardContent className="p-3">
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">{m.icon} {m.label}</p>
+                  <p className={`text-2xl font-bold ${(m.val || 0) > m.thresh ? 'text-red-500' : 'text-green-600'}`}>{m.val ?? '—'}%</p>
+                  <p className="text-[10px] text-muted-foreground">Threshold: {m.thresh}%</p>
+                </CardContent>
+              </Card>
+            ))}
             <Card>
               <CardContent className="p-3">
                 <p className="text-xs text-muted-foreground flex items-center gap-1"><Clock className="w-3 h-3" /> Uptime</p>
@@ -265,8 +291,6 @@ const ITOperations: React.FC = () => {
               </CardContent>
             </Card>
           </div>
-
-          {/* Metrics Chart */}
           <Card>
             <CardHeader className="pb-2"><CardTitle className="text-sm">Metrics History</CardTitle></CardHeader>
             <CardContent>
@@ -274,96 +298,35 @@ const ITOperations: React.FC = () => {
                 <ResponsiveContainer width="100%" height={250}>
                   <LineChart data={metricsChartData}>
                     <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                    <XAxis dataKey="time" className="text-xs" />
-                    <YAxis domain={[0, 100]} className="text-xs" />
-                    <Tooltip />
+                    <XAxis dataKey="time" className="text-xs" /><YAxis domain={[0, 100]} className="text-xs" /><Tooltip />
                     <Line type="monotone" dataKey="cpu" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} name="CPU %" />
                     <Line type="monotone" dataKey="ram" stroke="#f59e0b" strokeWidth={2} dot={false} name="RAM %" />
                     <Line type="monotone" dataKey="disk" stroke="#10b981" strokeWidth={2} dot={false} name="Disk %" />
                   </LineChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="text-sm text-muted-foreground text-center py-8">No metrics data yet. Configure the monitoring agent to start collecting data.</p>
+                <p className="text-sm text-muted-foreground text-center py-8">No metrics data yet.</p>
               )}
             </CardContent>
           </Card>
-
-          {/* Agent Setup Instructions */}
           <Card>
             <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Terminal className="w-4 h-4" /> Agent Configuration</CardTitle></CardHeader>
             <CardContent className="space-y-3">
               <div className="bg-muted/50 rounded p-3 space-y-2">
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-medium">API Endpoint</p>
-                  <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => copyToClipboard(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/monitor-ingest`)}>
-                    <Copy className="w-3 h-3 mr-1" />Copy
-                  </Button>
+                  <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => copyToClipboard(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/monitor-ingest`)}><Copy className="w-3 h-3 mr-1" />Copy</Button>
                 </div>
                 <code className="text-xs block bg-background rounded p-2 break-all">{`POST ${import.meta.env.VITE_SUPABASE_URL}/functions/v1/monitor-ingest`}</code>
               </div>
               <div className="flex items-center justify-between bg-muted/50 rounded p-3">
-                <div>
-                  <p className="text-xs font-medium">Device ID</p>
-                  <code className="text-xs text-muted-foreground">{d.id}</code>
-                </div>
-                <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => copyToClipboard(d.id)}>
-                  <Copy className="w-3 h-3" />
-                </Button>
+                <div><p className="text-xs font-medium">Device ID</p><code className="text-xs text-muted-foreground">{d.id}</code></div>
+                <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => copyToClipboard(d.id)}><Copy className="w-3 h-3" /></Button>
               </div>
               <div className="flex items-center justify-between bg-muted/50 rounded p-3">
-                <div>
-                  <p className="text-xs font-medium">API Key</p>
-                  <code className="text-xs text-muted-foreground">{d.api_key ? `${d.api_key.slice(0, 8)}...` : 'Not set'}</code>
-                </div>
-                {d.api_key && (
-                  <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => copyToClipboard(d.api_key!)}>
-                    <Copy className="w-3 h-3" />
-                  </Button>
-                )}
+                <div><p className="text-xs font-medium">API Key</p><code className="text-xs text-muted-foreground">{d.api_key ? `${d.api_key.slice(0, 8)}...` : 'Not set'}</code></div>
+                {d.api_key && <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => copyToClipboard(d.api_key!)}><Copy className="w-3 h-3" /></Button>}
               </div>
-              <div className="bg-muted/50 rounded p-3">
-                <p className="text-xs font-medium mb-1">Sample Payload</p>
-                <pre className="text-xs bg-background rounded p-2 overflow-x-auto">{JSON.stringify({
-                  device_id: d.id,
-                  api_key: d.api_key ? `${d.api_key.slice(0, 4)}...` : 'YOUR_API_KEY',
-                  cpu: 45.2,
-                  ram: 62.1,
-                  disk: 71.5,
-                  uptime_hours: 2160,
-                }, null, 2)}</pre>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Device Alerts */}
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-sm">Device Alerts</CardTitle></CardHeader>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Alert</TableHead>
-                    <TableHead>Severity</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Time</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {(alerts || []).filter(a => a.source_id === d.id).length === 0 ? (
-                    <TableRow><TableCell colSpan={4} className="text-center py-4 text-muted-foreground text-sm">No alerts for this device</TableCell></TableRow>
-                  ) : (alerts || []).filter(a => a.source_id === d.id).map(a => (
-                    <TableRow key={a.id}>
-                      <TableCell>
-                        <p className="text-sm font-medium">{a.title}</p>
-                        <p className="text-xs text-muted-foreground">{a.description}</p>
-                      </TableCell>
-                      <TableCell>{severityBadge(a.severity)}</TableCell>
-                      <TableCell>{statusBadge(a.status)}</TableCell>
-                      <TableCell className="text-xs">{format(new Date(a.created_at), 'dd MMM HH:mm')}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
             </CardContent>
           </Card>
         </div>
@@ -383,10 +346,8 @@ const ITOperations: React.FC = () => {
           <Select value={form.device_type || 'server'} onValueChange={v => setForm(f => ({ ...f, device_type: v }))}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="server">Server</SelectItem>
-              <SelectItem value="desktop">Desktop</SelectItem>
-              <SelectItem value="laptop">Laptop</SelectItem>
-              <SelectItem value="network">Network Device</SelectItem>
+              <SelectItem value="server">Server</SelectItem><SelectItem value="desktop">Desktop</SelectItem>
+              <SelectItem value="laptop">Laptop</SelectItem><SelectItem value="network">Network Device</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -406,15 +367,12 @@ const ITOperations: React.FC = () => {
           </Select>
         </div>
       </div>
-
       <div className="border rounded-lg p-3 space-y-3">
         <p className="text-sm font-medium">Monitoring Method</p>
         <Select value={form.monitoring_method || 'agent'} onValueChange={v => setForm(f => ({ ...f, monitoring_method: v }))}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="agent">Agent-Based (Recommended)</SelectItem>
-            <SelectItem value="snmp">Agentless (SNMP)</SelectItem>
-            <SelectItem value="api">Agentless (API)</SelectItem>
+            <SelectItem value="agent">Agent-Based</SelectItem><SelectItem value="snmp">Agentless (SNMP)</SelectItem><SelectItem value="api">Agentless (API)</SelectItem>
           </SelectContent>
         </Select>
         {form.monitoring_method === 'snmp' && (
@@ -423,33 +381,24 @@ const ITOperations: React.FC = () => {
             <div><Label>SNMP Version</Label>
               <Select value={form.snmp_version || 'v2c'} onValueChange={v => setForm(f => ({ ...f, snmp_version: v }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="v1">v1</SelectItem>
-                  <SelectItem value="v2c">v2c</SelectItem>
-                  <SelectItem value="v3">v3</SelectItem>
-                </SelectContent>
+                <SelectContent><SelectItem value="v1">v1</SelectItem><SelectItem value="v2c">v2c</SelectItem><SelectItem value="v3">v3</SelectItem></SelectContent>
               </Select>
             </div>
           </div>
         )}
       </div>
-
       <div className="border rounded-lg p-3 space-y-3">
         <p className="text-sm font-medium">Alert Thresholds</p>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <Label className="text-xs">CPU Alert (%)</Label>
-            <Input type="number" className="w-20 h-7 text-xs" value={form.threshold_cpu || '90'} onChange={e => setForm(f => ({ ...f, threshold_cpu: e.target.value }))} />
+        {[
+          { key: 'threshold_cpu', label: 'CPU Alert (%)', def: '90' },
+          { key: 'threshold_ram', label: 'RAM Alert (%)', def: '85' },
+          { key: 'threshold_disk', label: 'Disk Alert (%)', def: '85' },
+        ].map(t => (
+          <div key={t.key} className="flex items-center justify-between">
+            <Label className="text-xs">{t.label}</Label>
+            <Input type="number" className="w-20 h-7 text-xs" value={form[t.key] || t.def} onChange={e => setForm(f => ({ ...f, [t.key]: e.target.value }))} />
           </div>
-          <div className="flex items-center justify-between">
-            <Label className="text-xs">RAM Alert (%)</Label>
-            <Input type="number" className="w-20 h-7 text-xs" value={form.threshold_ram || '85'} onChange={e => setForm(f => ({ ...f, threshold_ram: e.target.value }))} />
-          </div>
-          <div className="flex items-center justify-between">
-            <Label className="text-xs">Disk Alert (%)</Label>
-            <Input type="number" className="w-20 h-7 text-xs" value={form.threshold_disk || '85'} onChange={e => setForm(f => ({ ...f, threshold_disk: e.target.value }))} />
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );
@@ -460,21 +409,23 @@ const ITOperations: React.FC = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-lg font-bold">IT Operations</h1>
-            <p className="text-xs text-muted-foreground">Device onboarding, monitoring, and infrastructure management</p>
+            <p className="text-xs text-muted-foreground">Device onboarding, monitoring, tickets & SLA tracking</p>
           </div>
-          <Button size="sm" onClick={() => { setShowAddDevice(true); setForm({}); }}>
-            <Plus className="w-4 h-4 mr-1" /> Add Device
-          </Button>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={() => setShowCreateTicket(true)}><Ticket className="w-4 h-4 mr-1" /> New Ticket</Button>
+            <Button size="sm" onClick={() => { setShowAddDevice(true); setForm({}); }}><Plus className="w-4 h-4 mr-1" /> Add Device</Button>
+          </div>
         </div>
 
         {/* Health Overview */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
           {[
             { label: 'Devices', value: `${onlineDevices}/${totalDevices}`, sub: 'online', icon: <Monitor className="w-4 h-4 text-primary" /> },
-            { label: 'Servers', value: `${hasServerData ? servers!.filter(s => s.status === 'healthy').length : simulatedServers.filter(s => s.status === 'healthy').length}/${simulatedServers.length}`, sub: 'healthy', icon: <Server className="w-4 h-4 text-green-500" /> },
-            { label: 'Backups', value: `${simulatedBackups.filter(b => b.status === 'success').length}/${simulatedBackups.length}`, sub: 'passed', icon: <HardDrive className="w-4 h-4 text-green-500" /> },
-            { label: 'Active Alerts', value: simulatedAlerts.filter(a => a.status === 'active').length, sub: 'unresolved', icon: <Bell className="w-4 h-4 text-yellow-500" /> },
-            { label: 'Network', value: `${simulatedNetwork.filter(n => n.status === 'healthy').length}/${simulatedNetwork.length}`, sub: 'online', icon: <Wifi className="w-4 h-4 text-blue-500" /> },
+            { label: 'Active Alerts', value: activeAlerts.length, sub: 'unresolved', icon: <Bell className="w-4 h-4 text-yellow-500" /> },
+            { label: 'Open Tickets', value: openTickets.length, sub: 'pending', icon: <Ticket className="w-4 h-4 text-blue-500" /> },
+            { label: 'SLA Breached', value: breachedTickets.length, sub: 'tickets', icon: <AlertTriangle className="w-4 h-4 text-red-500" /> },
+            { label: 'SLA Compliance', value: `${slaCompliance}%`, sub: 'overall', icon: <Timer className="w-4 h-4 text-green-500" /> },
+            { label: 'Discovered', value: scans?.reduce((s, sc) => s + (sc.devices_found || 0), 0) || 0, sub: 'total', icon: <Search className="w-4 h-4 text-purple-500" /> },
           ].map(s => (
             <Card key={s.label}>
               <CardContent className="p-3 flex items-center gap-3">
@@ -487,11 +438,13 @@ const ITOperations: React.FC = () => {
 
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="flex-wrap h-auto gap-1">
-            <TabsTrigger value="devices" className="text-xs"><Monitor className="w-3 h-3 mr-1" />Devices{totalDevices > 0 && <Badge variant="secondary" className="ml-1 text-[9px] h-4 px-1">{totalDevices}</Badge>}</TabsTrigger>
+            <TabsTrigger value="devices" className="text-xs"><Monitor className="w-3 h-3 mr-1" />Devices</TabsTrigger>
+            <TabsTrigger value="discovery" className="text-xs"><Search className="w-3 h-3 mr-1" />Discovery</TabsTrigger>
+            <TabsTrigger value="tickets" className="text-xs"><Ticket className="w-3 h-3 mr-1" />Tickets{openTickets.length > 0 && <Badge variant="secondary" className="ml-1 text-[9px] h-4 px-1">{openTickets.length}</Badge>}</TabsTrigger>
             <TabsTrigger value="servers" className="text-xs"><Server className="w-3 h-3 mr-1" />Servers</TabsTrigger>
             <TabsTrigger value="backups" className="text-xs"><HardDrive className="w-3 h-3 mr-1" />Backups</TabsTrigger>
             <TabsTrigger value="network" className="text-xs"><Wifi className="w-3 h-3 mr-1" />Network</TabsTrigger>
-            <TabsTrigger value="alerts" className="text-xs"><Bell className="w-3 h-3 mr-1" />Alerts{simulatedAlerts.filter(a => a.status === 'active').length > 0 && <Badge variant="destructive" className="ml-1 text-[9px] h-4 px-1">{simulatedAlerts.filter(a => a.status === 'active').length}</Badge>}</TabsTrigger>
+            <TabsTrigger value="alerts" className="text-xs"><Bell className="w-3 h-3 mr-1" />Alerts{activeAlerts.length > 0 && <Badge variant="destructive" className="ml-1 text-[9px] h-4 px-1">{activeAlerts.length}</Badge>}</TabsTrigger>
           </TabsList>
 
           {/* Devices Tab */}
@@ -501,8 +454,11 @@ const ITOperations: React.FC = () => {
                 <CardContent className="py-12 text-center">
                   <Monitor className="w-12 h-12 mx-auto text-muted-foreground mb-3" />
                   <h3 className="font-medium mb-1">No devices onboarded</h3>
-                  <p className="text-sm text-muted-foreground mb-4">Add your first device to start monitoring.</p>
-                  <Button onClick={() => { setShowAddDevice(true); setForm({}); }}><Plus className="w-4 h-4 mr-1" /> Add Device</Button>
+                  <p className="text-sm text-muted-foreground mb-4">Add devices manually or use Network Discovery to scan your infrastructure.</p>
+                  <div className="flex gap-2 justify-center">
+                    <Button onClick={() => { setShowAddDevice(true); setForm({}); }}><Plus className="w-4 h-4 mr-1" /> Add Device</Button>
+                    <Button variant="outline" onClick={() => setTab('discovery')}><Search className="w-4 h-4 mr-1" /> Run Discovery</Button>
+                  </div>
                 </CardContent>
               </Card>
             ) : (
@@ -510,11 +466,7 @@ const ITOperations: React.FC = () => {
                 {devices.map(d => {
                   const isStale = d.last_metric_at ? differenceInMinutes(new Date(), new Date(d.last_metric_at)) > 10 : true;
                   return (
-                    <Card key={d.id} className={`cursor-pointer hover:shadow-md transition-shadow border-l-4 ${
-                      d.status === 'online' ? 'border-l-green-500' :
-                      d.status === 'pending' ? 'border-l-blue-500' :
-                      d.status === 'offline' ? 'border-l-red-500' : 'border-l-muted'
-                    }`} onClick={() => setSelectedDevice(d)}>
+                    <Card key={d.id} className={`cursor-pointer hover:shadow-md transition-shadow border-l-4 ${d.status === 'online' ? 'border-l-green-500' : d.status === 'pending' ? 'border-l-blue-500' : d.status === 'offline' ? 'border-l-red-500' : 'border-l-muted'}`} onClick={() => setSelectedDevice(d)}>
                       <CardHeader className="pb-2 pt-3 px-4">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
@@ -542,9 +494,7 @@ const ITOperations: React.FC = () => {
                         )}
                         <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-1 border-t">
                           <span>{d.client_name || 'No client'}</span>
-                          <span className="flex items-center gap-1">
-                            <Badge variant="outline" className="text-[9px]">{d.monitoring_method}</Badge>
-                          </span>
+                          <Badge variant="outline" className="text-[9px]">{d.monitoring_method}</Badge>
                         </div>
                       </CardContent>
                     </Card>
@@ -554,6 +504,193 @@ const ITOperations: React.FC = () => {
             )}
           </TabsContent>
 
+          {/* Discovery Tab */}
+          <TabsContent value="discovery" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm flex items-center gap-2"><Radio className="w-4 h-4" /> Network Scan</CardTitle>
+                <CardDescription className="text-xs">Scan IP ranges to discover devices on your network</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div><Label>IP Range *</Label><Input value={scanForm.ip_range} onChange={e => setScanForm(f => ({ ...f, ip_range: e.target.value }))} placeholder="192.168.1.1-192.168.1.254 or 10.0.1.0/24" /></div>
+                  <div><Label>Scan Type</Label>
+                    <Select value={scanForm.scan_type} onValueChange={v => setScanForm(f => ({ ...f, scan_type: v }))}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ping">Ping Sweep</SelectItem>
+                        <SelectItem value="snmp">SNMP Discovery</SelectItem>
+                        <SelectItem value="agent">Agent Detect</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex items-end">
+                    <Button onClick={handleRunScan} disabled={!scanForm.ip_range || runScan.isPending} className="w-full">
+                      {runScan.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Search className="w-4 h-4 mr-1" />}
+                      {runScan.isPending ? 'Scanning...' : 'Start Scan'}
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Scan Results */}
+                {scanResults.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-medium">{scanResults.length} devices found</p>
+                      <Button size="sm" onClick={handleAddSelectedDevices} disabled={addDiscoveredDevices.isPending}>
+                        {addDiscoveredDevices.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Plus className="w-3 h-3 mr-1" />}
+                        Add Selected ({scanResults.filter(d => d.selected && !d.already_monitored).length})
+                      </Button>
+                    </div>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-8"></TableHead>
+                          <TableHead>Hostname</TableHead>
+                          <TableHead>IP</TableHead>
+                          <TableHead>Type</TableHead>
+                          <TableHead>OS</TableHead>
+                          <TableHead>Response</TableHead>
+                          <TableHead>Status</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {scanResults.map((d, i) => (
+                          <TableRow key={i} className={d.already_monitored ? 'opacity-50' : ''}>
+                            <TableCell>
+                              <Checkbox
+                                checked={d.selected}
+                                disabled={d.already_monitored}
+                                onCheckedChange={(checked) => {
+                                  setScanResults(prev => prev.map((r, idx) => idx === i ? { ...r, selected: !!checked } : r));
+                                }}
+                              />
+                            </TableCell>
+                            <TableCell className="text-sm font-medium">{d.hostname}</TableCell>
+                            <TableCell className="text-xs font-mono">{d.ip_address}</TableCell>
+                            <TableCell><Badge variant="outline" className="text-xs">{d.device_type}</Badge></TableCell>
+                            <TableCell className="text-xs">{d.os_type || '—'}</TableCell>
+                            <TableCell className="text-xs">{d.response_time_ms}ms</TableCell>
+                            <TableCell>{d.already_monitored ? <Badge className="text-[10px] bg-muted text-muted-foreground">Already monitored</Badge> : statusBadge('discovered')}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Scan History */}
+            {(scans?.length || 0) > 0 && (
+              <Card>
+                <CardHeader className="pb-2"><CardTitle className="text-sm">Scan History</CardTitle></CardHeader>
+                <CardContent className="p-0">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>IP Range</TableHead><TableHead>Type</TableHead><TableHead>Found</TableHead><TableHead>Added</TableHead><TableHead>Status</TableHead><TableHead>Time</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {scans?.map(s => (
+                        <TableRow key={s.id}>
+                          <TableCell className="text-xs font-mono">{s.ip_range}</TableCell>
+                          <TableCell><Badge variant="outline" className="text-xs">{s.scan_type}</Badge></TableCell>
+                          <TableCell>{s.devices_found}</TableCell>
+                          <TableCell>{s.devices_added}</TableCell>
+                          <TableCell>{statusBadge(s.status)}</TableCell>
+                          <TableCell className="text-xs">{format(new Date(s.created_at), 'dd MMM HH:mm')}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          {/* Tickets Tab */}
+          <TabsContent value="tickets" className="space-y-4">
+            {/* SLA Summary */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <Card><CardContent className="p-3 text-center">
+                <p className="text-2xl font-bold text-primary">{tickets?.length || 0}</p>
+                <p className="text-xs text-muted-foreground">Total Tickets</p>
+              </CardContent></Card>
+              <Card><CardContent className="p-3 text-center">
+                <p className="text-2xl font-bold text-blue-600">{openTickets.length}</p>
+                <p className="text-xs text-muted-foreground">Open</p>
+              </CardContent></Card>
+              <Card><CardContent className="p-3 text-center">
+                <p className="text-2xl font-bold text-red-600">{breachedTickets.length}</p>
+                <p className="text-xs text-muted-foreground">SLA Breached</p>
+              </CardContent></Card>
+              <Card><CardContent className="p-3 text-center">
+                <p className={`text-2xl font-bold ${slaCompliance >= 90 ? 'text-green-600' : slaCompliance >= 70 ? 'text-yellow-600' : 'text-red-600'}`}>{slaCompliance}%</p>
+                <p className="text-xs text-muted-foreground">SLA Compliance</p>
+              </CardContent></Card>
+            </div>
+
+            <Card>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Ticket</TableHead><TableHead>Priority</TableHead><TableHead>Status</TableHead>
+                      <TableHead>SLA</TableHead><TableHead>Response</TableHead><TableHead>Assigned</TableHead>
+                      <TableHead>Created</TableHead><TableHead>Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {!tickets?.length ? (
+                      <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">No tickets yet</TableCell></TableRow>
+                    ) : tickets.map(t => {
+                      const sla = getSLAInfo(t);
+                      return (
+                        <TableRow key={t.id}>
+                          <TableCell>
+                            <p className="text-sm font-medium">{t.title}</p>
+                            <p className="text-[10px] text-muted-foreground">{t.ticket_number} • {t.source === 'auto_alert' ? '⚡ Auto' : 'Manual'}</p>
+                          </TableCell>
+                          <TableCell>{severityBadge(t.priority)}</TableCell>
+                          <TableCell>{statusBadge(t.status)}</TableCell>
+                          <TableCell>
+                            <div className="space-y-1">
+                              {slaBadge(sla.status)}
+                              {t.status !== 'resolved' && t.status !== 'closed' && (
+                                <p className="text-[10px] text-muted-foreground">
+                                  {sla.remainingHours > 0 ? `${sla.remainingHours.toFixed(1)}h left` : `${Math.abs(sla.remainingHours).toFixed(1)}h overdue`}
+                                </p>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>{slaBadge(sla.responseStatus)}</TableCell>
+                          <TableCell className="text-xs">{t.assigned_user_name || '—'}</TableCell>
+                          <TableCell className="text-xs">{format(new Date(t.created_at), 'dd MMM HH:mm')}</TableCell>
+                          <TableCell>
+                            <div className="flex gap-1">
+                              {t.status === 'open' && (
+                                <Button size="sm" variant="outline" className="h-6 text-xs" onClick={() => updateTicket.mutate({ id: t.id, status: 'in_progress', first_response_at: t.first_response_at || new Date().toISOString() } as any)}>
+                                  Start
+                                </Button>
+                              )}
+                              {(t.status === 'open' || t.status === 'in_progress') && (
+                                <Button size="sm" variant="outline" className="h-6 text-xs" onClick={() => updateTicket.mutate({ id: t.id, status: 'resolved', resolved_at: new Date().toISOString() } as any)}>
+                                  Resolve
+                                </Button>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           {/* Servers Tab */}
           <TabsContent value="servers" className="space-y-3">
             <div className="grid md:grid-cols-2 gap-3">
@@ -561,10 +698,7 @@ const ITOperations: React.FC = () => {
                 <Card key={s.id} className={`border-l-4 ${s.status === 'healthy' ? 'border-l-green-500' : s.status === 'warning' ? 'border-l-yellow-500' : 'border-l-red-500'}`}>
                   <CardHeader className="pb-2 pt-3 px-4">
                     <div className="flex items-center justify-between">
-                      <div>
-                        <CardTitle className="text-sm">{s.hostname}</CardTitle>
-                        <CardDescription className="text-xs">{s.ip_address} • {s.os}</CardDescription>
-                      </div>
+                      <div><CardTitle className="text-sm">{s.hostname}</CardTitle><CardDescription className="text-xs">{s.ip_address} • {s.os}</CardDescription></div>
                       {statusBadge(s.status)}
                     </div>
                   </CardHeader>
@@ -572,9 +706,7 @@ const ITOperations: React.FC = () => {
                     <UsageBar value={Number(s.cpu_usage)} label="CPU" icon={<Cpu className="w-3 h-3" />} />
                     <UsageBar value={Number(s.ram_usage)} label="RAM" icon={<MemoryStick className="w-3 h-3" />} />
                     <UsageBar value={Number(s.disk_usage)} label="Disk" icon={<Database className="w-3 h-3" />} />
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground pt-1">
-                      <Clock className="w-3 h-3" /> Uptime: {Math.floor(Number(s.uptime_hours) / 24)}d {Number(s.uptime_hours) % 24}h
-                    </div>
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground pt-1"><Clock className="w-3 h-3" /> Uptime: {Math.floor(Number(s.uptime_hours) / 24)}d</div>
                   </CardContent>
                 </Card>
               ))}
@@ -583,118 +715,90 @@ const ITOperations: React.FC = () => {
 
           {/* Backups Tab */}
           <TabsContent value="backups">
-            <Card>
-              <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Backup</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Size</TableHead>
-                      <TableHead>Last Run</TableHead>
-                      <TableHead>Destination</TableHead>
+            <Card><CardContent className="p-0">
+              <Table>
+                <TableHeader><TableRow>
+                  <TableHead>Backup</TableHead><TableHead>Type</TableHead><TableHead>Status</TableHead><TableHead>Size</TableHead><TableHead>Last Run</TableHead><TableHead>Destination</TableHead>
+                </TableRow></TableHeader>
+                <TableBody>
+                  {simulatedBackups.map((b: any) => (
+                    <TableRow key={b.id}>
+                      <TableCell className="font-medium text-sm">{b.backup_name}</TableCell>
+                      <TableCell><Badge variant="outline" className="text-xs">{b.backup_type}</Badge></TableCell>
+                      <TableCell>{statusBadge(b.status)}</TableCell>
+                      <TableCell className="text-xs">{b.size_gb ? `${b.size_gb} GB` : '—'}</TableCell>
+                      <TableCell className="text-xs">{b.last_backup_at ? format(new Date(b.last_backup_at), 'dd MMM, HH:mm') : '—'}</TableCell>
+                      <TableCell className="text-xs">{b.destination || '—'}</TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {simulatedBackups.map((b: any) => (
-                      <TableRow key={b.id}>
-                        <TableCell className="font-medium text-sm">{b.backup_name}</TableCell>
-                        <TableCell><Badge variant="outline" className="text-xs">{b.backup_type}</Badge></TableCell>
-                        <TableCell>{statusBadge(b.status)}</TableCell>
-                        <TableCell className="text-xs">{b.size_gb ? `${b.size_gb} GB` : '—'}</TableCell>
-                        <TableCell className="text-xs">{b.last_backup_at ? format(new Date(b.last_backup_at), 'dd MMM, HH:mm') : '—'}</TableCell>
-                        <TableCell className="text-xs">{b.destination || '—'}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent></Card>
           </TabsContent>
 
           {/* Network Tab */}
           <TabsContent value="network">
-            <Card>
-              <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Device</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>IP</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Uptime</TableHead>
-                      <TableHead>Bandwidth</TableHead>
-                      <TableHead>Latency</TableHead>
-                      <TableHead>Packet Loss</TableHead>
+            <Card><CardContent className="p-0">
+              <Table>
+                <TableHeader><TableRow>
+                  <TableHead>Device</TableHead><TableHead>Type</TableHead><TableHead>IP</TableHead><TableHead>Status</TableHead><TableHead>Uptime</TableHead><TableHead>Bandwidth</TableHead><TableHead>Latency</TableHead><TableHead>Loss</TableHead>
+                </TableRow></TableHeader>
+                <TableBody>
+                  {simulatedNetwork.map((n: any) => (
+                    <TableRow key={n.id}>
+                      <TableCell className="font-medium text-sm">{n.device_name}</TableCell>
+                      <TableCell><Badge variant="outline" className="text-xs">{n.device_type}</Badge></TableCell>
+                      <TableCell className="text-xs font-mono">{n.ip_address}</TableCell>
+                      <TableCell>{statusBadge(n.status)}</TableCell>
+                      <TableCell className="text-xs">{n.uptime_percent}%</TableCell>
+                      <TableCell className="text-xs">{n.bandwidth_mbps} Mbps</TableCell>
+                      <TableCell className="text-xs">{n.latency_ms}ms</TableCell>
+                      <TableCell className="text-xs">{n.packet_loss_percent}%</TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {simulatedNetwork.map((n: any) => (
-                      <TableRow key={n.id}>
-                        <TableCell className="font-medium text-sm">{n.device_name}</TableCell>
-                        <TableCell><Badge variant="outline" className="text-xs">{n.device_type}</Badge></TableCell>
-                        <TableCell className="text-xs font-mono">{n.ip_address}</TableCell>
-                        <TableCell>{statusBadge(n.status)}</TableCell>
-                        <TableCell className="text-xs">{n.uptime_percent}%</TableCell>
-                        <TableCell className="text-xs">{n.bandwidth_mbps} Mbps</TableCell>
-                        <TableCell className="text-xs">{n.latency_ms}ms</TableCell>
-                        <TableCell className="text-xs">{n.packet_loss_percent}%</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent></Card>
           </TabsContent>
 
           {/* Alerts Tab */}
           <TabsContent value="alerts">
-            <Card>
-              <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Alert</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Severity</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Time</TableHead>
-                      <TableHead>Actions</TableHead>
+            <Card><CardContent className="p-0">
+              <Table>
+                <TableHeader><TableRow>
+                  <TableHead>Alert</TableHead><TableHead>Type</TableHead><TableHead>Severity</TableHead><TableHead>Status</TableHead><TableHead>Time</TableHead><TableHead>Actions</TableHead>
+                </TableRow></TableHeader>
+                <TableBody>
+                  {simulatedAlerts.map((a: any) => (
+                    <TableRow key={a.id}>
+                      <TableCell>
+                        <p className="font-medium text-sm">{a.title}</p>
+                        <p className="text-xs text-muted-foreground">{a.description}</p>
+                      </TableCell>
+                      <TableCell><Badge variant="outline" className="text-xs">{(a.alert_type || '').replace(/_/g, ' ')}</Badge></TableCell>
+                      <TableCell>{severityBadge(a.severity)}</TableCell>
+                      <TableCell>{statusBadge(a.status)}</TableCell>
+                      <TableCell className="text-xs">{format(new Date(a.created_at), 'dd MMM, HH:mm')}</TableCell>
+                      <TableCell>
+                        <div className="flex gap-1">
+                          {a.status === 'active' && (alerts?.length || 0) > 0 && (
+                            <>
+                              <Button size="sm" variant="outline" className="h-6 text-xs" onClick={() => acknowledgeAlert.mutate(a.id)}><Eye className="w-3 h-3 mr-1" />Ack</Button>
+                              <Button size="sm" variant="outline" className="h-6 text-xs" onClick={() => resolveAlert.mutate(a.id)}><Check className="w-3 h-3 mr-1" />Resolve</Button>
+                              {!a.auto_task_created && (
+                                <Button size="sm" variant="default" className="h-6 text-xs" onClick={() => handleAutoCreateTicket(a)}>
+                                  <Zap className="w-3 h-3 mr-1" />Ticket
+                                </Button>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {simulatedAlerts.map((a: any) => (
-                      <TableRow key={a.id}>
-                        <TableCell>
-                          <p className="font-medium text-sm">{a.title}</p>
-                          <p className="text-xs text-muted-foreground">{a.description}</p>
-                        </TableCell>
-                        <TableCell><Badge variant="outline" className="text-xs">{(a.alert_type || '').replace('_', ' ')}</Badge></TableCell>
-                        <TableCell>{severityBadge(a.severity)}</TableCell>
-                        <TableCell>{statusBadge(a.status)}</TableCell>
-                        <TableCell className="text-xs">{format(new Date(a.created_at), 'dd MMM, HH:mm')}</TableCell>
-                        <TableCell>
-                          <div className="flex gap-1">
-                            {a.status === 'active' && (alerts?.length || 0) > 0 && (
-                              <>
-                                <Button size="sm" variant="outline" className="h-6 text-xs" onClick={() => acknowledgeAlert.mutate(a.id)}>
-                                  <Eye className="w-3 h-3 mr-1" />Ack
-                                </Button>
-                                <Button size="sm" variant="outline" className="h-6 text-xs" onClick={() => resolveAlert.mutate(a.id)}>
-                                  <Check className="w-3 h-3 mr-1" />Resolve
-                                </Button>
-                              </>
-                            )}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent></Card>
           </TabsContent>
         </Tabs>
 
@@ -717,6 +821,43 @@ const ITOperations: React.FC = () => {
             <Button onClick={handleUpdateDevice} disabled={updateDevice.isPending} className="mt-2">
               {updateDevice.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Settings className="w-4 h-4 mr-1" />} Update Device
             </Button>
+          </DialogContent>
+        </Dialog>
+
+        {/* Create Ticket Dialog */}
+        <Dialog open={showCreateTicket} onOpenChange={setShowCreateTicket}>
+          <DialogContent className="max-w-md">
+            <DialogHeader><DialogTitle>Create IT Ticket</DialogTitle></DialogHeader>
+            <div className="grid gap-3">
+              <div><Label>Title *</Label><Input value={ticketForm.title || ''} onChange={e => setTicketForm(f => ({ ...f, title: e.target.value }))} placeholder="Server down - prod-web-01" /></div>
+              <div><Label>Description</Label><Input value={ticketForm.description || ''} onChange={e => setTicketForm(f => ({ ...f, description: e.target.value }))} placeholder="Details..." /></div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Priority</Label>
+                  <Select value={ticketForm.priority || 'medium'} onValueChange={v => setTicketForm(f => ({ ...f, priority: v }))}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="critical">Critical (2h SLA)</SelectItem>
+                      <SelectItem value="high">High (4h SLA)</SelectItem>
+                      <SelectItem value="medium">Medium (8h SLA)</SelectItem>
+                      <SelectItem value="low">Low (24h SLA)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div><Label>Client</Label>
+                  <Select value={ticketForm.client_id || ''} onValueChange={v => setTicketForm(f => ({ ...f, client_id: v }))}>
+                    <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectContent>{clients?.map(c => <SelectItem key={c.id} value={c.id}>{c.business_name}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <Button onClick={() => {
+                createTicket.mutate({ title: ticketForm.title, description: ticketForm.description, priority: ticketForm.priority || 'medium', client_id: ticketForm.client_id } as any, {
+                  onSuccess: () => { setShowCreateTicket(false); setTicketForm({}); },
+                });
+              }} disabled={!ticketForm.title || createTicket.isPending}>
+                {createTicket.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Ticket className="w-4 h-4 mr-1" />} Create Ticket
+              </Button>
+            </div>
           </DialogContent>
         </Dialog>
       </div>
