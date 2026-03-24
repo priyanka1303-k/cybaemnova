@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Menu, X } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
-import { useState } from 'react';
 import LeadChatbot from '@/components/chatbot/LeadChatbot';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const NAV_LINKS = [
   { label: 'Home', path: '/' },
@@ -18,73 +18,179 @@ const NAV_LINKS = [
 const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      {/* Navbar */}
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="max-w-7xl mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5">
-            <Logo variant="icon" iconSize="w-9 h-9" />
-            <span className="font-bold text-lg tracking-tight">Cybaem Nova</span>
-          </Link>
+      {/* Glassmorphism Navbar */}
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+          scrolled ? 'py-2' : 'py-3'
+        }`}
+      >
+        <div
+          className={`max-w-7xl mx-auto mx-4 sm:mx-6 lg:mx-auto rounded-2xl transition-all duration-500 ${
+            scrolled
+              ? 'shadow-lg shadow-black/5'
+              : ''
+          }`}
+          style={{
+            background: 'rgba(255, 255, 255, 0.08)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
+            border: '1px solid rgba(255, 255, 255, 0.15)',
+            borderRadius: '14px',
+            margin: '0 16px',
+          }}
+        >
+          <div className="flex h-14 items-center justify-between px-5">
+            {/* Logo */}
+            <Link to="/" className="flex items-center gap-2.5 group">
+              <Logo variant="icon" iconSize="w-8 h-8" />
+              <span className="font-bold text-lg tracking-tight text-foreground group-hover:text-primary transition-colors">
+                Cybaem Nova
+              </span>
+            </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-1">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.path}
-                to={link.path}
-                className={`px-3 py-2 text-sm font-medium rounded-md transition-colors hover:bg-accent ${
-                  location.pathname === link.path ? 'text-primary bg-accent' : 'text-muted-foreground'
-                }`}
+            {/* Desktop nav */}
+            <nav className="hidden md:flex items-center gap-1">
+              {NAV_LINKS.map((link) => {
+                const isActive = location.pathname === link.path;
+                return (
+                  <Link
+                    key={link.path}
+                    to={link.path}
+                    className="relative px-4 py-2 text-sm font-medium rounded-xl transition-all duration-300"
+                    style={
+                      isActive
+                        ? {
+                            background: 'linear-gradient(135deg, #6366f1, #7c3aed)',
+                            color: 'white',
+                            boxShadow: '0 4px 15px rgba(124, 58, 237, 0.4)',
+                          }
+                        : {}
+                    }
+                  >
+                    <span
+                      className={
+                        isActive
+                          ? ''
+                          : 'text-muted-foreground hover:text-foreground transition-colors'
+                      }
+                    >
+                      {link.label}
+                    </span>
+                    {!isActive && (
+                      <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary rounded-full transition-all duration-300 group-hover:w-4" />
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Right actions */}
+            <div className="hidden md:flex items-center gap-2.5">
+              <Button
+                variant="ghost"
+                size="sm"
+                asChild
+                className="text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-white/10 rounded-xl transition-all duration-300"
               >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="hidden md:flex items-center gap-2">
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/auth">Login</Link>
-            </Button>
-            <Button size="sm" asChild>
-              <Link to="/register">Start Free Trial</Link>
-            </Button>
-          </div>
-
-          {/* Mobile toggle */}
-          <button className="md:hidden p-2" onClick={() => setMobileOpen(!mobileOpen)}>
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-
-        {/* Mobile menu */}
-        {mobileOpen && (
-          <div className="md:hidden border-t bg-background px-4 py-4 space-y-2">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.path}
-                to={link.path}
-                onClick={() => setMobileOpen(false)}
-                className={`block px-3 py-2 text-sm font-medium rounded-md ${
-                  location.pathname === link.path ? 'text-primary bg-accent' : 'text-muted-foreground'
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-            <div className="flex gap-2 pt-2 border-t">
-              <Button variant="outline" size="sm" className="flex-1" asChild>
-                <Link to="/auth" onClick={() => setMobileOpen(false)}>Login</Link>
+                <Link to="/auth">Login</Link>
               </Button>
-              <Button size="sm" className="flex-1" asChild>
-                <Link to="/register" onClick={() => setMobileOpen(false)}>Free Trial</Link>
+              <Button
+                size="sm"
+                asChild
+                className="rounded-xl bg-white text-slate-900 hover:bg-white/90 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 font-semibold text-sm px-5"
+              >
+                <Link to="/register">Start Free Trial</Link>
               </Button>
             </div>
+
+            {/* Mobile toggle */}
+            <button
+              className="md:hidden p-2 rounded-xl hover:bg-white/10 transition-colors"
+              onClick={() => setMobileOpen(!mobileOpen)}
+            >
+              {mobileOpen ? (
+                <X className="h-5 w-5 text-foreground" />
+              ) : (
+                <Menu className="h-5 w-5 text-foreground" />
+              )}
+            </button>
           </div>
-        )}
+
+          {/* Mobile menu */}
+          <AnimatePresence>
+            {mobileOpen && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="overflow-hidden md:hidden"
+              >
+                <div className="px-4 pb-4 pt-2 space-y-1 border-t border-white/10">
+                  {NAV_LINKS.map((link) => {
+                    const isActive = location.pathname === link.path;
+                    return (
+                      <Link
+                        key={link.path}
+                        to={link.path}
+                        onClick={() => setMobileOpen(false)}
+                        className="block px-4 py-2.5 text-sm font-medium rounded-xl transition-all duration-300"
+                        style={
+                          isActive
+                            ? {
+                                background: 'linear-gradient(135deg, #6366f1, #7c3aed)',
+                                color: 'white',
+                                boxShadow: '0 4px 15px rgba(124, 58, 237, 0.4)',
+                              }
+                            : {}
+                        }
+                      >
+                        <span className={isActive ? '' : 'text-muted-foreground'}>
+                          {link.label}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                  <div className="flex gap-2 pt-3 border-t border-white/10">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex-1 rounded-xl border-white/20 hover:bg-white/10"
+                      asChild
+                    >
+                      <Link to="/auth" onClick={() => setMobileOpen(false)}>
+                        Login
+                      </Link>
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="flex-1 rounded-xl bg-white text-slate-900 hover:bg-white/90 font-semibold shadow-md"
+                      asChild
+                    >
+                      <Link to="/register" onClick={() => setMobileOpen(false)}>
+                        Free Trial
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </header>
+
+      {/* Spacer for fixed navbar */}
+      <div className="h-20" />
 
       {/* Main content */}
       <main className="flex-1">{children}</main>
