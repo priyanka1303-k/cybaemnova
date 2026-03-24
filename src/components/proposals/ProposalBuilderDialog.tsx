@@ -232,10 +232,11 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-6">
               <TabsTrigger value="basics">Basics</TabsTrigger>
               <TabsTrigger value="content">Content</TabsTrigger>
               <TabsTrigger value="scope">Scope</TabsTrigger>
+              <TabsTrigger value="hardware">Hardware Items</TabsTrigger>
               <TabsTrigger value="commercials">Commercials</TabsTrigger>
               <TabsTrigger value="terms">Terms</TabsTrigger>
             </TabsList>
