@@ -701,23 +701,29 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
       const hasTax = (config.taxRate || 0) > 0;
       const isInclusive = config.taxMode === 'inclusive';
       const subtotalVal = config.subtotal ?? config.amount;
+      const discountVal = config.discountAmount ?? 0;
       const taxAmountVal = config.taxAmount ?? 0;
       const totalVal = config.amount;
       const subtotalStr = formatAmount(subtotalVal, config.currency);
+      const discountStr = discountVal > 0 ? formatAmount(discountVal, config.currency) : '';
       const taxStr = formatAmount(taxAmountVal, config.currency);
       const totalStr = formatAmount(totalVal, config.currency);
-      const taxLabel = isInclusive ? `Tax Included (${config.taxRate || 0}%)` : `Tax (${config.taxRate || 0}%)`;
+      const taxLabel = isInclusive ? `Tax Included (${config.taxRate || 0}%)` : `GST (${config.taxRate || 0}%)`;
 
       return `
     <div class="pricing-section">
-      <div class="section-heading">${pricingKey ? escapeHtml(pricingKey) : 'Investment'}</div>
+      <div class="section-heading">${pricingKey ? escapeHtml(pricingKey) : 'Investment Summary'}</div>
       ${pricingContent ? `<div class="pricing-details section-body">${formatSectionContent(pricingContent)}</div>` : ''}
-      ${hasTax ? `
+      ${hasTax || discountVal > 0 ? `
       <div style="margin-top:16px;border:1px solid var(--border);border-radius:8px;overflow:hidden;">
         <div style="display:flex;justify-content:space-between;padding:12px 24px;background:var(--bg-subtle);">
-          <span style="font-size:10pt;color:var(--text-secondary);">${isInclusive ? 'Net Amount' : 'Subtotal'}</span>
+          <span style="font-size:10pt;color:var(--text-secondary);">Subtotal</span>
           <span style="font-size:10pt;font-weight:600;">${subtotalStr}</span>
         </div>
+        ${discountVal > 0 ? `<div style="display:flex;justify-content:space-between;padding:12px 24px;border-top:1px solid var(--border);">
+          <span style="font-size:10pt;color:green;">Discount</span>
+          <span style="font-size:10pt;font-weight:600;color:green;">-${discountStr}</span>
+        </div>` : ''}
         <div style="display:flex;justify-content:space-between;padding:12px 24px;border-top:1px solid var(--border);">
           <span style="font-size:10pt;color:var(--text-secondary);">${taxLabel}</span>
           <span style="font-size:10pt;font-weight:600;">${taxStr}</span>
