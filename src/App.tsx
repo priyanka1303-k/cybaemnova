@@ -9,6 +9,7 @@ import { AppModeProvider } from "@/contexts/AppModeContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { GlobalSearchProvider } from "@/contexts/GlobalSearchContext";
 import { TenantProvider } from "@/contexts/TenantContext";
+import ConsentGate from "@/components/auth/ConsentGate";
 
 // Public pages
 import Home from "./pages/public/Home";
