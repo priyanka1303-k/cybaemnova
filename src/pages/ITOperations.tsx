@@ -894,7 +894,7 @@ const ITOperations: React.FC = () => {
         <Dialog open={!!editDevice} onOpenChange={o => { if (!o) { setEditDevice(null); setForm({}); } }}>
           <DialogContent className="max-w-lg">
             <DialogHeader><DialogTitle>Edit Device Configuration</DialogTitle></DialogHeader>
-            <DeviceFormFields />
+            {deviceFormFields}
             <Button onClick={handleUpdateDevice} disabled={updateDevice.isPending} className="mt-2">
               {updateDevice.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Settings className="w-4 h-4 mr-1" />} Update Device
             </Button>
