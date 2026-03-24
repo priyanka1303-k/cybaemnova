@@ -26147,6 +26147,10 @@ export type Database = {
         | "payment_received"
         | "website_live"
         | "interested_followup"
+        | "visit_reminder_engineer"
+        | "visit_reminder_client"
+        | "visit_started"
+        | "visit_completed"
       tenant_plan:
         | "free"
         | "starter"
@@ -26674,6 +26678,10 @@ export const Constants = {
         "payment_received",
         "website_live",
         "interested_followup",
+        "visit_reminder_engineer",
+        "visit_reminder_client",
+        "visit_started",
+        "visit_completed",
       ],
       tenant_plan: [
         "free",

@@ -26,7 +26,7 @@ const buildWhatsAppMessage = async (
   const { data: template } = await supabase
     .from('message_templates')
     .select('message_content')
-    .eq('template_type', type)
+    .eq('template_type', type as any)
     .eq('is_active', true)
     .single();
 
