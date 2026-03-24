@@ -321,6 +321,7 @@ const ITOperations: React.FC = () => {
             status={d.status}
             agentVersion={(d as any).agent_version}
           />
+          <RemoteCommandPanel deviceId={d.id} deviceName={d.device_name} />
         </div>
       </MainLayout>
     );
