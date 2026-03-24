@@ -241,14 +241,16 @@ const ProfileOverview = () => {
                 size="sm"
                 onClick={() => {
                   setIsEditing(false);
-                  setFormData({
-                    display_name: profile.display_name || '',
-                    mobile: profile.mobile || '',
-                    timezone: profile.timezone || 'UTC',
-                    preferred_language: profile.preferred_language || 'en',
-                    linkedin_url: profile.linkedin_url || '',
-                    bio: profile.bio || '',
-                  });
+                  if (profile) {
+                    setFormData({
+                      display_name: profile.display_name || '',
+                      mobile: profile.mobile || '',
+                      timezone: profile.timezone || 'UTC',
+                      preferred_language: profile.preferred_language || 'en',
+                      linkedin_url: profile.linkedin_url || '',
+                      bio: profile.bio || '',
+                    });
+                  }
                   setLinkedInError('');
                 }}
               >
