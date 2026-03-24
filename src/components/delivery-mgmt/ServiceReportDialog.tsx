@@ -112,7 +112,7 @@ const ClientContactCard: React.FC<{ clientId: string }> = ({ clientId }) => {
         {(client.address || client.city) && (
           <p className="text-xs flex items-center gap-1">
             <MapPin className="h-3 w-3 text-muted-foreground" />
-            {[client.address, client.city, client.state].filter(Boolean).join(', ')}
+            {[client.address, client.city, client.country].filter(Boolean).join(', ')}
           </p>
         )}
       </CardContent>
