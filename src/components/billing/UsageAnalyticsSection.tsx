@@ -2,7 +2,7 @@ import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
-import { useUsageAnalytics, UsageMetric } from '@/hooks/useUsageAnalytics';
+import { useBillingUsage, BillingUsageMetric } from '@/hooks/useBillingUsage';
 import { Users, Monitor, HardDrive, FolderOpen, Brain, AlertTriangle, Loader2 } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
@@ -14,18 +14,14 @@ const iconMap: Record<string, React.ReactNode> = {
   brain: <Brain className="h-4 w-4" />,
 };
 
-const statusColors: Record<string, string> = {
-  ok: 'text-emerald-500',
-  warning: 'text-amber-500',
-  critical: 'text-destructive',
-};
-
-const UsageCard: React.FC<{ metric: UsageMetric }> = ({ metric }) => (
+const UsageCard: React.FC<{ metric: BillingUsageMetric }> = ({ metric }) => (
   <Card className={metric.status === 'critical' ? 'border-destructive/40' : ''}>
     <CardContent className="pt-4 pb-3">
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2 text-sm font-medium">
-          <span className={statusColors[metric.status]}>{iconMap[metric.icon]}</span>
+          <span className={metric.status === 'critical' ? 'text-destructive' : metric.status === 'warning' ? 'text-amber-500' : 'text-emerald-500'}>
+            {iconMap[metric.icon]}
+          </span>
           {metric.label}
         </div>
         {metric.status === 'critical' && (
@@ -33,15 +29,10 @@ const UsageCard: React.FC<{ metric: UsageMetric }> = ({ metric }) => (
             <AlertTriangle className="h-3 w-3" /> Limit
           </Badge>
         )}
-        {metric.status === 'warning' && (
-          <Badge variant="outline" className="text-xs text-amber-600 border-amber-300">75%+</Badge>
-        )}
       </div>
       <div className="flex items-end justify-between mb-1">
         <span className="text-2xl font-bold">{metric.current.toLocaleString()}</span>
-        <span className="text-sm text-muted-foreground">
-          / {metric.limit?.toLocaleString() ?? '∞'}
-        </span>
+        <span className="text-sm text-muted-foreground">/ {metric.limit?.toLocaleString() ?? '∞'}</span>
       </div>
       {metric.limit && (
         <Progress
@@ -54,7 +45,7 @@ const UsageCard: React.FC<{ metric: UsageMetric }> = ({ metric }) => (
 );
 
 const UsageAnalyticsSection: React.FC = () => {
-  const { metrics, history, loading } = useUsageAnalytics();
+  const { metrics, history, loading } = useBillingUsage();
 
   if (loading) {
     return (
@@ -66,14 +57,12 @@ const UsageAnalyticsSection: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Usage Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {metrics.map(m => (
           <UsageCard key={m.key} metric={m} />
         ))}
       </div>
 
-      {/* Usage Trend Chart */}
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Usage Trend (30 Days)</CardTitle>
