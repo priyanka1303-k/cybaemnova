@@ -9,23 +9,25 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useFieldService } from '@/hooks/useFieldService';
 import { useDeliveryRBAC } from '@/hooks/useDeliveryRBAC';
+import { useGPSLocation } from '@/hooks/useGPSLocation';
+import { sendVisitWhatsApp } from '@/hooks/useVisitNotifications';
 import { ServiceReportDialog, ClientContactCard } from './ServiceReportDialog';
-import { Plus, MapPin, Clock, CheckCircle, FileText, ChevronDown, ChevronRight, Building2 } from 'lucide-react';
+import { Plus, MapPin, Clock, CheckCircle, FileText, ChevronDown, ChevronRight, Navigation, Loader2, MessageCircle, Send } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
-
-const VISIT_STATUSES = ['scheduled', 'in_transit', 'on_site', 'completed', 'cancelled'];
+import { toast } from 'sonner';
 
 const FieldServiceTab: React.FC = () => {
   const { visits, createVisit, updateVisit } = useFieldService();
   const { isEngineer, currentUserId, canManage } = useDeliveryRBAC();
+  const { getCurrentLocation, calculateDistance, loading: gpsLoading } = useGPSLocation();
   const [showCreate, setShowCreate] = useState(false);
-  const [form, setForm] = useState({ visit_date: '', location: '', assigned_user_id: '', client_id: '', scheduled_time: '' });
+  const [form, setForm] = useState({ visit_date: '', location: '', assigned_user_id: '', client_id: '', scheduled_time: '', asset_id: '' });
   const [reportVisit, setReportVisit] = useState<any>(null);
   const [expandedVisit, setExpandedVisit] = useState<string | null>(null);
+  const [trackingVisitId, setTrackingVisitId] = useState<string | null>(null);
 
-  // Filter visits for engineers
   const filteredVisits = isEngineer
     ? visits.filter(v => v.assigned_user_id === currentUserId)
     : visits;
@@ -33,7 +35,7 @@ const FieldServiceTab: React.FC = () => {
   const { data: clients = [] } = useQuery({
     queryKey: ['clients-for-fsv'],
     queryFn: async () => {
-      const { data } = await supabase.from('clients').select('id, business_name').order('business_name');
+      const { data } = await supabase.from('clients').select('id, business_name, mobile').order('business_name');
       return data || [];
     },
   });
@@ -46,22 +48,111 @@ const FieldServiceTab: React.FC = () => {
     },
   });
 
+  const { data: assets = [] } = useQuery({
+    queryKey: ['assets-for-fsv'],
+    queryFn: async () => {
+      const { data } = await supabase.from('assets').select('id, name, asset_tag').order('name');
+      return data || [];
+    },
+  });
+
   const handleCreate = () => {
     createVisit.mutate({
       ...form,
       client_id: form.client_id || null,
+      asset_id: form.asset_id || null,
       assigned_user_id: form.assigned_user_id || (isEngineer ? currentUserId : null),
     } as any, {
       onSuccess: () => {
         setShowCreate(false);
-        setForm({ visit_date: '', location: '', assigned_user_id: '', client_id: '', scheduled_time: '' });
+        setForm({ visit_date: '', location: '', assigned_user_id: '', client_id: '', scheduled_time: '', asset_id: '' });
       },
+    });
+  };
+
+  /** GPS Check-In: capture location and update visit */
+  const handleGPSCheckIn = async (visitId: string, visit: any) => {
+    setTrackingVisitId(visitId);
+    try {
+      const coords = await getCurrentLocation();
+      updateVisit.mutate({
+        id: visitId,
+        status: 'on_site',
+        check_in_time: new Date().toISOString(),
+        check_in_lat: coords.lat,
+        check_in_lng: coords.lng,
+      } as any);
+      toast.success('Checked in with GPS', {
+        description: `Location: ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`,
+      });
+
+      // Send WhatsApp notification to client
+      const client = clients.find(c => c.id === visit.client_id);
+      if (client?.mobile) {
+        sendVisitWhatsApp('visit_started', {
+          visitId,
+          clientName: visit.client_name,
+          engineerName: visit.engineer_name,
+          location: visit.location,
+          phone: client.mobile,
+        });
+      }
+    } catch {
+      // GPS error already toasted in hook
+      updateVisit.mutate({
+        id: visitId,
+        status: 'on_site',
+        check_in_time: new Date().toISOString(),
+      } as any);
+    }
+    setTrackingVisitId(null);
+  };
+
+  /** GPS Check-Out with distance calculation */
+  const handleGPSCheckOut = async (visit: any) => {
+    setTrackingVisitId(visit.id);
+    try {
+      const coords = await getCurrentLocation();
+      let distance: number | undefined;
+      if (visit.check_in_lat && visit.check_in_lng) {
+        distance = calculateDistance(visit.check_in_lat, visit.check_in_lng, coords.lat, coords.lng);
+      }
+      // Open report dialog with GPS data stored
+      updateVisit.mutate({
+        id: visit.id,
+        check_out_lat: coords.lat,
+        check_out_lng: coords.lng,
+        distance_km: distance,
+      } as any);
+      toast.success('GPS location captured', {
+        description: distance ? `Distance: ${distance} km` : `Location: ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`,
+      });
+    } catch {
+      // Continue without GPS
+    }
+    setTrackingVisitId(null);
+    setReportVisit(visit);
+  };
+
+  /** Send WhatsApp reminder to engineer or client */
+  const handleSendReminder = (visit: any, target: 'engineer' | 'client') => {
+    const client = clients.find(c => c.id === visit.client_id);
+    const type = target === 'engineer' ? 'visit_reminder_engineer' : 'visit_reminder_client';
+    sendVisitWhatsApp(type as any, {
+      visitId: visit.id,
+      clientName: visit.client_name,
+      engineerName: visit.engineer_name,
+      location: visit.location,
+      visitDate: format(new Date(visit.visit_date), 'MMM dd, yyyy'),
+      visitTime: visit.scheduled_time || '',
+      phone: client?.mobile,
     });
   };
 
   const statusIcon = (s: string) => {
     if (s === 'completed') return <CheckCircle className="h-4 w-4 text-primary" />;
     if (s === 'on_site') return <MapPin className="h-4 w-4 text-primary" />;
+    if (s === 'in_transit') return <Navigation className="h-4 w-4 text-primary animate-pulse" />;
     return <Clock className="h-4 w-4 text-muted-foreground" />;
   };
 
@@ -96,18 +187,39 @@ const FieldServiceTab: React.FC = () => {
                     </div>
                     <div className="flex gap-1 items-center shrink-0" onClick={e => e.stopPropagation()}>
                       {visit.status === 'scheduled' && (
-                        <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => updateVisit.mutate({ id: visit.id, status: 'in_transit' })}>
-                          Start
-                        </Button>
+                        <>
+                          <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => updateVisit.mutate({ id: visit.id, status: 'in_transit' })}>
+                            Start
+                          </Button>
+                          {canManage && (
+                            <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Send reminder" onClick={() => handleSendReminder(visit, 'client')}>
+                              <MessageCircle className="h-3.5 w-3.5 text-primary" />
+                            </Button>
+                          )}
+                        </>
                       )}
                       {visit.status === 'in_transit' && (
-                        <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => updateVisit.mutate({ id: visit.id, status: 'on_site', check_in_time: new Date().toISOString() } as any)}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 text-xs"
+                          disabled={trackingVisitId === visit.id}
+                          onClick={() => handleGPSCheckIn(visit.id, visit)}
+                        >
+                          {trackingVisitId === visit.id ? <Loader2 className="h-3 w-3 mr-0.5 animate-spin" /> : <Navigation className="h-3 w-3 mr-0.5" />}
                           Check In
                         </Button>
                       )}
                       {visit.status === 'on_site' && (
-                        <Button variant="default" size="sm" className="h-7 text-xs" onClick={() => setReportVisit(visit)}>
-                          <FileText className="h-3 w-3 mr-0.5" /> Complete
+                        <Button
+                          variant="default"
+                          size="sm"
+                          className="h-7 text-xs"
+                          disabled={trackingVisitId === visit.id}
+                          onClick={() => handleGPSCheckOut(visit)}
+                        >
+                          {trackingVisitId === visit.id ? <Loader2 className="h-3 w-3 mr-0.5 animate-spin" /> : <FileText className="h-3 w-3 mr-0.5" />}
+                          Complete
                         </Button>
                       )}
                       <Badge variant={visit.status === 'completed' ? 'default' : 'secondary'} className="text-[10px]">{visit.status.replace('_', ' ')}</Badge>
@@ -116,8 +228,79 @@ const FieldServiceTab: React.FC = () => {
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                   <div className="px-4 pb-4 space-y-3 border-t pt-3">
+                    {/* GPS Coordinates Display */}
+                    {((visit as any).check_in_lat || (visit as any).check_out_lat) && (
+                      <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
+                        <p className="text-xs font-medium mb-2 flex items-center gap-1"><Navigation className="h-3 w-3" /> GPS Tracking</p>
+                        <div className="grid grid-cols-2 gap-2 text-[11px]">
+                          {(visit as any).check_in_lat && (
+                            <div>
+                              <span className="text-muted-foreground">Check-in:</span>{' '}
+                              <a
+                                href={`https://maps.google.com/?q=${(visit as any).check_in_lat},${(visit as any).check_in_lng}`}
+                                target="_blank"
+                                rel="noopener"
+                                className="text-primary hover:underline"
+                              >
+                                {(visit as any).check_in_lat.toFixed(5)}, {(visit as any).check_in_lng.toFixed(5)}
+                              </a>
+                            </div>
+                          )}
+                          {(visit as any).check_out_lat && (
+                            <div>
+                              <span className="text-muted-foreground">Check-out:</span>{' '}
+                              <a
+                                href={`https://maps.google.com/?q=${(visit as any).check_out_lat},${(visit as any).check_out_lng}`}
+                                target="_blank"
+                                rel="noopener"
+                                className="text-primary hover:underline"
+                              >
+                                {(visit as any).check_out_lat.toFixed(5)}, {(visit as any).check_out_lng.toFixed(5)}
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                        {(visit as any).distance_km != null && (
+                          <p className="text-[11px] mt-1">
+                            <span className="text-muted-foreground">Distance travelled:</span>{' '}
+                            <span className="font-medium">{(visit as any).distance_km} km</span>
+                          </p>
+                        )}
+                      </div>
+                    )}
+
                     {/* Client Contact */}
                     {visit.client_id && <ClientContactCard clientId={visit.client_id} />}
+
+                    {/* WhatsApp Actions */}
+                    <div className="flex gap-2 flex-wrap">
+                      {visit.status !== 'completed' && visit.status !== 'cancelled' && (
+                        <>
+                          <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => handleSendReminder(visit, 'engineer')}>
+                            <Send className="h-3 w-3 mr-1" /> Notify Engineer
+                          </Button>
+                          <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => handleSendReminder(visit, 'client')}>
+                            <MessageCircle className="h-3 w-3 mr-1" /> Notify Client
+                          </Button>
+                        </>
+                      )}
+                      {visit.status === 'completed' && (
+                        <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => {
+                          const client = clients.find(c => c.id === visit.client_id);
+                          sendVisitWhatsApp('visit_completed', {
+                            visitId: visit.id,
+                            clientName: visit.client_name,
+                            engineerName: visit.engineer_name,
+                            location: visit.location,
+                            visitDate: format(new Date(visit.visit_date), 'MMM dd, yyyy'),
+                            reportNotes: visit.report_notes || 'N/A',
+                            phone: client?.mobile,
+                          });
+                        }}>
+                          <MessageCircle className="h-3 w-3 mr-1" /> Send Report
+                        </Button>
+                      )}
+                    </div>
 
                     {/* Service Report Notes */}
                     {visit.report_notes && (
@@ -157,6 +340,13 @@ const FieldServiceTab: React.FC = () => {
               <Select value={form.client_id} onValueChange={v => setForm(f => ({ ...f, client_id: v }))}>
                 <SelectTrigger><SelectValue placeholder="Select client" /></SelectTrigger>
                 <SelectContent>{clients.map(c => <SelectItem key={c.id} value={c.id}>{c.business_name}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Asset (optional)</Label>
+              <Select value={form.asset_id} onValueChange={v => setForm(f => ({ ...f, asset_id: v }))}>
+                <SelectTrigger><SelectValue placeholder="Link to asset" /></SelectTrigger>
+                <SelectContent>{assets.map(a => <SelectItem key={a.id} value={a.id}>{a.name} ({a.asset_tag})</SelectItem>)}</SelectContent>
               </Select>
             </div>
             {!isEngineer && (

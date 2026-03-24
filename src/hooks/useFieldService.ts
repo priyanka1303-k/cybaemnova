@@ -9,10 +9,16 @@ export interface FieldServiceVisit {
   work_order_id: string | null;
   client_id: string | null;
   assigned_user_id: string | null;
+  asset_id: string | null;
   visit_date: string;
   scheduled_time: string | null;
   check_in_time: string | null;
   check_out_time: string | null;
+  check_in_lat: number | null;
+  check_in_lng: number | null;
+  check_out_lat: number | null;
+  check_out_lng: number | null;
+  distance_km: number | null;
   location: string | null;
   status: string;
   report_notes: string | null;
