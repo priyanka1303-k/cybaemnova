@@ -18,6 +18,7 @@ import {
 import { CORE_PLAN, ADDON_DEFINITIONS, calculateMonthlyTotal, YEARLY_DISCOUNT_PERCENT } from '@/lib/addonDefinitions';
 import productDashboard from '@/assets/product-dashboard.png';
 import productItops from '@/assets/product-itops.png';
+import logoIcon from '@/assets/logo-icon.png';
 
 const ADDON_ICONS: Record<string, React.ElementType> = {
   sales: TrendingUp, marketing: Megaphone, delivery: Truck,
