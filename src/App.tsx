@@ -152,6 +152,7 @@ const App = () => (
                     <Route path="/audit-logs" element={<AuditLogs />} />
                     <Route path="/settings" element={<Settings />} />
                     <Route path="/billing" element={<Billing />} />
+                    <Route path="/billing/addons" element={<ManageAddons />} />
                     <Route path="/subscription" element={<TenantSubscriptionDashboard />} />
                     {/* Super Admin / Platform routes */}
                     <Route path="/platform-admin" element={<PlatformAdminLogin />} />
