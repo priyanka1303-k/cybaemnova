@@ -161,9 +161,20 @@ const ProspectList: React.FC = () => {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="text-2xl font-bold text-foreground">Prospect List</h1>
-            <p className="text-muted-foreground">Manage and track all prospects</p>
+            <p className="text-muted-foreground">
+              {!isManagerRole ? 'Your assigned prospects' : 'Manage and track all prospects'}
+            </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
+            {/* Data Scope Switcher - only for managers */}
+            {isManagerRole && (
+              <Tabs value={dataScope} onValueChange={v => setDataScope(v as ProspectDataScope)}>
+                <TabsList className="h-8">
+                  <TabsTrigger value="my" className="text-xs px-3 h-7">My Data</TabsTrigger>
+                  <TabsTrigger value="all" className="text-xs px-3 h-7">All Data</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            )}
             {(isAdmin || isLeadGenerator) && (
               <>
                 {isAdmin && (
