@@ -3743,6 +3743,7 @@ export type Database = {
           delay_minutes: number | null
           id: string
           stop_on_failure: boolean | null
+          tenant_id: string | null
         }
         Insert: {
           action_category: string
@@ -3754,6 +3755,7 @@ export type Database = {
           delay_minutes?: number | null
           id?: string
           stop_on_failure?: boolean | null
+          tenant_id?: string | null
         }
         Update: {
           action_category?: string
@@ -3765,6 +3767,7 @@ export type Database = {
           delay_minutes?: number | null
           id?: string
           stop_on_failure?: boolean | null
+          tenant_id?: string | null
         }
         Relationships: [
           {
@@ -3785,6 +3788,7 @@ export type Database = {
           id: string
           logic_operator: string | null
           operator: string
+          tenant_id: string | null
           value: Json
         }
         Insert: {
@@ -3795,6 +3799,7 @@ export type Database = {
           id?: string
           logic_operator?: string | null
           operator: string
+          tenant_id?: string | null
           value: Json
         }
         Update: {
@@ -3805,6 +3810,7 @@ export type Database = {
           id?: string
           logic_operator?: string | null
           operator?: string
+          tenant_id?: string | null
           value?: Json
         }
         Relationships: [
@@ -3974,6 +3980,7 @@ export type Database = {
           automation_id: string
           created_at: string | null
           id: string
+          tenant_id: string | null
           trigger_config: Json | null
           trigger_event: string
           trigger_type: string
@@ -3982,6 +3989,7 @@ export type Database = {
           automation_id: string
           created_at?: string | null
           id?: string
+          tenant_id?: string | null
           trigger_config?: Json | null
           trigger_event: string
           trigger_type: string
@@ -3990,6 +3998,7 @@ export type Database = {
           automation_id?: string
           created_at?: string | null
           id?: string
+          tenant_id?: string | null
           trigger_config?: Json | null
           trigger_event?: string
           trigger_type?: string
@@ -19831,6 +19840,7 @@ export type Database = {
           new_values: Json | null
           old_values: Json | null
           reason: string | null
+          tenant_id: string | null
         }
         Insert: {
           action_type: string
@@ -19844,6 +19854,7 @@ export type Database = {
           new_values?: Json | null
           old_values?: Json | null
           reason?: string | null
+          tenant_id?: string | null
         }
         Update: {
           action_type?: string
@@ -19857,6 +19868,7 @@ export type Database = {
           new_values?: Json | null
           old_values?: Json | null
           reason?: string | null
+          tenant_id?: string | null
         }
         Relationships: []
       }
