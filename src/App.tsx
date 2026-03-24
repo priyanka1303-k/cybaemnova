@@ -44,6 +44,7 @@ import GoLiveChecklist from "./pages/GoLiveChecklist";
 import SASubscriptions from "./pages/super-admin/SASubscriptions";
 import SAPricingConfig from "./pages/super-admin/SAPricingConfig";
 import SAPlansManager from "./pages/super-admin/SAPlansManager";
+import SAModuleManager from "./pages/super-admin/SAModuleManager";
 import SATenantOverrides from "./pages/super-admin/SATenantOverrides";
 import SAPlatformSettings from "./pages/super-admin/SAPlatformSettings";
 import SAErrorLogs from "./pages/super-admin/SAErrorLogs";
@@ -166,6 +167,7 @@ const App = () => (
                     <Route path="/super-admin/audit-logs" element={<SAAuditLogs />} />
                     <Route path="/super-admin/settings" element={<SAPlatformSettings />} />
                     <Route path="/super-admin/plans" element={<SAPlansManager />} />
+                    <Route path="/super-admin/modules" element={<SAModuleManager />} />
                     <Route path="/system-health" element={<SystemHealth />} />
                     <Route path="/go-live" element={<GoLiveChecklist />} />
                     <Route path="/calling" element={<DailyCallingTracker />} />

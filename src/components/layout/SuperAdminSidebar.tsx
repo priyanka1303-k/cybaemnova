@@ -22,6 +22,7 @@ const SuperAdminSidebar: React.FC = () => {
     { path: '/super-admin/tenant-admins', label: 'Admin Users', icon: Shield },
     { path: '/super-admin/subscriptions', label: 'Subscriptions', icon: CreditCard },
     { path: '/super-admin/plans', label: 'Plans & Features', icon: LayoutGrid },
+    { path: '/super-admin/modules', label: 'Module Manager', icon: LayoutGrid },
     { path: '/super-admin/pricing', label: 'Pricing Config', icon: BarChart3 },
     { path: '/super-admin/overrides', label: 'Tenant Overrides', icon: Tag },
     { path: '/super-admin/system-health', label: 'System Health', icon: Activity },
