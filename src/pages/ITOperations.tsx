@@ -189,7 +189,7 @@ const ITOperations: React.FC = () => {
       snmp_community: form.snmp_community || null,
       snmp_version: form.snmp_version || 'v2c',
     } as any, {
-      onSuccess: () => { setShowAddDevice(false); setForm({}); },
+      onSuccess: (data) => { setForm({}); setCreatedDevice(data); },
     });
   };
 
