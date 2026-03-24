@@ -4,7 +4,8 @@ import PublicLayout from '@/components/layout/PublicLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowRight, Target, Lightbulb, Heart, Globe } from 'lucide-react';
+import { ArrowRight, Target, Lightbulb, Heart } from 'lucide-react';
+import logoIcon from '@/assets/logo-icon.png';
 
 const VALUES = [
   { icon: Target, title: 'Customer Obsession', desc: 'Every feature is built from real customer pain points. We listen, build, and iterate relentlessly.' },
