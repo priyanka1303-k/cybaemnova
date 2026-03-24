@@ -793,13 +793,40 @@ const ITOperations: React.FC = () => {
         </Tabs>
 
         {/* Add Device Dialog */}
-        <Dialog open={showAddDevice} onOpenChange={setShowAddDevice}>
+        <Dialog open={showAddDevice} onOpenChange={o => { if (!o) { setShowAddDevice(false); setCreatedDevice(null); setForm({}); } }}>
           <DialogContent className="max-w-lg">
-            <DialogHeader><DialogTitle>Add Device</DialogTitle></DialogHeader>
-            <DeviceFormFields />
-            <Button onClick={handleAddDevice} disabled={!form.device_name || createDevice.isPending} className="mt-2">
-              {createDevice.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Plus className="w-4 h-4 mr-1" />} Add Device
-            </Button>
+            {createdDevice ? (
+              <>
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <CheckCircle className="w-5 h-5 text-green-500" /> Device Added Successfully
+                  </DialogTitle>
+                </DialogHeader>
+                <p className="text-sm text-muted-foreground">
+                  <strong>{createdDevice.device_name}</strong> has been added. Set up the monitoring agent to start collecting data.
+                </p>
+                <AgentSetupPanel
+                  deviceId={createdDevice.id}
+                  deviceName={createdDevice.device_name}
+                  apiKey={createdDevice.api_key}
+                  ipAddress={createdDevice.ip_address}
+                  lastMetricAt={null}
+                  status="pending"
+                  compact
+                />
+                <Button variant="outline" onClick={() => { setShowAddDevice(false); setCreatedDevice(null); }}>
+                  Done
+                </Button>
+              </>
+            ) : (
+              <>
+                <DialogHeader><DialogTitle>Add Device</DialogTitle></DialogHeader>
+                <DeviceFormFields />
+                <Button onClick={handleAddDevice} disabled={!form.device_name || createDevice.isPending} className="mt-2">
+                  {createDevice.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Plus className="w-4 h-4 mr-1" />} Add Device
+                </Button>
+              </>
+            )}
           </DialogContent>
         </Dialog>
 
