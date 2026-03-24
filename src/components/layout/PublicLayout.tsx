@@ -138,6 +138,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
           </div>
         </div>
       </footer>
+      <LeadChatbot />
     </div>
   );
 };
