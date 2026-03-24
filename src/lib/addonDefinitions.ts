@@ -13,7 +13,11 @@ export interface AddonDefinition {
   features: AddonFeature[];
   /** Module keys that this addon unlocks */
   moduleKeys: string[];
+  /** Sidebar nav group labels this addon gates */
+  sidebarGroups: string[];
   trialIncluded: boolean;
+  icon?: string;
+  category: 'department' | 'intelligence' | 'integration' | 'security';
 }
 
 export const YEARLY_DISCOUNT_PERCENT = 5;
@@ -23,6 +27,8 @@ export const CORE_PLAN = {
   name: 'Core CRM',
   pricePerUser: 1999,
   description: 'Essential CRM with multi-tenant isolation, calling tracker, leads, deals, and quotations.',
+  /** Sidebar groups always visible with the core plan */
+  sidebarGroups: ['My Tasks', 'Administration'],
   features: [
     { label: 'Multi-tenant SaaS (company-wise isolation)', included: true },
     { label: 'User & role management', included: true },
@@ -43,34 +49,136 @@ export const CORE_PLAN = {
 
 export const ADDON_DEFINITIONS: AddonDefinition[] = [
   {
-    key: 'ai_prospecting',
-    name: 'AI Prospecting & Sales Intelligence',
-    description: 'Auto-discover prospects, buying intent signals, lead scoring, and Chrome extension capture.',
-    pricePerUser: 999,
+    key: 'sales',
+    name: 'Sales',
+    description: 'Full sales pipeline with leads, deals, quotations, proposals, forecasting, and performance tracking.',
+    pricePerUser: 699,
     trialIncluded: true,
-    moduleKeys: ['ai_insights', 'ai_prospecting'],
+    category: 'department',
+    sidebarGroups: ['Sales'],
+    moduleKeys: ['calling_tracker', 'leads', 'deals', 'clients', 'targets', 'quotations', 'incentives'],
     features: [
-      { label: 'Auto prospect discovery', included: true },
-      { label: 'Buying intent signals', included: true },
-      { label: 'Lead scoring (Hot/Warm/Cold)', included: true },
-      { label: 'AI research summaries', included: true },
-      { label: 'Lookalike companies', included: true },
-      { label: 'Chrome extension prospect capture', included: true },
+      { label: 'Calling tracker & lead capture', included: true },
+      { label: 'Deal pipeline & closures', included: true },
+      { label: 'Quotation & proposal builder', included: true },
+      { label: 'Sales forecasting', included: true },
+      { label: 'Leaderboard & incentives', included: true },
+      { label: 'Drip sequences', included: true },
     ],
   },
   {
-    key: 'ai_sales_assistant',
-    name: 'AI Sales Assistant',
-    description: 'AI pricing recommendations, deal win probability, and next-best-offer suggestions.',
-    pricePerUser: 799,
+    key: 'marketing',
+    name: 'Marketing',
+    description: 'Campaign management, lead scoring, nurturing, and marketing analytics.',
+    pricePerUser: 599,
     trialIncluded: true,
-    moduleKeys: ['ai_pricing', 'ai_proposals'],
+    category: 'department',
+    sidebarGroups: ['Marketing'],
+    moduleKeys: ['marketing'],
     features: [
+      { label: 'Campaign management', included: true },
+      { label: 'Marketing leads', included: true },
+      { label: 'Lead scoring engine', included: true },
+      { label: 'Lead nurturing workflows', included: true },
+      { label: 'Campaign analytics', included: true },
+    ],
+  },
+  {
+    key: 'delivery',
+    name: 'Delivery',
+    description: 'Project management, task tracking, delivery SLA, and resource utilization.',
+    pricePerUser: 599,
+    trialIncluded: true,
+    category: 'department',
+    sidebarGroups: ['Delivery'],
+    moduleKeys: ['delivery'],
+    features: [
+      { label: 'Project management', included: true },
+      { label: 'Task & sprint tracking', included: true },
+      { label: 'Delivery SLA enforcement', included: true },
+      { label: 'Resource utilization reports', included: true },
+      { label: 'Document management', included: true },
+    ],
+  },
+  {
+    key: 'purchase',
+    name: 'Purchase',
+    description: 'Purchase requests, orders, vendor management, and procurement workflows.',
+    pricePerUser: 399,
+    trialIncluded: false,
+    category: 'department',
+    sidebarGroups: ['Purchase'],
+    moduleKeys: ['purchase'],
+    features: [
+      { label: 'Purchase requests', included: true },
+      { label: 'Purchase orders', included: true },
+      { label: 'Vendor management', included: true },
+      { label: 'Procurement workflows', included: true },
+    ],
+  },
+  {
+    key: 'it_assets',
+    name: 'IT & Assets',
+    description: 'Asset inventory, AMC contracts, device monitoring, and IT operations.',
+    pricePerUser: 499,
+    trialIncluded: false,
+    category: 'department',
+    sidebarGroups: ['IT & Assets'],
+    moduleKeys: ['it_dashboard', 'assets', 'amc', 'it_operations'],
+    features: [
+      { label: 'Asset inventory & QR tracking', included: true },
+      { label: 'AMC contract management', included: true },
+      { label: 'Device monitoring & alerts', included: true },
+      { label: 'IT operations dashboard', included: true },
+    ],
+  },
+  {
+    key: 'hr_people',
+    name: 'HR & People',
+    description: 'Recruitment, onboarding, employee management, and HR workflows.',
+    pricePerUser: 499,
+    trialIncluded: false,
+    category: 'department',
+    sidebarGroups: ['HR & People'],
+    moduleKeys: ['hr'],
+    features: [
+      { label: 'Job openings & candidates', included: true },
+      { label: 'Interview scheduling', included: true },
+      { label: 'Offer management', included: true },
+      { label: 'Employee onboarding', included: true },
+      { label: 'HR pipeline & activities', included: true },
+    ],
+  },
+  {
+    key: 'time_tracker',
+    name: 'Time Tracker',
+    description: 'Personal and master time tracking across all departments.',
+    pricePerUser: 199,
+    trialIncluded: true,
+    category: 'department',
+    sidebarGroups: ['Time Tracker'],
+    moduleKeys: ['time_tracking'],
+    features: [
+      { label: 'Personal time tracker', included: true },
+      { label: 'Master time tracker', included: true },
+      { label: 'Department-wise tracking', included: true },
+    ],
+  },
+  {
+    key: 'intelligence',
+    name: 'Intelligence (AI)',
+    description: 'AI prospecting, research, sales intelligence, and advanced analytics.',
+    pricePerUser: 999,
+    trialIncluded: true,
+    category: 'intelligence',
+    sidebarGroups: ['Intelligence'],
+    moduleKeys: ['ai_insights', 'ai_prospecting', 'ai_pricing', 'ai_proposals', 'board_dashboard'],
+    features: [
+      { label: 'AI prospect discovery', included: true },
+      { label: 'Buying intent signals', included: true },
+      { label: 'AI research summaries', included: true },
       { label: 'AI pricing recommendations', included: true },
-      { label: 'Client-specific pricing memory', included: true },
-      { label: 'AI proposal content', included: true },
-      { label: 'Deal win probability', included: true },
-      { label: 'AI next-best-offer suggestions', included: true },
+      { label: 'Investor view & analytics', included: true },
     ],
   },
   {
@@ -79,6 +187,8 @@ export const ADDON_DEFINITIONS: AddonDefinition[] = [
     description: 'SLA breach alerts, quotation approval SLA, revenue leakage detection, and escalation workflows.',
     pricePerUser: 699,
     trialIncluded: true,
+    category: 'integration',
+    sidebarGroups: [],
     moduleKeys: ['automations', 'sla_engine'],
     features: [
       { label: 'Automation engine', included: true },
@@ -89,82 +199,51 @@ export const ADDON_DEFINITIONS: AddonDefinition[] = [
     ],
   },
   {
-    key: 'advanced_quotation',
-    name: 'Advanced Quotation & Billing Control',
-    description: 'Templates, discount approval, versioning, client acceptance, proforma invoices, and multi-currency.',
-    pricePerUser: 499,
-    trialIncluded: false,
-    moduleKeys: ['quotation_advanced', 'proforma'],
-    features: [
-      { label: 'Quotation templates per service', included: true },
-      { label: 'Discount approval matrix', included: true },
-      { label: 'Quotation versioning & comparison', included: true },
-      { label: 'Client acceptance (Approve/Reject)', included: true },
-      { label: 'Proforma invoice', included: true },
-      { label: 'Proposal + quotation combined PDF', included: true },
-      { label: 'Payment link attachment', included: true },
-      { label: 'Multi-currency & multi-country', included: true },
-    ],
-  },
-  {
     key: 'communication_suite',
     name: 'Communication Suite',
     description: 'Advanced entity-based chat, WhatsApp integration, auto follow-ups, click-to-call.',
     pricePerUser: 399,
     trialIncluded: false,
+    category: 'integration',
+    sidebarGroups: [],
     moduleKeys: ['whatsapp', 'advanced_chat', 'telephony'],
     features: [
       { label: 'Advanced chat (entity-based)', included: true },
       { label: 'WhatsApp integration', included: true },
       { label: 'Auto WhatsApp follow-ups', included: true },
       { label: 'Click-to-call', included: true },
-      { label: 'Call logging with timer', included: true },
-    ],
-  },
-  {
-    key: 'incentives_performance',
-    name: 'Incentives & Performance Engine',
-    description: 'Individual & team incentives, commission automation, leaderboards, and gamification.',
-    pricePerUser: 599,
-    trialIncluded: false,
-    moduleKeys: ['incentives', 'leaderboard', 'gamification'],
-    features: [
-      { label: 'Individual & team incentives', included: true },
-      { label: 'Quarterly / yearly incentives', included: true },
-      { label: 'Commission automation', included: true },
-      { label: 'Leaderboards & gamification', included: true },
-      { label: 'Performance dashboards', included: true },
     ],
   },
   {
     key: 'support_itil',
-    name: 'Support & ITIL Service Management',
+    name: 'Support & ITIL',
     description: 'Unified support with ITIL severity, escalation, RCA, CSAT/NPS, and renewal blocks.',
     pricePerUser: 799,
     trialIncluded: false,
+    category: 'integration',
+    sidebarGroups: [],
     moduleKeys: ['support', 'itil'],
     features: [
       { label: 'Unified support + task + SLA', included: true },
       { label: 'ITIL severity & escalation', included: true },
       { label: 'Root cause analysis (RCA)', included: true },
       { label: 'CSAT / NPS triggers', included: true },
-      { label: 'Auto-renewal blocks on SLA breach', included: true },
     ],
   },
   {
     key: 'security_enterprise',
-    name: 'Security, Backup & Enterprise Control',
-    description: 'Backup & restore, cloud backup, demo reset, data anonymization, and audit logs.',
+    name: 'Security & Enterprise',
+    description: 'Backup & restore, cloud backup, data anonymization, and audit logs.',
     pricePerUser: 499,
     trialIncluded: false,
+    category: 'security',
+    sidebarGroups: [],
     moduleKeys: ['backup', 'audit_logs', 'data_management'],
     features: [
       { label: 'Backup & restore', included: true },
       { label: 'Cloud backup (S3 / Azure Blob)', included: true },
-      { label: 'Demo reset mode', included: true },
       { label: 'Data anonymization', included: true },
       { label: 'Audit logs', included: true },
-      { label: 'Permission validation', included: true },
     ],
   },
   {
@@ -173,13 +252,14 @@ export const ADDON_DEFINITIONS: AddonDefinition[] = [
     description: 'Email, accounting sync, payment gateways, Google Ads, Meta lead forms, LinkedIn.',
     pricePerUser: 399,
     trialIncluded: false,
+    category: 'integration',
+    sidebarGroups: [],
     moduleKeys: ['integrations', 'email_integration', 'payment_gateway'],
     features: [
       { label: 'Email (SMTP, Gmail, Outlook)', included: true },
       { label: 'Zoho Books / QuickBooks / Tally sync', included: true },
       { label: 'Payment gateways (Razorpay, Stripe, PayPal)', included: true },
       { label: 'Google Ads / Meta lead forms', included: true },
-      { label: 'Website & LinkedIn manual sync', included: true },
     ],
   },
 ];
@@ -189,6 +269,17 @@ export const ALL_ADDON_KEYS = ADDON_DEFINITIONS.map(a => a.key);
 
 /** Get addon definition by key */
 export const getAddonByKey = (key: string) => ADDON_DEFINITIONS.find(a => a.key === key);
+
+/** Get departmental addon definitions (main modules) */
+export const getDepartmentAddons = () => ADDON_DEFINITIONS.filter(a => a.category === 'department');
+
+/** Get addon that gates a specific sidebar group */
+export const getAddonForSidebarGroup = (groupLabel: string): AddonDefinition | undefined =>
+  ADDON_DEFINITIONS.find(a => a.sidebarGroups.includes(groupLabel));
+
+/** Check if a sidebar group is always available (core) */
+export const isCoreGroup = (groupLabel: string): boolean =>
+  CORE_PLAN.sidebarGroups.includes(groupLabel);
 
 /** Calculate total monthly price for given addons + core */
 export const calculateMonthlyTotal = (enabledAddonKeys: string[], userCount: number) => {
