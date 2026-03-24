@@ -14310,6 +14310,101 @@ export type Database = {
         }
         Relationships: []
       }
+      monitored_devices: {
+        Row: {
+          api_key: string | null
+          asset_id: string | null
+          client_id: string | null
+          created_at: string | null
+          created_by: string | null
+          deleted_at: string | null
+          device_name: string
+          device_type: string
+          id: string
+          ip_address: string | null
+          last_cpu: number | null
+          last_disk: number | null
+          last_metric_at: string | null
+          last_ram: number | null
+          last_uptime_hours: number | null
+          metrics_enabled: Json | null
+          monitoring_method: string
+          os_type: string | null
+          snmp_community: string | null
+          snmp_version: string | null
+          status: string
+          tenant_id: string
+          threshold_cpu: number | null
+          threshold_disk: number | null
+          threshold_ram: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          api_key?: string | null
+          asset_id?: string | null
+          client_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          deleted_at?: string | null
+          device_name: string
+          device_type?: string
+          id?: string
+          ip_address?: string | null
+          last_cpu?: number | null
+          last_disk?: number | null
+          last_metric_at?: string | null
+          last_ram?: number | null
+          last_uptime_hours?: number | null
+          metrics_enabled?: Json | null
+          monitoring_method?: string
+          os_type?: string | null
+          snmp_community?: string | null
+          snmp_version?: string | null
+          status?: string
+          tenant_id: string
+          threshold_cpu?: number | null
+          threshold_disk?: number | null
+          threshold_ram?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          api_key?: string | null
+          asset_id?: string | null
+          client_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          deleted_at?: string | null
+          device_name?: string
+          device_type?: string
+          id?: string
+          ip_address?: string | null
+          last_cpu?: number | null
+          last_disk?: number | null
+          last_metric_at?: string | null
+          last_ram?: number | null
+          last_uptime_hours?: number | null
+          metrics_enabled?: Json | null
+          monitoring_method?: string
+          os_type?: string | null
+          snmp_community?: string | null
+          snmp_version?: string | null
+          status?: string
+          tenant_id?: string
+          threshold_cpu?: number | null
+          threshold_disk?: number | null
+          threshold_ram?: number | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monitored_devices_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       monitoring_logs: {
         Row: {
           asset_id: string | null
@@ -14363,6 +14458,57 @@ export type Database = {
             columns: ["server_id"]
             isOneToOne: false
             referencedRelation: "it_server_monitors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      monitoring_metrics: {
+        Row: {
+          cpu_usage: number | null
+          device_id: string
+          disk_usage: number | null
+          extra_metrics: Json | null
+          id: string
+          ram_usage: number | null
+          recorded_at: string | null
+          tenant_id: string
+          uptime_hours: number | null
+        }
+        Insert: {
+          cpu_usage?: number | null
+          device_id: string
+          disk_usage?: number | null
+          extra_metrics?: Json | null
+          id?: string
+          ram_usage?: number | null
+          recorded_at?: string | null
+          tenant_id: string
+          uptime_hours?: number | null
+        }
+        Update: {
+          cpu_usage?: number | null
+          device_id?: string
+          disk_usage?: number | null
+          extra_metrics?: Json | null
+          id?: string
+          ram_usage?: number | null
+          recorded_at?: string | null
+          tenant_id?: string
+          uptime_hours?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monitoring_metrics_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "monitored_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "monitoring_metrics_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
