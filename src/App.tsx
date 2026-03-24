@@ -26,6 +26,8 @@ const Pricing = lazy(() => import("./pages/Pricing"));
 const SaaSRegister = lazy(() => import("./pages/SaaSRegister"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const TermsOfService = lazy(() => import("./pages/public/TermsOfService"));
+const PrivacyPolicy = lazy(() => import("./pages/public/PrivacyPolicy"));
 
 // Lazy-loaded app pages
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -155,6 +157,8 @@ const App = () => (
                     <Route path="/register" element={<SaaSRegister />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
+                    <Route path="/terms-of-service" element={<TermsOfService />} />
+                    <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 
                     {/* App routes */}
                     <Route path="/dashboard" element={<Dashboard />} />

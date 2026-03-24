@@ -168,8 +168,8 @@ const Auth: React.FC = () => {
                   className="mt-0.5"
                 />
                 <label htmlFor="agree-terms" className="text-xs text-muted-foreground cursor-pointer leading-tight">
-                  I agree to the <span className="text-primary underline">Terms of Service</span>,{' '}
-                  <span className="text-primary underline">Privacy Policy</span> &amp; DPDP Act
+                  I agree to the <Link to="/terms-of-service" className="text-primary underline" target="_blank">Terms of Service</Link>,{' '}
+                  <Link to="/privacy-policy" className="text-primary underline" target="_blank">Privacy Policy</Link> &amp; DPDP Act
                 </label>
               </div>
 
