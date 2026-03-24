@@ -16105,6 +16105,7 @@ export type Database = {
           id: string
           is_active: boolean | null
           is_deleted: boolean | null
+          last_active: string | null
           last_login_at: string | null
           lifecycle_changed_at: string | null
           lifecycle_changed_by: string | null
@@ -16148,6 +16149,7 @@ export type Database = {
           id: string
           is_active?: boolean | null
           is_deleted?: boolean | null
+          last_active?: string | null
           last_login_at?: string | null
           lifecycle_changed_at?: string | null
           lifecycle_changed_by?: string | null
@@ -16191,6 +16193,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_deleted?: boolean | null
+          last_active?: string | null
           last_login_at?: string | null
           lifecycle_changed_at?: string | null
           lifecycle_changed_by?: string | null
@@ -26653,6 +26656,7 @@ export type Database = {
         Args: { p_feature_key: string; p_tenant_id: string }
         Returns: boolean
       }
+      update_last_active: { Args: never; Returns: undefined }
       update_overdue_tasks: { Args: never; Returns: undefined }
     }
     Enums: {
