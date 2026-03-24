@@ -187,7 +187,7 @@ export const useProposals = (leadId?: string, closureId?: string) => {
 
       const { data, error } = await supabase
         .from('sales_proposals')
-        .insert([insertPayload])
+        .insert([insertPayload as any])
         .select()
         .single();
 
