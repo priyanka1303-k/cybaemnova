@@ -137,6 +137,7 @@ const ITOperations: React.FC = () => {
   const [activeScanId, setActiveScanId] = useState<string | null>(null);
   const [showCreateTicket, setShowCreateTicket] = useState(false);
   const [ticketForm, setTicketForm] = useState<Record<string, any>>({});
+  const [createdDevice, setCreatedDevice] = useState<any>(null);
 
   const { data: deviceMetrics } = useDeviceMetrics(selectedDevice?.id);
 
