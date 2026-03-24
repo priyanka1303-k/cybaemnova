@@ -2782,6 +2782,7 @@ export type Database = {
           billing_frequency: string | null
           client_id: string | null
           contract_number: string
+          contract_type: string | null
           contract_value: number
           covered_assets: string[] | null
           created_at: string
@@ -2795,16 +2796,19 @@ export type Database = {
           sla_response_hours: number | null
           start_date: string
           status: Database["public"]["Enums"]["amc_status"]
+          support_type: string | null
           tenant_id: string
           terms: string | null
           title: string
           updated_at: string
+          visit_frequency: string | null
         }
         Insert: {
           auto_renew?: boolean | null
           billing_frequency?: string | null
           client_id?: string | null
           contract_number: string
+          contract_type?: string | null
           contract_value?: number
           covered_assets?: string[] | null
           created_at?: string
@@ -2818,16 +2822,19 @@ export type Database = {
           sla_response_hours?: number | null
           start_date: string
           status?: Database["public"]["Enums"]["amc_status"]
+          support_type?: string | null
           tenant_id: string
           terms?: string | null
           title: string
           updated_at?: string
+          visit_frequency?: string | null
         }
         Update: {
           auto_renew?: boolean | null
           billing_frequency?: string | null
           client_id?: string | null
           contract_number?: string
+          contract_type?: string | null
           contract_value?: number
           covered_assets?: string[] | null
           created_at?: string
@@ -2841,10 +2848,12 @@ export type Database = {
           sla_response_hours?: number | null
           start_date?: string
           status?: Database["public"]["Enums"]["amc_status"]
+          support_type?: string | null
           tenant_id?: string
           terms?: string | null
           title?: string
           updated_at?: string
+          visit_frequency?: string | null
         }
         Relationships: [
           {
@@ -2887,6 +2896,7 @@ export type Database = {
       amc_service_visits: {
         Row: {
           actions_taken: string | null
+          asset_id: string | null
           client_feedback: string | null
           contract_id: string
           cost: number | null
@@ -2905,6 +2915,7 @@ export type Database = {
         }
         Insert: {
           actions_taken?: string | null
+          asset_id?: string | null
           client_feedback?: string | null
           contract_id: string
           cost?: number | null
@@ -2923,6 +2934,7 @@ export type Database = {
         }
         Update: {
           actions_taken?: string | null
+          asset_id?: string | null
           client_feedback?: string | null
           contract_id?: string
           cost?: number | null
@@ -2940,6 +2952,13 @@ export type Database = {
           visit_type?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "amc_service_visits_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "amc_service_visits_contract_id_fkey"
             columns: ["contract_id"]
@@ -3373,6 +3392,7 @@ export type Database = {
       }
       assets: {
         Row: {
+          amc_contract_id: string | null
           asset_tag: string
           category: Database["public"]["Enums"]["asset_category"]
           created_at: string
@@ -3380,11 +3400,14 @@ export type Database = {
           deleted_at: string | null
           department: string | null
           description: string | null
+          health_status: string | null
           id: string
+          last_service_date: string | null
           location: string | null
           manufacturer: string | null
           model: string | null
           name: string
+          next_visit_date: string | null
           notes: string | null
           purchase_cost: number | null
           purchase_date: string | null
@@ -3397,6 +3420,7 @@ export type Database = {
           warranty_expiry: string | null
         }
         Insert: {
+          amc_contract_id?: string | null
           asset_tag: string
           category?: Database["public"]["Enums"]["asset_category"]
           created_at?: string
@@ -3404,11 +3428,14 @@ export type Database = {
           deleted_at?: string | null
           department?: string | null
           description?: string | null
+          health_status?: string | null
           id?: string
+          last_service_date?: string | null
           location?: string | null
           manufacturer?: string | null
           model?: string | null
           name: string
+          next_visit_date?: string | null
           notes?: string | null
           purchase_cost?: number | null
           purchase_date?: string | null
@@ -3421,6 +3448,7 @@ export type Database = {
           warranty_expiry?: string | null
         }
         Update: {
+          amc_contract_id?: string | null
           asset_tag?: string
           category?: Database["public"]["Enums"]["asset_category"]
           created_at?: string
@@ -3428,11 +3456,14 @@ export type Database = {
           deleted_at?: string | null
           department?: string | null
           description?: string | null
+          health_status?: string | null
           id?: string
+          last_service_date?: string | null
           location?: string | null
           manufacturer?: string | null
           model?: string | null
           name?: string
+          next_visit_date?: string | null
           notes?: string | null
           purchase_cost?: number | null
           purchase_date?: string | null
@@ -3445,6 +3476,13 @@ export type Database = {
           warranty_expiry?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "assets_amc_contract_id_fkey"
+            columns: ["amc_contract_id"]
+            isOneToOne: false
+            referencedRelation: "amc_contracts"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "assets_created_by_fkey"
             columns: ["created_by"]
