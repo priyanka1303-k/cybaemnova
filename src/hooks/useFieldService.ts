@@ -56,7 +56,7 @@ export const useFieldService = () => {
         ...v,
         client_name: v.client_id ? clientMap.get(v.client_id) : undefined,
         engineer_name: v.assigned_user_id ? userMap.get(v.assigned_user_id) : undefined,
-      })) as FieldServiceVisit[];
+      })) as unknown as FieldServiceVisit[];
     },
     enabled: !!tenant,
   });
