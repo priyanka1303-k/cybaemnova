@@ -8602,6 +8602,45 @@ export type Database = {
           },
         ]
       }
+      dpdp_audit_logs: {
+        Row: {
+          action_category: string
+          action_type: string
+          created_at: string
+          description: string | null
+          id: string
+          ip_address: string | null
+          metadata: Json | null
+          tenant_id: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action_category: string
+          action_type: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          tenant_id?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action_category?: string
+          action_type?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          tenant_id?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       efficiency_settings: {
         Row: {
           created_at: string
@@ -24250,6 +24289,39 @@ export type Database = {
         }
         Relationships: []
       }
+      user_cookie_preferences: {
+        Row: {
+          analytics_enabled: boolean
+          consent_given_at: string
+          functional_enabled: boolean
+          id: string
+          marketing_enabled: boolean
+          session_id: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          analytics_enabled?: boolean
+          consent_given_at?: string
+          functional_enabled?: boolean
+          id?: string
+          marketing_enabled?: boolean
+          session_id?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          analytics_enabled?: boolean
+          consent_given_at?: string
+          functional_enabled?: boolean
+          id?: string
+          marketing_enabled?: boolean
+          session_id?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_dashboard_widgets: {
         Row: {
           created_at: string
@@ -24293,6 +24365,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_email_preferences: {
+        Row: {
+          created_at: string
+          id: string
+          marketing_emails: boolean
+          product_updates: boolean
+          security_alerts: boolean
+          updated_at: string
+          user_id: string
+          weekly_digest: boolean
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          marketing_emails?: boolean
+          product_updates?: boolean
+          security_alerts?: boolean
+          updated_at?: string
+          user_id: string
+          weekly_digest?: boolean
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          marketing_emails?: boolean
+          product_updates?: boolean
+          security_alerts?: boolean
+          updated_at?: string
+          user_id?: string
+          weekly_digest?: boolean
+        }
+        Relationships: []
       }
       user_incentive_assignments: {
         Row: {
