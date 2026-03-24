@@ -30,7 +30,7 @@ const Auth: React.FC = () => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [loginForm, setLoginForm] = useState({ email: '', password: '' });
+  const [loginForm, setLoginForm] = useState({ email: '', password: '', agreeTerms: false });
   const [signupForm, setSignupForm] = useState({ 
     email: '', 
     password: '', 
