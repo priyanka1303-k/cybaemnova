@@ -1,7 +1,6 @@
 import { format } from 'date-fns';
 
 export interface ProposalPdfConfig {
-  // Company details
   companyName: string;
   companyLogo?: string | null;
   companyAddress?: string;
@@ -9,33 +8,28 @@ export interface ProposalPdfConfig {
   companyEmail?: string;
   companyWebsite?: string;
   companyGst?: string;
-
-  // Proposal meta
   proposalNumber: number;
   proposalTitle: string;
   createdAt: string;
   currency: string;
   amount: number;
   status: string;
-
-  // Tax fields
   taxMode?: 'exclusive' | 'inclusive';
   taxRate?: number;
   taxAmount?: number;
   subtotal?: number;
-
-  // Client details
+  discountAmount?: number;
   clientName?: string;
   clientCompany?: string;
   clientEmail?: string;
   clientPhone?: string;
   clientAddress?: string;
-
-  // Sections content
   sections: Record<string, string>;
-
-  // Branding
   primaryColor?: string;
+  lineItems?: Array<{ sr_no: number; item_name: string; description: string; quantity: number; unit_price: number; total_price: number }>;
+  deliveryTimeline?: string;
+  warrantyDetails?: string;
+  installationScope?: string;
 }
 
 const getCurrencySymbol = (currency: string): string => {
@@ -660,6 +654,40 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
       </div>
     </div>` : ''}
 
+    <!-- Line Items Table -->
+    ${(config.lineItems && config.lineItems.length > 0) ? `
+    <div class="section" style="page-break-inside:avoid;">
+      <div class="section-heading">Hardware / Item Details</div>
+      <table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:9.5pt;">
+        <thead>
+          <tr style="background:var(--brand);color:white;">
+            <th style="padding:10px 12px;text-align:left;font-weight:600;border-radius:6px 0 0 0;">Sr</th>
+            <th style="padding:10px 12px;text-align:left;font-weight:600;">Item Name</th>
+            <th style="padding:10px 12px;text-align:left;font-weight:600;">Description</th>
+            <th style="padding:10px 12px;text-align:center;font-weight:600;">Qty</th>
+            <th style="padding:10px 12px;text-align:right;font-weight:600;">Unit Price</th>
+            <th style="padding:10px 12px;text-align:right;font-weight:600;border-radius:0 6px 0 0;">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${config.lineItems.map((item, i) => `
+          <tr style="background:${i % 2 === 0 ? 'var(--bg-subtle)' : 'white'};border-bottom:1px solid var(--border);">
+            <td style="padding:8px 12px;">${item.sr_no}</td>
+            <td style="padding:8px 12px;font-weight:500;">${escapeHtml(item.item_name)}</td>
+            <td style="padding:8px 12px;color:var(--text-secondary);font-size:9pt;">${escapeHtml(item.description)}</td>
+            <td style="padding:8px 12px;text-align:center;">${item.quantity}</td>
+            <td style="padding:8px 12px;text-align:right;">${formatAmount(item.unit_price, config.currency)}</td>
+            <td style="padding:8px 12px;text-align:right;font-weight:600;">${formatAmount(item.total_price, config.currency)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>` : ''}
+
+    <!-- Optional Sections -->
+    ${config.deliveryTimeline ? `<div class="section"><div class="section-heading">Delivery Timeline</div><div class="section-body">${formatSectionContent(config.deliveryTimeline)}</div></div>` : ''}
+    ${config.warrantyDetails ? `<div class="section"><div class="section-heading">Warranty Details</div><div class="section-body">${formatSectionContent(config.warrantyDetails)}</div></div>` : ''}
+    ${config.installationScope ? `<div class="section"><div class="section-heading">Installation Scope</div><div class="section-body">${formatSectionContent(config.installationScope)}</div></div>` : ''}
+
     <!-- Regular Sections -->
     ${regularSections.map(([title, content], idx) => `
       <div class="section">
@@ -673,23 +701,29 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
       const hasTax = (config.taxRate || 0) > 0;
       const isInclusive = config.taxMode === 'inclusive';
       const subtotalVal = config.subtotal ?? config.amount;
+      const discountVal = config.discountAmount ?? 0;
       const taxAmountVal = config.taxAmount ?? 0;
       const totalVal = config.amount;
       const subtotalStr = formatAmount(subtotalVal, config.currency);
+      const discountStr = discountVal > 0 ? formatAmount(discountVal, config.currency) : '';
       const taxStr = formatAmount(taxAmountVal, config.currency);
       const totalStr = formatAmount(totalVal, config.currency);
-      const taxLabel = isInclusive ? `Tax Included (${config.taxRate || 0}%)` : `Tax (${config.taxRate || 0}%)`;
+      const taxLabel = isInclusive ? `Tax Included (${config.taxRate || 0}%)` : `GST (${config.taxRate || 0}%)`;
 
       return `
     <div class="pricing-section">
-      <div class="section-heading">${pricingKey ? escapeHtml(pricingKey) : 'Investment'}</div>
+      <div class="section-heading">${pricingKey ? escapeHtml(pricingKey) : 'Investment Summary'}</div>
       ${pricingContent ? `<div class="pricing-details section-body">${formatSectionContent(pricingContent)}</div>` : ''}
-      ${hasTax ? `
+      ${hasTax || discountVal > 0 ? `
       <div style="margin-top:16px;border:1px solid var(--border);border-radius:8px;overflow:hidden;">
         <div style="display:flex;justify-content:space-between;padding:12px 24px;background:var(--bg-subtle);">
-          <span style="font-size:10pt;color:var(--text-secondary);">${isInclusive ? 'Net Amount' : 'Subtotal'}</span>
+          <span style="font-size:10pt;color:var(--text-secondary);">Subtotal</span>
           <span style="font-size:10pt;font-weight:600;">${subtotalStr}</span>
         </div>
+        ${discountVal > 0 ? `<div style="display:flex;justify-content:space-between;padding:12px 24px;border-top:1px solid var(--border);">
+          <span style="font-size:10pt;color:green;">Discount</span>
+          <span style="font-size:10pt;font-weight:600;color:green;">-${discountStr}</span>
+        </div>` : ''}
         <div style="display:flex;justify-content:space-between;padding:12px 24px;border-top:1px solid var(--border);">
           <span style="font-size:10pt;color:var(--text-secondary);">${taxLabel}</span>
           <span style="font-size:10pt;font-weight:600;">${taxStr}</span>

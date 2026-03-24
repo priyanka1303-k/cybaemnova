@@ -8,8 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Loader2, FileText, Sparkles, Download, Send, Eye } from 'lucide-react';
-import { useProposals, useProposalTemplates, CreateProposalData } from '@/hooks/useProposals';
-
+import { useProposals, useProposalTemplates, CreateProposalData, type ProposalLineItem } from '@/hooks/useProposals';
+import { HardwareLineItemsEditor, calculateLineItemTotals } from '@/components/proposals/HardwareLineItemsEditor';
 import { useAIRouter } from '@/hooks/useAIRouter';
 import { CURRENCY_OPTIONS } from '@/types/crm';
 import { formatCurrency } from '@/lib/formatters';
@@ -69,6 +69,13 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
   const [currency, setCurrency] = useState(defaultData?.currency || 'INR');
   const [validTill, setValidTill] = useState('');
   const [useCompanyBranding, setUseCompanyBranding] = useState(true);
+  const [lineItems, setLineItems] = useState<ProposalLineItem[]>([]);
+  const [taxMode, setTaxMode] = useState('exclusive');
+  const [taxRate, setTaxRate] = useState(18);
+  const [discountAmount, setDiscountAmount] = useState(0);
+  const [deliveryTimeline, setDeliveryTimeline] = useState('');
+  const [warrantyDetails, setWarrantyDetails] = useState('');
+  const [installationScope, setInstallationScope] = useState('');
 
   // Apply template
   React.useEffect(() => {
@@ -145,6 +152,11 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
       return;
     }
 
+    // Calculate totals from line items if present
+    const hasLineItems = lineItems.length > 0;
+    const calc = hasLineItems ? calculateLineItemTotals(lineItems, discountAmount, taxRate, taxMode) : null;
+    const finalAmount = calc ? calc.grandTotal : (parseFloat(totalAmount) || 0);
+
     await createProposal.mutateAsync({
       lead_id: leadId,
       closure_id: closureId,
@@ -164,10 +176,19 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
       commercials_summary: commercialsSummary,
       why_us: whyUs,
       terms_and_next_steps: termsAndNextSteps,
-      total_amount: parseFloat(totalAmount) || 0,
+      total_amount: finalAmount,
       currency,
       valid_till: validTill || undefined,
       use_company_branding: useCompanyBranding,
+      line_items: hasLineItems ? lineItems : undefined,
+      subtotal: calc?.subtotal,
+      tax_mode: taxMode,
+      tax_rate: taxRate,
+      tax_amount: calc?.taxAmount,
+      discount_amount: discountAmount || undefined,
+      delivery_timeline: deliveryTimeline || undefined,
+      warranty_details: warrantyDetails || undefined,
+      installation_scope: installationScope || undefined,
     });
 
     onOpenChange(false);
@@ -211,10 +232,11 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-6">
               <TabsTrigger value="basics">Basics</TabsTrigger>
               <TabsTrigger value="content">Content</TabsTrigger>
               <TabsTrigger value="scope">Scope</TabsTrigger>
+              <TabsTrigger value="hardware">Hardware Items</TabsTrigger>
               <TabsTrigger value="commercials">Commercials</TabsTrigger>
               <TabsTrigger value="terms">Terms</TabsTrigger>
             </TabsList>
@@ -402,7 +424,27 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
               </div>
             </TabsContent>
 
-            {/* Commercials Tab */}
+            {/* Hardware Items Tab */}
+            <TabsContent value="hardware" className="space-y-4">
+              <HardwareLineItemsEditor
+                lineItems={lineItems}
+                onLineItemsChange={setLineItems}
+                taxMode={taxMode}
+                onTaxModeChange={setTaxMode}
+                taxRate={taxRate}
+                onTaxRateChange={setTaxRate}
+                discountAmount={discountAmount}
+                onDiscountAmountChange={setDiscountAmount}
+                currency={currency}
+                deliveryTimeline={deliveryTimeline}
+                onDeliveryTimelineChange={setDeliveryTimeline}
+                warrantyDetails={warrantyDetails}
+                onWarrantyDetailsChange={setWarrantyDetails}
+                installationScope={installationScope}
+                onInstallationScopeChange={setInstallationScope}
+              />
+            </TabsContent>
+
             <TabsContent value="commercials" className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
