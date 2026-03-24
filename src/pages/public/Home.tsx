@@ -120,7 +120,7 @@ const Home: React.FC = () => {
             <AnimateOnScroll animation="scale-in" delay={200}>
               <div className="relative lg:pl-4">
                 <div className="relative rounded-xl overflow-hidden shadow-2xl shadow-black/40">
-                  <img src={productDashboard} alt="Cybaem Nova CRM and IT Operations Dashboard" className="w-full h-auto rounded-xl" loading="eager" />
+                  <img src={productDashboard} alt="Cybaem Nova CRM and IT Operations Dashboard showing sales pipeline, IT monitoring alerts, and AMC tracking" className="w-full h-auto rounded-xl" loading="eager" />
                   <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[hsl(234,47%,8%)]/60 to-transparent" />
                 </div>
                 <div className="absolute -bottom-4 left-4 sm:left-6 rounded-lg bg-card border shadow-xl px-4 py-2.5 flex items-center gap-2.5">

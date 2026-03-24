@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Mail, Phone, MessageCircle, Calendar, Send, Loader2 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 
 const Contact: React.FC = () => {
   const { toast } = useToast();
@@ -20,11 +21,29 @@ const Contact: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSending(true);
-    // Simulate submission
-    await new Promise(r => setTimeout(r, 1000));
-    toast({ title: 'Message Sent!', description: 'Our team will get back to you within 24 hours.' });
-    setForm({ name: '', email: '', company: '', phone: '', interest: '', message: '' });
-    setSending(false);
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const { error } = await supabase.from('website_leads').insert({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        company: form.company.trim() || null,
+        phone: form.phone.trim() || null,
+        interest: form.interest || null,
+        message: form.message.trim(),
+        source_page: 'contact',
+        utm_source: params.get('utm_source') || null,
+        utm_medium: params.get('utm_medium') || null,
+        utm_campaign: params.get('utm_campaign') || null,
+      });
+      if (error) throw error;
+      toast({ title: 'Message Sent!', description: 'Our team will get back to you within 24 hours.' });
+      setForm({ name: '', email: '', company: '', phone: '', interest: '', message: '' });
+    } catch (err) {
+      console.error('Lead submission error:', err);
+      toast({ title: 'Error', description: 'Something went wrong. Please try again.', variant: 'destructive' });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
