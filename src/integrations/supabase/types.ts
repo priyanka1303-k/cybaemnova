@@ -9676,6 +9676,7 @@ export type Database = {
           pod: Database["public"]["Enums"]["business_pod"] | null
           probability: number | null
           stage: string
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -9689,6 +9690,7 @@ export type Database = {
           pod?: Database["public"]["Enums"]["business_pod"] | null
           probability?: number | null
           stage: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -9702,6 +9704,7 @@ export type Database = {
           pod?: Database["public"]["Enums"]["business_pod"] | null
           probability?: number | null
           stage?: string
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -9717,6 +9720,13 @@ export type Database = {
             columns: ["owner_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "founder_pipeline_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -11810,6 +11820,7 @@ export type Database = {
           request_payload: Json | null
           response_payload: Json | null
           status: string
+          tenant_id: string | null
         }
         Insert: {
           action: string
@@ -11823,6 +11834,7 @@ export type Database = {
           request_payload?: Json | null
           response_payload?: Json | null
           status?: string
+          tenant_id?: string | null
         }
         Update: {
           action?: string
@@ -11836,8 +11848,17 @@ export type Database = {
           request_payload?: Json | null
           response_payload?: Json | null
           status?: string
+          tenant_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "integration_sync_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       integrations_master: {
         Row: {
@@ -12140,6 +12161,7 @@ export type Database = {
           marketing_spend: number | null
           metric_date: string
           notes: string | null
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -12149,6 +12171,7 @@ export type Database = {
           marketing_spend?: number | null
           metric_date: string
           notes?: string | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -12158,9 +12181,18 @@ export type Database = {
           marketing_spend?: number | null
           metric_date?: string
           notes?: string | null
+          tenant_id?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "investor_metrics_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       invoice_audit_log: {
         Row: {
@@ -13025,19 +13057,30 @@ export type Database = {
         Row: {
           id: string
           last_assigned_index: number | null
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
           id?: string
           last_assigned_index?: number | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
           id?: string
           last_assigned_index?: number | null
+          tenant_id?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "lead_assignment_tracker_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       lead_assignments: {
         Row: {
@@ -15376,6 +15419,7 @@ export type Database = {
           issued_date: string
           pip_id: string | null
           reason: string
+          tenant_id: string | null
           user_id: string
           warning_type: string
         }
@@ -15387,6 +15431,7 @@ export type Database = {
           issued_date: string
           pip_id?: string | null
           reason: string
+          tenant_id?: string | null
           user_id: string
           warning_type: string
         }
@@ -15398,6 +15443,7 @@ export type Database = {
           issued_date?: string
           pip_id?: string | null
           reason?: string
+          tenant_id?: string | null
           user_id?: string
           warning_type?: string
         }
@@ -15407,6 +15453,13 @@ export type Database = {
             columns: ["pip_id"]
             isOneToOne: false
             referencedRelation: "pip_records"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "performance_warnings_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
           {
@@ -15444,6 +15497,7 @@ export type Database = {
           rule_id: string | null
           slab_achieved: string | null
           target_value: number | null
+          tenant_id: string | null
           updated_at: string | null
           user_id: string
         }
@@ -15465,6 +15519,7 @@ export type Database = {
           rule_id?: string | null
           slab_achieved?: string | null
           target_value?: number | null
+          tenant_id?: string | null
           updated_at?: string | null
           user_id: string
         }
@@ -15486,6 +15541,7 @@ export type Database = {
           rule_id?: string | null
           slab_achieved?: string | null
           target_value?: number | null
+          tenant_id?: string | null
           updated_at?: string | null
           user_id?: string
         }
@@ -15495,6 +15551,13 @@ export type Database = {
             columns: ["rule_id"]
             isOneToOne: false
             referencedRelation: "period_incentive_rules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "period_incentive_records_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -15510,6 +15573,7 @@ export type Database = {
           rule_name: string
           slabs: Json | null
           target_type: string
+          tenant_id: string | null
           updated_at: string | null
         }
         Insert: {
@@ -15522,6 +15586,7 @@ export type Database = {
           rule_name: string
           slabs?: Json | null
           target_type: string
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -15534,9 +15599,18 @@ export type Database = {
           rule_name?: string
           slabs?: Json | null
           target_type?: string
+          tenant_id?: string | null
           updated_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "period_incentive_rules_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       permission_change_logs: {
         Row: {
@@ -15630,6 +15704,7 @@ export type Database = {
           notes: string | null
           start_date: string
           status: Database["public"]["Enums"]["pip_status"] | null
+          tenant_id: string | null
           trigger_reason: string | null
           updated_at: string
           user_id: string
@@ -15647,6 +15722,7 @@ export type Database = {
           notes?: string | null
           start_date: string
           status?: Database["public"]["Enums"]["pip_status"] | null
+          tenant_id?: string | null
           trigger_reason?: string | null
           updated_at?: string
           user_id: string
@@ -15664,11 +15740,19 @@ export type Database = {
           notes?: string | null
           start_date?: string
           status?: Database["public"]["Enums"]["pip_status"] | null
+          tenant_id?: string | null
           trigger_reason?: string | null
           updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "pip_records_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "pip_records_user_id_fkey"
             columns: ["user_id"]
@@ -19238,6 +19322,7 @@ export type Database = {
           reference_mobile: string | null
           reference_name: string | null
           reference_type: string
+          tenant_id: string | null
           total_revenue: number | null
           updated_at: string
         }
@@ -19254,6 +19339,7 @@ export type Database = {
           reference_mobile?: string | null
           reference_name?: string | null
           reference_type: string
+          tenant_id?: string | null
           total_revenue?: number | null
           updated_at?: string
         }
@@ -19270,10 +19356,19 @@ export type Database = {
           reference_mobile?: string | null
           reference_name?: string | null
           reference_type?: string
+          tenant_id?: string | null
           total_revenue?: number | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "reference_tracking_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reference_type_config: {
         Row: {
@@ -20207,6 +20302,7 @@ export type Database = {
           is_active: boolean | null
           joined_at: string | null
           team_id: string
+          tenant_id: string | null
           user_id: string
         }
         Insert: {
@@ -20216,6 +20312,7 @@ export type Database = {
           is_active?: boolean | null
           joined_at?: string | null
           team_id: string
+          tenant_id?: string | null
           user_id: string
         }
         Update: {
@@ -20225,6 +20322,7 @@ export type Database = {
           is_active?: boolean | null
           joined_at?: string | null
           team_id?: string
+          tenant_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -20233,6 +20331,13 @@ export type Database = {
             columns: ["team_id"]
             isOneToOne: false
             referencedRelation: "sales_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_team_members_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -20400,6 +20505,7 @@ export type Database = {
           ip_address: string | null
           metadata: Json | null
           success: boolean | null
+          tenant_id: string | null
           user_agent: string | null
           user_email: string | null
           user_id: string | null
@@ -20413,6 +20519,7 @@ export type Database = {
           ip_address?: string | null
           metadata?: Json | null
           success?: boolean | null
+          tenant_id?: string | null
           user_agent?: string | null
           user_email?: string | null
           user_id?: string | null
@@ -20426,11 +20533,20 @@ export type Database = {
           ip_address?: string | null
           metadata?: Json | null
           success?: boolean | null
+          tenant_id?: string | null
           user_agent?: string | null
           user_email?: string | null
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "security_audit_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       service_performance: {
         Row: {
@@ -20444,6 +20560,7 @@ export type Database = {
           service_id: string
           status_tag: Database["public"]["Enums"]["service_status_tag"] | null
           target_revenue: number | null
+          tenant_id: string | null
           updated_at: string
         }
         Insert: {
@@ -20457,6 +20574,7 @@ export type Database = {
           service_id: string
           status_tag?: Database["public"]["Enums"]["service_status_tag"] | null
           target_revenue?: number | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -20470,6 +20588,7 @@ export type Database = {
           service_id?: string
           status_tag?: Database["public"]["Enums"]["service_status_tag"] | null
           target_revenue?: number | null
+          tenant_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -20492,6 +20611,13 @@ export type Database = {
             columns: ["service_id"]
             isOneToOne: false
             referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_performance_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -22481,6 +22607,7 @@ export type Database = {
           target_type: string
           target_value: number
           team_id: string
+          tenant_id: string | null
           updated_at: string | null
         }
         Insert: {
@@ -22498,6 +22625,7 @@ export type Database = {
           target_type: string
           target_value: number
           team_id: string
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -22515,6 +22643,7 @@ export type Database = {
           target_type?: string
           target_value?: number
           team_id?: string
+          tenant_id?: string | null
           updated_at?: string | null
         }
         Relationships: [
@@ -22523,6 +22652,13 @@ export type Database = {
             columns: ["team_id"]
             isOneToOne: false
             referencedRelation: "sales_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_incentive_rules_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -22534,6 +22670,7 @@ export type Database = {
           distribution_percentage: number
           id: string
           team_record_id: string
+          tenant_id: string | null
           user_id: string
         }
         Insert: {
@@ -22542,6 +22679,7 @@ export type Database = {
           distribution_percentage: number
           id?: string
           team_record_id: string
+          tenant_id?: string | null
           user_id: string
         }
         Update: {
@@ -22550,6 +22688,7 @@ export type Database = {
           distribution_percentage?: number
           id?: string
           team_record_id?: string
+          tenant_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -22558,6 +22697,13 @@ export type Database = {
             columns: ["team_record_id"]
             isOneToOne: false
             referencedRelation: "team_incentive_records"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_member_distributions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -23608,6 +23754,7 @@ export type Database = {
           created_at: string | null
           id: string
           is_internal: boolean | null
+          tenant_id: string | null
           ticket_id: string
         }
         Insert: {
@@ -23617,6 +23764,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_internal?: boolean | null
+          tenant_id?: string | null
           ticket_id: string
         }
         Update: {
@@ -23626,9 +23774,17 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_internal?: boolean | null
+          tenant_id?: string | null
           ticket_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "ticket_comments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "ticket_comments_ticket_id_fkey"
             columns: ["ticket_id"]
@@ -24049,6 +24205,7 @@ export type Database = {
           display_order: number
           id: string
           is_visible: boolean
+          tenant_id: string | null
           updated_at: string
           user_id: string
           widget_key: string
@@ -24059,6 +24216,7 @@ export type Database = {
           display_order?: number
           id?: string
           is_visible?: boolean
+          tenant_id?: string | null
           updated_at?: string
           user_id: string
           widget_key: string
@@ -24069,12 +24227,21 @@ export type Database = {
           display_order?: number
           id?: string
           is_visible?: boolean
+          tenant_id?: string | null
           updated_at?: string
           user_id?: string
           widget_key?: string
           widget_size?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "user_dashboard_widgets_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_incentive_assignments: {
         Row: {
@@ -24580,6 +24747,7 @@ export type Database = {
           id: string
           last_seen_at: string
           status: string
+          tenant_id: string | null
           updated_at: string
           user_id: string
         }
@@ -24587,6 +24755,7 @@ export type Database = {
           id?: string
           last_seen_at?: string
           status?: string
+          tenant_id?: string | null
           updated_at?: string
           user_id: string
         }
@@ -24594,10 +24763,19 @@ export type Database = {
           id?: string
           last_seen_at?: string
           status?: string
+          tenant_id?: string | null
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "user_status_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_theme_preferences: {
         Row: {
@@ -25624,6 +25802,7 @@ export type Database = {
           last_sync_at: string | null
           organization_id: string | null
           refresh_token: string | null
+          tenant_id: string | null
           token_expires_at: string | null
           updated_at: string
         }
@@ -25635,6 +25814,7 @@ export type Database = {
           last_sync_at?: string | null
           organization_id?: string | null
           refresh_token?: string | null
+          tenant_id?: string | null
           token_expires_at?: string | null
           updated_at?: string
         }
@@ -25646,10 +25826,19 @@ export type Database = {
           last_sync_at?: string | null
           organization_id?: string | null
           refresh_token?: string | null
+          tenant_id?: string | null
           token_expires_at?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "zoho_settings_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
