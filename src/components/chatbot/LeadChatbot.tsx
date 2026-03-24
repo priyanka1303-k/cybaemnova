@@ -136,7 +136,7 @@ const LeadChatbot: React.FC = () => {
           className="fixed bottom-6 right-6 z-50 w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-[0_8px_30px_hsl(234,89%,54%,0.35)] hover:shadow-[0_12px_40px_hsl(234,89%,54%,0.5)] hover:scale-105 transition-all duration-300 flex items-center justify-center group"
           aria-label="Open chat"
         >
-          <img src={logoIcon} alt="Chat" className="w-9 h-9 rounded-lg group-hover:scale-110 transition-transform drop-shadow-md" />
+          <Headset className="w-7 h-7 text-primary-foreground group-hover:scale-110 transition-transform drop-shadow-md" />
           {pulse && (
             <>
               <span className="absolute -top-1 -right-1 w-4 h-4 bg-success rounded-full animate-ping" />
