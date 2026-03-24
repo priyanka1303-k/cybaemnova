@@ -48,6 +48,46 @@ export interface ITAlert {
   created_at: string; updated_at: string;
 }
 
+export interface MonitoredDevice {
+  id: string;
+  tenant_id: string;
+  device_name: string;
+  ip_address: string | null;
+  device_type: string;
+  os_type: string | null;
+  client_id: string | null;
+  asset_id: string | null;
+  status: string;
+  monitoring_method: string;
+  api_key: string | null;
+  snmp_community: string | null;
+  snmp_version: string | null;
+  threshold_cpu: number;
+  threshold_ram: number;
+  threshold_disk: number;
+  metrics_enabled: Record<string, boolean>;
+  last_metric_at: string | null;
+  last_cpu: number | null;
+  last_ram: number | null;
+  last_disk: number | null;
+  last_uptime_hours: number | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  client_name?: string;
+}
+
+export interface MonitoringMetric {
+  id: string;
+  device_id: string;
+  cpu_usage: number | null;
+  ram_usage: number | null;
+  disk_usage: number | null;
+  uptime_hours: number | null;
+  recorded_at: string;
+}
+
 export const useServerMonitors = () => {
   const { tenant } = useTenant();
   return useQuery({
@@ -134,5 +174,77 @@ export const useResolveAlert = () => {
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['it-alerts'] }); toast({ title: 'Alert Resolved' }); },
+  });
+};
+
+// ---- Monitored Devices ----
+
+export const useMonitoredDevices = () => {
+  const { tenant } = useTenant();
+  return useQuery({
+    queryKey: ['monitored-devices', tenant?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('monitored_devices')
+        .select('*, clients(business_name)')
+        .is('deleted_at', null)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data || []).map((d: any) => ({
+        ...d,
+        client_name: d.clients?.business_name || null,
+      })) as MonitoredDevice[];
+    },
+    enabled: !!tenant?.id,
+  });
+};
+
+export const useCreateDevice = () => {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const { tenant } = useTenant();
+  return useMutation({
+    mutationFn: async (device: Partial<MonitoredDevice>) => {
+      const apiKey = crypto.randomUUID().replace(/-/g, '').slice(0, 24);
+      const { data, error } = await supabase
+        .from('monitored_devices')
+        .insert({ ...device, tenant_id: tenant!.id, api_key: apiKey, status: 'pending' } as any)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['monitored-devices'] }); toast({ title: 'Device Added' }); },
+    onError: (e) => { toast({ title: 'Error', description: e.message, variant: 'destructive' }); },
+  });
+};
+
+export const useUpdateDevice = () => {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: async ({ id, ...updates }: Partial<MonitoredDevice> & { id: string }) => {
+      const { error } = await supabase.from('monitored_devices').update({ ...updates, updated_at: new Date().toISOString() } as any).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['monitored-devices'] }); toast({ title: 'Device Updated' }); },
+    onError: (e) => { toast({ title: 'Error', description: e.message, variant: 'destructive' }); },
+  });
+};
+
+export const useDeviceMetrics = (deviceId?: string) => {
+  return useQuery({
+    queryKey: ['device-metrics', deviceId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('monitoring_metrics')
+        .select('*')
+        .eq('device_id', deviceId!)
+        .order('recorded_at', { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return data as MonitoringMetric[];
+    },
+    enabled: !!deviceId,
   });
 };
