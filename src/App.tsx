@@ -28,6 +28,8 @@ const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const TermsOfService = lazy(() => import("./pages/public/TermsOfService"));
 const PrivacyPolicy = lazy(() => import("./pages/public/PrivacyPolicy"));
+const CookiePolicy = lazy(() => import("./pages/public/CookiePolicy"));
+const RefundPolicy = lazy(() => import("./pages/public/RefundPolicy"));
 
 // Lazy-loaded app pages
 const Dashboard = lazy(() => import("./pages/Dashboard"));
