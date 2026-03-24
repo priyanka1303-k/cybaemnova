@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2 } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
 import logoIcon from '@/assets/logo-icon.png';
 import { useToast } from '@/hooks/use-toast';
 import { AppRole, ROLE_LABELS } from '@/types/crm';
@@ -17,6 +18,7 @@ import { z } from 'zod';
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
+  agreeTerms: z.literal(true, { errorMap: () => ({ message: 'You must agree to Terms & Privacy Policy' }) }),
 });
 
 const signupSchema = loginSchema.extend({
@@ -29,7 +31,7 @@ const Auth: React.FC = () => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [loginForm, setLoginForm] = useState({ email: '', password: '' });
+  const [loginForm, setLoginForm] = useState({ email: '', password: '', agreeTerms: false });
   const [signupForm, setSignupForm] = useState({ 
     email: '', 
     password: '', 
@@ -157,7 +159,21 @@ const Auth: React.FC = () => {
                   required
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+
+              <div className="flex items-start gap-2 pt-1">
+                <Checkbox
+                  id="agree-terms"
+                  checked={loginForm.agreeTerms}
+                  onCheckedChange={(v) => setLoginForm({ ...loginForm, agreeTerms: v === true })}
+                  className="mt-0.5"
+                />
+                <label htmlFor="agree-terms" className="text-xs text-muted-foreground cursor-pointer leading-tight">
+                  I agree to the <span className="text-primary underline">Terms of Service</span>,{' '}
+                  <span className="text-primary underline">Privacy Policy</span> &amp; DPDP Act
+                </label>
+              </div>
+
+              <Button type="submit" className="w-full" disabled={isSubmitting || !loginForm.agreeTerms}>
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
