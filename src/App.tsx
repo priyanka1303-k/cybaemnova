@@ -37,6 +37,7 @@ import Branches from "./pages/Branches";
 import AuditLogs from "./pages/AuditLogs";
 import Settings from "./pages/Settings";
 import Billing from "./pages/Billing";
+import ManageAddons from "./pages/ManageAddons";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
 import PlatformAdminLogin from "./pages/PlatformAdminLogin";
 import SystemHealth from "./pages/SystemHealth";
