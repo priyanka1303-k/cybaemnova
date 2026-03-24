@@ -243,9 +243,10 @@ export const useTableFilters = (options: UseTableFiltersOptions = {}) => {
       );
     }
 
-    // Apply filters
+    // Apply filters (skip virtual fields prefixed with '_' — handled by caller)
     filtered = filtered.filter(item => {
       return state.filters.every(filter => {
+        if (filter.field.startsWith('_')) return true;
         const itemValue = item[filter.field];
         const filterValue = filter.value;
 
