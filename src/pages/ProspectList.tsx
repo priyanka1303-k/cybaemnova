@@ -73,7 +73,10 @@ const ProspectList: React.FC = () => {
         userMap.set(a.user_id, a.full_name);
       });
     });
-    return Array.from(userMap.entries()).map(([id, name]) => ({ value: id, label: name }));
+    return [
+      { value: '_unassigned', label: 'Unassigned' },
+      ...Array.from(userMap.entries()).map(([id, name]) => ({ value: id, label: name })),
+    ];
   }, [prospects]);
 
   const hasActiveFilters = statusFilter !== 'active' || sourceFilter !== 'all' || 
@@ -142,9 +145,15 @@ const ProspectList: React.FC = () => {
       // Multi-user assignment filter: check both assigned_sales_executive_id and prospect_assignments
       let matchesAssignee = true;
       if (assigneeFilter.length > 0) {
-        const directMatch = prospect.assigned_sales_executive_id && assigneeFilter.includes(prospect.assigned_sales_executive_id);
-        const junctionMatch = (prospect.prospect_assignments || []).some(a => assigneeFilter.includes(a.user_id));
-        matchesAssignee = !!(directMatch || junctionMatch);
+        const wantsUnassigned = assigneeFilter.includes('_unassigned');
+        const userIds = assigneeFilter.filter(v => v !== '_unassigned');
+        const isUnassigned = !prospect.assigned_sales_executive_id && (!prospect.prospect_assignments || prospect.prospect_assignments.length === 0);
+        const directMatch = prospect.assigned_sales_executive_id && userIds.includes(prospect.assigned_sales_executive_id);
+        const junctionMatch = (prospect.prospect_assignments || []).some(a => userIds.includes(a.user_id));
+        matchesAssignee = !!(
+          (wantsUnassigned && isUnassigned) ||
+          (userIds.length > 0 && (directMatch || junctionMatch))
+        );
       }
 
       const matchesServiceCategory = serviceCategoryFilter === 'all' || 
