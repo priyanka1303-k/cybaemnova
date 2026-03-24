@@ -328,8 +328,8 @@ const ITOperations: React.FC = () => {
     );
   }
 
-  // Device Form Fields
-  const DeviceFormFields = () => (
+  // Device Form Fields - rendered as JSX variable (not a component) to preserve input focus
+  const deviceFormFields = (
     <div className="grid gap-3 max-h-[70vh] overflow-y-auto pr-1">
       <div className="grid grid-cols-2 gap-3">
         <div><Label>Device Name *</Label><Input value={form.device_name || ''} onChange={e => setForm(f => ({ ...f, device_name: e.target.value }))} placeholder="prod-web-01" /></div>
@@ -881,7 +881,7 @@ const ITOperations: React.FC = () => {
             ) : (
               <>
                 <DialogHeader><DialogTitle>Add Device</DialogTitle></DialogHeader>
-                <DeviceFormFields />
+                {deviceFormFields}
                 <Button onClick={handleAddDevice} disabled={!form.device_name || createDevice.isPending} className="mt-2">
                   {createDevice.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Plus className="w-4 h-4 mr-1" />} Add Device
                 </Button>
@@ -894,7 +894,7 @@ const ITOperations: React.FC = () => {
         <Dialog open={!!editDevice} onOpenChange={o => { if (!o) { setEditDevice(null); setForm({}); } }}>
           <DialogContent className="max-w-lg">
             <DialogHeader><DialogTitle>Edit Device Configuration</DialogTitle></DialogHeader>
-            <DeviceFormFields />
+            {deviceFormFields}
             <Button onClick={handleUpdateDevice} disabled={updateDevice.isPending} className="mt-2">
               {updateDevice.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Settings className="w-4 h-4 mr-1" />} Update Device
             </Button>
