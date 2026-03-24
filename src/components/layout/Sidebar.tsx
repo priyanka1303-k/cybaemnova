@@ -105,10 +105,10 @@ const navGroups: NavGroup[] = [
     icon: Server,
     section: 'operations',
     items: [
-      { path: '/it-dashboard', label: 'IT Dashboard', icon: Activity, moduleKey: 'settings' },
-      { path: '/assets', label: 'Assets', icon: Package, moduleKey: 'settings' },
-      { path: '/amc', label: 'AMC Contracts', icon: FileText, moduleKey: 'settings' },
-      { path: '/it-operations', label: 'Monitoring', icon: Server, moduleKey: 'settings' },
+      { path: '/it-dashboard', label: 'IT Dashboard', icon: Activity, moduleKey: 'it_assets' },
+      { path: '/assets', label: 'Assets', icon: Package, moduleKey: 'it_assets' },
+      { path: '/amc', label: 'AMC Contracts', icon: FileText, moduleKey: 'it_assets' },
+      { path: '/it-operations', label: 'Monitoring', icon: Server, moduleKey: 'it_assets' },
     ],
   },
   {
@@ -231,12 +231,23 @@ const Sidebar: React.FC = () => {
   const isHRRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'hr_executive');
   const isPurchaseRole = hasAnyRole('purchase_manager', 'purchase_executive', 'admin', 'tenant_admin', 'founder');
   const isMarketingRole = hasAnyRole('digital_marketing', 'marketing_manager', 'admin', 'tenant_admin', 'founder');
+  const isSalesRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'branch_manager', 'lead_partner');
+  const isITRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'delivery', 'delivery_manager', 'project_manager', 'technical_engineer', 'support_itsm', 'operations_manager', 'operations_executive', 'branch_manager', 'sales_manager');
 
   const isItemVisible = (item: NavItem): boolean => {
     if (hasAnyRole('admin', 'tenant_admin', 'founder')) return true;
     if (item.moduleKey === 'hr') return isHRRole;
     if (item.moduleKey === 'purchase') return isPurchaseRole;
     if (item.moduleKey === 'marketing') return isMarketingRole;
+    if (item.moduleKey === 'it_assets') return isITRole;
+    // Sales module keys - restrict to sales roles
+    if (['leads', 'deals', 'calling_tracker', 'targets', 'incentives', 'clients'].includes(item.moduleKey || '')) {
+      // Finance roles can see clients and closures
+      if ((item.moduleKey === 'clients' || item.moduleKey === 'deals') && hasAnyRole('finance', 'finance_manager', 'accounts_executive')) return true;
+      // Support can see clients
+      if (item.moduleKey === 'clients' && hasAnyRole('support_itsm', 'project_manager')) return true;
+      return isSalesRole;
+    }
     if (hasAnyRole('lead_partner') && !hasAnyRole('admin', 'tenant_admin', 'founder')) return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
     if (item.path === '/reports' && hasAnyRole('finance', 'accounts', 'finance_manager', 'accounts_executive')) return true;
     if (item.path === '/reports' && !hasAnyRole('digital_marketing', 'marketing_manager')) return false;
