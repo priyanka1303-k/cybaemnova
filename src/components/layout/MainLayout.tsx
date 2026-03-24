@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Navigate, Link } from 'react-router-dom';
+import { cn } from '@/lib/utils';
+import { Navigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import Sidebar from './Sidebar';
-import { Loader2, AlertTriangle, Clock, User, Keyboard, Sparkles } from 'lucide-react';
+import { Loader2, AlertTriangle, Clock, User, Keyboard, Sparkles, ChevronRight, Search } from 'lucide-react';
 import SubscriptionStatusBanner from '@/components/saas/SubscriptionStatusBanner';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { AIAlertCenter } from '@/components/ai/AIAlertCenter';
@@ -27,6 +28,7 @@ import { VoiceCommandButton } from '@/components/voice/VoiceCommandButton';
 import { DailyActionPlanner } from '@/components/planner/DailyActionPlanner';
 import { MobileQuickActionBar } from '@/components/mobile/MobileQuickActionBar';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { Separator } from '@/components/ui/separator';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -38,11 +40,17 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
   const { helpModalOpen, setHelpModalOpen } = useKeyboardShortcuts();
   const [plannerOpen, setPlannerOpen] = useState(false);
   const isMobile = useIsMobile();
+  const location = useLocation();
 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center animate-pulse">
+            <Search className="w-5 h-5 text-white" />
+          </div>
+          <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+        </div>
       </div>
     );
   }
@@ -58,9 +66,12 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
   if (!isActive) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <div className="text-center p-8">
-          <h1 className="text-2xl font-bold text-destructive mb-2">Account Deactivated</h1>
-          <p className="text-muted-foreground">Your account has been deactivated. Please contact your administrator.</p>
+        <div className="text-center p-8 bg-card rounded-2xl border border-border shadow-lg max-w-md">
+          <div className="w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-4">
+            <AlertTriangle className="w-6 h-6 text-destructive" />
+          </div>
+          <h1 className="text-xl font-bold text-foreground mb-2">Account Deactivated</h1>
+          <p className="text-sm text-muted-foreground">Your account has been deactivated. Please contact your administrator.</p>
         </div>
       </div>
     );
@@ -89,87 +100,122 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
 
   const lifecycleWarning = getLifecycleWarning();
 
+  // Get initials for avatar
+  const getInitials = () => {
+    const email = user?.email || '';
+    return email.substring(0, 2).toUpperCase();
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Sidebar />
-      <main className={`flex flex-col min-h-screen transition-all duration-200 ${isMobile ? 'ml-0' : 'ml-64'}`}>
+      <main className={`flex flex-col min-h-screen transition-all duration-300 ${isMobile ? 'ml-0' : 'ml-[260px]'}`}>
         <SubscriptionStatusBanner />
-        {/* Header */}
-        <div className={`flex-shrink-0 flex items-center justify-between border-b border-border ${isMobile ? 'p-2 pl-14' : 'p-4'}`}>
-          {lifecycleWarning ? (
-            <div className="flex items-center gap-2 min-w-0 flex-1">
-              {lifecycleWarning.icon && <lifecycleWarning.icon className="h-4 w-4 text-warning flex-shrink-0" />}
-              <Badge variant={lifecycleWarning.variant === 'warning' ? 'destructive' : lifecycleWarning.variant} className="truncate text-xs">
-                {lifecycleWarning.message}
-              </Badge>
+        
+        {/* Modern Top Bar */}
+        <header className={cn(
+          'flex-shrink-0 sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border/50',
+          isMobile ? 'px-3 py-2 pl-14' : 'px-6 py-3'
+        )}>
+          <div className="flex items-center justify-between">
+            {/* Left side - Lifecycle warning or spacer */}
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              {lifecycleWarning ? (
+                <div className="flex items-center gap-2">
+                  {lifecycleWarning.icon && <lifecycleWarning.icon className="h-4 w-4 text-warning flex-shrink-0" />}
+                  <Badge variant={lifecycleWarning.variant === 'warning' ? 'destructive' : lifecycleWarning.variant} className="truncate text-xs font-medium">
+                    {lifecycleWarning.message}
+                  </Badge>
+                </div>
+              ) : null}
             </div>
-          ) : (
-            <div />
-          )}
-          <div className="flex items-center gap-1 md:gap-2 flex-shrink-0">
-            <GlobalSearchTrigger />
-            
-            {/* Hide less critical buttons on mobile */}
-            {!isMobile && (
-              <>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setPlannerOpen(true)}>
-                        <Sparkles className="h-4 w-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent><p>AI Daily Planner</p></TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-                
-                <VoiceCommandButton />
-                
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setHelpModalOpen(true)}>
-                        <Keyboard className="h-4 w-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent><p>Keyboard Shortcuts (⌘/)</p></TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </>
-            )}
-            
-            <AIAlertCenter />
-            <NotificationBell />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="rounded-full">
-                  <Avatar className="h-8 w-8">
-                    <AvatarFallback className="text-xs bg-primary text-primary-foreground">
-                      <User className="h-4 w-4" />
-                    </AvatarFallback>
-                  </Avatar>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuLabel>
-                  <div className="text-sm font-medium truncate">{user?.email}</div>
-                  <div className="text-xs text-muted-foreground capitalize">{role?.replace('_', ' ')}</div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link to="/profile" className="cursor-pointer">
-                    <User className="h-4 w-4 mr-2" />
-                    My Profile
-                  </Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+
+            {/* Right side - Actions */}
+            <div className="flex items-center gap-1.5">
+              <GlobalSearchTrigger />
+              
+              {!isMobile && (
+                <>
+                  <TooltipProvider delayDuration={300}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground" onClick={() => setPlannerOpen(true)}>
+                          <Sparkles className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent><p>AI Daily Planner</p></TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                  
+                  <VoiceCommandButton />
+                  
+                  <TooltipProvider delayDuration={300}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground" onClick={() => setHelpModalOpen(true)}>
+                          <Keyboard className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent><p>Keyboard Shortcuts (⌘/)</p></TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </>
+              )}
+              
+              <AIAlertCenter />
+              <NotificationBell />
+
+              <Separator orientation="vertical" className="h-6 mx-1" />
+
+              {/* Profile Menu */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="rounded-lg gap-2 px-2 hover:bg-muted/60">
+                    <Avatar className="h-7 w-7">
+                      <AvatarFallback className="text-[10px] font-semibold bg-gradient-to-br from-primary to-accent text-white">
+                        {getInitials()}
+                      </AvatarFallback>
+                    </Avatar>
+                    {!isMobile && (
+                      <div className="text-left hidden sm:block">
+                        <p className="text-xs font-medium text-foreground truncate max-w-[120px]">{user?.email?.split('@')[0]}</p>
+                        <p className="text-[10px] text-muted-foreground capitalize">{role?.replace('_', ' ')}</p>
+                      </div>
+                    )}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52 rounded-xl">
+                  <DropdownMenuLabel>
+                    <div className="text-sm font-medium truncate">{user?.email}</div>
+                    <div className="text-xs text-muted-foreground capitalize">{role?.replace('_', ' ')}</div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link to="/profile" className="cursor-pointer">
+                      <User className="h-4 w-4 mr-2" />
+                      My Profile
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/settings" className="cursor-pointer">
+                      <Keyboard className="h-4 w-4 mr-2" />
+                      Settings
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
-        </div>
+        </header>
+
         {/* Content */}
-        <div className={`flex-1 overflow-y-auto animate-fade-in ${isMobile ? 'p-3 pb-20' : 'p-4 lg:p-6'}`}>
+        <div className={cn(
+          'flex-1 overflow-y-auto animate-fade-in',
+          isMobile ? 'p-3 pb-20' : 'p-5 lg:p-6'
+        )}>
           {children}
         </div>
+
         <GlobalSearchDialog />
         <KeyboardShortcutsHelp open={helpModalOpen} onOpenChange={setHelpModalOpen} />
         <DailyActionPlanner asSheet isOpen={plannerOpen} onOpenChange={setPlannerOpen} />
