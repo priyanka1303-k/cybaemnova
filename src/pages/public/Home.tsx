@@ -532,7 +532,7 @@ const Home: React.FC = () => {
             <Button size="lg" className="w-full sm:w-auto bg-white text-[hsl(234,47%,10%)] hover:bg-white/90 font-semibold text-base px-8 shadow-lg" asChild>
               <Link to="/register">Start Free Trial <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </Button>
-            <Button size="lg" variant="outline" className="w-full sm:w-auto border-white/30 text-white hover:bg-white/10 text-base px-8" asChild>
+            <Button size="lg" variant="outline" className="w-full sm:w-auto text-white font-semibold text-base px-8 border-0 shadow-lg shadow-purple-500/30 hover:shadow-xl hover:shadow-purple-500/40 hover:-translate-y-0.5 transition-all duration-300" style={{ background: 'linear-gradient(135deg, #6366f1, #7c3aed)' }} asChild>
               <Link to="/contact">Book a Demo</Link>
             </Button>
           </div>
