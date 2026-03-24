@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import SuperAdminSidebar from './SuperAdminSidebar';
 import { Loader2 } from 'lucide-react';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface SuperAdminLayoutProps {
   children: React.ReactNode;
@@ -10,6 +11,7 @@ interface SuperAdminLayoutProps {
 
 const SuperAdminLayout: React.FC<SuperAdminLayoutProps> = ({ children }) => {
   const { user, role, loading } = useAuth();
+  const isMobile = useIsMobile();
 
   if (loading) {
     return (
@@ -30,8 +32,8 @@ const SuperAdminLayout: React.FC<SuperAdminLayoutProps> = ({ children }) => {
   return (
     <div className="min-h-screen bg-background">
       <SuperAdminSidebar />
-      <main className="ml-64 min-h-screen">
-        <div className="p-6 lg:p-8 animate-fade-in">
+      <main className={`min-h-screen transition-all duration-200 ${isMobile ? 'ml-0' : 'ml-64'}`}>
+        <div className={`animate-fade-in ${isMobile ? 'p-3 pt-14' : 'p-6 lg:p-8'}`}>
           {children}
         </div>
       </main>
