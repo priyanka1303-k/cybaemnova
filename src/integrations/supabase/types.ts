@@ -19889,15 +19889,23 @@ export type Database = {
           current_version: number | null
           custom_logo_url: string | null
           deliverables: string | null
+          delivery_timeline: string | null
+          discount_amount: number | null
           executive_summary: string | null
           id: string
+          installation_scope: string | null
           lead_id: string | null
+          line_items: Json | null
           proposal_number: string
           quotation_id: string | null
           scope_of_services: string | null
           sent_at: string | null
           sent_via: string | null
           status: string | null
+          subtotal: number | null
+          tax_amount: number | null
+          tax_mode: string | null
+          tax_rate: number | null
           tenant_id: string | null
           terms_and_next_steps: string | null
           timeline: string | null
@@ -19905,6 +19913,7 @@ export type Database = {
           updated_at: string | null
           use_company_branding: boolean | null
           valid_till: string | null
+          warranty_details: string | null
           why_us: string | null
         }
         Insert: {
@@ -19926,15 +19935,23 @@ export type Database = {
           current_version?: number | null
           custom_logo_url?: string | null
           deliverables?: string | null
+          delivery_timeline?: string | null
+          discount_amount?: number | null
           executive_summary?: string | null
           id?: string
+          installation_scope?: string | null
           lead_id?: string | null
+          line_items?: Json | null
           proposal_number: string
           quotation_id?: string | null
           scope_of_services?: string | null
           sent_at?: string | null
           sent_via?: string | null
           status?: string | null
+          subtotal?: number | null
+          tax_amount?: number | null
+          tax_mode?: string | null
+          tax_rate?: number | null
           tenant_id?: string | null
           terms_and_next_steps?: string | null
           timeline?: string | null
@@ -19942,6 +19959,7 @@ export type Database = {
           updated_at?: string | null
           use_company_branding?: boolean | null
           valid_till?: string | null
+          warranty_details?: string | null
           why_us?: string | null
         }
         Update: {
@@ -19963,15 +19981,23 @@ export type Database = {
           current_version?: number | null
           custom_logo_url?: string | null
           deliverables?: string | null
+          delivery_timeline?: string | null
+          discount_amount?: number | null
           executive_summary?: string | null
           id?: string
+          installation_scope?: string | null
           lead_id?: string | null
+          line_items?: Json | null
           proposal_number?: string
           quotation_id?: string | null
           scope_of_services?: string | null
           sent_at?: string | null
           sent_via?: string | null
           status?: string | null
+          subtotal?: number | null
+          tax_amount?: number | null
+          tax_mode?: string | null
+          tax_rate?: number | null
           tenant_id?: string | null
           terms_and_next_steps?: string | null
           timeline?: string | null
@@ -19979,6 +20005,7 @@ export type Database = {
           updated_at?: string | null
           use_company_branding?: boolean | null
           valid_till?: string | null
+          warranty_details?: string | null
           why_us?: string | null
         }
         Relationships: [
