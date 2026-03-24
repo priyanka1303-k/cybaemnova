@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Menu, X } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import { useState } from 'react';
+import LeadChatbot from '@/components/chatbot/LeadChatbot';
 
 const NAV_LINKS = [
   { label: 'Home', path: '/' },
@@ -137,6 +138,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
           </div>
         </div>
       </footer>
+      <LeadChatbot />
     </div>
   );
 };
