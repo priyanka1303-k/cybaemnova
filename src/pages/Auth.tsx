@@ -158,7 +158,21 @@ const Auth: React.FC = () => {
                   required
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+
+              <div className="flex items-start gap-2 pt-1">
+                <Checkbox
+                  id="agree-terms"
+                  checked={loginForm.agreeTerms}
+                  onCheckedChange={(v) => setLoginForm({ ...loginForm, agreeTerms: v === true })}
+                  className="mt-0.5"
+                />
+                <label htmlFor="agree-terms" className="text-xs text-muted-foreground cursor-pointer leading-tight">
+                  I agree to the <span className="text-primary underline">Terms of Service</span>,{' '}
+                  <span className="text-primary underline">Privacy Policy</span> &amp; DPDP Act
+                </label>
+              </div>
+
+              <Button type="submit" className="w-full" disabled={isSubmitting || !loginForm.agreeTerms}>
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
