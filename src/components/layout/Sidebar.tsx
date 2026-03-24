@@ -194,7 +194,7 @@ const Sidebar: React.FC = () => {
   const { role, roles: authRoles, signOut, user } = useAuth();
   const { roles, moduleAccess, hasModuleAccess, isLoading } = useAccessControl();
   const { hasAIProspectingAccess, hasAIResearchAccess, isLoading: aiAccessLoading } = useAIAccessControl();
-  const { hasAddon, loading: addonsLoading } = useFeatureAccess();
+  const { hasModuleAccess: hasPlanModuleAccess } = useFeatureAccess();
   const isMobile = useIsMobile();
   const [mobileOpen, setMobileOpen] = useState(false);
 
