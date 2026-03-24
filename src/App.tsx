@@ -44,6 +44,7 @@ import GoLiveChecklist from "./pages/GoLiveChecklist";
 import SASubscriptions from "./pages/super-admin/SASubscriptions";
 import SAPricingConfig from "./pages/super-admin/SAPricingConfig";
 import SAPlansManager from "./pages/super-admin/SAPlansManager";
+import SAModuleManager from "./pages/super-admin/SAModuleManager";
 import SATenantOverrides from "./pages/super-admin/SATenantOverrides";
 import SAPlatformSettings from "./pages/super-admin/SAPlatformSettings";
 import SAErrorLogs from "./pages/super-admin/SAErrorLogs";
