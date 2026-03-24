@@ -118,6 +118,7 @@ const ITAssetsDashboard = lazy(() => import("./pages/ITAssetsDashboard"));
 const DeliveryManagement = lazy(() => import("./pages/DeliveryManagement"));
 
 // Eagerly loaded global components
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 import ChatPanel from "./components/chat/ChatPanel";
 import OfflineStatusIndicator from "./components/common/OfflineStatusIndicator";
 import TrialBanner from "./components/saas/TrialBanner";
