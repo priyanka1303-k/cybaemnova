@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Globe, Loader2, ArrowRight } from 'lucide-react';
+import { Loader2, ArrowRight } from 'lucide-react';
+import logoIcon from '@/assets/logo-icon.png';
 import { useToast } from '@/hooks/use-toast';
 
 const ClientLogin = () => {
@@ -63,9 +64,7 @@ const ClientLogin = () => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 p-4">
       <Card className="w-full max-w-md shadow-xl">
         <CardHeader className="text-center pb-2">
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-primary flex items-center justify-center mb-4">
-            <Globe className="h-8 w-8 text-primary-foreground" />
-          </div>
+           <img src={logoIcon} alt="Cybaem Tech" className="w-16 h-16 mx-auto mb-4" />
           <CardTitle className="text-2xl">Client Portal</CardTitle>
           <CardDescription>
             {step === 'identifier' 

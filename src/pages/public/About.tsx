@@ -4,13 +4,14 @@ import PublicLayout from '@/components/layout/PublicLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowRight, Target, Lightbulb, Heart, Globe } from 'lucide-react';
+import { ArrowRight, Target, Lightbulb, Heart } from 'lucide-react';
+import logoIcon from '@/assets/logo-icon.png';
 
 const VALUES = [
   { icon: Target, title: 'Customer Obsession', desc: 'Every feature is built from real customer pain points. We listen, build, and iterate relentlessly.' },
   { icon: Lightbulb, title: 'Innovation First', desc: 'AI-powered intelligence in every workflow — not as an afterthought, but as the foundation.' },
   { icon: Heart, title: 'Simplicity', desc: 'Powerful doesn\'t mean complicated. Clean interfaces that teams actually want to use.' },
-  { icon: Globe, title: 'Global Mindset', desc: 'Multi-currency, multi-country support built for teams operating across borders.' },
+  { icon: () => <img src={logoIcon} alt="" className="h-6 w-6" />, title: 'Global Mindset', desc: 'Multi-currency, multi-country support built for teams operating across borders.' },
 ];
 
 const About: React.FC = () => {

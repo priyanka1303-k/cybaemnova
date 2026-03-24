@@ -5,7 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Globe, Loader2, Building2, CheckCircle2 } from 'lucide-react';
+import { Loader2, Building2, CheckCircle2 } from 'lucide-react';
+import logoIcon from '@/assets/logo-icon.png';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { z } from 'zod';
@@ -94,9 +95,7 @@ const SaaSRegister: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center p-4">
       <div className="w-full max-w-lg animate-fade-in">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary mb-4">
-            <Globe className="w-8 h-8 text-primary-foreground" />
-          </div>
+           <img src={logoIcon} alt="Cybaem Tech" className="w-16 h-16 mb-4 mx-auto" />
           <h1 className="text-2xl font-bold text-foreground">Cybaem Nova</h1>
           <p className="text-muted-foreground mt-1">Start your 7-day free trial</p>
         </div>

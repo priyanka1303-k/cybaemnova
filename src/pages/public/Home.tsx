@@ -18,6 +18,7 @@ import {
 import { CORE_PLAN, ADDON_DEFINITIONS, calculateMonthlyTotal, YEARLY_DISCOUNT_PERCENT } from '@/lib/addonDefinitions';
 import productDashboard from '@/assets/product-dashboard.png';
 import productItops from '@/assets/product-itops.png';
+import logoIcon from '@/assets/logo-icon.png';
 
 const ADDON_ICONS: Record<string, React.ElementType> = {
   sales: TrendingUp, marketing: Megaphone, delivery: Truck,
@@ -206,8 +207,8 @@ const Home: React.FC = () => {
           <AnimateOnScroll className="max-w-3xl mx-auto mb-10">
             <div className="rounded-2xl bg-gradient-to-r from-primary/10 via-accent/5 to-primary/10 border border-primary/20 p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center shadow-lg">
-                  <Globe className="h-6 w-6 text-primary-foreground" />
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg">
+                  <img src={logoIcon} alt="Cybaem Tech" className="w-12 h-12" />
                 </div>
                 <div>
                   <h3 className="font-bold text-lg">Core CRM</h3>
@@ -401,8 +402,8 @@ const Home: React.FC = () => {
 
                 <div className="rounded-xl bg-primary/5 border border-primary/20 p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
-                      <Globe className="h-5 w-5 text-primary-foreground" />
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center">
+                      <img src={logoIcon} alt="Cybaem Tech" className="w-10 h-10" />
                     </div>
                     <div>
                       <p className="font-semibold text-sm">Core CRM</p>
