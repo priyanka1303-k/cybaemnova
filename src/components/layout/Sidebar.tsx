@@ -5,9 +5,9 @@ import {
   LogOut, Globe, MessageSquare, Plug, BarChart3, Building2, FileText, RefreshCw,
   Settings, PhoneCall, Link2, ClipboardList, UserCircle, CheckSquare,
   FolderOpen, Headphones, Brain, Zap, CreditCard, FolderKanban, Timer,
-  ChevronDown, Menu, X, Shield, Megaphone, UserPlus, Briefcase, ClipboardCheck, Contact,
+  ChevronDown, ChevronRight, Menu, X, Shield, Megaphone, UserPlus, Briefcase, ClipboardCheck, Contact,
   ShoppingCart, Package, Store, Workflow, Bell, PieChart, Server, Wifi, HardDrive, Activity, QrCode,
-  type LucideIcon
+  Layers, Cog, type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAccessControl } from '@/hooks/useAccessControl';
@@ -16,9 +16,11 @@ import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { cn } from '@/lib/utils';
 import ModeSwitcher from './ModeSwitcher';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface NavItem {
   path: string;
@@ -30,6 +32,7 @@ interface NavItem {
 interface NavGroup {
   label: string;
   icon: LucideIcon;
+  section?: string;
   items: NavItem[];
 }
 
@@ -37,6 +40,7 @@ const navGroups: NavGroup[] = [
   {
     label: 'Sales',
     icon: TrendingUp,
+    section: 'core',
     items: [
       { path: '/prospect-intelligence', label: 'Prospects Hub', icon: Brain, moduleKey: 'calling_tracker' },
       { path: '/calling', label: 'Calling Tracker', icon: PhoneCall, moduleKey: 'calling_tracker' },
@@ -55,22 +59,24 @@ const navGroups: NavGroup[] = [
   {
     label: 'Marketing',
     icon: Megaphone,
+    section: 'core',
     items: [
-      { path: '/marketing', label: 'Marketing Dashboard', icon: BarChart3, moduleKey: 'marketing' },
+      { path: '/marketing', label: 'Dashboard', icon: BarChart3, moduleKey: 'marketing' },
       { path: '/marketing/campaigns', label: 'Campaigns', icon: FolderKanban, moduleKey: 'marketing' },
       { path: '/marketing/leads', label: 'Marketing Leads', icon: Users, moduleKey: 'marketing' },
       { path: '/marketing/lead-scoring', label: 'Lead Scoring', icon: Zap, moduleKey: 'marketing' },
       { path: '/marketing/lead-nurturing', label: 'Lead Nurturing', icon: Workflow, moduleKey: 'marketing' },
       { path: '/marketing/lead-sources', label: 'Lead Sources', icon: Globe, moduleKey: 'marketing' },
-      { path: '/marketing/tasks', label: 'Marketing Tasks', icon: CheckSquare, moduleKey: 'marketing' },
+      { path: '/marketing/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'marketing' },
       { path: '/marketing/time-tracking', label: 'Time Tracking', icon: Clock, moduleKey: 'marketing' },
-      { path: '/marketing/analytics', label: 'Campaign Analytics', icon: PieChart, moduleKey: 'marketing' },
+      { path: '/marketing/analytics', label: 'Analytics', icon: PieChart, moduleKey: 'marketing' },
       { path: '/marketing/reports', label: 'Reports', icon: BarChart3, moduleKey: 'marketing' },
     ],
   },
   {
     label: 'Delivery',
     icon: FolderKanban,
+    section: 'core',
     items: [
       { path: '/delivery-management', label: 'Delivery Hub', icon: Zap, moduleKey: 'delivery' },
       { path: '/projects', label: 'Projects', icon: FolderKanban, moduleKey: 'delivery' },
@@ -83,6 +89,7 @@ const navGroups: NavGroup[] = [
   {
     label: 'Purchase',
     icon: ShoppingCart,
+    section: 'operations',
     items: [
       { path: '/purchase', label: 'Dashboard', icon: BarChart3, moduleKey: 'purchase' },
       { path: '/purchase/requests', label: 'Requests', icon: FileText, moduleKey: 'purchase' },
@@ -95,6 +102,7 @@ const navGroups: NavGroup[] = [
   {
     label: 'IT & Assets',
     icon: Server,
+    section: 'operations',
     items: [
       { path: '/it-dashboard', label: 'IT Dashboard', icon: Activity, moduleKey: 'settings' },
       { path: '/assets', label: 'Assets', icon: Package, moduleKey: 'settings' },
@@ -103,24 +111,9 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: 'My Tasks',
-    icon: CheckSquare,
-    items: [
-      { path: '/my-tasks', label: 'My Tasks', icon: CheckSquare, moduleKey: 'dashboard' },
-      { path: '/notifications', label: 'Notifications', icon: Bell, moduleKey: 'dashboard' },
-    ],
-  },
-  {
-    label: 'Time Tracker',
-    icon: Timer,
-    items: [
-      { path: '/my-time-tracker', label: 'My Time Tracker', icon: Clock, moduleKey: 'dashboard' },
-      { path: '/time-tracking', label: 'Master Time Tracker', icon: Timer, moduleKey: 'dashboard' },
-    ],
-  },
-  {
     label: 'HR & People',
     icon: UserPlus,
+    section: 'people',
     items: [
       { path: '/hr', label: 'HR Dashboard', icon: BarChart3, moduleKey: 'hr' },
       { path: '/hr/openings', label: 'Job Openings', icon: Briefcase, moduleKey: 'hr' },
@@ -134,8 +127,27 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
+    label: 'My Tasks',
+    icon: CheckSquare,
+    section: 'people',
+    items: [
+      { path: '/my-tasks', label: 'My Tasks', icon: CheckSquare, moduleKey: 'dashboard' },
+      { path: '/notifications', label: 'Notifications', icon: Bell, moduleKey: 'dashboard' },
+    ],
+  },
+  {
+    label: 'Time Tracker',
+    icon: Timer,
+    section: 'people',
+    items: [
+      { path: '/my-time-tracker', label: 'My Time', icon: Clock, moduleKey: 'dashboard' },
+      { path: '/time-tracking', label: 'Master Tracker', icon: Timer, moduleKey: 'dashboard' },
+    ],
+  },
+  {
     label: 'Intelligence',
     icon: Brain,
+    section: 'intelligence',
     items: [
       { path: '/ai-research', label: 'AI Research', icon: Brain, moduleKey: 'ai_insights' },
       { path: '/ai-prospects', label: 'AI Prospects', icon: TrendingUp, moduleKey: 'ai_insights' },
@@ -145,23 +157,32 @@ const navGroups: NavGroup[] = [
   },
   {
     label: 'Administration',
-    icon: Settings,
+    icon: Cog,
+    section: 'admin',
     items: [
       { path: '/team-directory', label: 'Team Directory', icon: Users, moduleKey: 'dashboard' },
       { path: '/branches', label: 'Branches', icon: Building2, moduleKey: 'settings' },
       { path: '/templates', label: 'Templates', icon: MessageSquare, moduleKey: 'settings' },
-      { path: '/integration-center', label: 'Integration Center', icon: Plug, moduleKey: 'integrations' },
+      { path: '/integration-center', label: 'Integrations', icon: Plug, moduleKey: 'integrations' },
       { path: '/automations', label: 'Automations', icon: Zap, moduleKey: 'settings' },
       { path: '/access-governance', label: 'Access Governance', icon: Shield, moduleKey: 'settings' },
       { path: '/audit-logs', label: 'Audit Logs', icon: FileText, moduleKey: 'audit_logs' },
       { path: '/support', label: 'Support', icon: Headphones, moduleKey: 'settings' },
       { path: '/settings', label: 'Settings', icon: Settings, moduleKey: 'settings' },
       { path: '/billing', label: 'Billing', icon: CreditCard, moduleKey: 'settings' },
-      { path: '/billing/addons', label: 'Manage Add-ons', icon: Package, moduleKey: 'settings' },
+      { path: '/billing/addons', label: 'Add-ons', icon: Package, moduleKey: 'settings' },
       { path: '/billing/recurring', label: 'Recurring Billing', icon: RefreshCw, moduleKey: 'settings' },
     ],
   },
 ];
+
+const sectionLabels: Record<string, string> = {
+  core: 'CORE',
+  operations: 'OPERATIONS',
+  people: 'PEOPLE',
+  intelligence: 'INTELLIGENCE',
+  admin: 'ADMIN',
+};
 
 const allNavItems: NavItem[] = navGroups.flatMap(g => g.items);
 
@@ -197,10 +218,10 @@ const Sidebar: React.FC = () => {
   const { hasModuleAccess: hasPlanModuleAccess } = useFeatureAccess();
   const isMobile = useIsMobile();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   const isActive = (path: string) => location.pathname === path || (path !== '/hr' && location.pathname.startsWith(path + '/')) || (path.startsWith('/hr') && location.pathname === path);
 
-  // Helper: check if any of the user's roles (primary + secondary) matches
   const hasAnyRole = (...checkRoles: string[]) => {
     const allUserRoles = authRoles.length > 0 ? authRoles : (role ? [role] : []);
     return checkRoles.some(r => allUserRoles.includes(r as any));
@@ -212,30 +233,23 @@ const Sidebar: React.FC = () => {
 
   const isItemVisible = (item: NavItem): boolean => {
     if (hasAnyRole('admin', 'tenant_admin', 'founder')) return true;
-    // HR module access
     if (item.moduleKey === 'hr') return isHRRole;
-    // Purchase module access
     if (item.moduleKey === 'purchase') return isPurchaseRole;
-    // Marketing module access
     if (item.moduleKey === 'marketing') return isMarketingRole;
     if (hasAnyRole('lead_partner') && !hasAnyRole('admin', 'tenant_admin', 'founder')) return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
-    // Finance roles can see reports and financial modules
     if (item.path === '/reports' && hasAnyRole('finance', 'accounts', 'finance_manager', 'accounts_executive')) return true;
     if (item.path === '/reports' && !hasAnyRole('digital_marketing', 'marketing_manager')) return false;
-    // Clients page visible to finance, support, project_manager
     if (item.path === '/clients' && !hasAnyRole('finance', 'finance_manager', 'accounts_executive', 'support_itsm', 'project_manager', 'digital_marketing', 'marketing_manager')) return false;
     if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();
     if (item.path === '/ai-prospects') return !aiAccessLoading && hasAIProspectingAccess();
     if (item.moduleKey && hasPlanModuleAccess(item.moduleKey)) return true;
     if (isLoading || !roles.length || !moduleAccess.length) {
-      // Merge default paths from ALL user roles (primary + secondary)
       const allUserRoles = authRoles.length > 0 ? authRoles : (role ? [role] : ['sales_executive']);
       const mergedPaths = new Set<string>();
       allUserRoles.forEach(r => {
         const paths = defaultNavByRole[r] || [];
         paths.forEach(p => mergedPaths.add(p));
       });
-      // Fallback to primary role if no merged paths found
       if (mergedPaths.size === 0) {
         (defaultNavByRole[role || 'sales_executive'] || defaultNavByRole.sales_executive).forEach(p => mergedPaths.add(p));
       }
@@ -273,98 +287,194 @@ const Sidebar: React.FC = () => {
     if (isMobile) setMobileOpen(false);
   };
 
+  // Group nav groups by section
+  const sections = Object.entries(sectionLabels).map(([key, label]) => ({
+    key,
+    label,
+    groups: navGroups.filter(g => g.section === key),
+  })).filter(s => s.groups.some(g => g.items.some(isItemVisible)));
+
   const sidebarContent = (
     <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="px-5 py-4 border-b border-sidebar-border">
-        <div className="flex items-center gap-2.5 mb-3">
-          <div className="w-8 h-8 rounded-lg bg-sidebar-primary flex items-center justify-center">
-            <Globe className="w-4 h-4 text-sidebar-primary-foreground" />
+      {/* Brand */}
+      <div className="flex-shrink-0 px-4 pt-5 pb-4">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-md shadow-primary/20">
+            <Layers className="w-4.5 h-4.5 text-white" />
           </div>
-          <div>
-            <h1 className="text-sm font-bold text-sidebar-foreground leading-tight">Cybaem Nova</h1>
-            <p className="text-[10px] text-sidebar-foreground/50">AI-Powered Business Operating System</p>
-          </div>
+          {!collapsed && (
+            <div className="flex-1 min-w-0">
+              <h1 className="text-sm font-bold text-sidebar-foreground leading-none tracking-tight">Cybaem Nova</h1>
+              <p className="text-[10px] text-sidebar-foreground/40 mt-0.5 font-medium">Business OS</p>
+            </div>
+          )}
         </div>
-        {role === 'admin' && <ModeSwitcher />}
+        {!collapsed && role === 'admin' && (
+          <div className="mt-3">
+            <ModeSwitcher />
+          </div>
+        )}
       </div>
 
-      {/* Dashboard link */}
-      <div className="px-3 pt-3 pb-1">
+      {/* Dashboard */}
+      <div className="px-3 pb-1">
         <Link
           to="/dashboard"
           onClick={handleNavClick}
-          className={cn('sidebar-link', isActive('/dashboard') && 'sidebar-link-active')}
+          className={cn(
+            'sidebar-link',
+            isActive('/dashboard') && 'sidebar-link-active'
+          )}
         >
-          <LayoutDashboard className="w-4 h-4" />
-          <span className="text-sm font-medium">Dashboard</span>
+          <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
+          {!collapsed && <span>Dashboard</span>}
         </Link>
       </div>
 
-      {/* Navigation */}
-        <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto">
-          {navGroups.map(group => {
-            const visibleItems = group.items.filter(isItemVisible);
-            if (visibleItems.length === 0) return null;
-            const isOpen = openGroups.has(group.label);
-            const hasActiveChild = visibleItems.some(i => isActive(i.path));
+      {/* Scrollable Navigation */}
+      <ScrollArea className="flex-1 px-3">
+        <nav className="py-1 space-y-4">
+          {sections.map(section => {
+            const visibleGroups = section.groups.filter(g => g.items.some(isItemVisible));
+            if (visibleGroups.length === 0) return null;
 
             return (
-              <Collapsible key={group.label} open={isOpen} onOpenChange={() => toggleGroup(group.label)}>
-                <CollapsibleTrigger className={cn(
-                  'flex items-center justify-between w-full px-3 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors',
-                  hasActiveChild ? 'text-sidebar-primary' : 'text-sidebar-foreground/50 hover:text-sidebar-foreground/80'
-                )}>
-                  <div className="flex items-center gap-2">
-                    <group.icon className="w-3.5 h-3.5" />
-                    <span>{group.label}</span>
+              <div key={section.key}>
+                {/* Section label */}
+                {!collapsed && (
+                  <div className="px-3 mb-1">
+                    <span className="text-[10px] font-bold text-sidebar-foreground/30 uppercase tracking-[0.12em]">
+                      {section.label}
+                    </span>
                   </div>
-                  <ChevronDown className={cn('w-3 h-3 transition-transform duration-200', isOpen && 'rotate-180')} />
-                </CollapsibleTrigger>
-                <CollapsibleContent className="space-y-0.5 pb-1">
-                  {visibleItems.map(item => (
-                    <Link
-                      key={item.path}
-                      to={item.path}
-                      onClick={handleNavClick}
-                      className={cn('sidebar-link pl-8 py-1.5 text-sm', isActive(item.path) && 'sidebar-link-active')}
-                    >
-                      <item.icon className="w-4 h-4" />
-                      <span className="font-medium">{item.label}</span>
-                    </Link>
-                  ))}
-                </CollapsibleContent>
-              </Collapsible>
+                )}
+                {collapsed && <div className="h-px bg-sidebar-border mx-2 my-1" />}
+
+                <div className="space-y-0.5">
+                  {visibleGroups.map(group => {
+                    const visibleItems = group.items.filter(isItemVisible);
+                    if (visibleItems.length === 0) return null;
+                    const isOpen = openGroups.has(group.label);
+                    const hasActiveChild = visibleItems.some(i => isActive(i.path));
+
+                    if (collapsed) {
+                      return (
+                        <TooltipProvider key={group.label} delayDuration={0}>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <button
+                                onClick={() => toggleGroup(group.label)}
+                                className={cn(
+                                  'w-full flex items-center justify-center py-2 rounded-lg transition-colors',
+                                  hasActiveChild ? 'text-sidebar-primary bg-sidebar-primary/10' : 'text-sidebar-foreground/40 hover:text-sidebar-foreground/70 hover:bg-sidebar-accent/40'
+                                )}
+                              >
+                                <group.icon className="w-4 h-4" />
+                              </button>
+                            </TooltipTrigger>
+                            <TooltipContent side="right" className="font-medium">
+                              {group.label}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      );
+                    }
+
+                    return (
+                      <Collapsible key={group.label} open={isOpen} onOpenChange={() => toggleGroup(group.label)}>
+                        <CollapsibleTrigger className={cn(
+                          'sidebar-group-trigger',
+                          hasActiveChild ? 'text-sidebar-primary' : 'text-sidebar-foreground/40 hover:text-sidebar-foreground/60'
+                        )}>
+                          <div className="flex items-center gap-2">
+                            <group.icon className="w-3.5 h-3.5" />
+                            <span>{group.label}</span>
+                          </div>
+                          <ChevronRight className={cn('w-3 h-3 transition-transform duration-200', isOpen && 'rotate-90')} />
+                        </CollapsibleTrigger>
+                        <CollapsibleContent className="space-y-0.5 mt-0.5">
+                          {visibleItems.map(item => (
+                            <Link
+                              key={item.path}
+                              to={item.path}
+                              onClick={handleNavClick}
+                              className={cn(
+                                'sidebar-link pl-9 py-1.5',
+                                isActive(item.path) && 'sidebar-link-active'
+                              )}
+                            >
+                              <item.icon className="w-3.5 h-3.5 flex-shrink-0" />
+                              <span className="truncate">{item.label}</span>
+                            </Link>
+                          ))}
+                        </CollapsibleContent>
+                      </Collapsible>
+                    );
+                  })}
+                </div>
+              </div>
             );
           })}
         </nav>
+      </ScrollArea>
 
       {/* Footer */}
-      <div className="px-3 py-3 border-t border-sidebar-border">
-        <Link to="/profile" onClick={handleNavClick} className={cn('sidebar-link mb-1', isActive('/profile') && 'sidebar-link-active')}>
-          <UserCircle className="w-4 h-4" />
-          <span className="text-sm font-medium">My Profile</span>
-        </Link>
-        <div className="px-3 mb-2">
-          <p className="text-[11px] text-sidebar-foreground/50 truncate">{user?.email}</p>
-          <p className="text-[11px] text-sidebar-primary capitalize">{role?.replace('_', ' ')}</p>
-        </div>
-        <button onClick={signOut} className="sidebar-link w-full text-sidebar-foreground/50 hover:text-destructive text-sm">
-          <LogOut className="w-4 h-4" />
-          <span className="font-medium">Sign Out</span>
-        </button>
+      <div className="flex-shrink-0 px-3 py-3 border-t border-sidebar-border/50">
+        {!collapsed ? (
+          <>
+            <Link
+              to="/profile"
+              onClick={handleNavClick}
+              className={cn('sidebar-link mb-1', isActive('/profile') && 'sidebar-link-active')}
+            >
+              <UserCircle className="w-4 h-4 flex-shrink-0" />
+              <span>My Profile</span>
+            </Link>
+            <div className="px-3 mb-2">
+              <p className="text-[11px] text-sidebar-foreground/40 truncate">{user?.email}</p>
+              <p className="text-[11px] text-sidebar-primary/80 capitalize font-medium">{role?.replace('_', ' ')}</p>
+            </div>
+            <button onClick={signOut} className="sidebar-link w-full text-sidebar-foreground/40 hover:text-destructive">
+              <LogOut className="w-4 h-4 flex-shrink-0" />
+              <span>Sign Out</span>
+            </button>
+          </>
+        ) : (
+          <div className="flex flex-col items-center gap-1">
+            <TooltipProvider delayDuration={0}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Link to="/profile" className="p-2 rounded-lg text-sidebar-foreground/40 hover:text-sidebar-foreground hover:bg-sidebar-accent/40">
+                    <UserCircle className="w-4 h-4" />
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent side="right">Profile</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            <TooltipProvider delayDuration={0}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button onClick={signOut} className="p-2 rounded-lg text-sidebar-foreground/40 hover:text-destructive hover:bg-sidebar-accent/40">
+                    <LogOut className="w-4 h-4" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right">Sign Out</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
+        )}
       </div>
     </div>
   );
 
-  // Mobile: Sheet-based sidebar
+  // Mobile: Sheet
   if (isMobile) {
     return (
       <>
         <Button
           variant="ghost"
           size="icon"
-          className="fixed top-3 left-3 z-50 h-10 w-10 md:hidden bg-background/80 backdrop-blur-sm shadow-sm border border-border"
+          className="fixed top-3 left-3 z-50 h-10 w-10 md:hidden bg-background/90 backdrop-blur-sm shadow-sm border border-border/50 rounded-xl"
           onClick={() => setMobileOpen(true)}
         >
           <Menu className="h-5 w-5" />
@@ -378,9 +488,19 @@ const Sidebar: React.FC = () => {
     );
   }
 
-  // Desktop: Fixed sidebar
+  // Desktop: Fixed sidebar with collapse
   return (
-    <aside className="sidebar-container fixed left-0 top-0 h-screen w-64 bg-sidebar flex flex-col z-50 transition-colors duration-200">
+    <aside className={cn(
+      'sidebar-container fixed left-0 top-0 h-screen bg-sidebar flex flex-col z-50 transition-all duration-300 border-r border-sidebar-border/30',
+      collapsed ? 'w-16' : 'w-[260px]'
+    )}>
+      {/* Collapse toggle */}
+      <button
+        onClick={() => setCollapsed(!collapsed)}
+        className="absolute -right-3 top-7 z-50 w-6 h-6 rounded-full bg-card border border-border shadow-sm flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-card transition-all"
+      >
+        <ChevronRight className={cn('w-3 h-3 transition-transform', collapsed ? '' : 'rotate-180')} />
+      </button>
       {sidebarContent}
     </aside>
   );
