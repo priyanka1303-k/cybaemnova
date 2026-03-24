@@ -232,7 +232,7 @@ const Sidebar: React.FC = () => {
   const isPurchaseRole = hasAnyRole('purchase_manager', 'purchase_executive', 'admin', 'tenant_admin', 'founder');
   const isMarketingRole = hasAnyRole('digital_marketing', 'marketing_manager', 'admin', 'tenant_admin', 'founder');
   const isSalesRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'branch_manager', 'lead_partner');
-  const isITRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'delivery', 'delivery_manager', 'project_manager', 'technical_engineer', 'support_itsm', 'operations_manager', 'operations_executive', 'branch_manager', 'sales_manager');
+  const isITRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'support_itsm');
 
   const isItemVisible = (item: NavItem): boolean => {
     if (hasAnyRole('admin', 'tenant_admin', 'founder')) return true;
