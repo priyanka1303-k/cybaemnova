@@ -41,6 +41,10 @@ export const useFeatureAccess = () => {
   const hasAddon = useCallback((addonKey: string): boolean => {
     if (!tenant) return false;
 
+    // Free plan: grant full access to all modules
+    const currentPlan = tenant.plan || tenant.status;
+    if (currentPlan === 'free' || currentPlan === 'trial') return true;
+
     // During trial, check if addon is trial-included
     if (isTrial) {
       const def = ADDON_DEFINITIONS.find(a => a.key === addonKey);
