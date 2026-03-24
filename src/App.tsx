@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { GlobalSearchProvider } from "@/contexts/GlobalSearchContext";
 import { TenantProvider } from "@/contexts/TenantContext";
 import ConsentGate from "@/components/auth/ConsentGate";
+import CookieConsentBanner from "@/components/compliance/CookieConsentBanner";
 
 // Public pages
 import Home from "./pages/public/Home";
