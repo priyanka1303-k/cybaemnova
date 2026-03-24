@@ -18,7 +18,7 @@ serve(async (req) => {
     );
 
     const body = await req.json();
-    const { device_id, api_key, cpu, ram, disk, uptime_hours, extra_metrics } = body;
+    const { device_id, api_key, cpu, ram, disk, uptime_hours, extra_metrics, command_results } = body;
 
     if (!device_id) {
       return new Response(JSON.stringify({ error: 'device_id required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -37,16 +37,34 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: 'Invalid device_id or api_key' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
-    // Insert metric
-    await supabase.from('monitoring_metrics').insert({
-      device_id: device.id,
-      tenant_id: device.tenant_id,
-      cpu_usage: cpu ?? null,
-      ram_usage: ram ?? null,
-      disk_usage: disk ?? null,
-      uptime_hours: uptime_hours ?? null,
-      extra_metrics: extra_metrics ?? null,
-    });
+    // Process command results if agent is reporting back
+    if (command_results && Array.isArray(command_results)) {
+      for (const result of command_results) {
+        if (result.command_id) {
+          await supabase.from('remote_commands').update({
+            status: result.exit_code === 0 ? 'completed' : 'failed',
+            output: result.output || null,
+            exit_code: result.exit_code ?? null,
+            error_message: result.error_message || null,
+            executed_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          }).eq('id', result.command_id).eq('device_id', device.id);
+        }
+      }
+    }
+
+    // Insert metric (only if metrics are provided)
+    if (cpu != null || ram != null || disk != null) {
+      await supabase.from('monitoring_metrics').insert({
+        device_id: device.id,
+        tenant_id: device.tenant_id,
+        cpu_usage: cpu ?? null,
+        ram_usage: ram ?? null,
+        disk_usage: disk ?? null,
+        uptime_hours: uptime_hours ?? null,
+        extra_metrics: extra_metrics ?? null,
+      });
+    }
 
     // Update device last metrics
     await supabase.from('monitored_devices').update({
@@ -85,7 +103,30 @@ serve(async (req) => {
       });
     }
 
-    return new Response(JSON.stringify({ success: true, alerts_generated: alerts.length }), {
+    // Fetch pending commands for this device
+    const { data: pendingCommands } = await supabase
+      .from('remote_commands')
+      .select('id, command, command_type, timeout_seconds')
+      .eq('device_id', device.id)
+      .eq('status', 'pending')
+      .order('created_at', { ascending: true })
+      .limit(10);
+
+    // Mark fetched commands as 'sent'
+    if (pendingCommands && pendingCommands.length > 0) {
+      const cmdIds = pendingCommands.map(c => c.id);
+      await supabase.from('remote_commands').update({
+        status: 'sent',
+        fetched_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      }).in('id', cmdIds);
+    }
+
+    return new Response(JSON.stringify({
+      success: true,
+      alerts_generated: alerts.length,
+      commands: pendingCommands || [],
+    }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
