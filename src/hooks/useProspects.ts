@@ -307,12 +307,23 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       }
 
       // RLS handles security at the DB level. Client-side filtering provides UX scope.
+      // For 'my' scope, we first get junction-assigned prospect IDs, then combine
+      let junctionProspectIds: string[] = [];
       if (effectiveScope === 'my' && user?.id) {
-        // lead_partner: only their own submitted prospects
+        const { data: assignments } = await supabase
+          .from('prospect_assignments')
+          .select('prospect_id')
+          .eq('user_id', user.id);
+        junctionProspectIds = (assignments || []).map(a => a.prospect_id);
+      }
+
+      if (effectiveScope === 'my' && user?.id) {
         if (role === 'lead_partner') {
           query = query.eq('created_by_user_id', user.id);
+        } else if (junctionProspectIds.length > 0) {
+          // Include directly assigned, created by, or junction-assigned
+          query = query.or(`assigned_sales_executive_id.eq.${user.id},created_by_user_id.eq.${user.id},id.in.(${junctionProspectIds.join(',')})`);
         } else {
-          // Sales exec and other restricted roles: assigned or created
           query = query.or(`assigned_sales_executive_id.eq.${user.id},created_by_user_id.eq.${user.id}`);
         }
       }
