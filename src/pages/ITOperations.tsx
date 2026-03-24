@@ -139,6 +139,7 @@ const ITOperations: React.FC = () => {
   const [showCreateTicket, setShowCreateTicket] = useState(false);
   const [ticketForm, setTicketForm] = useState<Record<string, any>>({});
   const [createdDevice, setCreatedDevice] = useState<any>(null);
+  const [agentDevice, setAgentDevice] = useState<string | null>(null);
 
   const { data: deviceMetrics } = useDeviceMetrics(selectedDevice?.id);
 
@@ -432,6 +433,7 @@ const ITOperations: React.FC = () => {
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="flex-wrap h-auto gap-1">
             <TabsTrigger value="devices" className="text-xs"><Monitor className="w-3 h-3 mr-1" />Devices</TabsTrigger>
+            <TabsTrigger value="agent-setup" className="text-xs"><Terminal className="w-3 h-3 mr-1" />Agent Setup</TabsTrigger>
             <TabsTrigger value="discovery" className="text-xs"><Search className="w-3 h-3 mr-1" />Discovery</TabsTrigger>
             <TabsTrigger value="tickets" className="text-xs"><Ticket className="w-3 h-3 mr-1" />Tickets{openTickets.length > 0 && <Badge variant="secondary" className="ml-1 text-[9px] h-4 px-1">{openTickets.length}</Badge>}</TabsTrigger>
             <TabsTrigger value="servers" className="text-xs"><Server className="w-3 h-3 mr-1" />Servers</TabsTrigger>
@@ -495,6 +497,60 @@ const ITOperations: React.FC = () => {
                 })}
               </div>
             )}
+          </TabsContent>
+
+          {/* Agent Setup Tab */}
+          <TabsContent value="agent-setup">
+            <div className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm flex items-center gap-2"><Terminal className="w-4 h-4" /> Agent Setup & Downloads</CardTitle>
+                  <CardDescription className="text-xs">
+                    Download and install monitoring agents on your devices. Select a device below to view its setup instructions.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {!devices?.length ? (
+                    <div className="text-center py-8">
+                      <Monitor className="w-10 h-10 mx-auto text-muted-foreground mb-2" />
+                      <p className="text-sm text-muted-foreground mb-3">No devices onboarded yet. Add a device first to get agent setup instructions.</p>
+                      <Button size="sm" onClick={() => { setShowAddDevice(true); setForm({}); }}><Plus className="w-4 h-4 mr-1" /> Add Device</Button>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div>
+                        <Label className="text-xs">Select Device</Label>
+                        <Select value={agentDevice || ''} onValueChange={setAgentDevice}>
+                          <SelectTrigger><SelectValue placeholder="Choose a device..." /></SelectTrigger>
+                          <SelectContent>
+                            {devices.map(d => (
+                              <SelectItem key={d.id} value={d.id}>
+                                {d.device_name} ({d.ip_address || 'No IP'}) — {d.status}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      {agentDevice && (() => {
+                        const d = devices.find(dev => dev.id === agentDevice);
+                        if (!d) return null;
+                        return (
+                          <AgentSetupPanel
+                            deviceId={d.id}
+                            deviceName={d.device_name}
+                            apiKey={d.api_key}
+                            ipAddress={d.ip_address}
+                            lastMetricAt={d.last_metric_at}
+                            status={d.status}
+                            agentVersion={(d as any).agent_version}
+                          />
+                        );
+                      })()}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* Discovery Tab */}
