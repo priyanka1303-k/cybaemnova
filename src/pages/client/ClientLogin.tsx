@@ -64,7 +64,7 @@ const ClientLogin = () => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 p-4">
       <Card className="w-full max-w-md shadow-xl">
         <CardHeader className="text-center pb-2">
-           <img src={logoIcon} alt="Cybaem Tech" className="w-16 h-16 mx-auto mb-4" />
+           <a href="/"><img src={logoIcon} alt="Cybaem Tech" className="w-16 h-16 mx-auto mb-4 cursor-pointer" /></a>
           <CardTitle className="text-2xl">Client Portal</CardTitle>
           <CardDescription>
             {step === 'identifier' 

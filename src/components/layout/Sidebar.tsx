@@ -299,7 +299,7 @@ const Sidebar: React.FC = () => {
     <div className="flex flex-col h-full">
       {/* Brand */}
       <div className="flex-shrink-0 px-4 pt-5 pb-4">
-        <div className="flex items-center gap-3">
+        <Link to="/" className="flex items-center gap-3">
           <img src={logoIcon} alt="Cybaem Tech" className="w-9 h-9 object-contain" />
           {!collapsed && (
             <div className="flex-1 min-w-0">
@@ -307,7 +307,7 @@ const Sidebar: React.FC = () => {
               <p className="text-[10px] text-sidebar-foreground/40 mt-0.5 font-medium">Business OS</p>
             </div>
           )}
-        </div>
+        </Link>
         {!collapsed && role === 'admin' && (
           <div className="mt-3">
             <ModeSwitcher />
