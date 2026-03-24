@@ -97,10 +97,10 @@ const ClientContactCard: React.FC<{ clientId: string }> = ({ clientId }) => {
       <CardContent className="px-3 pb-3 space-y-1">
         <p className="text-sm font-medium">{client.business_name}</p>
         {client.contact_person && <p className="text-xs text-muted-foreground">{client.contact_person}</p>}
-        {client.phone && (
+        {client.mobile && (
           <p className="text-xs flex items-center gap-1">
             <Phone className="h-3 w-3 text-muted-foreground" />
-            <a href={`tel:${client.phone}`} className="text-primary hover:underline">{client.phone}</a>
+            <a href={`tel:${client.mobile}`} className="text-primary hover:underline">{client.mobile}</a>
           </p>
         )}
         {client.email && (
