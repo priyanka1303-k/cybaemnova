@@ -73,6 +73,18 @@ const TEMPLATE_DEFAULTS: Record<string, { name: string; sections: Record<string,
       'Terms & Conditions': 'Payment Terms:\n- 50% advance upon contract signing\n- 50% within 30 days of service commencement\n- AMC payments: Quarterly / Half-yearly / Annual options\n\nContract Duration:\n- Minimum contract period: 12 months\n- Auto-renewal with 30-day prior notice for termination\n\nSupport Coverage:\n- Standard: Monday to Saturday, 9 AM – 7 PM\n- Extended: 24/7 for critical infrastructure (at additional cost)\n\nExclusions:\n- Hardware procurement costs (quoted separately)\n- Third-party software licensing fees\n- Structured cabling & physical infrastructure modifications\n- Damage due to power surges, natural disasters, or misuse\n\nProposal Validity:\n- This proposal is valid for 30 days from the date of issue',
     },
   },
+  hardware: {
+    name: 'Hardware & IT Infrastructure Proposal',
+    sections: {
+      'Executive Summary': 'We are pleased to submit this proposal for the supply, installation, and configuration of IT hardware and infrastructure as per your requirements.\n\nThis proposal covers end-to-end hardware procurement, deployment, and post-installation support to ensure a seamless technology upgrade for your organization.',
+      'Hardware Items': '(Use the Hardware Items tab to add itemized pricing with quantities and unit prices)',
+      'Scope of Work': '• Hardware procurement & delivery\n• Installation & configuration\n• Network setup & cabling\n• Data migration from existing systems\n• Testing & commissioning\n• User training & handover',
+      'Delivery Timeline': 'Week 1: Order placement & procurement\nWeek 2: Delivery & inventory verification\nWeek 3: Installation & configuration\nWeek 4: Testing, training & handover',
+      'Warranty & Support': '• Standard manufacturer warranty on all hardware\n• 1-year onsite support included\n• Extended warranty options available\n• Replacement SLA: 24–48 hours for critical components',
+      'Installation Scope': '• Physical installation of all hardware\n• OS installation & configuration\n• Network integration & IP configuration\n• Peripheral setup (printers, scanners, etc.)\n• Security hardening & antivirus deployment',
+      'Terms & Conditions': 'Payment Terms:\n- 50% advance on order confirmation\n- 40% on delivery & installation\n- 10% after testing & handover\n\nValidity: 15 days from date of proposal\n\nExclusions:\n- Electrical wiring & power points\n- Furniture & physical workspace modifications\n- Third-party software licenses (unless specified)',
+    },
+  },
 };
 
 const ProposalBuilder: React.FC = () => {
