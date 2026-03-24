@@ -2893,6 +2893,82 @@ export type Database = {
           },
         ]
       }
+      amc_renewals: {
+        Row: {
+          assigned_to: string | null
+          client_id: string | null
+          created_at: string | null
+          id: string
+          new_contract_id: string | null
+          notes: string | null
+          original_contract_id: string
+          proposed_end_date: string | null
+          proposed_start_date: string | null
+          proposed_value: number | null
+          renewal_type: string
+          renewed_at: string | null
+          status: string
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          assigned_to?: string | null
+          client_id?: string | null
+          created_at?: string | null
+          id?: string
+          new_contract_id?: string | null
+          notes?: string | null
+          original_contract_id: string
+          proposed_end_date?: string | null
+          proposed_start_date?: string | null
+          proposed_value?: number | null
+          renewal_type?: string
+          renewed_at?: string | null
+          status?: string
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          client_id?: string | null
+          created_at?: string | null
+          id?: string
+          new_contract_id?: string | null
+          notes?: string | null
+          original_contract_id?: string
+          proposed_end_date?: string | null
+          proposed_start_date?: string | null
+          proposed_value?: number | null
+          renewal_type?: string
+          renewed_at?: string | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "amc_renewals_new_contract_id_fkey"
+            columns: ["new_contract_id"]
+            isOneToOne: false
+            referencedRelation: "amc_contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "amc_renewals_original_contract_id_fkey"
+            columns: ["original_contract_id"]
+            isOneToOne: false
+            referencedRelation: "amc_contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "amc_renewals_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       amc_service_visits: {
         Row: {
           actions_taken: string | null
