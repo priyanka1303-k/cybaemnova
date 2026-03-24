@@ -432,6 +432,7 @@ const ITOperations: React.FC = () => {
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="flex-wrap h-auto gap-1">
             <TabsTrigger value="devices" className="text-xs"><Monitor className="w-3 h-3 mr-1" />Devices</TabsTrigger>
+            <TabsTrigger value="agent-setup" className="text-xs"><Terminal className="w-3 h-3 mr-1" />Agent Setup</TabsTrigger>
             <TabsTrigger value="discovery" className="text-xs"><Search className="w-3 h-3 mr-1" />Discovery</TabsTrigger>
             <TabsTrigger value="tickets" className="text-xs"><Ticket className="w-3 h-3 mr-1" />Tickets{openTickets.length > 0 && <Badge variant="secondary" className="ml-1 text-[9px] h-4 px-1">{openTickets.length}</Badge>}</TabsTrigger>
             <TabsTrigger value="servers" className="text-xs"><Server className="w-3 h-3 mr-1" />Servers</TabsTrigger>
