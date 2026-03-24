@@ -57,6 +57,8 @@ const Home: React.FC = () => {
 
   return (
     <PublicLayout>
+      <SoftwareAppJsonLd />
+      <FaqJsonLd />
       {/* ═══════════════ 1. HERO ═══════════════ */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[hsl(234,47%,8%)] via-[hsl(234,40%,12%)] to-[hsl(262,40%,16%)] text-white">
         <div className="absolute inset-0 pointer-events-none">
