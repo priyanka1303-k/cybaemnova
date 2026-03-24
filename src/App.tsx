@@ -157,6 +157,8 @@ const App = () => (
                     <Route path="/register" element={<SaaSRegister />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
+                    <Route path="/terms-of-service" element={<TermsOfService />} />
+                    <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 
                     {/* App routes */}
                     <Route path="/dashboard" element={<Dashboard />} />
