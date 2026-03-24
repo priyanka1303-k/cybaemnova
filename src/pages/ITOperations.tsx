@@ -813,6 +813,7 @@ const ITOperations: React.FC = () => {
                   ipAddress={createdDevice.ip_address}
                   lastMetricAt={null}
                   status="pending"
+                  agentVersion={null}
                   compact
                 />
                 <Button variant="outline" onClick={() => { setShowAddDevice(false); setCreatedDevice(null); }}>
