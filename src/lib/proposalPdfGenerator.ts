@@ -1,7 +1,6 @@
 import { format } from 'date-fns';
 
 export interface ProposalPdfConfig {
-  // Company details
   companyName: string;
   companyLogo?: string | null;
   companyAddress?: string;
@@ -9,33 +8,28 @@ export interface ProposalPdfConfig {
   companyEmail?: string;
   companyWebsite?: string;
   companyGst?: string;
-
-  // Proposal meta
   proposalNumber: number;
   proposalTitle: string;
   createdAt: string;
   currency: string;
   amount: number;
   status: string;
-
-  // Tax fields
   taxMode?: 'exclusive' | 'inclusive';
   taxRate?: number;
   taxAmount?: number;
   subtotal?: number;
-
-  // Client details
+  discountAmount?: number;
   clientName?: string;
   clientCompany?: string;
   clientEmail?: string;
   clientPhone?: string;
   clientAddress?: string;
-
-  // Sections content
   sections: Record<string, string>;
-
-  // Branding
   primaryColor?: string;
+  lineItems?: Array<{ sr_no: number; item_name: string; description: string; quantity: number; unit_price: number; total_price: number }>;
+  deliveryTimeline?: string;
+  warrantyDetails?: string;
+  installationScope?: string;
 }
 
 const getCurrencySymbol = (currency: string): string => {
