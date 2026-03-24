@@ -318,6 +318,7 @@ const ITOperations: React.FC = () => {
             ipAddress={d.ip_address}
             lastMetricAt={d.last_metric_at}
             status={d.status}
+            agentVersion={(d as any).agent_version}
           />
         </div>
       </MainLayout>
