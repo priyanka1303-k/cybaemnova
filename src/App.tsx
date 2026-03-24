@@ -167,6 +167,7 @@ const App = () => (
                     <Route path="/super-admin/audit-logs" element={<SAAuditLogs />} />
                     <Route path="/super-admin/settings" element={<SAPlatformSettings />} />
                     <Route path="/super-admin/plans" element={<SAPlansManager />} />
+                    <Route path="/super-admin/modules" element={<SAModuleManager />} />
                     <Route path="/system-health" element={<SystemHealth />} />
                     <Route path="/go-live" element={<GoLiveChecklist />} />
                     <Route path="/calling" element={<DailyCallingTracker />} />
