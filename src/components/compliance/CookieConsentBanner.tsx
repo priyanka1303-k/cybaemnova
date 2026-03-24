@@ -82,7 +82,8 @@ const CookieConsentBanner = () => {
               <h3 className="font-semibold text-foreground text-sm">Cookie & Privacy Settings</h3>
               <p className="text-xs text-muted-foreground mt-1">
                 We use cookies to improve your experience. Under India's DPDP Act, we require your
-                consent before enabling non-essential cookies.
+                consent before enabling non-essential cookies.{' '}
+                <a href="/cookie-policy" className="text-primary underline">Learn more</a>
               </p>
             </div>
           </div>
