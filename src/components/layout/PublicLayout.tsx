@@ -24,9 +24,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="max-w-7xl mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-primary">
-              <Globe className="w-5 h-5 text-primary-foreground" />
-            </div>
+            <Logo variant="icon" iconSize="w-9 h-9" />
             <span className="font-bold text-lg tracking-tight">Cybaem Nova</span>
           </Link>
 
