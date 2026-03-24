@@ -88,6 +88,7 @@ import Documents from "./pages/Documents";
 import Support from "./pages/Support";
 import MyProfile from "./pages/MyProfile";
 import PrivacyDashboardPage from "@/pages/PrivacyDashboard";
+import ComplianceDashboard from "./pages/ComplianceDashboard";
 import TeamDirectory from "./pages/TeamDirectory";
 import Automations from "./pages/Automations";
 import Reports from "./pages/Reports";
@@ -200,6 +201,7 @@ const App = () => (
                     <Route path="/support" element={<Support />} />
                     <Route path="/profile" element={<MyProfile />} />
                     <Route path="/privacy" element={<PrivacyDashboardPage />} />
+                    <Route path="/compliance" element={<ComplianceDashboard />} />
                     <Route path="/team-directory" element={<TeamDirectory />} />
                      <Route path="/automations" element={<Automations />} />
                      <Route path="/sales/forecasting" element={<SalesForecasting />} />
