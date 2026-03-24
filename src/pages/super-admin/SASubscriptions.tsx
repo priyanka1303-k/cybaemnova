@@ -146,13 +146,38 @@ const SASubscriptions: React.FC = () => {
     if (!editSubDialog) return;
     setProcessing(true);
     try {
-      await callApi({
-        action: 'update_subscription', tenant_id: editSubDialog.id,
-        plan_name: subForm.plan_name || undefined,
-        billing_interval: subForm.billing_interval || undefined,
-        discount_percent: subForm.discount_percent ? Number(subForm.discount_percent) : undefined,
-        price_per_user: subForm.price_per_user ? Number(subForm.price_per_user) : undefined,
-      });
+      // Update tenant plan field directly so it reflects immediately
+      const planToSet = (subForm.plan_name || editSubDialog.plan) as any;
+      const isFreeOrTrial = planToSet === 'free' || planToSet === 'trial';
+      await supabase.from('tenants').update({
+        plan: planToSet,
+        status: isFreeOrTrial ? (planToSet === 'free' ? 'active' : 'trial') : 'active' as any,
+        is_read_only: false,
+      }).eq('id', editSubDialog.id);
+
+      // Also update the subscription record
+      const sub = getSubForTenant(editSubDialog.id);
+      if (sub) {
+        await supabase.from('tenant_subscriptions').update({
+          plan_name: (subForm.plan_name || sub.plan_name) as any,
+          billing_interval: (subForm.billing_interval || sub.billing_interval) as any,
+          discount_percent: subForm.discount_percent ? Number(subForm.discount_percent) : sub.discount_percent,
+          price_per_user: subForm.price_per_user ? Number(subForm.price_per_user) : sub.price_per_user,
+          is_active: true,
+        }).eq('id', sub.id);
+      } else {
+        // Create subscription record if none exists
+        await supabase.from('tenant_subscriptions').insert({
+          tenant_id: editSubDialog.id,
+          plan_name: subForm.plan_name || 'free',
+          billing_interval: subForm.billing_interval || 'monthly',
+          price_per_user: subForm.price_per_user ? Number(subForm.price_per_user) : 0,
+          discount_percent: subForm.discount_percent ? Number(subForm.discount_percent) : 0,
+          active_users: memberCounts[editSubDialog.id] || 1,
+          is_active: true,
+        } as any);
+      }
+
       toast({ title: 'Subscription updated' });
       setEditSubDialog(null);
       fetchData();
