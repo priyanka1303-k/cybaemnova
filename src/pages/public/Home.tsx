@@ -11,9 +11,10 @@ import {
   Monitor, Bell, Wrench, Clock, Users, Zap, Globe, Package,
   HeartPulse, Cpu, ShoppingCart, Megaphone, Truck, UserCheck,
   Timer, Sparkles, Check, ChevronRight, Play, Server, Activity,
-  AlertTriangle, CalendarCheck, ArrowDownRight
+  AlertTriangle, CalendarCheck, ArrowDownRight, CheckCircle
 } from 'lucide-react';
 import { CORE_PLAN, ADDON_DEFINITIONS, calculateMonthlyTotal, YEARLY_DISCOUNT_PERCENT } from '@/lib/addonDefinitions';
+import productDashboard from '@/assets/product-dashboard.png';
 
 const ADDON_ICONS: Record<string, React.ElementType> = {
   sales: TrendingUp,
