@@ -498,6 +498,60 @@ const ITOperations: React.FC = () => {
             )}
           </TabsContent>
 
+          {/* Agent Setup Tab */}
+          <TabsContent value="agent-setup">
+            <div className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm flex items-center gap-2"><Terminal className="w-4 h-4" /> Agent Setup & Downloads</CardTitle>
+                  <CardDescription className="text-xs">
+                    Download and install monitoring agents on your devices. Select a device below to view its setup instructions.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {!devices?.length ? (
+                    <div className="text-center py-8">
+                      <Monitor className="w-10 h-10 mx-auto text-muted-foreground mb-2" />
+                      <p className="text-sm text-muted-foreground mb-3">No devices onboarded yet. Add a device first to get agent setup instructions.</p>
+                      <Button size="sm" onClick={() => { setShowAddDevice(true); setForm({}); }}><Plus className="w-4 h-4 mr-1" /> Add Device</Button>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div>
+                        <Label className="text-xs">Select Device</Label>
+                        <Select value={agentDevice || ''} onValueChange={setAgentDevice}>
+                          <SelectTrigger><SelectValue placeholder="Choose a device..." /></SelectTrigger>
+                          <SelectContent>
+                            {devices.map(d => (
+                              <SelectItem key={d.id} value={d.id}>
+                                {d.device_name} ({d.ip_address || 'No IP'}) — {d.status}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      {agentDevice && (() => {
+                        const d = devices.find(dev => dev.id === agentDevice);
+                        if (!d) return null;
+                        return (
+                          <AgentSetupPanel
+                            deviceId={d.id}
+                            deviceName={d.device_name}
+                            apiKey={d.api_key}
+                            ipAddress={d.ip_address}
+                            lastMetricAt={d.last_metric_at}
+                            status={d.status}
+                            agentVersion={(d as any).agent_version}
+                          />
+                        );
+                      })()}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
           {/* Discovery Tab */}
           <TabsContent value="discovery" className="space-y-4">
             <Card>
