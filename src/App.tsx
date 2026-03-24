@@ -118,6 +118,7 @@ const ITAssetsDashboard = lazy(() => import("./pages/ITAssetsDashboard"));
 const DeliveryManagement = lazy(() => import("./pages/DeliveryManagement"));
 
 // Eagerly loaded global components
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 import ChatPanel from "./components/chat/ChatPanel";
 import OfflineStatusIndicator from "./components/common/OfflineStatusIndicator";
 import TrialBanner from "./components/saas/TrialBanner";
@@ -164,116 +165,118 @@ const App = () => (
                     <Route path="/cookie-policy" element={<CookiePolicy />} />
                     <Route path="/refund-policy" element={<RefundPolicy />} />
 
-                    {/* App routes */}
-                    <Route path="/dashboard" element={<Dashboard />} />
-                    <Route path="/leads" element={<Leads />} />
-                    <Route path="/closures" element={<Closures />} />
-                    <Route path="/delivery" element={<Delivery />} />
-                    <Route path="/performance" element={<Performance />} />
-                    <Route path="/incentives" element={<Incentives />} />
-                    <Route path="/templates" element={<Templates />} />
-                    <Route path="/integrations" element={<Integrations />} />
-                    <Route path="/integration-center" element={<IntegrationCenter />} />
-                    <Route path="/investor" element={<InvestorDashboard />} />
-                    <Route path="/branches" element={<Branches />} />
-                    <Route path="/audit-logs" element={<AuditLogs />} />
-                    <Route path="/settings" element={<Settings />} />
-                    <Route path="/billing" element={<Billing />} />
-                    <Route path="/billing/addons" element={<ManageAddons />} />
-                    <Route path="/subscription" element={<TenantSubscriptionDashboard />} />
+                    {/* App routes — protected by role/module access */}
+                    <Route path="/dashboard" element={<ProtectedRoute path="/dashboard"><Dashboard /></ProtectedRoute>} />
+                    <Route path="/leads" element={<ProtectedRoute path="/leads"><Leads /></ProtectedRoute>} />
+                    <Route path="/closures" element={<ProtectedRoute path="/closures"><Closures /></ProtectedRoute>} />
+                    <Route path="/delivery" element={<ProtectedRoute path="/delivery"><Delivery /></ProtectedRoute>} />
+                    <Route path="/performance" element={<ProtectedRoute path="/performance"><Performance /></ProtectedRoute>} />
+                    <Route path="/incentives" element={<ProtectedRoute path="/incentives"><Incentives /></ProtectedRoute>} />
+                    <Route path="/templates" element={<ProtectedRoute path="/templates"><Templates /></ProtectedRoute>} />
+                    <Route path="/integrations" element={<ProtectedRoute path="/integrations"><Integrations /></ProtectedRoute>} />
+                    <Route path="/integration-center" element={<ProtectedRoute path="/integration-center"><IntegrationCenter /></ProtectedRoute>} />
+                    <Route path="/investor" element={<ProtectedRoute path="/investor"><InvestorDashboard /></ProtectedRoute>} />
+                    <Route path="/branches" element={<ProtectedRoute path="/branches"><Branches /></ProtectedRoute>} />
+                    <Route path="/audit-logs" element={<ProtectedRoute path="/audit-logs"><AuditLogs /></ProtectedRoute>} />
+                    <Route path="/settings" element={<ProtectedRoute path="/settings"><Settings /></ProtectedRoute>} />
+                    <Route path="/billing" element={<ProtectedRoute path="/billing"><Billing /></ProtectedRoute>} />
+                    <Route path="/billing/addons" element={<ProtectedRoute path="/billing/addons"><ManageAddons /></ProtectedRoute>} />
+                    <Route path="/subscription" element={<ProtectedRoute path="/subscription"><TenantSubscriptionDashboard /></ProtectedRoute>} />
+
                     {/* Super Admin / Platform routes */}
                     <Route path="/platform-admin" element={<PlatformAdminLogin />} />
-                    <Route path="/super-admin" element={<SuperAdminDashboard />} />
-                    <Route path="/super-admin/tenant-admins" element={<SATenantAdmins />} />
-                    <Route path="/super-admin/subscriptions" element={<SASubscriptions />} />
-                    <Route path="/super-admin/pricing" element={<SAPricingConfig />} />
-                    <Route path="/super-admin/overrides" element={<SATenantOverrides />} />
-                    <Route path="/super-admin/system-health" element={<SASystemHealth />} />
-                    <Route path="/super-admin/error-logs" element={<SAErrorLogs />} />
-                    <Route path="/super-admin/email" element={<SAEmailPlatform />} />
-                    <Route path="/super-admin/go-live" element={<GoLiveChecklist />} />
-                    <Route path="/super-admin/audit" element={<SASystemAudit />} />
-                    <Route path="/super-admin/audit-logs" element={<SAAuditLogs />} />
-                    <Route path="/super-admin/settings" element={<SAPlatformSettings />} />
-                    <Route path="/super-admin/plans" element={<SAPlansManager />} />
-                    <Route path="/super-admin/modules" element={<SAModuleManager />} />
-                    <Route path="/system-health" element={<SystemHealth />} />
-                    <Route path="/go-live" element={<GoLiveChecklist />} />
-                    <Route path="/calling" element={<DailyCallingTracker />} />
-                    <Route path="/prospects" element={<ProspectIntelligence />} />
-                    <Route path="/clients" element={<Clients />} />
-                    <Route path="/lead-integrations" element={<LeadIntegrations />} />
-                    <Route path="/ai-prospects" element={<AIProspects />} />
-                     <Route path="/ai-research" element={<AIResearch />} />
-                     <Route path="/prospect-intelligence" element={<ProspectIntelligence />} />
-                     <Route path="/prospect-intelligence/:id" element={<ProspectDetail />} />
-                     <Route path="/prospects/:id" element={<ProspectDetailPage />} />
-                     <Route path="/prospect-analytics" element={<ProspectAnalytics />} />
-                    <Route path="/tasks" element={<Tasks />} />
-                     <Route path="/sales/tasks" element={<SalesTasks />} />
-                     <Route path="/sales/quotation-workflow" element={<QuotationWorkflowDashboard />} />
-                    <Route path="/my-tasks" element={<MyTasks />} />
-                    <Route path="/tasks/:id" element={<TaskDetail />} />
-                    <Route path="/projects" element={<Projects />} />
-                    <Route path="/projects/:id" element={<ProjectDetail />} />
-                    <Route path="/time-tracking" element={<TimeTracking />} />
-                    <Route path="/my-time-tracker" element={<MyTimeTracker />} />
-                    <Route path="/notifications" element={<NotificationCenter />} />
-                    <Route path="/documents" element={<Documents />} />
-                    <Route path="/support" element={<Support />} />
-                    <Route path="/profile" element={<MyProfile />} />
-                    <Route path="/privacy" element={<PrivacyDashboardPage />} />
-                    <Route path="/compliance" element={<ComplianceDashboard />} />
-                    <Route path="/team-directory" element={<TeamDirectory />} />
-                     <Route path="/automations" element={<Automations />} />
-                     <Route path="/sales/forecasting" element={<SalesForecasting />} />
-                     <Route path="/sales/drip-sequences" element={<EmailDripSequences />} />
-                     <Route path="/billing/recurring" element={<RecurringBilling />} />
-                     <Route path="/sales/proposal-builder" element={<ProposalBuilder />} />
-                     <Route path="/reports" element={<Reports />} />
-                     <Route path="/reports/utilization" element={<UtilizationPage />} />
-                     <Route path="/access-governance" element={<AccessGovernance />} />
-                     <Route path="/marketing-dashboard" element={<DigitalMarketingDashboard />} />
-                     <Route path="/marketing" element={<MarketingModule />} />
-                     <Route path="/marketing/campaigns" element={<MarketingModule />} />
-                     <Route path="/marketing/leads" element={<MarketingModule />} />
-                     <Route path="/marketing/lead-scoring" element={<MarketingModule />} />
-                     <Route path="/marketing/lead-nurturing" element={<MarketingModule />} />
-                     <Route path="/marketing/lead-sources" element={<MarketingModule />} />
-                     <Route path="/marketing/tasks" element={<MarketingModule />} />
-                     <Route path="/marketing/time-tracking" element={<MarketingModule />} />
-                     <Route path="/marketing/analytics" element={<MarketingModule />} />
-                     <Route path="/marketing/reports" element={<MarketingModule />} />
-                     <Route path="/hr" element={<HRModule />} />
-                     <Route path="/hr/openings" element={<HRModule />} />
-                     <Route path="/hr/candidates" element={<HRModule />} />
-                     <Route path="/hr/interviews" element={<HRModule />} />
-                     <Route path="/hr/onboarding" element={<HRModule />} />
-                     <Route path="/hr/employees" element={<HRModule />} />
-                     <Route path="/hr/offers" element={<HRModule />} />
-                     <Route path="/hr/pipeline" element={<HRModule />} />
-                     <Route path="/hr/activities" element={<HRModule />} />
-                     <Route path="/purchase" element={<PurchaseModule />} />
-                     <Route path="/purchase/requests" element={<PurchaseModule />} />
-                     <Route path="/purchase/orders" element={<PurchaseModule />} />
-                     <Route path="/purchase/vendors" element={<PurchaseModule />} />
-                     <Route path="/purchase/tasks" element={<PurchaseModule />} />
-                     <Route path="/purchase/time-tracking" element={<PurchaseModule />} />
+                    <Route path="/super-admin" element={<ProtectedRoute path="/super-admin" requiredRoles={['super_admin']}><SuperAdminDashboard /></ProtectedRoute>} />
+                    <Route path="/super-admin/tenant-admins" element={<ProtectedRoute path="/super-admin/tenant-admins" requiredRoles={['super_admin']}><SATenantAdmins /></ProtectedRoute>} />
+                    <Route path="/super-admin/subscriptions" element={<ProtectedRoute path="/super-admin/subscriptions" requiredRoles={['super_admin']}><SASubscriptions /></ProtectedRoute>} />
+                    <Route path="/super-admin/pricing" element={<ProtectedRoute path="/super-admin/pricing" requiredRoles={['super_admin']}><SAPricingConfig /></ProtectedRoute>} />
+                    <Route path="/super-admin/overrides" element={<ProtectedRoute path="/super-admin/overrides" requiredRoles={['super_admin']}><SATenantOverrides /></ProtectedRoute>} />
+                    <Route path="/super-admin/system-health" element={<ProtectedRoute path="/super-admin/system-health" requiredRoles={['super_admin']}><SASystemHealth /></ProtectedRoute>} />
+                    <Route path="/super-admin/error-logs" element={<ProtectedRoute path="/super-admin/error-logs" requiredRoles={['super_admin']}><SAErrorLogs /></ProtectedRoute>} />
+                    <Route path="/super-admin/email" element={<ProtectedRoute path="/super-admin/email" requiredRoles={['super_admin']}><SAEmailPlatform /></ProtectedRoute>} />
+                    <Route path="/super-admin/go-live" element={<ProtectedRoute path="/super-admin/go-live" requiredRoles={['super_admin']}><GoLiveChecklist /></ProtectedRoute>} />
+                    <Route path="/super-admin/audit" element={<ProtectedRoute path="/super-admin/audit" requiredRoles={['super_admin']}><SASystemAudit /></ProtectedRoute>} />
+                    <Route path="/super-admin/audit-logs" element={<ProtectedRoute path="/super-admin/audit-logs" requiredRoles={['super_admin']}><SAAuditLogs /></ProtectedRoute>} />
+                    <Route path="/super-admin/settings" element={<ProtectedRoute path="/super-admin/settings" requiredRoles={['super_admin']}><SAPlatformSettings /></ProtectedRoute>} />
+                    <Route path="/super-admin/plans" element={<ProtectedRoute path="/super-admin/plans" requiredRoles={['super_admin']}><SAPlansManager /></ProtectedRoute>} />
+                    <Route path="/super-admin/modules" element={<ProtectedRoute path="/super-admin/modules" requiredRoles={['super_admin']}><SAModuleManager /></ProtectedRoute>} />
+                    <Route path="/system-health" element={<ProtectedRoute path="/system-health" requiredRoles={['super_admin', 'admin']}><SystemHealth /></ProtectedRoute>} />
+                    <Route path="/go-live" element={<ProtectedRoute path="/go-live" requiredRoles={['super_admin', 'admin']}><GoLiveChecklist /></ProtectedRoute>} />
 
-                     {/* IT & Assets */}
-                     <Route path="/it-dashboard" element={<ITAssetsDashboard />} />
-                     <Route path="/assets" element={<AssetManagement />} />
-                     <Route path="/assets/:id" element={<AssetDetail />} />
-                     <Route path="/amc" element={<AMCManagement />} />
-                     <Route path="/it-operations" element={<ITOperations />} />
-                     <Route path="/delivery-management" element={<DeliveryManagement />} />
+                    <Route path="/calling" element={<ProtectedRoute path="/calling"><DailyCallingTracker /></ProtectedRoute>} />
+                    <Route path="/prospects" element={<ProtectedRoute path="/prospects"><ProspectIntelligence /></ProtectedRoute>} />
+                    <Route path="/clients" element={<ProtectedRoute path="/clients"><Clients /></ProtectedRoute>} />
+                    <Route path="/lead-integrations" element={<ProtectedRoute path="/lead-integrations"><LeadIntegrations /></ProtectedRoute>} />
+                    <Route path="/ai-prospects" element={<ProtectedRoute path="/ai-prospects"><AIProspects /></ProtectedRoute>} />
+                    <Route path="/ai-research" element={<ProtectedRoute path="/ai-research"><AIResearch /></ProtectedRoute>} />
+                    <Route path="/prospect-intelligence" element={<ProtectedRoute path="/prospect-intelligence"><ProspectIntelligence /></ProtectedRoute>} />
+                    <Route path="/prospect-intelligence/:id" element={<ProtectedRoute path="/prospect-intelligence"><ProspectDetail /></ProtectedRoute>} />
+                    <Route path="/prospects/:id" element={<ProtectedRoute path="/prospects"><ProspectDetailPage /></ProtectedRoute>} />
+                    <Route path="/prospect-analytics" element={<ProtectedRoute path="/prospect-analytics"><ProspectAnalytics /></ProtectedRoute>} />
+                    <Route path="/tasks" element={<ProtectedRoute path="/tasks"><Tasks /></ProtectedRoute>} />
+                    <Route path="/sales/tasks" element={<ProtectedRoute path="/sales/tasks"><SalesTasks /></ProtectedRoute>} />
+                    <Route path="/sales/quotation-workflow" element={<ProtectedRoute path="/sales/quotation-workflow"><QuotationWorkflowDashboard /></ProtectedRoute>} />
+                    <Route path="/my-tasks" element={<ProtectedRoute path="/my-tasks"><MyTasks /></ProtectedRoute>} />
+                    <Route path="/tasks/:id" element={<ProtectedRoute path="/tasks"><TaskDetail /></ProtectedRoute>} />
+                    <Route path="/projects" element={<ProtectedRoute path="/projects"><Projects /></ProtectedRoute>} />
+                    <Route path="/projects/:id" element={<ProtectedRoute path="/projects"><ProjectDetail /></ProtectedRoute>} />
+                    <Route path="/time-tracking" element={<ProtectedRoute path="/time-tracking"><TimeTracking /></ProtectedRoute>} />
+                    <Route path="/my-time-tracker" element={<ProtectedRoute path="/my-time-tracker"><MyTimeTracker /></ProtectedRoute>} />
+                    <Route path="/notifications" element={<ProtectedRoute path="/notifications"><NotificationCenter /></ProtectedRoute>} />
+                    <Route path="/documents" element={<ProtectedRoute path="/documents"><Documents /></ProtectedRoute>} />
+                    <Route path="/support" element={<ProtectedRoute path="/support"><Support /></ProtectedRoute>} />
+                    <Route path="/profile" element={<ProtectedRoute path="/profile"><MyProfile /></ProtectedRoute>} />
+                    <Route path="/privacy" element={<ProtectedRoute path="/privacy"><PrivacyDashboardPage /></ProtectedRoute>} />
+                    <Route path="/compliance" element={<ProtectedRoute path="/compliance"><ComplianceDashboard /></ProtectedRoute>} />
+                    <Route path="/team-directory" element={<ProtectedRoute path="/team-directory"><TeamDirectory /></ProtectedRoute>} />
+                    <Route path="/automations" element={<ProtectedRoute path="/automations"><Automations /></ProtectedRoute>} />
+                    <Route path="/sales/forecasting" element={<ProtectedRoute path="/sales/forecasting"><SalesForecasting /></ProtectedRoute>} />
+                    <Route path="/sales/drip-sequences" element={<ProtectedRoute path="/sales/drip-sequences"><EmailDripSequences /></ProtectedRoute>} />
+                    <Route path="/billing/recurring" element={<ProtectedRoute path="/billing/recurring"><RecurringBilling /></ProtectedRoute>} />
+                    <Route path="/sales/proposal-builder" element={<ProtectedRoute path="/sales/proposal-builder"><ProposalBuilder /></ProtectedRoute>} />
+                    <Route path="/reports" element={<ProtectedRoute path="/reports"><Reports /></ProtectedRoute>} />
+                    <Route path="/reports/utilization" element={<ProtectedRoute path="/reports/utilization"><UtilizationPage /></ProtectedRoute>} />
+                    <Route path="/access-governance" element={<ProtectedRoute path="/access-governance"><AccessGovernance /></ProtectedRoute>} />
+                    <Route path="/marketing-dashboard" element={<ProtectedRoute path="/marketing"><DigitalMarketingDashboard /></ProtectedRoute>} />
+                    <Route path="/marketing" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                    <Route path="/marketing/campaigns" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                    <Route path="/marketing/leads" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                    <Route path="/marketing/lead-scoring" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                    <Route path="/marketing/lead-nurturing" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                    <Route path="/marketing/lead-sources" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                    <Route path="/marketing/tasks" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                    <Route path="/marketing/time-tracking" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                    <Route path="/marketing/analytics" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                    <Route path="/marketing/reports" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                    <Route path="/hr" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
+                    <Route path="/hr/openings" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
+                    <Route path="/hr/candidates" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
+                    <Route path="/hr/interviews" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
+                    <Route path="/hr/onboarding" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
+                    <Route path="/hr/employees" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
+                    <Route path="/hr/offers" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
+                    <Route path="/hr/pipeline" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
+                    <Route path="/hr/activities" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
+                    <Route path="/purchase" element={<ProtectedRoute path="/purchase"><PurchaseModule /></ProtectedRoute>} />
+                    <Route path="/purchase/requests" element={<ProtectedRoute path="/purchase"><PurchaseModule /></ProtectedRoute>} />
+                    <Route path="/purchase/orders" element={<ProtectedRoute path="/purchase"><PurchaseModule /></ProtectedRoute>} />
+                    <Route path="/purchase/vendors" element={<ProtectedRoute path="/purchase"><PurchaseModule /></ProtectedRoute>} />
+                    <Route path="/purchase/tasks" element={<ProtectedRoute path="/purchase"><PurchaseModule /></ProtectedRoute>} />
+                    <Route path="/purchase/time-tracking" element={<ProtectedRoute path="/purchase"><PurchaseModule /></ProtectedRoute>} />
+
+                    {/* IT & Assets */}
+                    <Route path="/it-dashboard" element={<ProtectedRoute path="/it-dashboard"><ITAssetsDashboard /></ProtectedRoute>} />
+                    <Route path="/assets" element={<ProtectedRoute path="/assets"><AssetManagement /></ProtectedRoute>} />
+                    <Route path="/assets/:id" element={<ProtectedRoute path="/assets"><AssetDetail /></ProtectedRoute>} />
+                    <Route path="/amc" element={<ProtectedRoute path="/amc"><AMCManagement /></ProtectedRoute>} />
+                    <Route path="/it-operations" element={<ProtectedRoute path="/it-operations"><ITOperations /></ProtectedRoute>} />
+                    <Route path="/delivery-management" element={<ProtectedRoute path="/delivery-management"><DeliveryManagement /></ProtectedRoute>} />
 
                     {/* Founder routes */}
-                    <Route path="/founder" element={<FounderDashboard />} />
-                    <Route path="/founder/team" element={<FounderTeam />} />
-                    <Route path="/founder/targets" element={<FounderTargets />} />
+                    <Route path="/founder" element={<ProtectedRoute path="/founder" requiredRoles={['founder', 'admin', 'tenant_admin']}><FounderDashboard /></ProtectedRoute>} />
+                    <Route path="/founder/team" element={<ProtectedRoute path="/founder/team" requiredRoles={['founder', 'admin', 'tenant_admin']}><FounderTeam /></ProtectedRoute>} />
+                    <Route path="/founder/targets" element={<ProtectedRoute path="/founder/targets" requiredRoles={['founder', 'admin', 'tenant_admin']}><FounderTargets /></ProtectedRoute>} />
 
-                    {/* Client portal */}
+                    {/* Client portal — no guard needed, uses ClientContext auth */}
                     <Route path="/client/login" element={<ClientLogin />} />
                     <Route path="/client/dashboard" element={<ClientDashboard />} />
                     <Route path="/client/submit-details" element={<ClientSubmitDetails />} />
