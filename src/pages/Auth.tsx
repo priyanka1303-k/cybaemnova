@@ -118,11 +118,11 @@ const Auth: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center p-4">
       <div className="w-full max-w-md animate-fade-in">
-        <div className="text-center mb-8">
+        <Link to="/" className="text-center mb-8 block">
            <img src={logoIcon} alt="Cybaem Tech" className="w-16 h-16 mb-4 mx-auto" />
           <h1 className="text-2xl font-bold text-foreground">Cybaem Nova</h1>
           <p className="text-muted-foreground mt-1">AI-Powered Business Operating System</p>
-        </div>
+        </Link>
 
         <Card className="border-border/50 shadow-xl">
           <CardHeader className="pb-2">
