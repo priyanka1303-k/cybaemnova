@@ -326,33 +326,33 @@ Write-Host "Agent installed silently on $Hostname" -ForegroundColor Green`;
                 </Button>
               </div>
             ) : (
-              <div className="flex gap-2">
-                <Button size="sm" className="flex-1" onClick={() => {
-                  const blob = new Blob([windowsSilent], { type: 'text/plain' });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement('a'); a.href = url; a.download = 'nova-agent-install.ps1'; a.click();
-                  URL.revokeObjectURL(url);
-                  toast({ title: 'Downloaded nova-agent-install.ps1', description: 'Run as Administrator in PowerShell' });
-                }}>
-                  <Download className="w-3 h-3 mr-1" /> Download .ps1 Installer
-                </Button>
-                <Button size="sm" variant="outline" className="flex-1" onClick={() => {
-                  // Generate a .bat wrapper for easier Windows execution
-                  const batContent = `@echo off\necho Installing Nova Agent...\npowershell -ExecutionPolicy Bypass -File "%~dp0nova-agent-install.ps1"\npause`;
-                  const blob = new Blob([batContent], { type: 'application/bat' });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement('a'); a.href = url; a.download = 'nova-agent-install.bat'; a.click();
-                  URL.revokeObjectURL(url);
-                  toast({ title: 'Downloaded nova-agent-install.bat', description: 'Double-click to run (requires .ps1 in same folder)' });
-                }}>
-                  <Zap className="w-3 h-3 mr-1" /> Download .bat Wrapper
-                </Button>
+              <div className="space-y-2">
+                <div className="grid gap-2 md:grid-cols-2">
+                  <Button size="sm" className="w-full" onClick={() => {
+                    window.open('/downloads/nova-agent-installer.exe', '_blank');
+                    toast({ title: 'Windows EXE download started' });
+                  }}>
+                    <Download className="w-3 h-3 mr-1" /> Download Windows .exe
+                  </Button>
+                  <Button size="sm" variant="outline" className="w-full" onClick={() => {
+                    const blob = new Blob([windowsSilent], { type: 'text/plain' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a'); a.href = url; a.download = 'nova-agent-install.ps1'; a.click();
+                    URL.revokeObjectURL(url);
+                    toast({ title: 'Downloaded nova-agent-install.ps1', description: 'Fallback installer for PowerShell' });
+                  }}>
+                    <Terminal className="w-3 h-3 mr-1" /> Download .ps1 Fallback
+                  </Button>
+                </div>
+                <p className="text-[10px] text-muted-foreground">
+                  Download the Windows <strong>.exe</strong> for one-click setup, or use the PowerShell fallback if needed.
+                </p>
               </div>
             )}
             <p className="text-[10px] text-muted-foreground">
               {osPlatform === 'linux'
                 ? 'Run: sudo bash nova-agent-install.sh — auto-registers device, saves config, creates systemd service.'
-                : 'Run .ps1 as Administrator in PowerShell, or use .bat wrapper for one-click execution.'}
+                : 'Use the .exe installer for easiest setup, or run the .ps1 fallback as Administrator.'}
             </p>
           </div>
 
