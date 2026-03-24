@@ -328,8 +328,8 @@ const ITOperations: React.FC = () => {
     );
   }
 
-  // Device Form Fields
-  const DeviceFormFields = () => (
+  // Device Form Fields - rendered as JSX variable (not a component) to preserve input focus
+  const deviceFormFields = (
     <div className="grid gap-3 max-h-[70vh] overflow-y-auto pr-1">
       <div className="grid grid-cols-2 gap-3">
         <div><Label>Device Name *</Label><Input value={form.device_name || ''} onChange={e => setForm(f => ({ ...f, device_name: e.target.value }))} placeholder="prod-web-01" /></div>
