@@ -1,3 +1,4 @@
+import React, { Suspense, lazy } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -12,108 +13,120 @@ import { TenantProvider } from "@/contexts/TenantContext";
 import ConsentGate from "@/components/auth/ConsentGate";
 import CookieConsentBanner from "@/components/compliance/CookieConsentBanner";
 
-// Public pages
+// Public pages — eagerly loaded for fast LCP
 import Home from "./pages/public/Home";
-import Product from "./pages/public/Product";
-import Features from "./pages/public/Features";
-import About from "./pages/public/About";
-import Contact from "./pages/public/Contact";
-import Pricing from "./pages/Pricing";
 import Auth from "./pages/Auth";
-import SaaSRegister from "./pages/SaaSRegister";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
 
-// App pages
-import Dashboard from "./pages/Dashboard";
-import Leads from "./pages/Leads";
-import Closures from "./pages/Closures";
-import Delivery from "./pages/Delivery";
-import Performance from "./pages/Performance";
-import Incentives from "./pages/Incentives";
-import Templates from "./pages/Templates";
-import Integrations from "./pages/Integrations";
-import IntegrationCenter from "./pages/IntegrationCenter";
-import InvestorDashboard from "./pages/InvestorDashboard";
-import Branches from "./pages/Branches";
-import AuditLogs from "./pages/AuditLogs";
-import Settings from "./pages/Settings";
-import Billing from "./pages/Billing";
-import ManageAddons from "./pages/ManageAddons";
-import SuperAdminDashboard from "./pages/SuperAdminDashboard";
-import PlatformAdminLogin from "./pages/PlatformAdminLogin";
-import SystemHealth from "./pages/SystemHealth";
-import GoLiveChecklist from "./pages/GoLiveChecklist";
-import SASubscriptions from "./pages/super-admin/SASubscriptions";
-import SAPricingConfig from "./pages/super-admin/SAPricingConfig";
-import SAPlansManager from "./pages/super-admin/SAPlansManager";
-import SAModuleManager from "./pages/super-admin/SAModuleManager";
-import SATenantOverrides from "./pages/super-admin/SATenantOverrides";
-import SAPlatformSettings from "./pages/super-admin/SAPlatformSettings";
-import SAErrorLogs from "./pages/super-admin/SAErrorLogs";
-import SASystemHealth from "./pages/super-admin/SASystemHealth";
-import SAEmailPlatform from "./pages/super-admin/SAEmailPlatform";
-import SASystemAudit from "./pages/super-admin/SASystemAudit";
-import SATenantAdmins from "./pages/super-admin/SATenantAdmins";
-import SAAuditLogs from "./pages/super-admin/SAAuditLogs";
-import TenantSubscriptionDashboard from "./pages/TenantSubscriptionDashboard";
-import ClientLogin from "./pages/client/ClientLogin";
-import ClientDashboard from "./pages/client/ClientDashboard";
-import ClientSubmitDetails from "./pages/client/ClientSubmitDetails";
-import ClientAcceptQuotation from "./pages/client/ClientAcceptQuotation";
-import NotFound from "./pages/NotFound";
+// Lazy-loaded public pages
+const Product = lazy(() => import("./pages/public/Product"));
+const Features = lazy(() => import("./pages/public/Features"));
+const About = lazy(() => import("./pages/public/About"));
+const Contact = lazy(() => import("./pages/public/Contact"));
+const Pricing = lazy(() => import("./pages/Pricing"));
+const SaaSRegister = lazy(() => import("./pages/SaaSRegister"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+
+// Lazy-loaded app pages
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Leads = lazy(() => import("./pages/Leads"));
+const Closures = lazy(() => import("./pages/Closures"));
+const Delivery = lazy(() => import("./pages/Delivery"));
+const Performance = lazy(() => import("./pages/Performance"));
+const Incentives = lazy(() => import("./pages/Incentives"));
+const Templates = lazy(() => import("./pages/Templates"));
+const Integrations = lazy(() => import("./pages/Integrations"));
+const IntegrationCenter = lazy(() => import("./pages/IntegrationCenter"));
+const InvestorDashboard = lazy(() => import("./pages/InvestorDashboard"));
+const Branches = lazy(() => import("./pages/Branches"));
+const AuditLogs = lazy(() => import("./pages/AuditLogs"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Billing = lazy(() => import("./pages/Billing"));
+const ManageAddons = lazy(() => import("./pages/ManageAddons"));
+const SuperAdminDashboard = lazy(() => import("./pages/SuperAdminDashboard"));
+const PlatformAdminLogin = lazy(() => import("./pages/PlatformAdminLogin"));
+const SystemHealth = lazy(() => import("./pages/SystemHealth"));
+const GoLiveChecklist = lazy(() => import("./pages/GoLiveChecklist"));
+const SASubscriptions = lazy(() => import("./pages/super-admin/SASubscriptions"));
+const SAPricingConfig = lazy(() => import("./pages/super-admin/SAPricingConfig"));
+const SAPlansManager = lazy(() => import("./pages/super-admin/SAPlansManager"));
+const SAModuleManager = lazy(() => import("./pages/super-admin/SAModuleManager"));
+const SATenantOverrides = lazy(() => import("./pages/super-admin/SATenantOverrides"));
+const SAPlatformSettings = lazy(() => import("./pages/super-admin/SAPlatformSettings"));
+const SAErrorLogs = lazy(() => import("./pages/super-admin/SAErrorLogs"));
+const SASystemHealth = lazy(() => import("./pages/super-admin/SASystemHealth"));
+const SAEmailPlatform = lazy(() => import("./pages/super-admin/SAEmailPlatform"));
+const SASystemAudit = lazy(() => import("./pages/super-admin/SASystemAudit"));
+const SATenantAdmins = lazy(() => import("./pages/super-admin/SATenantAdmins"));
+const SAAuditLogs = lazy(() => import("./pages/super-admin/SAAuditLogs"));
+const TenantSubscriptionDashboard = lazy(() => import("./pages/TenantSubscriptionDashboard"));
+const ClientLogin = lazy(() => import("./pages/client/ClientLogin"));
+const ClientDashboard = lazy(() => import("./pages/client/ClientDashboard"));
+const ClientSubmitDetails = lazy(() => import("./pages/client/ClientSubmitDetails"));
+const ClientAcceptQuotation = lazy(() => import("./pages/client/ClientAcceptQuotation"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const DailyCallingTracker = lazy(() => import("./pages/DailyCallingTracker"));
+const LeadIntegrations = lazy(() => import("./pages/LeadIntegrations"));
+const ProspectList = lazy(() => import("./pages/ProspectList"));
+const ProspectDetailPage = lazy(() => import("./pages/ProspectDetailPage"));
+const Clients = lazy(() => import("./pages/Clients"));
+const FounderDashboard = lazy(() => import("./pages/founder/FounderDashboard"));
+const FounderTeam = lazy(() => import("./pages/founder/FounderTeam"));
+const FounderTargets = lazy(() => import("./pages/founder/FounderTargets"));
+const AIProspects = lazy(() => import("./pages/AIProspects"));
+const AIResearch = lazy(() => import("./pages/AIResearch"));
+const ProspectIntelligence = lazy(() => import("./pages/ProspectIntelligence"));
+const ProspectDetail = lazy(() => import("./pages/ProspectDetail"));
+const ProspectAnalytics = lazy(() => import("./pages/ProspectAnalytics"));
+const Tasks = lazy(() => import("./pages/Tasks"));
+const TaskDetail = lazy(() => import("./pages/TaskDetail"));
+const Projects = lazy(() => import("./pages/Projects"));
+const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
+const TimeTracking = lazy(() => import("./pages/TimeTracking"));
+const Documents = lazy(() => import("./pages/Documents"));
+const Support = lazy(() => import("./pages/Support"));
+const MyProfile = lazy(() => import("./pages/MyProfile"));
+const PrivacyDashboardPage = lazy(() => import("./pages/PrivacyDashboard"));
+const ComplianceDashboard = lazy(() => import("./pages/ComplianceDashboard"));
+const TeamDirectory = lazy(() => import("./pages/TeamDirectory"));
+const Automations = lazy(() => import("./pages/Automations"));
+const Reports = lazy(() => import("./pages/Reports"));
+const UtilizationPage = lazy(() => import("./pages/UtilizationPage"));
+const AccessGovernance = lazy(() => import("./pages/AccessGovernance"));
+const DigitalMarketingDashboard = lazy(() => import("./pages/DigitalMarketingDashboard"));
+const MarketingModule = lazy(() => import("./pages/MarketingModule"));
+const HRModule = lazy(() => import("./pages/HRModule"));
+const PurchaseModule = lazy(() => import("./pages/PurchaseModule"));
+const MyTasks = lazy(() => import("./pages/MyTasks"));
+const MyTimeTracker = lazy(() => import("./pages/MyTimeTracker"));
+const SalesTasks = lazy(() => import("./pages/SalesTasks"));
+const NotificationCenter = lazy(() => import("./pages/NotificationCenter"));
+const QuotationWorkflowDashboard = lazy(() => import("./pages/QuotationWorkflowDashboard"));
+const SalesForecasting = lazy(() => import("./pages/SalesForecasting"));
+const EmailDripSequences = lazy(() => import("./pages/EmailDripSequences"));
+const RecurringBilling = lazy(() => import("./pages/RecurringBilling"));
+const ProposalBuilder = lazy(() => import("./pages/ProposalBuilder"));
+const AssetManagement = lazy(() => import("./pages/AssetManagement"));
+const AssetDetail = lazy(() => import("./pages/AssetDetail"));
+const AMCManagement = lazy(() => import("./pages/AMCManagement"));
+const ITOperations = lazy(() => import("./pages/ITOperations"));
+const ITAssetsDashboard = lazy(() => import("./pages/ITAssetsDashboard"));
+const DeliveryManagement = lazy(() => import("./pages/DeliveryManagement"));
+
+// Eagerly loaded global components
 import ChatPanel from "./components/chat/ChatPanel";
 import OfflineStatusIndicator from "./components/common/OfflineStatusIndicator";
 import TrialBanner from "./components/saas/TrialBanner";
 import { AICommandBar } from "./components/ai/AICommandBar";
-import DailyCallingTracker from "./pages/DailyCallingTracker";
-import LeadIntegrations from "./pages/LeadIntegrations";
-import ProspectList from "./pages/ProspectList";
-import ProspectDetailPage from "./pages/ProspectDetailPage";
-import Clients from "./pages/Clients";
-import FounderDashboard from "./pages/founder/FounderDashboard";
-import FounderTeam from "./pages/founder/FounderTeam";
-import FounderTargets from "./pages/founder/FounderTargets";
-import AIProspects from "./pages/AIProspects";
-import AIResearch from "./pages/AIResearch";
-import ProspectIntelligence from "./pages/ProspectIntelligence";
-import ProspectDetail from "./pages/ProspectDetail";
-import ProspectAnalytics from "./pages/ProspectAnalytics";
-import Tasks from "./pages/Tasks";
-import TaskDetail from "./pages/TaskDetail";
-import Projects from "./pages/Projects";
-import ProjectDetail from "./pages/ProjectDetail";
-import TimeTracking from "./pages/TimeTracking";
-import Documents from "./pages/Documents";
-import Support from "./pages/Support";
-import MyProfile from "./pages/MyProfile";
-import PrivacyDashboardPage from "@/pages/PrivacyDashboard";
-import ComplianceDashboard from "./pages/ComplianceDashboard";
-import TeamDirectory from "./pages/TeamDirectory";
-import Automations from "./pages/Automations";
-import Reports from "./pages/Reports";
-import UtilizationPage from "./pages/UtilizationPage";
-import AccessGovernance from "./pages/AccessGovernance";
-import DigitalMarketingDashboard from "./pages/DigitalMarketingDashboard";
-import MarketingModule from "./pages/MarketingModule";
-import HRModule from "./pages/HRModule";
-import PurchaseModule from "./pages/PurchaseModule";
-import MyTasks from "./pages/MyTasks";
-import MyTimeTracker from "./pages/MyTimeTracker";
-import SalesTasks from "./pages/SalesTasks";
-import NotificationCenter from "./pages/NotificationCenter";
-import QuotationWorkflowDashboard from "./pages/QuotationWorkflowDashboard";
-import SalesForecasting from "./pages/SalesForecasting";
-import EmailDripSequences from "./pages/EmailDripSequences";
-import RecurringBilling from "./pages/RecurringBilling";
-import ProposalBuilder from "./pages/ProposalBuilder";
-import AssetManagement from "./pages/AssetManagement";
-import AssetDetail from "./pages/AssetDetail";
-import AMCManagement from "./pages/AMCManagement";
-import ITOperations from "./pages/ITOperations";
-import ITAssetsDashboard from "./pages/ITAssetsDashboard";
-import DeliveryManagement from "./pages/DeliveryManagement";
+
 const queryClient = new QueryClient();
+
+// Minimal loading fallback
+const PageLoader = () => (
+  <div className="flex items-center justify-center min-h-[60vh]">
+    <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+  </div>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -129,6 +142,7 @@ const App = () => (
                   <BrowserRouter>
                   <ConsentGate>
                   <TrialBanner />
+                  <Suspense fallback={<PageLoader />}>
                   <Routes>
                     {/* Public marketing pages */}
                     <Route path="/" element={<Home />} />
@@ -259,6 +273,7 @@ const App = () => (
 
                     <Route path="*" element={<NotFound />} />
                   </Routes>
+                  </Suspense>
                   <ChatPanel />
                   <AICommandBar />
                   <OfflineStatusIndicator />

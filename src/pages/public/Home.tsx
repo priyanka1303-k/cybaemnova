@@ -211,7 +211,7 @@ const Home: React.FC = () => {
             <div className="rounded-2xl bg-gradient-to-r from-primary/10 via-accent/5 to-primary/10 border border-primary/20 p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg">
-                  <img src={logoIcon} alt="Cybaem Tech" className="w-12 h-12" />
+                  <img src={logoIcon} alt="Cybaem Tech" className="w-12 h-12" loading="lazy" />
                 </div>
                 <div>
                   <h3 className="font-bold text-lg">Core CRM</h3>
@@ -406,7 +406,7 @@ const Home: React.FC = () => {
                 <div className="rounded-xl bg-primary/5 border border-primary/20 p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg flex items-center justify-center">
-                      <img src={logoIcon} alt="Cybaem Tech" className="w-10 h-10" />
+                      <img src={logoIcon} alt="Cybaem Tech" className="w-10 h-10" loading="lazy" />
                     </div>
                     <div>
                       <p className="font-semibold text-sm">Core CRM</p>
