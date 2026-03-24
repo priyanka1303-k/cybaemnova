@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { GlobalSearchProvider } from "@/contexts/GlobalSearchContext";
 import { TenantProvider } from "@/contexts/TenantContext";
 import ConsentGate from "@/components/auth/ConsentGate";
+import CookieConsentBanner from "@/components/compliance/CookieConsentBanner";
 
 // Public pages
 import Home from "./pages/public/Home";
@@ -86,6 +87,7 @@ import TimeTracking from "./pages/TimeTracking";
 import Documents from "./pages/Documents";
 import Support from "./pages/Support";
 import MyProfile from "./pages/MyProfile";
+import PrivacyDashboardPage from "./pages/PrivacyDashboard";
 import TeamDirectory from "./pages/TeamDirectory";
 import Automations from "./pages/Automations";
 import Reports from "./pages/Reports";
@@ -197,6 +199,7 @@ const App = () => (
                     <Route path="/documents" element={<Documents />} />
                     <Route path="/support" element={<Support />} />
                     <Route path="/profile" element={<MyProfile />} />
+                    <Route path="/privacy" element={<PrivacyDashboardPage />} />
                     <Route path="/team-directory" element={<TeamDirectory />} />
                      <Route path="/automations" element={<Automations />} />
                      <Route path="/sales/forecasting" element={<SalesForecasting />} />
@@ -257,6 +260,7 @@ const App = () => (
                   <ChatPanel />
                   <AICommandBar />
                   <OfflineStatusIndicator />
+                  <CookieConsentBanner />
                   </ConsentGate>
                 </BrowserRouter>
               </TooltipProvider>

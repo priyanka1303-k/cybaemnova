@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { logDPDPAction } from '@/lib/dpdpAudit';
 import { AppRole } from '@/types/crm';
 
 export type LifecycleState = 'onboarding' | 'active' | 'on_pip' | 'notice_period' | 'exited' | 'disabled' | null;
@@ -137,6 +138,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       email,
       password,
     });
+    if (!error) {
+      logDPDPAction('login', 'sign_in', `User signed in: ${email}`);
+    }
     return { error: error as Error | null };
   };
 
