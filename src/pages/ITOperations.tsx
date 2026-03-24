@@ -881,7 +881,7 @@ const ITOperations: React.FC = () => {
             ) : (
               <>
                 <DialogHeader><DialogTitle>Add Device</DialogTitle></DialogHeader>
-                <DeviceFormFields />
+                {deviceFormFields}
                 <Button onClick={handleAddDevice} disabled={!form.device_name || createDevice.isPending} className="mt-2">
                   {createDevice.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Plus className="w-4 h-4 mr-1" />} Add Device
                 </Button>
