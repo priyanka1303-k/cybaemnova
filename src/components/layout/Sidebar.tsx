@@ -152,7 +152,7 @@ const navGroups: NavGroup[] = [
     items: [
       { path: '/ai-research', label: 'AI Research', icon: Brain, moduleKey: 'ai_insights' },
       { path: '/ai-prospects', label: 'AI Prospects', icon: TrendingUp, moduleKey: 'ai_insights' },
-      { path: '/reports', label: 'Reports & Analytics', icon: BarChart3, moduleKey: 'dashboard' },
+      { path: '/reports', label: 'Reports & Analytics', icon: BarChart3, moduleKey: 'reports' },
       { path: '/investor', label: 'Investor View', icon: BarChart3, moduleKey: 'board_dashboard' },
     ],
   },
@@ -240,6 +240,11 @@ const Sidebar: React.FC = () => {
     if (item.moduleKey === 'purchase') return isPurchaseRole;
     if (item.moduleKey === 'marketing') return isMarketingRole;
     if (item.moduleKey === 'it_assets') return isITRole;
+    // Intelligence module restrictions
+    if (item.moduleKey === 'reports') return hasAnyRole('admin', 'tenant_admin', 'founder');
+    if (item.moduleKey === 'board_dashboard') return hasAnyRole('admin', 'tenant_admin', 'founder');
+    if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();
+    if (item.path === '/ai-prospects') return !aiAccessLoading && hasAIProspectingAccess();
     // Sales module keys - restrict to sales roles
     if (['leads', 'deals', 'calling_tracker', 'targets', 'incentives', 'clients'].includes(item.moduleKey || '')) {
       // Finance roles can see clients and closures
@@ -249,11 +254,7 @@ const Sidebar: React.FC = () => {
       return isSalesRole;
     }
     if (hasAnyRole('lead_partner') && !hasAnyRole('admin', 'tenant_admin', 'founder')) return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
-    if (item.path === '/reports' && hasAnyRole('finance', 'accounts', 'finance_manager', 'accounts_executive')) return true;
-    if (item.path === '/reports' && !hasAnyRole('digital_marketing', 'marketing_manager')) return false;
     if (item.path === '/clients' && !hasAnyRole('finance', 'finance_manager', 'accounts_executive', 'support_itsm', 'project_manager', 'digital_marketing', 'marketing_manager')) return false;
-    if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();
-    if (item.path === '/ai-prospects') return !aiAccessLoading && hasAIProspectingAccess();
     if (item.moduleKey && hasPlanModuleAccess(item.moduleKey)) return true;
     if (isLoading || !roles.length || !moduleAccess.length) {
       const allUserRoles = authRoles.length > 0 ? authRoles : (role ? [role] : ['sales_executive']);
