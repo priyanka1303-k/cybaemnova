@@ -87,7 +87,7 @@ import TimeTracking from "./pages/TimeTracking";
 import Documents from "./pages/Documents";
 import Support from "./pages/Support";
 import MyProfile from "./pages/MyProfile";
-import PrivacyDashboardPage from "./pages/PrivacyDashboard";
+import PrivacyDashboardPage from "@/pages/PrivacyDashboard";
 import TeamDirectory from "./pages/TeamDirectory";
 import Automations from "./pages/Automations";
 import Reports from "./pages/Reports";
