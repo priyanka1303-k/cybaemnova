@@ -212,6 +212,117 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_installations: {
+        Row: {
+          agent_version: string | null
+          auto_update_enabled: boolean | null
+          config_path: string | null
+          created_at: string | null
+          device_id: string
+          hostname: string | null
+          id: string
+          install_method: string | null
+          last_heartbeat_at: string | null
+          last_update_check_at: string | null
+          mac_address: string | null
+          os_name: string | null
+          os_version: string | null
+          status: string | null
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          agent_version?: string | null
+          auto_update_enabled?: boolean | null
+          config_path?: string | null
+          created_at?: string | null
+          device_id: string
+          hostname?: string | null
+          id?: string
+          install_method?: string | null
+          last_heartbeat_at?: string | null
+          last_update_check_at?: string | null
+          mac_address?: string | null
+          os_name?: string | null
+          os_version?: string | null
+          status?: string | null
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          agent_version?: string | null
+          auto_update_enabled?: boolean | null
+          config_path?: string | null
+          created_at?: string | null
+          device_id?: string
+          hostname?: string | null
+          id?: string
+          install_method?: string | null
+          last_heartbeat_at?: string | null
+          last_update_check_at?: string | null
+          mac_address?: string | null
+          os_name?: string | null
+          os_version?: string | null
+          status?: string | null
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_installations_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: true
+            referencedRelation: "monitored_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_installations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_versions: {
+        Row: {
+          changelog: string | null
+          created_at: string | null
+          download_url_linux: string | null
+          download_url_windows: string | null
+          id: string
+          is_latest: boolean | null
+          min_required_version: string | null
+          platform: string
+          updated_at: string | null
+          version: string
+        }
+        Insert: {
+          changelog?: string | null
+          created_at?: string | null
+          download_url_linux?: string | null
+          download_url_windows?: string | null
+          id?: string
+          is_latest?: boolean | null
+          min_required_version?: string | null
+          platform?: string
+          updated_at?: string | null
+          version: string
+        }
+        Update: {
+          changelog?: string | null
+          created_at?: string | null
+          download_url_linux?: string | null
+          download_url_windows?: string | null
+          id?: string
+          is_latest?: boolean | null
+          min_required_version?: string | null
+          platform?: string
+          updated_at?: string | null
+          version?: string
+        }
+        Relationships: []
+      }
       ai_access_audit: {
         Row: {
           action_type: string
@@ -14433,14 +14544,17 @@ export type Database = {
       }
       monitored_devices: {
         Row: {
+          agent_version: string | null
           api_key: string | null
           asset_id: string | null
+          auto_registered: boolean | null
           client_id: string | null
           created_at: string | null
           created_by: string | null
           deleted_at: string | null
           device_name: string
           device_type: string
+          hostname: string | null
           id: string
           ip_address: string | null
           last_cpu: number | null
@@ -14448,9 +14562,11 @@ export type Database = {
           last_metric_at: string | null
           last_ram: number | null
           last_uptime_hours: number | null
+          mac_address: string | null
           metrics_enabled: Json | null
           monitoring_method: string
           os_type: string | null
+          os_version: string | null
           snmp_community: string | null
           snmp_version: string | null
           status: string
@@ -14461,14 +14577,17 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          agent_version?: string | null
           api_key?: string | null
           asset_id?: string | null
+          auto_registered?: boolean | null
           client_id?: string | null
           created_at?: string | null
           created_by?: string | null
           deleted_at?: string | null
           device_name: string
           device_type?: string
+          hostname?: string | null
           id?: string
           ip_address?: string | null
           last_cpu?: number | null
@@ -14476,9 +14595,11 @@ export type Database = {
           last_metric_at?: string | null
           last_ram?: number | null
           last_uptime_hours?: number | null
+          mac_address?: string | null
           metrics_enabled?: Json | null
           monitoring_method?: string
           os_type?: string | null
+          os_version?: string | null
           snmp_community?: string | null
           snmp_version?: string | null
           status?: string
@@ -14489,14 +14610,17 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          agent_version?: string | null
           api_key?: string | null
           asset_id?: string | null
+          auto_registered?: boolean | null
           client_id?: string | null
           created_at?: string | null
           created_by?: string | null
           deleted_at?: string | null
           device_name?: string
           device_type?: string
+          hostname?: string | null
           id?: string
           ip_address?: string | null
           last_cpu?: number | null
@@ -14504,9 +14628,11 @@ export type Database = {
           last_metric_at?: string | null
           last_ram?: number | null
           last_uptime_hours?: number | null
+          mac_address?: string | null
           metrics_enabled?: Json | null
           monitoring_method?: string
           os_type?: string | null
+          os_version?: string | null
           snmp_community?: string | null
           snmp_version?: string | null
           status?: string
