@@ -138,6 +138,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       email,
       password,
     });
+    if (!error) {
+      logDPDPAction('login', 'sign_in', `User signed in: ${email}`);
+    }
     return { error: error as Error | null };
   };
 
