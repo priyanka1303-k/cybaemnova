@@ -258,6 +258,7 @@ const App = () => (
                   <ChatPanel />
                   <AICommandBar />
                   <OfflineStatusIndicator />
+                  <CookieConsentBanner />
                   </ConsentGate>
                 </BrowserRouter>
               </TooltipProvider>
