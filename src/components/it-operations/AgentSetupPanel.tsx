@@ -415,7 +415,7 @@ sudo journalctl -u nova-agent -f`}
         <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
           <Card className={cn(
             'border-2 transition-colors',
-            isOnline ? 'border-green-500/50 bg-green-50/30 dark:bg-green-950/10' : 'border-border'
+            isOnline ? 'border-success/50 bg-success/5' : 'border-border'
           )}>
             <CardContent className="pt-6 pb-6">
               <div className="text-center space-y-4">
@@ -423,11 +423,11 @@ sudo journalctl -u nova-agent -f`}
                 <div className="flex justify-center">
                   {isOnline ? (
                     <div className="relative">
-                      <div className="w-20 h-20 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                        <CheckCircle className="w-10 h-10 text-green-600 dark:text-green-400" />
+                      <div className="w-20 h-20 rounded-full bg-success/10 flex items-center justify-center">
+                        <CheckCircle className="w-10 h-10 text-success" />
                       </div>
-                      <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full animate-ping" />
-                      <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full" />
+                      <div className="absolute -top-1 -right-1 w-5 h-5 bg-success rounded-full animate-ping" />
+                      <div className="absolute -top-1 -right-1 w-5 h-5 bg-success rounded-full" />
                     </div>
                   ) : verifying ? (
                     <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
