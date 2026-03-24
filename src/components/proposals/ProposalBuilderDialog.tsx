@@ -8,8 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Loader2, FileText, Sparkles, Download, Send, Eye } from 'lucide-react';
-import { useProposals, useProposalTemplates, CreateProposalData } from '@/hooks/useProposals';
-
+import { useProposals, useProposalTemplates, CreateProposalData, type ProposalLineItem } from '@/hooks/useProposals';
+import { HardwareLineItemsEditor, calculateLineItemTotals } from '@/components/proposals/HardwareLineItemsEditor';
 import { useAIRouter } from '@/hooks/useAIRouter';
 import { CURRENCY_OPTIONS } from '@/types/crm';
 import { formatCurrency } from '@/lib/formatters';
