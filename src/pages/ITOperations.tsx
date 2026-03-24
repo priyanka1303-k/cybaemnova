@@ -520,7 +520,7 @@ const ITOperations: React.FC = () => {
                     <div className="space-y-4">
                       <div>
                         <Label className="text-xs">Select Device</Label>
-                        <Select value={agentDevice || ''} onValueChange={setAgentDevice}>
+                        <Select value={agentDevice || devices[0]?.id || ''} onValueChange={setAgentDevice}>
                           <SelectTrigger><SelectValue placeholder="Choose a device..." /></SelectTrigger>
                           <SelectContent>
                             {devices.map(d => (
@@ -531,8 +531,8 @@ const ITOperations: React.FC = () => {
                           </SelectContent>
                         </Select>
                       </div>
-                      {agentDevice && (() => {
-                        const d = devices.find(dev => dev.id === agentDevice);
+                      {(() => {
+                        const d = devices.find(dev => dev.id === (agentDevice || devices[0]?.id)) || devices[0];
                         if (!d) return null;
                         return (
                           <AgentSetupPanel
