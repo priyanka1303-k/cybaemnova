@@ -178,19 +178,20 @@ export const useMarketingLeads = () => {
           .from('leads')
           .insert([{
             tenant_id: tenantId,
+            sales_executive_id: lead.assigned_to || user!.id,
             contact_person: lead.lead_name || '',
             email: lead.email || '',
             mobile: lead.phone || '',
-            business_name: lead.company_name || '',
-            designation: lead.designation || '',
+            business_name: lead.company_name || lead.lead_name || 'Unknown',
+            city: '',
             lead_source: lead.lead_source || 'website',
             campaign_name: campaignName,
             source_channel_detail: `Auto-synced from Marketing Lead #${data.id?.slice(0, 8)}`,
             call_status: 'new',
             is_archived: false,
             is_converted: false,
-            created_by: user!.id,
             created_by_user_id: user!.id,
+            created_by_role: 'sales_executive',
             remarks: lead.notes || `Auto-created from Marketing module. Source: ${lead.lead_source || 'website'}`,
           } as any])
           .select()
