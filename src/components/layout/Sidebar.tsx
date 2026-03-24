@@ -226,6 +226,7 @@ const Sidebar: React.FC = () => {
     if (item.path === '/clients' && !hasAnyRole('finance', 'finance_manager', 'accounts_executive', 'support_itsm', 'project_manager', 'digital_marketing', 'marketing_manager')) return false;
     if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();
     if (item.path === '/ai-prospects') return !aiAccessLoading && hasAIProspectingAccess();
+    if (item.moduleKey && hasPlanModuleAccess(item.moduleKey)) return true;
     if (isLoading || !roles.length || !moduleAccess.length) {
       // Merge default paths from ALL user roles (primary + secondary)
       const allUserRoles = authRoles.length > 0 ? authRoles : (role ? [role] : ['sales_executive']);
