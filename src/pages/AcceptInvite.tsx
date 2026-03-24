@@ -5,7 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Globe, Loader2, CheckCircle, XCircle, Eye, EyeOff, UserPlus } from 'lucide-react';
+import { Loader2, CheckCircle, XCircle, Eye, EyeOff, UserPlus } from 'lucide-react';
+import logoIcon from '@/assets/logo-icon.png';
 import { supabase } from '@/integrations/supabase/client';
 
 const AcceptInvite: React.FC = () => {
