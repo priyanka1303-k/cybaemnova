@@ -72,6 +72,15 @@ export interface ProposalTemplate {
   accent_color: string;
 }
 
+export interface ProposalLineItem {
+  sr_no: number;
+  item_name: string;
+  description: string;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+}
+
 export interface CreateProposalData {
   lead_id?: string;
   closure_id?: string;
@@ -95,6 +104,15 @@ export interface CreateProposalData {
   currency?: string;
   valid_till?: string;
   use_company_branding?: boolean;
+  line_items?: ProposalLineItem[];
+  subtotal?: number;
+  tax_mode?: string;
+  tax_rate?: number;
+  tax_amount?: number;
+  discount_amount?: number;
+  delivery_timeline?: string;
+  warranty_details?: string;
+  installation_scope?: string;
 }
 
 export const useProposals = (leadId?: string, closureId?: string) => {
