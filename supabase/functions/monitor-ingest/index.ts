@@ -1,93 +1,96 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key',
 };
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
+serve(async (req) => {
+  if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
     const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     );
 
     const body = await req.json();
-    const { tenant_id, asset_id, server_id, cpu, ram, disk, status, payload } = body;
+    const { device_id, api_key, cpu, ram, disk, uptime_hours, extra_metrics } = body;
 
-    if (!tenant_id) {
-      return new Response(JSON.stringify({ error: "tenant_id is required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    if (!device_id) {
+      return new Response(JSON.stringify({ error: 'device_id required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
-    // Insert monitoring log
-    const { error: logError } = await supabase.from("monitoring_logs").insert({
-      tenant_id,
-      asset_id: asset_id || null,
-      server_id: server_id || null,
-      cpu_usage: cpu || 0,
-      ram_usage: ram || 0,
-      disk_usage: disk || 0,
-      status: status || "healthy",
-      payload: payload || {},
+    // Validate API key
+    const { data: device, error: devErr } = await supabase
+      .from('monitored_devices')
+      .select('id, tenant_id, threshold_cpu, threshold_ram, threshold_disk')
+      .eq('id', device_id)
+      .eq('api_key', api_key || '')
+      .is('deleted_at', null)
+      .maybeSingle();
+
+    if (devErr || !device) {
+      return new Response(JSON.stringify({ error: 'Invalid device_id or api_key' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
+    // Insert metric
+    await supabase.from('monitoring_metrics').insert({
+      device_id: device.id,
+      tenant_id: device.tenant_id,
+      cpu_usage: cpu ?? null,
+      ram_usage: ram ?? null,
+      disk_usage: disk ?? null,
+      uptime_hours: uptime_hours ?? null,
+      extra_metrics: extra_metrics ?? null,
     });
 
-    if (logError) throw logError;
+    // Update device last metrics
+    await supabase.from('monitored_devices').update({
+      last_metric_at: new Date().toISOString(),
+      last_cpu: cpu ?? null,
+      last_ram: ram ?? null,
+      last_disk: disk ?? null,
+      last_uptime_hours: uptime_hours ?? null,
+      status: 'online',
+      updated_at: new Date().toISOString(),
+    }).eq('id', device.id);
 
-    // Update server monitor if server_id provided
-    if (server_id) {
-      await supabase.from("it_server_monitors").update({
-        cpu_usage: cpu || 0,
-        ram_usage: ram || 0,
-        disk_usage: disk || 0,
-        status: status || "healthy",
-        last_checked_at: new Date().toISOString(),
-      }).eq("id", server_id);
-    }
+    // Check thresholds and create alerts
+    const alerts: { title: string; severity: string; description: string }[] = [];
 
-    // Generate alerts based on thresholds
-    const alerts: any[] = [];
-    if (cpu > 90) {
-      alerts.push({
-        tenant_id, alert_type: "high_cpu", severity: "critical", status: "active",
-        title: `High CPU Usage: ${cpu}%`, description: `CPU usage exceeded 90% threshold`,
-        source_type: "server", source_id: server_id, asset_id,
-      });
+    if (cpu != null && cpu > (device.threshold_cpu || 90)) {
+      alerts.push({ title: `High CPU on ${device_id}`, severity: cpu > 95 ? 'critical' : 'high', description: `CPU usage at ${cpu}% (threshold: ${device.threshold_cpu}%)` });
     }
-    if (disk > 85) {
-      alerts.push({
-        tenant_id, alert_type: "high_disk", severity: "high", status: "active",
-        title: `High Disk Usage: ${disk}%`, description: `Disk usage exceeded 85% threshold`,
-        source_type: "server", source_id: server_id, asset_id,
-      });
+    if (ram != null && ram > (device.threshold_ram || 85)) {
+      alerts.push({ title: `High RAM on ${device_id}`, severity: ram > 95 ? 'critical' : 'high', description: `RAM usage at ${ram}% (threshold: ${device.threshold_ram}%)` });
     }
-    if (status === "offline" || status === "critical") {
-      alerts.push({
-        tenant_id, alert_type: "server_down", severity: "critical", status: "active",
-        title: `Server Down`, description: `Server reported status: ${status}`,
-        source_type: "server", source_id: server_id, asset_id,
-      });
+    if (disk != null && disk > (device.threshold_disk || 85)) {
+      alerts.push({ title: `High Disk on ${device_id}`, severity: disk > 95 ? 'critical' : 'high', description: `Disk usage at ${disk}% (threshold: ${device.threshold_disk}%)` });
     }
 
-    if (alerts.length > 0) {
-      await supabase.from("it_alerts").insert(alerts);
+    for (const alert of alerts) {
+      await supabase.from('it_alerts').insert({
+        tenant_id: device.tenant_id,
+        alert_type: 'threshold_breach',
+        severity: alert.severity,
+        status: 'active',
+        title: alert.title,
+        description: alert.description,
+        source_type: 'monitored_device',
+        source_id: device.id,
+      });
     }
 
     return new Response(JSON.stringify({ success: true, alerts_generated: alerts.length }), {
       status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
-    return new Response(JSON.stringify({ error: message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    const msg = error instanceof Error ? error.message : 'Unknown error';
+    return new Response(JSON.stringify({ error: msg }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   }
 });
