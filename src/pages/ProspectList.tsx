@@ -22,13 +22,15 @@ import {
   X,
 } from 'lucide-react';
 import { StatusFilterBar } from '@/components/common/StatusFilterBar';
-import { useProspects, SERVICE_CATEGORY_OPTIONS } from '@/hooks/useProspects';
+import { useProspects, SERVICE_CATEGORY_OPTIONS, type ProspectDataScope } from '@/hooks/useProspects';
 import { AddProspectDialog } from '@/components/prospects/AddProspectDialog';
 import { ImportProspectsDialog } from '@/components/prospects/ImportProspectsDialog';
 import { ProspectTable } from '@/components/prospects/ProspectTable';
 import { useAuth } from '@/contexts/AuthContext';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const CLOSED_STATUSES = ['converted_to_lead', 'not_interested', 'do_not_call'];
+const MANAGER_ROLES = ['admin', 'tenant_admin', 'founder', 'branch_manager', 'sales_manager', 'delivery_manager', 'operations_manager'];
 
 const ProspectList: React.FC = () => {
   const { role } = useAuth();
@@ -41,8 +43,10 @@ const ProspectList: React.FC = () => {
   const [serviceCategoryFilter, setServiceCategoryFilter] = useState<string>('all');
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [dataScope, setDataScope] = useState<ProspectDataScope>('all');
 
-  const { prospects, isLoading: prospectsLoading } = useProspects();
+  const isManagerRole = MANAGER_ROLES.includes(role || '');
+  const { prospects, isLoading: prospectsLoading } = useProspects(undefined, dataScope);
 
   const isAdmin = role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'tenant_admin' || role === 'sales_executive';
   const isLeadGenerator = role === 'lead_partner';
@@ -157,9 +161,20 @@ const ProspectList: React.FC = () => {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="text-2xl font-bold text-foreground">Prospect List</h1>
-            <p className="text-muted-foreground">Manage and track all prospects</p>
+            <p className="text-muted-foreground">
+              {!isManagerRole ? 'Your assigned prospects' : 'Manage and track all prospects'}
+            </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
+            {/* Data Scope Switcher - only for managers */}
+            {isManagerRole && (
+              <Tabs value={dataScope} onValueChange={v => setDataScope(v as ProspectDataScope)}>
+                <TabsList className="h-8">
+                  <TabsTrigger value="my" className="text-xs px-3 h-7">My Data</TabsTrigger>
+                  <TabsTrigger value="all" className="text-xs px-3 h-7">All Data</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            )}
             {(isAdmin || isLeadGenerator) && (
               <>
                 {isAdmin && (

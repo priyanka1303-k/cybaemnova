@@ -280,13 +280,20 @@ export const useCallLists = () => {
   return { callLists, isLoading, createCallList, updateCallList, deleteCallList };
 };
 
-export const useProspects = (callListId?: string) => {
+export type ProspectDataScope = 'my' | 'team' | 'all';
+
+const MANAGER_ROLES = ['admin', 'tenant_admin', 'founder', 'branch_manager', 'sales_manager', 'delivery_manager', 'operations_manager'];
+
+export const useProspects = (callListId?: string, dataScope?: ProspectDataScope) => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { role, user } = useAuth();
 
+  const isManagerRole = MANAGER_ROLES.includes(role || '');
+  const effectiveScope = isManagerRole ? (dataScope || 'all') : 'my';
+
   const { data: prospects = [], isLoading } = useQuery({
-    queryKey: ['prospects', callListId, role, user?.id],
+    queryKey: ['prospects', callListId, role, user?.id, effectiveScope],
     queryFn: async () => {
       let query = supabase
         .from('prospects')
@@ -299,15 +306,28 @@ export const useProspects = (callListId?: string) => {
         query = query.eq('call_list_id', callListId);
       }
 
-      // lead_partner: only see their own submitted prospects
-      if (role === 'lead_partner' && user?.id) {
-        query = query.eq('created_by_user_id', user.id);
+      // RLS handles security at the DB level. Client-side filtering provides UX scope.
+      // For 'my' scope, we first get junction-assigned prospect IDs, then combine
+      let junctionProspectIds: string[] = [];
+      if (effectiveScope === 'my' && user?.id) {
+        const { data: assignments } = await supabase
+          .from('prospect_assignments')
+          .select('prospect_id')
+          .eq('user_id', user.id);
+        junctionProspectIds = (assignments || []).map(a => a.prospect_id);
       }
-      // Sales executive: see only assigned prospects or ones they created
-      else if (role === 'sales_executive' && user?.id) {
-        query = query.or(`assigned_sales_executive_id.eq.${user.id},created_by_user_id.eq.${user.id}`);
+
+      if (effectiveScope === 'my' && user?.id) {
+        if (role === 'lead_partner') {
+          query = query.eq('created_by_user_id', user.id);
+        } else if (junctionProspectIds.length > 0) {
+          // Include directly assigned, created by, or junction-assigned
+          query = query.or(`assigned_sales_executive_id.eq.${user.id},created_by_user_id.eq.${user.id},id.in.(${junctionProspectIds.join(',')})`);
+        } else {
+          query = query.or(`assigned_sales_executive_id.eq.${user.id},created_by_user_id.eq.${user.id}`);
+        }
       }
-      // Admin/branch_manager/sales_manager/tenant_admin: see all (RLS handles this)
+      // 'team' and 'all' scopes for managers rely on RLS returning appropriate rows
 
       const { data, error } = await query;
       if (error) throw error;

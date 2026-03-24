@@ -25746,6 +25746,10 @@ export type Database = {
         Args: { _project_id: string; _user_id: string }
         Returns: boolean
       }
+      is_prospect_assignee: {
+        Args: { _prospect_id: string; _user_id: string }
+        Returns: boolean
+      }
       is_super_admin: { Args: { p_user_id: string }; Returns: boolean }
       is_task_assignee: {
         Args: { _task_id: string; _user_id: string }
