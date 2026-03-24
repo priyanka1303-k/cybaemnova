@@ -8611,6 +8611,7 @@ export type Database = {
           id: string
           ip_address: string | null
           metadata: Json | null
+          retention_expires_at: string | null
           tenant_id: string | null
           user_agent: string | null
           user_id: string | null
@@ -8623,6 +8624,7 @@ export type Database = {
           id?: string
           ip_address?: string | null
           metadata?: Json | null
+          retention_expires_at?: string | null
           tenant_id?: string | null
           user_agent?: string | null
           user_id?: string | null
@@ -8635,6 +8637,7 @@ export type Database = {
           id?: string
           ip_address?: string | null
           metadata?: Json | null
+          retention_expires_at?: string | null
           tenant_id?: string | null
           user_agent?: string | null
           user_id?: string | null
@@ -26616,6 +26619,31 @@ export type Database = {
         }[]
       }
       get_ai_usage_status: { Args: { p_user_id: string }; Returns: Json }
+      get_compliance_audit_logs: {
+        Args: {
+          p_action_type?: string
+          p_category?: string
+          p_from_date?: string
+          p_limit?: number
+          p_offset?: number
+          p_to_date?: string
+          p_user_filter?: string
+        }
+        Returns: {
+          action_category: string
+          action_type: string
+          created_at: string
+          description: string
+          id: string
+          ip_address: string
+          metadata: Json
+          tenant_id: string
+          user_agent: string
+          user_email: string
+          user_id: string
+          user_name: string
+        }[]
+      }
       get_current_tenant_id: { Args: never; Returns: string }
       get_feature_usage_current: {
         Args: { _feature_key: string; _period?: string; _tenant_id: string }
