@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import logoIcon from '@/assets/logo-icon.png';
 import { Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, Handshake, Clock, TrendingUp, Award,
