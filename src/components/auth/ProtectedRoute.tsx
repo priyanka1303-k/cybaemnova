@@ -1,0 +1,183 @@
+import React from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+import { useAccessControl } from '@/hooks/useAccessControl';
+import { useAIAccessControl } from '@/hooks/useAIAccessControl';
+import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+
+// Maps route paths to the moduleKey used in the sidebar's isItemVisible logic
+const routeModuleMap: Record<string, string> = {
+  '/leads': 'leads',
+  '/closures': 'deals',
+  '/delivery': 'delivery',
+  '/performance': 'targets',
+  '/incentives': 'incentives',
+  '/templates': 'settings',
+  '/integrations': 'integrations',
+  '/integration-center': 'integrations',
+  '/investor': 'board_dashboard',
+  '/branches': 'settings',
+  '/audit-logs': 'audit_logs',
+  '/settings': 'settings',
+  '/billing': 'settings',
+  '/billing/addons': 'settings',
+  '/billing/recurring': 'settings',
+  '/subscription': 'settings',
+  '/calling': 'calling_tracker',
+  '/clients': 'clients',
+  '/lead-integrations': 'leads',
+  '/ai-prospects': 'ai_insights',
+  '/ai-research': 'ai_insights',
+  '/prospect-intelligence': 'calling_tracker',
+  '/prospects': 'calling_tracker',
+  '/prospect-analytics': 'calling_tracker',
+  '/tasks': 'delivery',
+  '/sales/tasks': 'leads',
+  '/sales/quotation-workflow': 'leads',
+  '/sales/forecasting': 'targets',
+  '/sales/drip-sequences': 'leads',
+  '/sales/proposal-builder': 'leads',
+  '/projects': 'delivery',
+  '/time-tracking': 'dashboard',
+  '/documents': 'settings',
+  '/support': 'settings',
+  '/reports': 'dashboard',
+  '/reports/utilization': 'delivery',
+  '/access-governance': 'settings',
+  '/automations': 'settings',
+  '/marketing': 'marketing',
+  '/marketing-dashboard': 'marketing',
+  '/hr': 'hr',
+  '/purchase': 'purchase',
+  '/it-dashboard': 'settings',
+  '/assets': 'settings',
+  '/amc': 'settings',
+  '/it-operations': 'settings',
+  '/delivery-management': 'delivery',
+};
+
+// Roles that have access to specific departmental routes
+const departmentRoles: Record<string, string[]> = {
+  hr: ['admin', 'tenant_admin', 'founder', 'hr_executive', 'hr_manager'],
+  purchase: ['admin', 'tenant_admin', 'founder', 'purchase_manager', 'purchase_executive'],
+  marketing: ['admin', 'tenant_admin', 'founder', 'digital_marketing', 'marketing_manager'],
+};
+
+// Admin/management roles that get full access
+const fullAccessRoles = ['admin', 'tenant_admin', 'founder', 'super_admin'];
+
+// Routes accessible to everyone who is logged in (no module restriction)
+const universalRoutes = [
+  '/dashboard', '/profile', '/privacy', '/compliance', '/team-directory',
+  '/my-tasks', '/my-time-tracker', '/notifications',
+];
+
+// Default nav paths per role — mirrors Sidebar's defaultNavByRole
+const defaultNavByRole: Record<string, string[]> = {
+  admin: ['all'],
+  tenant_admin: ['all'],
+  founder: ['all'],
+  super_admin: ['all'],
+  branch_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/leads', '/closures', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory', '/it-dashboard', '/assets', '/amc', '/it-operations'],
+  delivery: ['/dashboard', '/my-tasks', '/my-time-tracker', '/delivery', '/delivery-management', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory', '/it-dashboard', '/assets', '/amc', '/it-operations'],
+  delivery_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/delivery', '/delivery-management', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory', '/documents', '/it-dashboard', '/assets', '/amc', '/it-operations'],
+  sales_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/leads', '/closures', '/sales/tasks', '/sales/quotation-workflow', '/sales/proposal-builder', '/tasks', '/time-tracking', '/team-directory', '/incentives', '/performance'],
+  sales_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/leads', '/closures', '/sales/tasks', '/sales/quotation-workflow', '/sales/proposal-builder', '/sales/forecasting', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory', '/it-dashboard', '/assets', '/amc', '/it-operations'],
+  client: ['/dashboard'],
+  lead_partner: ['/dashboard', '/my-tasks', '/my-time-tracker', '/leads', '/prospect-intelligence', '/calling'],
+  project_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/time-tracking', '/delivery', '/delivery-management', '/reports/utilization', '/clients', '/team-directory', '/documents', '/support', '/it-dashboard', '/assets', '/amc', '/it-operations'],
+  technical_engineer: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/time-tracking', '/delivery', '/delivery-management', '/reports/utilization', '/team-directory', '/support', '/it-dashboard', '/assets', '/amc', '/it-operations'],
+  finance: ['/dashboard', '/my-tasks', '/my-time-tracker', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
+  finance_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
+  accounts_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/closures', '/incentives', '/clients', '/team-directory', '/billing'],
+  digital_marketing: ['/dashboard', '/my-tasks', '/my-time-tracker', '/leads', '/prospect-intelligence', '/marketing', '/marketing/campaigns', '/marketing/leads', '/marketing/lead-scoring', '/marketing/lead-nurturing', '/marketing/lead-sources', '/marketing/tasks', '/marketing/time-tracking', '/marketing/analytics', '/marketing/reports', '/reports', '/team-directory', '/ai-prospects'],
+  marketing_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/leads', '/prospect-intelligence', '/marketing', '/marketing/campaigns', '/marketing/leads', '/marketing/lead-scoring', '/marketing/lead-nurturing', '/marketing/lead-sources', '/marketing/tasks', '/marketing/time-tracking', '/marketing/analytics', '/marketing/reports', '/reports', '/team-directory', '/ai-prospects'],
+  support_itsm: ['/dashboard', '/my-tasks', '/my-time-tracker', '/support', '/tasks', '/clients', '/delivery', '/delivery-management', '/projects', '/team-directory', '/it-dashboard', '/assets', '/amc', '/it-operations'],
+  hr_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline', '/hr/activities', '/time-tracking', '/team-directory'],
+  purchase_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/purchase/tasks', '/purchase/time-tracking', '/time-tracking', '/team-directory'],
+  purchase_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/purchase/tasks', '/purchase/time-tracking', '/time-tracking', '/team-directory'],
+  operations_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/time-tracking', '/delivery', '/delivery-management', '/team-directory', '/it-dashboard', '/assets', '/amc', '/it-operations'],
+  operations_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/tasks', '/time-tracking', '/delivery-management', '/team-directory', '/it-dashboard', '/assets', '/it-operations'],
+};
+
+interface ProtectedRouteProps {
+  children: React.ReactNode;
+  path: string;
+  requiredRoles?: string[];
+}
+
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, path, requiredRoles }) => {
+  const { user, role, roles: authRoles, loading } = useAuth();
+  const { hasModuleAccess, isLoading: accessLoading, roles: accessRoles, moduleAccess } = useAccessControl();
+  const { hasAIProspectingAccess, hasAIResearchAccess } = useAIAccessControl();
+  const { hasModuleAccess: hasPlanModuleAccess } = useFeatureAccess();
+
+  // Still loading — show nothing (Suspense fallback handles it)
+  if (loading) return null;
+
+  // Not logged in → redirect to auth
+  if (!user) return <Navigate to="/auth" replace />;
+
+  // Universal routes — always accessible when logged in
+  if (universalRoutes.includes(path)) return <>{children}</>;
+
+  const allUserRoles = authRoles.length > 0 ? authRoles : (role ? [role] : []);
+
+  // Full access roles
+  if (allUserRoles.some(r => fullAccessRoles.includes(r))) return <>{children}</>;
+
+  // Required roles check (for super-admin, founder routes)
+  if (requiredRoles && requiredRoles.length > 0) {
+    if (!allUserRoles.some(r => requiredRoles.includes(r))) {
+      return <Navigate to="/dashboard" replace />;
+    }
+    return <>{children}</>;
+  }
+
+  // AI-specific route checks
+  if (path === '/ai-research' && !hasAIResearchAccess()) return <Navigate to="/dashboard" replace />;
+  if (path === '/ai-prospects' && !hasAIProspectingAccess()) return <Navigate to="/dashboard" replace />;
+
+  // Department-specific checks
+  const basePath = path.split('/')[1]; // e.g., 'hr', 'purchase', 'marketing'
+  const deptRoles = departmentRoles[basePath];
+  if (deptRoles) {
+    if (!allUserRoles.some(r => deptRoles.includes(r))) {
+      return <Navigate to="/dashboard" replace />;
+    }
+    return <>{children}</>;
+  }
+
+  // Check module access via access control system
+  const moduleKey = routeModuleMap[path];
+  if (moduleKey && !accessLoading && accessRoles.length > 0 && moduleAccess.length > 0) {
+    if (hasPlanModuleAccess(moduleKey) || hasModuleAccess(moduleKey)) {
+      return <>{children}</>;
+    }
+  }
+
+  // Fallback: check against default role nav paths
+  const mergedPaths = new Set<string>();
+  allUserRoles.forEach(r => {
+    const paths = defaultNavByRole[r as string];
+    if (paths) {
+      if (paths[0] === 'all') {
+        mergedPaths.add(path); // grant access
+      } else {
+        paths.forEach(p => mergedPaths.add(p));
+      }
+    }
+  });
+
+  // Also match sub-paths (e.g., /prospects/123 matches /prospects)
+  const hasAccess = mergedPaths.has(path) || 
+    Array.from(mergedPaths).some(p => path.startsWith(p + '/'));
+
+  if (!hasAccess) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <>{children}</>;
+};
+
+export default ProtectedRoute;
