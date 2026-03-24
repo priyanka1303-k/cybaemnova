@@ -79,7 +79,7 @@ const ClientContactCard: React.FC<{ clientId: string }> = ({ clientId }) => {
     queryFn: async () => {
       const { data } = await supabase
         .from('clients')
-        .select('business_name, contact_person, email, mobile, address, city, state')
+        .select('business_name, contact_person, email, mobile, address, city, country')
         .eq('id', clientId)
         .single();
       return data;
