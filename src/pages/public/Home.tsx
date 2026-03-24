@@ -11,9 +11,10 @@ import {
   Monitor, Bell, Wrench, Clock, Users, Zap, Globe, Package,
   HeartPulse, Cpu, ShoppingCart, Megaphone, Truck, UserCheck,
   Timer, Sparkles, Check, ChevronRight, Play, Server, Activity,
-  AlertTriangle, CalendarCheck, ArrowDownRight
+  AlertTriangle, CalendarCheck, ArrowDownRight, CheckCircle
 } from 'lucide-react';
 import { CORE_PLAN, ADDON_DEFINITIONS, calculateMonthlyTotal, YEARLY_DISCOUNT_PERCENT } from '@/lib/addonDefinitions';
+import productDashboard from '@/assets/product-dashboard.png';
 
 const ADDON_ICONS: Record<string, React.ElementType> = {
   sales: TrendingUp,
@@ -55,59 +56,100 @@ const Home: React.FC = () => {
   return (
     <PublicLayout>
       {/* ─── HERO ─── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[hsl(234,47%,8%)] via-[hsl(234,40%,14%)] to-[hsl(262,50%,18%)] text-white">
-        <div className="absolute inset-0">
-          <div className="absolute top-20 left-1/4 w-96 h-96 rounded-full bg-primary/20 blur-[120px]" />
-          <div className="absolute bottom-10 right-1/4 w-80 h-80 rounded-full bg-accent/15 blur-[100px]" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-[hsl(234,47%,8%)] via-[hsl(234,40%,12%)] to-[hsl(262,40%,16%)] text-white">
+        {/* Ambient glow */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-[-10%] left-[-5%] w-[500px] h-[500px] rounded-full bg-[hsl(234,89%,54%)] opacity-15 blur-[150px]" />
+          <div className="absolute bottom-[-10%] right-[-5%] w-[400px] h-[400px] rounded-full bg-[hsl(262,83%,58%)] opacity-10 blur-[130px]" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[hsl(234,60%,40%)] opacity-5 blur-[200px]" />
         </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-24 pb-28 relative z-10">
-          <div className="max-w-3xl mx-auto text-center">
-            <Badge className="mb-6 bg-white/10 text-white/90 border-white/20 backdrop-blur px-4 py-1.5 text-sm">
-              Trusted by 200+ B2B companies
-            </Badge>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] mb-6">
-              AI-Powered Business
-              <br />
-              <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-                Operating System
-              </span>
-            </h1>
-            <p className="text-lg sm:text-xl text-white/70 mb-10 max-w-2xl mx-auto leading-relaxed">
-              Manage CRM, IT operations, assets, and services in one platform.
-              Modular add-ons — pay only for what you need.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button size="lg" className="text-base px-8 bg-white text-[hsl(234,47%,10%)] hover:bg-white/90 font-semibold" asChild>
-                <Link to="/register">
-                  Start Free Trial <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" className="text-base px-8 border-white/30 text-white hover:bg-white/10" asChild>
-                <Link to="/contact">
-                  <Play className="mr-2 h-4 w-4" /> Book Demo
-                </Link>
-              </Button>
-            </div>
-            <p className="text-sm text-white/50 mt-5">No credit card required · 7 days free · Cancel anytime</p>
-          </div>
 
-          {/* Dashboard Preview Mock */}
-          <div className="mt-16 max-w-5xl mx-auto">
-            <div className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm p-1.5 shadow-2xl">
-              <div className="rounded-lg bg-gradient-to-br from-[hsl(220,14%,98%)] to-[hsl(220,14%,94%)] p-6 min-h-[280px] flex items-center justify-center">
-                <div className="grid grid-cols-4 gap-4 w-full max-w-3xl">
-                  {[
-                    { label: 'Revenue', value: '₹24.5L', change: '+18%', color: 'text-emerald-600' },
-                    { label: 'Active Deals', value: '142', change: '+12', color: 'text-blue-600' },
-                    { label: 'Devices Online', value: '89/92', change: '96.7%', color: 'text-emerald-600' },
-                    { label: 'SLA Compliance', value: '98.2%', change: '↑ 2.1%', color: 'text-emerald-600' },
-                  ].map((s, i) => (
-                    <div key={i} className="rounded-lg bg-white p-4 shadow-sm border border-[hsl(var(--border))]">
-                      <p className="text-xs text-[hsl(var(--muted-foreground))] mb-1">{s.label}</p>
-                      <p className="text-xl font-bold text-[hsl(var(--foreground))]">{s.value}</p>
-                      <p className={`text-xs font-medium mt-1 ${s.color}`}>{s.change}</p>
-                    </div>
-                  ))}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-20 pb-16 lg:pt-24 lg:pb-20 relative z-10">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            {/* Left — Copy */}
+            <div className="max-w-xl">
+              <div className="flex items-center gap-2 mb-6">
+                <Badge className="bg-white/10 text-white/90 border-white/20 backdrop-blur px-3 py-1 text-xs font-medium">
+                  ✨ New: AI Intelligence Module
+                </Badge>
+                <Badge className="bg-[hsl(152,69%,40%)]/20 text-[hsl(152,69%,70%)] border-[hsl(152,69%,40%)]/30 px-3 py-1 text-xs font-medium">
+                  200+ Companies
+                </Badge>
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight leading-[1.08] mb-5">
+                All-in-One CRM +{' '}
+                <span className="bg-gradient-to-r from-[hsl(234,89%,70%)] via-[hsl(262,83%,70%)] to-[hsl(340,75%,65%)] bg-clip-text text-transparent">
+                  IT Operations
+                </span>{' '}
+                Platform
+              </h1>
+
+              <p className="text-lg text-white/60 mb-8 leading-relaxed">
+                Manage sales, assets, monitoring, and support in one system.
+                Modular add-ons — pay only for what your team needs.
+              </p>
+
+              {/* Feature pills */}
+              <div className="flex flex-wrap gap-2 mb-8">
+                {['Sales CRM', 'IT Monitoring', 'Asset Management', 'AMC & SLA', 'AI Insights'].map(f => (
+                  <div key={f} className="flex items-center gap-1.5 rounded-full bg-white/8 border border-white/10 px-3 py-1.5 text-xs text-white/80">
+                    <CheckCircle className="h-3 w-3 text-[hsl(152,69%,50%)]" />
+                    {f}
+                  </div>
+                ))}
+              </div>
+
+              {/* CTAs */}
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button size="lg" className="text-base px-8 bg-white text-[hsl(234,47%,10%)] hover:bg-white/90 font-semibold shadow-lg shadow-white/10" asChild>
+                  <Link to="/register">
+                    Start Free Trial <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button size="lg" variant="outline" className="text-base px-8 border-white/20 text-white hover:bg-white/10 backdrop-blur" asChild>
+                  <Link to="/contact">
+                    <Play className="mr-2 h-4 w-4" /> Book Demo
+                  </Link>
+                </Button>
+              </div>
+              <p className="text-xs text-white/40 mt-4">No credit card required · 7-day free trial · Cancel anytime</p>
+
+              {/* Trust stats */}
+              <div className="grid grid-cols-3 gap-6 mt-10 pt-8 border-t border-white/10">
+                {[
+                  { value: '10x', label: 'Faster Prospecting' },
+                  { value: '99.9%', label: 'Uptime SLA' },
+                  { value: '< 2 min', label: 'Agent Setup' },
+                ].map(s => (
+                  <div key={s.label}>
+                    <p className="text-2xl font-bold bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">{s.value}</p>
+                    <p className="text-xs text-white/40 mt-0.5">{s.label}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right — Product screenshot */}
+            <div className="relative lg:pl-4">
+              <div className="relative rounded-xl overflow-hidden shadow-2xl shadow-black/40">
+                <img
+                  src={productDashboard}
+                  alt="Cybaem Nova Dashboard — CRM and IT Operations Platform"
+                  className="w-full h-auto rounded-xl"
+                  loading="eager"
+                />
+                {/* Subtle overlay glow at bottom */}
+                <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[hsl(234,47%,8%)]/60 to-transparent" />
+              </div>
+              {/* Floating badge */}
+              <div className="absolute -bottom-4 left-6 rounded-lg bg-card border shadow-xl px-4 py-2.5 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-[hsl(var(--success))]/20 flex items-center justify-center">
+                  <Activity className="h-4 w-4 text-[hsl(var(--success))]" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-foreground">89 Devices Online</p>
+                  <p className="text-[10px] text-muted-foreground">All systems operational</p>
                 </div>
               </div>
             </div>
