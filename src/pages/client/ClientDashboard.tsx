@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import logoIcon from '@/assets/logo-icon.png';
 import { useNavigate } from 'react-router-dom';
 import { useClient } from '@/contexts/ClientContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
