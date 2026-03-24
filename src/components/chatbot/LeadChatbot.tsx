@@ -14,10 +14,10 @@ interface ChatMessage {
 }
 
 const INTEREST_OPTIONS = [
-  { label: '📊 CRM & Sales', value: 'CRM' },
-  { label: '🖥️ IT Monitoring', value: 'IT Monitoring' },
-  { label: '🔧 AMC Management', value: 'AMC Management' },
-  { label: '📦 All-in-One Platform', value: 'All-in-One' },
+  { label: '💼 CRM & Sales', value: 'CRM' },
+  { label: '🛡️ IT Monitoring', value: 'IT Monitoring' },
+  { label: '⚙️ AMC Management', value: 'AMC Management' },
+  { label: '🚀 All-in-One Platform', value: 'All-in-One' },
 ];
 
 const LeadChatbot: React.FC = () => {
