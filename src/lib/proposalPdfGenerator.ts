@@ -654,6 +654,40 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
       </div>
     </div>` : ''}
 
+    <!-- Line Items Table -->
+    ${(config.lineItems && config.lineItems.length > 0) ? `
+    <div class="section" style="page-break-inside:avoid;">
+      <div class="section-heading">Hardware / Item Details</div>
+      <table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:9.5pt;">
+        <thead>
+          <tr style="background:var(--brand);color:white;">
+            <th style="padding:10px 12px;text-align:left;font-weight:600;border-radius:6px 0 0 0;">Sr</th>
+            <th style="padding:10px 12px;text-align:left;font-weight:600;">Item Name</th>
+            <th style="padding:10px 12px;text-align:left;font-weight:600;">Description</th>
+            <th style="padding:10px 12px;text-align:center;font-weight:600;">Qty</th>
+            <th style="padding:10px 12px;text-align:right;font-weight:600;">Unit Price</th>
+            <th style="padding:10px 12px;text-align:right;font-weight:600;border-radius:0 6px 0 0;">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${config.lineItems.map((item, i) => `
+          <tr style="background:${i % 2 === 0 ? 'var(--bg-subtle)' : 'white'};border-bottom:1px solid var(--border);">
+            <td style="padding:8px 12px;">${item.sr_no}</td>
+            <td style="padding:8px 12px;font-weight:500;">${escapeHtml(item.item_name)}</td>
+            <td style="padding:8px 12px;color:var(--text-secondary);font-size:9pt;">${escapeHtml(item.description)}</td>
+            <td style="padding:8px 12px;text-align:center;">${item.quantity}</td>
+            <td style="padding:8px 12px;text-align:right;">${formatAmount(item.unit_price, config.currency)}</td>
+            <td style="padding:8px 12px;text-align:right;font-weight:600;">${formatAmount(item.total_price, config.currency)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>` : ''}
+
+    <!-- Optional Sections -->
+    ${config.deliveryTimeline ? `<div class="section"><div class="section-heading">Delivery Timeline</div><div class="section-body">${formatSectionContent(config.deliveryTimeline)}</div></div>` : ''}
+    ${config.warrantyDetails ? `<div class="section"><div class="section-heading">Warranty Details</div><div class="section-body">${formatSectionContent(config.warrantyDetails)}</div></div>` : ''}
+    ${config.installationScope ? `<div class="section"><div class="section-heading">Installation Scope</div><div class="section-body">${formatSectionContent(config.installationScope)}</div></div>` : ''}
+
     <!-- Regular Sections -->
     ${regularSections.map(([title, content], idx) => `
       <div class="section">
