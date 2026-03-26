@@ -76,6 +76,7 @@ import { ClickToCallButton } from '@/components/calling/ClickToCallButton';
 import { ProspectCallDialog } from './ProspectCallDialog';
 import { ProspectHistoryDialog } from './ProspectHistoryDialog';
 import { useUsers } from '@/hooks/useUsers';
+import { usePermissions } from '@/hooks/usePermissions';
 
 interface ProspectTableProps {
   prospects: Prospect[];
