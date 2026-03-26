@@ -145,13 +145,13 @@ const PurchaseTasksTab: React.FC = () => {
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 flex-1 w-full sm:w-auto">
-          <div className="relative flex-1 max-w-sm">
+        <div className="flex items-center gap-2 flex-1 w-full sm:w-auto flex-wrap">
+          <div className="relative flex-1 max-w-xs">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search tasks..." value={search} onChange={e => setSearch(e.target.value)} className="pl-8" />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[140px]"><Filter className="w-3.5 h-3.5 mr-1" /><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-[130px]"><Filter className="w-3.5 h-3.5 mr-1" /><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Status</SelectItem>
               {Object.entries(PURCHASE_ACTIVITY_STATUS_LABELS).map(([k, v]) => (
@@ -159,68 +159,102 @@ const PurchaseTasksTab: React.FC = () => {
               ))}
             </SelectContent>
           </Select>
+          <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+            <SelectTrigger className="w-[120px]"><SelectValue placeholder="Priority" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Priority</SelectItem>
+              {PURCHASE_PRIORITY_OPTIONS.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={assigneeFilter} onValueChange={setAssigneeFilter}>
+            <SelectTrigger className="w-[140px]"><User className="w-3.5 h-3.5 mr-1" /><SelectValue placeholder="Assignee" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Members</SelectItem>
+              {members.map(m => <SelectItem key={m.id} value={m.id}>{m.full_name}</SelectItem>)}
+            </SelectContent>
+          </Select>
         </div>
-        <Dialog open={showAdd} onOpenChange={setShowAdd}>
-          <DialogTrigger asChild>
-            <Button size="sm"><Plus className="w-4 h-4 mr-1" />New Task</Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
-            <DialogHeader><DialogTitle>Create Purchase Task</DialogTitle></DialogHeader>
-            <div className="space-y-3">
-              <div><Label>Title *</Label><Input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} /></div>
-              <div><Label>Description</Label><Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={2} /></div>
-              <div className="grid grid-cols-2 gap-3">
-                <div><Label>Type</Label>
-                  <Select value={form.activity_type} onValueChange={v => setForm(f => ({ ...f, activity_type: v }))}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{PURCHASE_ACTIVITY_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
-                  </Select>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center border rounded-md overflow-hidden">
+            <Button
+              variant={viewMode === 'kanban' ? 'default' : 'ghost'}
+              size="sm"
+              className="rounded-none h-8 px-2.5"
+              onClick={() => setViewMode('kanban')}
+            >
+              <LayoutGrid className="w-4 h-4" />
+            </Button>
+            <Button
+              variant={viewMode === 'list' ? 'default' : 'ghost'}
+              size="sm"
+              className="rounded-none h-8 px-2.5"
+              onClick={() => setViewMode('list')}
+            >
+              <List className="w-4 h-4" />
+            </Button>
+          </div>
+          <Dialog open={showAdd} onOpenChange={setShowAdd}>
+            <DialogTrigger asChild>
+              <Button size="sm"><Plus className="w-4 h-4 mr-1" />New Task</Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+              <DialogHeader><DialogTitle>Create Purchase Task</DialogTitle></DialogHeader>
+              <div className="space-y-3">
+                <div><Label>Title *</Label><Input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} /></div>
+                <div><Label>Description</Label><Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={2} /></div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div><Label>Type</Label>
+                    <Select value={form.activity_type} onValueChange={v => setForm(f => ({ ...f, activity_type: v }))}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>{PURCHASE_ACTIVITY_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div><Label>Priority</Label>
+                    <Select value={form.priority} onValueChange={v => setForm(f => ({ ...f, priority: v }))}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>{PURCHASE_PRIORITY_OPTIONS.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
                 </div>
-                <div><Label>Priority</Label>
-                  <Select value={form.priority} onValueChange={v => setForm(f => ({ ...f, priority: v }))}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{PURCHASE_PRIORITY_OPTIONS.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
-                  </Select>
+                <div className="grid grid-cols-2 gap-3">
+                  <div><Label>Assign To</Label>
+                    <Select value={form.assigned_to} onValueChange={v => setForm(f => ({ ...f, assigned_to: v }))}>
+                      <SelectTrigger><SelectValue placeholder="Select member" /></SelectTrigger>
+                      <SelectContent>{members.map(m => <SelectItem key={m.id} value={m.id}>{m.full_name}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div><Label>SLA Hours</Label><Input type="number" value={form.sla_hours} onChange={e => setForm(f => ({ ...f, sla_hours: +e.target.value }))} /></div>
                 </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div><Label>Purchase Request</Label>
+                    <Select value={form.purchase_request_id} onValueChange={v => setForm(f => ({ ...f, purchase_request_id: v }))}>
+                      <SelectTrigger><SelectValue placeholder="Optional" /></SelectTrigger>
+                      <SelectContent>{requests.map(r => <SelectItem key={r.id} value={r.id}>PR-{r.request_number} {r.item_name}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div><Label>Purchase Order</Label>
+                    <Select value={form.purchase_order_id} onValueChange={v => setForm(f => ({ ...f, purchase_order_id: v }))}>
+                      <SelectTrigger><SelectValue placeholder="Optional" /></SelectTrigger>
+                      <SelectContent>{orders.map(o => <SelectItem key={o.id} value={o.id}>PO-{o.po_number}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div><Label>Vendor</Label>
+                    <Select value={form.vendor_id} onValueChange={v => setForm(f => ({ ...f, vendor_id: v }))}>
+                      <SelectTrigger><SelectValue placeholder="Optional" /></SelectTrigger>
+                      <SelectContent>{vendors.map(v => <SelectItem key={v.id} value={v.id}>{v.vendor_name}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div><Label>Due Date</Label><Input type="datetime-local" value={form.due_date} onChange={e => setForm(f => ({ ...f, due_date: e.target.value }))} /></div>
+                </div>
+                <Button onClick={handleCreate} disabled={!form.title || create.isPending} className="w-full">
+                  {create.isPending ? 'Creating...' : 'Create Task'}
+                </Button>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div><Label>Assign To</Label>
-                  <Select value={form.assigned_to} onValueChange={v => setForm(f => ({ ...f, assigned_to: v }))}>
-                    <SelectTrigger><SelectValue placeholder="Select member" /></SelectTrigger>
-                    <SelectContent>{members.map(m => <SelectItem key={m.id} value={m.id}>{m.full_name}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-                <div><Label>SLA Hours</Label><Input type="number" value={form.sla_hours} onChange={e => setForm(f => ({ ...f, sla_hours: +e.target.value }))} /></div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div><Label>Purchase Request</Label>
-                  <Select value={form.purchase_request_id} onValueChange={v => setForm(f => ({ ...f, purchase_request_id: v }))}>
-                    <SelectTrigger><SelectValue placeholder="Optional" /></SelectTrigger>
-                    <SelectContent>{requests.map(r => <SelectItem key={r.id} value={r.id}>PR-{r.request_number} {r.item_name}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-                <div><Label>Purchase Order</Label>
-                  <Select value={form.purchase_order_id} onValueChange={v => setForm(f => ({ ...f, purchase_order_id: v }))}>
-                    <SelectTrigger><SelectValue placeholder="Optional" /></SelectTrigger>
-                    <SelectContent>{orders.map(o => <SelectItem key={o.id} value={o.id}>PO-{o.po_number}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div><Label>Vendor</Label>
-                  <Select value={form.vendor_id} onValueChange={v => setForm(f => ({ ...f, vendor_id: v }))}>
-                    <SelectTrigger><SelectValue placeholder="Optional" /></SelectTrigger>
-                    <SelectContent>{vendors.map(v => <SelectItem key={v.id} value={v.id}>{v.vendor_name}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-                <div><Label>Due Date</Label><Input type="datetime-local" value={form.due_date} onChange={e => setForm(f => ({ ...f, due_date: e.target.value }))} /></div>
-              </div>
-              <Button onClick={handleCreate} disabled={!form.title || create.isPending} className="w-full">
-                {create.isPending ? 'Creating...' : 'Create Task'}
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       {/* Task List */}
