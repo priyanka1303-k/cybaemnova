@@ -48,52 +48,24 @@ const ProspectIntelligence: React.FC = () => {
   const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
   // ── Prospect List state
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [sourceFilter, setSourceFilter] = useState<string>('all');
-  const [cityFilter, setCityFilter] = useState<string>('all');
-  const [priorityFilter, setPriorityFilter] = useState<string>('all');
-  const [showProspectFilters, setShowProspectFilters] = useState(false);
+  const [prospectFilters, setProspectFilters] = useState<ProspectFilterState>({ ...DEFAULT_FILTERS });
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [showImportCRM, setShowImportCRM] = useState(false);
 
-  const { prospects: classicProspects, isLoading: prospectsLoading } = useProspects();
+  // Pass scope to useProspects for server-side filtering
+  const dataScope: ProspectDataScope = prospectFilters.scope;
+  const { prospects: classicProspects, isLoading: prospectsLoading } = useProspects(undefined, dataScope);
 
   const classicStats = {
     totalProspects: classicProspects.length,
     totalConverted: classicProspects.filter(p => p.status === 'converted_to_lead').length,
   };
 
-  // Unique cities for filter dropdown
-  const uniqueCities = React.useMemo(() => {
-    const cities = classicProspects
-      .map(p => p.city)
-      .filter((c): c is string => !!c && c.trim() !== '');
-    return [...new Set(cities)].sort();
-  }, [classicProspects]);
-
-  const prospectActiveFilterCount = [statusFilter, sourceFilter, cityFilter, priorityFilter].filter(f => f !== 'all').length + (searchQuery ? 1 : 0);
-
-  const clearProspectFilters = () => {
-    setSearchQuery('');
-    setStatusFilter('all');
-    setSourceFilter('all');
-    setCityFilter('all');
-    setPriorityFilter('all');
-  };
-
-  const filteredProspects = classicProspects.filter(p => {
-    const matchesSearch =
-      p.business_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.mobile.includes(searchQuery) ||
-      p.contact_person?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || p.status === statusFilter;
-    const matchesSource = sourceFilter === 'all' || p.source === sourceFilter;
-    const matchesCity = cityFilter === 'all' || p.city === cityFilter;
-    const matchesPriority = priorityFilter === 'all' || p.call_list?.priority === priorityFilter;
-    return matchesSearch && matchesStatus && matchesSource && matchesCity && matchesPriority;
-  });
+  const filteredProspects = useMemo(() => 
+    applyProspectFilters(classicProspects, prospectFilters, user?.id),
+    [classicProspects, prospectFilters, user?.id]
+  );
 
   return (
     <MainLayout>
