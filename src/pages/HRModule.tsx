@@ -2,6 +2,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import HRActivitiesTab from '@/components/hr/HRActivitiesTab';
+import CandidatePipelineKanban from '@/components/hr/CandidatePipelineKanban';
+import CandidateDetailSheet from '@/components/hr/CandidateDetailSheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -22,7 +24,7 @@ import {
 import {
   Plus, Briefcase, Users, UserCheck, Clock, Search, ChevronRight, Building2,
   MapPin, Calendar, Star, FileText, UserPlus, BarChart3, ClipboardCheck,
-  TrendingUp, AlertTriangle, CheckCircle2, Pencil,
+  TrendingUp, AlertTriangle, CheckCircle2, Pencil, Filter,
 } from 'lucide-react';
 import { format, isToday, isThisMonth, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
