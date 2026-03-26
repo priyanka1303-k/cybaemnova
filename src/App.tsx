@@ -262,6 +262,8 @@ const App = () => (
                     <Route path="/purchase/requests" element={<ProtectedRoute path="/purchase"><PurchaseModule /></ProtectedRoute>} />
                     <Route path="/purchase/orders" element={<ProtectedRoute path="/purchase"><PurchaseModule /></ProtectedRoute>} />
                     <Route path="/purchase/vendors" element={<ProtectedRoute path="/purchase"><PurchaseModule /></ProtectedRoute>} />
+                    <Route path="/purchase/grn" element={<ProtectedRoute path="/purchase"><PurchaseModule /></ProtectedRoute>} />
+                    <Route path="/purchase/payments" element={<ProtectedRoute path="/purchase"><PurchaseModule /></ProtectedRoute>} />
                     <Route path="/purchase/tasks" element={<ProtectedRoute path="/purchase"><PurchaseModule /></ProtectedRoute>} />
                     <Route path="/purchase/time-tracking" element={<ProtectedRoute path="/purchase"><PurchaseModule /></ProtectedRoute>} />
 
