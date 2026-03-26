@@ -236,6 +236,12 @@ const Sidebar: React.FC = () => {
 
   const isItemVisible = (item: NavItem): boolean => {
     if (hasAnyRole('admin', 'tenant_admin', 'founder')) return true;
+
+    // Lead partner: strict whitelist — check BEFORE general sales role
+    if (hasAnyRole('lead_partner') && !hasAnyRole('admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'branch_manager')) {
+      return ['/dashboard', '/leads', '/prospect-intelligence', '/calling', '/my-tasks', '/my-time-tracker'].includes(item.path);
+    }
+
     if (item.moduleKey === 'hr') return isHRRole;
     if (item.moduleKey === 'purchase') return isPurchaseRole;
     if (item.moduleKey === 'marketing') return isMarketingRole;
@@ -253,7 +259,6 @@ const Sidebar: React.FC = () => {
       if (item.moduleKey === 'clients' && hasAnyRole('support_itsm', 'project_manager')) return true;
       return isSalesRole;
     }
-    if (hasAnyRole('lead_partner') && !hasAnyRole('admin', 'tenant_admin', 'founder')) return ['/leads', '/prospect-intelligence', '/calling'].includes(item.path);
     if (item.path === '/clients' && !hasAnyRole('finance', 'finance_manager', 'accounts_executive', 'support_itsm', 'project_manager', 'digital_marketing', 'marketing_manager')) return false;
     if (item.moduleKey && hasPlanModuleAccess(item.moduleKey)) return true;
     if (isLoading || !roles.length || !moduleAccess.length) {
