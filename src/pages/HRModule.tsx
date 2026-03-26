@@ -644,17 +644,23 @@ const RatingStars: React.FC<{ rating: number | null; onChange: (r: number) => vo
 );
 
 /* ═══════════════════════════════════════════
-   CANDIDATES TAB
+   CANDIDATES TAB (Enhanced with filters)
    ═══════════════════════════════════════════ */
 const CandidatesTab: React.FC = () => {
-  const { data: candidates = [], isLoading } = useHRCandidates();
+  const { data: candidates = [], isLoading, update } = useHRCandidates();
+  const { data: openings = [] } = useJobOpenings();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [jobFilter, setJobFilter] = useState('all');
+  const [sourceFilter, setSourceFilter] = useState('all');
+  const [selectedCandidate, setSelectedCandidate] = useState<HRCandidate | null>(null);
 
   const filtered = candidates.filter(c => {
     const matchS = c.full_name.toLowerCase().includes(search.toLowerCase()) || (c.email || '').toLowerCase().includes(search.toLowerCase());
     const matchSt = statusFilter === 'all' || c.recruitment_status === statusFilter;
-    return matchS && matchSt;
+    const matchJob = jobFilter === 'all' || c.job_opening_id === jobFilter;
+    const matchSource = sourceFilter === 'all' || c.source === sourceFilter;
+    return matchS && matchSt && matchJob && matchSource;
   });
 
   return (
@@ -665,10 +671,24 @@ const CandidatesTab: React.FC = () => {
           <Input placeholder="Search candidates..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-48"><SelectValue placeholder="All Statuses" /></SelectTrigger>
+          <SelectTrigger className="w-44"><SelectValue placeholder="All Statuses" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Statuses</SelectItem>
             {HR_STATUSES.map(s => <SelectItem key={s} value={s}>{HR_STATUS_LABELS[s]}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={jobFilter} onValueChange={setJobFilter}>
+          <SelectTrigger className="w-44"><SelectValue placeholder="All Jobs" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Jobs</SelectItem>
+            {openings.map(o => <SelectItem key={o.id} value={o.id}>{o.title}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={sourceFilter} onValueChange={setSourceFilter}>
+          <SelectTrigger className="w-36"><SelectValue placeholder="All Sources" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Sources</SelectItem>
+            {CANDIDATE_SOURCES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
@@ -678,7 +698,7 @@ const CandidatesTab: React.FC = () => {
       ) : (
         <div className="space-y-2">
           {filtered.map(c => (
-            <Card key={c.id} className="border border-border/40">
+            <Card key={c.id} className="border border-border/40 cursor-pointer hover:shadow-md transition-shadow" onClick={() => setSelectedCandidate(c)}>
               <CardContent className="p-3 flex items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -689,15 +709,27 @@ const CandidatesTab: React.FC = () => {
                     {c.job_opening?.title && <span className="font-medium">{c.job_opening.title}</span>}
                     {c.present_company && ` • ${c.present_company}`}
                     {c.source && ` • via ${c.source}`}
+                    {c.experience_years && ` • ${c.experience_years} yrs`}
                   </p>
                 </div>
-                <Badge className={cn('text-[10px] shrink-0', HR_STATUS_COLORS[c.recruitment_status])}>
-                  {HR_STATUS_LABELS[c.recruitment_status]}
-                </Badge>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Badge className={cn('text-[10px]', HR_STATUS_COLORS[c.recruitment_status])}>
+                    {HR_STATUS_LABELS[c.recruitment_status]}
+                  </Badge>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                </div>
               </CardContent>
             </Card>
           ))}
         </div>
+      )}
+
+      {selectedCandidate && (
+        <CandidateDetailSheet
+          candidate={selectedCandidate}
+          open={!!selectedCandidate}
+          onClose={() => setSelectedCandidate(null)}
+        />
       )}
     </div>
   );
