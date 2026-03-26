@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,6 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { useForm } from 'react-hook-form';
 import { usePurchaseRequests } from '@/hooks/usePurchaseRequests';
+import { useDepartmentBudgets } from '@/hooks/useDepartmentBudgets';
+import { AlertTriangle } from 'lucide-react';
 
 interface Props {
   open: boolean;
@@ -26,11 +28,21 @@ interface FormData {
 
 const AddPurchaseRequestDialog: React.FC<Props> = ({ open, onOpenChange }) => {
   const { createRequest } = usePurchaseRequests();
+  const { validateBudget } = useDepartmentBudgets();
   const { register, handleSubmit, reset, setValue, watch, formState: { isSubmitting } } = useForm<FormData>({
     defaultValues: { quantity: 1, estimated_budget: 0, priority: 'medium', department: '', item_name: '', item_description: '', reason: '', required_date: '' },
   });
 
+  const dept = watch('department');
+  const budget = watch('estimated_budget');
+
+  const budgetCheck = useMemo(() => {
+    if (!dept || !budget) return null;
+    return validateBudget(dept, budget);
+  }, [dept, budget, validateBudget]);
+
   const onSubmit = async (data: FormData) => {
+    if (budgetCheck && !budgetCheck.allowed) return;
     await createRequest.mutateAsync({
       item_name: data.item_name,
       item_description: data.item_description || null,
@@ -92,9 +104,25 @@ const AddPurchaseRequestDialog: React.FC<Props> = ({ open, onOpenChange }) => {
               <Textarea {...register('reason')} placeholder="Why is this purchase needed?" rows={2} />
             </div>
           </div>
+
+          {/* Budget Validation Warning */}
+          {budgetCheck?.warning && (
+            <div className={`p-3 rounded-lg flex items-start gap-2 ${budgetCheck.allowed ? 'bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800' : 'bg-destructive/10 border border-destructive/30'}`}>
+              <AlertTriangle className={`w-4 h-4 mt-0.5 shrink-0 ${budgetCheck.allowed ? 'text-amber-600' : 'text-destructive'}`} />
+              <div>
+                <p className={`text-xs font-medium ${budgetCheck.allowed ? 'text-amber-800 dark:text-amber-300' : 'text-destructive'}`}>
+                  {budgetCheck.allowed ? 'Budget Warning' : 'Budget Exceeded'}
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">{budgetCheck.warning}</p>
+              </div>
+            </div>
+          )}
+
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Creating...' : 'Submit Request'}</Button>
+            <Button type="submit" disabled={isSubmitting || (budgetCheck !== null && !budgetCheck.allowed)}>
+              {isSubmitting ? 'Creating...' : 'Submit Request'}
+            </Button>
           </div>
         </form>
       </DialogContent>
