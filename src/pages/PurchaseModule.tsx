@@ -8,6 +8,8 @@ import VendorsTab from '@/components/purchase/VendorsTab';
 import PurchaseDashboard from '@/components/purchase/PurchaseDashboard';
 import PurchaseTasksTab from '@/components/purchase/PurchaseTasksTab';
 import PurchaseTimeTrackingSummary from '@/components/purchase/PurchaseTimeTrackingSummary';
+import GoodsReceivedTab from '@/components/purchase/GoodsReceivedTab';
+import PaymentsTab from '@/components/purchase/PaymentsTab';
 import { usePurchaseActivities, useTeamMembers } from '@/hooks/usePurchaseActivities';
 
 const routeToTab: Record<string, string> = {
@@ -15,6 +17,8 @@ const routeToTab: Record<string, string> = {
   '/purchase/requests': 'requests',
   '/purchase/orders': 'orders',
   '/purchase/vendors': 'vendors',
+  '/purchase/grn': 'grn',
+  '/purchase/payments': 'payments',
   '/purchase/tasks': 'tasks',
   '/purchase/time-tracking': 'time-tracking',
 };
@@ -44,7 +48,7 @@ const PurchaseModule: React.FC = () => {
       <div className="space-y-5">
         <div>
           <h1 className="page-header">Purchase & Procurement</h1>
-          <p className="text-sm text-muted-foreground">Manage purchase requests, orders, vendors, tasks, and time tracking</p>
+          <p className="text-sm text-muted-foreground">Complete procurement lifecycle — requests, approvals, orders, receiving, and payments</p>
         </div>
         <Tabs value={tab} onValueChange={handleTabChange}>
           <div className="overflow-x-auto -mx-1 px-1">
@@ -53,6 +57,8 @@ const PurchaseModule: React.FC = () => {
               <TabsTrigger value="requests" className="text-xs px-3">Requests</TabsTrigger>
               <TabsTrigger value="orders" className="text-xs px-3">Purchase Orders</TabsTrigger>
               <TabsTrigger value="vendors" className="text-xs px-3">Vendors</TabsTrigger>
+              <TabsTrigger value="grn" className="text-xs px-3">GRN</TabsTrigger>
+              <TabsTrigger value="payments" className="text-xs px-3">Payments</TabsTrigger>
               <TabsTrigger value="tasks" className="text-xs px-3">Tasks</TabsTrigger>
               <TabsTrigger value="time-tracking" className="text-xs px-3">Time Tracking</TabsTrigger>
             </TabsList>
@@ -61,6 +67,8 @@ const PurchaseModule: React.FC = () => {
           <TabsContent value="requests"><PurchaseRequestsTab /></TabsContent>
           <TabsContent value="orders"><PurchaseOrdersTab /></TabsContent>
           <TabsContent value="vendors"><VendorsTab /></TabsContent>
+          <TabsContent value="grn"><GoodsReceivedTab /></TabsContent>
+          <TabsContent value="payments"><PaymentsTab /></TabsContent>
           <TabsContent value="tasks"><PurchaseTasksTab /></TabsContent>
           <TabsContent value="time-tracking">
             <div className="mt-4">
