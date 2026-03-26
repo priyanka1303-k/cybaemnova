@@ -8247,6 +8247,65 @@ export type Database = {
           },
         ]
       }
+      department_budgets: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          currency: string
+          department: string
+          fiscal_year: string
+          id: string
+          is_active: boolean
+          notes: string | null
+          remaining_amount: number | null
+          reserved_amount: number
+          tenant_id: string
+          total_budget: number
+          updated_at: string
+          used_amount: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          department: string
+          fiscal_year?: string
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          remaining_amount?: number | null
+          reserved_amount?: number
+          tenant_id: string
+          total_budget?: number
+          updated_at?: string
+          used_amount?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          department?: string
+          fiscal_year?: string
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          remaining_amount?: number | null
+          reserved_amount?: number
+          tenant_id?: string
+          total_budget?: number
+          updated_at?: string
+          used_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "department_budgets_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       departments: {
         Row: {
           branch_id: string | null
@@ -16652,6 +16711,119 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: []
+      }
+      procurement_inventory: {
+        Row: {
+          asset_id: string | null
+          asset_linked: boolean
+          assigned_entity_id: string | null
+          assigned_to: string | null
+          assigned_type: string | null
+          category: string
+          created_at: string
+          created_by: string | null
+          grn_id: string | null
+          id: string
+          item_description: string | null
+          item_name: string
+          location: string | null
+          notes: string | null
+          purchase_order_id: string | null
+          quantity: number
+          sku: string | null
+          status: string
+          tenant_id: string
+          total_value: number | null
+          unit: string
+          unit_cost: number | null
+          updated_at: string
+          vendor_id: string | null
+          warranty_expiry: string | null
+        }
+        Insert: {
+          asset_id?: string | null
+          asset_linked?: boolean
+          assigned_entity_id?: string | null
+          assigned_to?: string | null
+          assigned_type?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          grn_id?: string | null
+          id?: string
+          item_description?: string | null
+          item_name: string
+          location?: string | null
+          notes?: string | null
+          purchase_order_id?: string | null
+          quantity?: number
+          sku?: string | null
+          status?: string
+          tenant_id: string
+          total_value?: number | null
+          unit?: string
+          unit_cost?: number | null
+          updated_at?: string
+          vendor_id?: string | null
+          warranty_expiry?: string | null
+        }
+        Update: {
+          asset_id?: string | null
+          asset_linked?: boolean
+          assigned_entity_id?: string | null
+          assigned_to?: string | null
+          assigned_type?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          grn_id?: string | null
+          id?: string
+          item_description?: string | null
+          item_name?: string
+          location?: string | null
+          notes?: string | null
+          purchase_order_id?: string | null
+          quantity?: number
+          sku?: string | null
+          status?: string
+          tenant_id?: string
+          total_value?: number | null
+          unit?: string
+          unit_cost?: number | null
+          updated_at?: string
+          vendor_id?: string | null
+          warranty_expiry?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "procurement_inventory_grn_id_fkey"
+            columns: ["grn_id"]
+            isOneToOne: false
+            referencedRelation: "goods_received_notes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "procurement_inventory_purchase_order_id_fkey"
+            columns: ["purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "procurement_inventory_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "procurement_inventory_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profile_audit_logs: {
         Row: {
