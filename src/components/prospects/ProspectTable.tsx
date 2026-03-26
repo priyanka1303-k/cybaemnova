@@ -150,7 +150,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
     status: '' as ProspectStatus,
   });
 
-  const [assignUserId, setAssignUserId] = useState('');
+  
 
   // Sort logic
   const sortedProspects = [...prospects].sort((a, b) => {
@@ -230,11 +230,8 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
     setShowEditDialog(true);
   };
 
-  const handleAssignProspect = (prospect: Prospect) => {
-    setSelectedProspect(prospect);
-    setAssignUserId(prospect.assigned_sales_executive_id || '');
-    setShowAssignDialog(true);
-  };
+
+
 
   const handleDeleteProspect = (prospect: Prospect) => {
     setSelectedProspect(prospect);
@@ -261,17 +258,6 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
         status: editForm.status,
       });
       setShowEditDialog(false);
-      setSelectedProspect(null);
-    }
-  };
-
-  const confirmAssign = async () => {
-    if (selectedProspect) {
-      await updateProspect.mutateAsync({
-        id: selectedProspect.id,
-        assigned_sales_executive_id: assignUserId || null,
-      });
-      setShowAssignDialog(false);
       setSelectedProspect(null);
     }
   };
@@ -499,12 +485,8 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                                   Edit Prospect
                                 </DropdownMenuItem>
                               )}
-                              {!prospect.is_locked && (isAdmin || isManager) && (
-                                <DropdownMenuItem onClick={() => handleAssignProspect(prospect)}>
-                                  <UserCheck className="w-4 h-4 mr-2" />
-                                  {prospect.assigned_sales_executive_id ? 'Reassign' : 'Assign'} Prospect
-                                </DropdownMenuItem>
-                              )}
+
+
                               {prospect.status === 'interested' && !prospect.is_locked && !isLeadGenerator && (isAdmin || isManager || canPerformAction('calling_tracker', 'create')) && (
                                 <DropdownMenuItem onClick={() => handleConvertToLead(prospect)}>
                                   <UserPlus className="w-4 h-4 mr-2" />
@@ -625,33 +607,8 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
         </DialogContent>
       </Dialog>
 
-      {/* Assign Dialog */}
-      <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{selectedProspect?.assigned_sales_executive_id ? 'Reassign' : 'Assign'} Prospect</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <p className="text-sm text-muted-foreground">
-              Select a sales executive to assign <strong>{selectedProspect?.business_name}</strong> to:
-            </p>
-            <Select value={assignUserId} onValueChange={setAssignUserId}>
-              <SelectTrigger><SelectValue placeholder="Select user" /></SelectTrigger>
-              <SelectContent>
-                {salesUsers.map(u => (
-                  <SelectItem key={u.id} value={u.id}>{u.full_name} ({u.role})</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowAssignDialog(false)}>Cancel</Button>
-            <Button onClick={confirmAssign} disabled={updateProspect.isPending}>
-              {updateProspect.isPending ? 'Assigning...' : 'Assign'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+
+
 
       {/* Convert dialog removed - conversion is now instant */}
 

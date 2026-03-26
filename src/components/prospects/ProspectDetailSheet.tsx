@@ -52,8 +52,8 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
   const { users = [] } = useUsers();
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showHistoryDialog, setShowHistoryDialog] = useState(false);
-  const [showAssignDialog, setShowAssignDialog] = useState(false);
-  const [assignUserId, setAssignUserId] = useState('');
+
+
 
   const isAdmin = role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'tenant_admin';
 
@@ -126,18 +126,7 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
     setShowEditDialog(false);
   };
 
-  const openAssignDialog = () => {
-    setAssignUserId(prospect.assigned_sales_executive_id || '');
-    setShowAssignDialog(true);
-  };
 
-  const confirmAssign = async () => {
-    await updateProspect.mutateAsync({
-      id: prospect.id,
-      assigned_sales_executive_id: assignUserId || null,
-    });
-    setShowAssignDialog(false);
-  };
 
   return (
     <>
@@ -170,11 +159,8 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
                 <Button variant="outline" size="sm" onClick={openEditDialog}>
                   <Edit className="w-3.5 h-3.5 mr-1" /> Edit
                 </Button>
-                {isAdmin && (
-                  <Button variant="outline" size="sm" onClick={openAssignDialog}>
-                    <UserCheck className="w-3.5 h-3.5 mr-1" /> Assign
-                  </Button>
-                )}
+
+
               </div>
             </div>
           </SheetHeader>
@@ -519,33 +505,8 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
         </DialogContent>
       </Dialog>
 
-      {/* Assign Dialog */}
-      <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{prospect.assigned_sales_executive_id ? 'Reassign' : 'Assign'} Prospect</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <p className="text-sm text-muted-foreground">
-              Select a user to assign <strong>{prospect.business_name}</strong> to:
-            </p>
-            <Select value={assignUserId} onValueChange={setAssignUserId}>
-              <SelectTrigger><SelectValue placeholder="Select user" /></SelectTrigger>
-              <SelectContent>
-                {salesUsers.map(u => (
-                  <SelectItem key={u.id} value={u.id}>{u.full_name} ({u.role})</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowAssignDialog(false)}>Cancel</Button>
-            <Button onClick={confirmAssign} disabled={updateProspect.isPending}>
-              {updateProspect.isPending ? 'Assigning...' : 'Assign'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+
+
 
       {/* History Dialog */}
       <ProspectHistoryDialog
