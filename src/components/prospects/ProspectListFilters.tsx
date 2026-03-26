@@ -72,6 +72,9 @@ interface ProspectListFiltersProps {
   prospects: Prospect[];
   users: { id: string; full_name: string; role?: string }[];
   isAdmin: boolean;
+  isManager?: boolean;
+  currentUserId?: string;
+  currentUserRole?: string;
 }
 
 export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
