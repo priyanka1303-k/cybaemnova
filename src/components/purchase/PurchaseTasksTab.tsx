@@ -257,11 +257,17 @@ const PurchaseTasksTab: React.FC = () => {
         </div>
       </div>
 
-      {/* Task List */}
+      {/* Task View */}
       {isLoading ? (
         <p className="text-center py-12 text-muted-foreground">Loading tasks...</p>
       ) : filtered.length === 0 ? (
         <Card><CardContent className="py-12 text-center text-muted-foreground">No purchase tasks found. Create your first one.</CardContent></Card>
+      ) : viewMode === 'kanban' ? (
+        <PurchaseTaskKanban
+          activities={filtered}
+          onStatusChange={(id, status) => handleStatusChange(id, status)}
+          onTaskClick={setSelectedTask}
+        />
       ) : (
         <div className="grid gap-2">
           {filtered.map(activity => {
