@@ -69,13 +69,15 @@ const PurchaseTasksTab: React.FC = () => {
   const filtered = useMemo(() => {
     return activities.filter(a => {
       if (statusFilter !== 'all' && a.status !== statusFilter) return false;
+      if (priorityFilter !== 'all' && a.priority !== priorityFilter) return false;
+      if (assigneeFilter !== 'all' && a.assigned_to !== assigneeFilter) return false;
       if (search) {
         const s = search.toLowerCase();
         if (!a.title.toLowerCase().includes(s) && !a.assigned_user?.full_name?.toLowerCase().includes(s)) return false;
       }
       return true;
     });
-  }, [activities, search, statusFilter]);
+  }, [activities, search, statusFilter, priorityFilter, assigneeFilter]);
 
   const stats = useMemo(() => {
     const total = activities.length;
