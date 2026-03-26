@@ -4,6 +4,8 @@ import MainLayout from '@/components/layout/MainLayout';
 import HRActivitiesTab from '@/components/hr/HRActivitiesTab';
 import CandidatePipelineKanban from '@/components/hr/CandidatePipelineKanban';
 import CandidateDetailSheet from '@/components/hr/CandidateDetailSheet';
+import { JobOpeningAssignedUsers } from '@/components/hr/JobOpeningAssignedUsers';
+import { useMyJobAssignments } from '@/hooks/useJobOpeningAssignments';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -97,6 +99,11 @@ const HRDashboard: React.FC = () => {
   const { data: candidates = [] } = useHRCandidates();
   const { data: interviews = [] } = useHRInterviews();
   const { data: employees = [] } = useHREmployees();
+  const { data: myAssignments = [] } = useMyJobAssignments();
+
+  const myJobIds = new Set(myAssignments.map(a => a.job_opening_id));
+  const myJobs = openings.filter(o => myJobIds.has(o.id));
+  const myCandidates = candidates.filter(c => myJobIds.has(c.job_opening_id));
 
   const activeOpenings = openings.filter(o => o.status === 'open').length;
   const inPipeline = candidates.filter(c => !['onboarding_completed', 'rejected'].includes(c.recruitment_status)).length;
@@ -165,6 +172,41 @@ const HRDashboard: React.FC = () => {
               <div key={dept} className="flex items-center justify-between">
                 <span className="text-xs text-foreground">{dept}</span>
                 <Badge variant="secondary" className="text-[10px]">{count} open</Badge>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* My Jobs & My Candidates */}
+      <div className="grid md:grid-cols-2 gap-4">
+        <Card className="border border-border/50">
+          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Briefcase className="w-4 h-4" />My Jobs ({myJobs.length})</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {myJobs.length === 0 ? <p className="text-xs text-muted-foreground">No jobs assigned to you</p> : myJobs.slice(0, 5).map(j => (
+              <div key={j.id} className="flex items-center justify-between">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-foreground truncate">{j.title}</p>
+                  <p className="text-[10px] text-muted-foreground">{j.department || 'No dept'} • {j.client_name || 'Internal'}</p>
+                </div>
+                <Badge variant={j.status === 'open' ? 'default' : 'secondary'} className="text-[10px] shrink-0">{j.status}</Badge>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card className="border border-border/50">
+          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Users className="w-4 h-4" />My Candidates ({myCandidates.length})</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {myCandidates.length === 0 ? <p className="text-xs text-muted-foreground">No candidates in your assigned jobs</p> : myCandidates.slice(0, 5).map(c => (
+              <div key={c.id} className="flex items-center justify-between">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-foreground truncate">{c.full_name}</p>
+                  <p className="text-[10px] text-muted-foreground">{c.present_role || 'N/A'}</p>
+                </div>
+                <Badge className={cn('text-[10px]', HR_STATUS_COLORS[c.recruitment_status])}>
+                  {HR_STATUS_LABELS[c.recruitment_status]}
+                </Badge>
               </div>
             ))}
           </CardContent>
@@ -372,6 +414,10 @@ const JobOpeningCard: React.FC<{ opening: JobOpening }> = ({ opening }) => {
                 <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{format(new Date(opening.created_at), 'dd MMM yyyy')}</span>
                 {opening.salary_min && opening.salary_max && <span>₹{(opening.salary_min/100000).toFixed(1)}L – ₹{(opening.salary_max/100000).toFixed(1)}L</span>}
               </div>
+              <div className="mt-1.5 flex items-center gap-2">
+                <span className="text-[10px] text-muted-foreground">Assigned:</span>
+                <JobOpeningAssignedUsers jobOpeningId={opening.id} compact />
+              </div>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground mt-1 shrink-0" />
           </div>
@@ -567,6 +613,13 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
               </div>
             </CardContent>
           </Card>
+        )}
+
+        {/* Assigned Users */}
+        {!editing && (
+          <div className="mt-4">
+            <JobOpeningAssignedUsers jobOpeningId={opening.id} />
+          </div>
         )}
 
         <div className="mt-5 flex items-center justify-between">
