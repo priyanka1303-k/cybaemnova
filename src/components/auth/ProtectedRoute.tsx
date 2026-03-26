@@ -54,6 +54,7 @@ const routeModuleMap: Record<string, string> = {
   '/amc': 'settings',
   '/it-operations': 'settings',
   '/delivery-management': 'delivery',
+  '/documentation': 'leads',
 };
 
 // Roles that have access to specific departmental routes
