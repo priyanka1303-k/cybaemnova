@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 
 export const PURCHASE_ACTIVITY_STATUSES = ['pending', 'in_progress', 'completed', 'on_hold'] as const;
 export type PurchaseActivityStatus = typeof PURCHASE_ACTIVITY_STATUSES[number];
@@ -89,6 +90,8 @@ export const usePurchaseActivities = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
+
+  useRealtimeSync({ table: 'purchase_activities', queryKeys: [['purchase_activities']] });
 
   const query = useQuery({
     queryKey: ['purchase_activities'],
