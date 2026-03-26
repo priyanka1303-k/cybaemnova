@@ -4,6 +4,8 @@ import MainLayout from '@/components/layout/MainLayout';
 import HRActivitiesTab from '@/components/hr/HRActivitiesTab';
 import CandidatePipelineKanban from '@/components/hr/CandidatePipelineKanban';
 import CandidateDetailSheet from '@/components/hr/CandidateDetailSheet';
+import { JobOpeningAssignedUsers } from '@/components/hr/JobOpeningAssignedUsers';
+import { useMyJobAssignments } from '@/hooks/useJobOpeningAssignments';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
