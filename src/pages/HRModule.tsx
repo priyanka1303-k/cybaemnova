@@ -1072,44 +1072,46 @@ const EmployeesTab: React.FC = () => {
 };
 
 /* ═══════════════════════════════════════════
-   PIPELINE (Kanban)
+   PIPELINE (Kanban with Drag & Drop)
    ═══════════════════════════════════════════ */
 const PipelineTab: React.FC = () => {
-  const { data: candidates = [] } = useHRCandidates();
+  const { data: candidates = [], update } = useHRCandidates();
+  const { data: openings = [] } = useJobOpenings();
+  const [jobFilter, setJobFilter] = useState('all');
+  const [selectedCandidate, setSelectedCandidate] = useState<HRCandidate | null>(null);
 
-  const stages: HRStatus[] = [
-    'application_received', 'resume_screening', 'interview_scheduled',
-    'technical_round', 'hr_round', 'interview_completed',
-    'candidate_selected', 'offer_sent', 'offer_accepted',
-    'onboarding_in_progress', 'onboarding_completed',
-  ];
+  // Exclude rejected from pipeline
+  const pipelineCandidates = candidates.filter(c => {
+    const matchJob = jobFilter === 'all' || c.job_opening_id === jobFilter;
+    return c.recruitment_status !== 'rejected' && matchJob;
+  });
 
   return (
-    <div className="mt-4 overflow-x-auto pb-4">
-      <div className="flex gap-2.5 min-w-max">
-        {stages.map(stage => {
-          const items = candidates.filter(c => c.recruitment_status === stage);
-          return (
-            <div key={stage} className="w-48 shrink-0">
-              <div className="flex items-center justify-between mb-2">
-                <h4 className="text-[10px] font-semibold text-foreground uppercase tracking-wider">{HR_STATUS_LABELS[stage]}</h4>
-                <Badge variant="secondary" className="text-[10px] h-4 px-1.5">{items.length}</Badge>
-              </div>
-              <div className="space-y-1.5 min-h-[180px] bg-muted/30 rounded-lg p-1.5">
-                {items.map(c => (
-                  <Card key={c.id} className="border border-border/40">
-                    <CardContent className="p-2">
-                      <p className="text-xs font-medium text-foreground truncate">{c.full_name}</p>
-                      <p className="text-[10px] text-muted-foreground truncate">{c.job_opening?.title || '—'}</p>
-                      {c.rating && <RatingStars rating={c.rating} onChange={() => {}} />}
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
-          );
-        })}
+    <div className="mt-4 space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="font-semibold text-sm text-foreground">Hiring Pipeline</h3>
+        <Select value={jobFilter} onValueChange={setJobFilter}>
+          <SelectTrigger className="w-52"><SelectValue placeholder="All Jobs" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Job Openings</SelectItem>
+            {openings.filter(o => o.status === 'open').map(o => <SelectItem key={o.id} value={o.id}>{o.title}</SelectItem>)}
+          </SelectContent>
+        </Select>
       </div>
+
+      <CandidatePipelineKanban
+        candidates={pipelineCandidates}
+        onStatusChange={(id, status) => update.mutate({ id, recruitment_status: status })}
+        onCandidateClick={c => setSelectedCandidate(c)}
+      />
+
+      {selectedCandidate && (
+        <CandidateDetailSheet
+          candidate={selectedCandidate}
+          open={!!selectedCandidate}
+          onClose={() => setSelectedCandidate(null)}
+        />
+      )}
     </div>
   );
 };
