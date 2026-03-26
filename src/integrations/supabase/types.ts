@@ -10253,6 +10253,91 @@ export type Database = {
         }
         Relationships: []
       }
+      goods_received_notes: {
+        Row: {
+          attachments: Json | null
+          created_at: string
+          grn_number: number
+          id: string
+          inspection_notes: string | null
+          items: Json
+          notes: string | null
+          purchase_order_id: string | null
+          quality_status: string
+          received_by: string
+          received_date: string
+          status: string
+          tenant_id: string
+          total_ordered_qty: number | null
+          total_received_qty: number | null
+          total_rejected_qty: number | null
+          updated_at: string
+          vendor_id: string
+        }
+        Insert: {
+          attachments?: Json | null
+          created_at?: string
+          grn_number?: number
+          id?: string
+          inspection_notes?: string | null
+          items?: Json
+          notes?: string | null
+          purchase_order_id?: string | null
+          quality_status?: string
+          received_by: string
+          received_date?: string
+          status?: string
+          tenant_id: string
+          total_ordered_qty?: number | null
+          total_received_qty?: number | null
+          total_rejected_qty?: number | null
+          updated_at?: string
+          vendor_id: string
+        }
+        Update: {
+          attachments?: Json | null
+          created_at?: string
+          grn_number?: number
+          id?: string
+          inspection_notes?: string | null
+          items?: Json
+          notes?: string | null
+          purchase_order_id?: string | null
+          quality_status?: string
+          received_by?: string
+          received_date?: string
+          status?: string
+          tenant_id?: string
+          total_ordered_qty?: number | null
+          total_received_qty?: number | null
+          total_rejected_qty?: number | null
+          updated_at?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goods_received_notes_purchase_order_id_fkey"
+            columns: ["purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "goods_received_notes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "goods_received_notes_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hr_activities: {
         Row: {
           activity_type: string
@@ -18464,6 +18549,50 @@ export type Database = {
           },
         ]
       }
+      purchase_approval_thresholds: {
+        Row: {
+          approval_level: number
+          created_at: string
+          id: string
+          is_active: boolean
+          max_amount: number | null
+          min_amount: number
+          required_role: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          approval_level?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          max_amount?: number | null
+          min_amount?: number
+          required_role?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          approval_level?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          max_amount?: number | null
+          min_amount?: number
+          required_role?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_approval_thresholds_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       purchase_order_assignments: {
         Row: {
           assigned_at: string
@@ -18617,6 +18746,97 @@ export type Database = {
           },
           {
             foreignKeyName: "purchase_orders_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_payments: {
+        Row: {
+          balance_amount: number | null
+          created_at: string
+          created_by: string
+          currency: string
+          due_date: string | null
+          id: string
+          invoice_amount: number
+          invoice_date: string | null
+          invoice_number: string | null
+          notes: string | null
+          paid_amount: number
+          payment_date: string | null
+          payment_method: string | null
+          payment_number: number
+          payment_reference: string | null
+          purchase_order_id: string | null
+          status: string
+          tenant_id: string
+          updated_at: string
+          vendor_id: string
+        }
+        Insert: {
+          balance_amount?: number | null
+          created_at?: string
+          created_by: string
+          currency?: string
+          due_date?: string | null
+          id?: string
+          invoice_amount?: number
+          invoice_date?: string | null
+          invoice_number?: string | null
+          notes?: string | null
+          paid_amount?: number
+          payment_date?: string | null
+          payment_method?: string | null
+          payment_number?: number
+          payment_reference?: string | null
+          purchase_order_id?: string | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
+          vendor_id: string
+        }
+        Update: {
+          balance_amount?: number | null
+          created_at?: string
+          created_by?: string
+          currency?: string
+          due_date?: string | null
+          id?: string
+          invoice_amount?: number
+          invoice_date?: string | null
+          invoice_number?: string | null
+          notes?: string | null
+          paid_amount?: number
+          payment_date?: string | null
+          payment_method?: string | null
+          payment_number?: number
+          payment_reference?: string | null
+          purchase_order_id?: string | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_payments_purchase_order_id_fkey"
+            columns: ["purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_payments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_payments_vendor_id_fkey"
             columns: ["vendor_id"]
             isOneToOne: false
             referencedRelation: "vendors"
