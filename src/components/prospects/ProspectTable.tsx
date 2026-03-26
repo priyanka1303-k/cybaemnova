@@ -127,6 +127,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
   const [sheetProspect, setSheetProspect] = useState<Prospect | null>(null);
   const { convertToLead, updateProspect } = useProspects();
   const { users = [] } = useUsers();
+  const { canPerformAction, canEditRecord, canDeleteRecord, isManager } = usePermissions();
   const [selectedProspect, setSelectedProspect] = useState<Prospect | null>(null);
   const [showCallDialog, setShowCallDialog] = useState(false);
   const [showHistoryDialog, setShowHistoryDialog] = useState(false);
