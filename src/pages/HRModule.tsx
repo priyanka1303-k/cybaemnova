@@ -575,6 +575,13 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
           </Card>
         )}
 
+        {/* Assigned Users */}
+        {!editing && (
+          <div className="mt-4">
+            <JobOpeningAssignedUsers jobOpeningId={opening.id} />
+          </div>
+        )}
+
         <div className="mt-5 flex items-center justify-between">
           <h4 className="font-semibold text-sm">Candidates ({candidates.length})</h4>
           <Button size="sm" variant="outline" onClick={() => setAdding(true)}><Plus className="w-3 h-3 mr-1" />Add Candidate</Button>
