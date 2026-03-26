@@ -8522,6 +8522,268 @@ export type Database = {
           },
         ]
       }
+      document_esign: {
+        Row: {
+          created_at: string | null
+          declined_at: string | null
+          document_id: string
+          envelope_id: string | null
+          id: string
+          provider: string
+          sent_at: string | null
+          sent_by: string | null
+          signed_at: string | null
+          signer_email: string
+          signer_name: string | null
+          status: string | null
+          tenant_id: string
+          updated_at: string | null
+          viewed_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          declined_at?: string | null
+          document_id: string
+          envelope_id?: string | null
+          id?: string
+          provider?: string
+          sent_at?: string | null
+          sent_by?: string | null
+          signed_at?: string | null
+          signer_email: string
+          signer_name?: string | null
+          status?: string | null
+          tenant_id: string
+          updated_at?: string | null
+          viewed_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          declined_at?: string | null
+          document_id?: string
+          envelope_id?: string | null
+          id?: string
+          provider?: string
+          sent_at?: string | null
+          sent_by?: string | null
+          signed_at?: string | null
+          signer_email?: string
+          signer_name?: string | null
+          status?: string | null
+          tenant_id?: string
+          updated_at?: string | null
+          viewed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_esign_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documentation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_esign_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "document_esign_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_folders: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          folder_name: string
+          id: string
+          parent_folder_id: string | null
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          folder_name: string
+          id?: string
+          parent_folder_id?: string | null
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          folder_name?: string
+          id?: string
+          parent_folder_id?: string | null
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_folders_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "document_folders_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_folders_parent_folder_id_fkey"
+            columns: ["parent_folder_id"]
+            isOneToOne: false
+            referencedRelation: "document_folders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_shares: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          document_id: string
+          download_count: number | null
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          max_downloads: number | null
+          password_hash: string | null
+          share_token: string
+          tenant_id: string
+          updated_at: string | null
+          view_count: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          document_id: string
+          download_count?: number | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_downloads?: number | null
+          password_hash?: string | null
+          share_token?: string
+          tenant_id: string
+          updated_at?: string | null
+          view_count?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          document_id?: string
+          download_count?: number | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          max_downloads?: number | null
+          password_hash?: string | null
+          share_token?: string
+          tenant_id?: string
+          updated_at?: string | null
+          view_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_shares_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "document_shares_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_shares_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documentation"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_versions: {
+        Row: {
+          change_notes: string | null
+          created_at: string | null
+          document_id: string
+          file_path: string
+          file_size: number | null
+          file_type: string | null
+          file_url: string | null
+          id: string
+          tenant_id: string
+          uploaded_by: string | null
+          version_number: number
+        }
+        Insert: {
+          change_notes?: string | null
+          created_at?: string | null
+          document_id: string
+          file_path: string
+          file_size?: number | null
+          file_type?: string | null
+          file_url?: string | null
+          id?: string
+          tenant_id: string
+          uploaded_by?: string | null
+          version_number?: number
+        }
+        Update: {
+          change_notes?: string | null
+          created_at?: string | null
+          document_id?: string
+          file_path?: string
+          file_size?: number | null
+          file_type?: string | null
+          file_url?: string | null
+          id?: string
+          tenant_id?: string
+          uploaded_by?: string | null
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_versions_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documentation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_versions_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "document_versions_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       documentation: {
         Row: {
           category: string | null
@@ -8532,6 +8794,7 @@ export type Database = {
           file_path: string | null
           file_size: number | null
           file_type: string | null
+          folder_id: string | null
           id: string
           is_active: boolean | null
           replaced_by: string | null
@@ -8548,6 +8811,7 @@ export type Database = {
           file_path?: string | null
           file_size?: number | null
           file_type?: string | null
+          folder_id?: string | null
           id?: string
           is_active?: boolean | null
           replaced_by?: string | null
@@ -8564,6 +8828,7 @@ export type Database = {
           file_path?: string | null
           file_size?: number | null
           file_type?: string | null
+          folder_id?: string | null
           id?: string
           is_active?: boolean | null
           replaced_by?: string | null
@@ -8572,6 +8837,13 @@ export type Database = {
           uploaded_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "documentation_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "document_folders"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "documentation_uploaded_by_fkey"
             columns: ["uploaded_by"]
