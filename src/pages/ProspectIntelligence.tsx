@@ -23,6 +23,8 @@ import { ProspectTable } from '@/components/prospects/ProspectTable';
 import { ProspectListFilters, applyProspectFilters, DEFAULT_FILTERS, type ProspectFilterState } from '@/components/prospects/ProspectListFilters';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUsers } from '@/hooks/useUsers';
+import { usePermissions } from '@/hooks/usePermissions';
+import PermissionGate from '@/components/auth/PermissionGate';
 import ImportFromCRMDialog from '@/components/intelligence/ImportFromCRMDialog';
 import { useQueryClient } from '@tanstack/react-query';
 
