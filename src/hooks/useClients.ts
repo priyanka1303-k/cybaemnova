@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
+import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 
 export interface Client {
   id: string;
@@ -80,6 +81,13 @@ export interface DuplicateClient {
 export const useClients = () => {
   const { user, role } = useAuth();
   const queryClient = useQueryClient();
+
+  // Real-time sync for clients table
+  useRealtimeSync({
+    table: 'clients',
+    queryKeys: [['clients']],
+    enabled: !!user,
+  });
 
   // Fetch all clients
   const { data: clients = [], isLoading } = useQuery({
