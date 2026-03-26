@@ -342,47 +342,7 @@ const JobOpeningsTabWrapper: React.FC = () => {
   );
 };
 
-const priorityColors: Record<string, string> = {
-  low: 'bg-muted text-muted-foreground', medium: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-  high: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300', urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
-};
 
-const JobOpeningCard: React.FC<{ opening: JobOpening }> = ({ opening }) => {
-  const { data: candidates = [] } = useHRCandidates(opening.id);
-  const [sheetOpen, setSheetOpen] = useState(false);
-
-  return (
-    <>
-      <Card className="cursor-pointer hover:shadow-md transition-shadow border border-border/50" onClick={() => setSheetOpen(true)}>
-        <CardContent className="p-4">
-          <div className="flex items-start justify-between">
-            <div className="space-y-1 flex-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-semibold text-foreground text-sm">{opening.title}</h3>
-                <Badge variant="outline" className={cn('text-[10px]', priorityColors[opening.priority || 'medium'])}>{opening.priority}</Badge>
-                <Badge variant={opening.status === 'open' ? 'default' : 'secondary'} className="text-[10px]">{opening.status}</Badge>
-              </div>
-              <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
-                {opening.client_name && <span className="flex items-center gap-1"><Briefcase className="w-3 h-3" />{opening.client_name}</span>}
-                {opening.department && <span className="flex items-center gap-1"><Building2 className="w-3 h-3" />{opening.department}</span>}
-                {opening.location && <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{opening.location}</span>}
-                <span className="flex items-center gap-1"><Users className="w-3 h-3" />{candidates.length} candidates</span>
-                <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{format(new Date(opening.created_at), 'dd MMM yyyy')}</span>
-                {opening.salary_min && opening.salary_max && <span>₹{(opening.salary_min/100000).toFixed(1)}L – ₹{(opening.salary_max/100000).toFixed(1)}L</span>}
-              </div>
-              <div className="mt-1.5 flex items-center gap-2">
-                <span className="text-[10px] text-muted-foreground">Assigned:</span>
-                <JobOpeningAssignedUsers jobOpeningId={opening.id} compact />
-              </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-muted-foreground mt-1 shrink-0" />
-          </div>
-        </CardContent>
-      </Card>
-      {sheetOpen && <JobOpeningSheet opening={opening} open={sheetOpen} onClose={() => setSheetOpen(false)} />}
-    </>
-  );
-};
 
 const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: () => void }> = ({ opening, open, onClose }) => {
   const { data: candidates = [] } = useHRCandidates(opening.id);
