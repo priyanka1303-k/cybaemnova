@@ -221,18 +221,17 @@ const HRDashboard: React.FC = () => {
 /* ═══════════════════════════════════════════
    JOB OPENINGS TAB
    ═══════════════════════════════════════════ */
-const JobOpeningsTab: React.FC = () => {
-  const { data: openings = [], isLoading, create } = useJobOpenings();
-  const [open, setOpen] = useState(false);
-  const [search, setSearch] = useState('');
-  const [clientFilter, setClientFilter] = useState<string>('all');
+const JobOpeningsTabWrapper: React.FC = () => {
+  const { data: openings = [], create } = useJobOpenings();
+  const [createOpen, setCreateOpen] = useState(false);
+  const [viewOpening, setViewOpening] = useState<JobOpening | null>(null);
+  const [editOpening, setEditOpening] = useState<JobOpening | null>(null);
+
   const [form, setForm] = useState<Record<string, any>>({
     title: '', department: '', location: '', description: '', requirements: '',
     required_skills: '', positions_count: 1, priority: 'medium', salary_min: '', salary_max: '',
     experience_min: '', experience_max: '', client_name: '',
   });
-
-  // Clients for selection
   const [clients, setClients] = useState<{ id: string; business_name: string }[]>([]);
   const [customClientName, setCustomClientName] = useState('');
   const [clientInputMode, setClientInputMode] = useState<'select' | 'custom'>('select');
@@ -240,28 +239,11 @@ const JobOpeningsTab: React.FC = () => {
   useEffect(() => {
     const fetchClients = async () => {
       const { data } = await (await import('@/integrations/supabase/client')).supabase
-        .from('clients')
-        .select('id, business_name')
-        .order('business_name');
+        .from('clients').select('id, business_name').order('business_name');
       setClients(data || []);
     };
     fetchClients();
   }, []);
-
-  // Unique client names from openings for filtering
-  const clientNames = useMemo(() => {
-    const names = new Set<string>();
-    openings.forEach(o => {
-      if (o.client_name) names.add(o.client_name);
-    });
-    return Array.from(names).sort();
-  }, [openings]);
-
-  const filtered = openings.filter(o => {
-    const matchesSearch = o.title.toLowerCase().includes(search.toLowerCase()) || (o.department || '').toLowerCase().includes(search.toLowerCase());
-    const matchesClient = clientFilter === 'all' || o.client_name === clientFilter;
-    return matchesSearch && matchesClient;
-  });
 
   const handleCreate = () => {
     const { salary_min, salary_max, experience_min, experience_max, client_name, ...rest } = form;
@@ -277,7 +259,7 @@ const JobOpeningsTab: React.FC = () => {
       client_name: finalClientName || null,
     }, {
       onSuccess: () => {
-        setOpen(false);
+        setCreateOpen(false);
         setForm({ title: '', department: '', location: '', description: '', requirements: '', required_skills: '', positions_count: 1, priority: 'medium', salary_min: '', salary_max: '', experience_min: '', experience_max: '', client_name: '' });
         setCustomClientName('');
         setClientInputMode('select');
@@ -286,104 +268,76 @@ const JobOpeningsTab: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4 mt-4">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input placeholder="Search openings..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
-        </div>
-        <Select value={clientFilter} onValueChange={setClientFilter}>
-          <SelectTrigger className="w-48">
-            <SelectValue placeholder="Filter by client" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Clients</SelectItem>
-            {clientNames.map(name => (
-              <SelectItem key={name} value={name}>{name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button size="sm"><Plus className="w-4 h-4 mr-1" />New Opening</Button></DialogTrigger>
-          <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
-            <DialogHeader><DialogTitle>Create Job Opening</DialogTitle></DialogHeader>
-            <div className="space-y-3">
-              <div><Label>Job Title *</Label><Input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} /></div>
-              
-              {/* Client / Organization Selection */}
-              <div className="space-y-2">
-                <Label>Client / Organization</Label>
-                <div className="flex gap-2 mb-1">
-                  <Button type="button" size="sm" variant={clientInputMode === 'select' ? 'default' : 'outline'} onClick={() => setClientInputMode('select')}>
-                    Select Existing
-                  </Button>
-                  <Button type="button" size="sm" variant={clientInputMode === 'custom' ? 'default' : 'outline'} onClick={() => setClientInputMode('custom')}>
-                    Add New
-                  </Button>
-                </div>
-                {clientInputMode === 'select' ? (
-                  <Select value={form.client_name || ''} onValueChange={v => setForm(f => ({ ...f, client_name: v }))}>
-                    <SelectTrigger><SelectValue placeholder="Select client..." /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="HO">HO (Head Office)</SelectItem>
-                      {clients.map(c => (
-                        <SelectItem key={c.id} value={c.business_name}>{c.business_name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <Input
-                    value={customClientName}
-                    onChange={e => setCustomClientName(e.target.value)}
-                    placeholder="Enter organization name..."
-                  />
-                )}
-              </div>
+    <div className="mt-4">
+      <JobOpeningsTable
+        onView={o => setViewOpening(o)}
+        onEdit={o => setEditOpening(o)}
+        onCreateNew={() => setCreateOpen(true)}
+      />
 
-              <div className="grid grid-cols-2 gap-3">
-                <div><Label>Department</Label><Input value={form.department} onChange={e => setForm(f => ({ ...f, department: e.target.value }))} /></div>
-                <div><Label>Location</Label><Input value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))} /></div>
+      {/* Create Dialog */}
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+          <DialogHeader><DialogTitle>Create Job Opening</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <div><Label>Job Title *</Label><Input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} /></div>
+            <div className="space-y-2">
+              <Label>Client / Organization</Label>
+              <div className="flex gap-2 mb-1">
+                <Button type="button" size="sm" variant={clientInputMode === 'select' ? 'default' : 'outline'} onClick={() => setClientInputMode('select')}>Select Existing</Button>
+                <Button type="button" size="sm" variant={clientInputMode === 'custom' ? 'default' : 'outline'} onClick={() => setClientInputMode('custom')}>Add New</Button>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div><Label>Positions</Label><Input type="number" min={1} value={form.positions_count} onChange={e => setForm(f => ({ ...f, positions_count: +e.target.value }))} /></div>
-                <div><Label>Priority</Label>
-                  <Select value={form.priority} onValueChange={v => setForm(f => ({ ...f, priority: v }))}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="low">Low</SelectItem>
-                      <SelectItem value="medium">Medium</SelectItem>
-                      <SelectItem value="high">High</SelectItem>
-                      <SelectItem value="urgent">Urgent</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div><Label>Salary Min</Label><Input type="number" value={form.salary_min} onChange={e => setForm(f => ({ ...f, salary_min: e.target.value }))} /></div>
-                <div><Label>Salary Max</Label><Input type="number" value={form.salary_max} onChange={e => setForm(f => ({ ...f, salary_max: e.target.value }))} /></div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div><Label>Exp Min (yrs)</Label><Input type="number" step="0.5" value={form.experience_min} onChange={e => setForm(f => ({ ...f, experience_min: e.target.value }))} /></div>
-                <div><Label>Exp Max (yrs)</Label><Input type="number" step="0.5" value={form.experience_max} onChange={e => setForm(f => ({ ...f, experience_max: e.target.value }))} /></div>
-              </div>
-              <div><Label>Required Skills</Label><Input value={form.required_skills} onChange={e => setForm(f => ({ ...f, required_skills: e.target.value }))} placeholder="React, Node.js, SQL..." /></div>
-              <div><Label>Description</Label><Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={2} /></div>
-              <div><Label>Requirements</Label><Textarea value={form.requirements} onChange={e => setForm(f => ({ ...f, requirements: e.target.value }))} rows={2} /></div>
-              <Button onClick={handleCreate} disabled={!form.title || create.isPending} className="w-full">
-                {create.isPending ? 'Creating...' : 'Create Opening'}
-              </Button>
+              {clientInputMode === 'select' ? (
+                <Select value={form.client_name || ''} onValueChange={v => setForm(f => ({ ...f, client_name: v }))}>
+                  <SelectTrigger><SelectValue placeholder="Select client..." /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="HO">HO (Head Office)</SelectItem>
+                    {clients.map(c => <SelectItem key={c.id} value={c.business_name}>{c.business_name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <Input value={customClientName} onChange={e => setCustomClientName(e.target.value)} placeholder="Enter organization name..." />
+              )}
             </div>
-          </DialogContent>
-        </Dialog>
-      </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label>Department</Label><Input value={form.department} onChange={e => setForm(f => ({ ...f, department: e.target.value }))} /></div>
+              <div><Label>Location</Label><Input value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))} /></div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label>Positions</Label><Input type="number" min={1} value={form.positions_count} onChange={e => setForm(f => ({ ...f, positions_count: +e.target.value }))} /></div>
+              <div><Label>Priority</Label>
+                <Select value={form.priority} onValueChange={v => setForm(f => ({ ...f, priority: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="low">Low</SelectItem>
+                    <SelectItem value="medium">Medium</SelectItem>
+                    <SelectItem value="high">High</SelectItem>
+                    <SelectItem value="urgent">Urgent</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label>Salary Min</Label><Input type="number" value={form.salary_min} onChange={e => setForm(f => ({ ...f, salary_min: e.target.value }))} /></div>
+              <div><Label>Salary Max</Label><Input type="number" value={form.salary_max} onChange={e => setForm(f => ({ ...f, salary_max: e.target.value }))} /></div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label>Exp Min (yrs)</Label><Input type="number" step="0.5" value={form.experience_min} onChange={e => setForm(f => ({ ...f, experience_min: e.target.value }))} /></div>
+              <div><Label>Exp Max (yrs)</Label><Input type="number" step="0.5" value={form.experience_max} onChange={e => setForm(f => ({ ...f, experience_max: e.target.value }))} /></div>
+            </div>
+            <div><Label>Required Skills</Label><Input value={form.required_skills} onChange={e => setForm(f => ({ ...f, required_skills: e.target.value }))} placeholder="React, Node.js, SQL..." /></div>
+            <div><Label>Description</Label><Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={2} /></div>
+            <div><Label>Requirements</Label><Textarea value={form.requirements} onChange={e => setForm(f => ({ ...f, requirements: e.target.value }))} rows={2} /></div>
+            <Button onClick={handleCreate} disabled={!form.title || create.isPending} className="w-full">
+              {create.isPending ? 'Creating...' : 'Create Opening'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
-      {isLoading ? <p className="text-center py-12 text-muted-foreground">Loading...</p> : filtered.length === 0 ? (
-        <Card><CardContent className="py-12 text-center text-muted-foreground">No job openings found.</CardContent></Card>
-      ) : (
-        <div className="grid gap-3">
-          {filtered.map(o => <JobOpeningCard key={o.id} opening={o} />)}
-        </div>
-      )}
+      {/* View Sheet */}
+      {viewOpening && <JobOpeningSheet opening={viewOpening} open={!!viewOpening} onClose={() => setViewOpening(null)} />}
+      {editOpening && <JobOpeningSheet opening={editOpening} open={!!editOpening} onClose={() => setEditOpening(null)} />}
     </div>
   );
 };
