@@ -330,12 +330,14 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
             <Table>
               <TableHeader>
                 <TableRow className="text-xs">
-                  <TableHead className="w-10">
-                    <Checkbox
-                      checked={selectedIds.size === sortedProspects.length && sortedProspects.length > 0}
-                      onCheckedChange={handleSelectAll}
-                    />
-                  </TableHead>
+                  {!isLeadGenerator && (
+                    <TableHead className="w-10">
+                      <Checkbox
+                        checked={selectedIds.size === sortedProspects.length && sortedProspects.length > 0}
+                        onCheckedChange={handleSelectAll}
+                      />
+                    </TableHead>
+                  )}
                   <TableHead className="cursor-pointer whitespace-nowrap" onClick={() => toggleSort('prospect_number')}>
                     <span className="flex items-center">ID <SortIcon field="prospect_number" /></span>
                   </TableHead>
@@ -378,11 +380,14 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
 
                   return (
                     <TableRow key={prospect.id} className={`cursor-pointer ${prospect.is_locked ? 'opacity-60' : ''}`} onClick={() => setSheetProspect(prospect)}>
-                      <TableCell onClick={(e) => e.stopPropagation()}>
-                        <Checkbox
-                          checked={selectedIds.has(prospect.id)}
-                          onCheckedChange={(checked) => handleSelectOne(prospect.id, !!checked)}
-                        />
+                      {!isLeadGenerator && (
+                        <TableCell onClick={(e) => e.stopPropagation()}>
+                          <Checkbox
+                            checked={selectedIds.has(prospect.id)}
+                            onCheckedChange={(checked) => handleSelectOne(prospect.id, !!checked)}
+                          />
+                        </TableCell>
+                      )}
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground font-mono">
                         {prospect.prospect_number}
