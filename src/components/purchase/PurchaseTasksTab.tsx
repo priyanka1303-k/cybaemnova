@@ -20,8 +20,9 @@ import { useVendors } from '@/hooks/useVendors';
 import { useAuth } from '@/contexts/AuthContext';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import PurchaseTaskDetailDialog from '@/components/purchase/PurchaseTaskDetailDialog';
+import PurchaseTaskKanban from '@/components/purchase/PurchaseTaskKanban';
 import {
-  Plus, Search, Clock, AlertTriangle, CheckCircle2, User, Calendar, Filter,
+  Plus, Search, Clock, AlertTriangle, CheckCircle2, User, Calendar, Filter, LayoutGrid, List,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
