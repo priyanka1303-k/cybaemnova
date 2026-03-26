@@ -220,6 +220,9 @@ const ProspectIntelligence: React.FC = () => {
               prospects={classicProspects}
               users={users}
               isAdmin={isAdmin}
+              isManager={isManager}
+              currentUserId={user?.id}
+              currentUserRole={role || undefined}
             />
             <ProspectTable
               prospects={filteredProspects}
