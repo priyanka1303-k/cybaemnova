@@ -107,7 +107,7 @@ export const useMyJobAssignments = () => {
         .select('*')
         .eq('user_id', user.id);
       if (error) throw error;
-      return (data || []) as { job_opening_id: string }[];
+      return (data || []) as unknown as { job_opening_id: string }[];
     },
     enabled: !!user,
   });
