@@ -41,8 +41,10 @@ const RatingStars: React.FC<{ rating: number | null; onChange: (r: number) => vo
   </div>
 );
 
-const CandidateDetailSheet: React.FC<Props> = ({ candidate, open, onClose }) => {
-  const { update } = useHRCandidates();
+const CandidateDetailSheet: React.FC<Props> = ({ candidate: candidateProp, open, onClose }) => {
+  const { data: allCandidates = [], update } = useHRCandidates();
+  // Use live data from query cache to avoid stale props
+  const candidate = allCandidates.find(c => c.id === candidateProp.id) || candidateProp;
   const { data: interviews = [], create: createInterview, update: updateInterview } = useHRInterviews(candidate.id);
   const { data: notes = [], create: createNote } = useHRCandidateNotes(candidate.id);
 
