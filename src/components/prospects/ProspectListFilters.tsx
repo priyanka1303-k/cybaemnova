@@ -83,6 +83,9 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
   prospects,
   users,
   isAdmin,
+  isManager = false,
+  currentUserId,
+  currentUserRole,
 }) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
