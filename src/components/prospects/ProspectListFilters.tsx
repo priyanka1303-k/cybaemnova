@@ -60,7 +60,7 @@ const DEFAULT_FILTERS: ProspectFilterState = {
   dateFrom: null,
   dateTo: null,
   scope: 'all',
-  showClosed: false,
+  showClosed: true,
   lastActivityDays: 'all',
 };
 
