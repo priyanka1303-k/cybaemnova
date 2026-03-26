@@ -53,6 +53,7 @@ const navGroups: NavGroup[] = [
       { path: '/sales/forecasting', label: 'Sales Forecasting', icon: TrendingUp, moduleKey: 'targets' },
       { path: '/sales/proposal-builder', label: 'Proposal Builder', icon: FileText, moduleKey: 'leads' },
       { path: '/sales/drip-sequences', label: 'Drip Sequences', icon: MessageSquare, moduleKey: 'leads' },
+      { path: '/documentation', label: 'Documentation', icon: FolderOpen, moduleKey: 'leads' },
       { path: '/performance', label: 'Leaderboard', icon: TrendingUp, moduleKey: 'targets' },
       { path: '/incentives', label: 'Incentives', icon: Award, moduleKey: 'incentives' },
     ],
@@ -72,6 +73,7 @@ const navGroups: NavGroup[] = [
       { path: '/marketing/time-tracking', label: 'Time Tracking', icon: Clock, moduleKey: 'marketing' },
       { path: '/marketing/analytics', label: 'Analytics', icon: PieChart, moduleKey: 'marketing' },
       { path: '/marketing/reports', label: 'Reports', icon: BarChart3, moduleKey: 'marketing' },
+      { path: '/documentation', label: 'Documentation', icon: FolderOpen, moduleKey: 'marketing' },
     ],
   },
   {
