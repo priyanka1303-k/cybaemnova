@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -16,18 +16,21 @@ import { useIntelligenceProspects, type IntelligenceFilters } from '@/hooks/useI
 import ProspectIntelligenceTable from '@/components/intelligence/ProspectIntelligenceTable';
 import AutoDiscoveryPanel from '@/components/intelligence/AutoDiscoveryPanel';
 import { useIntelligenceDiscoveryEngine } from '@/hooks/useIntelligenceDiscoveryEngine';
-import { useProspects, PROSPECT_STATUS_LABELS, type ProspectSource } from '@/hooks/useProspects';
+import { useProspects, PROSPECT_STATUS_LABELS, type ProspectSource, type ProspectDataScope } from '@/hooks/useProspects';
 import { AddProspectDialog } from '@/components/prospects/AddProspectDialog';
 import { ImportProspectsDialog } from '@/components/prospects/ImportProspectsDialog';
 import { ProspectTable } from '@/components/prospects/ProspectTable';
+import { ProspectListFilters, applyProspectFilters, DEFAULT_FILTERS, type ProspectFilterState } from '@/components/prospects/ProspectListFilters';
 import { useAuth } from '@/contexts/AuthContext';
+import { useUsers } from '@/hooks/useUsers';
 import ImportFromCRMDialog from '@/components/intelligence/ImportFromCRMDialog';
 import { useQueryClient } from '@tanstack/react-query';
 
 const ProspectIntelligence: React.FC = () => {
-  const { role } = useAuth();
+  const { role, user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { users = [] } = useUsers();
   const isAdmin = role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'tenant_admin' || role === 'sales_executive';
   const isLeadGenerator = role === 'lead_partner';
 
@@ -45,52 +48,24 @@ const ProspectIntelligence: React.FC = () => {
   const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
   // ── Prospect List state
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [sourceFilter, setSourceFilter] = useState<string>('all');
-  const [cityFilter, setCityFilter] = useState<string>('all');
-  const [priorityFilter, setPriorityFilter] = useState<string>('all');
-  const [showProspectFilters, setShowProspectFilters] = useState(false);
+  const [prospectFilters, setProspectFilters] = useState<ProspectFilterState>({ ...DEFAULT_FILTERS });
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [showImportCRM, setShowImportCRM] = useState(false);
 
-  const { prospects: classicProspects, isLoading: prospectsLoading } = useProspects();
+  // Pass scope to useProspects for server-side filtering
+  const dataScope: ProspectDataScope = prospectFilters.scope;
+  const { prospects: classicProspects, isLoading: prospectsLoading } = useProspects(undefined, dataScope);
 
   const classicStats = {
     totalProspects: classicProspects.length,
     totalConverted: classicProspects.filter(p => p.status === 'converted_to_lead').length,
   };
 
-  // Unique cities for filter dropdown
-  const uniqueCities = React.useMemo(() => {
-    const cities = classicProspects
-      .map(p => p.city)
-      .filter((c): c is string => !!c && c.trim() !== '');
-    return [...new Set(cities)].sort();
-  }, [classicProspects]);
-
-  const prospectActiveFilterCount = [statusFilter, sourceFilter, cityFilter, priorityFilter].filter(f => f !== 'all').length + (searchQuery ? 1 : 0);
-
-  const clearProspectFilters = () => {
-    setSearchQuery('');
-    setStatusFilter('all');
-    setSourceFilter('all');
-    setCityFilter('all');
-    setPriorityFilter('all');
-  };
-
-  const filteredProspects = classicProspects.filter(p => {
-    const matchesSearch =
-      p.business_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.mobile.includes(searchQuery) ||
-      p.contact_person?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || p.status === statusFilter;
-    const matchesSource = sourceFilter === 'all' || p.source === sourceFilter;
-    const matchesCity = cityFilter === 'all' || p.city === cityFilter;
-    const matchesPriority = priorityFilter === 'all' || p.call_list?.priority === priorityFilter;
-    return matchesSearch && matchesStatus && matchesSource && matchesCity && matchesPriority;
-  });
+  const filteredProspects = useMemo(() => 
+    applyProspectFilters(classicProspects, prospectFilters, user?.id),
+    [classicProspects, prospectFilters, user?.id]
+  );
 
   return (
     <MainLayout>
@@ -238,93 +213,13 @@ const ProspectIntelligence: React.FC = () => {
 
           {/* ── Prospect Lists ──────────────────────────────────── */}
           <TabsContent value="calling" className="space-y-4">
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
-                  <div className="flex-1 relative min-w-[200px]">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      placeholder="Search by name, mobile, or contact..."
-                      value={searchQuery}
-                      onChange={e => setSearchQuery(e.target.value)}
-                      className="pl-10"
-                    />
-                  </div>
-                  <Select value={sourceFilter} onValueChange={setSourceFilter}>
-                    <SelectTrigger className="w-[180px]">
-                      <SelectValue placeholder="All Sources" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Sources</SelectItem>
-                      <SelectItem value="manual">Manual Entry</SelectItem>
-                      <SelectItem value="ai_auto_discovery">AI Discovery</SelectItem>
-                      <SelectItem value="excel_upload">Excel Upload</SelectItem>
-                      <SelectItem value="csv_upload">CSV Upload</SelectItem>
-                      <SelectItem value="chrome_extension">Chrome Extension</SelectItem>
-                      <SelectItem value="campaign">Campaign</SelectItem>
-                      <SelectItem value="api">API</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="w-[160px]">
-                      <SelectValue placeholder="All Statuses" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Statuses</SelectItem>
-                      {Object.entries(PROSPECT_STATUS_LABELS).map(([v, l]) => (
-                        <SelectItem key={v} value={v}>{l}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowProspectFilters(!showProspectFilters)}
-                    className="gap-1 h-10"
-                  >
-                    <Filter className="w-4 h-4" />
-                    More Filters
-                    {prospectActiveFilterCount > 0 && (
-                      <Badge variant="secondary" className="ml-1 text-xs h-5 px-1.5">{prospectActiveFilterCount}</Badge>
-                    )}
-                  </Button>
-                  {prospectActiveFilterCount > 0 && (
-                    <Button variant="ghost" size="sm" onClick={clearProspectFilters} className="gap-1 text-muted-foreground h-10">
-                      <X className="w-4 h-4" />
-                      Clear All
-                    </Button>
-                  )}
-                </div>
-
-                {showProspectFilters && (
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 pt-3 border-t border-border">
-                    <Select value={cityFilter} onValueChange={setCityFilter}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="All Cities" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All Cities</SelectItem>
-                        {uniqueCities.map(city => (
-                          <SelectItem key={city} value={city}>{city}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="All Priorities" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All Priorities</SelectItem>
-                        <SelectItem value="urgent">🔴 Urgent</SelectItem>
-                        <SelectItem value="high">🟠 High</SelectItem>
-                        <SelectItem value="medium">🟡 Medium</SelectItem>
-                        <SelectItem value="low">🟢 Low</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+            <ProspectListFilters
+              filters={prospectFilters}
+              onFiltersChange={setProspectFilters}
+              prospects={classicProspects}
+              users={users}
+              isAdmin={isAdmin}
+            />
             <ProspectTable
               prospects={filteredProspects}
               isLoading={prospectsLoading}
