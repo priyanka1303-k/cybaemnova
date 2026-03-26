@@ -33,14 +33,16 @@ export const useRealtimeSync = (options: RealtimeSyncOptions | RealtimeSyncOptio
     activeConfigs.forEach(config => {
       const events = config.events || ['INSERT', 'UPDATE', 'DELETE'];
       events.forEach(event => {
+        const channelConfig: Record<string, string> = {
+          event,
+          schema: 'public',
+          table: config.table,
+        };
+        if (config.filter) channelConfig.filter = config.filter;
+        
         channel = channel.on(
-          'postgres_changes',
-          {
-            event,
-            schema: 'public',
-            table: config.table,
-            ...(config.filter ? { filter: config.filter } : {}),
-          },
+          'postgres_changes' as any,
+          channelConfig as any,
           () => {
             config.queryKeys.forEach(key => {
               queryClient.invalidateQueries({ queryKey: key });
