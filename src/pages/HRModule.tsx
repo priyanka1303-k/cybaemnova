@@ -79,8 +79,8 @@ const HRModule: React.FC = () => {
             </TabsList>
           </div>
           <TabsContent value="dashboard"><HRDashboard /></TabsContent>
-          <TabsContent value="openings"><JobOpeningsTab /></TabsContent>
-          <TabsContent value="candidates"><CandidatesTab /></TabsContent>
+          <TabsContent value="openings"><JobOpeningsTabWrapper /></TabsContent>
+          <TabsContent value="candidates"><CandidatesTable /></TabsContent>
           <TabsContent value="interviews"><InterviewsTab /></TabsContent>
           <TabsContent value="offers"><OffersTab /></TabsContent>
           <TabsContent value="onboarding"><OnboardingTab /></TabsContent>
