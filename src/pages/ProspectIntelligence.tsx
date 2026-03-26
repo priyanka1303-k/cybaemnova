@@ -121,18 +121,20 @@ const ProspectIntelligence: React.FC = () => {
             )}
             {activeTab === 'calling' && (
               <>
-                <PermissionGate module="calling_tracker" action="bulk_update">
-                  <Button variant="outline" size="sm" onClick={() => setShowImport(true)}>
-                    <Upload className="w-4 h-4 mr-2" />
-                    Import Excel
-                  </Button>
-                </PermissionGate>
-                <PermissionGate module="calling_tracker" action="create">
+                {(isAdmin || isManager) && (
+                  <PermissionGate module="calling_tracker" action="bulk_update">
+                    <Button variant="outline" size="sm" onClick={() => setShowImport(true)}>
+                      <Upload className="w-4 h-4 mr-2" />
+                      Import Excel
+                    </Button>
+                  </PermissionGate>
+                )}
+                {(isAdmin || isManager || isLeadGenerator || role === 'sales_executive' || role === 'digital_marketing') && (
                   <Button size="sm" onClick={() => setShowAddProspect(true)}>
                     <Plus className="w-4 h-4 mr-2" />
                     Add Prospect
                   </Button>
-                </PermissionGate>
+                )}
               </>
             )}
           </div>
