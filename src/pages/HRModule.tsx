@@ -652,42 +652,7 @@ const CandidateRowWithDetail: React.FC<{ candidate: HRCandidate }> = ({ candidat
   );
 };
 
-  return (
-    <Card className="border border-border/40">
-      <CardContent className="p-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="font-medium text-sm text-foreground truncate">{candidate.full_name}</p>
-            <p className="text-xs text-muted-foreground truncate">
-              {candidate.present_role && `${candidate.present_role} at `}{candidate.present_company || '—'}
-            </p>
-          </div>
-          <Badge className={cn('text-[10px] shrink-0', HR_STATUS_COLORS[candidate.recruitment_status])}>
-            {HR_STATUS_LABELS[candidate.recruitment_status]}
-          </Badge>
-        </div>
 
-        <div className="mt-2 flex items-center gap-2 flex-wrap">
-          <Select value={candidate.recruitment_status} onValueChange={v => update.mutate({ id: candidate.id, recruitment_status: v })}>
-            <SelectTrigger className="h-7 text-xs w-44"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {HR_STATUSES.map(s => <SelectItem key={s} value={s} className="text-xs">{HR_STATUS_LABELS[s]}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <RatingStars rating={candidate.rating} onChange={r => update.mutate({ id: candidate.id, rating: r })} />
-          <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setEditing(!editing)}>Notes</Button>
-        </div>
-
-        {editing && (
-          <div className="mt-2 space-y-2">
-            <Textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} placeholder="Interview notes..." className="text-xs" />
-            <Button size="sm" className="h-7 text-xs" onClick={() => { update.mutate({ id: candidate.id, interview_notes: notes }); setEditing(false); }}>Save</Button>
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
-};
 
 /* ─── Star Rating ─── */
 const RatingStars: React.FC<{ rating: number | null; onChange: (r: number) => void }> = ({ rating, onChange }) => (
