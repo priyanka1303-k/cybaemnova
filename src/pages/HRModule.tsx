@@ -4,6 +4,8 @@ import MainLayout from '@/components/layout/MainLayout';
 import HRActivitiesTab from '@/components/hr/HRActivitiesTab';
 import CandidatePipelineKanban from '@/components/hr/CandidatePipelineKanban';
 import CandidateDetailSheet from '@/components/hr/CandidateDetailSheet';
+import JobOpeningsTable from '@/components/hr/JobOpeningsTable';
+import CandidatesTable from '@/components/hr/CandidatesTable';
 import { JobOpeningAssignedUsers } from '@/components/hr/JobOpeningAssignedUsers';
 import { useMyJobAssignments } from '@/hooks/useJobOpeningAssignments';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
