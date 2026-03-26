@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -16,11 +16,13 @@ import { useIntelligenceProspects, type IntelligenceFilters } from '@/hooks/useI
 import ProspectIntelligenceTable from '@/components/intelligence/ProspectIntelligenceTable';
 import AutoDiscoveryPanel from '@/components/intelligence/AutoDiscoveryPanel';
 import { useIntelligenceDiscoveryEngine } from '@/hooks/useIntelligenceDiscoveryEngine';
-import { useProspects, PROSPECT_STATUS_LABELS, type ProspectSource } from '@/hooks/useProspects';
+import { useProspects, PROSPECT_STATUS_LABELS, type ProspectSource, type ProspectDataScope } from '@/hooks/useProspects';
 import { AddProspectDialog } from '@/components/prospects/AddProspectDialog';
 import { ImportProspectsDialog } from '@/components/prospects/ImportProspectsDialog';
 import { ProspectTable } from '@/components/prospects/ProspectTable';
+import { ProspectListFilters, applyProspectFilters, DEFAULT_FILTERS, type ProspectFilterState } from '@/components/prospects/ProspectListFilters';
 import { useAuth } from '@/contexts/AuthContext';
+import { useUsers } from '@/hooks/useUsers';
 import ImportFromCRMDialog from '@/components/intelligence/ImportFromCRMDialog';
 import { useQueryClient } from '@tanstack/react-query';
 
