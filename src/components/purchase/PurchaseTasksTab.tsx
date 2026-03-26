@@ -56,6 +56,9 @@ const PurchaseTasksTab: React.FC = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showAdd, setShowAdd] = useState(false);
+  const [viewMode, setViewMode] = useState<'list' | 'kanban'>('kanban');
+  const [priorityFilter, setPriorityFilter] = useState('all');
+  const [assigneeFilter, setAssigneeFilter] = useState('all');
   const [selectedTask, setSelectedTask] = useState<PurchaseActivity | null>(null);
   const [form, setForm] = useState<Record<string, any>>({
     title: '', description: '', activity_type: 'general', priority: 'medium',
