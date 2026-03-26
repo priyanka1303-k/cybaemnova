@@ -489,7 +489,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                                 <History className="w-4 h-4 mr-2" />
                                 View Call History
                               </DropdownMenuItem>
-                              {!prospect.is_locked && !isLeadGenerator && canPerformAction('calling_tracker', 'edit') && (
+                              {!prospect.is_locked && !isLeadGenerator && (isAdmin || isManager || canPerformAction('calling_tracker', 'edit')) && (
                                 <DropdownMenuItem onClick={() => handleEditProspect(prospect)}>
                                   <Pencil className="w-4 h-4 mr-2" />
                                   Edit Prospect
@@ -501,7 +501,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                                   {prospect.assigned_sales_executive_id ? 'Reassign' : 'Assign'} Prospect
                                 </DropdownMenuItem>
                               )}
-                              {prospect.status === 'interested' && !prospect.is_locked && !isLeadGenerator && canPerformAction('calling_tracker', 'create') && (
+                              {prospect.status === 'interested' && !prospect.is_locked && !isLeadGenerator && (isAdmin || isManager || canPerformAction('calling_tracker', 'create')) && (
                                 <DropdownMenuItem onClick={() => handleConvertToLead(prospect)}>
                                   <UserPlus className="w-4 h-4 mr-2" />
                                   Convert to Lead
@@ -513,7 +513,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                                   Callback: {format(new Date(prospect.next_callback_date), 'MMM d, HH:mm')}
                                 </DropdownMenuItem>
                               )}
-                              {!prospect.is_locked && canPerformAction('calling_tracker', 'edit') && (
+                              {!prospect.is_locked && !isLeadGenerator && (isAdmin || isManager || canPerformAction('calling_tracker', 'edit')) && (
                                 <>
                                   <DropdownMenuSeparator />
                                   <DropdownMenuItem 
@@ -524,7 +524,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                                   </DropdownMenuItem>
                                 </>
                               )}
-                              {canPerformAction('calling_tracker', 'delete') && !prospect.is_locked && (
+                              {!isLeadGenerator && (isAdmin || canPerformAction('calling_tracker', 'delete')) && !prospect.is_locked && (
                                 <DropdownMenuItem 
                                   className="text-destructive"
                                   onClick={() => handleDeleteProspect(prospect)}
