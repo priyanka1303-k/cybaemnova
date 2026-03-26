@@ -546,6 +546,29 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
 
         {opening.description && !editing && <p className="text-sm text-muted-foreground mt-3">{opening.description}</p>}
 
+        {/* Pipeline Summary */}
+        {!editing && candidates.length > 0 && (
+          <Card className="mt-4 border border-border/50">
+            <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><BarChart3 className="w-4 h-4" />Pipeline Summary</CardTitle></CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-5 gap-2">
+                {[
+                  { label: 'Applied', count: candidates.filter(c => c.recruitment_status === 'application_received').length },
+                  { label: 'Screening', count: candidates.filter(c => ['resume_screening', 'candidate_sourcing'].includes(c.recruitment_status)).length },
+                  { label: 'Interview', count: candidates.filter(c => ['interview_scheduled', 'interview_completed', 'technical_round', 'hr_round'].includes(c.recruitment_status)).length },
+                  { label: 'Offer', count: candidates.filter(c => ['candidate_selected', 'offer_sent'].includes(c.recruitment_status)).length },
+                  { label: 'Hired', count: candidates.filter(c => ['offer_accepted', 'onboarding_in_progress', 'onboarding_completed'].includes(c.recruitment_status)).length },
+                ].map(s => (
+                  <div key={s.label} className="text-center p-2 bg-muted/40 rounded-md">
+                    <p className="text-lg font-bold text-foreground">{s.count}</p>
+                    <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         <div className="mt-5 flex items-center justify-between">
           <h4 className="font-semibold text-sm">Candidates ({candidates.length})</h4>
           <Button size="sm" variant="outline" onClick={() => setAdding(true)}><Plus className="w-3 h-3 mr-1" />Add Candidate</Button>
@@ -581,7 +604,7 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
         )}
 
         <div className="mt-3 space-y-2">
-          {candidates.map(c => <CandidateRow key={c.id} candidate={c} />)}
+          {candidates.map(c => <CandidateRowWithDetail key={c.id} candidate={c} />)}
           {candidates.length === 0 && <p className="text-sm text-muted-foreground py-4 text-center">No candidates yet.</p>}
         </div>
       </SheetContent>
@@ -589,11 +612,45 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
   );
 };
 
-/* ─── Candidate Row ─── */
-const CandidateRow: React.FC<{ candidate: HRCandidate }> = ({ candidate }) => {
+/* ─── Candidate Row with Detail Sheet ─── */
+const CandidateRowWithDetail: React.FC<{ candidate: HRCandidate }> = ({ candidate }) => {
   const { update } = useHRCandidates();
-  const [editing, setEditing] = useState(false);
-  const [notes, setNotes] = useState(candidate.interview_notes || '');
+  const [showDetail, setShowDetail] = useState(false);
+
+  return (
+    <>
+      <Card className="border border-border/40 cursor-pointer hover:shadow-sm transition-shadow" onClick={() => setShowDetail(true)}>
+        <CardContent className="p-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="font-medium text-sm text-foreground truncate">{candidate.full_name}</p>
+              <p className="text-xs text-muted-foreground truncate">
+                {candidate.present_role && `${candidate.present_role} at `}{candidate.present_company || '—'}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Badge className={cn('text-[10px]', HR_STATUS_COLORS[candidate.recruitment_status])}>
+                {HR_STATUS_LABELS[candidate.recruitment_status]}
+              </Badge>
+              <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+            </div>
+          </div>
+          <div className="mt-1.5 flex items-center gap-2">
+            <RatingStars rating={candidate.rating} onChange={r => { r.toString(); }} />
+            {candidate.source && <span className="text-[10px] text-muted-foreground capitalize">via {candidate.source}</span>}
+          </div>
+        </CardContent>
+      </Card>
+      {showDetail && (
+        <CandidateDetailSheet
+          candidate={candidate}
+          open={showDetail}
+          onClose={() => setShowDetail(false)}
+        />
+      )}
+    </>
+  );
+};
 
   return (
     <Card className="border border-border/40">
