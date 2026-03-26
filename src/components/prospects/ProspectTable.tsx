@@ -262,8 +262,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
     }
   };
 
-
-
+  const confirmDelete = async () => {
     if (selectedProspect) {
       await updateProspect.mutateAsync({
         id: selectedProspect.id,
