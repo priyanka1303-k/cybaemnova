@@ -177,6 +177,41 @@ const HRDashboard: React.FC = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* My Jobs & My Candidates */}
+      <div className="grid md:grid-cols-2 gap-4">
+        <Card className="border border-border/50">
+          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Briefcase className="w-4 h-4" />My Jobs ({myJobs.length})</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {myJobs.length === 0 ? <p className="text-xs text-muted-foreground">No jobs assigned to you</p> : myJobs.slice(0, 5).map(j => (
+              <div key={j.id} className="flex items-center justify-between">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-foreground truncate">{j.title}</p>
+                  <p className="text-[10px] text-muted-foreground">{j.department || 'No dept'} • {j.client_name || 'Internal'}</p>
+                </div>
+                <Badge variant={j.status === 'open' ? 'default' : 'secondary'} className="text-[10px] shrink-0">{j.status}</Badge>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card className="border border-border/50">
+          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Users className="w-4 h-4" />My Candidates ({myCandidates.length})</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {myCandidates.length === 0 ? <p className="text-xs text-muted-foreground">No candidates in your assigned jobs</p> : myCandidates.slice(0, 5).map(c => (
+              <div key={c.id} className="flex items-center justify-between">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-foreground truncate">{c.full_name}</p>
+                  <p className="text-[10px] text-muted-foreground">{c.present_role || 'N/A'}</p>
+                </div>
+                <Badge className={cn('text-[10px]', HR_STATUS_COLORS[c.recruitment_status])}>
+                  {HR_STATUS_LABELS[c.recruitment_status]}
+                </Badge>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };
