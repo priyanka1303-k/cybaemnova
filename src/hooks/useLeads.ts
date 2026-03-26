@@ -2,12 +2,19 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 
 export const useLeads = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { role } = useAuth();
 
+  // Real-time sync for leads table
+  useRealtimeSync({
+    table: 'leads',
+    queryKeys: [['leads']],
+    enabled: !!role,
+  });
   const { data: leads = [], isLoading, error } = useQuery({
     queryKey: ['leads', role],
     enabled: !!role,
