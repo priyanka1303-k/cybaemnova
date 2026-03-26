@@ -48,6 +48,9 @@ const ProspectIntelligence: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [sourceFilter, setSourceFilter] = useState<string>('all');
+  const [cityFilter, setCityFilter] = useState<string>('all');
+  const [priorityFilter, setPriorityFilter] = useState<string>('all');
+  const [showProspectFilters, setShowProspectFilters] = useState(false);
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [showImportCRM, setShowImportCRM] = useState(false);
@@ -59,6 +62,24 @@ const ProspectIntelligence: React.FC = () => {
     totalConverted: classicProspects.filter(p => p.status === 'converted_to_lead').length,
   };
 
+  // Unique cities for filter dropdown
+  const uniqueCities = React.useMemo(() => {
+    const cities = classicProspects
+      .map(p => p.city)
+      .filter((c): c is string => !!c && c.trim() !== '');
+    return [...new Set(cities)].sort();
+  }, [classicProspects]);
+
+  const prospectActiveFilterCount = [statusFilter, sourceFilter, cityFilter, priorityFilter].filter(f => f !== 'all').length + (searchQuery ? 1 : 0);
+
+  const clearProspectFilters = () => {
+    setSearchQuery('');
+    setStatusFilter('all');
+    setSourceFilter('all');
+    setCityFilter('all');
+    setPriorityFilter('all');
+  };
+
   const filteredProspects = classicProspects.filter(p => {
     const matchesSearch =
       p.business_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -66,7 +87,9 @@ const ProspectIntelligence: React.FC = () => {
       p.contact_person?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || p.status === statusFilter;
     const matchesSource = sourceFilter === 'all' || p.source === sourceFilter;
-    return matchesSearch && matchesStatus && matchesSource;
+    const matchesCity = cityFilter === 'all' || p.city === cityFilter;
+    const matchesPriority = priorityFilter === 'all' || p.call_list?.priority === priorityFilter;
+    return matchesSearch && matchesStatus && matchesSource && matchesCity && matchesPriority;
   });
 
   return (
@@ -253,7 +276,53 @@ const ProspectIntelligence: React.FC = () => {
                       ))}
                     </SelectContent>
                   </Select>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowProspectFilters(!showProspectFilters)}
+                    className="gap-1 h-10"
+                  >
+                    <Filter className="w-4 h-4" />
+                    More Filters
+                    {prospectActiveFilterCount > 0 && (
+                      <Badge variant="secondary" className="ml-1 text-xs h-5 px-1.5">{prospectActiveFilterCount}</Badge>
+                    )}
+                  </Button>
+                  {prospectActiveFilterCount > 0 && (
+                    <Button variant="ghost" size="sm" onClick={clearProspectFilters} className="gap-1 text-muted-foreground h-10">
+                      <X className="w-4 h-4" />
+                      Clear All
+                    </Button>
+                  )}
                 </div>
+
+                {showProspectFilters && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 pt-3 border-t border-border">
+                    <Select value={cityFilter} onValueChange={setCityFilter}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All Cities" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Cities</SelectItem>
+                        {uniqueCities.map(city => (
+                          <SelectItem key={city} value={city}>{city}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All Priorities" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Priorities</SelectItem>
+                        <SelectItem value="urgent">🔴 Urgent</SelectItem>
+                        <SelectItem value="high">🟠 High</SelectItem>
+                        <SelectItem value="medium">🟡 Medium</SelectItem>
+                        <SelectItem value="low">🟢 Low</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
               </CardContent>
             </Card>
             <ProspectTable
