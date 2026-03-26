@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 
 export interface PurchaseRequest {
   id: string;
@@ -108,6 +109,11 @@ export const usePurchaseRequests = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
+
+  useRealtimeSync([
+    { table: 'purchase_requests', queryKeys: [['purchase_requests']] },
+    { table: 'purchase_approval_history', queryKeys: [['purchase_approval_history']] },
+  ]);
 
   const query = useQuery({
     queryKey: ['purchase_requests'],
