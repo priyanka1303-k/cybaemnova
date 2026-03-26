@@ -47,7 +47,8 @@ const Leads: React.FC = () => {
   const { toast } = useToast();
   const [editingLead, setEditingLead] = useState<any>(null);
   const [convertingLead, setConvertingLead] = useState<any>(null);
-  const [selectedLead, setSelectedLead] = useState<any>(null);
+  const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
+  const selectedLead = selectedLeadId ? leads.find((l: any) => l.id === selectedLeadId) || null : null;
   const [deletingLead, setDeletingLead] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [movingToProspect, setMovingToProspect] = useState<any>(null);
@@ -467,7 +468,7 @@ const Leads: React.FC = () => {
                 <TableRow 
                   key={lead.id} 
                   className={`cursor-pointer hover:bg-muted/50 ${bulkDelete.isSelected(lead.id) ? 'bg-muted/50' : ''}`}
-                  onClick={() => setSelectedLead(lead)}
+                  onClick={() => setSelectedLeadId(lead.id)}
                 >
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <Checkbox
@@ -565,7 +566,7 @@ const Leads: React.FC = () => {
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-0.5" onClick={(e) => e.stopPropagation()}>
-                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setSelectedLead(lead)} title="View Details">
+                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setSelectedLeadId(lead.id)} title="View Details">
                         <Eye className="w-3.5 h-3.5" />
                       </Button>
                       {!isPartner && (
@@ -639,9 +640,9 @@ const Leads: React.FC = () => {
 
       <LeadDetailSheet
         lead={selectedLead} open={!!selectedLead}
-        onOpenChange={(open) => !open && setSelectedLead(null)}
-        onEdit={() => { setEditingLead(selectedLead); setSelectedLead(null); }}
-        onConvert={() => { setConvertingLead(selectedLead); setSelectedLead(null); }}
+        onOpenChange={(open) => !open && setSelectedLeadId(null)}
+        onEdit={() => { setEditingLead(selectedLead); setSelectedLeadId(null); }}
+        onConvert={() => { setConvertingLead(selectedLead); setSelectedLeadId(null); }}
         canConvert={canAccessLeadConversion}
       />
 
