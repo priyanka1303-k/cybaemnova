@@ -60,7 +60,7 @@ const CandidatesTable: React.FC = () => {
 
   const toggleSelectAll = useCallback(() => {
     if (selectedIds.size === paginatedData.length) {
-      setSelectedIds(new Set());
+      setSelectedIds(new Set<string>());
     } else {
       setSelectedIds(new Set(paginatedData.map(c => c.id)));
     }
