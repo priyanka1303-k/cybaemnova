@@ -27,7 +27,7 @@ export const useDocumentation = (filters?: {
 }) => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { user, profile } = useAuth();
+  const { user, tenantId } = useAuth();
 
   const { data: documents = [], isLoading } = useQuery({
     queryKey: ['documentation', filters],
@@ -65,7 +65,7 @@ export const useDocumentation = (filters?: {
   const logAction = async (documentId: string | null, action: string, details?: any) => {
     try {
       await supabase.from('documentation_logs').insert({
-        tenant_id: profile?.tenant_id,
+        tenant_id: tenantId,
         document_id: documentId,
         action,
         user_id: user?.id,
@@ -84,7 +84,7 @@ export const useDocumentation = (filters?: {
       department: string;
     }) => {
       const fileExt = file.name.split('.').pop();
-      const fileName = `${profile?.tenant_id}/${Date.now()}.${fileExt}`;
+      const fileName = `${tenantId}/${Date.now()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from('documentation')
@@ -96,7 +96,7 @@ export const useDocumentation = (filters?: {
         .getPublicUrl(fileName);
 
       const { data, error } = await supabase.from('documentation').insert({
-        tenant_id: profile?.tenant_id,
+        tenant_id: tenantId,
         document_name: name,
         document_link: urlData.publicUrl,
         file_path: fileName,
@@ -123,7 +123,7 @@ export const useDocumentation = (filters?: {
   const replaceDocument = useMutation({
     mutationFn: async ({ documentId, file }: { documentId: string; file: File }) => {
       const fileExt = file.name.split('.').pop();
-      const fileName = `${profile?.tenant_id}/${Date.now()}.${fileExt}`;
+      const fileName = `${tenantId}/${Date.now()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from('documentation')

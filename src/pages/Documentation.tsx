@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useDocumentation, DocumentationItem } from '@/hooks/useDocumentation';
-import { useAccessControl } from '@/hooks/useAccessControl';
+import { useAuth } from '@/contexts/AuthContext';
 import { Upload, Download, Trash2, Search, MoreHorizontal, RefreshCw, FileText, ArrowUpDown } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -34,7 +34,9 @@ const Documentation = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const replaceInputRef = useRef<HTMLInputElement>(null);
 
-  const { hasAnyRole } = useAccessControl();
+  const { role, roles: authRoles } = useAuth();
+  const allRoles = authRoles.length > 0 ? authRoles : (role ? [role] : []);
+  const hasAnyRole = (...checkRoles: string[]) => checkRoles.some(r => allRoles.includes(r as any));
   const isAdmin = hasAnyRole('admin', 'tenant_admin', 'founder', 'super_admin');
   const isManager = hasAnyRole('sales_manager', 'branch_manager', 'marketing_manager');
   const canUpload = isAdmin || isManager;
