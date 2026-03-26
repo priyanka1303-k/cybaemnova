@@ -124,7 +124,8 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
   isAdmin,
   isLeadGenerator = false,
 }) => {
-  const [sheetProspect, setSheetProspect] = useState<Prospect | null>(null);
+  const [sheetProspectId, setSheetProspectId] = useState<string | null>(null);
+  const sheetProspect = sheetProspectId ? prospects.find(p => p.id === sheetProspectId) || null : null;
   const { convertToLead, updateProspect } = useProspects();
   const { users = [] } = useUsers();
   const { canPerformAction, canEditRecord, canDeleteRecord, isManager } = usePermissions();

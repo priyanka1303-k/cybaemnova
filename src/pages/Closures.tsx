@@ -39,7 +39,8 @@ const Closures: React.FC = () => {
   const { tagsByEntity } = useEntityTags('closures');
   const { toast } = useToast();
   const [editingClosure, setEditingClosure] = useState<any>(null);
-  const [selectedClosure, setSelectedClosure] = useState<any>(null);
+  const [selectedClosureId, setSelectedClosureId] = useState<string | null>(null);
+  const selectedClosure = selectedClosureId ? closures.find((c: any) => c.id === selectedClosureId) || null : null;
   const [deletingClosure, setDeletingClosure] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);

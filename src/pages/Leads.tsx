@@ -47,7 +47,8 @@ const Leads: React.FC = () => {
   const { toast } = useToast();
   const [editingLead, setEditingLead] = useState<any>(null);
   const [convertingLead, setConvertingLead] = useState<any>(null);
-  const [selectedLead, setSelectedLead] = useState<any>(null);
+  const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
+  const selectedLead = selectedLeadId ? leads.find((l: any) => l.id === selectedLeadId) || null : null;
   const [deletingLead, setDeletingLead] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [movingToProspect, setMovingToProspect] = useState<any>(null);
