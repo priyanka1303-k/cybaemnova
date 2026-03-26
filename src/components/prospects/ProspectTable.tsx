@@ -76,6 +76,7 @@ import { ClickToCallButton } from '@/components/calling/ClickToCallButton';
 import { ProspectCallDialog } from './ProspectCallDialog';
 import { ProspectHistoryDialog } from './ProspectHistoryDialog';
 import { useUsers } from '@/hooks/useUsers';
+import { usePermissions } from '@/hooks/usePermissions';
 
 interface ProspectTableProps {
   prospects: Prospect[];
@@ -126,6 +127,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
   const [sheetProspect, setSheetProspect] = useState<Prospect | null>(null);
   const { convertToLead, updateProspect } = useProspects();
   const { users = [] } = useUsers();
+  const { canPerformAction, canEditRecord, canDeleteRecord, isManager } = usePermissions();
   const [selectedProspect, setSelectedProspect] = useState<Prospect | null>(null);
   const [showCallDialog, setShowCallDialog] = useState(false);
   const [showHistoryDialog, setShowHistoryDialog] = useState(false);
@@ -487,19 +489,19 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                                 <History className="w-4 h-4 mr-2" />
                                 View Call History
                               </DropdownMenuItem>
-                              {!prospect.is_locked && !isLeadGenerator && (
+                              {!prospect.is_locked && !isLeadGenerator && canPerformAction('calling_tracker', 'edit') && (
                                 <DropdownMenuItem onClick={() => handleEditProspect(prospect)}>
                                   <Pencil className="w-4 h-4 mr-2" />
                                   Edit Prospect
                                 </DropdownMenuItem>
                               )}
-                              {!prospect.is_locked && isAdmin && (
+                              {!prospect.is_locked && (isAdmin || isManager) && (
                                 <DropdownMenuItem onClick={() => handleAssignProspect(prospect)}>
                                   <UserCheck className="w-4 h-4 mr-2" />
                                   {prospect.assigned_sales_executive_id ? 'Reassign' : 'Assign'} Prospect
                                 </DropdownMenuItem>
                               )}
-                              {prospect.status === 'interested' && !prospect.is_locked && !isLeadGenerator && (
+                              {prospect.status === 'interested' && !prospect.is_locked && !isLeadGenerator && canPerformAction('calling_tracker', 'create') && (
                                 <DropdownMenuItem onClick={() => handleConvertToLead(prospect)}>
                                   <UserPlus className="w-4 h-4 mr-2" />
                                   Convert to Lead
@@ -511,7 +513,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                                   Callback: {format(new Date(prospect.next_callback_date), 'MMM d, HH:mm')}
                                 </DropdownMenuItem>
                               )}
-                              {!prospect.is_locked && (
+                              {!prospect.is_locked && canPerformAction('calling_tracker', 'edit') && (
                                 <>
                                   <DropdownMenuSeparator />
                                   <DropdownMenuItem 
@@ -522,7 +524,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                                   </DropdownMenuItem>
                                 </>
                               )}
-                              {isAdmin && !prospect.is_locked && (
+                              {canPerformAction('calling_tracker', 'delete') && !prospect.is_locked && (
                                 <DropdownMenuItem 
                                   className="text-destructive"
                                   onClick={() => handleDeleteProspect(prospect)}

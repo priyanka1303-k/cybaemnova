@@ -23,6 +23,8 @@ import { ProspectTable } from '@/components/prospects/ProspectTable';
 import { ProspectListFilters, applyProspectFilters, DEFAULT_FILTERS, type ProspectFilterState } from '@/components/prospects/ProspectListFilters';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUsers } from '@/hooks/useUsers';
+import { usePermissions } from '@/hooks/usePermissions';
+import PermissionGate from '@/components/auth/PermissionGate';
 import ImportFromCRMDialog from '@/components/intelligence/ImportFromCRMDialog';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -117,18 +119,20 @@ const ProspectIntelligence: React.FC = () => {
                 </Button>
               </>
             )}
-            {activeTab === 'calling' && (isAdmin || isLeadGenerator) && (
+            {activeTab === 'calling' && (
               <>
-                {isAdmin && (
+                <PermissionGate module="calling_tracker" action="bulk_update">
                   <Button variant="outline" size="sm" onClick={() => setShowImport(true)}>
                     <Upload className="w-4 h-4 mr-2" />
                     Import Excel
                   </Button>
-                )}
-                <Button size="sm" onClick={() => setShowAddProspect(true)}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Prospect
-                </Button>
+                </PermissionGate>
+                <PermissionGate module="calling_tracker" action="create">
+                  <Button size="sm" onClick={() => setShowAddProspect(true)}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Prospect
+                  </Button>
+                </PermissionGate>
               </>
             )}
           </div>
