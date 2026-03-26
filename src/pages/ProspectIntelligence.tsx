@@ -49,7 +49,8 @@ const ProspectIntelligence: React.FC = () => {
   const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
   // ── Prospect List state
-  const [prospectFilters, setProspectFilters] = useState<ProspectFilterState>({ ...DEFAULT_FILTERS });
+  const defaultScope = isAdmin ? 'all' : isManager ? 'team' : 'my';
+  const [prospectFilters, setProspectFilters] = useState<ProspectFilterState>({ ...DEFAULT_FILTERS, scope: defaultScope as 'my' | 'team' | 'all' });
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [showImportCRM, setShowImportCRM] = useState(false);
