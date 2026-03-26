@@ -206,6 +206,12 @@ export const useJobOpenings = () => {
   const { toast } = useToast();
   const qc = useQueryClient();
 
+  // Real-time sync for job openings and candidates
+  useRealtimeSync([
+    { table: 'job_openings', queryKeys: [['job_openings']] },
+    { table: 'hr_candidates', queryKeys: [['hr_candidates']] },
+    { table: 'hr_activities', queryKeys: [['hr_activities']] },
+  ]);
   const query = useQuery({
     queryKey: ['job_openings', tenantId],
     queryFn: async () => {
