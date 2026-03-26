@@ -374,6 +374,10 @@ const JobOpeningCard: React.FC<{ opening: JobOpening }> = ({ opening }) => {
                 <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{format(new Date(opening.created_at), 'dd MMM yyyy')}</span>
                 {opening.salary_min && opening.salary_max && <span>₹{(opening.salary_min/100000).toFixed(1)}L – ₹{(opening.salary_max/100000).toFixed(1)}L</span>}
               </div>
+              <div className="mt-1.5 flex items-center gap-2">
+                <span className="text-[10px] text-muted-foreground">Assigned:</span>
+                <JobOpeningAssignedUsers jobOpeningId={opening.id} compact />
+              </div>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground mt-1 shrink-0" />
           </div>
