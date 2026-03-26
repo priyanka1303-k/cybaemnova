@@ -388,7 +388,6 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                           />
                         </TableCell>
                       )}
-                      </TableCell>
                       <TableCell className="text-xs text-muted-foreground font-mono">
                         {prospect.prospect_number}
                       </TableCell>
