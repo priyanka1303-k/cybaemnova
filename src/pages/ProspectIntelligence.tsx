@@ -31,7 +31,8 @@ const ProspectIntelligence: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { users = [] } = useUsers();
-  const isAdmin = role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'tenant_admin' || role === 'sales_executive';
+  const isAdmin = role === 'admin' || role === 'tenant_admin' || role === 'founder' || role === 'super_admin';
+  const isManager = isAdmin || role === 'branch_manager' || role === 'sales_manager';
   const isLeadGenerator = role === 'lead_partner';
 
   // ── Intelligence Engine state
@@ -48,7 +49,8 @@ const ProspectIntelligence: React.FC = () => {
   const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
   // ── Prospect List state
-  const [prospectFilters, setProspectFilters] = useState<ProspectFilterState>({ ...DEFAULT_FILTERS });
+  const defaultScope = isAdmin ? 'all' : isManager ? 'team' : 'my';
+  const [prospectFilters, setProspectFilters] = useState<ProspectFilterState>({ ...DEFAULT_FILTERS, scope: defaultScope as 'my' | 'team' | 'all' });
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [showImportCRM, setShowImportCRM] = useState(false);
@@ -219,6 +221,9 @@ const ProspectIntelligence: React.FC = () => {
               prospects={classicProspects}
               users={users}
               isAdmin={isAdmin}
+              isManager={isManager}
+              currentUserId={user?.id}
+              currentUserRole={role || undefined}
             />
             <ProspectTable
               prospects={filteredProspects}

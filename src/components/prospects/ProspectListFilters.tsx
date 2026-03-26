@@ -72,6 +72,9 @@ interface ProspectListFiltersProps {
   prospects: Prospect[];
   users: { id: string; full_name: string; role?: string }[];
   isAdmin: boolean;
+  isManager?: boolean;
+  currentUserId?: string;
+  currentUserRole?: string;
 }
 
 export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
@@ -80,6 +83,9 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
   prospects,
   users,
   isAdmin,
+  isManager = false,
+  currentUserId,
+  currentUserRole,
 }) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
@@ -194,18 +200,20 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
             </SelectContent>
           </Select>
 
-          <Select value={filters.assignedUser} onValueChange={v => update('assignedUser', v)}>
-            <SelectTrigger className="w-[170px]">
-              <SelectValue placeholder="Assigned User" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Users</SelectItem>
-              <SelectItem value="_unassigned">⚠️ Unassigned</SelectItem>
-              {salesUsers.map(u => (
-                <SelectItem key={u.id} value={u.id}>{u.full_name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {(isAdmin || isManager) && (
+            <Select value={filters.assignedUser} onValueChange={v => update('assignedUser', v)}>
+              <SelectTrigger className="w-[170px]">
+                <SelectValue placeholder="Assigned User" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Users</SelectItem>
+                <SelectItem value="_unassigned">⚠️ Unassigned</SelectItem>
+                {salesUsers.map(u => (
+                  <SelectItem key={u.id} value={u.id}>{u.full_name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
 
           <Select value={filters.source} onValueChange={v => update('source', v)}>
             <SelectTrigger className="w-[160px]">
@@ -253,21 +261,38 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
 
         {/* Row 2: Scope + Closed Toggle */}
         <div className="flex items-center gap-4 flex-wrap">
-          {isAdmin && (
+          {(isAdmin || isManager) && (
             <div className="flex items-center gap-1 bg-muted/50 rounded-lg p-0.5">
-              {(['my', 'team', 'all'] as const).map(scope => (
+              <Button
+                variant={filters.scope === 'my' ? 'default' : 'ghost'}
+                size="sm"
+                className="h-7 text-xs px-3"
+                onClick={() => update('scope', 'my')}
+              >
+                <User className="w-3 h-3 mr-1" />
+                My Data
+              </Button>
+              {(isAdmin || isManager) && (
                 <Button
-                  key={scope}
-                  variant={filters.scope === scope ? 'default' : 'ghost'}
+                  variant={filters.scope === 'team' ? 'default' : 'ghost'}
                   size="sm"
                   className="h-7 text-xs px-3"
-                  onClick={() => update('scope', scope)}
+                  onClick={() => update('scope', 'team')}
                 >
-                  {scope === 'my' && <User className="w-3 h-3 mr-1" />}
-                  {scope === 'team' && <UsersIcon className="w-3 h-3 mr-1" />}
-                  {scope === 'my' ? 'My Data' : scope === 'team' ? 'Team' : 'All Data'}
+                  <UsersIcon className="w-3 h-3 mr-1" />
+                  Team
                 </Button>
-              ))}
+              )}
+              {isAdmin && (
+                <Button
+                  variant={filters.scope === 'all' ? 'default' : 'ghost'}
+                  size="sm"
+                  className="h-7 text-xs px-3"
+                  onClick={() => update('scope', 'all')}
+                >
+                  All Data
+                </Button>
+              )}
             </div>
           )}
 
