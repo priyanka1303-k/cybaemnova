@@ -42,11 +42,11 @@ const CandidatesTable: React.FC = () => {
     if (statusFilter !== 'all') data = data.filter(c => c.recruitment_status === statusFilter);
     if (jobFilter !== 'all') data = data.filter(c => c.job_opening_id === jobFilter);
     if (sourceFilter !== 'all') data = data.filter(c => c.source === sourceFilter);
-    return tableFilters.filterData(data);
+    return tableFilters.filterData(data as unknown as Record<string, unknown>[]) as unknown as HRCandidate[];
   }, [candidates, statusFilter, jobFilter, sourceFilter, tableFilters.filterData]);
 
   const totalCount = processedData.length;
-  const paginatedData = tableFilters.paginateData(processedData);
+  const paginatedData = tableFilters.paginateData(processedData as unknown[]) as HRCandidate[];
   const totalPages = Math.ceil(totalCount / state.pageSize);
 
   // Selection

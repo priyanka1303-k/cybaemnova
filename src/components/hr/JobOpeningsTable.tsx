@@ -60,18 +60,14 @@ const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onC
   // Apply filters, search, sort, pagination
   const processedData = useMemo(() => {
     let data = [...openings];
-
-    // Custom filters
     if (deptFilter !== 'all') data = data.filter(o => o.department === deptFilter);
     if (statusFilter !== 'all') data = data.filter(o => o.status === statusFilter);
-
-    // Search & sort via hook
-    const filtered = tableFilters.filterData(data);
+    const filtered = tableFilters.filterData(data as unknown as Record<string, unknown>[]) as unknown as JobOpening[];
     return filtered;
   }, [openings, deptFilter, statusFilter, tableFilters.filterData]);
 
   const totalCount = processedData.length;
-  const paginatedData = tableFilters.paginateData(processedData);
+  const paginatedData = tableFilters.paginateData(processedData as unknown as Record<string, unknown>[]) as unknown as JobOpening[];
   const totalPages = Math.ceil(totalCount / state.pageSize);
 
   const handleCloseJob = useCallback((id: string) => {
@@ -145,12 +141,12 @@ const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onC
                   No job openings found.
                 </TableCell>
               </TableRow>
-            ) : paginatedData.map(opening => (
+            ) : paginatedData.map((opening: JobOpening) => (
               <JobRow
                 key={opening.id}
                 opening={opening}
                 isExpanded={expandedId === opening.id}
-                onToggleExpand={() => setExpandedId(prev => prev === opening.id ? null : opening.id)}
+                onToggleExpand={() => setExpandedId((prev: string | null) => prev === opening.id ? null : opening.id)}
                 onView={() => onView(opening)}
                 onEdit={() => onEdit(opening)}
                 onAssign={() => setAssignJobId(opening.id)}
