@@ -99,6 +99,11 @@ const HRDashboard: React.FC = () => {
   const { data: candidates = [] } = useHRCandidates();
   const { data: interviews = [] } = useHRInterviews();
   const { data: employees = [] } = useHREmployees();
+  const { data: myAssignments = [] } = useMyJobAssignments();
+
+  const myJobIds = new Set(myAssignments.map(a => a.job_opening_id));
+  const myJobs = openings.filter(o => myJobIds.has(o.id));
+  const myCandidates = candidates.filter(c => myJobIds.has(c.job_opening_id));
 
   const activeOpenings = openings.filter(o => o.status === 'open').length;
   const inPipeline = candidates.filter(c => !['onboarding_completed', 'rejected'].includes(c.recruitment_status)).length;
