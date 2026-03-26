@@ -345,8 +345,7 @@ const JobOpeningsTabWrapper: React.FC = () => {
 
 
 const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: () => void }> = ({ opening, open, onClose }) => {
-  const { data: candidates = [] } = useHRCandidates(opening.id);
-  const { create } = useHRCandidates(opening.id);
+  const { data: candidates = [], create } = useHRCandidates(opening.id);
   const { update } = useJobOpenings();
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -583,7 +582,6 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
 
 /* ─── Candidate Row with Detail Sheet ─── */
 const CandidateRowWithDetail: React.FC<{ candidate: HRCandidate }> = ({ candidate }) => {
-  const { update } = useHRCandidates();
   const [showDetail, setShowDetail] = useState(false);
 
   return (
