@@ -366,7 +366,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                     : null;
 
                   return (
-                    <TableRow key={prospect.id} className={`cursor-pointer ${prospect.is_locked ? 'opacity-60' : ''}`} onClick={() => setSheetProspect(prospect)}>
+                    <TableRow key={prospect.id} className={`cursor-pointer ${prospect.is_locked ? 'opacity-60' : ''}`} onClick={() => setSheetProspectId(prospect.id)}>
                       {!isLeadGenerator && (
                         <TableCell onClick={(e) => e.stopPropagation()}>
                           <Checkbox
@@ -639,7 +639,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
       <ProspectDetailSheet
         prospect={sheetProspect}
         open={!!sheetProspect}
-        onOpenChange={(open) => { if (!open) setSheetProspect(null); }}
+        onOpenChange={(open) => { if (!open) setSheetProspectId(null); }}
       />
     </>
   );

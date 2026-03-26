@@ -212,7 +212,7 @@ const Closures: React.FC = () => {
                 <TableRow 
                   key={closure.id}
                   className={`cursor-pointer hover:bg-muted/50 ${bulkDelete.isSelected(closure.id) ? 'bg-muted/50' : ''}`}
-                  onClick={() => setSelectedClosure(closure)}
+                  onClick={() => setSelectedClosureId(closure.id)}
                 >
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <Checkbox
@@ -247,7 +247,7 @@ const Closures: React.FC = () => {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
-                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setSelectedClosure(closure)} title="View Details">
+                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setSelectedClosureId(closure.id)} title="View Details">
                         <Eye className="w-3.5 h-3.5" />
                       </Button>
                       {!isDeliveryRole && (
@@ -325,8 +325,8 @@ const Closures: React.FC = () => {
 
       <ClosureDetailSheet
         closure={selectedClosure} open={!!selectedClosure}
-        onOpenChange={(open) => !open && setSelectedClosure(null)}
-        onEdit={() => { setEditingClosure(selectedClosure); setSelectedClosure(null); }}
+        onOpenChange={(open) => !open && setSelectedClosureId(null)}
+        onEdit={() => { setEditingClosure(selectedClosure); setSelectedClosureId(null); }}
         isDeliveryRole={isDeliveryRole}
         hideFinance={hideFinance}
       />
