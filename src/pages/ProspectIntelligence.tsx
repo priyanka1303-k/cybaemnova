@@ -62,6 +62,24 @@ const ProspectIntelligence: React.FC = () => {
     totalConverted: classicProspects.filter(p => p.status === 'converted_to_lead').length,
   };
 
+  // Unique cities for filter dropdown
+  const uniqueCities = React.useMemo(() => {
+    const cities = classicProspects
+      .map(p => p.city)
+      .filter((c): c is string => !!c && c.trim() !== '');
+    return [...new Set(cities)].sort();
+  }, [classicProspects]);
+
+  const prospectActiveFilterCount = [statusFilter, sourceFilter, cityFilter, priorityFilter].filter(f => f !== 'all').length + (searchQuery ? 1 : 0);
+
+  const clearProspectFilters = () => {
+    setSearchQuery('');
+    setStatusFilter('all');
+    setSourceFilter('all');
+    setCityFilter('all');
+    setPriorityFilter('all');
+  };
+
   const filteredProspects = classicProspects.filter(p => {
     const matchesSearch =
       p.business_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -69,7 +87,9 @@ const ProspectIntelligence: React.FC = () => {
       p.contact_person?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || p.status === statusFilter;
     const matchesSource = sourceFilter === 'all' || p.source === sourceFilter;
-    return matchesSearch && matchesStatus && matchesSource;
+    const matchesCity = cityFilter === 'all' || p.city === cityFilter;
+    const matchesPriority = priorityFilter === 'all' || p.call_list?.priority === priorityFilter;
+    return matchesSearch && matchesStatus && matchesSource && matchesCity && matchesPriority;
   });
 
   return (
