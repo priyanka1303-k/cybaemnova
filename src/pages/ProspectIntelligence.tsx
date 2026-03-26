@@ -276,7 +276,53 @@ const ProspectIntelligence: React.FC = () => {
                       ))}
                     </SelectContent>
                   </Select>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowProspectFilters(!showProspectFilters)}
+                    className="gap-1 h-10"
+                  >
+                    <Filter className="w-4 h-4" />
+                    More Filters
+                    {prospectActiveFilterCount > 0 && (
+                      <Badge variant="secondary" className="ml-1 text-xs h-5 px-1.5">{prospectActiveFilterCount}</Badge>
+                    )}
+                  </Button>
+                  {prospectActiveFilterCount > 0 && (
+                    <Button variant="ghost" size="sm" onClick={clearProspectFilters} className="gap-1 text-muted-foreground h-10">
+                      <X className="w-4 h-4" />
+                      Clear All
+                    </Button>
+                  )}
                 </div>
+
+                {showProspectFilters && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 pt-3 border-t border-border">
+                    <Select value={cityFilter} onValueChange={setCityFilter}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All Cities" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Cities</SelectItem>
+                        {uniqueCities.map(city => (
+                          <SelectItem key={city} value={city}>{city}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All Priorities" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Priorities</SelectItem>
+                        <SelectItem value="urgent">🔴 Urgent</SelectItem>
+                        <SelectItem value="high">🟠 High</SelectItem>
+                        <SelectItem value="medium">🟡 Medium</SelectItem>
+                        <SelectItem value="low">🟢 Low</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
               </CardContent>
             </Card>
             <ProspectTable
