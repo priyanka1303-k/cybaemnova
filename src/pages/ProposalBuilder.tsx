@@ -209,6 +209,13 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
       tax_mode: form.taxMode,
       tax_amount: taxCalc.taxAmount,
       currency: form.currency,
+      base_currency: form.baseCurrency,
+      discount_type: form.discountType,
+      discount_value: form.discountValue,
+      margin_percent: form.marginPercent,
+      exchange_rate: form.exchangeRate,
+      approval_status: form.approvalStatus,
+      esign_status: form.esignStatus,
       content: {
         template: selectedTemplate,
         sections: form.sections,
@@ -228,6 +235,16 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
     if (form.lead_id) data.lead_id = form.lead_id;
     else data.lead_id = null;
     await onSave(data);
+
+    // Log audit on save
+    if (initialData?.id) {
+      await supabase.from('proposal_audit_log').insert({
+        proposal_id: initialData.id,
+        action: mode === 'edit' ? 'updated' : 'created',
+        performed_by: undefined,
+        details: { title: form.title, amount: taxCalc.total },
+      } as any);
+    }
   };
 
   const sectionKeys = Object.keys(form.sections);
