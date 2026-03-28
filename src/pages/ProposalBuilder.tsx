@@ -678,6 +678,11 @@ const ProposalBuilder: React.FC = () => {
     setView('edit');
   };
 
+  const handleViewOpen = (proposal: any) => {
+    setViewingProposal(proposal);
+    setView('detail');
+  };
+
   const { stats } = mgmt;
 
   if (view === 'create') {
@@ -690,6 +695,20 @@ const ProposalBuilder: React.FC = () => {
           isSaving={createProposal.isPending}
           deals={deals}
           leads={leads}
+          companyInfo={companyInfo}
+        />
+      </MainLayout>
+    );
+  }
+
+  if (view === 'detail' && viewingProposal) {
+    return (
+      <MainLayout>
+        <ProposalDetailView
+          proposal={viewingProposal}
+          onBack={() => { setView('list'); setViewingProposal(null); }}
+          onEdit={(p) => { setViewingProposal(null); handleEditOpen(p); }}
+          onStatusChange={(id, status) => updateProposalStatus.mutate({ id, status })}
           companyInfo={companyInfo}
         />
       </MainLayout>
