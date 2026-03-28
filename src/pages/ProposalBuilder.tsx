@@ -405,6 +405,9 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                           <SelectItem value="USD">USD ($)</SelectItem>
                           <SelectItem value="EUR">EUR (€)</SelectItem>
                           <SelectItem value="GBP">GBP (£)</SelectItem>
+                          <SelectItem value="AED">AED</SelectItem>
+                          <SelectItem value="SGD">SGD (S$)</SelectItem>
+                          <SelectItem value="AUD">AUD (A$)</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -427,6 +430,30 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                       </div>
                     </div>
                   )}
+
+                  {/* Multi-Currency */}
+                  <ProposalMultiCurrency
+                    currency={form.currency}
+                    baseCurrency={form.baseCurrency}
+                    amount={taxCalc.total}
+                    exchangeRate={form.exchangeRate}
+                    onCurrencyChange={v => setForm(p => ({ ...p, currency: v }))}
+                    onBaseCurrencyChange={v => setForm(p => ({ ...p, baseCurrency: v }))}
+                    onExchangeRateChange={v => setForm(p => ({ ...p, exchangeRate: v }))}
+                  />
+
+                  {/* Discount & Margin */}
+                  <ProposalDiscountMargin
+                    subtotal={taxCalc.subtotal}
+                    discountType={form.discountType}
+                    discountValue={form.discountValue}
+                    marginPercent={form.marginPercent}
+                    currency={form.currency}
+                    onDiscountTypeChange={v => setForm(p => ({ ...p, discountType: v }))}
+                    onDiscountValueChange={v => setForm(p => ({ ...p, discountValue: v }))}
+                    onMarginPercentChange={v => setForm(p => ({ ...p, marginPercent: v }))}
+                  />
+
                   {/* Summary */}
                   {taxCalc.total > 0 && (
                     <Card className="border-2 border-primary/20">
@@ -437,6 +464,30 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                       </CardContent>
                     </Card>
                   )}
+                </TabsContent>
+
+                {/* Approval Tab */}
+                <TabsContent value="approval" className="mt-3">
+                  <ProposalApprovalWorkflow
+                    proposalId={initialData?.id || null}
+                    approvalStatus={form.approvalStatus}
+                    onStatusChange={s => setForm(p => ({ ...p, approvalStatus: s }))}
+                  />
+                </TabsContent>
+
+                {/* E-Sign Tab */}
+                <TabsContent value="esign" className="mt-3">
+                  <ProposalESignature
+                    proposalId={initialData?.id || null}
+                    clientEmail={form.clientEmail}
+                    clientName={form.clientName}
+                    onESignStatusChange={s => setForm(p => ({ ...p, esignStatus: s }))}
+                  />
+                </TabsContent>
+
+                {/* Audit Tab */}
+                <TabsContent value="audit" className="mt-3">
+                  <ProposalAuditLog proposalId={initialData?.id || null} />
                 </TabsContent>
               </Tabs>
             </div>
