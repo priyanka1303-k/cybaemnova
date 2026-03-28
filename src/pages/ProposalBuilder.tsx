@@ -140,6 +140,7 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
   const [lineItems, setLineItems] = useState<EnhancedLineItem[]>(content.line_items || []);
   const [discountAmount, setDiscountAmount] = useState(content.discount_amount || 0);
   const [activeTab, setActiveTab] = useState('details');
+  const [showPreview, setShowPreview] = useState(false);
 
   useEffect(() => {
     if (mode === 'create') {
