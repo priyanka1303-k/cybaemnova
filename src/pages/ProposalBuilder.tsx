@@ -28,6 +28,11 @@ import ProposalLineItemsEditor, {
   calculateProposalLineItemTotals,
 } from '@/components/proposals/ProposalLineItemsEditor';
 import ProposalLivePreview from '@/components/proposals/ProposalLivePreview';
+import ProposalApprovalWorkflow from '@/components/proposals/ProposalApprovalWorkflow';
+import ProposalESignature from '@/components/proposals/ProposalESignature';
+import ProposalMultiCurrency from '@/components/proposals/ProposalMultiCurrency';
+import ProposalDiscountMargin from '@/components/proposals/ProposalDiscountMargin';
+import ProposalAuditLog from '@/components/proposals/ProposalAuditLog';
 
 const TEMPLATE_DEFAULTS: Record<string, { name: string; sections: Record<string, string> }> = {
   standard: {
@@ -115,6 +120,7 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
     title: initialData?.title || '',
     amount: String(content.tax_mode === 'inclusive' ? (content.total || initialData?.amount || '') : (content.subtotal || initialData?.amount || '')),
     currency: initialData?.currency || 'INR',
+    baseCurrency: initialData?.base_currency || 'INR',
     clientName: client.name || '',
     clientCompany: client.company || '',
     clientEmail: client.email || '',
@@ -123,6 +129,12 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
     taxMode: (content.tax_mode || 'exclusive') as 'exclusive' | 'inclusive',
     taxRate: String(content.tax_rate ?? 18),
     sections: content.sections || { ...TEMPLATE_DEFAULTS.standard.sections },
+    discountType: (initialData?.discount_type || 'fixed') as 'fixed' | 'percent',
+    discountValue: initialData?.discount_value || 0,
+    marginPercent: initialData?.margin_percent || null,
+    exchangeRate: initialData?.exchange_rate || null,
+    approvalStatus: initialData?.approval_status || 'draft',
+    esignStatus: initialData?.esign_status || 'none',
   });
   const [lineItems, setLineItems] = useState<EnhancedLineItem[]>(content.line_items || []);
   const [discountAmount, setDiscountAmount] = useState(content.discount_amount || 0);
@@ -197,6 +209,13 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
       tax_mode: form.taxMode,
       tax_amount: taxCalc.taxAmount,
       currency: form.currency,
+      base_currency: form.baseCurrency,
+      discount_type: form.discountType,
+      discount_value: form.discountValue,
+      margin_percent: form.marginPercent,
+      exchange_rate: form.exchangeRate,
+      approval_status: form.approvalStatus,
+      esign_status: form.esignStatus,
       content: {
         template: selectedTemplate,
         sections: form.sections,
@@ -216,6 +235,16 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
     if (form.lead_id) data.lead_id = form.lead_id;
     else data.lead_id = null;
     await onSave(data);
+
+    // Log audit on save
+    if (initialData?.id) {
+      await supabase.from('proposal_audit_log').insert({
+        proposal_id: initialData.id,
+        action: mode === 'edit' ? 'updated' : 'created',
+        performed_by: undefined,
+        details: { title: form.title, amount: taxCalc.total },
+      } as any);
+    }
   };
 
   const sectionKeys = Object.keys(form.sections);
@@ -309,11 +338,14 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
               </div>
 
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-4">
+                <TabsList className="grid w-full grid-cols-7">
                   <TabsTrigger value="details">Details</TabsTrigger>
                   <TabsTrigger value="content">Content</TabsTrigger>
                   <TabsTrigger value="pricing">Pricing</TabsTrigger>
                   <TabsTrigger value="commercials">Commercials</TabsTrigger>
+                  <TabsTrigger value="approval">Approval</TabsTrigger>
+                  <TabsTrigger value="esign">E-Sign</TabsTrigger>
+                  <TabsTrigger value="audit">Audit</TabsTrigger>
                 </TabsList>
 
                 {/* Details Tab */}
@@ -373,6 +405,9 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                           <SelectItem value="USD">USD ($)</SelectItem>
                           <SelectItem value="EUR">EUR (€)</SelectItem>
                           <SelectItem value="GBP">GBP (£)</SelectItem>
+                          <SelectItem value="AED">AED</SelectItem>
+                          <SelectItem value="SGD">SGD (S$)</SelectItem>
+                          <SelectItem value="AUD">AUD (A$)</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -395,6 +430,30 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                       </div>
                     </div>
                   )}
+
+                  {/* Multi-Currency */}
+                  <ProposalMultiCurrency
+                    currency={form.currency}
+                    baseCurrency={form.baseCurrency}
+                    amount={taxCalc.total}
+                    exchangeRate={form.exchangeRate}
+                    onCurrencyChange={v => setForm(p => ({ ...p, currency: v }))}
+                    onBaseCurrencyChange={v => setForm(p => ({ ...p, baseCurrency: v }))}
+                    onExchangeRateChange={v => setForm(p => ({ ...p, exchangeRate: v }))}
+                  />
+
+                  {/* Discount & Margin */}
+                  <ProposalDiscountMargin
+                    subtotal={taxCalc.subtotal}
+                    discountType={form.discountType}
+                    discountValue={form.discountValue}
+                    marginPercent={form.marginPercent}
+                    currency={form.currency}
+                    onDiscountTypeChange={v => setForm(p => ({ ...p, discountType: v }))}
+                    onDiscountValueChange={v => setForm(p => ({ ...p, discountValue: v }))}
+                    onMarginPercentChange={v => setForm(p => ({ ...p, marginPercent: v }))}
+                  />
+
                   {/* Summary */}
                   {taxCalc.total > 0 && (
                     <Card className="border-2 border-primary/20">
@@ -405,6 +464,30 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                       </CardContent>
                     </Card>
                   )}
+                </TabsContent>
+
+                {/* Approval Tab */}
+                <TabsContent value="approval" className="mt-3">
+                  <ProposalApprovalWorkflow
+                    proposalId={initialData?.id || null}
+                    approvalStatus={form.approvalStatus}
+                    onStatusChange={s => setForm(p => ({ ...p, approvalStatus: s }))}
+                  />
+                </TabsContent>
+
+                {/* E-Sign Tab */}
+                <TabsContent value="esign" className="mt-3">
+                  <ProposalESignature
+                    proposalId={initialData?.id || null}
+                    clientEmail={form.clientEmail}
+                    clientName={form.clientName}
+                    onESignStatusChange={s => setForm(p => ({ ...p, esignStatus: s }))}
+                  />
+                </TabsContent>
+
+                {/* Audit Tab */}
+                <TabsContent value="audit" className="mt-3">
+                  <ProposalAuditLog proposalId={initialData?.id || null} />
                 </TabsContent>
               </Tabs>
             </div>

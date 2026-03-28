@@ -17499,6 +17499,56 @@ export type Database = {
           },
         ]
       }
+      proposal_approvals: {
+        Row: {
+          approval_level: number
+          approved_at: string | null
+          approver_id: string | null
+          comments: string | null
+          created_at: string
+          id: string
+          proposal_id: string
+          rejected_at: string | null
+          status: string
+          tenant_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          approval_level?: number
+          approved_at?: string | null
+          approver_id?: string | null
+          comments?: string | null
+          created_at?: string
+          id?: string
+          proposal_id: string
+          rejected_at?: string | null
+          status?: string
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          approval_level?: number
+          approved_at?: string | null
+          approver_id?: string | null
+          comments?: string | null
+          created_at?: string
+          id?: string
+          proposal_id?: string
+          rejected_at?: string | null
+          status?: string
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_approvals_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       proposal_audit_log: {
         Row: {
           action_by: string | null
@@ -17539,6 +17589,68 @@ export type Database = {
             columns: ["proposal_id"]
             isOneToOne: false
             referencedRelation: "sales_proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposal_esign: {
+        Row: {
+          created_at: string
+          declined_at: string | null
+          id: string
+          ip_address: string | null
+          otp_verified: boolean | null
+          proposal_id: string
+          sent_at: string | null
+          sent_by: string | null
+          signature_data: string | null
+          signed_at: string | null
+          signer_email: string
+          signer_name: string | null
+          status: string
+          tenant_id: string | null
+          viewed_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          declined_at?: string | null
+          id?: string
+          ip_address?: string | null
+          otp_verified?: boolean | null
+          proposal_id: string
+          sent_at?: string | null
+          sent_by?: string | null
+          signature_data?: string | null
+          signed_at?: string | null
+          signer_email: string
+          signer_name?: string | null
+          status?: string
+          tenant_id?: string | null
+          viewed_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          declined_at?: string | null
+          id?: string
+          ip_address?: string | null
+          otp_verified?: boolean | null
+          proposal_id?: string
+          sent_at?: string | null
+          sent_by?: string | null
+          signature_data?: string | null
+          signed_at?: string | null
+          signer_email?: string
+          signer_name?: string | null
+          status?: string
+          tenant_id?: string | null
+          viewed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_esign_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals"
             referencedColumns: ["id"]
           },
         ]
@@ -17648,13 +17760,20 @@ export type Database = {
         Row: {
           accepted_at: string | null
           amount: number
+          approval_status: string | null
+          base_currency: string | null
           closure_id: string | null
           content: Json | null
           created_at: string
           created_by: string
           currency: string | null
+          discount_type: string | null
+          discount_value: number | null
+          esign_status: string | null
+          exchange_rate: number | null
           id: string
           lead_id: string | null
+          margin_percent: number | null
           pdf_url: string | null
           proposal_number: number
           sent_at: string | null
@@ -17670,13 +17789,20 @@ export type Database = {
         Insert: {
           accepted_at?: string | null
           amount: number
+          approval_status?: string | null
+          base_currency?: string | null
           closure_id?: string | null
           content?: Json | null
           created_at?: string
           created_by: string
           currency?: string | null
+          discount_type?: string | null
+          discount_value?: number | null
+          esign_status?: string | null
+          exchange_rate?: number | null
           id?: string
           lead_id?: string | null
+          margin_percent?: number | null
           pdf_url?: string | null
           proposal_number?: number
           sent_at?: string | null
@@ -17692,13 +17818,20 @@ export type Database = {
         Update: {
           accepted_at?: string | null
           amount?: number
+          approval_status?: string | null
+          base_currency?: string | null
           closure_id?: string | null
           content?: Json | null
           created_at?: string
           created_by?: string
           currency?: string | null
+          discount_type?: string | null
+          discount_value?: number | null
+          esign_status?: string | null
+          exchange_rate?: number | null
           id?: string
           lead_id?: string | null
+          margin_percent?: number | null
           pdf_url?: string | null
           proposal_number?: number
           sent_at?: string | null
