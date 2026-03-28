@@ -93,7 +93,7 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
 <meta charset="UTF-8">
 <title>${escapeHtml(config.proposalTitle)} - Proposal #${config.proposalNumber}</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
   :root {
     --brand: ${color};
@@ -108,16 +108,99 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
 
   @page {
     size: A4;
-    margin: 0;
+    margin: 15mm;
   }
 
   body {
-    font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, 'Segoe UI', sans-serif;
     color: var(--text);
     line-height: 1.6;
     font-size: 11pt;
     background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
+
+  /* ─── FIXED TABLE LAYOUT ─── */
+  table.line-items {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin-top: 14px;
+    font-size: 9.5pt;
+  }
+  table.line-items th,
+  table.line-items td {
+    padding: 10px 12px;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    vertical-align: top;
+  }
+  table.line-items thead tr {
+    background: var(--brand);
+    color: white;
+  }
+  table.line-items th {
+    font-weight: 600;
+    text-align: left;
+  }
+  table.line-items th.col-sr { width: 6%; }
+  table.line-items th.col-item { width: 22%; }
+  table.line-items th.col-desc { width: 26%; }
+  table.line-items th.col-qty { width: 8%; text-align: center; }
+  table.line-items th.col-rate { width: 14%; text-align: right; }
+  table.line-items th.col-tax { width: 10%; text-align: right; }
+  table.line-items th.col-total { width: 14%; text-align: right; }
+  table.line-items td.col-qty { text-align: center; }
+  table.line-items td.col-rate,
+  table.line-items td.col-tax,
+  table.line-items td.col-total { text-align: right; }
+  table.line-items td.col-total { font-weight: 600; }
+  table.line-items td.col-item { font-weight: 500; }
+  table.line-items td.col-desc { color: var(--text-secondary); font-size: 9pt; }
+  table.line-items tbody tr {
+    border-bottom: 1px solid var(--border);
+    page-break-inside: avoid;
+  }
+  table.line-items tbody tr:nth-child(even) { background: var(--bg-subtle); }
+  table.line-items tbody tr:nth-child(odd) { background: white; }
+
+  /* ─── RICH CONTENT STYLING ─── */
+  .rich-content h1,
+  .rich-content h2,
+  .rich-content h3 {
+    margin-top: 12px;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .rich-content h1 { font-size: 14pt; font-weight: 700; }
+  .rich-content h2 { font-size: 12pt; font-weight: 600; }
+  .rich-content h3 { font-size: 11pt; font-weight: 600; }
+  .rich-content p { margin-bottom: 8px; }
+  .rich-content ul, .rich-content ol { padding-left: 20px; margin-bottom: 8px; }
+  .rich-content li { margin-bottom: 4px; }
+  .rich-content table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin: 8px 0;
+  }
+  .rich-content table th,
+  .rich-content table td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    text-align: left;
+    word-wrap: break-word;
+  }
+  .rich-content table th { background: var(--bg-subtle); font-weight: 600; }
+  .rich-content blockquote {
+    border-left: 3px solid var(--brand);
+    padding-left: 12px;
+    margin: 8px 0;
+    color: var(--text-secondary);
+    font-style: italic;
+  }
+  .rich-content img { max-width: 100%; height: auto; }
 
   /* ─── COVER PAGE ─── */
   .cover {
@@ -551,7 +634,10 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
   @media print {
     .cover { height: 100vh; }
     .page-footer { position: fixed; }
-    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    table.line-items { page-break-inside: auto; }
+    table.line-items tr { page-break-inside: avoid; }
+    .section { page-break-inside: avoid; }
   }
 </style>
 </head>
@@ -658,16 +744,16 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     ${(config.lineItems && config.lineItems.length > 0) ? `
     <div class="section" style="page-break-inside:avoid;">
       <div class="section-heading">Pricing Details</div>
-      <table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:9.5pt;">
+      <table class="line-items">
         <thead>
-          <tr style="background:var(--brand);color:white;">
-            <th style="padding:10px 12px;text-align:left;font-weight:600;border-radius:6px 0 0 0;">Sr</th>
-            <th style="padding:10px 12px;text-align:left;font-weight:600;">Item Details</th>
-            <th style="padding:10px 12px;text-align:left;font-weight:600;">Description</th>
-            <th style="padding:10px 12px;text-align:center;font-weight:600;">Qty</th>
-            <th style="padding:10px 12px;text-align:right;font-weight:600;">Rate</th>
-            <th style="padding:10px 12px;text-align:right;font-weight:600;">Tax</th>
-            <th style="padding:10px 12px;text-align:right;font-weight:600;border-radius:0 6px 0 0;">Total</th>
+          <tr>
+            <th class="col-sr" style="border-radius:6px 0 0 0;">Sr</th>
+            <th class="col-item">Item Details</th>
+            <th class="col-desc">Description</th>
+            <th class="col-qty">Qty</th>
+            <th class="col-rate">Rate</th>
+            <th class="col-tax">Tax</th>
+            <th class="col-total" style="border-radius:0 6px 0 0;">Total</th>
           </tr>
         </thead>
         <tbody>
@@ -678,14 +764,14 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
             const lineTax = lineSubtotal * (taxPct / 100);
             const lineTotal = item.total ?? item.total_price ?? (lineSubtotal + lineTax);
             return `
-          <tr style="background:${i % 2 === 0 ? 'var(--bg-subtle)' : 'white'};border-bottom:1px solid var(--border);">
-            <td style="padding:8px 12px;">${item.sr_no}</td>
-            <td style="padding:8px 12px;font-weight:500;">${escapeHtml(item.item_name)}</td>
-            <td style="padding:8px 12px;color:var(--text-secondary);font-size:9pt;">${escapeHtml(item.description)}</td>
-            <td style="padding:8px 12px;text-align:center;">${item.quantity}</td>
-            <td style="padding:8px 12px;text-align:right;">${formatAmount(rate, config.currency)}</td>
-            <td style="padding:8px 12px;text-align:right;">${taxPct}%</td>
-            <td style="padding:8px 12px;text-align:right;font-weight:600;">${formatAmount(lineTotal, config.currency)}</td>
+          <tr>
+            <td class="col-sr">${item.sr_no}</td>
+            <td class="col-item">${escapeHtml(item.item_name)}</td>
+            <td class="col-desc">${escapeHtml(item.description || '')}</td>
+            <td class="col-qty">${item.quantity}</td>
+            <td class="col-rate">${formatAmount(rate, config.currency)}</td>
+            <td class="col-tax">${taxPct}%</td>
+            <td class="col-total">${formatAmount(lineTotal, config.currency)}</td>
           </tr>`;
           }).join('')}
         </tbody>
@@ -701,7 +787,7 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     ${regularSections.map(([title, content], idx) => `
       <div class="section">
         <div class="section-heading">${escapeHtml(title)}</div>
-        <div class="section-body">${formatSectionContent(content)}</div>
+        <div class="section-body rich-content">${content.includes('<') ? content : formatSectionContent(content)}</div>
       </div>
     `).join('')}
 
