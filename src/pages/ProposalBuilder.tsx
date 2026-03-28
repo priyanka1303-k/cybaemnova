@@ -120,6 +120,7 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
     title: initialData?.title || '',
     amount: String(content.tax_mode === 'inclusive' ? (content.total || initialData?.amount || '') : (content.subtotal || initialData?.amount || '')),
     currency: initialData?.currency || 'INR',
+    baseCurrency: initialData?.base_currency || 'INR',
     clientName: client.name || '',
     clientCompany: client.company || '',
     clientEmail: client.email || '',
@@ -128,6 +129,12 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
     taxMode: (content.tax_mode || 'exclusive') as 'exclusive' | 'inclusive',
     taxRate: String(content.tax_rate ?? 18),
     sections: content.sections || { ...TEMPLATE_DEFAULTS.standard.sections },
+    discountType: (initialData?.discount_type || 'fixed') as 'fixed' | 'percent',
+    discountValue: initialData?.discount_value || 0,
+    marginPercent: initialData?.margin_percent || null,
+    exchangeRate: initialData?.exchange_rate || null,
+    approvalStatus: initialData?.approval_status || 'draft',
+    esignStatus: initialData?.esign_status || 'none',
   });
   const [lineItems, setLineItems] = useState<EnhancedLineItem[]>(content.line_items || []);
   const [discountAmount, setDiscountAmount] = useState(content.discount_amount || 0);
