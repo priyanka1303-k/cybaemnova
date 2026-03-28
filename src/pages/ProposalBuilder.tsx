@@ -803,6 +803,7 @@ const ProposalBuilder: React.FC = () => {
               onDuplicate={(p) => mgmt.duplicateProposal.mutate(p)}
               onDelete={(id) => mgmt.deleteProposal.mutate(id)}
               onEdit={handleEditOpen}
+              onView={handleViewOpen}
               companyInfo={companyInfo}
             />
           </Card>
