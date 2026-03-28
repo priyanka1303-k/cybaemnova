@@ -26,7 +26,7 @@ export interface ProposalPdfConfig {
   clientAddress?: string;
   sections: Record<string, string>;
   primaryColor?: string;
-  lineItems?: Array<{ sr_no: number; item_name: string; description: string; quantity: number; unit_price: number; total_price: number }>;
+  lineItems?: Array<{ sr_no: number; item_name: string; description: string; quantity: number; unit_price?: number; rate?: number; total_price?: number; total?: number; tax_percent?: number }>;
   deliveryTimeline?: string;
   warrantyDetails?: string;
   installationScope?: string;
@@ -657,28 +657,37 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     <!-- Line Items Table -->
     ${(config.lineItems && config.lineItems.length > 0) ? `
     <div class="section" style="page-break-inside:avoid;">
-      <div class="section-heading">Hardware / Item Details</div>
+      <div class="section-heading">Pricing Details</div>
       <table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:9.5pt;">
         <thead>
           <tr style="background:var(--brand);color:white;">
             <th style="padding:10px 12px;text-align:left;font-weight:600;border-radius:6px 0 0 0;">Sr</th>
-            <th style="padding:10px 12px;text-align:left;font-weight:600;">Item Name</th>
+            <th style="padding:10px 12px;text-align:left;font-weight:600;">Item Details</th>
             <th style="padding:10px 12px;text-align:left;font-weight:600;">Description</th>
             <th style="padding:10px 12px;text-align:center;font-weight:600;">Qty</th>
-            <th style="padding:10px 12px;text-align:right;font-weight:600;">Unit Price</th>
+            <th style="padding:10px 12px;text-align:right;font-weight:600;">Rate</th>
+            <th style="padding:10px 12px;text-align:right;font-weight:600;">Tax</th>
             <th style="padding:10px 12px;text-align:right;font-weight:600;border-radius:0 6px 0 0;">Total</th>
           </tr>
         </thead>
         <tbody>
-          ${config.lineItems.map((item, i) => `
+          ${config.lineItems.map((item, i) => {
+            const rate = item.rate ?? item.unit_price ?? 0;
+            const taxPct = item.tax_percent ?? 0;
+            const lineSubtotal = item.quantity * rate;
+            const lineTax = lineSubtotal * (taxPct / 100);
+            const lineTotal = item.total ?? item.total_price ?? (lineSubtotal + lineTax);
+            return `
           <tr style="background:${i % 2 === 0 ? 'var(--bg-subtle)' : 'white'};border-bottom:1px solid var(--border);">
             <td style="padding:8px 12px;">${item.sr_no}</td>
             <td style="padding:8px 12px;font-weight:500;">${escapeHtml(item.item_name)}</td>
             <td style="padding:8px 12px;color:var(--text-secondary);font-size:9pt;">${escapeHtml(item.description)}</td>
             <td style="padding:8px 12px;text-align:center;">${item.quantity}</td>
-            <td style="padding:8px 12px;text-align:right;">${formatAmount(item.unit_price, config.currency)}</td>
-            <td style="padding:8px 12px;text-align:right;font-weight:600;">${formatAmount(item.total_price, config.currency)}</td>
-          </tr>`).join('')}
+            <td style="padding:8px 12px;text-align:right;">${formatAmount(rate, config.currency)}</td>
+            <td style="padding:8px 12px;text-align:right;">${taxPct}%</td>
+            <td style="padding:8px 12px;text-align:right;font-weight:600;">${formatAmount(lineTotal, config.currency)}</td>
+          </tr>`;
+          }).join('')}
         </tbody>
       </table>
     </div>` : ''}

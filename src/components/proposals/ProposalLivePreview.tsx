@@ -1,0 +1,164 @@
+import React, { useMemo } from 'react';
+import { format } from 'date-fns';
+import type { ProposalLineItem } from './ProposalLineItemsEditor';
+import { calculateProposalLineItemTotals } from './ProposalLineItemsEditor';
+
+interface ProposalLivePreviewProps {
+  title: string;
+  clientName: string;
+  clientCompany: string;
+  clientEmail: string;
+  clientPhone: string;
+  clientAddress: string;
+  sections: Record<string, string>;
+  currency: string;
+  amount: number;
+  lineItems: ProposalLineItem[];
+  discountAmount: number;
+  companyName: string;
+  companyLogo?: string | null;
+}
+
+const getCurrencySymbol = (currency: string): string => {
+  const symbols: Record<string, string> = { INR: '₹', USD: '$', EUR: '€', GBP: '£' };
+  return symbols[currency] || currency;
+};
+
+const formatAmt = (amount: number, currency: string) => {
+  const symbol = getCurrencySymbol(currency);
+  return `${symbol}${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(amount)}`;
+};
+
+const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
+  title, clientName, clientCompany, clientEmail, clientPhone, clientAddress,
+  sections, currency, amount, lineItems, discountAmount, companyName, companyLogo,
+}) => {
+  const calc = useMemo(() => calculateProposalLineItemTotals(lineItems, discountAmount), [lineItems, discountAmount]);
+  const hasLineItems = lineItems.length > 0;
+  const dateStr = format(new Date(), 'dd MMMM yyyy');
+
+  return (
+    <div className="bg-white text-gray-900 shadow-lg rounded-lg overflow-hidden text-[11px] leading-relaxed">
+      {/* Mini Cover */}
+      <div className="bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--primary)/0.8)] text-white p-6">
+        <div className="flex justify-between items-start mb-6">
+          {companyLogo ? (
+            <img src={companyLogo} alt={companyName} className="h-8 object-contain" />
+          ) : (
+            <span className="text-sm font-bold tracking-tight">{companyName || 'Your Company'}</span>
+          )}
+          <span className="text-[9px] opacity-70">{dateStr}</span>
+        </div>
+        <p className="text-[8px] uppercase tracking-[3px] opacity-70 mb-1">Proposal</p>
+        <h2 className="text-lg font-extrabold leading-tight">{title || 'Untitled Proposal'}</h2>
+        <div className="mt-4 flex gap-6 text-[9px]">
+          <div>
+            <p className="uppercase tracking-[2px] opacity-60 mb-0.5">Prepared For</p>
+            <p className="font-semibold text-[10px]">{clientCompany || clientName || 'Client'}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Client Details */}
+      {(clientName || clientCompany) && (
+        <div className="mx-4 mt-4 p-3 bg-gray-50 rounded border border-gray-200">
+          <p className="text-[8px] uppercase tracking-[2px] text-blue-700 font-semibold mb-2">Client Details</p>
+          <div className="grid grid-cols-2 gap-2">
+            {clientName && <div><p className="text-[8px] text-gray-500 uppercase">Contact</p><p className="font-medium">{clientName}</p></div>}
+            {clientCompany && <div><p className="text-[8px] text-gray-500 uppercase">Company</p><p className="font-medium">{clientCompany}</p></div>}
+            {clientEmail && <div><p className="text-[8px] text-gray-500 uppercase">Email</p><p className="font-medium">{clientEmail}</p></div>}
+            {clientPhone && <div><p className="text-[8px] text-gray-500 uppercase">Phone</p><p className="font-medium">{clientPhone}</p></div>}
+          </div>
+        </div>
+      )}
+
+      {/* Line Items Table */}
+      {hasLineItems && (
+        <div className="mx-4 mt-4">
+          <p className="text-[10px] font-bold text-blue-800 mb-2 pb-1 border-b-2 border-gray-200 relative">
+            Pricing Details
+            <span className="absolute bottom-[-2px] left-0 w-8 h-[2px] bg-blue-700"></span>
+          </p>
+          <table className="w-full text-[9px] border-collapse">
+            <thead>
+              <tr className="bg-blue-800 text-white">
+                <th className="p-1.5 text-left font-semibold">#</th>
+                <th className="p-1.5 text-left font-semibold">Item</th>
+                <th className="p-1.5 text-center font-semibold">Qty</th>
+                <th className="p-1.5 text-right font-semibold">Rate</th>
+                <th className="p-1.5 text-right font-semibold">Tax</th>
+                <th className="p-1.5 text-right font-semibold">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {lineItems.map((item, i) => (
+                <tr key={i} className={i % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
+                  <td className="p-1.5">{item.sr_no}</td>
+                  <td className="p-1.5 font-medium">{item.item_name || '—'}</td>
+                  <td className="p-1.5 text-center">{item.quantity}</td>
+                  <td className="p-1.5 text-right">{formatAmt(item.rate, currency)}</td>
+                  <td className="p-1.5 text-right">{item.tax_percent}%</td>
+                  <td className="p-1.5 text-right font-semibold">{formatAmt(item.total, currency)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {/* Totals */}
+          <div className="mt-2 border rounded overflow-hidden">
+            <div className="flex justify-between p-1.5 bg-gray-50 text-[9px]">
+              <span className="text-gray-500">Subtotal</span>
+              <span className="font-medium">{formatAmt(calc.subtotal, currency)}</span>
+            </div>
+            {discountAmount > 0 && (
+              <div className="flex justify-between p-1.5 text-[9px] border-t">
+                <span className="text-green-600">Discount</span>
+                <span className="font-medium text-green-600">-{formatAmt(discountAmount, currency)}</span>
+              </div>
+            )}
+            <div className="flex justify-between p-1.5 text-[9px] border-t">
+              <span className="text-gray-500">Tax</span>
+              <span className="font-medium">{formatAmt(calc.totalTax, currency)}</span>
+            </div>
+            <div className="flex justify-between p-2 bg-blue-800 text-white text-[10px]">
+              <span className="font-semibold">Grand Total</span>
+              <span className="font-extrabold">{formatAmt(calc.grandTotal, currency)}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Sections */}
+      <div className="p-4 space-y-3">
+        {Object.entries(sections).filter(([, v]) => v?.trim()).map(([title, content]) => (
+          <div key={title}>
+            <p className="text-[10px] font-bold text-blue-800 mb-1 pb-1 border-b border-gray-200 relative">
+              {title}
+              <span className="absolute bottom-[-1px] left-0 w-6 h-[2px] bg-blue-700"></span>
+            </p>
+            <div
+              className="text-[9px] text-gray-600 leading-relaxed prose-headings:text-[10px] prose-headings:font-bold prose-headings:text-gray-800 prose-ul:list-disc prose-ul:pl-4 prose-ol:list-decimal prose-ol:pl-4"
+              dangerouslySetInnerHTML={{ __html: content }}
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Amount box (when no line items) */}
+      {!hasLineItems && amount > 0 && (
+        <div className="mx-4 mb-4 bg-blue-800 text-white rounded-lg p-4 flex justify-between items-center">
+          <div>
+            <p className="text-[10px] font-medium opacity-90">Total Investment</p>
+          </div>
+          <p className="text-lg font-extrabold">{formatAmt(amount, currency)}</p>
+        </div>
+      )}
+
+      {/* Footer */}
+      <div className="border-t px-4 py-3 text-center text-[8px] text-gray-400 italic">
+        Confidential &amp; Proprietary &bull; © {new Date().getFullYear()} {companyName || 'Your Company'}
+      </div>
+    </div>
+  );
+};
+
+export default ProposalLivePreview;
