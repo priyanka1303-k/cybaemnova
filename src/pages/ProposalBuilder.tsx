@@ -16,7 +16,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { isManagerRole } from '@/types/crm';
 import { supabase } from '@/integrations/supabase/client';
 import {
-  FileText, Plus, Loader2, Send, CheckCircle, TrendingUp, Link2, Pencil, Eye, X, ArrowLeft
+  FileText, Plus, Loader2, Send, CheckCircle, TrendingUp, Link2, Pencil, Eye, X, ArrowLeft, PanelRightOpen, PanelRightClose
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import ProposalTable from '@/components/proposals/ProposalTable';
@@ -33,6 +33,7 @@ import ProposalESignature from '@/components/proposals/ProposalESignature';
 import ProposalMultiCurrency from '@/components/proposals/ProposalMultiCurrency';
 import ProposalDiscountMargin from '@/components/proposals/ProposalDiscountMargin';
 import ProposalAuditLog from '@/components/proposals/ProposalAuditLog';
+import ProposalDetailView from '@/components/proposals/ProposalDetailView';
 
 const TEMPLATE_DEFAULTS: Record<string, { name: string; sections: Record<string, string> }> = {
   standard: {
@@ -139,6 +140,7 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
   const [lineItems, setLineItems] = useState<EnhancedLineItem[]>(content.line_items || []);
   const [discountAmount, setDiscountAmount] = useState(content.discount_amount || 0);
   const [activeTab, setActiveTab] = useState('details');
+  const [showPreview, setShowPreview] = useState(false);
 
   useEffect(() => {
     if (mode === 'create') {
@@ -268,6 +270,10 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
           </span>
         </div>
         <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setShowPreview(p => !p)}>
+            {showPreview ? <PanelRightClose className="h-4 w-4 mr-1" /> : <PanelRightOpen className="h-4 w-4 mr-1" />}
+            {showPreview ? 'Hide Preview' : 'Show Preview'}
+          </Button>
           <Input
             value={form.title}
             onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
@@ -281,250 +287,337 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
         </div>
       </div>
 
-      {/* Split Layout */}
-      <ResizablePanelGroup direction="horizontal" className="flex-1">
-        {/* Editor Panel */}
-        <ResizablePanel defaultSize={55} minSize={40}>
-          <ScrollArea className="h-full">
-            <div className="p-4 space-y-4">
-              {/* Template & Link */}
-              <div className="flex items-center gap-3">
-                <div className="flex-1">
-                  <Label className="text-xs">Template</Label>
-                  <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
-                    <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {Object.entries(TEMPLATE_DEFAULTS).map(([id, t]) => (
-                        <SelectItem key={id} value={id}>{t.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="flex-1">
-                  <Label className="text-xs">Link To</Label>
-                  <Select value={linkType} onValueChange={handleLinkChange}>
-                    <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">No Link</SelectItem>
-                      <SelectItem value="lead">Lead</SelectItem>
-                      <SelectItem value="deal">Deal</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                {linkType === 'deal' && (
+      {showPreview ? (
+        <ResizablePanelGroup direction="horizontal" className="flex-1">
+          <ResizablePanel defaultSize={55} minSize={40}>
+            <ScrollArea className="h-full">
+              <div className="p-4 space-y-4">
+                {/* Template & Link */}
+                <div className="flex items-center gap-3">
                   <div className="flex-1">
-                    <Label className="text-xs">Deal</Label>
-                    <Select value={form.closure_id || 'none'} onValueChange={handleDealSelect}>
-                      <SelectTrigger className="h-8"><SelectValue placeholder="Select..." /></SelectTrigger>
+                    <Label className="text-xs">Template</Label>
+                    <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
+                      <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">— Select —</SelectItem>
-                        {deals.map((d: any) => <SelectItem key={d.id} value={d.id}>{d.business_name}</SelectItem>)}
+                        {Object.entries(TEMPLATE_DEFAULTS).map(([id, t]) => (
+                          <SelectItem key={id} value={id}>{t.name}</SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
-                )}
-                {linkType === 'lead' && (
                   <div className="flex-1">
-                    <Label className="text-xs">Lead</Label>
-                    <Select value={form.lead_id || 'none'} onValueChange={handleLeadSelect}>
-                      <SelectTrigger className="h-8"><SelectValue placeholder="Select..." /></SelectTrigger>
+                    <Label className="text-xs">Link To</Label>
+                    <Select value={linkType} onValueChange={handleLinkChange}>
+                      <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">— Select —</SelectItem>
-                        {leads.map((l: any) => <SelectItem key={l.id} value={l.id}>{l.business_name}</SelectItem>)}
+                        <SelectItem value="none">No Link</SelectItem>
+                        <SelectItem value="lead">Lead</SelectItem>
+                        <SelectItem value="deal">Deal</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
-                )}
-              </div>
-
-              <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-7">
-                  <TabsTrigger value="details">Details</TabsTrigger>
-                  <TabsTrigger value="content">Content</TabsTrigger>
-                  <TabsTrigger value="pricing">Pricing</TabsTrigger>
-                  <TabsTrigger value="commercials">Commercials</TabsTrigger>
-                  <TabsTrigger value="approval">Approval</TabsTrigger>
-                  <TabsTrigger value="esign">E-Sign</TabsTrigger>
-                  <TabsTrigger value="audit">Audit</TabsTrigger>
-                </TabsList>
-
-                {/* Details Tab */}
-                <TabsContent value="details" className="space-y-3 mt-3">
-                  <div className="border rounded-lg p-3 space-y-3">
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Client Details</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div><Label className="text-xs">Contact Person</Label><Input className="h-8" value={form.clientName} onChange={e => setForm(p => ({ ...p, clientName: e.target.value }))} placeholder="John Doe" /></div>
-                      <div><Label className="text-xs">Company</Label><Input className="h-8" value={form.clientCompany} onChange={e => setForm(p => ({ ...p, clientCompany: e.target.value }))} placeholder="Acme Corp" /></div>
-                      <div><Label className="text-xs">Email</Label><Input className="h-8" value={form.clientEmail} onChange={e => setForm(p => ({ ...p, clientEmail: e.target.value }))} placeholder="john@acme.com" /></div>
-                      <div><Label className="text-xs">Phone</Label><Input className="h-8" value={form.clientPhone} onChange={e => setForm(p => ({ ...p, clientPhone: e.target.value }))} placeholder="+91 98765 43210" /></div>
-                    </div>
-                    <div><Label className="text-xs">Address</Label><Input className="h-8" value={form.clientAddress} onChange={e => setForm(p => ({ ...p, clientAddress: e.target.value }))} placeholder="123 Business Park, City" /></div>
-                  </div>
-                </TabsContent>
-
-                {/* Content Tab */}
-                <TabsContent value="content" className="space-y-4 mt-3">
-                  {sectionKeys.map(section => (
-                    <div key={section} className="space-y-1">
-                      <Label className="text-xs font-semibold">{section}</Label>
-                      <RichTextEditor
-                        content={form.sections[section] || ''}
-                        onChange={(html) => updateSection(section, html)}
-                        placeholder={`Enter ${section.toLowerCase()}...`}
-                        minHeight="100px"
-                      />
-                    </div>
-                  ))}
-                </TabsContent>
-
-                {/* Pricing Tab */}
-                <TabsContent value="pricing" className="mt-3">
-                  <ProposalLineItemsEditor
-                    lineItems={lineItems}
-                    onLineItemsChange={setLineItems}
-                    currency={form.currency}
-                    discountAmount={discountAmount}
-                    onDiscountAmountChange={setDiscountAmount}
-                  />
-                </TabsContent>
-
-                {/* Commercials Tab */}
-                <TabsContent value="commercials" className="space-y-3 mt-3">
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <Label className="text-xs">{form.taxMode === 'inclusive' ? 'Total (Tax Inclusive)' : 'Subtotal (Before Tax)'}</Label>
-                      <Input type="number" className="h-8" value={form.amount} onChange={e => setForm(p => ({ ...p, amount: e.target.value }))} placeholder="100000" disabled={hasLineItems} />
-                      {hasLineItems && <p className="text-[10px] text-muted-foreground mt-1">Auto-calculated from pricing table</p>}
-                    </div>
-                    <div>
-                      <Label className="text-xs">Currency</Label>
-                      <Select value={form.currency} onValueChange={v => setForm(p => ({ ...p, currency: v }))}>
-                        <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                  {linkType === 'deal' && (
+                    <div className="flex-1">
+                      <Label className="text-xs">Deal</Label>
+                      <Select value={form.closure_id || 'none'} onValueChange={handleDealSelect}>
+                        <SelectTrigger className="h-8"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="INR">INR (₹)</SelectItem>
-                          <SelectItem value="USD">USD ($)</SelectItem>
-                          <SelectItem value="EUR">EUR (€)</SelectItem>
-                          <SelectItem value="GBP">GBP (£)</SelectItem>
-                          <SelectItem value="AED">AED</SelectItem>
-                          <SelectItem value="SGD">SGD (S$)</SelectItem>
-                          <SelectItem value="AUD">AUD (A$)</SelectItem>
+                          <SelectItem value="none">— Select —</SelectItem>
+                          {deals.map((d: any) => <SelectItem key={d.id} value={d.id}>{d.business_name}</SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>
-                  </div>
-                  {!hasLineItems && (
+                  )}
+                  {linkType === 'lead' && (
+                    <div className="flex-1">
+                      <Label className="text-xs">Lead</Label>
+                      <Select value={form.lead_id || 'none'} onValueChange={handleLeadSelect}>
+                        <SelectTrigger className="h-8"><SelectValue placeholder="Select..." /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">— Select —</SelectItem>
+                          {leads.map((l: any) => <SelectItem key={l.id} value={l.id}>{l.business_name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </div>
+
+                <Tabs value={activeTab} onValueChange={setActiveTab}>
+                  <TabsList className="grid w-full grid-cols-7">
+                    <TabsTrigger value="details">Details</TabsTrigger>
+                    <TabsTrigger value="content">Content</TabsTrigger>
+                    <TabsTrigger value="pricing">Pricing</TabsTrigger>
+                    <TabsTrigger value="commercials">Commercials</TabsTrigger>
+                    <TabsTrigger value="approval">Approval</TabsTrigger>
+                    <TabsTrigger value="esign">E-Sign</TabsTrigger>
+                    <TabsTrigger value="audit">Audit</TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="details" className="space-y-3 mt-3">
+                    <div className="border rounded-lg p-3 space-y-3">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Client Details</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div><Label className="text-xs">Contact Person</Label><Input className="h-8" value={form.clientName} onChange={e => setForm(p => ({ ...p, clientName: e.target.value }))} placeholder="John Doe" /></div>
+                        <div><Label className="text-xs">Company</Label><Input className="h-8" value={form.clientCompany} onChange={e => setForm(p => ({ ...p, clientCompany: e.target.value }))} placeholder="Acme Corp" /></div>
+                        <div><Label className="text-xs">Email</Label><Input className="h-8" value={form.clientEmail} onChange={e => setForm(p => ({ ...p, clientEmail: e.target.value }))} placeholder="john@acme.com" /></div>
+                        <div><Label className="text-xs">Phone</Label><Input className="h-8" value={form.clientPhone} onChange={e => setForm(p => ({ ...p, clientPhone: e.target.value }))} placeholder="+91 98765 43210" /></div>
+                      </div>
+                      <div><Label className="text-xs">Address</Label><Input className="h-8" value={form.clientAddress} onChange={e => setForm(p => ({ ...p, clientAddress: e.target.value }))} placeholder="123 Business Park, City" /></div>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="content" className="space-y-4 mt-3">
+                    {sectionKeys.map(section => (
+                      <div key={section} className="space-y-1">
+                        <Label className="text-xs font-semibold">{section}</Label>
+                        <RichTextEditor content={form.sections[section] || ''} onChange={(html) => updateSection(section, html)} placeholder={`Enter ${section.toLowerCase()}...`} minHeight="100px" />
+                      </div>
+                    ))}
+                  </TabsContent>
+
+                  <TabsContent value="pricing" className="mt-3">
+                    <ProposalLineItemsEditor lineItems={lineItems} onLineItemsChange={setLineItems} currency={form.currency} discountAmount={discountAmount} onDiscountAmountChange={setDiscountAmount} />
+                  </TabsContent>
+
+                  <TabsContent value="commercials" className="space-y-3 mt-3">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <Label className="text-xs">Tax Mode</Label>
-                        <Select value={form.taxMode} onValueChange={(v: any) => setForm(p => ({ ...p, taxMode: v }))}>
+                        <Label className="text-xs">{form.taxMode === 'inclusive' ? 'Total (Tax Inclusive)' : 'Subtotal (Before Tax)'}</Label>
+                        <Input type="number" className="h-8" value={form.amount} onChange={e => setForm(p => ({ ...p, amount: e.target.value }))} placeholder="100000" disabled={hasLineItems} />
+                        {hasLineItems && <p className="text-[10px] text-muted-foreground mt-1">Auto-calculated from pricing table</p>}
+                      </div>
+                      <div>
+                        <Label className="text-xs">Currency</Label>
+                        <Select value={form.currency} onValueChange={v => setForm(p => ({ ...p, currency: v }))}>
                           <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="exclusive">Exclusive</SelectItem>
-                            <SelectItem value="inclusive">Inclusive</SelectItem>
+                            <SelectItem value="INR">INR (₹)</SelectItem>
+                            <SelectItem value="USD">USD ($)</SelectItem>
+                            <SelectItem value="EUR">EUR (€)</SelectItem>
+                            <SelectItem value="GBP">GBP (£)</SelectItem>
+                            <SelectItem value="AED">AED</SelectItem>
+                            <SelectItem value="SGD">SGD (S$)</SelectItem>
+                            <SelectItem value="AUD">AUD (A$)</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
-                      <div>
-                        <Label className="text-xs">Tax Rate (%)</Label>
-                        <Input type="number" className="h-8" min="0" max="100" value={form.taxRate} onChange={e => setForm(p => ({ ...p, taxRate: e.target.value }))} />
-                      </div>
                     </div>
-                  )}
+                    {!hasLineItems && (
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <Label className="text-xs">Tax Mode</Label>
+                          <Select value={form.taxMode} onValueChange={(v: any) => setForm(p => ({ ...p, taxMode: v }))}>
+                            <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="exclusive">Exclusive</SelectItem>
+                              <SelectItem value="inclusive">Inclusive</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-xs">Tax Rate (%)</Label>
+                          <Input type="number" className="h-8" min="0" max="100" value={form.taxRate} onChange={e => setForm(p => ({ ...p, taxRate: e.target.value }))} />
+                        </div>
+                      </div>
+                    )}
+                    <ProposalMultiCurrency currency={form.currency} baseCurrency={form.baseCurrency} amount={taxCalc.total} exchangeRate={form.exchangeRate} onCurrencyChange={v => setForm(p => ({ ...p, currency: v }))} onBaseCurrencyChange={v => setForm(p => ({ ...p, baseCurrency: v }))} onExchangeRateChange={v => setForm(p => ({ ...p, exchangeRate: v }))} />
+                    <ProposalDiscountMargin subtotal={taxCalc.subtotal} discountType={form.discountType} discountValue={form.discountValue} marginPercent={form.marginPercent} currency={form.currency} onDiscountTypeChange={v => setForm(p => ({ ...p, discountType: v }))} onDiscountValueChange={v => setForm(p => ({ ...p, discountValue: v }))} onMarginPercentChange={v => setForm(p => ({ ...p, marginPercent: v }))} />
+                    {taxCalc.total > 0 && (
+                      <Card className="border-2 border-primary/20">
+                        <CardContent className="p-3 space-y-1.5 text-sm">
+                          <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="font-medium tabular-nums">{csym}{taxCalc.subtotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span></div>
+                          <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span className="font-medium tabular-nums">{csym}{taxCalc.taxAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span></div>
+                          <div className="flex justify-between border-t pt-1.5 text-base font-bold"><span>Grand Total</span><span className="text-primary tabular-nums">{csym}{taxCalc.total.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span></div>
+                        </CardContent>
+                      </Card>
+                    )}
+                  </TabsContent>
 
-                  {/* Multi-Currency */}
-                  <ProposalMultiCurrency
-                    currency={form.currency}
-                    baseCurrency={form.baseCurrency}
-                    amount={taxCalc.total}
-                    exchangeRate={form.exchangeRate}
-                    onCurrencyChange={v => setForm(p => ({ ...p, currency: v }))}
-                    onBaseCurrencyChange={v => setForm(p => ({ ...p, baseCurrency: v }))}
-                    onExchangeRateChange={v => setForm(p => ({ ...p, exchangeRate: v }))}
-                  />
-
-                  {/* Discount & Margin */}
-                  <ProposalDiscountMargin
-                    subtotal={taxCalc.subtotal}
-                    discountType={form.discountType}
-                    discountValue={form.discountValue}
-                    marginPercent={form.marginPercent}
-                    currency={form.currency}
-                    onDiscountTypeChange={v => setForm(p => ({ ...p, discountType: v }))}
-                    onDiscountValueChange={v => setForm(p => ({ ...p, discountValue: v }))}
-                    onMarginPercentChange={v => setForm(p => ({ ...p, marginPercent: v }))}
-                  />
-
-                  {/* Summary */}
-                  {taxCalc.total > 0 && (
-                    <Card className="border-2 border-primary/20">
-                      <CardContent className="p-3 space-y-1.5 text-sm">
-                        <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="font-medium tabular-nums">{csym}{taxCalc.subtotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span></div>
-                        <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span className="font-medium tabular-nums">{csym}{taxCalc.taxAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span></div>
-                        <div className="flex justify-between border-t pt-1.5 text-base font-bold"><span>Grand Total</span><span className="text-primary tabular-nums">{csym}{taxCalc.total.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span></div>
-                      </CardContent>
-                    </Card>
-                  )}
-                </TabsContent>
-
-                {/* Approval Tab */}
-                <TabsContent value="approval" className="mt-3">
-                  <ProposalApprovalWorkflow
-                    proposalId={initialData?.id || null}
-                    approvalStatus={form.approvalStatus}
-                    onStatusChange={s => setForm(p => ({ ...p, approvalStatus: s }))}
-                  />
-                </TabsContent>
-
-                {/* E-Sign Tab */}
-                <TabsContent value="esign" className="mt-3">
-                  <ProposalESignature
-                    proposalId={initialData?.id || null}
-                    clientEmail={form.clientEmail}
-                    clientName={form.clientName}
-                    onESignStatusChange={s => setForm(p => ({ ...p, esignStatus: s }))}
-                  />
-                </TabsContent>
-
-                {/* Audit Tab */}
-                <TabsContent value="audit" className="mt-3">
-                  <ProposalAuditLog proposalId={initialData?.id || null} />
-                </TabsContent>
-              </Tabs>
-            </div>
-          </ScrollArea>
-        </ResizablePanel>
-
-        <ResizableHandle withHandle />
-
-        {/* Preview Panel */}
-        <ResizablePanel defaultSize={45} minSize={30}>
-          <div className="h-full flex flex-col bg-muted/30">
-            <div className="px-4 py-2 border-b flex items-center gap-2 shrink-0">
-              <Eye className="h-4 w-4 text-muted-foreground" />
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Live Preview</span>
-            </div>
-            <ScrollArea className="flex-1">
-              <div className="p-4">
-                <ProposalLivePreview
-                  title={form.title}
-                  clientName={form.clientName}
-                  clientCompany={form.clientCompany}
-                  clientEmail={form.clientEmail}
-                  clientPhone={form.clientPhone}
-                  clientAddress={form.clientAddress}
-                  sections={form.sections}
-                  currency={form.currency}
-                  amount={taxCalc.total}
-                  lineItems={lineItems}
-                  discountAmount={discountAmount}
-                  companyName={companyInfo?.company_name || ''}
-                  companyLogo={companyInfo?.logo_url}
-                />
+                  <TabsContent value="approval" className="mt-3">
+                    <ProposalApprovalWorkflow proposalId={initialData?.id || null} approvalStatus={form.approvalStatus} onStatusChange={s => setForm(p => ({ ...p, approvalStatus: s }))} />
+                  </TabsContent>
+                  <TabsContent value="esign" className="mt-3">
+                    <ProposalESignature proposalId={initialData?.id || null} clientEmail={form.clientEmail} clientName={form.clientName} onESignStatusChange={s => setForm(p => ({ ...p, esignStatus: s }))} />
+                  </TabsContent>
+                  <TabsContent value="audit" className="mt-3">
+                    <ProposalAuditLog proposalId={initialData?.id || null} />
+                  </TabsContent>
+                </Tabs>
               </div>
             </ScrollArea>
+          </ResizablePanel>
+          <ResizableHandle withHandle />
+          <ResizablePanel defaultSize={45} minSize={30}>
+            <div className="h-full flex flex-col bg-muted/30">
+              <div className="px-4 py-2 border-b flex items-center gap-2 shrink-0">
+                <Eye className="h-4 w-4 text-muted-foreground" />
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Live Preview</span>
+              </div>
+              <ScrollArea className="flex-1">
+                <div className="p-4">
+                  <ProposalLivePreview title={form.title} clientName={form.clientName} clientCompany={form.clientCompany} clientEmail={form.clientEmail} clientPhone={form.clientPhone} clientAddress={form.clientAddress} sections={form.sections} currency={form.currency} amount={taxCalc.total} lineItems={lineItems} discountAmount={discountAmount} companyName={companyInfo?.company_name || ''} companyLogo={companyInfo?.logo_url} />
+                </div>
+              </ScrollArea>
+            </div>
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      ) : (
+        <ScrollArea className="flex-1">
+          <div className="p-4 space-y-4 max-w-4xl mx-auto">
+            {/* Template & Link */}
+            <div className="flex items-center gap-3">
+              <div className="flex-1">
+                <Label className="text-xs">Template</Label>
+                <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
+                  <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(TEMPLATE_DEFAULTS).map(([id, t]) => (
+                      <SelectItem key={id} value={id}>{t.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex-1">
+                <Label className="text-xs">Link To</Label>
+                <Select value={linkType} onValueChange={handleLinkChange}>
+                  <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No Link</SelectItem>
+                    <SelectItem value="lead">Lead</SelectItem>
+                    <SelectItem value="deal">Deal</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {linkType === 'deal' && (
+                <div className="flex-1">
+                  <Label className="text-xs">Deal</Label>
+                  <Select value={form.closure_id || 'none'} onValueChange={handleDealSelect}>
+                    <SelectTrigger className="h-8"><SelectValue placeholder="Select..." /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">— Select —</SelectItem>
+                      {deals.map((d: any) => <SelectItem key={d.id} value={d.id}>{d.business_name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+              {linkType === 'lead' && (
+                <div className="flex-1">
+                  <Label className="text-xs">Lead</Label>
+                  <Select value={form.lead_id || 'none'} onValueChange={handleLeadSelect}>
+                    <SelectTrigger className="h-8"><SelectValue placeholder="Select..." /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">— Select —</SelectItem>
+                      {leads.map((l: any) => <SelectItem key={l.id} value={l.id}>{l.business_name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+            </div>
+
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <TabsList className="grid w-full grid-cols-7">
+                <TabsTrigger value="details">Details</TabsTrigger>
+                <TabsTrigger value="content">Content</TabsTrigger>
+                <TabsTrigger value="pricing">Pricing</TabsTrigger>
+                <TabsTrigger value="commercials">Commercials</TabsTrigger>
+                <TabsTrigger value="approval">Approval</TabsTrigger>
+                <TabsTrigger value="esign">E-Sign</TabsTrigger>
+                <TabsTrigger value="audit">Audit</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="details" className="space-y-3 mt-3">
+                <div className="border rounded-lg p-3 space-y-3">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Client Details</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div><Label className="text-xs">Contact Person</Label><Input className="h-8" value={form.clientName} onChange={e => setForm(p => ({ ...p, clientName: e.target.value }))} placeholder="John Doe" /></div>
+                    <div><Label className="text-xs">Company</Label><Input className="h-8" value={form.clientCompany} onChange={e => setForm(p => ({ ...p, clientCompany: e.target.value }))} placeholder="Acme Corp" /></div>
+                    <div><Label className="text-xs">Email</Label><Input className="h-8" value={form.clientEmail} onChange={e => setForm(p => ({ ...p, clientEmail: e.target.value }))} placeholder="john@acme.com" /></div>
+                    <div><Label className="text-xs">Phone</Label><Input className="h-8" value={form.clientPhone} onChange={e => setForm(p => ({ ...p, clientPhone: e.target.value }))} placeholder="+91 98765 43210" /></div>
+                  </div>
+                  <div><Label className="text-xs">Address</Label><Input className="h-8" value={form.clientAddress} onChange={e => setForm(p => ({ ...p, clientAddress: e.target.value }))} placeholder="123 Business Park, City" /></div>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="content" className="space-y-4 mt-3">
+                {sectionKeys.map(section => (
+                  <div key={section} className="space-y-1">
+                    <Label className="text-xs font-semibold">{section}</Label>
+                    <RichTextEditor content={form.sections[section] || ''} onChange={(html) => updateSection(section, html)} placeholder={`Enter ${section.toLowerCase()}...`} minHeight="100px" />
+                  </div>
+                ))}
+              </TabsContent>
+
+              <TabsContent value="pricing" className="mt-3">
+                <ProposalLineItemsEditor lineItems={lineItems} onLineItemsChange={setLineItems} currency={form.currency} discountAmount={discountAmount} onDiscountAmountChange={setDiscountAmount} />
+              </TabsContent>
+
+              <TabsContent value="commercials" className="space-y-3 mt-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label className="text-xs">{form.taxMode === 'inclusive' ? 'Total (Tax Inclusive)' : 'Subtotal (Before Tax)'}</Label>
+                    <Input type="number" className="h-8" value={form.amount} onChange={e => setForm(p => ({ ...p, amount: e.target.value }))} placeholder="100000" disabled={hasLineItems} />
+                    {hasLineItems && <p className="text-[10px] text-muted-foreground mt-1">Auto-calculated from pricing table</p>}
+                  </div>
+                  <div>
+                    <Label className="text-xs">Currency</Label>
+                    <Select value={form.currency} onValueChange={v => setForm(p => ({ ...p, currency: v }))}>
+                      <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="INR">INR (₹)</SelectItem>
+                        <SelectItem value="USD">USD ($)</SelectItem>
+                        <SelectItem value="EUR">EUR (€)</SelectItem>
+                        <SelectItem value="GBP">GBP (£)</SelectItem>
+                        <SelectItem value="AED">AED</SelectItem>
+                        <SelectItem value="SGD">SGD (S$)</SelectItem>
+                        <SelectItem value="AUD">AUD (A$)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                {!hasLineItems && (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label className="text-xs">Tax Mode</Label>
+                      <Select value={form.taxMode} onValueChange={(v: any) => setForm(p => ({ ...p, taxMode: v }))}>
+                        <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="exclusive">Exclusive</SelectItem>
+                          <SelectItem value="inclusive">Inclusive</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs">Tax Rate (%)</Label>
+                      <Input type="number" className="h-8" min="0" max="100" value={form.taxRate} onChange={e => setForm(p => ({ ...p, taxRate: e.target.value }))} />
+                    </div>
+                  </div>
+                )}
+                <ProposalMultiCurrency currency={form.currency} baseCurrency={form.baseCurrency} amount={taxCalc.total} exchangeRate={form.exchangeRate} onCurrencyChange={v => setForm(p => ({ ...p, currency: v }))} onBaseCurrencyChange={v => setForm(p => ({ ...p, baseCurrency: v }))} onExchangeRateChange={v => setForm(p => ({ ...p, exchangeRate: v }))} />
+                <ProposalDiscountMargin subtotal={taxCalc.subtotal} discountType={form.discountType} discountValue={form.discountValue} marginPercent={form.marginPercent} currency={form.currency} onDiscountTypeChange={v => setForm(p => ({ ...p, discountType: v }))} onDiscountValueChange={v => setForm(p => ({ ...p, discountValue: v }))} onMarginPercentChange={v => setForm(p => ({ ...p, marginPercent: v }))} />
+                {taxCalc.total > 0 && (
+                  <Card className="border-2 border-primary/20">
+                    <CardContent className="p-3 space-y-1.5 text-sm">
+                      <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="font-medium tabular-nums">{csym}{taxCalc.subtotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span></div>
+                      <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span className="font-medium tabular-nums">{csym}{taxCalc.taxAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span></div>
+                      <div className="flex justify-between border-t pt-1.5 text-base font-bold"><span>Grand Total</span><span className="text-primary tabular-nums">{csym}{taxCalc.total.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span></div>
+                    </CardContent>
+                  </Card>
+                )}
+              </TabsContent>
+
+              <TabsContent value="approval" className="mt-3">
+                <ProposalApprovalWorkflow proposalId={initialData?.id || null} approvalStatus={form.approvalStatus} onStatusChange={s => setForm(p => ({ ...p, approvalStatus: s }))} />
+              </TabsContent>
+              <TabsContent value="esign" className="mt-3">
+                <ProposalESignature proposalId={initialData?.id || null} clientEmail={form.clientEmail} clientName={form.clientName} onESignStatusChange={s => setForm(p => ({ ...p, esignStatus: s }))} />
+              </TabsContent>
+              <TabsContent value="audit" className="mt-3">
+                <ProposalAuditLog proposalId={initialData?.id || null} />
+              </TabsContent>
+            </Tabs>
           </div>
-        </ResizablePanel>
-      </ResizablePanelGroup>
+        </ScrollArea>
+      )}
     </div>
   );
 };
@@ -537,8 +630,9 @@ const ProposalBuilder: React.FC = () => {
   const isManager = isManagerRole(role);
   const mgmt = useProposalManagement(proposals);
 
-  const [view, setView] = useState<'list' | 'create' | 'edit'>('list');
+  const [view, setView] = useState<'list' | 'create' | 'edit' | 'detail'>('list');
   const [editingProposal, setEditingProposal] = useState<any>(null);
+  const [viewingProposal, setViewingProposal] = useState<any>(null);
 
   const { data: deals = [] } = useQuery({
     queryKey: ['deals-for-proposals'],
@@ -584,6 +678,11 @@ const ProposalBuilder: React.FC = () => {
     setView('edit');
   };
 
+  const handleViewOpen = (proposal: any) => {
+    setViewingProposal(proposal);
+    setView('detail');
+  };
+
   const { stats } = mgmt;
 
   if (view === 'create') {
@@ -596,6 +695,20 @@ const ProposalBuilder: React.FC = () => {
           isSaving={createProposal.isPending}
           deals={deals}
           leads={leads}
+          companyInfo={companyInfo}
+        />
+      </MainLayout>
+    );
+  }
+
+  if (view === 'detail' && viewingProposal) {
+    return (
+      <MainLayout>
+        <ProposalDetailView
+          proposal={viewingProposal}
+          onBack={() => { setView('list'); setViewingProposal(null); }}
+          onEdit={(p) => { setViewingProposal(null); handleEditOpen(p); }}
+          onStatusChange={(id, status) => updateProposalStatus.mutate({ id, status })}
           companyInfo={companyInfo}
         />
       </MainLayout>
@@ -690,6 +803,7 @@ const ProposalBuilder: React.FC = () => {
               onDuplicate={(p) => mgmt.duplicateProposal.mutate(p)}
               onDelete={(id) => mgmt.deleteProposal.mutate(id)}
               onEdit={handleEditOpen}
+              onView={handleViewOpen}
               companyInfo={companyInfo}
             />
           </Card>
