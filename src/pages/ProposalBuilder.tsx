@@ -16,7 +16,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { isManagerRole } from '@/types/crm';
 import { supabase } from '@/integrations/supabase/client';
 import {
-  FileText, Plus, Loader2, Send, CheckCircle, TrendingUp, Link2, Pencil, Eye, X, ArrowLeft
+  FileText, Plus, Loader2, Send, CheckCircle, TrendingUp, Link2, Pencil, Eye, X, ArrowLeft, PanelRightOpen, PanelRightClose
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import ProposalTable from '@/components/proposals/ProposalTable';
@@ -33,6 +33,7 @@ import ProposalESignature from '@/components/proposals/ProposalESignature';
 import ProposalMultiCurrency from '@/components/proposals/ProposalMultiCurrency';
 import ProposalDiscountMargin from '@/components/proposals/ProposalDiscountMargin';
 import ProposalAuditLog from '@/components/proposals/ProposalAuditLog';
+import ProposalDetailView from '@/components/proposals/ProposalDetailView';
 
 const TEMPLATE_DEFAULTS: Record<string, { name: string; sections: Record<string, string> }> = {
   standard: {
