@@ -157,16 +157,23 @@ export const generateProposalHtml = (data: ProposalPdfData): string => {
   <meta charset="UTF-8">
   <title>${data.proposalNumber} - ${data.clientName}</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
     }
+    @page {
+      size: A4;
+      margin: 15mm;
+    }
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, 'Segoe UI', sans-serif;
       line-height: 1.7;
       color: #1f2937;
       background: #fff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
     .cover-page {
       height: 100vh;
@@ -180,68 +187,23 @@ export const generateProposalHtml = (data: ProposalPdfData): string => {
       padding: 60px;
       page-break-after: always;
     }
-    .cover-logo {
-      margin-bottom: 60px;
-    }
-    .cover-logo img {
-      max-width: 200px;
-      max-height: 80px;
-    }
-    .cover-logo h1 {
-      font-size: 28px;
-      letter-spacing: 2px;
-    }
-    .cover-title {
-      font-size: 42px;
-      font-weight: 700;
-      margin-bottom: 40px;
-      max-width: 600px;
-    }
-    .cover-client {
-      margin-bottom: 60px;
-    }
-    .cover-client p {
-      font-size: 14px;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      opacity: 0.8;
-      margin-bottom: 10px;
-    }
-    .cover-client h2 {
-      font-size: 28px;
-    }
-    .cover-client .industry {
-      font-size: 16px;
-      opacity: 0.9;
-      text-transform: none;
-      letter-spacing: normal;
-    }
-    .cover-meta {
-      margin-top: auto;
-      font-size: 14px;
-      opacity: 0.9;
-    }
-    .cover-meta p {
-      margin: 5px 0;
-    }
-    .section {
-      padding: 40px 60px;
-      page-break-inside: avoid;
-    }
-    .section-title {
-      font-size: 24px;
-      color: #1e40af;
-      margin-bottom: 20px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid #e5e7eb;
-    }
-    .section-content {
-      font-size: 15px;
-      color: #374151;
-    }
-    .commercials {
-      background: #f8fafc;
-    }
+    .cover-logo { margin-bottom: 60px; }
+    .cover-logo img { max-width: 200px; max-height: 80px; }
+    .cover-logo h1 { font-size: 28px; letter-spacing: 2px; }
+    .cover-title { font-size: 42px; font-weight: 700; margin-bottom: 40px; max-width: 600px; }
+    .cover-client { margin-bottom: 60px; }
+    .cover-client p { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.8; margin-bottom: 10px; }
+    .cover-client h2 { font-size: 28px; }
+    .cover-client .industry { font-size: 16px; opacity: 0.9; text-transform: none; letter-spacing: normal; }
+    .cover-meta { margin-top: auto; font-size: 14px; opacity: 0.9; }
+    .cover-meta p { margin: 5px 0; }
+    .section { padding: 40px 60px; page-break-inside: avoid; }
+    .section-title { font-size: 24px; color: #1e40af; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #e5e7eb; }
+    .section-content { font-size: 15px; color: #374151; }
+    .section-content table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 8px 0; }
+    .section-content table th, .section-content table td { border: 1px solid #e5e7eb; padding: 8px 12px; text-align: left; word-wrap: break-word; }
+    .section-content table th { background: #f9fafb; font-weight: 600; }
+    .commercials { background: #f8fafc; }
     .total-box {
       display: flex;
       justify-content: space-between;
@@ -252,28 +214,13 @@ export const generateProposalHtml = (data: ProposalPdfData): string => {
       border-radius: 12px;
       margin-bottom: 20px;
     }
-    .total-label {
-      font-size: 18px;
-      font-weight: 500;
-    }
-    .total-amount {
-      font-size: 32px;
-      font-weight: 700;
-    }
-    .footer {
-      text-align: center;
-      padding: 30px;
-      font-size: 12px;
-      color: #9ca3af;
-      border-top: 1px solid #e5e7eb;
-    }
+    .total-label { font-size: 18px; font-weight: 500; }
+    .total-amount { font-size: 32px; font-weight: 700; }
+    .footer { text-align: center; padding: 30px; font-size: 12px; color: #9ca3af; border-top: 1px solid #e5e7eb; }
     @media print {
-      .cover-page {
-        height: 100vh;
-      }
-      .section {
-        padding: 30px 40px;
-      }
+      .cover-page { height: 100vh; }
+      .section { padding: 30px 40px; page-break-inside: avoid; }
+      body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
   </style>
 </head>
