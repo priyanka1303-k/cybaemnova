@@ -270,8 +270,10 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <Input
-            value={form.title}
+          <Button variant="outline" size="sm" onClick={() => setShowPreview(p => !p)}>
+            {showPreview ? <PanelRightClose className="h-4 w-4 mr-1" /> : <PanelRightOpen className="h-4 w-4 mr-1" />}
+            {showPreview ? 'Hide Preview' : 'Show Preview'}
+          </Button>
             onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
             placeholder="Proposal Title *"
             className="w-64 h-8 text-sm"
