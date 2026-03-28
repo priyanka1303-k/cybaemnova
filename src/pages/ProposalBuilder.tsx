@@ -343,11 +343,10 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                 </div>
 
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
-                  <TabsList className="grid w-full grid-cols-7">
+                  <TabsList className="grid w-full grid-cols-6">
                     <TabsTrigger value="details">Details</TabsTrigger>
                     <TabsTrigger value="content">Content</TabsTrigger>
                     <TabsTrigger value="pricing">Pricing</TabsTrigger>
-                    <TabsTrigger value="commercials">Commercials</TabsTrigger>
                     <TabsTrigger value="approval">Approval</TabsTrigger>
                     <TabsTrigger value="esign">E-Sign</TabsTrigger>
                     <TabsTrigger value="audit">Audit</TabsTrigger>
@@ -375,17 +374,9 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                     ))}
                   </TabsContent>
 
-                  <TabsContent value="pricing" className="mt-3">
-                    <ProposalLineItemsEditor lineItems={lineItems} onLineItemsChange={setLineItems} currency={form.currency} discountAmount={discountAmount} onDiscountAmountChange={setDiscountAmount} />
-                  </TabsContent>
-
-                  <TabsContent value="commercials" className="space-y-3 mt-3">
+                  <TabsContent value="pricing" className="space-y-3 mt-3">
+                    {/* Currency Selection */}
                     <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <Label className="text-xs">{form.taxMode === 'inclusive' ? 'Total (Tax Inclusive)' : 'Subtotal (Before Tax)'}</Label>
-                        <Input type="number" className="h-8" value={form.amount} onChange={e => setForm(p => ({ ...p, amount: e.target.value }))} placeholder="100000" disabled={hasLineItems} />
-                        {hasLineItems && <p className="text-[10px] text-muted-foreground mt-1">Auto-calculated from pricing table</p>}
-                      </div>
                       <div>
                         <Label className="text-xs">Currency</Label>
                         <Select value={form.currency} onValueChange={v => setForm(p => ({ ...p, currency: v }))}>
@@ -400,6 +391,11 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                             <SelectItem value="AUD">AUD (A$)</SelectItem>
                           </SelectContent>
                         </Select>
+                      </div>
+                      <div>
+                        <Label className="text-xs">{form.taxMode === 'inclusive' ? 'Total (Tax Inclusive)' : 'Subtotal (Before Tax)'}</Label>
+                        <Input type="number" className="h-8" value={form.amount} onChange={e => setForm(p => ({ ...p, amount: e.target.value }))} placeholder="100000" disabled={hasLineItems} />
+                        {hasLineItems && <p className="text-[10px] text-muted-foreground mt-1">Auto-calculated from line items</p>}
                       </div>
                     </div>
                     {!hasLineItems && (
@@ -420,8 +416,15 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                         </div>
                       </div>
                     )}
+
+                    {/* Line Items */}
+                    <ProposalLineItemsEditor lineItems={lineItems} onLineItemsChange={setLineItems} currency={form.currency} discountAmount={discountAmount} onDiscountAmountChange={setDiscountAmount} />
+
+                    {/* Multi-Currency & Discount/Margin */}
                     <ProposalMultiCurrency currency={form.currency} baseCurrency={form.baseCurrency} amount={taxCalc.total} exchangeRate={form.exchangeRate} onCurrencyChange={v => setForm(p => ({ ...p, currency: v }))} onBaseCurrencyChange={v => setForm(p => ({ ...p, baseCurrency: v }))} onExchangeRateChange={v => setForm(p => ({ ...p, exchangeRate: v }))} />
                     <ProposalDiscountMargin subtotal={taxCalc.subtotal} discountType={form.discountType} discountValue={form.discountValue} marginPercent={form.marginPercent} currency={form.currency} onDiscountTypeChange={v => setForm(p => ({ ...p, discountType: v }))} onDiscountValueChange={v => setForm(p => ({ ...p, discountValue: v }))} onMarginPercentChange={v => setForm(p => ({ ...p, marginPercent: v }))} />
+
+                    {/* Totals Summary */}
                     {taxCalc.total > 0 && (
                       <Card className="border-2 border-primary/20">
                         <CardContent className="p-3 space-y-1.5 text-sm">
