@@ -38,6 +38,7 @@ interface ProposalTableProps {
   onDuplicate: (proposal: Proposal) => void;
   onDelete: (id: string) => void;
   onEdit?: (proposal: Proposal) => void;
+  onView?: (proposal: Proposal) => void;
   companyInfo?: any;
 }
 
@@ -81,6 +82,7 @@ const ProposalTable: React.FC<ProposalTableProps> = ({
   onDuplicate,
   onDelete,
   onEdit,
+  onView,
   companyInfo,
 }) => {
   const allSelected = proposals.length > 0 && selectedIds.size === proposals.length;
