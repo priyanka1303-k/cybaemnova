@@ -182,7 +182,7 @@ const ProposalTable: React.FC<ProposalTableProps> = ({
               </TableCell>
               <TableCell className="font-mono text-xs text-muted-foreground">#{p.proposal_number}</TableCell>
               <TableCell>
-                <p className="font-medium text-sm">{p.title}</p>
+                <p className={cn("font-medium text-sm", onView && "cursor-pointer hover:text-primary hover:underline")} onClick={() => onView?.(p)}>{p.title}</p>
               </TableCell>
               <TableCell>
                 <p className="text-sm">{client.company || client.name || '—'}</p>
@@ -226,7 +226,12 @@ const ProposalTable: React.FC<ProposalTableProps> = ({
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-48">
+                   <DropdownMenuContent align="end" className="w-48">
+                    {onView && (
+                      <DropdownMenuItem onClick={() => onView(p)}>
+                        <Eye className="h-4 w-4 mr-2" /> View Details
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem onClick={() => openProposalPdf(buildPdfConfig(p))}>
                       <Eye className="h-4 w-4 mr-2" /> View PDF
                     </DropdownMenuItem>
