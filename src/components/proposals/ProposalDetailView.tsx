@@ -66,7 +66,6 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
     clientAddress: client.address || '',
     sections: sections,
     lineItems: lineItems || [],
-    discountAmount: Number(content.discount_amount ?? 0),
     primaryColor: companyInfo?.brand_color || '#1e3a5f',
   });
 
