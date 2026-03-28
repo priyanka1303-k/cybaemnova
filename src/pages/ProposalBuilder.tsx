@@ -274,6 +274,8 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
             {showPreview ? <PanelRightClose className="h-4 w-4 mr-1" /> : <PanelRightOpen className="h-4 w-4 mr-1" />}
             {showPreview ? 'Hide Preview' : 'Show Preview'}
           </Button>
+          <Input
+            value={form.title}
             onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
             placeholder="Proposal Title *"
             className="w-64 h-8 text-sm"
