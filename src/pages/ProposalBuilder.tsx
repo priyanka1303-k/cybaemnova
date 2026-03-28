@@ -28,6 +28,11 @@ import ProposalLineItemsEditor, {
   calculateProposalLineItemTotals,
 } from '@/components/proposals/ProposalLineItemsEditor';
 import ProposalLivePreview from '@/components/proposals/ProposalLivePreview';
+import ProposalApprovalWorkflow from '@/components/proposals/ProposalApprovalWorkflow';
+import ProposalESignature from '@/components/proposals/ProposalESignature';
+import ProposalMultiCurrency from '@/components/proposals/ProposalMultiCurrency';
+import ProposalDiscountMargin from '@/components/proposals/ProposalDiscountMargin';
+import ProposalAuditLog from '@/components/proposals/ProposalAuditLog';
 
 const TEMPLATE_DEFAULTS: Record<string, { name: string; sections: Record<string, string> }> = {
   standard: {
