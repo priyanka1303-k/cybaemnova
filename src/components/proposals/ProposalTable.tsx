@@ -115,6 +115,8 @@ const ProposalTable: React.FC<ProposalTableProps> = ({
       clientAddress: client.address || '',
       sections: content.sections || {},
       primaryColor: companyInfo?.brand_color || '#1e3a5f',
+      lineItems: content.line_items || [],
+      discountAmount: Number(content.discount_amount ?? 0),
     };
   };
 
