@@ -54,7 +54,7 @@ const AffiliateDashboard: React.FC = () => {
 
   if (!myAffiliate) {
     return (
-      <AppLayout>
+      <MainLayout>
         <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
           <Link2 className="h-12 w-12 text-muted-foreground" />
           <h2 className="text-xl font-semibold">No Affiliate Account</h2>
@@ -62,7 +62,7 @@ const AffiliateDashboard: React.FC = () => {
             You don't have an affiliate account yet. Contact your administrator to get set up as an affiliate partner.
           </p>
         </div>
-      </AppLayout>
+      </MainLayout>
     );
   }
 
@@ -78,7 +78,7 @@ const AffiliateDashboard: React.FC = () => {
   };
 
   return (
-    <AppLayout>
+    <MainLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -260,7 +260,7 @@ const AffiliateDashboard: React.FC = () => {
           </DialogContent>
         </Dialog>
       </div>
-    </AppLayout>
+    </MainLayout>
   );
 };
 
