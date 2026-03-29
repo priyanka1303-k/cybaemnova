@@ -5,12 +5,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { CreditCard, Mail, BookOpen, FileText, Settings, Server, CheckCircle } from 'lucide-react';
+import { CreditCard, Mail, BookOpen, FileText, Settings, Server, CheckCircle, Inbox, Cloud, Settings2 } from 'lucide-react';
 import IntegrationCard from '@/components/integrations/IntegrationCard';
 import PaymentGatewayConfig from '@/components/integrations/PaymentGatewayConfig';
 import EmailProviderConfig from '@/components/integrations/EmailProviderConfig';
 import ZohoBooksConfig from '@/components/integrations/ZohoBooksConfig';
 import SmtpConfig from '@/components/integrations/SmtpConfig';
+import ImapPopConfig from '@/components/integrations/ImapPopConfig';
+import Office365Config from '@/components/integrations/Office365Config';
+import EmailGeneralConfig from '@/components/integrations/EmailGeneralConfig';
 import SyncLogsDialog from '@/components/integrations/SyncLogsDialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
@@ -33,6 +36,9 @@ const Integrations = () => {
 
   const [configOpen, setConfigOpen] = useState(false);
   const [smtpConfigOpen, setSmtpConfigOpen] = useState(false);
+  const [imapPopConfigOpen, setImapPopConfigOpen] = useState(false);
+  const [o365ConfigOpen, setO365ConfigOpen] = useState(false);
+  const [generalEmailConfigOpen, setGeneralEmailConfigOpen] = useState(false);
   const [logsOpen, setLogsOpen] = useState(false);
   const [selectedIntegration, setSelectedIntegration] = useState<IntegrationSetting | null>(null);
   const [selectedLogsIntegration, setSelectedLogsIntegration] = useState<string | undefined>();
@@ -203,6 +209,60 @@ const Integrations = () => {
               )}
             </Card>
 
+            {/* IMAP / POP3 Card */}
+            <Card className="border-2">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-lg bg-accent flex items-center justify-center">
+                      <Inbox className="h-6 w-6 text-accent-foreground" />
+                    </div>
+                    <div>
+                      <CardTitle>IMAP / POP3</CardTitle>
+                      <CardDescription>Fetch incoming emails into the CRM</CardDescription>
+                    </div>
+                  </div>
+                  <Button onClick={() => setImapPopConfigOpen(true)}>Configure</Button>
+                </div>
+              </CardHeader>
+            </Card>
+
+            {/* Office 365 Card */}
+            <Card className="border-2">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+                      <Cloud className="h-6 w-6 text-primary" />
+                    </div>
+                    <div>
+                      <CardTitle>Office 365 / Exchange Online</CardTitle>
+                      <CardDescription>Microsoft Graph API for email, calendar & contacts</CardDescription>
+                    </div>
+                  </div>
+                  <Button onClick={() => setO365ConfigOpen(true)}>Configure</Button>
+                </div>
+              </CardHeader>
+            </Card>
+
+            {/* General Email Settings Card */}
+            <Card className="border-2">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center">
+                      <Settings2 className="h-6 w-6 text-muted-foreground" />
+                    </div>
+                    <div>
+                      <CardTitle>General Email Settings</CardTitle>
+                      <CardDescription>Routing, tracking, limits & compliance</CardDescription>
+                    </div>
+                  </div>
+                  <Button variant="outline" onClick={() => setGeneralEmailConfigOpen(true)}>Configure</Button>
+                </div>
+              </CardHeader>
+            </Card>
+
             <div className="grid gap-4 md:grid-cols-2">
               {emailIntegrations.map((integration) => (
                 <IntegrationCard
@@ -271,7 +331,27 @@ const Integrations = () => {
           onSave={() => refetchSmtp()}
         />
 
-        {/* Config Dialogs */}
+        {/* IMAP/POP3 Config Dialog */}
+        <ImapPopConfig
+          open={imapPopConfigOpen}
+          onOpenChange={setImapPopConfigOpen}
+          onSave={() => {}}
+        />
+
+        {/* Office 365 Config Dialog */}
+        <Office365Config
+          open={o365ConfigOpen}
+          onOpenChange={setO365ConfigOpen}
+          onSave={() => {}}
+        />
+
+        {/* General Email Config Dialog */}
+        <EmailGeneralConfig
+          open={generalEmailConfigOpen}
+          onOpenChange={setGeneralEmailConfigOpen}
+          onSave={() => {}}
+        />
+
         {selectedIntegration?.provider_type === 'payment' && (
           <PaymentGatewayConfig
             open={configOpen}
