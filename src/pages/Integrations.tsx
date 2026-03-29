@@ -36,8 +36,12 @@ const Integrations = () => {
 
   const [configOpen, setConfigOpen] = useState(false);
   const [smtpConfigOpen, setSmtpConfigOpen] = useState(false);
+  const [imapPopConfigOpen, setImapPopConfigOpen] = useState(false);
+  const [o365ConfigOpen, setO365ConfigOpen] = useState(false);
+  const [generalEmailConfigOpen, setGeneralEmailConfigOpen] = useState(false);
   const [logsOpen, setLogsOpen] = useState(false);
   const [selectedIntegration, setSelectedIntegration] = useState<IntegrationSetting | null>(null);
+  const [selectedLogsIntegration, setSelectedLogsIntegration] = useState<string | undefined>();
   const [selectedLogsIntegration, setSelectedLogsIntegration] = useState<string | undefined>();
 
   // Fetch SMTP settings
