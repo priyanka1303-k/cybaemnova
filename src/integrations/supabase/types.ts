@@ -24314,6 +24314,9 @@ export type Database = {
       tenant_invoices: {
         Row: {
           amount: number
+          billing_address: Json | null
+          billing_period_end: string | null
+          billing_period_start: string | null
           country_code: string | null
           created_at: string
           currency: string
@@ -24322,7 +24325,9 @@ export type Database = {
           invoice_date: string
           invoice_number: string
           invoice_pdf_url: string | null
+          invoice_type: string | null
           line_items: Json | null
+          notes: string | null
           paid_at: string | null
           payment_id: string | null
           payment_provider: string | null
@@ -24330,13 +24335,21 @@ export type Database = {
           selected_addons: Json | null
           status: string
           subscription_id: string | null
+          subtotal: number | null
+          tax_amount: number | null
+          tax_id: string | null
           tax_name: string | null
           tax_rate: number | null
           tenant_id: string
+          total_amount: number | null
+          updated_at: string | null
           user_count: number | null
         }
         Insert: {
           amount: number
+          billing_address?: Json | null
+          billing_period_end?: string | null
+          billing_period_start?: string | null
           country_code?: string | null
           created_at?: string
           currency?: string
@@ -24345,7 +24358,9 @@ export type Database = {
           invoice_date?: string
           invoice_number: string
           invoice_pdf_url?: string | null
+          invoice_type?: string | null
           line_items?: Json | null
+          notes?: string | null
           paid_at?: string | null
           payment_id?: string | null
           payment_provider?: string | null
@@ -24353,13 +24368,21 @@ export type Database = {
           selected_addons?: Json | null
           status?: string
           subscription_id?: string | null
+          subtotal?: number | null
+          tax_amount?: number | null
+          tax_id?: string | null
           tax_name?: string | null
           tax_rate?: number | null
           tenant_id: string
+          total_amount?: number | null
+          updated_at?: string | null
           user_count?: number | null
         }
         Update: {
           amount?: number
+          billing_address?: Json | null
+          billing_period_end?: string | null
+          billing_period_start?: string | null
           country_code?: string | null
           created_at?: string
           currency?: string
@@ -24368,7 +24391,9 @@ export type Database = {
           invoice_date?: string
           invoice_number?: string
           invoice_pdf_url?: string | null
+          invoice_type?: string | null
           line_items?: Json | null
+          notes?: string | null
           paid_at?: string | null
           payment_id?: string | null
           payment_provider?: string | null
@@ -24376,9 +24401,14 @@ export type Database = {
           selected_addons?: Json | null
           status?: string
           subscription_id?: string | null
+          subtotal?: number | null
+          tax_amount?: number | null
+          tax_id?: string | null
           tax_name?: string | null
           tax_rate?: number | null
           tenant_id?: string
+          total_amount?: number | null
+          updated_at?: string | null
           user_count?: number | null
         }
         Relationships: [
