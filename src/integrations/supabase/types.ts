@@ -5334,6 +5334,81 @@ export type Database = {
           },
         ]
       }
+      checkout_sessions: {
+        Row: {
+          addon_total: number
+          admin_email: string
+          admin_name: string
+          base_price: number
+          company_domain: string
+          company_name: string
+          country_code: string
+          created_at: string
+          currency: string
+          expires_at: string
+          grand_total: number
+          id: string
+          metadata: Json | null
+          payment_gateway: string
+          payment_intent_id: string | null
+          payment_status: string
+          plan_type: string
+          selected_addons: Json
+          session_id: string
+          tenant_id: string | null
+          updated_at: string
+          user_count: number
+        }
+        Insert: {
+          addon_total?: number
+          admin_email: string
+          admin_name: string
+          base_price: number
+          company_domain: string
+          company_name: string
+          country_code: string
+          created_at?: string
+          currency: string
+          expires_at?: string
+          grand_total: number
+          id?: string
+          metadata?: Json | null
+          payment_gateway: string
+          payment_intent_id?: string | null
+          payment_status?: string
+          plan_type?: string
+          selected_addons?: Json
+          session_id: string
+          tenant_id?: string | null
+          updated_at?: string
+          user_count?: number
+        }
+        Update: {
+          addon_total?: number
+          admin_email?: string
+          admin_name?: string
+          base_price?: number
+          company_domain?: string
+          company_name?: string
+          country_code?: string
+          created_at?: string
+          currency?: string
+          expires_at?: string
+          grand_total?: number
+          id?: string
+          metadata?: Json | null
+          payment_gateway?: string
+          payment_intent_id?: string | null
+          payment_status?: string
+          plan_type?: string
+          selected_addons?: Json
+          session_id?: string
+          tenant_id?: string | null
+          updated_at?: string
+          user_count?: number
+        }
+        Relationships: []
+      }
       chrome_extension_logs: {
         Row: {
           action: string
@@ -6871,6 +6946,54 @@ export type Database = {
           iso_code_2?: string
           iso_code_3?: string
           region?: string | null
+        }
+        Relationships: []
+      }
+      country_pricing: {
+        Row: {
+          addon_prices: Json | null
+          base_price_per_user: number
+          country_code: string
+          country_name: string
+          created_at: string
+          currency: string
+          currency_symbol: string
+          display_order: number | null
+          id: string
+          is_active: boolean
+          payment_gateway: string
+          updated_at: string
+          yearly_discount_percent: number
+        }
+        Insert: {
+          addon_prices?: Json | null
+          base_price_per_user?: number
+          country_code: string
+          country_name: string
+          created_at?: string
+          currency?: string
+          currency_symbol?: string
+          display_order?: number | null
+          id?: string
+          is_active?: boolean
+          payment_gateway?: string
+          updated_at?: string
+          yearly_discount_percent?: number
+        }
+        Update: {
+          addon_prices?: Json | null
+          base_price_per_user?: number
+          country_code?: string
+          country_name?: string
+          created_at?: string
+          currency?: string
+          currency_symbol?: string
+          display_order?: number | null
+          id?: string
+          is_active?: boolean
+          payment_gateway?: string
+          updated_at?: string
+          yearly_discount_percent?: number
         }
         Relationships: []
       }
