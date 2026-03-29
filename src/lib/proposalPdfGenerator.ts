@@ -503,6 +503,57 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     margin-bottom: 8px;
   }
 
+  /* ─── RICH CONTENT (from TipTap editor) ─── */
+  .section-body h1, .section-body h2, .section-body h3 {
+    color: var(--brand);
+    margin: 14px 0 6px;
+  }
+  .section-body h1 { font-size: 14pt; font-weight: 700; }
+  .section-body h2 { font-size: 12pt; font-weight: 700; }
+  .section-body h3 { font-size: 11pt; font-weight: 600; }
+
+  .section-body ol {
+    list-style: decimal;
+    padding-left: 24px;
+    margin: 8px 0;
+  }
+  .section-body ol li {
+    padding: 4px 0 4px 4px;
+    border-bottom: none;
+  }
+  .section-body ol li::before {
+    display: none;
+  }
+
+  .section-body blockquote {
+    border-left: 3px solid var(--brand);
+    padding: 8px 16px;
+    margin: 12px 0;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-style: italic;
+  }
+
+  .section-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+  }
+  .section-body table th,
+  .section-body table td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 10pt;
+  }
+  .section-body table th {
+    background: var(--bg-subtle);
+    font-weight: 600;
+  }
+
+  .rich-content u { text-decoration: underline; }
+  .rich-content s { text-decoration: line-through; }
+
   /* ─── PRICING BOX ─── */
   .pricing-section {
     margin: 36px 0;
@@ -798,9 +849,9 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     </div>` : ''}
 
     <!-- Optional Sections -->
-    ${config.deliveryTimeline ? `<div class="section"><div class="section-heading">Delivery Timeline</div><div class="section-body">${formatSectionContent(config.deliveryTimeline)}</div></div>` : ''}
-    ${config.warrantyDetails ? `<div class="section"><div class="section-heading">Warranty Details</div><div class="section-body">${formatSectionContent(config.warrantyDetails)}</div></div>` : ''}
-    ${config.installationScope ? `<div class="section"><div class="section-heading">Installation Scope</div><div class="section-body">${formatSectionContent(config.installationScope)}</div></div>` : ''}
+    ${config.deliveryTimeline ? `<div class="section"><div class="section-heading">Delivery Timeline</div><div class="section-body rich-content">${config.deliveryTimeline.includes('<') ? config.deliveryTimeline : formatSectionContent(config.deliveryTimeline)}</div></div>` : ''}
+    ${config.warrantyDetails ? `<div class="section"><div class="section-heading">Warranty Details</div><div class="section-body rich-content">${config.warrantyDetails.includes('<') ? config.warrantyDetails : formatSectionContent(config.warrantyDetails)}</div></div>` : ''}
+    ${config.installationScope ? `<div class="section"><div class="section-heading">Installation Scope</div><div class="section-body rich-content">${config.installationScope.includes('<') ? config.installationScope : formatSectionContent(config.installationScope)}</div></div>` : ''}
 
     <!-- Regular Sections -->
     ${regularSections.map(([title, content], idx) => `
@@ -827,7 +878,7 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
       return `
     <div class="pricing-section">
       <div class="section-heading">${pricingKey ? escapeHtml(pricingKey) : 'Investment Summary'}</div>
-      ${pricingContent ? `<div class="pricing-details section-body">${formatSectionContent(pricingContent)}</div>` : ''}
+      ${pricingContent ? `<div class="pricing-details section-body rich-content">${pricingContent.includes('<') ? pricingContent : formatSectionContent(pricingContent)}</div>` : ''}
       ${hasTax || discountVal > 0 ? `
       <div style="margin-top:16px;border:1px solid var(--border);border-radius:8px;overflow:hidden;">
         <div style="display:flex;justify-content:space-between;padding:12px 24px;background:var(--bg-subtle);">
@@ -861,7 +912,7 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     ${termsContent ? `
     <div class="terms-section">
       <div class="terms-title">${escapeHtml(termsKey || 'Terms & Conditions')}</div>
-      <div class="section-body">${formatSectionContent(termsContent)}</div>
+      <div class="section-body rich-content">${termsContent.includes('<') ? termsContent : formatSectionContent(termsContent)}</div>
     </div>` : ''}
 
     <!-- Signature Section -->
