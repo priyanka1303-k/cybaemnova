@@ -42,7 +42,6 @@ const Integrations = () => {
   const [logsOpen, setLogsOpen] = useState(false);
   const [selectedIntegration, setSelectedIntegration] = useState<IntegrationSetting | null>(null);
   const [selectedLogsIntegration, setSelectedLogsIntegration] = useState<string | undefined>();
-  const [selectedLogsIntegration, setSelectedLogsIntegration] = useState<string | undefined>();
 
   // Fetch SMTP settings
   const { data: smtpSettings, refetch: refetchSmtp } = useQuery({
