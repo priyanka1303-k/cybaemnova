@@ -132,7 +132,20 @@ import OfflineStatusIndicator from "./components/common/OfflineStatusIndicator";
 import TrialBanner from "./components/saas/TrialBanner";
 import { AICommandBar } from "./components/ai/AICommandBar";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 2 * 60 * 1000, // 2 minutes - data considered fresh
+      gcTime: 10 * 60 * 1000, // 10 minutes - keep in cache after unmount
+      refetchOnWindowFocus: false, // Don't refetch on tab switch
+      retry: 2,
+      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 10000),
+    },
+    mutations: {
+      retry: 1,
+    },
+  },
+});
 
 // Minimal loading fallback
 const PageLoader = () => (
