@@ -39,7 +39,7 @@ const getCurrencySymbol = (currency: string): string => {
 
 const formatAmount = (amount: number, currency: string): string => {
   const symbol = getCurrencySymbol(currency);
-  const formatted = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(amount);
+  const formatted = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
   return `${symbol}${formatted}`;
 };
 
@@ -784,7 +784,7 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
             <td class="col-item">${escapeHtml(item.item_name)}</td>
             <td class="col-qty">${item.quantity}</td>
             <td class="col-rate">${formatAmount(rate, config.currency)}</td>
-            <td class="col-tax">${taxPct}%</td>
+            <td class="col-tax">${taxPct}%<br/><span style="font-size:7.5pt;color:#666;">${formatAmount(lineTax, config.currency)}</span></td>
             <td class="col-total">${formatAmount(lineTotal, config.currency)}</td>
           </tr>${descText ? `
           <tr class="desc-row" style="page-break-inside:avoid;">

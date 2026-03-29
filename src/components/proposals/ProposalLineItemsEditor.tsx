@@ -32,7 +32,7 @@ const getCurrencySymbol = (currency: string): string => {
 };
 
 const formatAmount = (amount: number, symbol: string) =>
-  `${symbol}${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(amount)}`;
+  `${symbol}${new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount)}`;
 
 export const calculateProposalLineItemTotals = (items: ProposalLineItem[], discountAmount: number) => {
   const subtotal = items.reduce((sum, item) => sum + (item.quantity * item.rate), 0);
@@ -128,6 +128,11 @@ const ProposalLineItemsEditor: React.FC<ProposalLineItemsEditorProps> = ({
                         <SelectItem value="28">28%</SelectItem>
                       </SelectContent>
                     </Select>
+                    {item.tax_percent > 0 && (
+                      <span className="text-[10px] text-muted-foreground tabular-nums block text-right mt-0.5">
+                        {formatAmount(item.quantity * item.rate * (item.tax_percent / 100), symbol)}
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell className="text-xs text-right font-semibold tabular-nums pb-1">
                     {formatAmount(item.total, symbol)}
