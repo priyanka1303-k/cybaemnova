@@ -210,6 +210,7 @@ const App = () => (
                     <Route path="/super-admin/audit" element={<ProtectedRoute path="/super-admin/audit" requiredRoles={['super_admin']}><SASystemAudit /></ProtectedRoute>} />
                     <Route path="/super-admin/audit-logs" element={<ProtectedRoute path="/super-admin/audit-logs" requiredRoles={['super_admin']}><SAAuditLogs /></ProtectedRoute>} />
                     <Route path="/super-admin/settings" element={<ProtectedRoute path="/super-admin/settings" requiredRoles={['super_admin']}><SAPlatformSettings /></ProtectedRoute>} />
+                    <Route path="/super-admin/affiliates" element={<ProtectedRoute path="/super-admin/affiliates" requiredRoles={['super_admin']}><SAAffiliateManager /></ProtectedRoute>} />
                     <Route path="/super-admin/plans" element={<ProtectedRoute path="/super-admin/plans" requiredRoles={['super_admin']}><SAPlansManager /></ProtectedRoute>} />
                     <Route path="/super-admin/modules" element={<ProtectedRoute path="/super-admin/modules" requiredRoles={['super_admin']}><SAModuleManager /></ProtectedRoute>} />
                     <Route path="/system-health" element={<ProtectedRoute path="/system-health" requiredRoles={['super_admin', 'admin']}><SystemHealth /></ProtectedRoute>} />
