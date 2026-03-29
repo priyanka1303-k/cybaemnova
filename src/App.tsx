@@ -54,6 +54,7 @@ const GoLiveChecklist = lazy(() => import("./pages/GoLiveChecklist"));
 const SASubscriptions = lazy(() => import("./pages/super-admin/SASubscriptions"));
 const SAPricingConfig = lazy(() => import("./pages/super-admin/SAPricingConfig"));
 const SACountryPricing = lazy(() => import("./pages/super-admin/SACountryPricing"));
+const SATaxManager = lazy(() => import("./pages/super-admin/SATaxManager"));
 const SAPlansManager = lazy(() => import("./pages/super-admin/SAPlansManager"));
 const SAModuleManager = lazy(() => import("./pages/super-admin/SAModuleManager"));
 const SATenantOverrides = lazy(() => import("./pages/super-admin/SATenantOverrides"));
@@ -192,6 +193,7 @@ const App = () => (
                     <Route path="/super-admin/subscriptions" element={<ProtectedRoute path="/super-admin/subscriptions" requiredRoles={['super_admin']}><SASubscriptions /></ProtectedRoute>} />
                     <Route path="/super-admin/pricing" element={<ProtectedRoute path="/super-admin/pricing" requiredRoles={['super_admin']}><SAPricingConfig /></ProtectedRoute>} />
                     <Route path="/super-admin/country-pricing" element={<ProtectedRoute path="/super-admin/country-pricing" requiredRoles={['super_admin']}><SACountryPricing /></ProtectedRoute>} />
+                    <Route path="/super-admin/tax-rules" element={<ProtectedRoute path="/super-admin/tax-rules" requiredRoles={['super_admin']}><SATaxManager /></ProtectedRoute>} />
                     <Route path="/super-admin/overrides" element={<ProtectedRoute path="/super-admin/overrides" requiredRoles={['super_admin']}><SATenantOverrides /></ProtectedRoute>} />
                     <Route path="/super-admin/system-health" element={<ProtectedRoute path="/super-admin/system-health" requiredRoles={['super_admin']}><SASystemHealth /></ProtectedRoute>} />
                     <Route path="/super-admin/error-logs" element={<ProtectedRoute path="/super-admin/error-logs" requiredRoles={['super_admin']}><SAErrorLogs /></ProtectedRoute>} />
