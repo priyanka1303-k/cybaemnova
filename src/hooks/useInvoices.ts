@@ -160,11 +160,13 @@ export const useProposals = (closureId?: string) => {
     }) => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
-      
+
+      const sanitizedAmount = Math.round(Number(proposalData.amount) || 0);
       const { data, error } = await supabase
         .from('proposals')
         .insert({
           ...proposalData,
+          amount: sanitizedAmount,
           created_by: userData.user.id,
         })
         .select()
@@ -204,9 +206,14 @@ export const useProposals = (closureId?: string) => {
 
   const updateProposal = useMutation({
     mutationFn: async ({ id, ...updateData }: { id: string; [key: string]: any }) => {
+      const payload = { ...updateData };
+      if ('amount' in payload) {
+        payload.amount = Math.round(Number(payload.amount) || 0);
+      }
+
       const { data, error } = await supabase
         .from('proposals')
-        .update(updateData)
+        .update(payload)
         .eq('id', id)
         .select()
         .single();
