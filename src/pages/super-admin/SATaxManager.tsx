@@ -39,8 +39,8 @@ const SATaxManager: React.FC = () => {
 
   const fetchAll = async () => {
     setLoading(true);
-    const { data } = await supabase.from('country_tax_rules').select('*').order('country_code');
-    if (data) setRows(data as any);
+    const { data } = await (supabase as any).from('country_tax_rules').select('*').order('country_code');
+    if (data) setRows(data);
     setLoading(false);
   };
 
@@ -79,9 +79,9 @@ const SATaxManager: React.FC = () => {
 
     let error;
     if (isNew) {
-      ({ error } = await supabase.from('country_tax_rules').insert(payload));
+      ({ error } = await (supabase as any).from('country_tax_rules').insert(payload));
     } else {
-      ({ error } = await supabase.from('country_tax_rules').update(payload).eq('id', editForm.id));
+      ({ error } = await (supabase as any).from('country_tax_rules').update(payload).eq('id', editForm.id));
     }
 
     if (error) {
@@ -95,7 +95,7 @@ const SATaxManager: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
-    await supabase.from('country_tax_rules').delete().eq('id', id);
+    await (supabase as any).from('country_tax_rules').delete().eq('id', id);
     toast({ title: 'Tax rule removed' });
     fetchAll();
   };

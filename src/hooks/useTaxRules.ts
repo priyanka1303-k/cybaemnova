@@ -17,15 +17,15 @@ export const useTaxRules = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetch = async () => {
-      const { data } = await supabase
+    const fetchRules = async () => {
+      const { data } = await (supabase as any)
         .from('country_tax_rules')
         .select('*')
         .eq('is_active', true);
-      if (data) setRules(data as any);
+      if (data) setRules(data);
       setLoading(false);
     };
-    fetch();
+    fetchRules();
   }, []);
 
   const getTaxForCountry = (countryCode: string): TaxRule | null => {
@@ -39,25 +39,11 @@ export const useTaxRules = () => {
     }
 
     if (rule.is_inclusive) {
-      // Tax is already included in the price
       const taxAmount = Math.round(amount - (amount / (1 + rule.tax_rate / 100)));
-      return {
-        subtotal: amount - taxAmount,
-        taxAmount,
-        total: amount,
-        taxName: rule.tax_name,
-        taxRate: rule.tax_rate,
-      };
+      return { subtotal: amount - taxAmount, taxAmount, total: amount, taxName: rule.tax_name, taxRate: rule.tax_rate };
     } else {
-      // Tax is added on top
       const taxAmount = Math.round(amount * rule.tax_rate / 100);
-      return {
-        subtotal: amount,
-        taxAmount,
-        total: amount + taxAmount,
-        taxName: rule.tax_name,
-        taxRate: rule.tax_rate,
-      };
+      return { subtotal: amount, taxAmount, total: amount + taxAmount, taxName: rule.tax_name, taxRate: rule.tax_rate };
     }
   };
 
