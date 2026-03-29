@@ -3,10 +3,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { sendWhatsAppMessage, triggerInternalAlert } from '@/hooks/useAutomations';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
+import { useTenantFilter } from '@/hooks/useTenantFilter';
 
 export const useClosures = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { tenantId } = useTenantFilter();
 
   // Real-time sync for closures table
   useRealtimeSync({
@@ -14,8 +16,8 @@ export const useClosures = () => {
     queryKeys: [['closures']],
   });
   const { data: closures = [], isLoading, error } = useQuery({
-    queryKey: ['closures'],
-    enabled: true,
+    queryKey: ['closures', tenantId],
+    enabled: !!tenantId,
     queryFn: async () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
@@ -34,6 +36,7 @@ export const useClosures = () => {
         const { data, error } = await supabase
           .from('closures')
           .select('*, industries(id, name)')
+          .eq('tenant_id', tenantId!)
           .eq('is_archived', false)
           .or(`sales_executive_id.eq.${userData.user.id},created_by.eq.${userData.user.id}`)
           .order('created_at', { ascending: false });
@@ -45,6 +48,7 @@ export const useClosures = () => {
       const { data, error } = await supabase
         .from('closures')
         .select('*, industries(id, name)')
+        .eq('tenant_id', tenantId!)
         .eq('is_archived', false)
         .order('created_at', { ascending: false });
       if (error) throw error;
