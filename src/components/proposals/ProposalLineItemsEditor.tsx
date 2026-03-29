@@ -92,13 +92,13 @@ const ProposalLineItemsEditor: React.FC<ProposalLineItemsEditorProps> = ({
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/50">
-              <TableHead className="w-10 text-xs">#</TableHead>
-              <TableHead className="text-xs min-w-[140px]">Item Details</TableHead>
-              <TableHead className="text-xs min-w-[140px]">Description</TableHead>
-              <TableHead className="w-16 text-xs text-right">Qty</TableHead>
-              <TableHead className="w-24 text-xs text-right">Rate</TableHead>
-              <TableHead className="w-20 text-xs text-right">Tax %</TableHead>
-              <TableHead className="w-28 text-xs text-right">Total</TableHead>
+              <TableHead className="w-8 text-xs">#</TableHead>
+              <TableHead className="text-xs" style={{ width: '22%' }}>Item Details</TableHead>
+              <TableHead className="text-xs" style={{ width: '22%' }}>Description</TableHead>
+              <TableHead className="text-xs text-right" style={{ width: '8%' }}>Qty</TableHead>
+              <TableHead className="text-xs text-right" style={{ width: '14%' }}>Rate</TableHead>
+              <TableHead className="text-xs text-right" style={{ width: '10%' }}>Tax %</TableHead>
+              <TableHead className="text-xs text-right" style={{ width: '16%' }}>Total</TableHead>
               <TableHead className="w-8"></TableHead>
             </TableRow>
           </TableHeader>
