@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Building2, CreditCard, Settings2, Activity, AlertTriangle, Rocket, Shield, LogOut, BarChart3, Mail, Tag, ShieldCheck, FileText, LayoutGrid, Menu,
+  Building2, CreditCard, Settings2, Activity, AlertTriangle, Rocket, Shield, LogOut, BarChart3, Mail, Tag, ShieldCheck, FileText, LayoutGrid, Menu, Globe,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
