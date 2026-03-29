@@ -53,6 +53,7 @@ const SystemHealth = lazy(() => import("./pages/SystemHealth"));
 const GoLiveChecklist = lazy(() => import("./pages/GoLiveChecklist"));
 const SASubscriptions = lazy(() => import("./pages/super-admin/SASubscriptions"));
 const SAPricingConfig = lazy(() => import("./pages/super-admin/SAPricingConfig"));
+const SACountryPricing = lazy(() => import("./pages/super-admin/SACountryPricing"));
 const SAPlansManager = lazy(() => import("./pages/super-admin/SAPlansManager"));
 const SAModuleManager = lazy(() => import("./pages/super-admin/SAModuleManager"));
 const SATenantOverrides = lazy(() => import("./pages/super-admin/SATenantOverrides"));
