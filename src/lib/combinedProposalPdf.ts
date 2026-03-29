@@ -336,6 +336,16 @@ export const generateCombinedPdfHtml = (data: CombinedPdfData): string => {
     .validity-note { margin-top: 30px; padding: 15px; background: #fff; border-radius: 8px; font-size: 13px; color: #6b7280; }
     
     .terms { font-size: 12px; color: #6b7280; }
+    .terms .section-content h1, .terms .section-content h2, .terms .section-content h3 { color: #1e3a5f; margin: 12px 0 6px; }
+    .terms .section-content h1 { font-size: 18px; } .terms .section-content h2 { font-size: 15px; } .terms .section-content h3 { font-size: 13px; }
+    .terms .section-content ul { list-style: disc; padding-left: 24px; margin: 8px 0; }
+    .terms .section-content ol { list-style: decimal; padding-left: 24px; margin: 8px 0; }
+    .terms .section-content li { margin-bottom: 4px; }
+    .terms .section-content blockquote { border-left: 3px solid #93c5fd; padding: 8px 16px; margin: 12px 0; background: #f0f7ff; }
+    .terms .section-content p { margin: 6px 0; }
+    .terms .section-content table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+    .terms .section-content table th, .terms .section-content table td { border: 1px solid #e5e7eb; padding: 8px 12px; text-align: left; }
+    .terms .section-content table th { background: #f9fafb; font-weight: 600; }
     
     .acceptance-page { page-break-before: always; }
     .acceptance-box { border: 2px solid #1e40af; border-radius: 12px; padding: 40px; text-align: center; }
