@@ -42,6 +42,9 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({
   onOpenChange,
   onSave,
 }) => {
+  const { sendTestEmail } = useNotificationDispatch();
+  const [testEmailAddress, setTestEmailAddress] = useState('');
+}) => {
   const [formData, setFormData] = useState<SmtpSettings>({
     id: '',
     smtp_host: '',
