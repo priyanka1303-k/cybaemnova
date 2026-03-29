@@ -191,6 +191,7 @@ const App = () => (
                     <Route path="/super-admin/tenant-admins" element={<ProtectedRoute path="/super-admin/tenant-admins" requiredRoles={['super_admin']}><SATenantAdmins /></ProtectedRoute>} />
                     <Route path="/super-admin/subscriptions" element={<ProtectedRoute path="/super-admin/subscriptions" requiredRoles={['super_admin']}><SASubscriptions /></ProtectedRoute>} />
                     <Route path="/super-admin/pricing" element={<ProtectedRoute path="/super-admin/pricing" requiredRoles={['super_admin']}><SAPricingConfig /></ProtectedRoute>} />
+                    <Route path="/super-admin/country-pricing" element={<ProtectedRoute path="/super-admin/country-pricing" requiredRoles={['super_admin']}><SACountryPricing /></ProtectedRoute>} />
                     <Route path="/super-admin/overrides" element={<ProtectedRoute path="/super-admin/overrides" requiredRoles={['super_admin']}><SATenantOverrides /></ProtectedRoute>} />
                     <Route path="/super-admin/system-health" element={<ProtectedRoute path="/super-admin/system-health" requiredRoles={['super_admin']}><SASystemHealth /></ProtectedRoute>} />
                     <Route path="/super-admin/error-logs" element={<ProtectedRoute path="/super-admin/error-logs" requiredRoles={['super_admin']}><SAErrorLogs /></ProtectedRoute>} />
