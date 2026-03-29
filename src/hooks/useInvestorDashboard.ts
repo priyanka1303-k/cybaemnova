@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { startOfMonth, startOfDay, subDays, format } from 'date-fns';
+import { useTenantFilter } from '@/hooks/useTenantFilter';
 
 export interface InvestorMetrics {
   dailyRevenue: number;
@@ -23,8 +24,11 @@ export interface InvestorMetrics {
 }
 
 export const useInvestorDashboard = (branchId?: string, dateRange?: { from: Date; to: Date }) => {
+  const { tenantId } = useTenantFilter();
+
   return useQuery({
-    queryKey: ['investor_dashboard', branchId, dateRange],
+    queryKey: ['investor_dashboard', branchId, dateRange, tenantId],
+    enabled: !!tenantId,
     queryFn: async (): Promise<InvestorMetrics> => {
       const today = new Date();
       const startOfToday = startOfDay(today);
@@ -34,7 +38,8 @@ export const useInvestorDashboard = (branchId?: string, dateRange?: { from: Date
       // Fetch closures
       let closuresQuery = supabase
         .from('closures')
-        .select('*, profiles:sales_executive_id(full_name), branches(city)');
+        .select('*, profiles:sales_executive_id(full_name), branches(city)')
+        .eq('tenant_id', tenantId!);
       
       if (branchId) {
         closuresQuery = closuresQuery.eq('branch_id', branchId);
@@ -43,7 +48,7 @@ export const useInvestorDashboard = (branchId?: string, dateRange?: { from: Date
       const { data: closures } = await closuresQuery;
 
       // Fetch leads
-      let leadsQuery = supabase.from('leads').select('*');
+      let leadsQuery = supabase.from('leads').select('*').eq('tenant_id', tenantId!);
       if (branchId) {
         leadsQuery = leadsQuery.eq('branch_id', branchId);
       }

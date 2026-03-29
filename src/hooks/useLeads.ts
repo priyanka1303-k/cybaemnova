@@ -3,11 +3,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
+import { useTenantFilter } from '@/hooks/useTenantFilter';
 
 export const useLeads = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { role } = useAuth();
+  const { tenantId } = useTenantFilter();
 
   // Real-time sync for leads table
   useRealtimeSync({
@@ -16,8 +18,8 @@ export const useLeads = () => {
     enabled: !!role,
   });
   const { data: leads = [], isLoading, error } = useQuery({
-    queryKey: ['leads', role],
-    enabled: !!role,
+    queryKey: ['leads', role, tenantId],
+    enabled: !!role && !!tenantId,
     queryFn: async () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
@@ -34,6 +36,7 @@ export const useLeads = () => {
         let query = supabase
           .from('leads')
           .select('*')
+          .eq('tenant_id', tenantId!)
           .eq('is_archived', false)
           .order('created_at', { ascending: false });
 
@@ -63,6 +66,7 @@ export const useLeads = () => {
         let query = supabase
           .from('leads')
           .select('*')
+          .eq('tenant_id', tenantId!)
           .eq('is_archived', false)
           .order('created_at', { ascending: false });
 
@@ -93,6 +97,7 @@ export const useLeads = () => {
         let query = supabase
           .from('leads')
           .select('*')
+          .eq('tenant_id', tenantId!)
           .eq('is_archived', false)
           .order('created_at', { ascending: false });
 
@@ -115,6 +120,7 @@ export const useLeads = () => {
         const { data, error } = await supabase
           .from('leads')
           .select('*')
+          .eq('tenant_id', tenantId!)
           .eq('is_archived', false)
           .order('created_at', { ascending: false });
 
@@ -133,6 +139,7 @@ export const useLeads = () => {
       let fallbackQuery = supabase
         .from('leads')
         .select('*')
+        .eq('tenant_id', tenantId!)
         .eq('is_archived', false)
         .order('created_at', { ascending: false });
 

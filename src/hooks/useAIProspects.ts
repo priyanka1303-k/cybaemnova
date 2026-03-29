@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useTenantFilter } from '@/hooks/useTenantFilter';
 
 // AIProspect is a unified view over the `prospects` table
 // Fields are mapped so AI Prospects page works with the same data as Prospect List
@@ -162,14 +163,17 @@ export const useAIProspects = (filters?: AIProspectFilters) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isEnriching, setIsEnriching] = useState(false);
+  const { tenantId } = useTenantFilter();
 
   // Fetch prospects from unified `prospects` table
   const { data: prospects, isLoading, refetch } = useQuery({
-    queryKey: ['ai-prospects', filters],
+    queryKey: ['ai-prospects', filters, tenantId],
+    enabled: !!tenantId,
     queryFn: async () => {
       let query = supabase
         .from('prospects')
         .select('*, industry:industries(name)')
+        .eq('tenant_id', tenantId!)
         .is('deleted_at', null)
         .order('ai_score', { ascending: false, nullsFirst: false });
 

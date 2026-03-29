@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
+import { useTenantFilter } from '@/hooks/useTenantFilter';
 
 export interface Client {
   id: string;
@@ -81,6 +82,7 @@ export interface DuplicateClient {
 export const useClients = () => {
   const { user, role } = useAuth();
   const queryClient = useQueryClient();
+  const { tenantId } = useTenantFilter();
 
   // Real-time sync for clients table
   useRealtimeSync({
@@ -91,7 +93,7 @@ export const useClients = () => {
 
   // Fetch all clients
   const { data: clients = [], isLoading } = useQuery({
-    queryKey: ['clients', role],
+    queryKey: ['clients', role, tenantId],
     queryFn: async () => {
       // Sales executives & lead partners: clients they are primary on OR linked via deals
       if ((role === 'sales_executive' || role === 'lead_partner') && user) {
@@ -99,6 +101,7 @@ export const useClients = () => {
         const { data: primaryClients, error: primaryError } = await supabase
           .from('clients')
           .select(`*, industries(id, name)`)
+          .eq('tenant_id', tenantId!)
           .eq('status', 'active')
           .eq('primary_sales_executive_id', user.id)
           .order('clv_actual', { ascending: false });
@@ -141,13 +144,14 @@ export const useClients = () => {
       const { data, error } = await supabase
         .from('clients')
         .select(`*, industries(id, name)`)
+        .eq('tenant_id', tenantId!)
         .eq('status', 'active')
         .order('clv_actual', { ascending: false });
 
       if (error) throw error;
       return data as unknown as Client[];
     },
-    enabled: !!user,
+    enabled: !!user && !!tenantId,
   });
 
   // Fetch single client with details

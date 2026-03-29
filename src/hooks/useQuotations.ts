@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Json } from '@/integrations/supabase/types';
+import { useTenantFilter } from '@/hooks/useTenantFilter';
 
 export type QuotationStatus = 'draft' | 'sent' | 'revised' | 'approved' | 'rejected' | 'expired' | 'pending_approval' | 'in_review' | 'sent_to_client';
 export type ApprovalStatus = 'draft' | 'pending_approval' | 'approved' | 'rejected' | 'sent_to_client' | 'revised' | 'expired' | 'converted';
@@ -98,9 +99,11 @@ export interface CreateQuotationData {
 export const useQuotations = (leadId?: string, closureId?: string, clientId?: string) => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { tenantId } = useTenantFilter();
 
   const { data: quotations = [], isLoading } = useQuery({
-    queryKey: ['quotations', leadId, closureId, clientId],
+    queryKey: ['quotations', leadId, closureId, clientId, tenantId],
+    enabled: !!tenantId,
     queryFn: async () => {
       let query = supabase
         .from('quotations')
@@ -109,6 +112,7 @@ export const useQuotations = (leadId?: string, closureId?: string, clientId?: st
           quotation_owner:profiles!quotations_quotation_owner_id_fkey(id, full_name, email),
           creator:profiles!quotations_created_by_fkey(id, full_name, email)
         `)
+        .eq('tenant_id', tenantId!)
         .order('created_at', { ascending: false });
 
       if (leadId) {

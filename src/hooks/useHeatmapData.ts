@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { differenceInHours } from 'date-fns';
+import { useTenantFilter } from '@/hooks/useTenantFilter';
 
 export interface SalesHeatmapData {
   userId: string;
@@ -30,17 +31,21 @@ export interface ServiceDelayData {
 }
 
 export const useHeatmapData = () => {
+  const { tenantId } = useTenantFilter();
+
   const { data: profiles = [] } = useQuery({
-    queryKey: ['profiles-heatmap'],
+    queryKey: ['profiles-heatmap', tenantId],
+    enabled: !!tenantId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('profiles').select('id, full_name, email');
+      const { data, error } = await supabase.from('profiles').select('id, full_name, email').eq('tenant_id', tenantId!);
       if (error) throw error;
       return data;
     },
   });
 
   const { data: userRoles = [] } = useQuery({
-    queryKey: ['user-roles-heatmap'],
+    queryKey: ['user-roles-heatmap', tenantId],
+    enabled: !!tenantId,
     queryFn: async () => {
       const { data, error } = await supabase.from('user_roles').select('user_id, role');
       if (error) throw error;
@@ -49,18 +54,20 @@ export const useHeatmapData = () => {
   });
 
   const { data: leads = [] } = useQuery({
-    queryKey: ['leads-heatmap'],
+    queryKey: ['leads-heatmap', tenantId],
+    enabled: !!tenantId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('leads').select('id, sales_executive_id, created_at');
+      const { data, error } = await supabase.from('leads').select('id, sales_executive_id, created_at').eq('tenant_id', tenantId!);
       if (error) throw error;
       return data;
     },
   });
 
   const { data: closures = [] } = useQuery({
-    queryKey: ['closures-heatmap'],
+    queryKey: ['closures-heatmap', tenantId],
+    enabled: !!tenantId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('closures').select('id, sales_executive_id, lead_id, created_at, selected_services');
+      const { data, error } = await supabase.from('closures').select('id, sales_executive_id, lead_id, created_at, selected_services').eq('tenant_id', tenantId!);
       if (error) throw error;
       return data;
     },

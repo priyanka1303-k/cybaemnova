@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { differenceInHours } from 'date-fns';
+import { useTenantFilter } from '@/hooks/useTenantFilter';
 
 export interface SalesEfficiencyScore {
   userId: string;
@@ -25,18 +26,22 @@ export interface DeliveryEfficiencyScore {
 }
 
 export const useEfficiencyScores = () => {
+  const { tenantId } = useTenantFilter();
+
   // Fetch all required data
   const { data: profiles = [] } = useQuery({
-    queryKey: ['profiles-efficiency'],
+    queryKey: ['profiles-efficiency', tenantId],
+    enabled: !!tenantId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('profiles').select('id, full_name, email');
+      const { data, error } = await supabase.from('profiles').select('id, full_name, email').eq('tenant_id', tenantId!);
       if (error) throw error;
       return data;
     },
   });
 
   const { data: userRoles = [] } = useQuery({
-    queryKey: ['user-roles-efficiency'],
+    queryKey: ['user-roles-efficiency', tenantId],
+    enabled: !!tenantId,
     queryFn: async () => {
       const { data, error } = await supabase.from('user_roles').select('user_id, role');
       if (error) throw error;
@@ -45,18 +50,20 @@ export const useEfficiencyScores = () => {
   });
 
   const { data: leads = [] } = useQuery({
-    queryKey: ['leads-efficiency'],
+    queryKey: ['leads-efficiency', tenantId],
+    enabled: !!tenantId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('leads').select('id, sales_executive_id, created_at');
+      const { data, error } = await supabase.from('leads').select('id, sales_executive_id, created_at').eq('tenant_id', tenantId!);
       if (error) throw error;
       return data;
     },
   });
 
   const { data: closures = [] } = useQuery({
-    queryKey: ['closures-efficiency'],
+    queryKey: ['closures-efficiency', tenantId],
+    enabled: !!tenantId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('closures').select('id, sales_executive_id, lead_id, amount, created_at, selected_services');
+      const { data, error } = await supabase.from('closures').select('id, sales_executive_id, lead_id, amount, created_at, selected_services').eq('tenant_id', tenantId!);
       if (error) throw error;
       return data;
     },
