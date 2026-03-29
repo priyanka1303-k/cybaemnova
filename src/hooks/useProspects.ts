@@ -167,13 +167,16 @@ export const useCallLists = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { role, user } = useAuth();
+  const { tenantId } = useTenantFilter();
 
   const { data: callLists = [], isLoading } = useQuery({
-    queryKey: ['call_lists'],
+    queryKey: ['call_lists', tenantId],
+    enabled: !!tenantId,
     queryFn: async () => {
       let query = supabase
         .from('call_lists')
         .select('*')
+        .eq('tenant_id', tenantId!)
         .eq('is_active', true)
         .order('created_at', { ascending: false });
 
@@ -289,16 +292,19 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { role, user } = useAuth();
+  const { tenantId } = useTenantFilter();
 
   const isManagerRole = MANAGER_ROLES.includes(role || '');
   const effectiveScope = isManagerRole ? (dataScope || 'all') : 'my';
 
   const { data: prospects = [], isLoading } = useQuery({
-    queryKey: ['prospects', callListId, role, user?.id, effectiveScope],
+    queryKey: ['prospects', callListId, role, user?.id, effectiveScope, tenantId],
+    enabled: !!tenantId,
     queryFn: async () => {
       let query = supabase
         .from('prospects')
         .select('*')
+        .eq('tenant_id', tenantId!)
         .is('deleted_at', null)
         .order('created_at', { ascending: false });
 
