@@ -465,7 +465,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
   const updateProspect = useMutation({
     mutationFn: async ({ id, ...prospectData }: Partial<Prospect> & { id: string }) => {
       // Strip computed/joined fields before update
-      const { call_list, assigned_user, industry, ...updateFields } = prospectData as any;
+      const { call_list, assigned_user, industry, prospect_assignments, parsedUA, ...updateFields } = prospectData as any;
       const { data, error } = await supabase
         .from('prospects')
         .update(updateFields as any)
