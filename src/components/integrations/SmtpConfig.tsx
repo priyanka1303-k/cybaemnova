@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Separator } from '@/components/ui/separator';
 import { Loader2, Save, TestTube, CheckCircle, XCircle, Server, Send } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
@@ -37,14 +38,9 @@ interface SmtpSettings {
   email_priority: string;
 }
 
-const SmtpConfig: React.FC<SmtpConfigProps> = ({
-  open,
-  onOpenChange,
-  onSave,
-}) => {
+const SmtpConfig: React.FC<SmtpConfigProps> = ({ open, onOpenChange, onSave }) => {
   const { sendTestEmail } = useNotificationDispatch();
   const [testEmailAddress, setTestEmailAddress] = useState('');
-}) => {
   const [formData, setFormData] = useState<SmtpSettings>({
     id: '',
     smtp_host: '',
@@ -93,6 +89,7 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({
           is_enabled: data.is_enabled || false,
           email_priority: data.email_priority || 'smtp',
         });
+        setTestEmailAddress(data.from_email || '');
       }
     } catch (error) {
       console.error('Error fetching SMTP settings:', error);
@@ -124,7 +121,6 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({
           .from('integration_settings')
           .update(updateData)
           .eq('id', formData.id);
-
         if (error) throw error;
       } else {
         const { error } = await supabase
@@ -134,24 +130,15 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({
             integration_name: 'smtp',
             provider_type: 'email',
           });
-
         if (error) throw error;
       }
 
-      toast({
-        title: 'SMTP Settings Saved',
-        description: 'Your email configuration has been updated.',
-      });
-
+      toast({ title: 'SMTP Settings Saved', description: 'Your email configuration has been updated.' });
       onSave();
       onOpenChange(false);
     } catch (error) {
       console.error('Error saving SMTP settings:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to save SMTP settings.',
-        variant: 'destructive',
-      });
+      toast({ title: 'Error', description: 'Failed to save SMTP settings.', variant: 'destructive' });
     } finally {
       setIsSaving(false);
     }
@@ -163,11 +150,10 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({
     setTestMessage('');
 
     try {
-      // Call edge function to test SMTP connection
       const { data, error } = await supabase.functions.invoke('send-email', {
         body: {
           to: formData.from_email,
-          subject: 'SMTP Test - Cybaem Nova',
+          subject: 'SMTP Test - CRM',
           html: '<h1>Test Email</h1><p>If you received this email, your SMTP configuration is working correctly.</p>',
           test_mode: true,
           smtp_config: {
@@ -186,10 +172,12 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({
 
       if (data?.success) {
         setTestResult('success');
-        setTestMessage('Test email sent successfully! Check your inbox.');
+        setTestMessage(data.demo
+          ? 'Email logged in demo mode. Configure SMTP to send real emails.'
+          : 'Test email sent successfully! Check your inbox.');
       } else {
         setTestResult('error');
-        setTestMessage(data?.message || 'Failed to send test email.');
+        setTestMessage(data?.message || data?.error || 'Failed to send test email.');
       }
     } catch (error: any) {
       setTestResult('error');
@@ -197,6 +185,22 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({
     } finally {
       setIsTesting(false);
     }
+  };
+
+  const handleSendTestEmail = () => {
+    if (!testEmailAddress) return;
+    sendTestEmail.mutate({
+      to: testEmailAddress,
+      smtpConfig: formData.smtp_host ? {
+        host: formData.smtp_host,
+        port: formData.smtp_port,
+        encryption: formData.smtp_encryption,
+        username: formData.smtp_username,
+        password: formData.smtp_password_encrypted,
+        from_name: formData.smtp_from_name,
+        from_email: formData.from_email,
+      } : undefined,
+    });
   };
 
   if (isLoading) {
@@ -304,7 +308,7 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({
               <Input
                 value={formData.smtp_from_name}
                 onChange={(e) => setFormData({ ...formData, smtp_from_name: e.target.value })}
-                placeholder="Cybaem Nova"
+                placeholder="CRM System"
               />
             </div>
             <div className="space-y-2">
@@ -339,8 +343,11 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({
             </p>
           </div>
 
-          {/* Test Connection */}
-          <div className="pt-2">
+          <Separator />
+
+          {/* Test SMTP Connection */}
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">Test Connection</Label>
             <Button 
               type="button" 
               variant="outline" 
@@ -355,6 +362,36 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({
               )}
               Test SMTP Connection
             </Button>
+          </div>
+
+          {/* Send Test Email */}
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">Send Test Email</Label>
+            <div className="flex gap-2">
+              <Input
+                type="email"
+                value={testEmailAddress}
+                onChange={(e) => setTestEmailAddress(e.target.value)}
+                placeholder="recipient@example.com"
+                className="flex-1"
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleSendTestEmail}
+                disabled={sendTestEmail.isPending || !testEmailAddress}
+              >
+                {sendTestEmail.isPending ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4 mr-2" />
+                )}
+                Send Test
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Send a branded test email to verify the complete email pipeline.
+            </p>
           </div>
 
           {/* Test Result */}
