@@ -209,6 +209,60 @@ const Integrations = () => {
               )}
             </Card>
 
+            {/* IMAP / POP3 Card */}
+            <Card className="border-2">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-lg bg-accent flex items-center justify-center">
+                      <Inbox className="h-6 w-6 text-accent-foreground" />
+                    </div>
+                    <div>
+                      <CardTitle>IMAP / POP3</CardTitle>
+                      <CardDescription>Fetch incoming emails into the CRM</CardDescription>
+                    </div>
+                  </div>
+                  <Button onClick={() => setImapPopConfigOpen(true)}>Configure</Button>
+                </div>
+              </CardHeader>
+            </Card>
+
+            {/* Office 365 Card */}
+            <Card className="border-2">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+                      <Cloud className="h-6 w-6 text-primary" />
+                    </div>
+                    <div>
+                      <CardTitle>Office 365 / Exchange Online</CardTitle>
+                      <CardDescription>Microsoft Graph API for email, calendar & contacts</CardDescription>
+                    </div>
+                  </div>
+                  <Button onClick={() => setO365ConfigOpen(true)}>Configure</Button>
+                </div>
+              </CardHeader>
+            </Card>
+
+            {/* General Email Settings Card */}
+            <Card className="border-2">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center">
+                      <Settings2 className="h-6 w-6 text-muted-foreground" />
+                    </div>
+                    <div>
+                      <CardTitle>General Email Settings</CardTitle>
+                      <CardDescription>Routing, tracking, limits & compliance</CardDescription>
+                    </div>
+                  </div>
+                  <Button variant="outline" onClick={() => setGeneralEmailConfigOpen(true)}>Configure</Button>
+                </div>
+              </CardHeader>
+            </Card>
+
             <div className="grid gap-4 md:grid-cols-2">
               {emailIntegrations.map((integration) => (
                 <IntegrationCard
