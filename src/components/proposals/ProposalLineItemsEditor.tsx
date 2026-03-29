@@ -89,7 +89,7 @@ const ProposalLineItemsEditor: React.FC<ProposalLineItemsEditorProps> = ({
       </div>
 
       <div className="border rounded-lg overflow-hidden">
-        <Table>
+        <Table style={{ tableLayout: 'fixed' }}>
           <TableHeader>
             <TableRow className="bg-muted/50">
               <TableHead className="w-8 text-xs">#</TableHead>
