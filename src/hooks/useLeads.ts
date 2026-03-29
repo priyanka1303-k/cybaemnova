@@ -66,6 +66,7 @@ export const useLeads = () => {
         let query = supabase
           .from('leads')
           .select('*')
+          .eq('tenant_id', tenantId!)
           .eq('is_archived', false)
           .order('created_at', { ascending: false });
 
@@ -96,6 +97,7 @@ export const useLeads = () => {
         let query = supabase
           .from('leads')
           .select('*')
+          .eq('tenant_id', tenantId!)
           .eq('is_archived', false)
           .order('created_at', { ascending: false });
 
@@ -118,6 +120,7 @@ export const useLeads = () => {
         const { data, error } = await supabase
           .from('leads')
           .select('*')
+          .eq('tenant_id', tenantId!)
           .eq('is_archived', false)
           .order('created_at', { ascending: false });
 
@@ -136,6 +139,7 @@ export const useLeads = () => {
       let fallbackQuery = supabase
         .from('leads')
         .select('*')
+        .eq('tenant_id', tenantId!)
         .eq('is_archived', false)
         .order('created_at', { ascending: false });
 
