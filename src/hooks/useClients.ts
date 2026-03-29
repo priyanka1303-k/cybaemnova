@@ -151,7 +151,7 @@ export const useClients = () => {
       if (error) throw error;
       return data as unknown as Client[];
     },
-    enabled: !!user,
+    enabled: !!user && !!tenantId,
   });
 
   // Fetch single client with details
