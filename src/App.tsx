@@ -68,6 +68,8 @@ const SAEmailPlatform = lazy(() => import("./pages/super-admin/SAEmailPlatform")
 const SASystemAudit = lazy(() => import("./pages/super-admin/SASystemAudit"));
 const SATenantAdmins = lazy(() => import("./pages/super-admin/SATenantAdmins"));
 const SAAuditLogs = lazy(() => import("./pages/super-admin/SAAuditLogs"));
+const SAAffiliateManager = lazy(() => import("./pages/super-admin/SAAffiliateManager"));
+const AffiliateDashboard = lazy(() => import("./pages/AffiliateDashboard"));
 const TenantSubscriptionDashboard = lazy(() => import("./pages/TenantSubscriptionDashboard"));
 const ClientLogin = lazy(() => import("./pages/client/ClientLogin"));
 const ClientDashboard = lazy(() => import("./pages/client/ClientDashboard"));
@@ -188,6 +190,7 @@ const App = () => (
                     <Route path="/billing" element={<ProtectedRoute path="/billing"><Billing /></ProtectedRoute>} />
                     <Route path="/billing/addons" element={<ProtectedRoute path="/billing/addons"><ManageAddons /></ProtectedRoute>} />
                     <Route path="/subscription" element={<ProtectedRoute path="/subscription"><TenantSubscriptionDashboard /></ProtectedRoute>} />
+                    <Route path="/affiliate" element={<ProtectedRoute path="/affiliate"><AffiliateDashboard /></ProtectedRoute>} />
 
                     {/* Super Admin / Platform routes */}
                     <Route path="/platform-admin" element={<PlatformAdminLogin />} />
@@ -208,6 +211,7 @@ const App = () => (
                     <Route path="/super-admin/audit" element={<ProtectedRoute path="/super-admin/audit" requiredRoles={['super_admin']}><SASystemAudit /></ProtectedRoute>} />
                     <Route path="/super-admin/audit-logs" element={<ProtectedRoute path="/super-admin/audit-logs" requiredRoles={['super_admin']}><SAAuditLogs /></ProtectedRoute>} />
                     <Route path="/super-admin/settings" element={<ProtectedRoute path="/super-admin/settings" requiredRoles={['super_admin']}><SAPlatformSettings /></ProtectedRoute>} />
+                    <Route path="/super-admin/affiliates" element={<ProtectedRoute path="/super-admin/affiliates" requiredRoles={['super_admin']}><SAAffiliateManager /></ProtectedRoute>} />
                     <Route path="/super-admin/plans" element={<ProtectedRoute path="/super-admin/plans" requiredRoles={['super_admin']}><SAPlansManager /></ProtectedRoute>} />
                     <Route path="/super-admin/modules" element={<ProtectedRoute path="/super-admin/modules" requiredRoles={['super_admin']}><SAModuleManager /></ProtectedRoute>} />
                     <Route path="/system-health" element={<ProtectedRoute path="/system-health" requiredRoles={['super_admin', 'admin']}><SystemHealth /></ProtectedRoute>} />
