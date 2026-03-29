@@ -190,6 +190,7 @@ const App = () => (
                     <Route path="/billing" element={<ProtectedRoute path="/billing"><Billing /></ProtectedRoute>} />
                     <Route path="/billing/addons" element={<ProtectedRoute path="/billing/addons"><ManageAddons /></ProtectedRoute>} />
                     <Route path="/subscription" element={<ProtectedRoute path="/subscription"><TenantSubscriptionDashboard /></ProtectedRoute>} />
+                    <Route path="/affiliate" element={<ProtectedRoute path="/affiliate"><AffiliateDashboard /></ProtectedRoute>} />
 
                     {/* Super Admin / Platform routes */}
                     <Route path="/platform-admin" element={<PlatformAdminLogin />} />
