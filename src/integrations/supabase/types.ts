@@ -3849,7 +3849,11 @@ export type Database = {
           ip_address: string | null
           new_values: Json | null
           old_values: Json | null
+          performed_by_role: string | null
+          session_id: string | null
+          severity: string | null
           tenant_id: string
+          user_agent: string | null
           user_id: string
         }
         Insert: {
@@ -3861,7 +3865,11 @@ export type Database = {
           ip_address?: string | null
           new_values?: Json | null
           old_values?: Json | null
+          performed_by_role?: string | null
+          session_id?: string | null
+          severity?: string | null
           tenant_id?: string
+          user_agent?: string | null
           user_id: string
         }
         Update: {
@@ -3873,7 +3881,11 @@ export type Database = {
           ip_address?: string | null
           new_values?: Json | null
           old_values?: Json | null
+          performed_by_role?: string | null
+          session_id?: string | null
+          severity?: string | null
           tenant_id?: string
+          user_agent?: string | null
           user_id?: string
         }
         Relationships: []
