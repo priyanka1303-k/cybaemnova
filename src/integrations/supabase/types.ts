@@ -212,6 +212,152 @@ export type Database = {
         }
         Relationships: []
       }
+      affiliate_payouts: {
+        Row: {
+          affiliate_id: string
+          amount: number
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string | null
+          currency: string | null
+          id: string
+          paid_at: string | null
+          payout_details: Json | null
+          payout_method: string | null
+          rejection_reason: string | null
+          requested_at: string | null
+          status: string
+          transaction_reference: string | null
+        }
+        Insert: {
+          affiliate_id: string
+          amount: number
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string | null
+          currency?: string | null
+          id?: string
+          paid_at?: string | null
+          payout_details?: Json | null
+          payout_method?: string | null
+          rejection_reason?: string | null
+          requested_at?: string | null
+          status?: string
+          transaction_reference?: string | null
+        }
+        Update: {
+          affiliate_id?: string
+          amount?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string | null
+          currency?: string | null
+          id?: string
+          paid_at?: string | null
+          payout_details?: Json | null
+          payout_method?: string | null
+          rejection_reason?: string | null
+          requested_at?: string | null
+          status?: string
+          transaction_reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_payouts_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliates: {
+        Row: {
+          affiliate_code: string
+          approved_at: string | null
+          approved_by: string | null
+          commission_currency: string | null
+          commission_rate: number
+          commission_type: string
+          created_at: string | null
+          email: string
+          fraud_score: number | null
+          id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          referral_link: string
+          status: string
+          total_clicks: number | null
+          total_conversions: number | null
+          total_earnings: number | null
+          total_paid: number | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          affiliate_code: string
+          approved_at?: string | null
+          approved_by?: string | null
+          commission_currency?: string | null
+          commission_rate?: number
+          commission_type?: string
+          created_at?: string | null
+          email: string
+          fraud_score?: number | null
+          id?: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          referral_link: string
+          status?: string
+          total_clicks?: number | null
+          total_conversions?: number | null
+          total_earnings?: number | null
+          total_paid?: number | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          affiliate_code?: string
+          approved_at?: string | null
+          approved_by?: string | null
+          commission_currency?: string | null
+          commission_rate?: number
+          commission_type?: string
+          created_at?: string | null
+          email?: string
+          fraud_score?: number | null
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          referral_link?: string
+          status?: string
+          total_clicks?: number | null
+          total_conversions?: number | null
+          total_earnings?: number | null
+          total_paid?: number | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliates_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "affiliates_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agent_installations: {
         Row: {
           agent_version: string | null
@@ -20486,6 +20632,70 @@ export type Database = {
         }
         Relationships: []
       }
+      recurring_commissions: {
+        Row: {
+          affiliate_id: string
+          commission_amount: number | null
+          conversion_id: string
+          created_at: string | null
+          id: string
+          paid_at: string | null
+          period_end: string
+          period_start: string
+          status: string | null
+          subscription_amount: number | null
+          tenant_id: string | null
+        }
+        Insert: {
+          affiliate_id: string
+          commission_amount?: number | null
+          conversion_id: string
+          created_at?: string | null
+          id?: string
+          paid_at?: string | null
+          period_end: string
+          period_start: string
+          status?: string | null
+          subscription_amount?: number | null
+          tenant_id?: string | null
+        }
+        Update: {
+          affiliate_id?: string
+          commission_amount?: number | null
+          conversion_id?: string
+          created_at?: string | null
+          id?: string
+          paid_at?: string | null
+          period_end?: string
+          period_start?: string
+          status?: string | null
+          subscription_amount?: number | null
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_commissions_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_commissions_conversion_id_fkey"
+            columns: ["conversion_id"]
+            isOneToOne: false
+            referencedRelation: "referral_conversions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_commissions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reference_tracking: {
         Row: {
           conversion_rate: number | null
@@ -20577,6 +20787,126 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      referral_clicks: {
+        Row: {
+          affiliate_id: string
+          country_code: string | null
+          created_at: string | null
+          id: string
+          ip_address: string | null
+          is_unique: boolean | null
+          landing_page: string | null
+          referrer_url: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          affiliate_id: string
+          country_code?: string | null
+          created_at?: string | null
+          id?: string
+          ip_address?: string | null
+          is_unique?: boolean | null
+          landing_page?: string | null
+          referrer_url?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          affiliate_id?: string
+          country_code?: string | null
+          created_at?: string | null
+          id?: string
+          ip_address?: string | null
+          is_unique?: boolean | null
+          landing_page?: string | null
+          referrer_url?: string | null
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_clicks_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referral_conversions: {
+        Row: {
+          affiliate_id: string
+          click_id: string | null
+          commission_amount: number | null
+          commission_type: string | null
+          conversion_type: string | null
+          converted_email: string | null
+          created_at: string | null
+          fraud_flags: Json | null
+          id: string
+          order_amount: number | null
+          rejection_reason: string | null
+          status: string
+          tenant_id: string | null
+          validated_at: string | null
+          validated_by: string | null
+        }
+        Insert: {
+          affiliate_id: string
+          click_id?: string | null
+          commission_amount?: number | null
+          commission_type?: string | null
+          conversion_type?: string | null
+          converted_email?: string | null
+          created_at?: string | null
+          fraud_flags?: Json | null
+          id?: string
+          order_amount?: number | null
+          rejection_reason?: string | null
+          status?: string
+          tenant_id?: string | null
+          validated_at?: string | null
+          validated_by?: string | null
+        }
+        Update: {
+          affiliate_id?: string
+          click_id?: string | null
+          commission_amount?: number | null
+          commission_type?: string | null
+          conversion_type?: string | null
+          converted_email?: string | null
+          created_at?: string | null
+          fraud_flags?: Json | null
+          id?: string
+          order_amount?: number | null
+          rejection_reason?: string | null
+          status?: string
+          tenant_id?: string | null
+          validated_at?: string | null
+          validated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_conversions_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referral_conversions_click_id_fkey"
+            columns: ["click_id"]
+            isOneToOne: false
+            referencedRelation: "referral_clicks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referral_conversions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       renewal_blocks: {
         Row: {
