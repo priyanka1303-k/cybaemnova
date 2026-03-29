@@ -52,7 +52,7 @@ export const useAuditLogs = (filters?: AuditLogFilters) => {
     queryFn: async () => {
       let query = supabase
         .from('audit_logs')
-        .select('*, profiles:user_id(full_name, email)')
+        .select('*')
         .eq('tenant_id', tenantId!)
         .order('created_at', { ascending: false })
         .limit(filters?.limit || 200);
@@ -71,7 +71,7 @@ export const useAuditLogs = (filters?: AuditLogFilters) => {
 
       const { data, error } = await query;
       if (error) throw error;
-      return (data || []) as AuditLogEntry[];
+      return (data || []) as unknown as AuditLogEntry[];
     },
   });
 };
