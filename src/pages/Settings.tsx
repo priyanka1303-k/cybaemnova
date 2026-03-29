@@ -25,6 +25,9 @@ import DeletedRecordsRecovery from '@/components/settings/DeletedRecordsRecovery
 import AccountDeletionCard from '@/components/settings/AccountDeletionCard';
 import AICreditsUsageCard from '@/components/settings/AICreditsUsageCard';
 import SessionSecurityCard from '@/components/settings/SessionSecurityCard';
+import SessionManagementPanel from '@/components/security/SessionManagementPanel';
+import IPControlPanel from '@/components/security/IPControlPanel';
+import ComplianceReportPanel from '@/components/security/ComplianceReportPanel';
 
 // Unified Users & Access Control panel (Users + Access Control + AI Access Control)
 const UsersAndAccessPanel: React.FC = () => (
@@ -116,6 +119,10 @@ const Settings = () => {
               <UserCog className="h-4 w-4" />
               Users & Access
             </TabsTrigger>
+            <TabsTrigger value="security" className="flex items-center gap-2">
+              <Shield className="h-4 w-4" />
+              Security
+            </TabsTrigger>
             <TabsTrigger value="data-management" className="flex items-center gap-2">
               <Database className="h-4 w-4" />
               Data Management
@@ -177,6 +184,15 @@ const Settings = () => {
           {/* Unified Users & Access Control panel */}
           <TabsContent value="users-access">
             <UsersAndAccessPanel />
+          </TabsContent>
+
+          <TabsContent value="security">
+            <div className="space-y-6">
+              <SessionManagementPanel />
+              <IPControlPanel />
+              <SessionSecurityCard />
+              <ComplianceReportPanel />
+            </div>
           </TabsContent>
 
           <TabsContent value="data-management">
