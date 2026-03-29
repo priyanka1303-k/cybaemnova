@@ -278,7 +278,7 @@ const Closures: React.FC = () => {
                           trigger={<Button size="icon" variant="ghost" className="h-7 w-7" title="Send Email"><Mail className="w-3.5 h-3.5" /></Button>}
                         />
                       )}
-                      {canAssignDelivery && (closure.payment_status === 'paid' || closure.payment_status === 'partial') && !closure.delivery_owner_id && (
+                      {canAssignDelivery && !closure.delivery_owner_id && (
                         <AssignDeliveryDialog closure={closure} />
                       )}
                       {closure.delivery_owner_id && (
