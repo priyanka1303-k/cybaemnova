@@ -36,6 +36,7 @@ export const useLeads = () => {
         let query = supabase
           .from('leads')
           .select('*')
+          .eq('tenant_id', tenantId!)
           .eq('is_archived', false)
           .order('created_at', { ascending: false });
 
