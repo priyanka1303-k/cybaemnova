@@ -27265,6 +27265,16 @@ export type Database = {
         }
         Relationships: []
       }
+      v_mrr_tracking: {
+        Row: {
+          active_tenants: number | null
+          country_code: string | null
+          currency: string | null
+          month: string | null
+          mrr: number | null
+        }
+        Relationships: []
+      }
       v_project_delivery_health: {
         Row: {
           active_count: number | null
@@ -27311,6 +27321,17 @@ export type Database = {
           total_cost: number | null
           total_minutes: number | null
           total_revenue: number | null
+        }
+        Relationships: []
+      }
+      v_revenue_by_country: {
+        Row: {
+          country_code: string | null
+          currency: string | null
+          current_month_revenue: number | null
+          invoice_count: number | null
+          total_revenue: number | null
+          total_tax: number | null
         }
         Relationships: []
       }
