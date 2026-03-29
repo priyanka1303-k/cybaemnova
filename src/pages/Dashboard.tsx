@@ -4,12 +4,14 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
 import { Zap } from 'lucide-react';
 import { DashboardGrid } from '@/components/dashboard/DashboardGrid';
+import SecurityAlertsBanner from '@/components/security/SecurityAlertsBanner';
 
 const Dashboard: React.FC = () => {
   const { user } = useAuth();
 
   return (
     <MainLayout>
+      <SecurityAlertsBanner />
       <div className="mb-3">
         <div className="flex items-center justify-between">
           <div>
