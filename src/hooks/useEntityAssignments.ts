@@ -84,6 +84,11 @@ export const useEntityAssignments = (entityType: EntityType, entityId?: string) 
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
+      // Also refresh the parent entity list so assignment changes show in list/detail views
+      queryClient.invalidateQueries({ queryKey: [entityType + 's'] });
+      queryClient.invalidateQueries({ queryKey: ['prospects'] });
+      queryClient.invalidateQueries({ queryKey: ['leads'] });
+      queryClient.invalidateQueries({ queryKey: ['closures'] });
       toast({ title: 'User assigned' });
     },
     onError: (error: Error) => {
@@ -98,6 +103,10 @@ export const useEntityAssignments = (entityType: EntityType, entityId?: string) 
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
+      queryClient.invalidateQueries({ queryKey: [entityType + 's'] });
+      queryClient.invalidateQueries({ queryKey: ['prospects'] });
+      queryClient.invalidateQueries({ queryKey: ['leads'] });
+      queryClient.invalidateQueries({ queryKey: ['closures'] });
       toast({ title: 'User removed' });
     },
     onError: (error: Error) => {
