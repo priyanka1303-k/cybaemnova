@@ -331,7 +331,27 @@ const Integrations = () => {
           onSave={() => refetchSmtp()}
         />
 
-        {/* Config Dialogs */}
+        {/* IMAP/POP3 Config Dialog */}
+        <ImapPopConfig
+          open={imapPopConfigOpen}
+          onOpenChange={setImapPopConfigOpen}
+          onSave={() => {}}
+        />
+
+        {/* Office 365 Config Dialog */}
+        <Office365Config
+          open={o365ConfigOpen}
+          onOpenChange={setO365ConfigOpen}
+          onSave={() => {}}
+        />
+
+        {/* General Email Config Dialog */}
+        <EmailGeneralConfig
+          open={generalEmailConfigOpen}
+          onOpenChange={setGeneralEmailConfigOpen}
+          onSave={() => {}}
+        />
+
         {selectedIntegration?.provider_type === 'payment' && (
           <PaymentGatewayConfig
             open={configOpen}
