@@ -10,6 +10,7 @@ import { Loader2, CreditCard, Shield } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { CartItem } from '@/hooks/useCart';
+import { useTaxRules } from '@/hooks/useTaxRules';
 
 interface CheckoutDialogProps {
   open: boolean;
@@ -34,10 +35,14 @@ const CheckoutDialog: React.FC<CheckoutDialogProps> = ({
   countryCode, currency, currencySymbol, paymentGateway, formatPrice,
 }) => {
   const { toast } = useToast();
+  const { calculateTax, getTaxForCountry } = useTaxRules();
   const [form, setForm] = useState({
-    companyName: '', companyDomain: '', adminName: '', adminEmail: '', password: '',
+    companyName: '', companyDomain: '', adminName: '', adminEmail: '', password: '', taxId: '',
   });
   const [processing, setProcessing] = useState(false);
+
+  const taxInfo = calculateTax(totals.effectiveTotal, countryCode);
+  const taxRule = getTaxForCountry(countryCode);
 
   const updateField = (field: string, value: string) =>
     setForm(prev => ({ ...prev, [field]: value }));
@@ -115,9 +120,19 @@ const CheckoutDialog: React.FC<CheckoutDialogProps> = ({
             </div>
           ))}
           <Separator />
-          <div className="flex justify-between font-bold">
-            <span>{userCount} users • {planType === 'yearly' ? 'Annual' : 'Monthly'}</span>
+          <div className="flex justify-between">
+            <span>Subtotal ({userCount} users)</span>
             <span>{formatPrice(totals.effectiveTotal)}{planType === 'yearly' ? '/yr' : '/mo'}</span>
+          </div>
+          {taxInfo.taxAmount > 0 && (
+            <div className="flex justify-between text-muted-foreground">
+              <span>{taxInfo.taxName} ({taxInfo.taxRate}%){taxRule?.is_inclusive ? ' (incl.)' : ''}</span>
+              <span>{taxRule?.is_inclusive ? 'Included' : `+${formatPrice(taxInfo.taxAmount)}`}</span>
+            </div>
+          )}
+          <div className="flex justify-between font-bold border-t pt-1">
+            <span>Total</span>
+            <span>{formatPrice(taxInfo.total)}{planType === 'yearly' ? '/yr' : '/mo'}</span>
           </div>
           {totals.savings > 0 && (
             <p className="text-primary text-xs">You save {formatPrice(totals.savings)}/year</p>
@@ -176,6 +191,16 @@ const CheckoutDialog: React.FC<CheckoutDialogProps> = ({
               placeholder="Min 6 characters"
             />
           </div>
+          {taxRule?.registration_required && (
+            <div>
+              <Label className="text-xs">{taxRule.registration_label} (optional)</Label>
+              <Input
+                value={form.taxId}
+                onChange={e => updateField('taxId', e.target.value)}
+                placeholder={taxRule.registration_label}
+              />
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 p-3 rounded">

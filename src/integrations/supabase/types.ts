@@ -24314,6 +24314,7 @@ export type Database = {
       tenant_invoices: {
         Row: {
           amount: number
+          country_code: string | null
           created_at: string
           currency: string
           due_date: string
@@ -24325,12 +24326,18 @@ export type Database = {
           paid_at: string | null
           payment_id: string | null
           payment_provider: string | null
+          plan_type: string | null
+          selected_addons: Json | null
           status: string
           subscription_id: string | null
+          tax_name: string | null
+          tax_rate: number | null
           tenant_id: string
+          user_count: number | null
         }
         Insert: {
           amount: number
+          country_code?: string | null
           created_at?: string
           currency?: string
           due_date?: string
@@ -24342,12 +24349,18 @@ export type Database = {
           paid_at?: string | null
           payment_id?: string | null
           payment_provider?: string | null
+          plan_type?: string | null
+          selected_addons?: Json | null
           status?: string
           subscription_id?: string | null
+          tax_name?: string | null
+          tax_rate?: number | null
           tenant_id: string
+          user_count?: number | null
         }
         Update: {
           amount?: number
+          country_code?: string | null
           created_at?: string
           currency?: string
           due_date?: string
@@ -24359,9 +24372,14 @@ export type Database = {
           paid_at?: string | null
           payment_id?: string | null
           payment_provider?: string | null
+          plan_type?: string | null
+          selected_addons?: Json | null
           status?: string
           subscription_id?: string | null
+          tax_name?: string | null
+          tax_rate?: number | null
           tenant_id?: string
+          user_count?: number | null
         }
         Relationships: [
           {

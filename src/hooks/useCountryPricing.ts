@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { ADDON_DEFINITIONS, CORE_PLAN } from '@/lib/addonDefinitions';
+import { useGeoDetection } from './useGeoDetection';
 
 export interface CountryPricing {
   id: string;
@@ -34,10 +35,11 @@ export const useCountryPricing = () => {
   const [countries, setCountries] = useState<CountryPricing[]>([]);
   const [selectedCountry, setSelectedCountry] = useState<CountryPricing>(DEFAULT_PRICING);
   const [loading, setLoading] = useState(true);
+  const { geo } = useGeoDetection();
 
   useEffect(() => {
-    const fetch = async () => {
-      const { data } = await supabase
+    const fetchPricing = async () => {
+      const { data } = await (supabase as any)
         .from('country_pricing')
         .select('*')
         .eq('is_active', true)
@@ -50,15 +52,18 @@ export const useCountryPricing = () => {
         }));
         setCountries(mapped);
 
-        // Auto-detect country or default to first
+        // Priority: saved > geo-detected > first
         const saved = localStorage.getItem('selected_country_code');
-        const match = mapped.find(c => c.country_code === saved) || mapped[0];
+        const geoCode = geo?.country_code;
+        const match = mapped.find(c => c.country_code === saved)
+          || mapped.find(c => c.country_code === geoCode)
+          || mapped[0];
         setSelectedCountry(match);
       }
       setLoading(false);
     };
-    fetch();
-  }, []);
+    fetchPricing();
+  }, [geo]);
 
   const selectCountry = useCallback((code: string) => {
     const match = countries.find(c => c.country_code === code);
