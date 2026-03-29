@@ -764,7 +764,6 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
           <tr>
             <th class="col-sr" style="border-radius:6px 0 0 0;">Sr</th>
             <th class="col-item">Item Details</th>
-            <th class="col-desc">Description</th>
             <th class="col-qty">Qty</th>
             <th class="col-rate">Rate</th>
             <th class="col-tax">Tax</th>
@@ -778,16 +777,21 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
             const lineSubtotal = item.quantity * rate;
             const lineTax = lineSubtotal * (taxPct / 100);
             const lineTotal = item.total ?? item.total_price ?? (lineSubtotal + lineTax);
+            const descText = (item.description || '').trim();
             return `
-          <tr>
+          <tr class="item-row" style="page-break-inside:avoid;">
             <td class="col-sr">${item.sr_no}</td>
             <td class="col-item">${escapeHtml(item.item_name)}</td>
-            <td class="col-desc">${escapeHtml(item.description || '')}</td>
             <td class="col-qty">${item.quantity}</td>
             <td class="col-rate">${formatAmount(rate, config.currency)}</td>
             <td class="col-tax">${taxPct}%</td>
             <td class="col-total">${formatAmount(lineTotal, config.currency)}</td>
-          </tr>`;
+          </tr>${descText ? `
+          <tr class="desc-row" style="page-break-inside:avoid;">
+            <td></td>
+            <td colspan="5" class="item-desc">${escapeHtml(descText)}</td>
+          </tr>` : `
+          <tr class="desc-row"><td colspan="6" style="padding:0;border-bottom:1px solid var(--border);"></td></tr>`}`;
           }).join('')}
         </tbody>
       </table>
