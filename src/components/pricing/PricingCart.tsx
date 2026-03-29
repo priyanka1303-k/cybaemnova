@@ -79,7 +79,7 @@ const PricingCart: React.FC<PricingCartProps> = ({
             </span>
           </div>
           {totals.savings > 0 && (
-            <div className="flex justify-between text-green-600 text-xs">
+            <div className="flex justify-between text-primary text-xs">
               <span>Annual savings</span>
               <span>-{formatPrice(totals.savings)}</span>
             </div>

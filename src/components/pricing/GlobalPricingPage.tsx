@@ -92,7 +92,7 @@ const GlobalPricingPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
                 {CORE_PLAN.features.slice(0, 8).map(f => (
                   <div key={f.label} className="flex items-center gap-2 text-sm">
-                    <Check className="h-3 w-3 text-green-500" />
+                    <Check className="h-3 w-3 text-primary" />
                     <span>{f.label}</span>
                   </div>
                 ))}

@@ -120,7 +120,7 @@ const CheckoutDialog: React.FC<CheckoutDialogProps> = ({
             <span>{formatPrice(totals.effectiveTotal)}{planType === 'yearly' ? '/yr' : '/mo'}</span>
           </div>
           {totals.savings > 0 && (
-            <p className="text-green-600 text-xs">You save {formatPrice(totals.savings)}/year</p>
+            <p className="text-primary text-xs">You save {formatPrice(totals.savings)}/year</p>
           )}
         </div>
 
