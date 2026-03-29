@@ -126,7 +126,7 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
-    margin-top: 14px;
+    margin: 16px 0;
     font-size: 9.5pt;
   }
   table.line-items th,
@@ -145,25 +145,40 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     text-align: left;
   }
   table.line-items th.col-sr { width: 6%; }
-  table.line-items th.col-item { width: 22%; }
-  table.line-items th.col-desc { width: 26%; }
-  table.line-items th.col-qty { width: 8%; text-align: center; }
-  table.line-items th.col-rate { width: 14%; text-align: right; }
-  table.line-items th.col-tax { width: 10%; text-align: right; }
-  table.line-items th.col-total { width: 14%; text-align: right; }
+  table.line-items th.col-item { width: 30%; }
+  table.line-items th.col-qty { width: 10%; text-align: center; }
+  table.line-items th.col-rate { width: 18%; text-align: right; }
+  table.line-items th.col-tax { width: 12%; text-align: right; }
+  table.line-items th.col-total { width: 24%; text-align: right; }
   table.line-items td.col-qty { text-align: center; }
   table.line-items td.col-rate,
   table.line-items td.col-tax,
   table.line-items td.col-total { text-align: right; }
   table.line-items td.col-total { font-weight: 600; }
   table.line-items td.col-item { font-weight: 500; }
-  table.line-items td.col-desc { color: var(--text-secondary); font-size: 9pt; }
-  table.line-items tbody tr {
-    border-bottom: 1px solid var(--border);
-    page-break-inside: avoid;
+  table.line-items tr.item-row {
+    border-bottom: none;
   }
-  table.line-items tbody tr:nth-child(even) { background: var(--bg-subtle); }
-  table.line-items tbody tr:nth-child(odd) { background: white; }
+  table.line-items tr.desc-row {
+    border-bottom: 1px solid var(--border);
+  }
+  table.line-items tr.desc-row td {
+    padding-top: 0;
+    padding-bottom: 10px;
+  }
+  table.line-items td.item-desc {
+    color: var(--text-secondary);
+    font-size: 8.5pt;
+    background: #f8f9fa;
+    border-radius: 4px;
+    padding: 6px 10px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    line-height: 1.4;
+  }
+  table.line-items tbody tr.item-row:nth-child(4n+1) { background: white; }
+  table.line-items tbody tr.item-row:nth-child(4n+3) { background: var(--bg-subtle); }
+  table.line-items tbody tr.desc-row { background: transparent; }
 
   /* ─── RICH CONTENT STYLING ─── */
   .rich-content h1,

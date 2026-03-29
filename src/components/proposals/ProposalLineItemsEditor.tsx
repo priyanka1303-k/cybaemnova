@@ -3,9 +3,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Trash2, GripVertical } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 
 export interface ProposalLineItem {
   sr_no: number;
@@ -93,56 +94,68 @@ const ProposalLineItemsEditor: React.FC<ProposalLineItemsEditorProps> = ({
           <TableHeader>
             <TableRow className="bg-muted/50">
               <TableHead className="w-8 text-xs">#</TableHead>
-              <TableHead className="text-xs" style={{ width: '22%' }}>Item Details</TableHead>
-              <TableHead className="text-xs" style={{ width: '22%' }}>Description</TableHead>
-              <TableHead className="text-xs text-right" style={{ width: '8%' }}>Qty</TableHead>
-              <TableHead className="text-xs text-right" style={{ width: '14%' }}>Rate</TableHead>
-              <TableHead className="text-xs text-right" style={{ width: '10%' }}>Tax %</TableHead>
-              <TableHead className="text-xs text-right" style={{ width: '16%' }}>Total</TableHead>
+              <TableHead className="text-xs" style={{ width: '28%' }}>Item Details</TableHead>
+              <TableHead className="text-xs text-right" style={{ width: '10%' }}>Qty</TableHead>
+              <TableHead className="text-xs text-right" style={{ width: '16%' }}>Rate</TableHead>
+              <TableHead className="text-xs text-right" style={{ width: '12%' }}>Tax %</TableHead>
+              <TableHead className="text-xs text-right" style={{ width: '18%' }}>Total</TableHead>
               <TableHead className="w-8"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {lineItems.map((item, index) => (
-              <TableRow key={index}>
-                <TableCell className="text-xs text-muted-foreground font-mono">{item.sr_no}</TableCell>
-                <TableCell>
-                  <Input className="h-7 text-xs" value={item.item_name} onChange={e => updateItem(index, 'item_name', e.target.value)} placeholder="Service / Item name" />
-                </TableCell>
-                <TableCell>
-                  <Input className="h-7 text-xs" value={item.description} onChange={e => updateItem(index, 'description', e.target.value)} placeholder="Details..." />
-                </TableCell>
-                <TableCell>
-                  <Input type="number" className="h-7 text-xs text-right" min={1} value={item.quantity} onChange={e => updateItem(index, 'quantity', parseInt(e.target.value) || 1)} />
-                </TableCell>
-                <TableCell>
-                  <Input type="number" className="h-7 text-xs text-right" min={0} value={item.rate} onChange={e => updateItem(index, 'rate', parseFloat(e.target.value) || 0)} />
-                </TableCell>
-                <TableCell>
-                  <Select value={String(item.tax_percent)} onValueChange={v => updateItem(index, 'tax_percent', Number(v))}>
-                    <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="0">0%</SelectItem>
-                      <SelectItem value="5">5%</SelectItem>
-                      <SelectItem value="12">12%</SelectItem>
-                      <SelectItem value="18">18%</SelectItem>
-                      <SelectItem value="28">28%</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </TableCell>
-                <TableCell className="text-xs text-right font-semibold tabular-nums">
-                  {formatAmount(item.total, symbol)}
-                </TableCell>
-                <TableCell>
-                  <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => removeItem(index)}>
-                    <Trash2 className="w-3 h-3 text-destructive" />
-                  </Button>
-                </TableCell>
-              </TableRow>
+              <React.Fragment key={index}>
+                {/* Row 1: Item details */}
+                <TableRow className="border-b-0">
+                  <TableCell className="text-xs text-muted-foreground font-mono pb-1">{item.sr_no}</TableCell>
+                  <TableCell className="pb-1">
+                    <Input className="h-7 text-xs" value={item.item_name} onChange={e => updateItem(index, 'item_name', e.target.value)} placeholder="Service / Item name" />
+                  </TableCell>
+                  <TableCell className="pb-1">
+                    <Input type="number" className="h-7 text-xs text-right" min={1} value={item.quantity} onChange={e => updateItem(index, 'quantity', parseInt(e.target.value) || 1)} />
+                  </TableCell>
+                  <TableCell className="pb-1">
+                    <Input type="number" className="h-7 text-xs text-right" min={0} value={item.rate} onChange={e => updateItem(index, 'rate', parseFloat(e.target.value) || 0)} />
+                  </TableCell>
+                  <TableCell className="pb-1">
+                    <Select value={String(item.tax_percent)} onValueChange={v => updateItem(index, 'tax_percent', Number(v))}>
+                      <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="0">0%</SelectItem>
+                        <SelectItem value="5">5%</SelectItem>
+                        <SelectItem value="12">12%</SelectItem>
+                        <SelectItem value="18">18%</SelectItem>
+                        <SelectItem value="28">28%</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </TableCell>
+                  <TableCell className="text-xs text-right font-semibold tabular-nums pb-1">
+                    {formatAmount(item.total, symbol)}
+                  </TableCell>
+                  <TableCell className="pb-1">
+                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => removeItem(index)}>
+                      <Trash2 className="w-3 h-3 text-destructive" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+                {/* Row 2: Description spanning full width */}
+                <TableRow className="border-b">
+                  <TableCell className="pt-0"></TableCell>
+                  <TableCell colSpan={6} className="pt-0 pb-2">
+                    <Textarea
+                      className="text-xs min-h-[36px] resize-none bg-muted/30"
+                      rows={1}
+                      value={item.description}
+                      onChange={e => updateItem(index, 'description', e.target.value)}
+                      placeholder="Item description (multi-line supported)..."
+                    />
+                  </TableCell>
+                </TableRow>
+              </React.Fragment>
             ))}
             {lineItems.length === 0 && (
               <TableRow>
-                <TableCell colSpan={8} className="text-center py-8 text-muted-foreground text-sm">
+                <TableCell colSpan={7} className="text-center py-8 text-muted-foreground text-sm">
                   No items added yet. Click "Add Item" to build your pricing table.
                 </TableCell>
               </TableRow>
