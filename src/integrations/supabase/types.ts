@@ -170,6 +170,68 @@ export type Database = {
         }
         Relationships: []
       }
+      active_sessions: {
+        Row: {
+          device_info: Json | null
+          expires_at: string | null
+          id: string
+          ip_address: string | null
+          is_active: boolean
+          last_active_at: string
+          location: string | null
+          session_token: string
+          started_at: string
+          tenant_id: string | null
+          terminated_at: string | null
+          terminated_by: string | null
+          termination_reason: string | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          device_info?: Json | null
+          expires_at?: string | null
+          id?: string
+          ip_address?: string | null
+          is_active?: boolean
+          last_active_at?: string
+          location?: string | null
+          session_token: string
+          started_at?: string
+          tenant_id?: string | null
+          terminated_at?: string | null
+          terminated_by?: string | null
+          termination_reason?: string | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          device_info?: Json | null
+          expires_at?: string | null
+          id?: string
+          ip_address?: string | null
+          is_active?: boolean
+          last_active_at?: string
+          location?: string | null
+          session_token?: string
+          started_at?: string
+          tenant_id?: string | null
+          terminated_at?: string | null
+          terminated_by?: string | null
+          termination_reason?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "active_sessions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       activity_logs: {
         Row: {
           action_type: string
@@ -7074,6 +7136,50 @@ export type Database = {
         }
         Relationships: []
       }
+      compliance_report_exports: {
+        Row: {
+          created_at: string
+          exported_by: string
+          file_path: string | null
+          filters: Json | null
+          format: string
+          id: string
+          record_count: number | null
+          report_type: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          exported_by: string
+          file_path?: string | null
+          filters?: Json | null
+          format?: string
+          id?: string
+          record_count?: number | null
+          report_type: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          exported_by?: string
+          file_path?: string | null
+          filters?: Json | null
+          format?: string
+          id?: string
+          record_count?: number | null
+          report_type?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compliance_report_exports_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       countries_master: {
         Row: {
           country_name: string
@@ -7759,6 +7865,50 @@ export type Database = {
           tenant_id?: string | null
         }
         Relationships: []
+      }
+      data_masking_rules: {
+        Row: {
+          created_at: string
+          entity_type: string
+          field_key: string
+          id: string
+          is_active: boolean
+          masking_type: string
+          roles_exempt: string[] | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          entity_type: string
+          field_key: string
+          id?: string
+          is_active?: boolean
+          masking_type?: string
+          roles_exempt?: string[] | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          entity_type?: string
+          field_key?: string
+          id?: string
+          is_active?: boolean
+          masking_type?: string
+          roles_exempt?: string[] | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "data_masking_rules_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       deal_bonus_applications: {
         Row: {
@@ -13370,6 +13520,53 @@ export type Database = {
             columns: ["invoice_owner_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ip_access_rules: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          expires_at: string | null
+          id: string
+          ip_address: string
+          is_active: boolean
+          rule_type: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          ip_address: string
+          is_active?: boolean
+          rule_type?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          ip_address?: string
+          is_active?: boolean
+          rule_type?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ip_access_rules_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
