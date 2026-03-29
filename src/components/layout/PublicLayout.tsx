@@ -5,6 +5,7 @@ import { Menu, X } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import LeadChatbot from '@/components/chatbot/LeadChatbot';
 import { motion, AnimatePresence } from 'framer-motion';
+import LanguageSelector from '@/components/i18n/LanguageSelector';
 
 const NAV_LINKS = [
   { label: 'Home', path: '/' },
@@ -96,6 +97,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 
             {/* Right actions */}
             <div className="hidden md:flex items-center gap-2.5">
+              <LanguageSelector compact />
               <Button
                 variant="ghost"
                 size="sm"
