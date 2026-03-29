@@ -11,6 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { CartItem } from '@/hooks/useCart';
 import { useTaxRules } from '@/hooks/useTaxRules';
+import PaymentMethodSelector from './PaymentMethodSelector';
 
 interface CheckoutDialogProps {
   open: boolean;
@@ -40,6 +41,7 @@ const CheckoutDialog: React.FC<CheckoutDialogProps> = ({
     companyName: '', companyDomain: '', adminName: '', adminEmail: '', password: '', taxId: '',
   });
   const [processing, setProcessing] = useState(false);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('');
 
   const taxInfo = calculateTax(totals.effectiveTotal, countryCode);
   const taxRule = getTaxForCountry(countryCode);
@@ -202,6 +204,12 @@ const CheckoutDialog: React.FC<CheckoutDialogProps> = ({
             </div>
           )}
         </div>
+
+        <PaymentMethodSelector
+          countryCode={countryCode}
+          selected={selectedPaymentMethod}
+          onSelect={setSelectedPaymentMethod}
+        />
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 p-3 rounded">
           <Shield className="h-4 w-4" />
