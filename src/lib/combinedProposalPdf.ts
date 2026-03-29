@@ -306,7 +306,14 @@ export const generateCombinedPdfHtml = (data: CombinedPdfData): string => {
     
     .section { padding: 40px 60px; page-break-inside: avoid; }
     .section-title { font-size: 22px; color: #1e40af; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #e5e7eb; }
-    .section-content { font-size: 14px; color: #374151; }
+    .section-content { font-size: 14px; color: #374151; line-height: 1.7; }
+    .section-content h1, .section-content h2, .section-content h3 { color: #1e3a5f; margin: 16px 0 8px; }
+    .section-content h1 { font-size: 19px; } .section-content h2 { font-size: 16px; } .section-content h3 { font-size: 14px; }
+    .section-content ul { list-style: disc; padding-left: 24px; margin: 8px 0; }
+    .section-content ol { list-style: decimal; padding-left: 24px; margin: 8px 0; }
+    .section-content li { margin-bottom: 4px; }
+    .section-content blockquote { border-left: 3px solid #93c5fd; padding: 8px 16px; margin: 12px 0; background: #f0f7ff; color: #1e3a5f; }
+    .section-content p { margin: 6px 0; }
     
     .toc { background: #f8fafc; }
     .toc-list { margin-top: 20px; }
