@@ -135,7 +135,7 @@ export const generateProposalHtml = (data: ProposalPdfData): string => {
     sections.push(`
       <div class="section">
         <h2 class="section-title">Why Choose Us</h2>
-        <div class="section-content">${data.whyUs.replace(/\n/g, '<br/>')}</div>
+        <div class="section-content">${data.whyUs}</div>
       </div>
     `);
   }
@@ -145,7 +145,7 @@ export const generateProposalHtml = (data: ProposalPdfData): string => {
     sections.push(`
       <div class="section">
         <h2 class="section-title">Terms & Next Steps</h2>
-        <div class="section-content">${data.termsAndNextSteps.replace(/\n/g, '<br/>')}</div>
+        <div class="section-content">${data.termsAndNextSteps}</div>
       </div>
     `);
   }

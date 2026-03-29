@@ -218,7 +218,7 @@ export const generateCombinedPdfHtml = (data: CombinedPdfData): string => {
     sections.push(`
       <div class="section">
         <h2 class="section-title">6. Why Choose ${data.companyName || 'Us'}</h2>
-        <div class="section-content">${data.whyUs.replace(/\n/g, '<br/>')}</div>
+        <div class="section-content">${data.whyUs}</div>
       </div>
     `);
   }
@@ -228,7 +228,7 @@ export const generateCombinedPdfHtml = (data: CombinedPdfData): string => {
     sections.push(`
       <div class="section terms">
         <h2 class="section-title">7. Terms & Conditions</h2>
-        <div class="section-content">${(data.termsConditions || data.termsAndNextSteps || '').replace(/\n/g, '<br/>')}</div>
+        <div class="section-content">${data.termsConditions || data.termsAndNextSteps || ''}</div>
       </div>
     `);
   }

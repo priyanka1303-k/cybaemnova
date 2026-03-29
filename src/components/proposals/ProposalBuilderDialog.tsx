@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Loader2, FileText, Sparkles, Download, Send, Eye } from 'lucide-react';
+import RichTextEditor from '@/components/proposals/RichTextEditor';
 import { useProposals, useProposalTemplates, CreateProposalData, type ProposalLineItem } from '@/hooks/useProposals';
 import { HardwareLineItemsEditor, calculateLineItemTotals } from '@/components/proposals/HardwareLineItemsEditor';
 import { useAIRouter } from '@/hooks/useAIRouter';
@@ -481,11 +482,11 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
 
               <div className="space-y-2">
                 <Label>Commercials Summary</Label>
-                <Textarea
-                  value={commercialsSummary}
-                  onChange={(e) => setCommercialsSummary(e.target.value)}
+                <RichTextEditor
+                  content={commercialsSummary}
+                  onChange={setCommercialsSummary}
                   placeholder="Payment terms, milestones, additional notes..."
-                  rows={4}
+                  minHeight="100px"
                 />
               </div>
             </TabsContent>
@@ -494,11 +495,11 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
             <TabsContent value="terms" className="space-y-4">
               <div className="space-y-2">
                 <Label>Terms & Next Steps</Label>
-                <Textarea
-                  value={termsAndNextSteps}
-                  onChange={(e) => setTermsAndNextSteps(e.target.value)}
+                <RichTextEditor
+                  content={termsAndNextSteps}
+                  onChange={setTermsAndNextSteps}
                   placeholder="Acceptance terms, next steps, contact details..."
-                  rows={6}
+                  minHeight="150px"
                 />
               </div>
             </TabsContent>
