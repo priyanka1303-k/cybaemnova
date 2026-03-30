@@ -2,15 +2,45 @@ import { useCallback } from 'react';
 import { useTenant } from '@/contexts/TenantContext';
 import { useSubscriptionEnforcement } from './useSubscriptionEnforcement';
 import { useToast } from './use-toast';
+import { supabase } from '@/integrations/supabase/client';
 
 /**
  * Hook that provides limit enforcement for various actions.
  * Blocks actions and shows toast when limits are exceeded.
+ * Auto-logs usage alerts at 75% and 90% thresholds.
  */
 export const useUsageLimits = () => {
   const { tenant, isLocked, isReadOnly } = useTenant();
   const { checkUsageLimit, checkUserLimit, canWrite, recordUsage } = useSubscriptionEnforcement();
   const { toast } = useToast();
+
+  /** Log a usage alert when threshold is crossed */
+  const logUsageAlert = useCallback(async (featureKey: string, current: number, limit: number, percent: number) => {
+    if (!tenant) return;
+    const alertType = percent >= 90 ? 'critical' : 'warning';
+    const thresholdPercent = percent >= 90 ? 90 : 75;
+
+    // Only log if we haven't already logged this threshold level
+    const { data: existing } = await supabase
+      .from('usage_limit_alerts')
+      .select('id')
+      .eq('tenant_id', tenant.id)
+      .eq('feature_key', featureKey)
+      .eq('threshold_percent', thresholdPercent)
+      .eq('acknowledged', false)
+      .maybeSingle();
+
+    if (!existing) {
+      await supabase.from('usage_limit_alerts').insert({
+        tenant_id: tenant.id,
+        feature_key: featureKey,
+        alert_type: alertType,
+        threshold_percent: thresholdPercent,
+        current_usage: current,
+        limit_value: limit,
+      } as any);
+    }
+  }, [tenant]);
 
   /** Check if an action is allowed. Returns true if allowed, false + shows toast if blocked. */
   const enforceLimit = useCallback(async (featureKey: string, actionLabel?: string): Promise<boolean> => {
@@ -44,11 +74,23 @@ export const useUsageLimits = () => {
         description: `You've reached the ${actionLabel || featureKey} limit (${result.current}/${result.limit}). Please upgrade your plan.`,
         variant: 'destructive',
       });
+      // Log critical alert
+      if (result.limit) {
+        await logUsageAlert(featureKey, result.current, result.limit, 100);
+      }
       return false;
     }
 
+    // Log warning alerts at thresholds
+    if (result.limit) {
+      const percent = Math.round((result.current / result.limit) * 100);
+      if (percent >= 75) {
+        await logUsageAlert(featureKey, result.current, result.limit, percent);
+      }
+    }
+
     return true;
-  }, [tenant, isLocked, isReadOnly, canWrite, checkUsageLimit, toast]);
+  }, [tenant, isLocked, isReadOnly, canWrite, checkUsageLimit, toast, logUsageAlert]);
 
   /** Check user creation limit */
   const enforceUserLimit = useCallback(async (): Promise<boolean> => {

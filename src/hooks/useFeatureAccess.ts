@@ -3,6 +3,7 @@ import { useTenant } from '@/contexts/TenantContext';
 import { supabase } from '@/integrations/supabase/client';
 import { ADDON_DEFINITIONS, ALL_ADDON_KEYS } from '@/lib/addonDefinitions';
 import { usePlanFeatures } from './usePlanFeatures';
+import { useFeatureTrials } from './useFeatureTrials';
 
 interface TenantAddon {
   addon_key: string;
@@ -14,6 +15,7 @@ interface TenantAddon {
 export const useFeatureAccess = () => {
   const { tenant, isTrial } = useTenant();
   const { hasFeature: planHasFeature, hasModuleAccess: planHasModule } = usePlanFeatures();
+  const { hasActiveTrial, hasAddonTrial } = useFeatureTrials();
   const [addons, setAddons] = useState<TenantAddon[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -53,8 +55,13 @@ export const useFeatureAccess = () => {
 
     // DB-driven: check if addon is explicitly enabled for this tenant
     const addon = addons.find(a => a.addon_key === addonKey);
-    return addon?.is_enabled ?? false;
-  }, [tenant, isTrial, addons]);
+    if (addon?.is_enabled) return true;
+
+    // Check if there's an active feature trial for this addon
+    if (hasAddonTrial(addonKey)) return true;
+
+    return false;
+  }, [tenant, isTrial, addons, hasAddonTrial]);
 
   /** Check if a module key is accessible - DB-driven first, then addon fallback */
   const hasModuleAccess = useCallback((moduleKey: string): boolean => {

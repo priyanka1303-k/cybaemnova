@@ -10411,6 +10411,59 @@ export type Database = {
         }
         Relationships: []
       }
+      feature_trials: {
+        Row: {
+          addon_key: string | null
+          converted_at: string | null
+          converted_to_paid: boolean | null
+          created_at: string
+          expires_at: string
+          feature_key: string
+          id: string
+          is_active: boolean
+          started_at: string
+          started_by: string | null
+          tenant_id: string
+          trial_duration_days: number
+        }
+        Insert: {
+          addon_key?: string | null
+          converted_at?: string | null
+          converted_to_paid?: boolean | null
+          created_at?: string
+          expires_at: string
+          feature_key: string
+          id?: string
+          is_active?: boolean
+          started_at?: string
+          started_by?: string | null
+          tenant_id: string
+          trial_duration_days?: number
+        }
+        Update: {
+          addon_key?: string | null
+          converted_at?: string | null
+          converted_to_paid?: boolean | null
+          created_at?: string
+          expires_at?: string
+          feature_key?: string
+          id?: string
+          is_active?: boolean
+          started_at?: string
+          started_by?: string | null
+          tenant_id?: string
+          trial_duration_days?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feature_trials_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feature_usage_logs: {
         Row: {
           feature_key: string
@@ -26033,6 +26086,56 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      usage_limit_alerts: {
+        Row: {
+          acknowledged: boolean | null
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          alert_type: string
+          created_at: string
+          current_usage: number
+          feature_key: string
+          id: string
+          limit_value: number
+          tenant_id: string
+          threshold_percent: number
+        }
+        Insert: {
+          acknowledged?: boolean | null
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type?: string
+          created_at?: string
+          current_usage?: number
+          feature_key: string
+          id?: string
+          limit_value: number
+          tenant_id: string
+          threshold_percent: number
+        }
+        Update: {
+          acknowledged?: boolean | null
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type?: string
+          created_at?: string
+          current_usage?: number
+          feature_key?: string
+          id?: string
+          limit_value?: number
+          tenant_id?: string
+          threshold_percent?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usage_limit_alerts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_badges: {
         Row: {

@@ -16,6 +16,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import UsageAnalyticsSection from '@/components/billing/UsageAnalyticsSection';
 import UpgradeDowngradeSection from '@/components/billing/UpgradeDowngradeSection';
 import PaymentHistorySection from '@/components/billing/PaymentHistorySection';
+import UsageLimitsDashboard from '@/components/saas/UsageLimitsDashboard';
 
 const Billing: React.FC = () => {
   const { tenant, subscription, isTrial, trialDaysLeft, isOwner, refreshTenant, loading: tenantLoading } = useTenant();
@@ -218,7 +219,10 @@ const Billing: React.FC = () => {
           </TabsList>
 
           <TabsContent value="usage">
-            <UsageAnalyticsSection />
+            <div className="space-y-6">
+              <UsageLimitsDashboard />
+              <UsageAnalyticsSection />
+            </div>
           </TabsContent>
 
           <TabsContent value="plans">
