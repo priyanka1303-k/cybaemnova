@@ -215,6 +215,7 @@ const defaultNavByRole: Record<string, string[]> = {
 };
 
 const Sidebar: React.FC = () => {
+  const { t } = useTranslation();
   const location = useLocation();
   const { role, roles: authRoles, signOut, user } = useAuth();
   const { roles, moduleAccess, hasModuleAccess, isLoading } = useAccessControl();
@@ -223,6 +224,60 @@ const Sidebar: React.FC = () => {
   const isMobile = useIsMobile();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+
+  // Translation map for nav labels
+  const tLabel = (label: string): string => {
+    const map: Record<string, string> = {
+      'Sales': t('sidebar.sales'),
+      'Marketing': t('sidebar.marketing'),
+      'Delivery': t('sidebar.delivery'),
+      'Purchase': 'Purchase',
+      'IT & Assets': t('sidebar.itOperations'),
+      'HR & People': t('sidebar.hr'),
+      'My Tasks': t('sidebar.tasks'),
+      'Time Tracker': t('sidebar.timeTracking'),
+      'Intelligence': 'Intelligence',
+      'Administration': 'Administration',
+      'Prospects Hub': t('sidebar.prospectsHub'),
+      'Calling Tracker': t('sidebar.callingTracker'),
+      'Leads': t('sidebar.leads'),
+      'Deals': t('sidebar.deals'),
+      'Clients': t('sidebar.clients'),
+      'Sales Tasks': t('sidebar.salesTasks'),
+      'Quotation Workflow': t('sidebar.quotationWorkflow'),
+      'Sales Forecasting': t('sidebar.salesForecasting'),
+      'Proposal Builder': t('sidebar.proposalBuilder'),
+      'Drip Sequences': t('sidebar.dripSequences'),
+      'Documentation': t('sidebar.documentation'),
+      'Leaderboard': t('sidebar.leaderboard'),
+      'Incentives': t('sidebar.incentives'),
+      'Dashboard': t('nav.dashboard'),
+      'Campaigns': t('sidebar.campaigns'),
+      'Marketing Leads': t('sidebar.marketingLeads'),
+      'Lead Scoring': t('sidebar.leadScoring'),
+      'Lead Nurturing': t('sidebar.leadNurturing'),
+      'Lead Sources': t('sidebar.leadSources'),
+      'Tasks': t('sidebar.tasks'),
+      'Time Tracking': t('sidebar.timeTracking'),
+      'Analytics': t('sidebar.analytics'),
+      'Reports': t('sidebar.reports'),
+      'Delivery Hub': t('sidebar.deliveryManagement'),
+      'Projects': t('sidebar.projects'),
+      'Delivery SLA': t('sidebar.delivery') + ' SLA',
+      'Documents': t('sidebar.documentation'),
+      'My Profile': t('sidebar.myProfile'),
+      'Sign Out': t('auth.signOut'),
+      'Profile': t('nav.profile'),
+      'Notifications': t('sidebar.notifications'),
+      'Team Directory': t('sidebar.teamDirectory'),
+      'Branches': t('sidebar.branches'),
+      'Integrations': t('sidebar.integrations'),
+      'Settings': t('nav.settings'),
+      'Billing': t('sidebar.billing'),
+      'Support': t('sidebar.support'),
+    };
+    return map[label] || label;
+  };
 
   const isActive = (path: string) => location.pathname === path || (path !== '/hr' && location.pathname.startsWith(path + '/')) || (path.startsWith('/hr') && location.pathname === path);
 
