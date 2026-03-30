@@ -41,6 +41,7 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({
   const navigate = useNavigate();
   const { startTrial, hasActiveTrial } = useFeatureTrials();
   const { tenant } = useTenant();
+  const { plans } = useDynamicPlans();
   const { toast } = useToast();
   const [startingTrial, setStartingTrial] = useState(false);
 
@@ -113,44 +114,42 @@ const UpgradeModal: React.FC<UpgradeModalProps> = ({
           </Card>
         )}
 
-        {/* Plan comparison (when no addon) */}
+        {/* Plan comparison from DB (when no addon) */}
         {!addon && (
           <div className="grid gap-2">
-            {PLAN_TIERS.filter(p => {
-              const order = { starter: 0, growth: 1, enterprise: 2 };
-              return (order[p.key as keyof typeof order] ?? 0) >= (order[currentPlan as keyof typeof order] ?? 0);
-            }).map((plan) => {
-              const isCurrent = plan.key === currentPlan;
-              const isRequired = plan.key === requiredPlan;
-              const Icon = plan.icon;
+            {plans
+              .filter(p => p.display_order >= (plans.find(cp => cp.plan_key === currentPlan)?.display_order ?? 0))
+              .map((plan) => {
+                const isCurrent = plan.plan_key === currentPlan;
+                const isRequired = plan.plan_key === requiredPlan;
+                const icon = planIcons[plan.plan_key] || <Zap className="h-5 w-5" />;
 
-              return (
-                <Card
-                  key={plan.key}
-                  className={`transition-colors ${isRequired ? 'border-primary bg-primary/5' : ''} ${isCurrent ? 'opacity-60' : ''}`}
-                >
-                  <CardContent className="flex items-center justify-between py-3 px-4">
-                    <div className="flex items-center gap-3">
-                      <Icon className={`h-5 w-5 ${plan.color}`} />
-                      <div>
-                        <span className="text-sm font-medium">{plan.name}</span>
-                        {isCurrent && (
-                          <Badge variant="secondary" className="ml-2 text-[10px]">Current</Badge>
-                        )}
-                        {isRequired && !isCurrent && (
-                          <Badge className="ml-2 text-[10px] bg-primary text-primary-foreground">Required</Badge>
-                        )}
+                return (
+                  <Card
+                    key={plan.id}
+                    className={`transition-colors ${isRequired ? 'border-primary bg-primary/5' : ''} ${isCurrent ? 'opacity-60' : ''}`}
+                  >
+                    <CardContent className="flex items-center justify-between py-3 px-4">
+                      <div className="flex items-center gap-3">
+                        {icon}
+                        <div>
+                          <span className="text-sm font-medium">{plan.plan_name}</span>
+                          {isCurrent && (
+                            <Badge variant="secondary" className="ml-2 text-[10px]">Current</Badge>
+                          )}
+                          {isRequired && !isCurrent && (
+                            <Badge className="ml-2 text-[10px] bg-primary text-primary-foreground">Required</Badge>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {plan.highlights.slice(0, 2).map((h, i) => (
-                        <Badge key={i} variant="outline" className="text-[10px] hidden sm:inline-flex">{h}</Badge>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                      <div className="text-right text-xs text-muted-foreground">
+                        <span className="font-medium">₹{plan.monthly_price_per_user.toLocaleString()}</span>/user/mo
+                        <br />Up to {plan.max_users} users
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
           </div>
         )}
 
