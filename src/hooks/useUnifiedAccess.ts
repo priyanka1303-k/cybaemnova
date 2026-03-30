@@ -217,5 +217,7 @@ export const useUnifiedAccess = () => {
     // Passthrough for backward compat
     canWrite,
     getSubscriptionStatus,
+    hasAddon,
+    hasPlanModuleAccess,
   };
 };
