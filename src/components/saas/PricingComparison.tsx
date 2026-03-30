@@ -4,10 +4,11 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
-import { Check, X, Sparkles, Calculator, Percent } from 'lucide-react';
-import { CORE_PLAN, ADDON_DEFINITIONS, calculateMonthlyTotal, calculateYearlyTotal, YEARLY_DISCOUNT_PERCENT } from '@/lib/addonDefinitions';
+import { Check, X, Sparkles, Calculator, Percent, Loader2, Zap, Crown, Rocket } from 'lucide-react';
+import { ADDON_DEFINITIONS, calculateMonthlyTotal, calculateYearlyTotal, YEARLY_DISCOUNT_PERCENT } from '@/lib/addonDefinitions';
 import { useTenant } from '@/contexts/TenantContext';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { useDynamicPlans } from '@/hooks/useDynamicPlans';
 import { useToast } from '@/hooks/use-toast';
 
 interface PricingComparisonProps {
@@ -15,9 +16,16 @@ interface PricingComparisonProps {
   billingCycle?: 'monthly' | 'yearly';
 }
 
+const planIcons: Record<string, React.ReactNode> = {
+  starter: <Zap className="h-5 w-5 text-blue-500" />,
+  growth: <Rocket className="h-5 w-5 text-purple-500" />,
+  enterprise: <Crown className="h-5 w-5 text-amber-500" />,
+};
+
 const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUserCount, billingCycle = 'monthly' }) => {
   const { tenant, isOwner, isTrial } = useTenant();
   const { enabledAddonKeys, toggleAddon } = useFeatureAccess();
+  const { plansWithFeatures, features, loading: plansLoading } = useDynamicPlans();
   const { toast } = useToast();
 
   const [selectedAddons, setSelectedAddons] = useState<Set<string>>(new Set(enabledAddonKeys));
@@ -45,6 +53,17 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUs
     }
   };
 
+  if (plansLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  // Get unique feature categories for comparison
+  const categories = [...new Set(features.map(f => f.category))];
+
   return (
     <div className="space-y-6">
       {/* Price Calculator Summary */}
@@ -62,7 +81,7 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUs
                   <span className="text-sm font-normal text-muted-foreground">{isYearly ? '/yr' : '/mo'}</span>
                 </p>
                 {isYearly && (
-                  <p className="text-xs text-[hsl(var(--success))] font-medium flex items-center gap-1 mt-0.5">
+                  <p className="text-xs text-primary font-medium flex items-center gap-1 mt-0.5">
                     <Percent className="h-3 w-3" /> Save ₹{yearly.discount.toLocaleString()}/yr ({YEARLY_DISCOUNT_PERCENT}% off)
                   </p>
                 )}
@@ -86,36 +105,72 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUs
         </CardContent>
       </Card>
 
-      {/* Core Plan */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>{CORE_PLAN.name}</CardTitle>
-              <CardDescription>{CORE_PLAN.description}</CardDescription>
-            </div>
-            <div className="text-right">
-              <p className="text-2xl font-bold">₹{CORE_PLAN.pricePerUser.toLocaleString()}</p>
-              <p className="text-xs text-muted-foreground">/ user / month</p>
-              <Badge variant="default" className="mt-1">Included</Badge>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            {CORE_PLAN.features.map((f, i) => (
-              <div key={i} className="flex items-center gap-2 text-sm">
-                <Check className="h-4 w-4 text-[hsl(var(--success))] shrink-0" />
-                <span>{f.label}</span>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      {/* Plans from DB (SSOT) */}
+      {plansWithFeatures.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Plan Comparison</CardTitle>
+            <CardDescription>Features included in each plan — synced from admin configuration</CardDescription>
+          </CardHeader>
+          <CardContent className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b">
+                  <th className="text-left py-2 px-3 font-medium">Feature</th>
+                  {plansWithFeatures.map(plan => (
+                    <th key={plan.id} className="text-center py-2 px-3 font-medium">
+                      <div className="flex items-center justify-center gap-1.5">
+                        {planIcons[plan.plan_key]}
+                        <span>{plan.plan_name}</span>
+                      </div>
+                      <div className="text-xs font-normal text-muted-foreground mt-0.5">
+                        ₹{plan.monthly_price_per_user.toLocaleString()}/user/mo
+                      </div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {categories.map(category => (
+                  <React.Fragment key={category}>
+                    <tr>
+                      <td colSpan={plansWithFeatures.length + 1} className="py-2 px-3">
+                        <span className="text-xs font-bold uppercase text-muted-foreground tracking-wider">
+                          {category}
+                        </span>
+                      </td>
+                    </tr>
+                    {features
+                      .filter(f => f.category === category)
+                      .map(feature => (
+                        <tr key={feature.id} className="border-b last:border-0">
+                          <td className="py-1.5 px-3 text-sm">{feature.feature_name}</td>
+                          {plansWithFeatures.map(plan => {
+                            const pf = plan.features.find(f => f.id === feature.id);
+                            const enabled = pf?.is_enabled || feature.is_core_feature;
+                            return (
+                              <td key={plan.id} className="py-1.5 px-3 text-center">
+                                {enabled ? (
+                                  <Check className="h-4 w-4 text-primary mx-auto" />
+                                ) : (
+                                  <X className="h-4 w-4 text-muted-foreground/30 mx-auto" />
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                  </React.Fragment>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+      )}
 
       <Separator />
 
-      {/* Add-ons */}
+      {/* Add-ons (separate from plans) */}
       <div>
         <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
           <Sparkles className="h-5 w-5" /> Add-Ons
@@ -143,7 +198,7 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUs
                     {addon.features.map((f, i) => (
                       <div key={i} className="flex items-center gap-2 text-xs">
                         {f.included ? (
-                          <Check className="h-3.5 w-3.5 text-[hsl(var(--success))] shrink-0" />
+                          <Check className="h-3.5 w-3.5 text-primary shrink-0" />
                         ) : (
                           <X className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                         )}
@@ -168,60 +223,6 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({ userCount: propUs
           })}
         </div>
       </div>
-
-      {/* Comparison Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Feature Comparison</CardTitle>
-          <CardDescription>See what's included in each plan and add-on</CardDescription>
-        </CardHeader>
-        <CardContent className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b">
-                <th className="text-left py-2 px-3 font-medium">Plan / Add-on</th>
-                <th className="text-right py-2 px-3 font-medium">Price / User / Mo</th>
-                <th className="text-center py-2 px-3 font-medium">Status</th>
-                <th className="text-center py-2 px-3 font-medium">Features</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-b bg-muted/30">
-                <td className="py-2 px-3 font-medium">{CORE_PLAN.name}</td>
-                <td className="py-2 px-3 text-right">₹{CORE_PLAN.pricePerUser.toLocaleString()}</td>
-                <td className="py-2 px-3 text-center"><Badge variant="default">Included</Badge></td>
-                <td className="py-2 px-3 text-center">{CORE_PLAN.features.length} features</td>
-              </tr>
-              {ADDON_DEFINITIONS.map(addon => (
-                <tr key={addon.key} className="border-b">
-                  <td className="py-2 px-3">{addon.name}</td>
-                  <td className="py-2 px-3 text-right">₹{addon.pricePerUser.toLocaleString()}</td>
-                  <td className="py-2 px-3 text-center">
-                    {selectedAddons.has(addon.key) ? <Badge variant="default">Active</Badge> : <Badge variant="secondary">Inactive</Badge>}
-                  </td>
-                  <td className="py-2 px-3 text-center">{addon.features.length} features</td>
-                </tr>
-              ))}
-              <tr className="bg-primary/5 font-bold">
-                <td className="py-3 px-3">Total per user / mo</td>
-                <td className="py-3 px-3 text-right">
-                  ₹{(CORE_PLAN.pricePerUser + Array.from(selectedAddons).reduce((s, k) => {
-                    const a = ADDON_DEFINITIONS.find(d => d.key === k);
-                    return s + (a?.pricePerUser || 0);
-                  }, 0)).toLocaleString()}
-                </td>
-                <td className="py-3 px-3 text-center">{1 + selectedAddons.size} active</td>
-                <td className="py-3 px-3 text-center">
-                  {CORE_PLAN.features.length + Array.from(selectedAddons).reduce((s, k) => {
-                    const a = ADDON_DEFINITIONS.find(d => d.key === k);
-                    return s + (a?.features.length || 0);
-                  }, 0)} features
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
     </div>
   );
 };
