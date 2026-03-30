@@ -274,6 +274,63 @@ export type Database = {
         }
         Relationships: []
       }
+      addons_master: {
+        Row: {
+          addon_key: string
+          addon_name: string
+          category: string
+          created_at: string
+          currency: string
+          description: string | null
+          display_order: number
+          features: Json
+          icon: string | null
+          id: string
+          is_active: boolean
+          module_keys: string[]
+          price_per_user: number
+          sidebar_groups: string[]
+          trial_included: boolean
+          updated_at: string
+        }
+        Insert: {
+          addon_key: string
+          addon_name: string
+          category?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          display_order?: number
+          features?: Json
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          module_keys?: string[]
+          price_per_user?: number
+          sidebar_groups?: string[]
+          trial_included?: boolean
+          updated_at?: string
+        }
+        Update: {
+          addon_key?: string
+          addon_name?: string
+          category?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          display_order?: number
+          features?: Json
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          module_keys?: string[]
+          price_per_user?: number
+          sidebar_groups?: string[]
+          trial_included?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       affiliate_payouts: {
         Row: {
           affiliate_id: string
