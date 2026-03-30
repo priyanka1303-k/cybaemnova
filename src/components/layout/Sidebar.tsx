@@ -294,46 +294,54 @@ const Sidebar: React.FC = () => {
   const isITRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'support_itsm');
 
   const isItemVisible = (item: NavItem): boolean => {
+    // Admins see everything
     if (hasAnyRole('admin', 'tenant_admin', 'founder')) return true;
+
+    // While access control data is still loading, show all items to prevent flash-hiding
+    if (isLoading) return true;
 
     // Lead partner: strict whitelist — check BEFORE general sales role
     if (hasAnyRole('lead_partner') && !hasAnyRole('admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'branch_manager')) {
       return ['/dashboard', '/leads', '/prospect-intelligence', '/calling', '/my-tasks', '/my-time-tracker'].includes(item.path);
     }
 
+    // Department-specific module gates
     if (item.moduleKey === 'hr') return isHRRole;
     if (item.moduleKey === 'purchase') return isPurchaseRole;
     if (item.moduleKey === 'marketing') return isMarketingRole;
     if (item.moduleKey === 'it_assets') return isITRole;
+
     // Intelligence module restrictions
     if (item.moduleKey === 'reports') return hasAnyRole('admin', 'tenant_admin', 'founder');
     if (item.moduleKey === 'board_dashboard') return hasAnyRole('admin', 'tenant_admin', 'founder');
     if (item.path === '/ai-research') return !aiAccessLoading && hasAIResearchAccess();
     if (item.path === '/ai-prospects') return !aiAccessLoading && hasAIProspectingAccess();
-    // Sales module keys - restrict to sales roles
+
+    // Sales module keys - restrict to sales roles + finance/support cross-access
     if (['leads', 'deals', 'calling_tracker', 'targets', 'incentives', 'clients'].includes(item.moduleKey || '')) {
-      // Finance roles can see clients and closures
       if ((item.moduleKey === 'clients' || item.moduleKey === 'deals') && hasAnyRole('finance', 'finance_manager', 'accounts_executive')) return true;
-      // Support can see clients
       if (item.moduleKey === 'clients' && hasAnyRole('support_itsm', 'project_manager')) return true;
       return isSalesRole;
     }
     if (item.path === '/clients' && !hasAnyRole('finance', 'finance_manager', 'accounts_executive', 'support_itsm', 'project_manager', 'digital_marketing', 'marketing_manager')) return false;
+
+    // Plan-level module access (addon/subscription check)
     if (item.moduleKey && hasPlanModuleAccess(item.moduleKey)) return true;
-    if (isLoading || !roles.length || !moduleAccess.length) {
-      const allUserRoles = authRoles.length > 0 ? authRoles : (role ? [role] : ['sales_executive']);
-      const mergedPaths = new Set<string>();
-      allUserRoles.forEach(r => {
-        const paths = defaultNavByRole[r] || [];
-        paths.forEach(p => mergedPaths.add(p));
-      });
-      if (mergedPaths.size === 0) {
-        (defaultNavByRole[role || 'sales_executive'] || defaultNavByRole.sales_executive).forEach(p => mergedPaths.add(p));
-      }
-      return mergedPaths.has(item.path);
-    }
-    if (item.moduleKey) return hasModuleAccess(item.moduleKey);
-    return true;
+
+    // RBAC module access from role_module_access table
+    if (item.moduleKey && hasModuleAccess(item.moduleKey)) return true;
+
+    // Fallback: items without a moduleKey (e.g. profile, tasks) are visible
+    if (!item.moduleKey) return true;
+
+    // If no rule matched, fall back to defaultNavByRole as last resort
+    const allUserRoles = authRoles.length > 0 ? authRoles : (role ? [role] : ['sales_executive']);
+    const mergedPaths = new Set<string>();
+    allUserRoles.forEach(r => {
+      const paths = defaultNavByRole[r] || [];
+      paths.forEach(p => mergedPaths.add(p));
+    });
+    return mergedPaths.has(item.path);
   };
 
   const getGroupsWithActiveRoute = () => {
