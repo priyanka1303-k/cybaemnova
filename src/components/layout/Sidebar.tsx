@@ -308,12 +308,7 @@ const Sidebar: React.FC = () => {
       return ['/dashboard', '/leads', '/prospect-intelligence', '/calling', '/my-tasks', '/my-time-tracker'].includes(item.path);
     }
 
-    // --- Check plan-level and RBAC access FIRST (before department gates) ---
-    // If the plan grants access OR RBAC grants access, always show
-    if (hasPlanModuleAccess(item.moduleKey)) return true;
-    if (hasModuleAccess(item.moduleKey)) return true;
-
-    // --- Department-specific gates (only block if plan/RBAC didn't already allow) ---
+    // --- Department-specific gates FIRST (these are role-restricted regardless of plan) ---
     if (item.moduleKey === 'hr') return isHRRole;
     if (item.moduleKey === 'purchase') return isPurchaseRole;
     if (item.moduleKey === 'marketing') return isMarketingRole;
@@ -336,6 +331,10 @@ const Sidebar: React.FC = () => {
     if (item.moduleKey === 'delivery') {
       return hasAnyRole('delivery_executive', 'delivery_manager', 'project_manager', 'sales_manager', 'branch_manager');
     }
+
+    // --- For addon/premium modules, check plan-level and RBAC access ---
+    if (hasPlanModuleAccess(item.moduleKey)) return true;
+    if (hasModuleAccess(item.moduleKey)) return true;
 
     // Fallback: use defaultNavByRole as last resort
     const allUserRoles = authRoles.length > 0 ? authRoles : (role ? [role] : ['sales_executive']);
