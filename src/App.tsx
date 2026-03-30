@@ -69,6 +69,7 @@ const SASystemAudit = lazy(() => import("./pages/super-admin/SASystemAudit"));
 const SATenantAdmins = lazy(() => import("./pages/super-admin/SATenantAdmins"));
 const SAAuditLogs = lazy(() => import("./pages/super-admin/SAAuditLogs"));
 const SAAffiliateManager = lazy(() => import("./pages/super-admin/SAAffiliateManager"));
+const SAAddonManager = lazy(() => import("./pages/super-admin/SAAddonManager"));
 const AffiliateDashboard = lazy(() => import("./pages/AffiliateDashboard"));
 const TenantSubscriptionDashboard = lazy(() => import("./pages/TenantSubscriptionDashboard"));
 const ClientLogin = lazy(() => import("./pages/client/ClientLogin"));
@@ -227,6 +228,7 @@ const App = () => (
                     <Route path="/super-admin/affiliates" element={<ProtectedRoute path="/super-admin/affiliates" requiredRoles={['super_admin']}><SAAffiliateManager /></ProtectedRoute>} />
                     <Route path="/super-admin/plans" element={<ProtectedRoute path="/super-admin/plans" requiredRoles={['super_admin']}><SAPlansManager /></ProtectedRoute>} />
                     <Route path="/super-admin/modules" element={<ProtectedRoute path="/super-admin/modules" requiredRoles={['super_admin']}><SAModuleManager /></ProtectedRoute>} />
+                    <Route path="/super-admin/addons" element={<ProtectedRoute path="/super-admin/addons" requiredRoles={['super_admin']}><SAAddonManager /></ProtectedRoute>} />
                     <Route path="/system-health" element={<ProtectedRoute path="/system-health" requiredRoles={['super_admin', 'admin']}><SystemHealth /></ProtectedRoute>} />
                     <Route path="/go-live" element={<ProtectedRoute path="/go-live" requiredRoles={['super_admin', 'admin']}><GoLiveChecklist /></ProtectedRoute>} />
 

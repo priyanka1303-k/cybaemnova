@@ -23,6 +23,7 @@ const SuperAdminSidebar: React.FC = () => {
     { path: '/super-admin/subscriptions', label: 'Subscriptions', icon: CreditCard },
     { path: '/super-admin/plans', label: 'Plans & Features', icon: LayoutGrid },
     { path: '/super-admin/modules', label: 'Module Manager', icon: LayoutGrid },
+    { path: '/super-admin/addons', label: 'Addon Manager', icon: LayoutGrid },
     { path: '/super-admin/pricing', label: 'Pricing Config', icon: BarChart3 },
     { path: '/super-admin/country-pricing', label: 'Country Pricing', icon: Globe },
     { path: '/super-admin/tax-rules', label: 'Tax Rules', icon: Receipt },
