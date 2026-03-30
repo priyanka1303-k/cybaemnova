@@ -6,20 +6,22 @@ import { Logo } from '@/components/brand/Logo';
 import LeadChatbot from '@/components/chatbot/LeadChatbot';
 import { motion, AnimatePresence } from 'framer-motion';
 import LanguageSelector from '@/components/i18n/LanguageSelector';
-
-const NAV_LINKS = [
-  { label: 'Home', path: '/' },
-  { label: 'Product', path: '/product' },
-  { label: 'Features', path: '/features' },
-  { label: 'Pricing', path: '/pricing' },
-  { label: 'About', path: '/about' },
-  { label: 'Contact', path: '/contact' },
-];
+import { useTranslation } from 'react-i18next';
 
 const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  const NAV_LINKS = [
+    { labelKey: 'nav.home', path: '/' },
+    { labelKey: 'nav.product', path: '/product' },
+    { labelKey: 'nav.features', path: '/features' },
+    { labelKey: 'nav.pricing', path: '/pricing' },
+    { labelKey: 'nav.about', path: '/about' },
+    { labelKey: 'nav.contact', path: '/contact' },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -85,7 +87,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
                           : 'text-muted-foreground hover:text-foreground transition-colors'
                       }
                     >
-                      {link.label}
+                      {t(link.labelKey)}
                     </span>
                     {!isActive && (
                       <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary rounded-full transition-all duration-300 group-hover:w-4" />
@@ -104,14 +106,14 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
                 asChild
                 className="text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-white/10 rounded-xl transition-all duration-300"
               >
-                <Link to="/auth">Login</Link>
+                <Link to="/auth">{t('auth.login')}</Link>
               </Button>
               <Button
                 size="sm"
                 asChild
                 className="rounded-xl bg-white text-slate-900 hover:bg-white/90 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 font-semibold text-sm px-5"
               >
-                <Link to="/register">Start Free Trial</Link>
+                <Link to="/register">{t('auth.startFreeTrial')}</Link>
               </Button>
             </div>
 
@@ -158,7 +160,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
                         }
                       >
                         <span className={isActive ? '' : 'text-muted-foreground'}>
-                          {link.label}
+                          {t(link.labelKey)}
                         </span>
                       </Link>
                     );
@@ -171,7 +173,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
                       asChild
                     >
                       <Link to="/auth" onClick={() => setMobileOpen(false)}>
-                        Login
+                        {t('auth.login')}
                       </Link>
                     </Button>
                     <Button
@@ -180,7 +182,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
                       asChild
                     >
                       <Link to="/register" onClick={() => setMobileOpen(false)}>
-                        Free Trial
+                        {t('auth.freeTrial')}
                       </Link>
                     </Button>
                   </div>
@@ -207,35 +209,35 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
                 <span className="font-bold">Cybaem Nova</span>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                AI-Powered Sales, Prospecting & Revenue Intelligence Platform for modern B2B teams.
+                {t('footer.tagline')}
               </p>
             </div>
 
             <div>
-              <h4 className="font-semibold text-sm mb-3">Product</h4>
+              <h4 className="font-semibold text-sm mb-3">{t('footer.product')}</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link to="/product" className="hover:text-foreground transition-colors">Overview</Link></li>
-                <li><Link to="/features" className="hover:text-foreground transition-colors">Features</Link></li>
-                <li><Link to="/pricing" className="hover:text-foreground transition-colors">Pricing</Link></li>
+                <li><Link to="/product" className="hover:text-foreground transition-colors">{t('nav.overview')}</Link></li>
+                <li><Link to="/features" className="hover:text-foreground transition-colors">{t('nav.features')}</Link></li>
+                <li><Link to="/pricing" className="hover:text-foreground transition-colors">{t('nav.pricing')}</Link></li>
               </ul>
             </div>
 
             <div>
-              <h4 className="font-semibold text-sm mb-3">Company</h4>
+              <h4 className="font-semibold text-sm mb-3">{t('footer.company')}</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link to="/about" className="hover:text-foreground transition-colors">About Us</Link></li>
-                <li><Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link></li>
-                <li><Link to="/contact" className="hover:text-foreground transition-colors">Book Demo</Link></li>
+                <li><Link to="/about" className="hover:text-foreground transition-colors">{t('footer.aboutUs')}</Link></li>
+                <li><Link to="/contact" className="hover:text-foreground transition-colors">{t('nav.contact')}</Link></li>
+                <li><Link to="/contact" className="hover:text-foreground transition-colors">{t('nav.bookDemo')}</Link></li>
               </ul>
             </div>
 
             <div>
-              <h4 className="font-semibold text-sm mb-3">Legal</h4>
+              <h4 className="font-semibold text-sm mb-3">{t('footer.legal')}</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link to="/privacy-policy" className="hover:text-foreground transition-colors">Privacy Policy</Link></li>
-                <li><Link to="/terms-of-service" className="hover:text-foreground transition-colors">Terms of Service</Link></li>
-                <li><Link to="/cookie-policy" className="hover:text-foreground transition-colors">Cookie Policy</Link></li>
-                <li><Link to="/refund-policy" className="hover:text-foreground transition-colors">Refund Policy</Link></li>
+                <li><Link to="/privacy-policy" className="hover:text-foreground transition-colors">{t('footer.privacyPolicy')}</Link></li>
+                <li><Link to="/terms-of-service" className="hover:text-foreground transition-colors">{t('footer.termsOfService')}</Link></li>
+                <li><Link to="/cookie-policy" className="hover:text-foreground transition-colors">{t('footer.cookiePolicy')}</Link></li>
+                <li><Link to="/refund-policy" className="hover:text-foreground transition-colors">{t('footer.refundPolicy')}</Link></li>
               </ul>
               <p className="text-sm text-muted-foreground mt-4">
                 contact@cybaemtech.com
@@ -244,7 +246,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
           </div>
 
           <div className="border-t mt-8 pt-6 text-center text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Cybaem Nova. All rights reserved.
+            © {new Date().getFullYear()} Cybaem Nova. {t('footer.allRightsReserved')}
           </div>
         </div>
       </footer>
