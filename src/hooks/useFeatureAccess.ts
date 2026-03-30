@@ -15,6 +15,7 @@ interface TenantAddon {
 export const useFeatureAccess = () => {
   const { tenant, isTrial } = useTenant();
   const { hasFeature: planHasFeature, hasModuleAccess: planHasModule } = usePlanFeatures();
+  const { hasActiveTrial, hasAddonTrial } = useFeatureTrials();
   const [addons, setAddons] = useState<TenantAddon[]>([]);
   const [loading, setLoading] = useState(true);
 
