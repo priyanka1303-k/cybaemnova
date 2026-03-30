@@ -502,7 +502,7 @@ const Sidebar: React.FC = () => {
               className={cn('sidebar-link mb-1', isActive('/profile') && 'sidebar-link-active')}
             >
               <UserCircle className="w-4 h-4 flex-shrink-0" />
-              <span>My Profile</span>
+              <span>{t('sidebar.myProfile')}</span>
             </Link>
             <div className="px-3 mb-2">
               <p className="text-[11px] text-sidebar-foreground/40 truncate">{user?.email}</p>
@@ -510,7 +510,7 @@ const Sidebar: React.FC = () => {
             </div>
             <button onClick={signOut} className="sidebar-link w-full text-sidebar-foreground/40 hover:text-destructive">
               <LogOut className="w-4 h-4 flex-shrink-0" />
-              <span>Sign Out</span>
+              <span>{t('auth.signOut')}</span>
             </button>
           </>
         ) : (
@@ -522,7 +522,7 @@ const Sidebar: React.FC = () => {
                     <UserCircle className="w-4 h-4" />
                   </Link>
                 </TooltipTrigger>
-                <TooltipContent side="right">Profile</TooltipContent>
+                <TooltipContent side="right">{t('nav.profile')}</TooltipContent>
               </Tooltip>
             </TooltipProvider>
             <TooltipProvider delayDuration={0}>
@@ -532,7 +532,7 @@ const Sidebar: React.FC = () => {
                     <LogOut className="w-4 h-4" />
                   </button>
                 </TooltipTrigger>
-                <TooltipContent side="right">Sign Out</TooltipContent>
+                <TooltipContent side="right">{t('auth.signOut')}</TooltipContent>
               </Tooltip>
             </TooltipProvider>
           </div>
