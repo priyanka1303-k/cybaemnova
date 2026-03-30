@@ -41,16 +41,17 @@ export const useFeatureAccess = () => {
   const hasAddon = useCallback((addonKey: string): boolean => {
     if (!tenant) return false;
 
-    // Free/Trial/Starter plan: grant full access to all modules
-    const currentPlan = (tenant.plan || tenant.status || '').toLowerCase();
-    if (currentPlan === 'free' || currentPlan === 'trial' || currentPlan === 'starter') return true;
-
-    // During trial, check if addon is trial-included
+    // During active trial, check if addon is trial-included
     if (isTrial) {
-      const def = ADDON_DEFINITIONS.find(a => a.key === addonKey);
-      if (def?.trialIncluded) return true;
+      const trialExpiry = tenant.trial_expires_at ? new Date(tenant.trial_expires_at).getTime() : 0;
+      const trialActive = trialExpiry > Date.now();
+      if (trialActive) {
+        const def = ADDON_DEFINITIONS.find(a => a.key === addonKey);
+        if (def?.trialIncluded) return true;
+      }
     }
 
+    // DB-driven: check if addon is explicitly enabled for this tenant
     const addon = addons.find(a => a.addon_key === addonKey);
     return addon?.is_enabled ?? false;
   }, [tenant, isTrial, addons]);

@@ -34,18 +34,16 @@ export const useSubscriptionEnforcement = () => {
   /** Check if a specific feature is available for the current plan - DB-driven */
   const hasFeature = useCallback((featureKey: string): boolean => {
     if (!tenant) return false;
-    // Free/Trial/Starter plan: grant full access to all features
-    const currentPlan = (tenant.plan || tenant.status || '').toLowerCase();
-    if (currentPlan === 'free' || currentPlan === 'starter') return true;
-    // During trial, grant growth-level features
+
+    // During trial with days remaining, grant growth-level features
     if (isTrial && trialDaysLeft > 0) {
-      // Core features always available
       const feat = features.find(f => f.feature_key === featureKey);
-      if (!feat) return true;
+      if (!feat) return true; // Unknown features default accessible
       if (feat.is_core_feature) return true;
-      // During trial, allow features that are enabled in growth plan
       return feat.is_enabled;
     }
+
+    // DB-driven plan feature check for all plans (starter, growth, enterprise)
     return planHasFeature(featureKey);
   }, [tenant, isTrial, trialDaysLeft, features, planHasFeature]);
 
