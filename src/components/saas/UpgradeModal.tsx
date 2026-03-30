@@ -8,6 +8,7 @@ import { Lock, ArrowUpCircle, Zap, Clock, Check, Sparkles, Crown, Shield } from 
 import { useNavigate } from 'react-router-dom';
 import { useFeatureTrials } from '@/hooks/useFeatureTrials';
 import { useTenant } from '@/contexts/TenantContext';
+import { useDynamicPlans } from '@/hooks/useDynamicPlans';
 import { useToast } from '@/hooks/use-toast';
 import { getAddonByKey } from '@/lib/addonDefinitions';
 
@@ -22,29 +23,11 @@ interface UpgradeModalProps {
   disableTrial?: boolean;
 }
 
-const PLAN_TIERS = [
-  {
-    key: 'starter',
-    name: 'Starter',
-    icon: Zap,
-    color: 'text-blue-500',
-    highlights: ['Core CRM', 'Up to 5 users', 'Basic reporting'],
-  },
-  {
-    key: 'growth',
-    name: 'Growth',
-    icon: Sparkles,
-    color: 'text-amber-500',
-    highlights: ['AI features', 'Workflows', 'Up to 25 users', 'Advanced analytics'],
-  },
-  {
-    key: 'enterprise',
-    name: 'Enterprise',
-    icon: Crown,
-    color: 'text-purple-500',
-    highlights: ['Unlimited users', 'Custom SLA', 'Partner portal', 'Priority support'],
-  },
-];
+const planIcons: Record<string, React.ReactNode> = {
+  starter: <Zap className="h-5 w-5 text-blue-500" />,
+  growth: <Sparkles className="h-5 w-5 text-amber-500" />,
+  enterprise: <Crown className="h-5 w-5 text-purple-500" />,
+};
 
 const UpgradeModal: React.FC<UpgradeModalProps> = ({
   open,
