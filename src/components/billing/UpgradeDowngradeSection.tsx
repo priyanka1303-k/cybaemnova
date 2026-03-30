@@ -39,7 +39,7 @@ interface Props {
 
 const UpgradeDowngradeSection: React.FC<Props> = ({ billingCycle, userCount }) => {
   const { tenant, subscription, refreshTenant, isOwner } = useTenant();
-  const { checkDowngradeEligibility, planInfo } = useSubscriptionEnforcement();
+  const { checkDowngradeEligibility, planInfo, refetch: refetchPlanFeatures } = useSubscriptionEnforcement();
   const { toast } = useToast();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
@@ -118,12 +118,14 @@ const UpgradeDowngradeSection: React.FC<Props> = ({ billingCycle, userCount }) =
         window.location.href = data.url;
       } else {
         toast({
-          title: isUpgrade ? 'Plan Upgraded!' : 'Downgrade Scheduled',
-          description: isUpgrade
-            ? `You're now on the ${targetPlan.plan_name} plan.`
-            : `Your plan will change to ${targetPlan.plan_name} at the next billing cycle.`,
-        });
-        refreshTenant();
+121:           title: isUpgrade ? 'Plan Upgraded!' : 'Downgrade Scheduled',
+122:           description: isUpgrade
+123:             ? `You're now on the ${targetPlan.plan_name} plan.`
+124:             : `Your plan will change to ${targetPlan.plan_name} at the next billing cycle.`,
+125:         });
+        // Refresh tenant data + plan features + addon cache
+        await refreshTenant();
+        await refetchPlanFeatures();
       }
     } catch (err: any) {
       toast({ title: 'Error', description: err.message, variant: 'destructive' });
