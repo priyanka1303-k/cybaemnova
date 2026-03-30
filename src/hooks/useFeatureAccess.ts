@@ -12,32 +12,60 @@ interface TenantAddon {
   trial_included: boolean;
 }
 
+interface AddonMasterDef {
+  addon_key: string;
+  addon_name: string;
+  module_keys: string[];
+  sidebar_groups: string[];
+  trial_included: boolean;
+  price_per_user: number;
+  is_active: boolean;
+}
+
 export const useFeatureAccess = () => {
   const { tenant, isTrial } = useTenant();
   const { hasFeature: planHasFeature, hasModuleAccess: planHasModule } = usePlanFeatures();
   const { hasActiveTrial, hasAddonTrial } = useFeatureTrials();
   const [addons, setAddons] = useState<TenantAddon[]>([]);
+  const [addonMaster, setAddonMaster] = useState<AddonMasterDef[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchAddons = useCallback(async () => {
     if (!tenant) {
       setAddons([]);
+      setAddonMaster([]);
       setLoading(false);
       return;
     }
 
-    const { data } = await supabase
-      .from('tenant_addons')
-      .select('addon_key, is_enabled, price_per_user, trial_included')
-      .eq('tenant_id', tenant.id);
+    const [tenantRes, masterRes] = await Promise.all([
+      supabase
+        .from('tenant_addons')
+        .select('addon_key, is_enabled, price_per_user, trial_included')
+        .eq('tenant_id', tenant.id),
+      supabase
+        .from('addons_master')
+        .select('addon_key, addon_name, module_keys, sidebar_groups, trial_included, price_per_user, is_active')
+        .eq('is_active', true),
+    ]);
 
-    setAddons((data as unknown as TenantAddon[]) || []);
+    setAddons((tenantRes.data as unknown as TenantAddon[]) || []);
+    setAddonMaster((masterRes.data as unknown as AddonMasterDef[]) || []);
     setLoading(false);
   }, [tenant]);
 
   useEffect(() => {
     fetchAddons();
   }, [fetchAddons]);
+
+  /** Get addon definition - prefer DB master, fallback to hardcoded */
+  const getAddonDef = useCallback((addonKey: string) => {
+    const dbDef = addonMaster.find(a => a.addon_key === addonKey);
+    if (dbDef) return { key: dbDef.addon_key, moduleKeys: dbDef.module_keys, trialIncluded: dbDef.trial_included, pricePerUser: dbDef.price_per_user };
+    const hardcoded = ADDON_DEFINITIONS.find(a => a.key === addonKey);
+    if (hardcoded) return { key: hardcoded.key, moduleKeys: hardcoded.moduleKeys, trialIncluded: hardcoded.trialIncluded, pricePerUser: hardcoded.pricePerUser };
+    return null;
+  }, [addonMaster]);
 
   /** Check if a specific addon is active (enabled or trial-included during trial) */
   const hasAddon = useCallback((addonKey: string): boolean => {
@@ -48,7 +76,7 @@ export const useFeatureAccess = () => {
       const trialExpiry = tenant.trial_expires_at ? new Date(tenant.trial_expires_at).getTime() : 0;
       const trialActive = trialExpiry > Date.now();
       if (trialActive) {
-        const def = ADDON_DEFINITIONS.find(a => a.key === addonKey);
+        const def = getAddonDef(addonKey);
         if (def?.trialIncluded) return true;
       }
     }
@@ -61,7 +89,7 @@ export const useFeatureAccess = () => {
     if (hasAddonTrial(addonKey)) return true;
 
     return false;
-  }, [tenant, isTrial, addons, hasAddonTrial]);
+  }, [tenant, isTrial, addons, hasAddonTrial, getAddonDef]);
 
   /** Check if a module key is accessible - DB-driven first, then addon fallback */
   const hasModuleAccess = useCallback((moduleKey: string): boolean => {
@@ -78,7 +106,14 @@ export const useFeatureAccess = () => {
     // Check DB-driven plan features first
     if (planHasModule(moduleKey)) return true;
 
-    // Fallback to addon-based check
+    // Check DB-driven addon master definitions
+    for (const def of addonMaster) {
+      if (def.module_keys.includes(moduleKey) && hasAddon(def.addon_key)) {
+        return true;
+      }
+    }
+
+    // Fallback to hardcoded addon definitions
     for (const def of ADDON_DEFINITIONS) {
       if (def.moduleKeys.includes(moduleKey) && hasAddon(def.key)) {
         return true;
@@ -86,7 +121,7 @@ export const useFeatureAccess = () => {
     }
 
     return false;
-  }, [tenant, hasAddon, planHasModule]);
+  }, [tenant, hasAddon, planHasModule, addonMaster]);
 
   /** Get all enabled addon keys */
   const enabledAddonKeys = addons
@@ -97,7 +132,7 @@ export const useFeatureAccess = () => {
   const toggleAddon = useCallback(async (addonKey: string, enable: boolean) => {
     if (!tenant) return;
 
-    const def = ADDON_DEFINITIONS.find(a => a.key === addonKey);
+    const def = getAddonDef(addonKey);
     if (!def) return;
 
     const existing = addons.find(a => a.addon_key === addonKey);
@@ -126,13 +161,14 @@ export const useFeatureAccess = () => {
     }
 
     await fetchAddons();
-  }, [tenant, addons, fetchAddons]);
+  }, [tenant, addons, fetchAddons, getAddonDef]);
 
   return {
     hasAddon,
     hasModuleAccess,
     enabledAddonKeys,
     addons,
+    addonMaster,
     toggleAddon,
     loading,
     refetch: fetchAddons,
