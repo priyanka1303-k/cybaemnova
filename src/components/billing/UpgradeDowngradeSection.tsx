@@ -118,11 +118,11 @@ const UpgradeDowngradeSection: React.FC<Props> = ({ billingCycle, userCount }) =
         window.location.href = data.url;
       } else {
         toast({
-121:           title: isUpgrade ? 'Plan Upgraded!' : 'Downgrade Scheduled',
-122:           description: isUpgrade
-123:             ? `You're now on the ${targetPlan.plan_name} plan.`
-124:             : `Your plan will change to ${targetPlan.plan_name} at the next billing cycle.`,
-125:         });
+          title: isUpgrade ? 'Plan Upgraded!' : 'Downgrade Scheduled',
+          description: isUpgrade
+            ? `You're now on the ${targetPlan.plan_name} plan.`
+            : `Your plan will change to ${targetPlan.plan_name} at the next billing cycle.`,
+        });
         // Refresh tenant data + plan features + addon cache
         await refreshTenant();
         await refetchPlanFeatures();
