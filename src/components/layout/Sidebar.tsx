@@ -14,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useAccessControl } from '@/hooks/useAccessControl';
 import { useAIAccessControl } from '@/hooks/useAIAccessControl';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { getAddonForSidebarGroup, isCoreGroup } from '@/lib/addonDefinitions';
 import { cn } from '@/lib/utils';
 import ModeSwitcher from './ModeSwitcher';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -220,7 +221,7 @@ const Sidebar: React.FC = () => {
   const { role, roles: authRoles, signOut, user } = useAuth();
   const { roles, moduleAccess, hasModuleAccess, isLoading } = useAccessControl();
   const { hasAIProspectingAccess, hasAIResearchAccess, isLoading: aiAccessLoading } = useAIAccessControl();
-  const { hasModuleAccess: hasPlanModuleAccess } = useFeatureAccess();
+  const { hasModuleAccess: hasPlanModuleAccess, hasAddon } = useFeatureAccess();
   const isMobile = useIsMobile();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -363,11 +364,22 @@ const Sidebar: React.FC = () => {
     if (isMobile) setMobileOpen(false);
   };
 
-  // Group nav groups by section
+  // Check if a nav group is accessible based on plan/addon
+  const isGroupAccessible = (group: NavGroup): boolean => {
+    // Core groups are always visible
+    if (isCoreGroup(group.label)) return true;
+    // Check if the addon gating this group is active
+    const addon = getAddonForSidebarGroup(group.label);
+    if (addon) return hasAddon(addon.key);
+    // Groups with no addon mapping are visible by default
+    return true;
+  };
+
+  // Group nav groups by section, filtering by plan access + item visibility
   const sections = Object.entries(sectionLabels).map(([key, label]) => ({
     key,
     label,
-    groups: navGroups.filter(g => g.section === key),
+    groups: navGroups.filter(g => g.section === key && isGroupAccessible(g)),
   })).filter(s => s.groups.some(g => g.items.some(isItemVisible)));
 
   const sidebarContent = (
