@@ -401,7 +401,7 @@ const Sidebar: React.FC = () => {
           )}
         >
           <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
-          {!collapsed && <span>Dashboard</span>}
+           {!collapsed && <span>{t('nav.dashboard')}</span>}
         </Link>
       </div>
 
@@ -447,7 +447,7 @@ const Sidebar: React.FC = () => {
                               </button>
                             </TooltipTrigger>
                             <TooltipContent side="right" className="font-medium">
-                              {group.label}
+                             {tLabel(group.label)}
                             </TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
@@ -462,7 +462,7 @@ const Sidebar: React.FC = () => {
                         )}>
                           <div className="flex items-center gap-2">
                             <group.icon className="w-3.5 h-3.5" />
-                            <span>{group.label}</span>
+                            <span>{tLabel(group.label)}</span>
                           </div>
                           <ChevronRight className={cn('w-3 h-3 transition-transform duration-200', isOpen && 'rotate-90')} />
                         </CollapsibleTrigger>
@@ -478,7 +478,7 @@ const Sidebar: React.FC = () => {
                               )}
                             >
                               <item.icon className="w-3.5 h-3.5 flex-shrink-0" />
-                              <span className="truncate">{item.label}</span>
+                              <span className="truncate">{tLabel(item.label)}</span>
                             </Link>
                           ))}
                         </CollapsibleContent>
