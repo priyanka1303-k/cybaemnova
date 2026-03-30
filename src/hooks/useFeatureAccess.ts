@@ -3,6 +3,7 @@ import { useTenant } from '@/contexts/TenantContext';
 import { supabase } from '@/integrations/supabase/client';
 import { ADDON_DEFINITIONS, ALL_ADDON_KEYS } from '@/lib/addonDefinitions';
 import { usePlanFeatures } from './usePlanFeatures';
+import { useFeatureTrials } from './useFeatureTrials';
 
 interface TenantAddon {
   addon_key: string;
