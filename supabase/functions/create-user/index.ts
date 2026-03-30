@@ -126,12 +126,15 @@ serve(async (req) => {
       }
     }
 
-    // Check if email already exists in auth system
+    // Check if email already exists - use profile table (reliable, no pagination issues)
     const normalizedEmail = payload.email.toLowerCase().trim();
-    const { data: existingAuthUser } = await supabaseAdmin.auth.admin.listUsers();
-    const emailAlreadyExists = existingAuthUser?.users?.some(u => u.email === normalizedEmail);
+    const { data: existingProfile } = await supabaseAdmin
+      .from("profiles")
+      .select("id")
+      .ilike("email", normalizedEmail)
+      .maybeSingle();
 
-    if (emailAlreadyExists) {
+    if (existingProfile) {
       return new Response(
         JSON.stringify({ error: "A user with this email address has already been registered. Please use a different email." }),
         { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
