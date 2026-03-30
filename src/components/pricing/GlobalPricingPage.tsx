@@ -5,23 +5,33 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
-import { Check, Sparkles } from 'lucide-react';
+import { Check, Sparkles, Loader2, Zap, Crown, Rocket } from 'lucide-react';
 import { useCountryPricing } from '@/hooks/useCountryPricing';
 import { useCart } from '@/hooks/useCart';
-import { ADDON_DEFINITIONS, CORE_PLAN } from '@/lib/addonDefinitions';
+import { useDynamicPlans } from '@/hooks/useDynamicPlans';
+import { ADDON_DEFINITIONS } from '@/lib/addonDefinitions';
 import CountrySelector from './CountrySelector';
 import PricingCart from './PricingCart';
 import CheckoutDialog from './CheckoutDialog';
 
+const planIcons: Record<string, React.ReactNode> = {
+  starter: <Zap className="h-5 w-5 text-blue-500" />,
+  growth: <Rocket className="h-5 w-5 text-purple-500" />,
+  enterprise: <Crown className="h-5 w-5 text-amber-500" />,
+};
+
 const GlobalPricingPage: React.FC = () => {
-  const { countries, selectedCountry, selectCountry, formatPrice, loading } = useCountryPricing();
+  const { countries, selectedCountry, selectCountry, formatPrice, loading: countryLoading } = useCountryPricing();
+  const { plansWithFeatures, loading: plansLoading } = useDynamicPlans();
   const cart = useCart(selectedCountry);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+
+  const loading = countryLoading || plansLoading;
 
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="animate-pulse text-muted-foreground">Loading pricing...</div>
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -70,39 +80,67 @@ const GlobalPricingPage: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Pricing Cards */}
+        {/* Plans from DB */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Core Plan */}
-          <Card className="border-primary/30">
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle>Core CRM</CardTitle>
-                  <CardDescription>{CORE_PLAN.description}</CardDescription>
-                </div>
-                <div className="text-right">
-                  <div className="text-2xl font-bold">
-                    {formatPrice(selectedCountry.base_price_per_user)}
-                  </div>
-                  <div className="text-xs text-muted-foreground">per user / month</div>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
-                {CORE_PLAN.features.slice(0, 8).map(f => (
-                  <div key={f.label} className="flex items-center gap-2 text-sm">
-                    <Check className="h-3 w-3 text-primary" />
-                    <span>{f.label}</span>
-                  </div>
-                ))}
-              </div>
-              <Badge variant="outline" className="mt-3">Always included</Badge>
-            </CardContent>
-          </Card>
+          {/* Dynamic Plan Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {plansWithFeatures.map(plan => {
+              const price = cart.planType === 'yearly'
+                ? plan.yearly_price_per_user
+                : plan.monthly_price_per_user;
+              const isPopular = plan.plan_key === 'growth';
 
-          {/* Add-ons */}
-          <h3 className="text-lg font-semibold flex items-center gap-2">
+              return (
+                <Card
+                  key={plan.id}
+                  className={`relative ${isPopular ? 'border-primary ring-1 ring-primary/20' : ''}`}
+                >
+                  {isPopular && (
+                    <Badge className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-xs bg-primary text-primary-foreground">
+                      Most Popular
+                    </Badge>
+                  )}
+                  <CardHeader className="pb-3">
+                    <div className="flex items-center gap-2">
+                      {planIcons[plan.plan_key] || <Zap className="h-5 w-5" />}
+                      <CardTitle className="text-base">{plan.plan_name}</CardTitle>
+                    </div>
+                    <CardDescription className="text-xs">{plan.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div>
+                      <span className="text-2xl font-bold">
+                        {formatPrice(price)}
+                      </span>
+                      <span className="text-xs text-muted-foreground">/user/mo</span>
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      Up to {plan.max_users} users
+                    </div>
+                    <div className="space-y-1.5 pt-2 border-t">
+                      {plan.features
+                        .filter(f => f.is_enabled)
+                        .slice(0, 6)
+                        .map(f => (
+                          <div key={f.id} className="flex items-center gap-2 text-xs">
+                            <Check className="h-3 w-3 text-primary flex-shrink-0" />
+                            <span>{f.feature_name}</span>
+                          </div>
+                        ))}
+                      {plan.features.filter(f => f.is_enabled).length > 6 && (
+                        <p className="text-xs text-muted-foreground">
+                          +{plan.features.filter(f => f.is_enabled).length - 6} more features
+                        </p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+
+          {/* Add-on Modules (separate from plans) */}
+          <h3 className="text-lg font-semibold flex items-center gap-2 pt-4">
             <Sparkles className="h-5 w-5" /> Add-on Modules
           </h3>
 
