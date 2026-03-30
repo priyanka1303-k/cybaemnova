@@ -19,7 +19,7 @@ import PaymentHistorySection from '@/components/billing/PaymentHistorySection';
 
 const Billing: React.FC = () => {
   const { tenant, subscription, isTrial, trialDaysLeft, isOwner, refreshTenant, loading: tenantLoading } = useTenant();
-  const { enabledAddonKeys } = useFeatureAccess();
+  const { enabledAddonKeys, refetch: refetchAddons } = useFeatureAccess();
   const { toast } = useToast();
   const [memberCount, setMemberCount] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -57,7 +57,8 @@ const Billing: React.FC = () => {
         window.location.href = data.url;
       } else {
         toast({ title: 'Subscription activated!' });
-        refreshTenant();
+        await refreshTenant();
+        await refetchAddons();
       }
     } catch {
       toast({ title: 'Error', description: 'Failed to process subscription', variant: 'destructive' });
