@@ -374,17 +374,13 @@ const Sidebar: React.FC = () => {
     if (isMobile) setMobileOpen(false);
   };
 
-  // Check if a nav group is accessible based on plan/addon
+  // Check if a nav group has at least one visible item for the current user
   const isGroupAccessible = (group: NavGroup): boolean => {
-    // Admins always see all groups
+    // Admin-level roles always see all groups
     if (hasAnyRole('admin', 'tenant_admin', 'founder', 'super_admin')) return true;
-    // Core groups are always visible
-    if (isCoreGroup(group.label)) return true;
-    // Check if the addon gating this group is active
-    const addon = getAddonForSidebarGroup(group.label);
-    if (addon) return hasAddon(addon.key);
-    // Groups with no addon mapping are visible by default
-    return true;
+
+    // Let item-level role/plan/addon rules decide visibility for everyone else
+    return group.items.some(isItemVisible);
   };
 
   // Group nav groups by section, filtering by plan access + item visibility
