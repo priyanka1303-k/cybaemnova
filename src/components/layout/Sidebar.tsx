@@ -11,9 +11,9 @@ import {
   Layers, Cog, type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useAccessControl } from '@/hooks/useAccessControl';
+import { useUnifiedAccess } from '@/hooks/useUnifiedAccess';
 import { useAIAccessControl } from '@/hooks/useAIAccessControl';
-import { useFeatureAccess } from '@/hooks/useFeatureAccess';
+import { useAccessControl } from '@/hooks/useAccessControl';
 import { getAddonForSidebarGroup, isCoreGroup } from '@/lib/addonDefinitions';
 import { cn } from '@/lib/utils';
 import ModeSwitcher from './ModeSwitcher';
@@ -221,7 +221,7 @@ const Sidebar: React.FC = () => {
   const { role, roles: authRoles, signOut, user } = useAuth();
   const { roles, moduleAccess, hasModuleAccess, isLoading } = useAccessControl();
   const { hasAIProspectingAccess, hasAIResearchAccess, isLoading: aiAccessLoading } = useAIAccessControl();
-  const { hasModuleAccess: hasPlanModuleAccess, hasAddon } = useFeatureAccess();
+  const { hasPlanModuleAccess, hasAddon } = useUnifiedAccess();
   const isMobile = useIsMobile();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
