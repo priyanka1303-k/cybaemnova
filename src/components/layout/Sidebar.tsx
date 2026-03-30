@@ -364,11 +364,22 @@ const Sidebar: React.FC = () => {
     if (isMobile) setMobileOpen(false);
   };
 
-  // Group nav groups by section
+  // Check if a nav group is accessible based on plan/addon
+  const isGroupAccessible = (group: NavGroup): boolean => {
+    // Core groups are always visible
+    if (isCoreGroup(group.label)) return true;
+    // Check if the addon gating this group is active
+    const addon = getAddonForSidebarGroup(group.label);
+    if (addon) return hasAddon(addon.key);
+    // Groups with no addon mapping are visible by default
+    return true;
+  };
+
+  // Group nav groups by section, filtering by plan access + item visibility
   const sections = Object.entries(sectionLabels).map(([key, label]) => ({
     key,
     label,
-    groups: navGroups.filter(g => g.section === key),
+    groups: navGroups.filter(g => g.section === key && isGroupAccessible(g)),
   })).filter(s => s.groups.some(g => g.items.some(isItemVisible)));
 
   const sidebarContent = (
