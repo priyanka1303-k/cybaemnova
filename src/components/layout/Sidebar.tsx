@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useTranslation } from 'react-i18next';
 
 interface NavItem {
   path: string;
@@ -214,6 +215,7 @@ const defaultNavByRole: Record<string, string[]> = {
 };
 
 const Sidebar: React.FC = () => {
+  const { t } = useTranslation();
   const location = useLocation();
   const { role, roles: authRoles, signOut, user } = useAuth();
   const { roles, moduleAccess, hasModuleAccess, isLoading } = useAccessControl();
@@ -222,6 +224,60 @@ const Sidebar: React.FC = () => {
   const isMobile = useIsMobile();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+
+  // Translation map for nav labels
+  const tLabel = (label: string): string => {
+    const map: Record<string, string> = {
+      'Sales': t('sidebar.sales'),
+      'Marketing': t('sidebar.marketing'),
+      'Delivery': t('sidebar.delivery'),
+      'Purchase': 'Purchase',
+      'IT & Assets': t('sidebar.itOperations'),
+      'HR & People': t('sidebar.hr'),
+      'My Tasks': t('sidebar.tasks'),
+      'Time Tracker': t('sidebar.timeTracking'),
+      'Intelligence': 'Intelligence',
+      'Administration': 'Administration',
+      'Prospects Hub': t('sidebar.prospectsHub'),
+      'Calling Tracker': t('sidebar.callingTracker'),
+      'Leads': t('sidebar.leads'),
+      'Deals': t('sidebar.deals'),
+      'Clients': t('sidebar.clients'),
+      'Sales Tasks': t('sidebar.salesTasks'),
+      'Quotation Workflow': t('sidebar.quotationWorkflow'),
+      'Sales Forecasting': t('sidebar.salesForecasting'),
+      'Proposal Builder': t('sidebar.proposalBuilder'),
+      'Drip Sequences': t('sidebar.dripSequences'),
+      'Documentation': t('sidebar.documentation'),
+      'Leaderboard': t('sidebar.leaderboard'),
+      'Incentives': t('sidebar.incentives'),
+      'Dashboard': t('nav.dashboard'),
+      'Campaigns': t('sidebar.campaigns'),
+      'Marketing Leads': t('sidebar.marketingLeads'),
+      'Lead Scoring': t('sidebar.leadScoring'),
+      'Lead Nurturing': t('sidebar.leadNurturing'),
+      'Lead Sources': t('sidebar.leadSources'),
+      'Tasks': t('sidebar.tasks'),
+      'Time Tracking': t('sidebar.timeTracking'),
+      'Analytics': t('sidebar.analytics'),
+      'Reports': t('sidebar.reports'),
+      'Delivery Hub': t('sidebar.deliveryManagement'),
+      'Projects': t('sidebar.projects'),
+      'Delivery SLA': t('sidebar.delivery') + ' SLA',
+      'Documents': t('sidebar.documentation'),
+      'My Profile': t('sidebar.myProfile'),
+      'Sign Out': t('auth.signOut'),
+      'Profile': t('nav.profile'),
+      'Notifications': t('sidebar.notifications'),
+      'Team Directory': t('sidebar.teamDirectory'),
+      'Branches': t('sidebar.branches'),
+      'Integrations': t('sidebar.integrations'),
+      'Settings': t('nav.settings'),
+      'Billing': t('sidebar.billing'),
+      'Support': t('sidebar.support'),
+    };
+    return map[label] || label;
+  };
 
   const isActive = (path: string) => location.pathname === path || (path !== '/hr' && location.pathname.startsWith(path + '/')) || (path.startsWith('/hr') && location.pathname === path);
 
@@ -345,7 +401,7 @@ const Sidebar: React.FC = () => {
           )}
         >
           <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
-          {!collapsed && <span>Dashboard</span>}
+           {!collapsed && <span>{t('nav.dashboard')}</span>}
         </Link>
       </div>
 
@@ -391,7 +447,7 @@ const Sidebar: React.FC = () => {
                               </button>
                             </TooltipTrigger>
                             <TooltipContent side="right" className="font-medium">
-                              {group.label}
+                             {tLabel(group.label)}
                             </TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
@@ -406,7 +462,7 @@ const Sidebar: React.FC = () => {
                         )}>
                           <div className="flex items-center gap-2">
                             <group.icon className="w-3.5 h-3.5" />
-                            <span>{group.label}</span>
+                            <span>{tLabel(group.label)}</span>
                           </div>
                           <ChevronRight className={cn('w-3 h-3 transition-transform duration-200', isOpen && 'rotate-90')} />
                         </CollapsibleTrigger>
@@ -422,7 +478,7 @@ const Sidebar: React.FC = () => {
                               )}
                             >
                               <item.icon className="w-3.5 h-3.5 flex-shrink-0" />
-                              <span className="truncate">{item.label}</span>
+                              <span className="truncate">{tLabel(item.label)}</span>
                             </Link>
                           ))}
                         </CollapsibleContent>
@@ -446,7 +502,7 @@ const Sidebar: React.FC = () => {
               className={cn('sidebar-link mb-1', isActive('/profile') && 'sidebar-link-active')}
             >
               <UserCircle className="w-4 h-4 flex-shrink-0" />
-              <span>My Profile</span>
+              <span>{t('sidebar.myProfile')}</span>
             </Link>
             <div className="px-3 mb-2">
               <p className="text-[11px] text-sidebar-foreground/40 truncate">{user?.email}</p>
@@ -454,7 +510,7 @@ const Sidebar: React.FC = () => {
             </div>
             <button onClick={signOut} className="sidebar-link w-full text-sidebar-foreground/40 hover:text-destructive">
               <LogOut className="w-4 h-4 flex-shrink-0" />
-              <span>Sign Out</span>
+              <span>{t('auth.signOut')}</span>
             </button>
           </>
         ) : (
@@ -466,7 +522,7 @@ const Sidebar: React.FC = () => {
                     <UserCircle className="w-4 h-4" />
                   </Link>
                 </TooltipTrigger>
-                <TooltipContent side="right">Profile</TooltipContent>
+                <TooltipContent side="right">{t('nav.profile')}</TooltipContent>
               </Tooltip>
             </TooltipProvider>
             <TooltipProvider delayDuration={0}>
@@ -476,7 +532,7 @@ const Sidebar: React.FC = () => {
                     <LogOut className="w-4 h-4" />
                   </button>
                 </TooltipTrigger>
-                <TooltipContent side="right">Sign Out</TooltipContent>
+                <TooltipContent side="right">{t('auth.signOut')}</TooltipContent>
               </Tooltip>
             </TooltipProvider>
           </div>
