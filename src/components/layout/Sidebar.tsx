@@ -376,6 +376,8 @@ const Sidebar: React.FC = () => {
 
   // Check if a nav group is accessible based on plan/addon
   const isGroupAccessible = (group: NavGroup): boolean => {
+    // Admins always see all groups
+    if (hasAnyRole('admin', 'tenant_admin', 'founder', 'super_admin')) return true;
     // Core groups are always visible
     if (isCoreGroup(group.label)) return true;
     // Check if the addon gating this group is active
