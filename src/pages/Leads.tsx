@@ -57,6 +57,42 @@ const Leads: React.FC = () => {
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
   const [showAIView, setShowAIView] = useState(true);
   const [statusTabFilter, setStatusTabFilter] = useState<string>('all');
+  const isAdminUser = ['admin', 'tenant_admin', 'founder', 'super_admin'].includes(role ?? '');
+
+  const leadExportColumns: ColumnDef[] = useMemo(() => [
+    { key: 'business_name', label: 'Business Name' },
+    { key: 'contact_person', label: 'Contact Person' },
+    { key: 'mobile', label: 'Mobile' },
+    { key: 'email', label: 'Email' },
+    { key: 'city', label: 'City' },
+    { key: 'call_status', label: 'Status', format: (v: string) => CALL_STATUS_LABELS[v as keyof typeof CALL_STATUS_LABELS] || v || '' },
+    { key: 'lead_source', label: 'Source', format: (v: string) => LEAD_SOURCE_LABELS[v as keyof typeof LEAD_SOURCE_LABELS] || v || '' },
+    { key: 'lead_priority', label: 'Priority', format: (v: string) => LEAD_PRIORITY_LABELS[v as keyof typeof LEAD_PRIORITY_LABELS] || v || '' },
+    { key: 'expected_amount', label: 'Expected Amount' },
+    { key: 'remarks', label: 'Remarks' },
+    { key: 'next_follow_up_date', label: 'Follow-up Date', format: (v: string) => v ? new Date(v).toLocaleDateString() : '' },
+    { key: 'created_at', label: 'Created At', format: (v: string) => v ? new Date(v).toLocaleDateString() : '' },
+  ], []);
+
+  const handleLeadImport = async (records: Record<string, any>[]) => {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) throw new Error('Not authenticated');
+    const rows = records.map(r => ({
+      business_name: r['Business Name'] || r['business_name'] || '',
+      contact_person: r['Contact Person'] || r['contact_person'] || null,
+      mobile: r['Mobile'] || r['mobile'] || '',
+      email: r['Email'] || r['email'] || null,
+      city: r['City'] || r['city'] || null,
+      call_status: 'new' as const,
+      lead_source: r['Source'] || r['lead_source'] || 'other',
+      lead_priority: r['Priority'] || r['lead_priority'] || 'medium',
+      expected_amount: parseFloat(r['Expected Amount'] || r['expected_amount']) || 0,
+      remarks: r['Remarks'] || r['remarks'] || null,
+      sales_executive_id: userData.user.id,
+    }));
+    const { error } = await supabase.from('leads').insert(rows);
+    if (error) throw error;
+  };
 
   // Fetch AI prospect data for leads that have prospect_id
   const prospectIds = useMemo(() => {
