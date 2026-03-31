@@ -77,6 +77,8 @@ const Leads: React.FC = () => {
   const handleLeadImport = async (records: Record<string, any>[]) => {
     const { data: userData } = await supabase.auth.getUser();
     if (!userData.user) throw new Error('Not authenticated');
+    const { data: prof } = await supabase.from('profiles').select('tenant_id').eq('id', userData.user.id).single();
+    if (!prof?.tenant_id) throw new Error('Tenant not found');
     const rows = records.map(r => ({
       business_name: r['Business Name'] || r['business_name'] || '',
       contact_person: r['Contact Person'] || r['contact_person'] || null,
@@ -89,6 +91,7 @@ const Leads: React.FC = () => {
       expected_amount: parseFloat(r['Expected Amount'] || r['expected_amount']) || 0,
       remarks: r['Remarks'] || r['remarks'] || null,
       sales_executive_id: userData.user.id,
+      tenant_id: prof.tenant_id,
     }));
     const { error } = await supabase.from('leads').insert(rows);
     if (error) throw error;
