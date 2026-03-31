@@ -1,7 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
+import { DataImportExportMenu, type ColumnDef } from '@/components/common/DataImportExportMenu';
 import { Card, CardContent } from '@/components/ui/card';
+import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -56,6 +58,38 @@ const ProspectIntelligence: React.FC = () => {
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [showImportCRM, setShowImportCRM] = useState(false);
+
+  const prospectExportColumns: ColumnDef[] = useMemo(() => [
+    { key: 'business_name', label: 'Business Name' },
+    { key: 'contact_person', label: 'Contact Person' },
+    { key: 'mobile', label: 'Mobile' },
+    { key: 'email', label: 'Email' },
+    { key: 'city', label: 'City' },
+    { key: 'status', label: 'Status' },
+    { key: 'source', label: 'Source' },
+    { key: 'description', label: 'Description' },
+    { key: 'created_at', label: 'Created At', format: (v: string) => v ? new Date(v).toLocaleDateString() : '' },
+  ], []);
+
+  const handleProspectImport = async (records: Record<string, any>[]) => {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) throw new Error('Not authenticated');
+    const { data: prof } = await supabase.from('profiles').select('tenant_id').eq('id', userData.user.id).single();
+    if (!prof?.tenant_id) throw new Error('Tenant not found');
+    const rows = records.map(r => ({
+      business_name: r['Business Name'] || r['business_name'] || '',
+      contact_person: r['Contact Person'] || r['contact_person'] || null,
+      mobile: r['Mobile'] || r['mobile'] || '',
+      email: r['Email'] || r['email'] || null,
+      city: r['City'] || r['city'] || null,
+      description: r['Description'] || r['description'] || null,
+      source: 'excel_upload' as const,
+      status: 'not_called' as const,
+      tenant_id: prof.tenant_id,
+    }));
+    const { error } = await supabase.from('prospects').insert(rows);
+    if (error) throw error;
+  };
 
   // Pass scope to useProspects for server-side filtering
   const dataScope: ProspectDataScope = prospectFilters.scope;
@@ -121,6 +155,13 @@ const ProspectIntelligence: React.FC = () => {
             )}
             {activeTab === 'calling' && (
               <>
+                <DataImportExportMenu
+                  entityName="Prospects"
+                  data={classicProspects || []}
+                  columns={prospectExportColumns}
+                  onImport={handleProspectImport}
+                  isAdmin={isAdmin}
+                />
                 {(isAdmin || isManager) && (
                   <PermissionGate module="calling_tracker" action="bulk_update">
                     <Button variant="outline" size="sm" onClick={() => setShowImport(true)}>
