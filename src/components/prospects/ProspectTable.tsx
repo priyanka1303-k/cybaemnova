@@ -417,8 +417,30 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                           <span className="text-xs text-muted-foreground">-</span>
                         )}
                       </TableCell>
-                      <TableCell className="text-sm max-w-[100px] truncate">
-                        {prospect.assigned_user?.full_name || '-'}
+                      <TableCell className="text-sm max-w-[150px]">
+                        {(() => {
+                          const names: string[] = [];
+                          if (prospect.assigned_user?.full_name) {
+                            names.push(prospect.assigned_user.full_name);
+                          }
+                          (prospect.prospect_assignments || []).forEach(a => {
+                            if (a.full_name && !names.includes(a.full_name)) {
+                              names.push(a.full_name);
+                            }
+                          });
+                          if (names.length === 0) return <span className="text-xs text-muted-foreground">-</span>;
+                          if (names.length === 1) return <span className="truncate block">{names[0]}</span>;
+                          return (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className="truncate block cursor-default">{names[0]} +{names.length - 1}</span>
+                              </TooltipTrigger>
+                              <TooltipContent side="top">
+                                {names.map((n, i) => <div key={i}>{n}</div>)}
+                              </TooltipContent>
+                            </Tooltip>
+                          );
+                        })()}
                       </TableCell>
                       <TableCell>
                         {prospect.ai_score !== null ? (
