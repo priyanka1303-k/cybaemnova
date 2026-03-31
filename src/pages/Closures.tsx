@@ -213,6 +213,15 @@ const Closures: React.FC = () => {
           searchPlaceholder="Search by business, phone, deal number..."
           module="closures"
           showSavedViews
+          actions={
+            <DataImportExportMenu
+              entityName="Deals"
+              data={closures || []}
+              columns={dealExportColumns}
+              onImport={handleDealImport}
+              isAdmin={isAdminUser}
+            />
+          }
         />
       </div>
 
