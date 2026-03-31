@@ -464,6 +464,15 @@ const Leads: React.FC = () => {
           searchPlaceholder="Search by business, contact, phone, city..."
           module="leads"
           showSavedViews
+          actions={
+            <DataImportExportMenu
+              entityName="Leads"
+              data={leads || []}
+              columns={leadExportColumns}
+              onImport={handleLeadImport}
+              isAdmin={isAdminUser}
+            />
+          }
         />
       </div>
 
