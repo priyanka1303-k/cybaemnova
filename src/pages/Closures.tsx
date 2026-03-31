@@ -45,10 +45,44 @@ const Closures: React.FC = () => {
   const [deletingClosure, setDeletingClosure] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
+  const isAdminUser = ['admin', 'tenant_admin', 'founder', 'super_admin'].includes(role ?? '');
 
   const isDeliveryRole = role === 'delivery';
   const hideFinance = !isFinanceRole(role);
   const canAssignDelivery = role === 'admin' || role === 'branch_manager' || role === 'sales_executive' || role === 'sales_manager';
+
+  const dealExportColumns: ColumnDef[] = useMemo(() => [
+    { key: 'deal_number', label: 'Deal Number' },
+    { key: 'business_name', label: 'Business Name' },
+    { key: 'mobile', label: 'Mobile' },
+    { key: 'client_email', label: 'Email' },
+    { key: 'amount', label: 'Amount' },
+    { key: 'currency', label: 'Currency' },
+    { key: 'payment_status', label: 'Payment Status', format: (v: string) => PAYMENT_STATUS_LABELS[v as keyof typeof PAYMENT_STATUS_LABELS] || v || '' },
+    { key: 'client_category', label: 'Category', format: (v: string) => CLIENT_CATEGORY_LABELS[v as keyof typeof CLIENT_CATEGORY_LABELS] || v || '' },
+    { key: 'description', label: 'Description' },
+    { key: 'created_at', label: 'Created At', format: (v: string) => v ? new Date(v).toLocaleDateString() : '' },
+  ], []);
+
+  const handleDealImport = async (records: Record<string, any>[]) => {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) throw new Error('Not authenticated');
+    const { data: prof } = await supabase.from('profiles').select('tenant_id').eq('id', userData.user.id).single();
+    if (!prof?.tenant_id) throw new Error('Tenant not found');
+    const rows = records.map(r => ({
+      business_name: r['Business Name'] || r['business_name'] || '',
+      mobile: r['Mobile'] || r['mobile'] || '',
+      client_email: r['Email'] || r['client_email'] || null,
+      amount: parseFloat(r['Amount'] || r['amount']) || 0,
+      currency: r['Currency'] || r['currency'] || 'INR',
+      payment_status: r['Payment Status'] || r['payment_status'] || 'pending',
+      description: r['Description'] || r['description'] || null,
+      sales_executive_id: userData.user.id,
+      tenant_id: prof.tenant_id,
+    }));
+    const { error } = await supabase.from('closures').insert(rows);
+    if (error) throw error;
+  };
 
   const filters = useTableFilters({
     defaultSort: { field: 'created_at', direction: 'desc' },
