@@ -155,6 +155,13 @@ const ProspectIntelligence: React.FC = () => {
             )}
             {activeTab === 'calling' && (
               <>
+                <DataImportExportMenu
+                  entityName="Prospects"
+                  data={classicProspects || []}
+                  columns={prospectExportColumns}
+                  onImport={handleProspectImport}
+                  isAdmin={isAdmin}
+                />
                 {(isAdmin || isManager) && (
                   <PermissionGate module="calling_tracker" action="bulk_update">
                     <Button variant="outline" size="sm" onClick={() => setShowImport(true)}>
