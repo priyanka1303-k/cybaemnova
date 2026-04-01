@@ -62,6 +62,7 @@ const IntegrationMarketplaceCard: React.FC<IntegrationMarketplaceCardProps> = ({
   onToggle,
   onSync,
   onViewLogs,
+  onSmtpTest,
   isConnecting,
   isSyncing,
   onUpgrade,
