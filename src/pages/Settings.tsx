@@ -221,6 +221,10 @@ const Settings = () => {
           <TabsContent value="auto-discovery">
             <AutoDiscoverySettingsTab />
           </TabsContent>
+
+          <TabsContent value="email-tools">
+            <WelcomeEmailCard />
+          </TabsContent>
         </Tabs>
       </div>
     </MainLayout>
