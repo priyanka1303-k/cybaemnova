@@ -275,16 +275,18 @@ Deno.serve(async (req) => {
           console.log(`Welcome email sent to: ${u.email}`);
 
           // Log to email_logs
-          await supabase.from('email_logs').insert({
-            sender_email: smtpConfig.from_email || smtpConfig.username,
-            recipient_email: u.email,
-            subject: `Welcome to ${companyName}! 🎉`,
-            body_preview: 'Welcome email',
-            email_type: 'welcome',
-            direction: 'outgoing',
-            status: 'sent',
-            sent_at: new Date().toISOString(),
-          }).catch(() => {});
+          try {
+            await supabase.from('email_logs').insert({
+              sender_email: smtpConfig.from_email || smtpConfig.username,
+              recipient_email: u.email,
+              subject: `Welcome to ${companyName}! 🎉`,
+              body_preview: 'Welcome email',
+              email_type: 'welcome',
+              direction: 'outgoing',
+              status: 'sent',
+              sent_at: new Date().toISOString(),
+            });
+          } catch { /* ignore logging errors */ }
 
           // Small delay between emails to avoid rate limiting
           await new Promise(r => setTimeout(r, 500));
@@ -311,16 +313,18 @@ Deno.serve(async (req) => {
       const html = generateWelcomeHtml(user_name || 'Team Member', companyName, loginUrl, brandColor);
       await sendSmtp(smtpConfig, user_email, `Welcome to ${companyName}! 🎉`, html);
 
-      await supabase.from('email_logs').insert({
-        sender_email: smtpConfig.from_email || smtpConfig.username,
-        recipient_email: user_email,
-        subject: `Welcome to ${companyName}! 🎉`,
-        body_preview: 'Welcome email',
-        email_type: 'welcome',
-        direction: 'outgoing',
-        status: 'sent',
-        sent_at: new Date().toISOString(),
-      }).catch(() => {});
+      try {
+        await supabase.from('email_logs').insert({
+          sender_email: smtpConfig.from_email || smtpConfig.username,
+          recipient_email: user_email,
+          subject: `Welcome to ${companyName}! 🎉`,
+          body_preview: 'Welcome email',
+          email_type: 'welcome',
+          direction: 'outgoing',
+          status: 'sent',
+          sent_at: new Date().toISOString(),
+        });
+      } catch { /* ignore logging errors */ }
 
       return new Response(
         JSON.stringify({ success: true, message: `Welcome email sent to ${user_email}` }),
