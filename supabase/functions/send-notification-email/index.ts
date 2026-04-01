@@ -219,13 +219,15 @@ Deno.serve(async (req) => {
     await sendSmtp(smtpConfig, data.user_email, subject, html);
 
     // Log email
-    await supabase.from('email_logs').insert({
-      sender_email: smtpConfig.from_email || smtpConfig.username,
-      recipient_email: data.user_email,
-      subject, body_preview: data.message.substring(0, 200),
-      email_type: 'notification', direction: 'outgoing',
-      status: 'sent', sent_at: new Date().toISOString(),
-    }).catch(() => {});
+    try {
+      await supabase.from('email_logs').insert({
+        sender_email: smtpConfig.from_email || smtpConfig.username,
+        recipient_email: data.user_email,
+        subject, body_preview: data.message.substring(0, 200),
+        email_type: 'notification', direction: 'outgoing',
+        status: 'sent', sent_at: new Date().toISOString(),
+      });
+    } catch { /* ignore logging errors */ }
 
     console.log(`Notification email sent to ${data.user_email}: ${data.title}`);
 
