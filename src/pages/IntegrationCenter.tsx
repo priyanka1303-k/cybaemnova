@@ -74,6 +74,11 @@ const IntegrationCenter = () => {
     setLogsOpen(true);
   };
 
+  const handleSmtpTest = (ti: TenantIntegration) => {
+    setSmtpTestIntegration(ti);
+    setSmtpTestOpen(true);
+  };
+
   if (masterLoading || tenantLoading) {
     return (
       <MainLayout allowedRoles={['admin', 'super_admin']}>
