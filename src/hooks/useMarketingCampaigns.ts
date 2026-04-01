@@ -88,9 +88,19 @@ export const useMarketingCampaigns = () => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['marketing_campaigns'] });
       toast({ title: 'Campaign created successfully' });
+      notifyByRoles({
+        roles: ['admin', 'tenant_admin', 'marketing_manager', 'digital_marketing'],
+        additionalUserIds: [data?.campaign_owner, data?.created_by],
+        eventType: 'campaign_created',
+        title: 'New Marketing Campaign',
+        message: `Campaign "${data?.campaign_name}" has been created.`,
+        module: 'marketing',
+        entityId: data?.id,
+        entityType: 'campaign',
+      });
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to create campaign', description: error.message, variant: 'destructive' });
