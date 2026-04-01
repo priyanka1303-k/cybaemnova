@@ -169,9 +169,19 @@ export const useQuotations = (leadId?: string, closureId?: string, clientId?: st
 
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['quotations'] });
       toast({ title: 'Quotation created successfully' });
+      notifyByRoles({
+        roles: ['admin', 'sales_manager', 'branch_manager'],
+        additionalUserIds: [data?.quotation_owner_id, data?.created_by],
+        eventType: 'quotation_created',
+        title: 'New Quotation Created',
+        message: `Quotation #${data?.quotation_number} for "${data?.business_name}" has been created.`,
+        module: 'sales',
+        entityId: data?.id,
+        entityType: 'quotation',
+      });
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to create quotation', description: error.message, variant: 'destructive' });

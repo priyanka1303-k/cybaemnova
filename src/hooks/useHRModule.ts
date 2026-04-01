@@ -453,7 +453,11 @@ export const useHREmployees = () => {
       const { error } = await supabase.from('hr_employees').insert([{ ...values, tenant_id: tenantId, created_by: user?.id }] as any);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['hr_employees'] }); toast({ title: 'Employee record created' }); },
+    onSuccess: (_d: any, variables: Record<string, any>) => {
+      qc.invalidateQueries({ queryKey: ['hr_employees'] });
+      toast({ title: 'Employee record created' });
+      notifyHRUsers(variables.full_name || 'New Employee', '', user?.id);
+    },
     onError: (e: Error) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
   });
 

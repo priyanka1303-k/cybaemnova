@@ -237,7 +237,19 @@ export const useCreateDevice = () => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['monitored-devices'] }); toast({ title: 'Device Added' }); },
+    onSuccess: (data: any) => {
+      qc.invalidateQueries({ queryKey: ['monitored-devices'] });
+      toast({ title: 'Device Added' });
+      notifyByRoles({
+        roles: ['admin', 'support_itsm'],
+        eventType: 'device_added',
+        title: 'New Device Added',
+        message: `Device "${data?.device_name}" has been added for monitoring.`,
+        module: 'it_operations',
+        entityId: data?.id,
+        entityType: 'monitored_device',
+      });
+    },
     onError: (e) => { toast({ title: 'Error', description: e.message, variant: 'destructive' }); },
   });
 };
