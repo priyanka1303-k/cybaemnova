@@ -89,7 +89,8 @@ const CheckoutDialog: React.FC<CheckoutDialogProps> = ({
         window.location.href = data.payment_url;
       } else if (data?.razorpay_order_id) {
         toast({ title: 'Razorpay order created', description: 'Complete payment in Razorpay' });
-        // Razorpay SDK integration would go here
+      } else if (data?.zoho_hosted_page_url) {
+        window.location.href = data.zoho_hosted_page_url;
       } else {
         toast({ title: 'Checkout initiated', description: data?.message || 'Processing...' });
       }
