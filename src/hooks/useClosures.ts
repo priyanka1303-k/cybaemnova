@@ -137,7 +137,7 @@ export const useClosures = () => {
           entity_type: 'closure',
           details: {
             'Business Name': closure.business_name || '',
-            'Deal Number': closure.deal_number || '',
+            'Deal Number': String(closure.deal_number || ''),
             'Amount': String(closure.amount || ''),
           },
         });
