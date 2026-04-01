@@ -96,7 +96,7 @@ export const useClosures = () => {
       queryClient.invalidateQueries({ queryKey: ['delivery_sla'] });
       queryClient.invalidateQueries({ queryKey: ['clients'] });
       queryClient.invalidateQueries({ queryKey: ['clients-selector'] });
-      queryClient.invalidateQueries({ queryKey: ['leads'] }); // Invalidate leads since conversion marks lead as converted
+      queryClient.invalidateQueries({ queryKey: ['leads'] });
       toast({ title: 'Deal closed successfully' });
 
       // If this closure was created from a lead, mark the lead as converted
@@ -120,6 +120,27 @@ export const useClosures = () => {
       // Check for wrong commitment
       if (closure.wrong_commitment) {
         await triggerInternalAlert('wrong_commitment', closure.id);
+      }
+
+      // Fire deal closed email notification
+      const { data: profile } = await supabase.from('profiles').select('email, full_name').eq('id', userId).single();
+      if (profile?.email) {
+        fireNotificationEmail({
+          event_type: 'deal_closed',
+          user_id: userId,
+          user_email: profile.email,
+          user_name: profile.full_name || undefined,
+          title: '🎉 Deal Closed!',
+          message: `Deal "${closure.business_name}" (${closure.deal_number}) has been closed successfully.`,
+          module: 'deals',
+          entity_id: closure.id,
+          entity_type: 'closure',
+          details: {
+            'Business Name': closure.business_name || '',
+            'Deal Number': closure.deal_number || '',
+            'Amount': String(closure.amount || ''),
+          },
+        });
       }
     },
     onError: (error: Error) => {
