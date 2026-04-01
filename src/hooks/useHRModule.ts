@@ -13,7 +13,7 @@ const notifyHRUsers = async (jobTitle: string, jobId: string, creatorId?: string
     const { data: hrRoles } = await supabase
       .from('user_roles')
       .select('user_id, role')
-      .in('role', ['admin', 'tenant_admin', 'hr_manager', 'hr_executive']);
+      .in('role', ['admin', 'tenant_admin', 'hr_executive']);
 
     const userIds = new Set<string>((hrRoles || []).map(r => r.user_id));
     if (creatorId) userIds.add(creatorId);
