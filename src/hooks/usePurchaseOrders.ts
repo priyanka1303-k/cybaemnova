@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
+import { notifyByRoles } from '@/lib/moduleNotifications';
 
 export interface PurchaseOrder {
   id: string;
