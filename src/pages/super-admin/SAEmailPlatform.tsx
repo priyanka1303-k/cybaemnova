@@ -10,7 +10,8 @@ import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Mail, Save, Send, Shield, Zap } from 'lucide-react';
+import { Mail, Save, Send, Shield, Wrench, Zap } from 'lucide-react';
+import WelcomeEmailCard from '@/components/settings/WelcomeEmailCard';
 
 interface SmtpConfig {
   host: string;
@@ -87,6 +88,10 @@ const SAEmailPlatform: React.FC = () => {
             <TabsTrigger value="smtp">SMTP Config</TabsTrigger>
             <TabsTrigger value="templates">Templates</TabsTrigger>
             <TabsTrigger value="triggers">Auto Triggers</TabsTrigger>
+            <TabsTrigger value="email-tools" className="flex items-center gap-1.5">
+              <Wrench className="h-3.5 w-3.5" />
+              Email Tools
+            </TabsTrigger>
           </TabsList>
 
           {/* SMTP */}
@@ -227,6 +232,11 @@ const SAEmailPlatform: React.FC = () => {
                 </Button>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Email Tools */}
+          <TabsContent value="email-tools">
+            <WelcomeEmailCard />
           </TabsContent>
         </Tabs>
       </div>
