@@ -220,6 +220,7 @@ const IntegrationCenter = () => {
                         onToggle={(id, enabled) => toggleIntegration.mutate({ id, is_enabled: enabled })}
                         onSync={(ti) => syncNow.mutate(ti)}
                         onViewLogs={() => handleViewLogs(integration.id, integration.name)}
+                        onSmtpTest={handleSmtpTest}
                         isConnecting={connectIntegration.isPending}
                         isSyncing={syncNow.isPending}
                         onUpgrade={() => navigate('/billing')}
