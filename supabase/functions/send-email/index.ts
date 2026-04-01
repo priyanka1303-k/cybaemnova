@@ -76,11 +76,13 @@ const withTimeout = async <T>(promise: Promise<T>, ms: number, label: string): P
 
 const normalizeEncryption = (value?: string, port?: number): SmtpEncryption => {
   const normalized = value?.toLowerCase();
-  if (normalized === 'ssl') return 'ssl';
+  const parsedPort = Number(port);
+
   if (normalized === 'none') return 'none';
+  if (parsedPort === 465) return 'ssl';
+  if (parsedPort === 587 && normalized === 'ssl') return 'tls';
+  if (normalized === 'ssl') return 'ssl';
   if (normalized === 'tls') return 'tls';
-  if (Number(port) === 465) return 'ssl';
-  if (Number(port) === 587) return 'tls';
   return 'tls';
 };
 

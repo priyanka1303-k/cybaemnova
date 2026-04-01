@@ -53,14 +53,13 @@ const normalizeEncryption = (
   port?: number,
 ): EmailSmtpConfig['encryption'] => {
   const normalized = value?.toLowerCase();
+  const parsedPort = Number(port);
 
-  if (normalized === 'ssl') return 'ssl';
   if (normalized === 'none') return 'none';
+  if (parsedPort === 465) return 'ssl';
+  if (parsedPort === 587 && normalized === 'ssl') return 'tls';
+  if (normalized === 'ssl') return 'ssl';
   if (normalized === 'tls') return 'tls';
-
-  if (Number(port) === 465) return 'ssl';
-  if (Number(port) === 587) return 'tls';
-
   return 'tls';
 };
 
