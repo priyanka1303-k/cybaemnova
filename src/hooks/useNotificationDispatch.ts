@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useNotificationPreferences } from '@/hooks/useNotificationPreferences';
 import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
-import { EMAIL_TEMPLATES, EMAIL_SUBJECTS, generateEmailTemplate, type EmailTemplateData } from '@/lib/emailTemplates';
+import { EMAIL_TEMPLATES, EMAIL_SUBJECTS, generateEmailTemplate } from '@/lib/emailTemplates';
 import { sendEmail } from '@/lib/sendEmail';
 
 export interface NotificationPayload {

@@ -68,7 +68,7 @@ export interface BulkOperation {
 }
 
 // ─── Plan limits (mirrored from edge function) ───────────────────────────────
-const PLAN_AI_LIMITS: Record<string, number> = {
+const _PLAN_AI_LIMITS: Record<string, number> = {
   trial: 100, starter: 200, growth: 500, professional: 1000, enterprise: 5000,
 };
 

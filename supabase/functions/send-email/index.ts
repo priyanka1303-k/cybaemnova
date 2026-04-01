@@ -262,7 +262,7 @@ async function verifySmtpConnection(config: NormalizedSmtpConfig) {
   } finally {
     try {
       socket?.conn.close();
-    } catch (_) {
+    } catch {
       // ignore close failures
     }
   }
@@ -371,7 +371,7 @@ async function sendSmtpEmail(
     };
   } catch (smtpError) {
     console.error('SMTP send failed:', smtpError);
-    try { await Promise.resolve(client.close()); } catch (_) { /* ignore */ }
+    try { await Promise.resolve(client.close()); } catch { /* ignore */ }
 
     return {
       success: false,
@@ -401,7 +401,7 @@ Deno.serve(async (req) => {
       lead_id,
       email_type,
       notification_type,
-      module_source,
+      module_source: _module_source,
       attachments,
       test_mode,
       smtp_config,

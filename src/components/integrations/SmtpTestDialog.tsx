@@ -15,7 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { TenantIntegration } from '@/hooks/useIntegrationCenter';
 import { useQueryClient } from '@tanstack/react-query';
-import { sendEmail, verifySmtpConnection } from '@/lib/sendEmail';
+import { sendEmail, verifySmtpConnection, type EmailSmtpConfig } from '@/lib/sendEmail';
 
 interface SmtpTestDialogProps {
   open: boolean;
@@ -52,10 +52,10 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
 
   const hasConfig = !!smtpHost;
 
-  const buildSmtpConfig = () => ({
+  const buildSmtpConfig = (): Partial<EmailSmtpConfig> => ({
     host: smtpHost,
     port: parseInt(smtpPort),
-    encryption: smtpEncryption,
+    encryption: (['ssl', 'tls', 'none'].includes(smtpEncryption) ? smtpEncryption : 'tls') as EmailSmtpConfig['encryption'],
     username: smtpUsername,
     password: smtpPassword,
     from_name: fromName,
