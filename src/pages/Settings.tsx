@@ -28,6 +28,7 @@ import SessionSecurityCard from '@/components/settings/SessionSecurityCard';
 import SessionManagementPanel from '@/components/security/SessionManagementPanel';
 import IPControlPanel from '@/components/security/IPControlPanel';
 import ComplianceReportPanel from '@/components/security/ComplianceReportPanel';
+import WelcomeEmailCard from '@/components/settings/WelcomeEmailCard';
 
 // Unified Users & Access Control panel (Users + Access Control + AI Access Control)
 const UsersAndAccessPanel: React.FC = () => (
