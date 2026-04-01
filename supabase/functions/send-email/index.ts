@@ -101,25 +101,7 @@ const normalizeSmtpConfig = (config: SmtpConfig): NormalizedSmtpConfig => {
   };
 };
 
-const buildSmtpClient = (config: NormalizedSmtpConfig) => {
-  return new SMTPClient({
-    connection: {
-      hostname: config.host,
-      port: config.port,
-      tls: config.encryption === 'ssl',
-      auth: config.username
-        ? {
-            username: config.username,
-            password: config.password,
-          }
-        : undefined,
-    },
-    debug: {
-      allowUnsecure: config.encryption === 'none',
-      noStartTLS: config.encryption === 'none',
-    },
-  });
-};
+// Raw SMTP socket-based email sending (replaces denomailer which has BadResource TLS bugs in edge runtime)
 
 async function connectSmtpSocket(config: NormalizedSmtpConfig): Promise<SmtpSocket> {
   const conn = config.encryption === 'ssl'
