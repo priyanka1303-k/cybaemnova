@@ -233,6 +233,11 @@ const SAEmailPlatform: React.FC = () => {
               </CardContent>
             </Card>
           </TabsContent>
+
+          {/* Email Tools */}
+          <TabsContent value="email-tools">
+            <WelcomeEmailCard />
+          </TabsContent>
         </Tabs>
       </div>
     </SuperAdminLayout>
