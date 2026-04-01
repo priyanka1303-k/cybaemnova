@@ -18,6 +18,7 @@ import {
 } from '@/hooks/useIntegrationCenter';
 import IntegrationMarketplaceCard from '@/components/integrations/IntegrationMarketplaceCard';
 import IntegrationLogsDialog from '@/components/integrations/IntegrationLogsDialog';
+import SmtpTestDialog from '@/components/integrations/SmtpTestDialog';
 import { useNavigate } from 'react-router-dom';
 
 // Plan gating: determine what plan the current tenant has
