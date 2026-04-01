@@ -139,6 +139,10 @@ const Settings = () => {
               <Zap className="h-4 w-4" />
               AI Auto Discovery
             </TabsTrigger>
+            <TabsTrigger value="email-tools" className="flex items-center gap-2">
+              <Mail className="h-4 w-4" />
+              Email Tools
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="organization">
