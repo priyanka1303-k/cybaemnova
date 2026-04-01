@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { fireNotificationEmail } from '@/lib/notificationEmail';
+import { notifyByRoles } from '@/lib/moduleNotifications';
 
 export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
 export type TaskStatus = 'open' | 'in_progress' | 'done' | 'overdue' | 'cancelled';
@@ -114,7 +115,7 @@ export const useTasks = (filters?: {
       toast({ title: 'Task created successfully' });
 
       // Fire task assigned notification to the owner
-      if (data?.owner_id) {
+      if (data?.owner_id && data.owner_id !== user?.id) {
         supabase.from('profiles').select('email, full_name').eq('id', data.owner_id).single().then(({ data: profile }) => {
           if (profile?.email) {
             fireNotificationEmail({
@@ -137,6 +138,18 @@ export const useTasks = (filters?: {
           }
         });
       }
+
+      // Notify admin roles about new task
+      notifyByRoles({
+        roles: ['admin', 'tenant_admin'],
+        additionalUserIds: [data?.owner_id].filter((id: string) => id && id !== user?.id),
+        eventType: 'task_created',
+        title: '📋 New Task Created',
+        message: `A new task "${data?.title}" has been created.`,
+        module: 'tasks',
+        entityId: data?.id,
+        entityType: 'task',
+      });
     },
   });
 
@@ -159,8 +172,8 @@ export const useTasks = (filters?: {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       toast({ title: 'Task updated' });
 
-      // Fire notification for status changes
-      if (data?.owner_id) {
+      // Fire notification to task owner if updater is not the owner
+      if (data?.owner_id && data.owner_id !== user?.id) {
         supabase.from('profiles').select('email, full_name').eq('id', data.owner_id).single().then(({ data: profile }) => {
           if (profile?.email) {
             fireNotificationEmail({
@@ -182,6 +195,18 @@ export const useTasks = (filters?: {
           }
         });
       }
+
+      // Notify admin and assigner about task updates
+      notifyByRoles({
+        roles: ['admin', 'tenant_admin'],
+        additionalUserIds: [data?.assigned_by].filter((id: string) => id && id !== user?.id),
+        eventType: 'task_updated',
+        title: data?.status === 'done' ? '✅ Task Completed' : '📋 Task Updated',
+        message: `Task "${data?.title}" has been updated. Status: ${data?.status}.`,
+        module: 'tasks',
+        entityId: data?.id,
+        entityType: 'task',
+      });
     },
   });
 

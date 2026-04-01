@@ -2,6 +2,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { notifyByRoles } from '@/lib/moduleNotifications';
+import { fireNotificationEmail } from '@/lib/notificationEmail';
 
 export interface Subtask {
   id: string;
@@ -273,8 +275,39 @@ export const useTaskDetail = (taskId: string) => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['task_comments', taskId] });
+
+      // Notify task owner about new comment (if commenter is not the owner)
+      if (task && task.owner_id && task.owner_id !== user?.id) {
+        supabase.from('profiles').select('email, full_name').eq('id', task.owner_id).single().then(({ data: profile }) => {
+          if (profile?.email) {
+            fireNotificationEmail({
+              event_type: 'task_comment_added',
+              user_id: task.owner_id,
+              user_email: profile.email,
+              user_name: profile.full_name || undefined,
+              title: '💬 New Comment on Your Task',
+              message: `A new comment was added to task "${task.title}".`,
+              module: 'tasks',
+              entity_id: taskId,
+              entity_type: 'task',
+            });
+          }
+        });
+      }
+
+      // Also notify admins
+      notifyByRoles({
+        roles: ['admin', 'tenant_admin'],
+        additionalUserIds: [task?.assigned_by].filter(id => id && id !== user?.id),
+        eventType: 'task_comment_added',
+        title: '💬 New Task Comment',
+        message: `A comment was added to task "${task?.title || 'Unknown'}".`,
+        module: 'tasks',
+        entityId: taskId,
+        entityType: 'task',
+      });
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to add comment', description: error.message, variant: 'destructive' });
