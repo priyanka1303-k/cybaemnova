@@ -275,16 +275,18 @@ Deno.serve(async (req) => {
           console.log(`Welcome email sent to: ${u.email}`);
 
           // Log to email_logs
-          await supabase.from('email_logs').insert({
-            sender_email: smtpConfig.from_email || smtpConfig.username,
-            recipient_email: u.email,
-            subject: `Welcome to ${companyName}! 🎉`,
-            body_preview: 'Welcome email',
-            email_type: 'welcome',
-            direction: 'outgoing',
-            status: 'sent',
-            sent_at: new Date().toISOString(),
-          }).catch(() => {});
+          try {
+            await supabase.from('email_logs').insert({
+              sender_email: smtpConfig.from_email || smtpConfig.username,
+              recipient_email: u.email,
+              subject: `Welcome to ${companyName}! 🎉`,
+              body_preview: 'Welcome email',
+              email_type: 'welcome',
+              direction: 'outgoing',
+              status: 'sent',
+              sent_at: new Date().toISOString(),
+            });
+          } catch { /* ignore logging errors */ }
 
           // Small delay between emails to avoid rate limiting
           await new Promise(r => setTimeout(r, 500));
