@@ -47,7 +47,8 @@ async function sendViaSmtp(
   config: SmtpConfig,
   email: EmailQueueItem
 ): Promise<{ success: boolean; error?: string; email_id?: string }> {
-  const fromEmail = email.from_email || config.from_email;
+  // For Office 365, always use the authenticated username as the envelope sender
+  const fromEmail = config.username || email.from_email || config.from_email;
   const fromName = email.from_name || config.from_name;
 
   try {

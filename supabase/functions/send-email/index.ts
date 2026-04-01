@@ -428,9 +428,10 @@ async function sendSmtpEmail(
     assertSmtpCode(dataResp, [354], 'SMTP DATA rejected');
 
     const boundary = `----=_Part_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const displayFrom = config.from_email || envelopeFrom;
     const fromHeader = config.from_name
-      ? `"${config.from_name}" <${config.from_email}>`
-      : config.from_email;
+      ? `"${config.from_name}" <${displayFrom}>`
+      : displayFrom;
 
     const messageLines = [
       `From: ${fromHeader}`,
