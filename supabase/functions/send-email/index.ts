@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -30,20 +31,10 @@ interface EmailRequest {
   smtp_config?: SmtpConfig;
 }
 
-// Build SMTP connection URL for Deno's native smtp
-function buildSmtpUrl(config: SmtpConfig): string {
-  const protocol = config.encryption === 'ssl' ? 'smtps' : 'smtp';
-  const auth = config.username 
-    ? `${encodeURIComponent(config.username)}:${encodeURIComponent(config.password)}@` 
-    : '';
-  return `${protocol}://${auth}${config.host}:${config.port}`;
-}
-
-// Send email via SMTP using fetch to a relay, or log for testing
 async function sendSmtpEmail(
-  config: SmtpConfig, 
-  to: string, 
-  subject: string, 
+  config: SmtpConfig,
+  to: string,
+  subject: string,
   html: string,
   _attachments?: Array<{ filename: string; content: string }>
 ) {
@@ -56,141 +47,34 @@ async function sendSmtpEmail(
     subject,
   });
 
-  // Build the email MIME content
-  const boundary = `----=_Part_${Date.now()}`;
-  const fromHeader = config.from_name 
-    ? `${config.from_name} <${config.from_email}>` 
-    : config.from_email;
+  // Determine TLS settings based on encryption type
+  const useTLS = config.encryption === 'tls' || config.encryption === 'starttls';
+  const useSSL = config.encryption === 'ssl';
 
-  let emailContent = [
-    `From: ${fromHeader}`,
-    `To: ${to}`,
-    `Subject: ${subject}`,
-    `MIME-Version: 1.0`,
-    `Content-Type: multipart/alternative; boundary="${boundary}"`,
-    `Date: ${new Date().toUTCString()}`,
-    `Message-ID: <${Date.now()}.${Math.random().toString(36).substring(2)}@${config.host}>`,
-    '',
-    `--${boundary}`,
-    'Content-Type: text/html; charset=UTF-8',
-    'Content-Transfer-Encoding: quoted-printable',
-    '',
-    html,
-    `--${boundary}--`,
-  ].join('\r\n');
+  const client = new SMTPClient({
+    connection: {
+      hostname: config.host,
+      port: config.port,
+      tls: useSSL,
+      auth: config.username ? {
+        username: config.username,
+        password: config.password,
+      } : undefined,
+    },
+  });
 
-  // Try sending via Deno's built-in SMTP support using net API
   try {
-    const conn = config.encryption === 'ssl'
-      ? await Deno.connectTls({ hostname: config.host, port: config.port })
-      : await Deno.connect({ hostname: config.host, port: config.port });
+    await client.send({
+      from: config.from_name
+        ? `${config.from_name} <${config.from_email}>`
+        : config.from_email,
+      to: to,
+      subject: subject,
+      content: 'auto',
+      html: html,
+    });
 
-    const encoder = new TextEncoder();
-    const decoder = new TextDecoder();
-
-    const readResponse = async (): Promise<string> => {
-      const buf = new Uint8Array(4096);
-      const n = await conn.read(buf);
-      return n ? decoder.decode(buf.subarray(0, n)) : '';
-    };
-
-    const sendCommand = async (cmd: string): Promise<string> => {
-      await conn.write(encoder.encode(cmd + '\r\n'));
-      const response = await readResponse();
-      console.log(`SMTP: ${cmd.startsWith('AUTH') || cmd.startsWith('PASS') ? cmd.split(' ')[0] + ' ***' : cmd} -> ${response.trim()}`);
-      return response;
-    };
-
-    // Read server greeting
-    const greeting = await readResponse();
-    console.log('SMTP greeting:', greeting.trim());
-
-    // EHLO
-    await sendCommand(`EHLO ${config.host}`);
-
-    // STARTTLS if needed
-    if (config.encryption === 'tls') {
-      const tlsResp = await sendCommand('STARTTLS');
-      if (tlsResp.startsWith('220')) {
-        const tlsConn = await Deno.startTls(conn as Deno.TcpConn, { hostname: config.host });
-        // Re-assign for further communication  
-        // Note: in Deno, startTls returns a new connection
-        await tlsConn.write(encoder.encode(`EHLO ${config.host}\r\n`));
-        const buf = new Uint8Array(4096);
-        const n = await tlsConn.read(buf);
-        if (n) console.log('SMTP TLS EHLO:', decoder.decode(buf.subarray(0, n)).trim());
-        
-        // Auth
-        if (config.username) {
-          const authString = btoa(`\0${config.username}\0${config.password}`);
-          await tlsConn.write(encoder.encode(`AUTH PLAIN ${authString}\r\n`));
-          const authBuf = new Uint8Array(4096);
-          const authN = await tlsConn.read(authBuf);
-          if (authN) {
-            const authResp = decoder.decode(authBuf.subarray(0, authN));
-            console.log('SMTP Auth:', authResp.trim());
-            if (!authResp.startsWith('235')) {
-              tlsConn.close();
-              throw new Error(`SMTP Auth failed: ${authResp.trim()}`);
-            }
-          }
-        }
-
-        // MAIL FROM
-        await tlsConn.write(encoder.encode(`MAIL FROM:<${config.from_email}>\r\n`));
-        const fromBuf = new Uint8Array(4096);
-        await tlsConn.read(fromBuf);
-
-        // RCPT TO
-        await tlsConn.write(encoder.encode(`RCPT TO:<${to}>\r\n`));
-        const rcptBuf = new Uint8Array(4096);
-        await tlsConn.read(rcptBuf);
-
-        // DATA
-        await tlsConn.write(encoder.encode('DATA\r\n'));
-        const dataBuf = new Uint8Array(4096);
-        await tlsConn.read(dataBuf);
-
-        // Send email content
-        await tlsConn.write(encoder.encode(emailContent + '\r\n.\r\n'));
-        const endBuf = new Uint8Array(4096);
-        const endN = await tlsConn.read(endBuf);
-        const endResp = endN ? decoder.decode(endBuf.subarray(0, endN)) : '';
-        console.log('SMTP send result:', endResp.trim());
-
-        await tlsConn.write(encoder.encode('QUIT\r\n'));
-        tlsConn.close();
-
-        return {
-          success: true,
-          message: 'Email sent successfully via SMTP (TLS)',
-          email_id: `smtp_${Date.now()}`,
-        };
-      }
-    }
-
-    // Auth for SSL (already encrypted)
-    if (config.username) {
-      const authString = btoa(`\0${config.username}\0${config.password}`);
-      const authResp = await sendCommand(`AUTH PLAIN ${authString}`);
-      if (!authResp.startsWith('235')) {
-        conn.close();
-        throw new Error(`SMTP Auth failed: ${authResp.trim()}`);
-      }
-    }
-
-    // MAIL FROM
-    await sendCommand(`MAIL FROM:<${config.from_email}>`);
-    // RCPT TO
-    await sendCommand(`RCPT TO:<${to}>`);
-    // DATA
-    await sendCommand('DATA');
-    // Send content
-    const dataResp = await sendCommand(emailContent + '\r\n.');
-    console.log('SMTP send result:', dataResp.trim());
-    
-    await sendCommand('QUIT');
-    conn.close();
+    await client.close();
 
     return {
       success: true,
@@ -198,11 +82,12 @@ async function sendSmtpEmail(
       email_id: `smtp_${Date.now()}`,
     };
   } catch (smtpError) {
-    console.error('Direct SMTP failed:', smtpError);
-    // Return error instead of simulating success
+    console.error('SMTP send failed:', smtpError);
+    try { await client.close(); } catch (_) { /* ignore */ }
+
     return {
       success: false,
-      message: `SMTP connection failed: ${smtpError instanceof Error ? smtpError.message : 'Unknown error'}`,
+      message: `SMTP error: ${smtpError instanceof Error ? smtpError.message : 'Unknown error'}`,
       email_id: null,
     };
   }
@@ -218,13 +103,13 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const { 
-      to, 
-      subject, 
-      html, 
-      from, 
-      closure_id, 
-      lead_id, 
+    const {
+      to,
+      subject,
+      html,
+      from,
+      closure_id,
+      lead_id,
       email_type,
       notification_type,
       module_source,
@@ -272,7 +157,7 @@ Deno.serve(async (req) => {
       } else {
         // 3. Fall back to Resend
         const resendApiKey = Deno.env.get('RESEND_API_KEY');
-        
+
         if (!resendApiKey) {
           console.log('Email demo mode - no email provider configured');
           emailResult = {
