@@ -48,11 +48,18 @@ export interface SendEmailResult {
   };
 }
 
-const normalizeEncryption = (value?: string): EmailSmtpConfig['encryption'] => {
+const normalizeEncryption = (
+  value?: string,
+  port?: number,
+): EmailSmtpConfig['encryption'] => {
   const normalized = value?.toLowerCase();
+  const parsedPort = Number(port);
 
-  if (normalized === 'ssl') return 'ssl';
   if (normalized === 'none') return 'none';
+  if (parsedPort === 465) return 'ssl';
+  if (parsedPort === 587 && normalized === 'ssl') return 'tls';
+  if (normalized === 'ssl') return 'ssl';
+  if (normalized === 'tls') return 'tls';
   return 'tls';
 };
 
@@ -61,7 +68,8 @@ export const normalizeSmtpConfig = (
 ): EmailSmtpConfig | undefined => {
   if (!smtpConfig?.host) return undefined;
 
-  const encryption = normalizeEncryption(smtpConfig.encryption);
+  const parsedPort = Number(smtpConfig.port);
+  const encryption = normalizeEncryption(smtpConfig.encryption, parsedPort);
   const fallbackPort = encryption === 'ssl' ? 465 : 587;
 
   return {

@@ -74,20 +74,26 @@ const withTimeout = async <T>(promise: Promise<T>, ms: number, label: string): P
   }
 };
 
-const normalizeEncryption = (value?: string): SmtpEncryption => {
+const normalizeEncryption = (value?: string, port?: number): SmtpEncryption => {
   const normalized = value?.toLowerCase();
-  if (normalized === 'ssl') return 'ssl';
+  const parsedPort = Number(port);
+
   if (normalized === 'none') return 'none';
+  if (parsedPort === 465) return 'ssl';
+  if (parsedPort === 587 && normalized === 'ssl') return 'tls';
+  if (normalized === 'ssl') return 'ssl';
+  if (normalized === 'tls') return 'tls';
   return 'tls';
 };
 
 const normalizeSmtpConfig = (config: SmtpConfig): NormalizedSmtpConfig => {
-  const encryption = normalizeEncryption(config.encryption);
+  const parsedPort = Number(config.port);
+  const encryption = normalizeEncryption(config.encryption, parsedPort);
   const fallbackPort = encryption === 'ssl' ? 465 : 587;
 
   return {
     host: config.host.trim(),
-    port: Number(config.port) || fallbackPort,
+    port: parsedPort || fallbackPort,
     encryption,
     username: config.username?.trim() || '',
     password: config.password || '',
