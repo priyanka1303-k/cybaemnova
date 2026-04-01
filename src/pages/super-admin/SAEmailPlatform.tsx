@@ -281,9 +281,9 @@ const SAEmailPlatform: React.FC = () => {
 
                     {existingRecordId && (
                       <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="text-xs text-green-600 border-green-300">
-                          <CheckCircle className="h-3 w-3 mr-1" /> Configured
-                        </Badge>
+                      <Badge variant="outline" className="text-xs text-emerald-600 dark:text-emerald-400 border-emerald-300 dark:border-emerald-600">
+                        <CheckCircle className="h-3 w-3 mr-1" /> Configured
+                      </Badge>
                       </div>
                     )}
 
