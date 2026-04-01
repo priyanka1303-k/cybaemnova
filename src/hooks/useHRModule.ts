@@ -374,7 +374,11 @@ export const useHRInterviews = (candidateId?: string) => {
       const { error } = await supabase.from('hr_interviews').insert([{ ...values, tenant_id: tenantId, created_by: user?.id }] as any);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['hr_interviews'] }); toast({ title: 'Interview scheduled' }); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['hr_interviews'] });
+      toast({ title: 'Interview scheduled' });
+      notifyHRUsers('Interview Scheduled', '', user?.id);
+    },
     onError: (e: Error) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
   });
 
