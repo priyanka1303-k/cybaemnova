@@ -69,7 +69,8 @@ export const normalizeSmtpConfig = (
 ): EmailSmtpConfig | undefined => {
   if (!smtpConfig?.host) return undefined;
 
-  const encryption = normalizeEncryption(smtpConfig.encryption);
+  const parsedPort = Number(smtpConfig.port);
+  const encryption = normalizeEncryption(smtpConfig.encryption, parsedPort);
   const fallbackPort = encryption === 'ssl' ? 465 : 587;
 
   return {

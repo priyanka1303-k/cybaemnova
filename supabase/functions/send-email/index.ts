@@ -85,12 +85,13 @@ const normalizeEncryption = (value?: string, port?: number): SmtpEncryption => {
 };
 
 const normalizeSmtpConfig = (config: SmtpConfig): NormalizedSmtpConfig => {
-  const encryption = normalizeEncryption(config.encryption);
+  const parsedPort = Number(config.port);
+  const encryption = normalizeEncryption(config.encryption, parsedPort);
   const fallbackPort = encryption === 'ssl' ? 465 : 587;
 
   return {
     host: config.host.trim(),
-    port: Number(config.port) || fallbackPort,
+    port: parsedPort || fallbackPort,
     encryption,
     username: config.username?.trim() || '',
     password: config.password || '',
