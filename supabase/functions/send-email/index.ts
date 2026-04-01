@@ -90,14 +90,22 @@ const normalizeSmtpConfig = (config: SmtpConfig): NormalizedSmtpConfig => {
   const encryption = normalizeEncryption(config.encryption, parsedPort);
   const fallbackPort = encryption === 'ssl' ? 465 : 587;
 
+  const rawFromEmail = config.from_email?.trim() || '';
+  const rawFromName = config.from_name?.trim() || '';
+
+  // If from_email doesn't contain '@', it's likely a name, not an email
+  const fromEmail = rawFromEmail.includes('@') ? rawFromEmail : '';
+  // If from_email was actually a name and from_name is empty, use it as the name
+  const fromName = rawFromName || (!rawFromEmail.includes('@') && rawFromEmail ? rawFromEmail : 'CRM System');
+
   return {
     host: config.host.trim(),
     port: parsedPort || fallbackPort,
     encryption,
     username: config.username?.trim() || '',
     password: config.password || '',
-    from_name: config.from_name?.trim() || 'CRM System',
-    from_email: config.from_email?.trim() || '',
+    from_name: fromName,
+    from_email: fromEmail,
   };
 };
 
