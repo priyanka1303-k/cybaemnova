@@ -504,10 +504,20 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['prospects'] });
       queryClient.invalidateQueries({ queryKey: ['call_lists'] });
       toast({ title: 'Prospect added successfully' });
+
+      // Notify stakeholders
+      notifyProspectStakeholders(
+        'prospect_added',
+        'New Prospect Added',
+        `Prospect "${data.business_name}" has been added.`,
+        data.id,
+        data.created_by_user_id,
+        data.assigned_sales_executive_id,
+      );
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to add prospect', description: error.message, variant: 'destructive' });
