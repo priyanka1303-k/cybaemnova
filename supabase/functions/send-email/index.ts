@@ -1,5 +1,4 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -102,25 +101,7 @@ const normalizeSmtpConfig = (config: SmtpConfig): NormalizedSmtpConfig => {
   };
 };
 
-const buildSmtpClient = (config: NormalizedSmtpConfig) => {
-  return new SMTPClient({
-    connection: {
-      hostname: config.host,
-      port: config.port,
-      tls: config.encryption === 'ssl',
-      auth: config.username
-        ? {
-            username: config.username,
-            password: config.password,
-          }
-        : undefined,
-    },
-    debug: {
-      allowUnsecure: config.encryption === 'none',
-      noStartTLS: config.encryption === 'none',
-    },
-  });
-};
+// Raw SMTP socket-based email sending (replaces denomailer which has BadResource TLS bugs in edge runtime)
 
 async function connectSmtpSocket(config: NormalizedSmtpConfig): Promise<SmtpSocket> {
   const conn = config.encryption === 'ssl'
@@ -375,24 +356,96 @@ async function sendSmtpEmail(
     subject,
   });
 
-  const client = buildSmtpClient(config);
+  let socket: SmtpSocket | null = null;
 
   try {
-    await withTimeout(
-      client.send({
-        from: config.from_name
-          ? `${config.from_name} <${config.from_email}>`
-          : config.from_email,
-        to: to,
-        subject: subject,
-        content: 'auto',
-        html: html,
-      }),
-      SMTP_SEND_TIMEOUT_MS,
-      'SMTP send',
-    );
+    socket = await connectSmtpSocket(config);
 
-    await Promise.resolve(client.close()).catch(() => {});
+    const greeting = await readSmtpResponse(socket);
+    assertSmtpCode(greeting, [220], 'SMTP greeting failed');
+
+    await writeSmtpCommand(socket, `EHLO ${config.host}`);
+    let ehlo = await readSmtpResponse(socket);
+    assertSmtpCode(ehlo, [250], 'SMTP EHLO failed');
+
+    if (config.encryption === 'tls') {
+      await writeSmtpCommand(socket, 'STARTTLS');
+      const startTlsResp = await readSmtpResponse(socket);
+      assertSmtpCode(startTlsResp, [220], 'SMTP STARTTLS failed');
+
+      socket = {
+        conn: await withTimeout(
+          Deno.startTls(socket.conn as Deno.TcpConn, { hostname: config.host }),
+          SMTP_VERIFY_STEP_TIMEOUT_MS,
+          'SMTP TLS handshake',
+        ),
+        buffer: '',
+      };
+
+      await writeSmtpCommand(socket, `EHLO ${config.host}`);
+      ehlo = await readSmtpResponse(socket);
+      assertSmtpCode(ehlo, [250], 'SMTP EHLO after STARTTLS failed');
+    }
+
+    if (config.username) {
+      await writeSmtpCommand(socket, 'AUTH LOGIN');
+      const authStart = await readSmtpResponse(socket);
+      assertSmtpCode(authStart, [334], 'SMTP AUTH initiation failed');
+
+      await writeSmtpCommand(socket, btoa(config.username));
+      const authUser = await readSmtpResponse(socket);
+      assertSmtpCode(authUser, [334], 'SMTP username rejected');
+
+      await writeSmtpCommand(socket, btoa(config.password || ''));
+      const authPass = await readSmtpResponse(socket);
+      assertSmtpCode(authPass, [235], 'SMTP password rejected');
+    }
+
+    const fromAddr = config.from_email;
+    await writeSmtpCommand(socket, `MAIL FROM:<${fromAddr}>`);
+    const mailFrom = await readSmtpResponse(socket);
+    assertSmtpCode(mailFrom, [250], 'SMTP MAIL FROM rejected');
+
+    await writeSmtpCommand(socket, `RCPT TO:<${to}>`);
+    const rcptTo = await readSmtpResponse(socket);
+    assertSmtpCode(rcptTo, [250, 251], 'SMTP RCPT TO rejected');
+
+    await writeSmtpCommand(socket, 'DATA');
+    const dataResp = await readSmtpResponse(socket);
+    assertSmtpCode(dataResp, [354], 'SMTP DATA rejected');
+
+    const boundary = `----=_Part_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const fromHeader = config.from_name
+      ? `"${config.from_name}" <${config.from_email}>`
+      : config.from_email;
+
+    const messageLines = [
+      `From: ${fromHeader}`,
+      `To: ${to}`,
+      `Subject: ${subject}`,
+      `MIME-Version: 1.0`,
+      `Content-Type: multipart/alternative; boundary="${boundary}"`,
+      `Date: ${new Date().toUTCString()}`,
+      `Message-ID: <${Date.now()}.${Math.random().toString(36).slice(2)}@${config.host}>`,
+      '',
+      `--${boundary}`,
+      `Content-Type: text/html; charset=UTF-8`,
+      `Content-Transfer-Encoding: 7bit`,
+      '',
+      html,
+      '',
+      `--${boundary}--`,
+      '.',
+    ];
+
+    const messageData = messageLines.join('\r\n');
+    await socket.conn.write(encoder.encode(messageData + '\r\n'));
+    const endResp = await readSmtpResponse(socket);
+    assertSmtpCode(endResp, [250], 'SMTP message delivery failed');
+
+    try {
+      await writeSmtpCommand(socket, 'QUIT');
+    } catch { /* ignore */ }
 
     return {
       success: true,
@@ -401,13 +454,13 @@ async function sendSmtpEmail(
     };
   } catch (smtpError) {
     console.error('SMTP send failed:', smtpError);
-    await Promise.resolve(client.close()).catch(() => {});
-
     return {
       success: false,
       message: `SMTP error: ${smtpError instanceof Error ? smtpError.message : 'Unknown error'}`,
       email_id: null,
     };
+  } finally {
+    try { socket?.conn.close(); } catch { /* ignore */ }
   }
 }
 
