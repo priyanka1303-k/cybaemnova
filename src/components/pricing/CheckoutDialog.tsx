@@ -214,7 +214,7 @@ const CheckoutDialog: React.FC<CheckoutDialogProps> = ({
         <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 p-3 rounded">
           <Shield className="h-4 w-4" />
           <span>
-            Paying via {paymentGateway === 'razorpay' ? 'Razorpay' : 'Stripe'} •
+            Paying via {paymentGateway === 'razorpay' ? 'Razorpay' : paymentGateway === 'zoho' ? 'Zoho Billing' : 'Stripe'} •
             Your tenant is created after payment confirmation
           </span>
         </div>
