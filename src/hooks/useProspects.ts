@@ -3,6 +3,58 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
+import { fireNotificationEmail } from '@/lib/notificationEmail';
+
+/** Helper: notify prospect stakeholders (creator, assigned user, sales managers, branch managers) */
+const notifyProspectStakeholders = async (
+  eventType: string,
+  title: string,
+  message: string,
+  prospectId: string,
+  creatorId?: string | null,
+  assignedUserId?: string | null,
+) => {
+  try {
+    // Collect unique user IDs to notify
+    const notifyIds = new Set<string>();
+    if (creatorId) notifyIds.add(creatorId);
+    if (assignedUserId) notifyIds.add(assignedUserId);
+
+    // Fetch sales managers and branch managers from the same tenant
+    const { data: managers } = await supabase
+      .from('user_roles')
+      .select('user_id, role')
+      .in('role', ['sales_manager', 'branch_manager']);
+
+    (managers || []).forEach(m => notifyIds.add(m.user_id));
+
+    if (notifyIds.size === 0) return;
+
+    // Fetch profiles for all users
+    const { data: profiles } = await supabase
+      .from('profiles')
+      .select('id, email, full_name')
+      .in('id', [...notifyIds]);
+
+    (profiles || []).forEach(profile => {
+      if (profile.email) {
+        fireNotificationEmail({
+          event_type: eventType,
+          user_id: profile.id,
+          user_email: profile.email,
+          user_name: profile.full_name || undefined,
+          title,
+          message,
+          module: 'prospects',
+          entity_id: prospectId,
+          entity_type: 'prospect',
+        });
+      }
+    });
+  } catch (err) {
+    console.error('Prospect notification failed:', err);
+  }
+};
 
 export type ProspectStatus = 
   | 'not_called'
@@ -452,10 +504,20 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['prospects'] });
       queryClient.invalidateQueries({ queryKey: ['call_lists'] });
       toast({ title: 'Prospect added successfully' });
+
+      // Notify stakeholders
+      notifyProspectStakeholders(
+        'prospect_added',
+        'New Prospect Added',
+        `Prospect "${data.business_name}" has been added.`,
+        data.id,
+        data.created_by_user_id,
+        data.assigned_sales_executive_id,
+      );
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to add prospect', description: error.message, variant: 'destructive' });
@@ -476,10 +538,20 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['prospects'] });
       queryClient.invalidateQueries({ queryKey: ['call_lists'] });
       toast({ title: 'Prospect updated successfully' });
+
+      // Notify stakeholders on update (status change, assign/unassign, etc.)
+      notifyProspectStakeholders(
+        'prospect_updated',
+        'Prospect Updated',
+        `Prospect "${data.business_name}" has been updated.`,
+        data.id,
+        data.created_by_user_id,
+        data.assigned_sales_executive_id,
+      );
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to update prospect', description: error.message, variant: 'destructive' });
@@ -535,11 +607,25 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (_data: any, prospectId: string) => {
       queryClient.invalidateQueries({ queryKey: ['prospects'] });
       queryClient.invalidateQueries({ queryKey: ['call_lists'] });
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       toast({ title: 'Prospect converted to lead successfully' });
+
+      // Find the prospect from cache to get details
+      const cachedProspects = queryClient.getQueryData<Prospect[]>(['prospects']) || [];
+      const prospect = cachedProspects.find(p => p.id === prospectId) || prospects.find(p => p.id === prospectId);
+      if (prospect) {
+        notifyProspectStakeholders(
+          'prospect_converted',
+          'Prospect Converted to Lead',
+          `Prospect "${prospect.business_name}" has been converted to a lead.`,
+          prospectId,
+          prospect.created_by_user_id,
+          prospect.assigned_sales_executive_id,
+        );
+      }
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to convert prospect', description: error.message, variant: 'destructive' });

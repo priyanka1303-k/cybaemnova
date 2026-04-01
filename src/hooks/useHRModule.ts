@@ -4,6 +4,46 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTenant } from '@/contexts/TenantContext';
 import { useToast } from '@/hooks/use-toast';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
+import { fireNotificationEmail } from '@/lib/notificationEmail';
+
+/** Notify HR admin and all HR-role users about a new job opening */
+const notifyHRUsers = async (jobTitle: string, jobId: string, creatorId?: string) => {
+  try {
+    // Get all users with HR-related roles
+    const { data: hrRoles } = await supabase
+      .from('user_roles')
+      .select('user_id, role')
+      .in('role', ['admin', 'tenant_admin', 'hr_executive']);
+
+    const userIds = new Set<string>((hrRoles || []).map(r => r.user_id));
+    if (creatorId) userIds.add(creatorId);
+
+    if (userIds.size === 0) return;
+
+    const { data: profiles } = await supabase
+      .from('profiles')
+      .select('id, email, full_name')
+      .in('id', [...userIds]);
+
+    (profiles || []).forEach(profile => {
+      if (profile.email) {
+        fireNotificationEmail({
+          event_type: 'job_opening_created',
+          user_id: profile.id,
+          user_email: profile.email,
+          user_name: profile.full_name || undefined,
+          title: 'New Job Opening Posted',
+          message: `A new job opening "${jobTitle}" has been posted.`,
+          module: 'hr',
+          entity_id: jobId,
+          entity_type: 'job_opening',
+        });
+      }
+    });
+  } catch (err) {
+    console.error('HR notification failed:', err);
+  }
+};
 
 /* ─── Status Constants ─── */
 export const HR_STATUSES = [
@@ -239,8 +279,16 @@ export const useJobOpenings = () => {
         description: `Auto-generated recruitment task for job opening: ${values.title || 'New Opening'}`,
       }));
       await supabase.from('hr_activities').insert(tasks as any);
+      return { id: data.id, title: values.title || 'New Opening' };
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['job_openings'] }); qc.invalidateQueries({ queryKey: ['hr_activities'] }); toast({ title: 'Job opening created with recruitment tasks' }); },
+    onSuccess: (result: { id: string; title: string }) => {
+      qc.invalidateQueries({ queryKey: ['job_openings'] });
+      qc.invalidateQueries({ queryKey: ['hr_activities'] });
+      toast({ title: 'Job opening created with recruitment tasks' });
+
+      // Notify HR admin and all HR users
+      notifyHRUsers(result.title, result.id, user?.id);
+    },
     onError: (e: Error) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
   });
 
