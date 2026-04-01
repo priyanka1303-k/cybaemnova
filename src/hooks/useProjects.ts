@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { notifyByRoles } from '@/lib/moduleNotifications';
 
 export type ProjectStatus = 'draft' | 'active' | 'on_hold' | 'at_risk' | 'delayed' | 'completed' | 'cancelled';
 export type ProjectBillableType = 'fixed' | 'time_and_material';
