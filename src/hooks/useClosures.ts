@@ -4,6 +4,7 @@ import { useToast } from '@/hooks/use-toast';
 import { sendWhatsAppMessage, triggerInternalAlert } from '@/hooks/useAutomations';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
+import { fireNotificationEmail } from '@/lib/notificationEmail';
 
 export const useClosures = () => {
   const queryClient = useQueryClient();
