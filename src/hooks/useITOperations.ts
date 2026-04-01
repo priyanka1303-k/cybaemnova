@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
 import { useToast } from '@/hooks/use-toast';
+import { notifyByRoles } from '@/lib/moduleNotifications';
 
 export interface ServerMonitor {
   id: string; tenant_id: string; asset_id: string | null;
