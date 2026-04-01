@@ -10,7 +10,8 @@ import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Mail, Save, Send, Shield, Zap } from 'lucide-react';
+import { Mail, Save, Send, Shield, Wrench, Zap } from 'lucide-react';
+import WelcomeEmailCard from '@/components/settings/WelcomeEmailCard';
 
 interface SmtpConfig {
   host: string;
