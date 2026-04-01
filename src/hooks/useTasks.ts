@@ -172,8 +172,8 @@ export const useTasks = (filters?: {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       toast({ title: 'Task updated' });
 
-      // Fire notification for status changes
-      if (data?.owner_id) {
+      // Fire notification to task owner if updater is not the owner
+      if (data?.owner_id && data.owner_id !== user?.id) {
         supabase.from('profiles').select('email, full_name').eq('id', data.owner_id).single().then(({ data: profile }) => {
           if (profile?.email) {
             fireNotificationEmail({
@@ -195,6 +195,18 @@ export const useTasks = (filters?: {
           }
         });
       }
+
+      // Notify admin and assigner about task updates
+      notifyByRoles({
+        roles: ['admin', 'tenant_admin'],
+        additionalUserIds: [data?.assigned_by].filter((id: string) => id && id !== user?.id),
+        eventType: 'task_updated',
+        title: data?.status === 'done' ? '✅ Task Completed' : '📋 Task Updated',
+        message: `Task "${data?.title}" has been updated. Status: ${data?.status}.`,
+        module: 'tasks',
+        entityId: data?.id,
+        entityType: 'task',
+      });
     },
   });
 

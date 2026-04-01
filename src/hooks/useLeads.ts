@@ -282,27 +282,25 @@ export const useLeads = () => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       toast({ title: 'Lead updated successfully' });
 
-      // Fire notification for lead update
+      // Notify assigned user, creator, and admin roles about lead update
       supabase.auth.getUser().then(({ data: ud }) => {
         if (ud.user && data) {
-          supabase.from('profiles').select('email, full_name').eq('id', ud.user.id).single().then(({ data: profile }) => {
-            if (profile?.email) {
-              fireNotificationEmail({
-                event_type: 'lead_updated',
-                user_id: ud.user!.id,
-                user_email: profile.email,
-                user_name: profile.full_name || undefined,
-                title: 'Lead Updated',
-                message: `Lead "${data.business_name}" has been updated.`,
-                module: 'leads',
-                entity_id: data.id,
-                entity_type: 'lead',
-                details: {
-                  'Business Name': data.business_name || '',
-                  'Status': data.call_status || '',
-                },
-              });
-            }
+          const updaterId = ud.user.id;
+          // Notify assigned sales exec if different from updater
+          const additionalIds = [data.sales_executive_id, data.created_by_user_id].filter(
+            (id: string) => id && id !== updaterId
+          );
+
+          notifyByRoles({
+            roles: ['admin', 'tenant_admin', 'sales_manager', 'branch_manager'],
+            additionalUserIds: additionalIds,
+            eventType: 'lead_updated',
+            title: '📝 Lead Updated',
+            message: `Lead "${data.business_name}" has been updated.`,
+            module: 'leads',
+            entityId: data.id,
+            entityType: 'lead',
+            tenantId: data.tenant_id || undefined,
           });
         }
       });

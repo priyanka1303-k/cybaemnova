@@ -82,8 +82,43 @@ export const useEntityComments = (entityType: 'lead' | 'prospect', entityId: str
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey });
+
+      // Notify assigned users and admins about the new comment
+      try {
+        if (entityType === 'lead') {
+          const { data: lead } = await supabase.from('leads').select('business_name, sales_executive_id, created_by_user_id, tenant_id').eq('id', entityId).single();
+          const additionalIds = [lead?.sales_executive_id, lead?.created_by_user_id].filter(id => id && id !== user?.id);
+          notifyByRoles({
+            roles: ['admin', 'tenant_admin', 'sales_manager'],
+            additionalUserIds: additionalIds,
+            eventType: 'lead_comment_added',
+            title: '💬 New Comment on Lead',
+            message: `A comment was added to lead "${lead?.business_name || 'Unknown'}".`,
+            module: 'leads',
+            entityId,
+            entityType: 'lead',
+            tenantId: lead?.tenant_id || undefined,
+          });
+        } else if (entityType === 'prospect') {
+          const { data: prospect } = await supabase.from('ai_prospects' as any).select('company_name, assigned_to, created_by, tenant_id').eq('id', entityId).single() as any;
+          const additionalIds = [prospect?.assigned_to, prospect?.created_by].filter((id: string) => id && id !== user?.id);
+          notifyByRoles({
+            roles: ['admin', 'tenant_admin', 'sales_manager'],
+            additionalUserIds: additionalIds,
+            eventType: 'prospect_comment_added',
+            title: '💬 New Comment on Prospect',
+            message: `A comment was added to prospect "${prospect?.company_name || 'Unknown'}".`,
+            module: 'prospects',
+            entityId,
+            entityType: 'prospect',
+            tenantId: prospect?.tenant_id || undefined,
+          });
+        }
+      } catch (err) {
+        console.error('Comment notification error:', err);
+      }
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to add comment', description: error.message, variant: 'destructive' });
