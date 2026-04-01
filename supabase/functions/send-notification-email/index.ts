@@ -175,7 +175,7 @@ Deno.serve(async (req) => {
     }
 
     // Check user notification preferences
-    const { data: pref } = await supabase.from('notification_preferences').select('email_enabled, is_mandatory').eq('user_id', data.user_id).eq('notification_type', data.event_type).maybeSingle();
+    const { data: pref } = await supabase.from('user_notification_preferences').select('email_enabled, is_mandatory').eq('user_id', data.user_id).eq('notification_type', data.event_type).maybeSingle();
 
     const emailEnabled = pref?.email_enabled ?? true;
     const isMandatory = pref?.is_mandatory ?? false;

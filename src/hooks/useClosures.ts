@@ -4,6 +4,7 @@ import { useToast } from '@/hooks/use-toast';
 import { sendWhatsAppMessage, triggerInternalAlert } from '@/hooks/useAutomations';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
+import { fireNotificationEmail } from '@/lib/notificationEmail';
 
 export const useClosures = () => {
   const queryClient = useQueryClient();
@@ -95,7 +96,7 @@ export const useClosures = () => {
       queryClient.invalidateQueries({ queryKey: ['delivery_sla'] });
       queryClient.invalidateQueries({ queryKey: ['clients'] });
       queryClient.invalidateQueries({ queryKey: ['clients-selector'] });
-      queryClient.invalidateQueries({ queryKey: ['leads'] }); // Invalidate leads since conversion marks lead as converted
+      queryClient.invalidateQueries({ queryKey: ['leads'] });
       toast({ title: 'Deal closed successfully' });
 
       // If this closure was created from a lead, mark the lead as converted
@@ -119,6 +120,27 @@ export const useClosures = () => {
       // Check for wrong commitment
       if (closure.wrong_commitment) {
         await triggerInternalAlert('wrong_commitment', closure.id);
+      }
+
+      // Fire deal closed email notification
+      const { data: profile } = await supabase.from('profiles').select('email, full_name').eq('id', userId).single();
+      if (profile?.email) {
+        fireNotificationEmail({
+          event_type: 'deal_closed',
+          user_id: userId,
+          user_email: profile.email,
+          user_name: profile.full_name || undefined,
+          title: '🎉 Deal Closed!',
+          message: `Deal "${closure.business_name}" (${closure.deal_number}) has been closed successfully.`,
+          module: 'deals',
+          entity_id: closure.id,
+          entity_type: 'closure',
+          details: {
+            'Business Name': closure.business_name || '',
+            'Deal Number': String(closure.deal_number || ''),
+            'Amount': String(closure.amount || ''),
+          },
+        });
       }
     },
     onError: (error: Error) => {
@@ -189,9 +211,30 @@ export const useClosures = () => {
       if (!oldClosure?.wrong_commitment && closure.wrong_commitment) {
         await triggerInternalAlert('wrong_commitment', closure.id);
       }
-    },
-    onError: (error: Error) => {
-      toast({ title: 'Failed to update closure', description: error.message, variant: 'destructive' });
+
+      // Fire deal update email notification
+      const { data: ud } = await supabase.auth.getUser();
+      if (ud.user) {
+        const { data: profile } = await supabase.from('profiles').select('email, full_name').eq('id', ud.user.id).single();
+        if (profile?.email) {
+          const eventType = oldClosure?.payment_status !== closure.payment_status ? 'deal_stage_changed' : 'deal_updated';
+          fireNotificationEmail({
+            event_type: eventType,
+            user_id: ud.user.id,
+            user_email: profile.email,
+            user_name: profile.full_name || undefined,
+            title: eventType === 'deal_stage_changed' ? '📈 Deal Stage Changed' : '📊 Deal Updated',
+            message: `Deal "${closure.business_name}" has been updated.${oldClosure?.payment_status !== closure.payment_status ? ` Payment status: ${closure.payment_status}` : ''}`,
+            module: 'deals',
+            entity_id: closure.id,
+            entity_type: 'closure',
+            details: {
+              'Business Name': closure.business_name || '',
+              'Status': closure.payment_status || '',
+            },
+          });
+        }
+      }
     },
   });
 

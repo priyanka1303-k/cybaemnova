@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { fireNotificationEmail } from '@/lib/notificationEmail';
 
 export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
 export type TaskStatus = 'open' | 'in_progress' | 'done' | 'overdue' | 'cancelled';
@@ -108,12 +109,34 @@ export const useTasks = (filters?: {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       toast({ title: 'Task created successfully' });
-    },
-    onError: (error: Error) => {
-      toast({ title: 'Failed to create task', description: error.message, variant: 'destructive' });
+
+      // Fire task assigned notification to the owner
+      if (data?.owner_id) {
+        supabase.from('profiles').select('email, full_name').eq('id', data.owner_id).single().then(({ data: profile }) => {
+          if (profile?.email) {
+            fireNotificationEmail({
+              event_type: 'task_assigned',
+              user_id: data.owner_id,
+              user_email: profile.email,
+              user_name: profile.full_name || undefined,
+              title: '📋 New Task Assigned',
+              message: `You have been assigned a new task: "${data.title}"${data.due_date ? ` (Due: ${new Date(data.due_date).toLocaleDateString()})` : ''}.`,
+              module: 'tasks',
+              entity_id: data.id,
+              entity_type: 'task',
+              details: {
+                'Task': data.title || '',
+                'Priority': data.priority || 'medium',
+                ...(data.due_date ? { 'Due Date': new Date(data.due_date).toLocaleDateString() } : {}),
+              },
+              priority: data.priority === 'urgent' || data.priority === 'high' ? 'high' : undefined,
+            });
+          }
+        });
+      }
     },
   });
 
@@ -132,12 +155,33 @@ export const useTasks = (filters?: {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       toast({ title: 'Task updated' });
-    },
-    onError: (error: Error) => {
-      toast({ title: 'Failed to update task', description: error.message, variant: 'destructive' });
+
+      // Fire notification for status changes
+      if (data?.owner_id) {
+        supabase.from('profiles').select('email, full_name').eq('id', data.owner_id).single().then(({ data: profile }) => {
+          if (profile?.email) {
+            fireNotificationEmail({
+              event_type: 'task_updated',
+              user_id: data.owner_id,
+              user_email: profile.email,
+              user_name: profile.full_name || undefined,
+              title: data.status === 'done' ? '✅ Task Completed' : '📋 Task Updated',
+              message: `Task "${data.title}" has been updated. Status: ${data.status}.`,
+              module: 'tasks',
+              entity_id: data.id,
+              entity_type: 'task',
+              details: {
+                'Task': data.title || '',
+                'Status': data.status || '',
+                'Priority': data.priority || '',
+              },
+            });
+          }
+        });
+      }
     },
   });
 
