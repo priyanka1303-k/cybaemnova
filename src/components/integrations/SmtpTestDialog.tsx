@@ -39,9 +39,13 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
   const [steps, setSteps] = useState<TestStep[]>([]);
   const [sendResult, setSendResult] = useState<{ success: boolean; message: string } | null>(null);
 
-  const credentials = tenantIntegration?.credentials || {};
-
-  const updateStep = (index: number, updates: Partial<TestStep>) => {
+  const smtpHost = credentials.smtp_host || credentials.host || '';
+  const smtpPort = credentials.smtp_port || credentials.port || '587';
+  const smtpEncryption = credentials.smtp_encryption || credentials.encryption || 'tls';
+  const smtpUsername = credentials.smtp_username || credentials.username || '';
+  const smtpPassword = credentials.smtp_password || credentials.password || '';
+  const fromName = credentials.from_name || credentials.smtp_from_name || 'CRM System';
+  const fromEmail = credentials.from_email || '';
     setSteps(prev => prev.map((s, i) => i === index ? { ...s, ...updates } : s));
   };
 
