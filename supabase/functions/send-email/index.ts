@@ -6,8 +6,12 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
-const SMTP_TIMEOUT_MS = 20000;
+const SMTP_VERIFY_STEP_TIMEOUT_MS = 8000;
+const SMTP_VERIFY_TOTAL_TIMEOUT_MS = 15000;
+const SMTP_SEND_TIMEOUT_MS = 20000;
 const RESEND_TIMEOUT_MS = 10000;
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
 
 type SmtpEncryption = 'ssl' | 'tls' | 'none';
 
@@ -52,11 +56,17 @@ interface SmtpResolution {
   source: 'request' | 'integration_settings' | 'tenant_integrations' | 'none';
 }
 
+interface SmtpSocket {
+  conn: Deno.Conn;
+  buffer: string;
+}
+
 const withTimeout = async <T>(promise: Promise<T>, ms: number, label: string): Promise<T> => {
   let timeoutId: number | undefined;
   const timeoutPromise = new Promise<T>((_, reject) => {
     timeoutId = setTimeout(() => reject(new Error(`${label} timed out after ${Math.ceil(ms / 1000)}s`)), ms);
   });
+
   try {
     return await Promise.race([promise, timeoutPromise]);
   } finally {
@@ -74,6 +84,7 @@ const normalizeEncryption = (value?: string): SmtpEncryption => {
 const normalizeSmtpConfig = (config: SmtpConfig): NormalizedSmtpConfig => {
   const encryption = normalizeEncryption(config.encryption);
   const fallbackPort = encryption === 'ssl' ? 465 : 587;
+
   return {
     host: config.host.trim(),
     port: Number(config.port) || fallbackPort,
@@ -91,10 +102,12 @@ const buildSmtpClient = (config: NormalizedSmtpConfig) => {
       hostname: config.host,
       port: config.port,
       tls: config.encryption === 'ssl',
-      auth: config.username ? {
-        username: config.username,
-        password: config.password,
-      } : undefined,
+      auth: config.username
+        ? {
+            username: config.username,
+            password: config.password,
+          }
+        : undefined,
     },
     debug: {
       allowUnsecure: config.encryption === 'none',
@@ -103,36 +116,163 @@ const buildSmtpClient = (config: NormalizedSmtpConfig) => {
   });
 };
 
-async function verifySmtpConnection(config: NormalizedSmtpConfig) {
-  // Use denomailer to connect + authenticate, then immediately close.
-  // This proves the credentials are valid without raw socket complexity.
-  const client = buildSmtpClient(config);
-  try {
-    // connectAndSend is not exposed, but we can do a lightweight send attempt
-    // by connecting the client. The SMTPClient connects on first send,
-    // so we use a NOOP-like approach: connect and close.
-    // Actually denomailer connects lazily on send(). So let's just send
-    // a real verification email to the from_email address itself.
-    // Instead, we'll just try to connect by closing — if auth fails it throws.
-    await withTimeout(
-      client.send({
-        from: config.from_name
-          ? `${config.from_name} <${config.from_email}>`
-          : config.from_email,
-        to: config.from_email, // send to self
-        subject: 'SMTP Verification Test',
-        content: 'This is an automated SMTP verification test from CRM System. You can safely ignore this email.',
-        html: '<p>This is an automated SMTP verification test from CRM System. You can safely ignore this email.</p>',
-      }),
-      SMTP_TIMEOUT_MS,
-      'SMTP verification',
+async function connectSmtpSocket(config: NormalizedSmtpConfig): Promise<SmtpSocket> {
+  const conn = config.encryption === 'ssl'
+    ? await withTimeout(
+        Deno.connectTls({ hostname: config.host, port: config.port }),
+        SMTP_VERIFY_STEP_TIMEOUT_MS,
+        'SMTP SSL connection',
+      )
+    : await withTimeout(
+        Deno.connect({ hostname: config.host, port: config.port }),
+        SMTP_VERIFY_STEP_TIMEOUT_MS,
+        'SMTP connection',
+      );
+
+  return { conn, buffer: '' };
+}
+
+async function writeSmtpCommand(socket: SmtpSocket, command: string) {
+  await withTimeout(
+    socket.conn.write(encoder.encode(`${command}\r\n`)),
+    SMTP_VERIFY_STEP_TIMEOUT_MS,
+    `SMTP ${command.split(' ')[0]}`,
+  );
+}
+
+async function readSmtpResponse(socket: SmtpSocket) {
+  const chunk = new Uint8Array(1024);
+
+  while (true) {
+    const newlineIndex = socket.buffer.indexOf('\n');
+    if (newlineIndex >= 0) {
+      const lines: string[] = [];
+
+      while (true) {
+        const nextLineIndex = socket.buffer.indexOf('\n');
+        if (nextLineIndex < 0) break;
+
+        const rawLine = socket.buffer.slice(0, nextLineIndex).replace(/\r$/, '');
+        socket.buffer = socket.buffer.slice(nextLineIndex + 1);
+        if (!rawLine) continue;
+
+        lines.push(rawLine);
+        if (rawLine.length >= 4 && rawLine[3] !== '-') {
+          const code = Number(rawLine.slice(0, 3));
+          if (!Number.isFinite(code)) throw new Error(`Invalid SMTP response: ${rawLine}`);
+          return { code, lines };
+        }
+      }
+    }
+
+    const bytesRead = await withTimeout(
+      socket.conn.read(chunk),
+      SMTP_VERIFY_STEP_TIMEOUT_MS,
+      'SMTP response',
     );
-    await Promise.resolve(client.close()).catch(() => {});
-    
+
+    if (bytesRead === null) {
+      throw new Error('SMTP server closed the connection unexpectedly');
+    }
+
+    socket.buffer += decoder.decode(chunk.subarray(0, bytesRead), { stream: true });
+  }
+}
+
+function assertSmtpCode(
+  response: { code: number; lines: string[] },
+  expectedCodes: number[],
+  message: string,
+) {
+  if (!expectedCodes.includes(response.code)) {
+    throw new Error(`${message}: ${response.lines.join(' | ')}`);
+  }
+}
+
+function extractSmtpFeatures(lines: string[]) {
+  return lines
+    .map((line) => line.slice(4).trim().toUpperCase())
+    .filter(Boolean);
+}
+
+function formatVerificationError(config: NormalizedSmtpConfig, error: unknown) {
+  const message = error instanceof Error ? error.message : 'Unknown SMTP verification error';
+
+  if (message.includes('timed out')) {
+    if (config.port === 465 && config.encryption !== 'ssl') {
+      return `${message}. Port 465 usually requires SSL/TLS.`;
+    }
+    if (config.port === 587 && config.encryption === 'ssl') {
+      return `${message}. Port 587 usually requires STARTTLS/TLS instead of SSL.`;
+    }
+  }
+
+  return message;
+}
+
+async function verifySmtpConnection(config: NormalizedSmtpConfig) {
+  let socket: SmtpSocket | null = null;
+  let secure = config.encryption === 'ssl';
+
+  try {
+    socket = await connectSmtpSocket(config);
+
+    const greeting = await readSmtpResponse(socket);
+    assertSmtpCode(greeting, [220], 'SMTP greeting failed');
+
+    await writeSmtpCommand(socket, `EHLO ${config.host}`);
+    let ehlo = await readSmtpResponse(socket);
+    assertSmtpCode(ehlo, [250], 'SMTP EHLO failed');
+
+    if (config.encryption === 'tls') {
+      const features = extractSmtpFeatures(ehlo.lines);
+      if (!features.some((feature) => feature.startsWith('STARTTLS'))) {
+        throw new Error('Server does not support STARTTLS on this port. Use SSL for port 465 or disable TLS.');
+      }
+
+      await writeSmtpCommand(socket, 'STARTTLS');
+      const startTlsResponse = await readSmtpResponse(socket);
+      assertSmtpCode(startTlsResponse, [220], 'SMTP STARTTLS failed');
+
+      socket = {
+        conn: await withTimeout(
+          Deno.startTls(socket.conn as Deno.TcpConn, { hostname: config.host }),
+          SMTP_VERIFY_STEP_TIMEOUT_MS,
+          'SMTP TLS handshake',
+        ),
+        buffer: '',
+      };
+
+      secure = true;
+      await writeSmtpCommand(socket, `EHLO ${config.host}`);
+      ehlo = await readSmtpResponse(socket);
+      assertSmtpCode(ehlo, [250], 'SMTP EHLO after STARTTLS failed');
+    }
+
+    if (config.username) {
+      await writeSmtpCommand(socket, 'AUTH LOGIN');
+      const authStart = await readSmtpResponse(socket);
+      assertSmtpCode(authStart, [334], 'SMTP AUTH initiation failed');
+
+      await writeSmtpCommand(socket, btoa(config.username));
+      const authUser = await readSmtpResponse(socket);
+      assertSmtpCode(authUser, [334], 'SMTP username rejected');
+
+      await writeSmtpCommand(socket, btoa(config.password || ''));
+      const authPass = await readSmtpResponse(socket);
+      assertSmtpCode(authPass, [235], 'SMTP password rejected');
+    }
+
+    try {
+      await writeSmtpCommand(socket, 'QUIT');
+    } catch {
+      // ignore quit failures
+    }
+
     return {
       host: config.host,
       port: config.port,
-      secure: config.encryption !== 'none',
+      secure,
       authenticated: Boolean(config.username),
       encryption: config.encryption,
       encryption_label: config.encryption === 'ssl'
@@ -141,9 +281,14 @@ async function verifySmtpConnection(config: NormalizedSmtpConfig) {
           ? 'STARTTLS'
           : 'Unencrypted',
     };
-  } catch (err) {
-    await Promise.resolve(client.close()).catch(() => {});
-    throw err;
+  } catch (error) {
+    throw new Error(formatVerificationError(config, error));
+  } finally {
+    try {
+      socket?.conn.close();
+    } catch {
+      // ignore close failures
+    }
   }
 }
 
@@ -237,7 +382,7 @@ async function sendSmtpEmail(
         content: 'auto',
         html: html,
       }),
-      SMTP_TIMEOUT_MS,
+      SMTP_SEND_TIMEOUT_MS,
       'SMTP send',
     );
 
@@ -289,7 +434,7 @@ Deno.serve(async (req) => {
     if (action !== 'verify_smtp' && (!to || !subject || !html)) {
       return new Response(
         JSON.stringify({ success: false, error: 'Missing required fields: to, subject, html' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }
 
@@ -299,27 +444,28 @@ Deno.serve(async (req) => {
       if (!smtpResolution.config) {
         return new Response(
           JSON.stringify({ success: false, error: 'No SMTP configuration found to verify.' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
 
-      console.log('Verifying SMTP:', {
-        host: smtpResolution.config.host,
-        port: smtpResolution.config.port,
-        encryption: smtpResolution.config.encryption,
-      });
+      const verification = await withTimeout(
+        verifySmtpConnection(smtpResolution.config),
+        SMTP_VERIFY_TOTAL_TIMEOUT_MS,
+        'SMTP verification',
+      );
 
-      const verification = await verifySmtpConnection(smtpResolution.config);
-
-      return new Response(JSON.stringify({
-        success: true,
-        message: 'SMTP verification completed successfully. A test email was sent to the sender address.',
-        source: smtpResolution.source,
-        verification,
-      }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200,
-      });
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: 'SMTP verification completed successfully.',
+          source: smtpResolution.source,
+          verification,
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 200,
+        },
+      );
     }
 
     let emailResult: { success: boolean; message: string; email_id?: string | null; demo?: boolean } = {
@@ -347,7 +493,7 @@ Deno.serve(async (req) => {
         const response = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${resendApiKey}`,
+            Authorization: `Bearer ${resendApiKey}`,
             'Content-Type': 'application/json',
           },
           signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
@@ -374,7 +520,6 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Log email to database
     const { error: logError } = await supabase
       .from('email_logs')
       .insert({
@@ -384,11 +529,11 @@ Deno.serve(async (req) => {
         recipient_email: to,
         subject,
         body_preview: html.substring(0, 500),
-        email_type: test_mode ? 'smtp_test' : (email_type || notification_type || 'manual'),
+        email_type: test_mode ? 'smtp_test' : email_type || notification_type || 'manual',
         direction: 'outgoing',
         status: emailResult.success ? 'sent' : 'failed',
         sent_at: new Date().toISOString(),
-        attachments: attachments?.map(a => ({ filename: a.filename })) || [],
+        attachments: attachments?.map((a) => ({ filename: a.filename })) || [],
       });
 
     if (logError) {
@@ -404,9 +549,9 @@ Deno.serve(async (req) => {
   } catch (error: unknown) {
     console.error('Email error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
-    return new Response(
-      JSON.stringify({ success: false, error: message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return new Response(JSON.stringify({ success: false, error: message }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 });
