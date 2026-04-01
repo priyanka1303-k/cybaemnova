@@ -10,6 +10,7 @@ const iconMap: Record<string, React.ElementType> = {
   'building': Building,
   'landmark': Building,
   'apple': Apple,
+  'zoho': CreditCard,
 };
 
 interface PaymentMethodSelectorProps {

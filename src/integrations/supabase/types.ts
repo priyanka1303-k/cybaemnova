@@ -17319,6 +17319,51 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_gateway_config: {
+        Row: {
+          created_at: string
+          id: string
+          razorpay_key_id: string | null
+          razorpay_key_secret: string | null
+          stripe_publishable_key: string | null
+          stripe_secret_key: string | null
+          updated_at: string
+          zoho_accounts_domain: string | null
+          zoho_client_id: string | null
+          zoho_client_secret: string | null
+          zoho_org_id: string | null
+          zoho_refresh_token: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          razorpay_key_id?: string | null
+          razorpay_key_secret?: string | null
+          stripe_publishable_key?: string | null
+          stripe_secret_key?: string | null
+          updated_at?: string
+          zoho_accounts_domain?: string | null
+          zoho_client_id?: string | null
+          zoho_client_secret?: string | null
+          zoho_org_id?: string | null
+          zoho_refresh_token?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          razorpay_key_id?: string | null
+          razorpay_key_secret?: string | null
+          stripe_publishable_key?: string | null
+          stripe_secret_key?: string | null
+          updated_at?: string
+          zoho_accounts_domain?: string | null
+          zoho_client_id?: string | null
+          zoho_client_secret?: string | null
+          zoho_org_id?: string | null
+          zoho_refresh_token?: string | null
+        }
+        Relationships: []
+      }
       platform_pricing_config: {
         Row: {
           addon_prices: Json | null
