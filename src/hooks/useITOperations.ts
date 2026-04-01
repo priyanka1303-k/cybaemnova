@@ -162,7 +162,18 @@ export const useAcknowledgeAlert = () => {
       const { error } = await supabase.from('it_alerts').update({ status: 'acknowledged', acknowledged_at: new Date().toISOString() }).eq('id', alertId);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['it-alerts'] }); toast({ title: 'Alert Acknowledged' }); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['it-alerts'] });
+      toast({ title: 'Alert Acknowledged' });
+      notifyByRoles({
+        roles: ['admin', 'tenant_admin', 'support_itsm'],
+        eventType: 'it_alert_acknowledged',
+        title: 'IT Alert Acknowledged',
+        message: 'An IT alert has been acknowledged.',
+        module: 'it_operations',
+        entityType: 'it_alert',
+      });
+    },
   });
 };
 
