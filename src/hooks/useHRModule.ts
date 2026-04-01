@@ -340,7 +340,11 @@ export const useHRCandidates = (jobOpeningId?: string) => {
       const { error } = await supabase.from('hr_candidates').update({ ...values, updated_at: new Date().toISOString() } as any).eq('id', id);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['hr_candidates'] }); toast({ title: 'Candidate updated' }); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['hr_candidates'] });
+      toast({ title: 'Candidate updated' });
+      notifyHRUsers('Candidate status updated', '', user?.id);
+    },
     onError: (e: Error) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
   });
 
