@@ -260,7 +260,7 @@ Deno.serve(async (req) => {
         .from('profiles')
         .select('id, email, full_name')
         .eq('tenant_id', tenant_id)
-        .eq('status', 'active');
+        .eq('is_active', true);
 
       if (usersErr) throw usersErr;
 
