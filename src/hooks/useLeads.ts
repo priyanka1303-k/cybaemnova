@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { fireNotificationEmail } from '@/lib/notificationEmail';
+import { notifyByRoles } from '@/lib/moduleNotifications';
 
 export const useLeads = () => {
   const queryClient = useQueryClient();
