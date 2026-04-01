@@ -144,9 +144,19 @@ export const useProjects = (filters?: { status?: ProjectStatus[] }) => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
       toast({ title: 'Project updated' });
+      notifyByRoles({
+        roles: ['admin', 'delivery_manager'],
+        additionalUserIds: [data?.project_manager_id],
+        eventType: 'project_updated',
+        title: 'Project Updated',
+        message: `Project "${data?.project_name}" has been updated.`,
+        module: 'delivery',
+        entityId: data?.id,
+        entityType: 'project',
+      });
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to update project', description: error.message, variant: 'destructive' });

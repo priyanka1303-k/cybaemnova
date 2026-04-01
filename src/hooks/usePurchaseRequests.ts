@@ -205,6 +205,15 @@ export const usePurchaseRequests = () => {
       qc.invalidateQueries({ queryKey: ['purchase_requests'] });
       qc.invalidateQueries({ queryKey: ['purchase_activities'] });
       toast({ title: 'Purchase request created', description: '5 workflow tasks have been auto-generated.' });
+      notifyByRoles({
+        roles: ['admin', 'tenant_admin', 'purchase_manager'],
+        additionalUserIds: [user?.id],
+        eventType: 'purchase_request_created',
+        title: 'New Purchase Request',
+        message: 'A new purchase request has been submitted for approval.',
+        module: 'purchase',
+        entityType: 'purchase_request',
+      });
     },
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
   });
