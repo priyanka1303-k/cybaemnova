@@ -3,13 +3,31 @@ import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
+
+const SMTP_CONNECT_TIMEOUT_MS = 6000;
+const SMTP_OPERATION_TIMEOUT_MS = 12000;
+const RESEND_TIMEOUT_MS = 10000;
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+type SmtpEncryption = 'ssl' | 'tls' | 'none';
 
 interface SmtpConfig {
   host: string;
   port: number;
-  encryption: string;
+  encryption: SmtpEncryption | string;
+  username: string;
+  password: string;
+  from_name: string;
+  from_email: string;
+}
+
+interface NormalizedSmtpConfig {
+  host: string;
+  port: number;
+  encryption: SmtpEncryption;
   username: string;
   password: string;
   from_name: string;
@@ -17,6 +35,7 @@ interface SmtpConfig {
 }
 
 interface EmailRequest {
+  action?: 'verify_smtp';
   to: string;
   subject: string;
   html: string;
@@ -31,8 +50,287 @@ interface EmailRequest {
   smtp_config?: SmtpConfig;
 }
 
+interface SmtpResolution {
+  config: NormalizedSmtpConfig | null;
+  source: 'request' | 'integration_settings' | 'tenant_integrations' | 'none';
+}
+
+interface SmtpSocket {
+  conn: Deno.Conn;
+  buffer: string;
+}
+
+const withTimeout = async <T>(promise: Promise<T>, ms: number, label: string): Promise<T> => {
+  let timeoutId: number | undefined;
+
+  const timeoutPromise = new Promise<T>((_, reject) => {
+    timeoutId = setTimeout(() => {
+      reject(new Error(`${label} timed out after ${Math.ceil(ms / 1000)}s`));
+    }, ms);
+  });
+
+  try {
+    return await Promise.race([promise, timeoutPromise]);
+  } finally {
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
+  }
+};
+
+const normalizeEncryption = (value?: string): SmtpEncryption => {
+  const normalized = value?.toLowerCase();
+
+  if (normalized === 'ssl') return 'ssl';
+  if (normalized === 'none') return 'none';
+  return 'tls';
+};
+
+const normalizeSmtpConfig = (config: SmtpConfig): NormalizedSmtpConfig => {
+  const encryption = normalizeEncryption(config.encryption);
+  const fallbackPort = encryption === 'ssl' ? 465 : 587;
+
+  return {
+    host: config.host.trim(),
+    port: Number(config.port) || fallbackPort,
+    encryption,
+    username: config.username?.trim() || '',
+    password: config.password || '',
+    from_name: config.from_name?.trim() || 'CRM System',
+    from_email: config.from_email?.trim() || '',
+  };
+};
+
+const buildSmtpClient = (config: NormalizedSmtpConfig) => {
+  return new SMTPClient({
+    connection: {
+      hostname: config.host,
+      port: config.port,
+      tls: config.encryption === 'ssl',
+      auth: config.username ? {
+        username: config.username,
+        password: config.password,
+      } : undefined,
+    },
+    debug: {
+      allowUnsecure: config.encryption === 'none',
+      noStartTLS: config.encryption === 'none',
+    },
+  });
+};
+
+async function connectSmtpSocket(config: NormalizedSmtpConfig): Promise<SmtpSocket> {
+  const conn = config.encryption === 'ssl'
+    ? await withTimeout(
+      Deno.connectTls({ hostname: config.host, port: config.port }),
+      SMTP_CONNECT_TIMEOUT_MS,
+      'SMTP SSL connection',
+    )
+    : await withTimeout(
+      Deno.connect({ hostname: config.host, port: config.port }),
+      SMTP_CONNECT_TIMEOUT_MS,
+      'SMTP connection',
+    );
+
+  return { conn, buffer: '' };
+}
+
+async function writeSmtpCommand(socket: SmtpSocket, command: string) {
+  await withTimeout(
+    socket.conn.write(encoder.encode(`${command}\r\n`)),
+    SMTP_CONNECT_TIMEOUT_MS,
+    `SMTP ${command.split(' ')[0]}`,
+  );
+}
+
+async function readSmtpResponse(socket: SmtpSocket) {
+  const chunk = new Uint8Array(1024);
+
+  while (true) {
+    const newlineIndex = socket.buffer.indexOf('\n');
+    if (newlineIndex >= 0) {
+      const lines: string[] = [];
+
+      while (true) {
+        const nextLineIndex = socket.buffer.indexOf('\n');
+        if (nextLineIndex < 0) break;
+
+        const rawLine = socket.buffer.slice(0, nextLineIndex).replace(/\r$/, '');
+        socket.buffer = socket.buffer.slice(nextLineIndex + 1);
+        if (!rawLine) continue;
+
+        lines.push(rawLine);
+        if (rawLine.length >= 4 && rawLine[3] !== '-') {
+          const code = Number(rawLine.slice(0, 3));
+          if (!Number.isFinite(code)) throw new Error(`Invalid SMTP response: ${rawLine}`);
+          return { code, lines };
+        }
+      }
+    }
+
+    const bytesRead = await withTimeout(socket.conn.read(chunk), SMTP_CONNECT_TIMEOUT_MS, 'SMTP response');
+    if (bytesRead === null) {
+      throw new Error('SMTP server closed the connection unexpectedly');
+    }
+
+    socket.buffer += decoder.decode(chunk.subarray(0, bytesRead), { stream: true });
+  }
+}
+
+function assertSmtpCode(
+  response: { code: number; lines: string[] },
+  expectedCodes: number[],
+  message: string,
+) {
+  if (!expectedCodes.includes(response.code)) {
+    throw new Error(`${message}: ${response.lines.join(' | ')}`);
+  }
+}
+
+function extractSmtpFeatures(lines: string[]) {
+  return lines
+    .map((line) => line.slice(4).trim().toUpperCase())
+    .filter(Boolean);
+}
+
+async function verifySmtpConnection(config: NormalizedSmtpConfig) {
+  let socket: SmtpSocket | null = null;
+  let secure = config.encryption === 'ssl';
+
+  try {
+    socket = await connectSmtpSocket(config);
+
+    const greeting = await readSmtpResponse(socket);
+    assertSmtpCode(greeting, [220], 'SMTP greeting failed');
+
+    await writeSmtpCommand(socket, `EHLO ${config.host}`);
+    let ehlo = await readSmtpResponse(socket);
+    assertSmtpCode(ehlo, [250], 'SMTP EHLO failed');
+
+    let features = extractSmtpFeatures(ehlo.lines);
+    if (config.encryption === 'tls') {
+      if (!features.some((feature) => feature.startsWith('STARTTLS'))) {
+        throw new Error('Server does not support STARTTLS on this port. Use SSL for port 465 or disable TLS.');
+      }
+
+      await writeSmtpCommand(socket, 'STARTTLS');
+      const startTlsResponse = await readSmtpResponse(socket);
+      assertSmtpCode(startTlsResponse, [220], 'SMTP STARTTLS failed');
+
+      socket = {
+        conn: await withTimeout(
+          Deno.startTls(socket.conn as Deno.TcpConn, { hostname: config.host }),
+          SMTP_CONNECT_TIMEOUT_MS,
+          'SMTP TLS handshake',
+        ),
+        buffer: '',
+      };
+
+      secure = true;
+      await writeSmtpCommand(socket, `EHLO ${config.host}`);
+      ehlo = await readSmtpResponse(socket);
+      assertSmtpCode(ehlo, [250], 'SMTP EHLO after STARTTLS failed');
+      features = extractSmtpFeatures(ehlo.lines);
+    }
+
+    if (config.username) {
+      await writeSmtpCommand(socket, 'AUTH LOGIN');
+      const authStart = await readSmtpResponse(socket);
+      assertSmtpCode(authStart, [334], 'SMTP AUTH initiation failed');
+
+      await writeSmtpCommand(socket, btoa(config.username));
+      const authUser = await readSmtpResponse(socket);
+      assertSmtpCode(authUser, [334], 'SMTP username rejected');
+
+      await writeSmtpCommand(socket, btoa(config.password || ''));
+      const authPass = await readSmtpResponse(socket);
+      assertSmtpCode(authPass, [235], 'SMTP password rejected');
+    }
+
+    await writeSmtpCommand(socket, 'QUIT');
+
+    return {
+      host: config.host,
+      port: config.port,
+      secure,
+      authenticated: Boolean(config.username),
+      encryption: config.encryption,
+      encryption_label: config.encryption === 'ssl'
+        ? 'SSL/TLS'
+        : config.encryption === 'tls'
+          ? 'STARTTLS'
+          : 'Unencrypted',
+    };
+  } finally {
+    try {
+      socket?.conn.close();
+    } catch {
+      // ignore close failures
+    }
+  }
+}
+
+async function resolveSmtpConfig(
+  supabase: ReturnType<typeof createClient>,
+  providedConfig?: SmtpConfig,
+): Promise<SmtpResolution> {
+  if (providedConfig?.host) {
+    return { config: normalizeSmtpConfig(providedConfig), source: 'request' };
+  }
+
+  const { data: smtpSettings } = await supabase
+    .from('integration_settings')
+    .select('*')
+    .eq('integration_name', 'smtp')
+    .eq('is_enabled', true)
+    .maybeSingle();
+
+  if (smtpSettings?.smtp_host) {
+    return {
+      config: normalizeSmtpConfig({
+        host: smtpSettings.smtp_host,
+        port: smtpSettings.smtp_port || 587,
+        encryption: smtpSettings.smtp_encryption || 'tls',
+        username: smtpSettings.smtp_username || '',
+        password: smtpSettings.smtp_password_encrypted || '',
+        from_name: smtpSettings.smtp_from_name || 'CRM System',
+        from_email: smtpSettings.from_email || 'noreply@crm.com',
+      }),
+      source: 'integration_settings',
+    };
+  }
+
+  const { data: tenantIntegrations } = await supabase
+    .from('tenant_integrations')
+    .select('credentials, integration:integrations_master(auth_type, name)')
+    .eq('is_enabled', true)
+    .eq('connection_status', 'connected')
+    .order('updated_at', { ascending: false });
+
+  const smtpIntegration = (tenantIntegrations || []).find((row: any) => {
+    const integration = Array.isArray(row.integration) ? row.integration[0] : row.integration;
+    return integration?.auth_type === 'smtp' || integration?.name?.toLowerCase?.().includes('smtp');
+  }) as { credentials?: Record<string, string> } | undefined;
+
+  const credentials = smtpIntegration?.credentials;
+  if (credentials?.host || credentials?.smtp_host) {
+    return {
+      config: normalizeSmtpConfig({
+        host: credentials.smtp_host || credentials.host,
+        port: Number(credentials.smtp_port || credentials.port) || 587,
+        encryption: credentials.smtp_encryption || credentials.encryption || 'tls',
+        username: credentials.smtp_username || credentials.username || '',
+        password: credentials.smtp_password || credentials.smtp_password_encrypted || credentials.password || '',
+        from_name: credentials.smtp_from_name || credentials.from_name || 'CRM System',
+        from_email: credentials.from_email || 'noreply@crm.com',
+      }),
+      source: 'tenant_integrations',
+    };
+  }
+
+  return { config: null, source: 'none' };
+}
+
 async function sendSmtpEmail(
-  config: SmtpConfig,
+  config: NormalizedSmtpConfig,
   to: string,
   subject: string,
   html: string,
@@ -47,34 +345,24 @@ async function sendSmtpEmail(
     subject,
   });
 
-  // Determine TLS settings based on encryption type
-  const useTLS = config.encryption === 'tls' || config.encryption === 'starttls';
-  const useSSL = config.encryption === 'ssl';
-
-  const client = new SMTPClient({
-    connection: {
-      hostname: config.host,
-      port: config.port,
-      tls: useSSL,
-      auth: config.username ? {
-        username: config.username,
-        password: config.password,
-      } : undefined,
-    },
-  });
+  const client = buildSmtpClient(config);
 
   try {
-    await client.send({
-      from: config.from_name
-        ? `${config.from_name} <${config.from_email}>`
-        : config.from_email,
-      to: to,
-      subject: subject,
-      content: 'auto',
-      html: html,
-    });
+    await withTimeout(
+      client.send({
+        from: config.from_name
+          ? `${config.from_name} <${config.from_email}>`
+          : config.from_email,
+        to: to,
+        subject: subject,
+        content: 'auto',
+        html: html,
+      }),
+      SMTP_OPERATION_TIMEOUT_MS,
+      'SMTP send',
+    );
 
-    await client.close();
+    await withTimeout(Promise.resolve(client.close()), 2000, 'SMTP close');
 
     return {
       success: true,
@@ -83,7 +371,7 @@ async function sendSmtpEmail(
     };
   } catch (smtpError) {
     console.error('SMTP send failed:', smtpError);
-    try { await client.close(); } catch (_) { /* ignore */ }
+    try { await Promise.resolve(client.close()); } catch { /* ignore */ }
 
     return {
       success: false,
@@ -104,6 +392,7 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const {
+      action,
       to,
       subject,
       html,
@@ -112,87 +401,96 @@ Deno.serve(async (req) => {
       lead_id,
       email_type,
       notification_type,
-      module_source,
+      module_source: _module_source,
       attachments,
       test_mode,
       smtp_config,
     }: EmailRequest = await req.json();
 
-    if (!to || !subject || !html) {
+    if (action !== 'verify_smtp' && (!to || !subject || !html)) {
       return new Response(
         JSON.stringify({ success: false, error: 'Missing required fields: to, subject, html' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
+    const smtpResolution = await resolveSmtpConfig(supabase, smtp_config);
+
+    if (action === 'verify_smtp') {
+      if (!smtpResolution.config) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'No SMTP configuration found to verify.' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const verification = await withTimeout(
+        verifySmtpConnection(smtpResolution.config),
+        SMTP_OPERATION_TIMEOUT_MS,
+        'SMTP verification',
+      );
+
+      return new Response(JSON.stringify({
+        success: true,
+        message: 'SMTP verification completed successfully.',
+        source: smtpResolution.source,
+        verification,
+      }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 200,
+      });
+    }
+
     let emailResult: { success: boolean; message: string; email_id?: string | null; demo?: boolean } = {
       success: false,
       message: '',
     };
+    let senderEmail = from || 'noreply@crm.com';
 
     // 1. Use provided SMTP config (for testing or direct SMTP send)
-    if (smtp_config && smtp_config.host) {
-      console.log('Using provided SMTP configuration');
-      emailResult = await sendSmtpEmail(smtp_config, to, subject, html, attachments);
+    if (smtpResolution.config) {
+      console.log(`Using SMTP configuration from ${smtpResolution.source}`);
+      senderEmail = smtpResolution.config.from_email || senderEmail;
+      emailResult = await sendSmtpEmail(smtpResolution.config, to, subject, html, attachments);
     } else {
-      // 2. Fetch SMTP settings from database
-      const { data: smtpSettings } = await supabase
-        .from('integration_settings')
-        .select('*')
-        .eq('integration_name', 'smtp')
-        .eq('is_enabled', true)
-        .maybeSingle();
+      // 2. Fall back to Resend
+      const resendApiKey = Deno.env.get('RESEND_API_KEY');
 
-      if (smtpSettings?.smtp_host) {
-        console.log('Using database SMTP configuration');
-        emailResult = await sendSmtpEmail({
-          host: smtpSettings.smtp_host,
-          port: smtpSettings.smtp_port || 587,
-          encryption: smtpSettings.smtp_encryption || 'tls',
-          username: smtpSettings.smtp_username || '',
-          password: smtpSettings.smtp_password_encrypted || '',
-          from_name: smtpSettings.smtp_from_name || 'CRM System',
-          from_email: smtpSettings.from_email || 'noreply@crm.com',
-        }, to, subject, html, attachments);
+      if (!resendApiKey) {
+        console.log('Email demo mode - no email provider configured');
+        emailResult = {
+          success: true,
+          demo: true,
+          message: 'Email logged (no provider configured). Configure SMTP in Settings → Integrations → Email.',
+          email_id: `demo_${Date.now()}`,
+        };
       } else {
-        // 3. Fall back to Resend
-        const resendApiKey = Deno.env.get('RESEND_API_KEY');
+        const response = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${resendApiKey}`,
+            'Content-Type': 'application/json',
+          },
+          signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
+          body: JSON.stringify({
+            from: from || 'CRM <noreply@crm.com>',
+            to: [to],
+            subject,
+            html,
+            attachments,
+          }),
+        });
 
-        if (!resendApiKey) {
-          console.log('Email demo mode - no email provider configured');
+        if (response.ok) {
+          const result = await response.json();
           emailResult = {
             success: true,
-            demo: true,
-            message: 'Email logged (no provider configured). Configure SMTP in Settings → Integrations → Email.',
-            email_id: `demo_${Date.now()}`,
+            message: 'Email sent successfully via Resend',
+            email_id: result.id,
           };
         } else {
-          const response = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${resendApiKey}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              from: from || 'CRM <noreply@crm.com>',
-              to: [to],
-              subject,
-              html,
-              attachments,
-            }),
-          });
-
-          if (response.ok) {
-            const result = await response.json();
-            emailResult = {
-              success: true,
-              message: 'Email sent successfully via Resend',
-              email_id: result.id,
-            };
-          } else {
-            const error = await response.text();
-            throw new Error(`Resend error: ${error}`);
-          }
+          const error = await response.text();
+          throw new Error(`Resend error: ${error}`);
         }
       }
     }
@@ -203,7 +501,7 @@ Deno.serve(async (req) => {
       .insert({
         closure_id,
         lead_id,
-        sender_email: smtp_config?.from_email || from || 'noreply@crm.com',
+        sender_email: senderEmail,
         recipient_email: to,
         subject,
         body_preview: html.substring(0, 500),

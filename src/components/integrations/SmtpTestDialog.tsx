@@ -15,6 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { TenantIntegration } from '@/hooks/useIntegrationCenter';
 import { useQueryClient } from '@tanstack/react-query';
+import { sendEmail, verifySmtpConnection, type EmailSmtpConfig } from '@/lib/sendEmail';
 
 interface SmtpTestDialogProps {
   open: boolean;
@@ -51,10 +52,10 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
 
   const hasConfig = !!smtpHost;
 
-  const buildSmtpConfig = () => ({
+  const buildSmtpConfig = (): Partial<EmailSmtpConfig> => ({
     host: smtpHost,
     port: parseInt(smtpPort),
-    encryption: smtpEncryption,
+    encryption: (['ssl', 'tls', 'none'].includes(smtpEncryption) ? smtpEncryption : 'tls') as EmailSmtpConfig['encryption'],
     username: smtpUsername,
     password: smtpPassword,
     from_name: fromName,
@@ -106,7 +107,6 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
     // Step 1: Validate credentials
     const step1Start = Date.now();
     updateStep(0, { status: 'running' });
-    await new Promise(r => setTimeout(r, 400));
 
     const requiredFields = [smtpHost, fromEmail];
     if (requiredFields.some(f => !f)) {
@@ -120,32 +120,27 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
     // Step 2: Test connection via edge function
     const step2Start = Date.now();
     updateStep(1, { status: 'running' });
+    updateStep(2, { status: 'running' });
+    updateStep(3, { status: 'running' });
 
     try {
-      const { data, error } = await supabase.functions.invoke('send-email', {
-        body: {
-          to: fromEmail,
-          subject: 'SMTP Verification Test',
-          html: '<p>SMTP connection verification test from Integration Center.</p>',
-          test_mode: true,
-          smtp_config: buildSmtpConfig(),
-        },
-      });
+      const data = await verifySmtpConnection(buildSmtpConfig());
 
-      if (error) throw error;
+      if (data.success) {
+        const verificationDuration = Date.now() - step2Start;
+        const encryptionLabel = data.verification?.encryption_label || smtpEncryption.toUpperCase();
 
-      if (data?.success) {
         updateStep(1, { status: 'success', message: 'Server reachable', duration: Date.now() - step2Start });
-
-        const step3Start = Date.now();
-        updateStep(2, { status: 'running' });
-        await new Promise(r => setTimeout(r, 300));
-        updateStep(2, { status: 'success', message: 'Authentication successful', duration: Date.now() - step3Start });
-
-        const step4Start = Date.now();
-        updateStep(3, { status: 'running' });
-        await new Promise(r => setTimeout(r, 200));
-        updateStep(3, { status: 'success', message: `${smtpEncryption.toUpperCase()} encryption active`, duration: Date.now() - step4Start });
+        updateStep(2, {
+          status: 'success',
+          message: smtpUsername ? 'Authentication successful' : 'Authentication not required',
+          duration: verificationDuration,
+        });
+        updateStep(3, {
+          status: 'success',
+          message: `${encryptionLabel} verified`,
+          duration: verificationDuration,
+        });
 
         toast({ title: 'SMTP Verified', description: 'All checks passed successfully.' });
         await logSmtpTest('verify', true, 'All verification steps passed');
@@ -177,11 +172,10 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
     setSendResult(null);
 
     try {
-      const { data, error } = await supabase.functions.invoke('send-email', {
-        body: {
-          to: testEmail,
-          subject: '✅ SMTP Test Email — Integration Center',
-          html: `
+      const data = await sendEmail({
+        to: testEmail,
+        subject: '✅ SMTP Test Email — Integration Center',
+        html: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
               <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
                 <h1 style="color: white; margin: 0; font-size: 24px;">✅ SMTP Test Successful</h1>
@@ -198,14 +192,11 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
               </div>
             </div>
           `,
-          email_type: 'smtp_test',
-          smtp_config: buildSmtpConfig(),
-        },
+        email_type: 'smtp_test',
+        smtp_config: buildSmtpConfig(),
       });
 
-      if (error) throw error;
-
-      if (data?.success) {
+      if (data.success) {
         setSendResult({ success: true, message: data.demo ? 'Email logged in demo mode.' : `Test email sent to ${testEmail}. Check the inbox.` });
         toast({ title: 'Test Email Sent', description: `Email sent to ${testEmail}` });
         await logSmtpTest('test_email', true, `Sent to ${testEmail}`);

@@ -14,6 +14,7 @@
 
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { sendEmail } from "@/lib/sendEmail";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -67,7 +68,7 @@ export interface BulkOperation {
 }
 
 // ─── Plan limits (mirrored from edge function) ───────────────────────────────
-const PLAN_AI_LIMITS: Record<string, number> = {
+const _PLAN_AI_LIMITS: Record<string, number> = {
   trial: 100, starter: 200, growth: 500, professional: 1000, enterprise: 5000,
 };
 
@@ -420,11 +421,33 @@ class APIGatewayService {
     channel: "email" | "whatsapp" | "in_app";
     title: string;
     message: string;
+    to?: string;
+    subject?: string;
+    html?: string;
+    email_type?: string;
     entity_type?: string;
     entity_id?: string;
   }) {
     if (payload.channel === "email") {
-      return supabase.functions.invoke("send-email", { body: payload });
+      if (!payload.to) {
+        return { success: false, error: "Recipient email is required for email notifications" };
+      }
+
+      try {
+        const data = await sendEmail({
+          to: payload.to,
+          subject: payload.subject || payload.title,
+          html: payload.html || `<div style="font-family: Arial, sans-serif; padding: 20px;">${payload.message}</div>`,
+          email_type: payload.email_type || 'notification',
+        });
+
+        return { success: true, data };
+      } catch (error) {
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : 'Email send failed',
+        };
+      }
     }
     if (payload.channel === "whatsapp") {
       return supabase.functions.invoke("send-whatsapp", { body: payload });

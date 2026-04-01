@@ -7,12 +7,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { FileText, Loader2, Send, Eye, Globe, Lock, AlertCircle } from 'lucide-react';
+import { FileText, Loader2, Send, Globe, Lock, AlertCircle } from 'lucide-react';
 import { useInvoices } from '@/hooks/useInvoices';
 import { useUsers } from '@/hooks/useUsers';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { formatCurrency, formatDate } from '@/lib/formatters';
+import { formatCurrency } from '@/lib/formatters';
+import { sendEmail } from '@/lib/sendEmail';
 
 interface InvoiceDialogProps {
   closure: {
@@ -33,7 +34,7 @@ const InvoiceDialog: React.FC<InvoiceDialogProps> = ({ closure, trigger }) => {
   const [dueDate, setDueDate] = useState('');
   const [shareWithClient, setShareWithClient] = useState(false);
   const [invoiceOwnerId, setInvoiceOwnerId] = useState('');
-  const { invoices, isLoading, createInvoice, markAsSent } = useInvoices(closure.id);
+  const { invoices, createInvoice, markAsSent } = useInvoices(closure.id);
   const { users } = useUsers();
   const { toast } = useToast();
 
@@ -85,7 +86,7 @@ const InvoiceDialog: React.FC<InvoiceDialogProps> = ({ closure, trigger }) => {
 
       setOpen(false);
       resetForm();
-    } catch (error) {
+    } catch {
       // Error handled by hook
     }
   };
@@ -128,11 +129,10 @@ const InvoiceDialog: React.FC<InvoiceDialogProps> = ({ closure, trigger }) => {
 
     try {
       // Send email with invoice
-      await supabase.functions.invoke('send-email', {
-        body: {
-          to: closure.client_email,
-          subject: `Invoice #${invoice.invoice_number} from Cybaem Nova`,
-          html: `
+      await sendEmail({
+        to: closure.client_email,
+        subject: `Invoice #${invoice.invoice_number} from Cybaem Nova`,
+        html: `
             <div style="font-family: Arial, sans-serif; padding: 20px;">
               <h2>Invoice #${invoice.invoice_number}</h2>
               <p>Dear ${closure.business_name},</p>
@@ -156,9 +156,8 @@ const InvoiceDialog: React.FC<InvoiceDialogProps> = ({ closure, trigger }) => {
               <p>Thank you for your business!</p>
             </div>
           `,
-          closure_id: closure.id,
-          email_type: 'invoice',
-        },
+        closure_id: closure.id,
+        email_type: 'invoice',
       });
 
       // Mark as sent and update shared status

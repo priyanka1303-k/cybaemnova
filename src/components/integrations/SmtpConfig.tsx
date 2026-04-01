@@ -18,6 +18,7 @@ import { Loader2, Save, TestTube, CheckCircle, XCircle, Server, Send } from 'luc
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { useNotificationDispatch } from '@/hooks/useNotificationDispatch';
+import { verifySmtpConnection } from '@/lib/sendEmail';
 
 interface SmtpConfigProps {
   open: boolean;
@@ -150,31 +151,20 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({ open, onOpenChange, onSave }) =
     setTestMessage('');
 
     try {
-      const { data, error } = await supabase.functions.invoke('send-email', {
-        body: {
-          to: formData.from_email,
-          subject: 'SMTP Test - CRM',
-          html: '<h1>Test Email</h1><p>If you received this email, your SMTP configuration is working correctly.</p>',
-          test_mode: true,
-          smtp_config: {
-            host: formData.smtp_host,
-            port: formData.smtp_port,
-            encryption: formData.smtp_encryption,
-            username: formData.smtp_username,
-            password: formData.smtp_password_encrypted,
-            from_name: formData.smtp_from_name,
-            from_email: formData.from_email,
-          },
-        },
+      const data = await verifySmtpConnection({
+        host: formData.smtp_host,
+        port: formData.smtp_port,
+        encryption: formData.smtp_encryption as 'ssl' | 'tls' | 'none',
+        username: formData.smtp_username,
+        password: formData.smtp_password_encrypted,
+        from_name: formData.smtp_from_name,
+        from_email: formData.from_email,
       });
 
-      if (error) throw error;
-
-      if (data?.success) {
+      if (data.success) {
         setTestResult('success');
-        setTestMessage(data.demo
-          ? 'Email logged in demo mode. Configure SMTP to send real emails.'
-          : 'Test email sent successfully! Check your inbox.');
+        const encryptionLabel = data.verification?.encryption_label || formData.smtp_encryption.toUpperCase();
+        setTestMessage(`Connection verified successfully using ${encryptionLabel}. No test email was sent.`);
       } else {
         setTestResult('error');
         setTestMessage(data?.message || data?.error || 'Failed to send test email.');

@@ -5,8 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Mail, Loader2, Send } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { sendEmail } from '@/lib/sendEmail';
 
 interface EmailComposerProps {
   defaultTo?: string;
@@ -42,18 +42,14 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
 
     setIsSending(true);
     try {
-      const { data, error } = await supabase.functions.invoke('send-email', {
-        body: {
-          to,
-          subject,
-          html: `<div style="font-family: Arial, sans-serif; padding: 20px;">${body.replace(/\n/g, '<br/>')}</div>`,
-          closure_id: closureId,
-          lead_id: leadId,
-          email_type: emailType,
-        },
+      const data = await sendEmail({
+        to,
+        subject,
+        html: `<div style="font-family: Arial, sans-serif; padding: 20px;">${body.replace(/\n/g, '<br/>')}</div>`,
+        closure_id: closureId,
+        lead_id: leadId,
+        email_type: emailType,
       });
-
-      if (error) throw error;
 
       if (data.success) {
         toast({ 

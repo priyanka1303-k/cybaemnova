@@ -3,7 +3,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useNotificationPreferences } from '@/hooks/useNotificationPreferences';
 import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
-import { EMAIL_TEMPLATES, EMAIL_SUBJECTS, generateEmailTemplate, type EmailTemplateData } from '@/lib/emailTemplates';
+import { EMAIL_TEMPLATES, EMAIL_SUBJECTS, generateEmailTemplate } from '@/lib/emailTemplates';
+import { sendEmail } from '@/lib/sendEmail';
 
 export interface NotificationPayload {
   userId: string;
@@ -71,19 +72,14 @@ export const useNotificationDispatch = () => {
       subject = `🔔 ${payload.title}`;
     }
 
-    const { data, error } = await supabase.functions.invoke('send-email', {
-      body: {
-        to: payload.userEmail,
-        subject,
-        html,
-        email_type: 'notification',
-        notification_type: payload.notificationType,
-        module_source: payload.moduleSource,
-      },
+    const data = await sendEmail({
+      to: payload.userEmail,
+      subject,
+      html,
+      email_type: 'notification',
+      notification_type: payload.notificationType,
+      module_source: payload.moduleSource,
     });
-
-    if (error) throw error;
-    if (data && !data.success) throw new Error(data.message || data.error || 'Email send failed');
     return data;
   };
 
@@ -375,19 +371,13 @@ export const useNotificationDispatch = () => {
         },
       });
 
-      const { data, error } = await supabase.functions.invoke('send-email', {
-        body: {
-          to,
-          subject: '✅ CRM Email Test - SMTP Configuration Verified',
-          html,
-          test_mode: true,
-          smtp_config: smtpConfig,
-        },
+      return sendEmail({
+        to,
+        subject: '✅ CRM Email Test - SMTP Configuration Verified',
+        html,
+        test_mode: true,
+        smtp_config: smtpConfig,
       });
-
-      if (error) throw error;
-      if (data && !data.success) throw new Error(data.message || data.error);
-      return data;
     },
     onSuccess: (data) => {
       if (data?.demo) {
