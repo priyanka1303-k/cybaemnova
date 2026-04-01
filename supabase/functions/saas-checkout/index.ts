@@ -159,6 +159,111 @@ Deno.serve(async (req) => {
       }), {
         status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
+    } else if (gateway === 'zoho') {
+      // Zoho Subscriptions integration
+      const zohoClientId = Deno.env.get('ZOHO_BILLING_CLIENT_ID')
+      const zohoClientSecret = Deno.env.get('ZOHO_BILLING_CLIENT_SECRET')
+      const zohoRefreshToken = Deno.env.get('ZOHO_BILLING_REFRESH_TOKEN')
+
+      if (!zohoClientId || !zohoClientSecret || !zohoRefreshToken) {
+        return new Response(JSON.stringify({
+          success: true,
+          demo: true,
+          session_id: sessionId,
+          message: 'Zoho Billing keys not configured. Demo mode - configure ZOHO_BILLING_CLIENT_ID, ZOHO_BILLING_CLIENT_SECRET, and ZOHO_BILLING_REFRESH_TOKEN for live payments.',
+          amount: verifiedGrandTotal,
+          currency: (countryPricing as any).currency,
+        }), {
+          status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+
+      // Get access token
+      const accountsDomain = Deno.env.get('ZOHO_ACCOUNTS_DOMAIN') || 'https://accounts.zoho.in'
+      const tokenParams = new URLSearchParams({
+        refresh_token: zohoRefreshToken,
+        client_id: zohoClientId,
+        client_secret: zohoClientSecret,
+        grant_type: 'refresh_token',
+      })
+      const tokenRes = await fetch(`${accountsDomain}/oauth/v2/token?${tokenParams.toString()}`, { method: 'POST' })
+      const tokenData = await tokenRes.json()
+
+      if (!tokenData.access_token) {
+        return new Response(JSON.stringify({ error: 'Failed to authenticate with Zoho' }), {
+          status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+
+      const orgId = Deno.env.get('ZOHO_BILLING_ORG_ID') || ''
+      const zohoHeaders = {
+        'Authorization': `Zoho-oauthtoken ${tokenData.access_token}`,
+        'Content-Type': 'application/json;charset=UTF-8',
+        'X-com-zoho-subscriptions-organizationid': orgId,
+      }
+
+      // Create or find customer
+      let customerId: string
+      const custRes = await fetch('https://www.zohoapis.com/billing/v1/customers', {
+        method: 'POST',
+        headers: zohoHeaders,
+        body: JSON.stringify({ display_name: company_name, email: admin_email }),
+      })
+      const custData = await custRes.json()
+
+      if (custData.code === 0) {
+        customerId = custData.customer.customer_id
+      } else {
+        // Search existing
+        const searchRes = await fetch(`https://www.zohoapis.com/billing/v1/customers?email=${encodeURIComponent(admin_email)}`, {
+          headers: zohoHeaders,
+        })
+        const searchData = await searchRes.json()
+        if (searchData.customers?.length > 0) {
+          customerId = searchData.customers[0].customer_id
+        } else {
+          return new Response(JSON.stringify({ error: 'Failed to create Zoho customer' }), {
+            status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          })
+        }
+      }
+
+      // Create hosted subscription page
+      const planCode = plan_type === 'yearly' ? 'growth_yearly' : 'growth_monthly'
+      const successUrl = `${req.headers.get('origin') || ''}/pricing?zoho=success&session_id=${sessionId}`
+      const hostedRes = await fetch('https://www.zohoapis.com/billing/v1/hostedpages/newsubscription', {
+        method: 'POST',
+        headers: zohoHeaders,
+        body: JSON.stringify({
+          customer_id: customerId,
+          plan: { plan_code: planCode, quantity: user_count },
+          redirect_url: successUrl,
+        }),
+      })
+      const hostedData = await hostedRes.json()
+
+      if (hostedData.code !== 0 || !hostedData.hostedpage?.url) {
+        return new Response(JSON.stringify({ error: 'Failed to create Zoho payment page' }), {
+          status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+
+      // Update checkout session
+      await supabaseAdmin.from('checkout_sessions')
+        .update({
+          payment_intent_id: hostedData.hostedpage.hostedpage_id,
+          metadata: { zoho_customer_id: customerId, zoho_plan_code: planCode, password_hash: 'stored_securely' },
+        })
+        .eq('session_id', sessionId)
+
+      return new Response(JSON.stringify({
+        success: true,
+        payment_url: hostedData.hostedpage.url,
+        session_id: sessionId,
+        zoho_hosted_page_url: hostedData.hostedpage.url,
+      }), {
+        status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
     } else {
       // Stripe integration
       const stripeKey = Deno.env.get('STRIPE_SECRET_KEY')

@@ -89,7 +89,8 @@ const CheckoutDialog: React.FC<CheckoutDialogProps> = ({
         window.location.href = data.payment_url;
       } else if (data?.razorpay_order_id) {
         toast({ title: 'Razorpay order created', description: 'Complete payment in Razorpay' });
-        // Razorpay SDK integration would go here
+      } else if (data?.zoho_hosted_page_url) {
+        window.location.href = data.zoho_hosted_page_url;
       } else {
         toast({ title: 'Checkout initiated', description: data?.message || 'Processing...' });
       }
@@ -214,7 +215,7 @@ const CheckoutDialog: React.FC<CheckoutDialogProps> = ({
         <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 p-3 rounded">
           <Shield className="h-4 w-4" />
           <span>
-            Paying via {paymentGateway === 'razorpay' ? 'Razorpay' : 'Stripe'} •
+            Paying via {paymentGateway === 'razorpay' ? 'Razorpay' : paymentGateway === 'zoho' ? 'Zoho Billing' : 'Stripe'} •
             Your tenant is created after payment confirmation
           </span>
         </div>
