@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import SuperAdminLayout from '@/components/layout/SuperAdminLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -6,20 +6,22 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Mail, Save, Send, Shield, Wrench, Zap } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Mail, Save, Send, Zap, Wrench, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 import WelcomeEmailCard from '@/components/settings/WelcomeEmailCard';
 
-interface SmtpConfig {
+interface SmtpFormData {
   host: string;
   port: string;
   username: string;
+  password: string;
   sender_name: string;
   sender_email: string;
-  use_tls: boolean;
+  encryption: 'tls' | 'ssl' | 'none';
 }
 
 interface EmailTemplate {
@@ -40,11 +42,15 @@ const defaultTemplates: EmailTemplate[] = [
 
 const SAEmailPlatform: React.FC = () => {
   const { toast } = useToast();
-  const [smtp, setSmtp] = useState<SmtpConfig>({
-    host: '', port: '587', username: '', sender_name: 'Cybaem CRM', sender_email: 'noreply@cybaemtech.com', use_tls: true,
+  const [smtp, setSmtp] = useState<SmtpFormData>({
+    host: '', port: '587', username: '', password: '', sender_name: 'Cybaem CRM', sender_email: '', encryption: 'tls',
   });
+  const [existingRecordId, setExistingRecordId] = useState<string | null>(null);
   const [templates, setTemplates] = useState<EmailTemplate[]>(defaultTemplates);
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
   const [activeTemplate, setActiveTemplate] = useState('welcome');
 
   const [triggers, setTriggers] = useState({
@@ -55,12 +61,126 @@ const SAEmailPlatform: React.FC = () => {
     on_pricing_change: false,
   });
 
-  const handleSaveSmtp = () => {
+  // Load existing SMTP config from integration_settings (platform-level: tenant_id IS NULL)
+  const loadSmtpConfig = useCallback(async () => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('integration_settings')
+        .select('*')
+        .eq('integration_name', 'smtp')
+        .is('tenant_id', null)
+        .maybeSingle();
+
+      if (error) {
+        console.error('Failed to load SMTP config:', error);
+        return;
+      }
+
+      if (data) {
+        setExistingRecordId(data.id);
+        setSmtp({
+          host: data.smtp_host || '',
+          port: String(data.smtp_port || 587),
+          username: data.smtp_username || '',
+          password: data.smtp_password_encrypted || '',
+          sender_name: data.smtp_from_name || 'Cybaem CRM',
+          sender_email: data.from_email || '',
+          encryption: (data.smtp_encryption as 'tls' | 'ssl' | 'none') || 'tls',
+        });
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSmtpConfig();
+  }, [loadSmtpConfig]);
+
+  const handleSaveSmtp = async () => {
+    if (!smtp.host || !smtp.username) {
+      toast({ title: 'SMTP Host and Username are required', variant: 'destructive' });
+      return;
+    }
     setSaving(true);
-    setTimeout(() => {
-      toast({ title: 'SMTP configuration saved' });
+    try {
+      const payload = {
+        integration_name: 'smtp',
+        is_enabled: true,
+        smtp_host: smtp.host,
+        smtp_port: Number(smtp.port) || 587,
+        smtp_username: smtp.username,
+        smtp_password_encrypted: smtp.password,
+        smtp_from_name: smtp.sender_name,
+        from_email: smtp.sender_email,
+        smtp_encryption: smtp.encryption,
+        connection_status: 'connected',
+        settings: {
+          host: smtp.host,
+          port: Number(smtp.port) || 587,
+          username: smtp.username,
+          password: smtp.password,
+          from_name: smtp.sender_name,
+          from_email: smtp.sender_email,
+          encryption: smtp.encryption,
+        },
+      };
+
+      let error;
+      if (existingRecordId) {
+        ({ error } = await supabase
+          .from('integration_settings')
+          .update(payload)
+          .eq('id', existingRecordId));
+      } else {
+        const res = await supabase
+          .from('integration_settings')
+          .insert({ ...payload, tenant_id: null })
+          .select('id')
+          .single();
+        error = res.error;
+        if (res.data) setExistingRecordId(res.data.id);
+      }
+
+      if (error) throw error;
+      toast({ title: 'SMTP configuration saved successfully' });
+    } catch (err: any) {
+      console.error('Save SMTP error:', err);
+      toast({ title: 'Failed to save SMTP configuration', description: err.message, variant: 'destructive' });
+    } finally {
       setSaving(false);
-    }, 500);
+    }
+  };
+
+  const handleTestEmail = async () => {
+    if (!smtp.host || !smtp.username) {
+      toast({ title: 'Save SMTP config first', variant: 'destructive' });
+      return;
+    }
+    setTesting(true);
+    setTestResult(null);
+    try {
+      const { data, error } = await supabase.functions.invoke('verify-smtp', {
+        body: {
+          smtp_host: smtp.host,
+          smtp_port: Number(smtp.port) || 587,
+          smtp_username: smtp.username,
+          smtp_password: smtp.password,
+          smtp_encryption: smtp.encryption,
+          mode: 'verify',
+        },
+      });
+      if (error) throw error;
+      setTestResult({
+        success: data?.success ?? false,
+        message: data?.message || (data?.success ? 'SMTP connection verified!' : 'SMTP verification failed'),
+      });
+    } catch (err: any) {
+      setTestResult({ success: false, message: err.message || 'Failed to test SMTP connection' });
+    } finally {
+      setTesting(false);
+    }
   };
 
   const handleSaveTemplates = () => {
@@ -80,7 +200,7 @@ const SAEmailPlatform: React.FC = () => {
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <Mail className="h-6 w-6" /> Email Platform
           </h1>
-          <p className="text-muted-foreground text-sm">Configure SMTP, email templates, and automated triggers</p>
+          <p className="text-muted-foreground text-sm">Configure platform-level SMTP, email templates, and automated triggers</p>
         </div>
 
         <Tabs defaultValue="smtp">
@@ -98,46 +218,94 @@ const SAEmailPlatform: React.FC = () => {
           <TabsContent value="smtp">
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">SMTP Configuration</CardTitle>
-                <CardDescription>Configure the email delivery service</CardDescription>
+                <CardTitle className="text-base">Platform SMTP Configuration</CardTitle>
+                <CardDescription>
+                  Configure the platform-level email delivery service. Tenants can override with their own SMTP in their Integration Center.
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label>SMTP Host</Label>
-                    <Input value={smtp.host} onChange={e => setSmtp({ ...smtp, host: e.target.value })} placeholder="smtp.example.com" className="mt-1" />
+                {loading ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                   </div>
-                  <div>
-                    <Label>Port</Label>
-                    <Input value={smtp.port} onChange={e => setSmtp({ ...smtp, port: e.target.value })} placeholder="587" className="mt-1" />
-                  </div>
-                </div>
-                <div>
-                  <Label>Username / API Key</Label>
-                  <Input value={smtp.username} onChange={e => setSmtp({ ...smtp, username: e.target.value })} placeholder="api-key or username" className="mt-1" />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label>Sender Name</Label>
-                    <Input value={smtp.sender_name} onChange={e => setSmtp({ ...smtp, sender_name: e.target.value })} className="mt-1" />
-                  </div>
-                  <div>
-                    <Label>Sender Email</Label>
-                    <Input value={smtp.sender_email} onChange={e => setSmtp({ ...smtp, sender_email: e.target.value })} className="mt-1" />
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Switch checked={smtp.use_tls} onCheckedChange={v => setSmtp({ ...smtp, use_tls: v })} />
-                  <Label>Use TLS</Label>
-                </div>
-                <div className="flex gap-3">
-                  <Button onClick={handleSaveSmtp} disabled={saving}>
-                    <Save className="h-4 w-4 mr-2" /> {saving ? 'Saving...' : 'Save SMTP Config'}
-                  </Button>
-                  <Button variant="outline">
-                    <Send className="h-4 w-4 mr-2" /> Send Test Email
-                  </Button>
-                </div>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>SMTP Host</Label>
+                        <Input value={smtp.host} onChange={e => setSmtp({ ...smtp, host: e.target.value })} placeholder="smtp.office365.com" className="mt-1" />
+                      </div>
+                      <div>
+                        <Label>Port</Label>
+                        <Input value={smtp.port} onChange={e => setSmtp({ ...smtp, port: e.target.value })} placeholder="587" className="mt-1" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Username / Email</Label>
+                        <Input value={smtp.username} onChange={e => setSmtp({ ...smtp, username: e.target.value })} placeholder="user@example.com" className="mt-1" />
+                      </div>
+                      <div>
+                        <Label>Password / App Password</Label>
+                        <Input type="password" value={smtp.password} onChange={e => setSmtp({ ...smtp, password: e.target.value })} placeholder="••••••••" className="mt-1" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Sender Name</Label>
+                        <Input value={smtp.sender_name} onChange={e => setSmtp({ ...smtp, sender_name: e.target.value })} className="mt-1" />
+                      </div>
+                      <div>
+                        <Label>Sender Email (From)</Label>
+                        <Input value={smtp.sender_email} onChange={e => setSmtp({ ...smtp, sender_email: e.target.value })} placeholder="noreply@yourcompany.com" className="mt-1" />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <Label className="text-sm font-medium">Encryption:</Label>
+                      <div className="flex items-center gap-4">
+                        {(['tls', 'ssl', 'none'] as const).map(enc => (
+                          <label key={enc} className="flex items-center gap-1.5 cursor-pointer">
+                            <input
+                              type="radio"
+                              name="encryption"
+                              value={enc}
+                              checked={smtp.encryption === enc}
+                              onChange={() => setSmtp({ ...smtp, encryption: enc })}
+                              className="accent-primary"
+                            />
+                            <span className="text-sm uppercase">{enc}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    {existingRecordId && (
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="text-xs text-green-600 border-green-300">
+                          <CheckCircle className="h-3 w-3 mr-1" /> Configured
+                        </Badge>
+                      </div>
+                    )}
+
+                    <div className="flex gap-3">
+                      <Button onClick={handleSaveSmtp} disabled={saving}>
+                        {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+                        {saving ? 'Saving...' : 'Save SMTP Config'}
+                      </Button>
+                      <Button variant="outline" onClick={handleTestEmail} disabled={testing}>
+                        {testing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Send className="h-4 w-4 mr-2" />}
+                        {testing ? 'Testing...' : 'Test Connection'}
+                      </Button>
+                    </div>
+
+                    {testResult && (
+                      <Alert variant={testResult.success ? 'default' : 'destructive'}>
+                        {testResult.success ? <CheckCircle className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
+                        <AlertDescription>{testResult.message}</AlertDescription>
+                      </Alert>
+                    )}
+                  </>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
