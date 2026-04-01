@@ -185,7 +185,18 @@ export const useResolveAlert = () => {
       const { error } = await supabase.from('it_alerts').update({ status: 'resolved', resolved_at: new Date().toISOString() }).eq('id', alertId);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['it-alerts'] }); toast({ title: 'Alert Resolved' }); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['it-alerts'] });
+      toast({ title: 'Alert Resolved' });
+      notifyByRoles({
+        roles: ['admin', 'support_itsm'],
+        eventType: 'it_alert_resolved',
+        title: 'IT Alert Resolved',
+        message: 'An IT alert has been resolved.',
+        module: 'it_operations',
+        entityType: 'it_alert',
+      });
+    },
   });
 };
 
