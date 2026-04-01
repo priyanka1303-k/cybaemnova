@@ -2,7 +2,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { fireNotificationEmail } from '@/lib/notificationEmail';
 
 /**
- * Notify users by role. Fetches user_ids with given roles and sends email notifications.
+ * Notify users by role. Checks admin-level notification settings first,
+ * then fetches user_ids with given roles and sends email notifications.
  * Also notifies specific user IDs if provided (e.g., creator, assignee).
  */
 export const notifyByRoles = async (params: {
@@ -14,8 +15,30 @@ export const notifyByRoles = async (params: {
   module: string;
   entityId?: string;
   entityType?: string;
+  tenantId?: string;
 }) => {
   try {
+    // Check admin-level notification settings for this event type
+    if (params.tenantId) {
+      const { data: adminSetting } = await supabase
+        .from('crm_notification_settings')
+        .select('email_enabled, notify_roles, notify_all_users')
+        .eq('tenant_id', params.tenantId)
+        .eq('event_type', params.eventType)
+        .maybeSingle();
+
+      // If admin has explicitly disabled email for this event, skip
+      if (adminSetting && adminSetting.email_enabled === false) {
+        console.log(`[${params.module}] Email disabled by admin for ${params.eventType}`);
+        return;
+      }
+
+      // If admin has configured specific roles, use those instead
+      if (adminSetting?.notify_roles && (adminSetting.notify_roles as string[]).length > 0) {
+        params.roles = adminSetting.notify_roles as string[];
+      }
+    }
+
     const userIds = new Set<string>();
 
     // Add specific users

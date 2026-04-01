@@ -29,6 +29,7 @@ import SessionManagementPanel from '@/components/security/SessionManagementPanel
 import IPControlPanel from '@/components/security/IPControlPanel';
 import ComplianceReportPanel from '@/components/security/ComplianceReportPanel';
 import WelcomeEmailCard from '@/components/settings/WelcomeEmailCard';
+import AdminNotificationManager from '@/components/settings/AdminNotificationManager';
 
 // Unified Users & Access Control panel (Users + Access Control + AI Access Control)
 const UsersAndAccessPanel: React.FC = () => (
@@ -142,7 +143,7 @@ const Settings = () => {
             </TabsTrigger>
             <TabsTrigger value="email-tools" className="flex items-center gap-2">
               <Mail className="h-4 w-4" />
-              Email Tools
+              Email & Notifications
             </TabsTrigger>
           </TabsList>
 
@@ -224,7 +225,10 @@ const Settings = () => {
           </TabsContent>
 
           <TabsContent value="email-tools">
-            <WelcomeEmailCard />
+            <div className="space-y-6">
+              <AdminNotificationManager />
+              <WelcomeEmailCard />
+            </div>
           </TabsContent>
         </Tabs>
       </div>
