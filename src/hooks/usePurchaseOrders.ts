@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
+import { notifyByRoles } from '@/lib/moduleNotifications';
 
 export interface PurchaseOrder {
   id: string;
@@ -75,6 +76,15 @@ export const usePurchaseOrders = () => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['purchase_orders'] });
       toast({ title: 'Purchase order created' });
+      notifyByRoles({
+        roles: ['admin', 'tenant_admin', 'purchase_manager', 'purchase_executive'],
+        additionalUserIds: [user?.id],
+        eventType: 'purchase_order_created',
+        title: 'New Purchase Order',
+        message: 'A new purchase order has been created.',
+        module: 'purchase',
+        entityType: 'purchase_order',
+      });
     },
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
   });
@@ -87,6 +97,15 @@ export const usePurchaseOrders = () => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['purchase_orders'] });
       toast({ title: 'Order updated' });
+      notifyByRoles({
+        roles: ['admin', 'purchase_manager'],
+        additionalUserIds: [user?.id],
+        eventType: 'purchase_order_updated',
+        title: 'Purchase Order Updated',
+        message: 'A purchase order has been updated.',
+        module: 'purchase',
+        entityType: 'purchase_order',
+      });
     },
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
   });

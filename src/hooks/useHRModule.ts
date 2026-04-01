@@ -5,44 +5,20 @@ import { useTenant } from '@/contexts/TenantContext';
 import { useToast } from '@/hooks/use-toast';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 import { fireNotificationEmail } from '@/lib/notificationEmail';
+import { notifyByRoles } from '@/lib/moduleNotifications';
 
-/** Notify HR admin and all HR-role users about a new job opening */
-const notifyHRUsers = async (jobTitle: string, jobId: string, creatorId?: string) => {
-  try {
-    // Get all users with HR-related roles
-    const { data: hrRoles } = await supabase
-      .from('user_roles')
-      .select('user_id, role')
-      .in('role', ['admin', 'tenant_admin', 'hr_executive']);
-
-    const userIds = new Set<string>((hrRoles || []).map(r => r.user_id));
-    if (creatorId) userIds.add(creatorId);
-
-    if (userIds.size === 0) return;
-
-    const { data: profiles } = await supabase
-      .from('profiles')
-      .select('id, email, full_name')
-      .in('id', [...userIds]);
-
-    (profiles || []).forEach(profile => {
-      if (profile.email) {
-        fireNotificationEmail({
-          event_type: 'job_opening_created',
-          user_id: profile.id,
-          user_email: profile.email,
-          user_name: profile.full_name || undefined,
-          title: 'New Job Opening Posted',
-          message: `A new job opening "${jobTitle}" has been posted.`,
-          module: 'hr',
-          entity_id: jobId,
-          entity_type: 'job_opening',
-        });
-      }
-    });
-  } catch (err) {
-    console.error('HR notification failed:', err);
-  }
+/** Notify HR admin and all HR-role users */
+const notifyHRUsers = (subject: string, entityId: string, creatorId?: string) => {
+  notifyByRoles({
+    roles: ['admin', 'tenant_admin', 'hr_executive'],
+    additionalUserIds: [creatorId],
+    eventType: 'hr_notification',
+    title: 'HR Update',
+    message: subject,
+    module: 'hr',
+    entityId,
+    entityType: 'hr',
+  });
 };
 
 /* ─── Status Constants ─── */
@@ -327,7 +303,11 @@ export const useHRCandidates = (jobOpeningId?: string) => {
       const { error } = await supabase.from('hr_candidates').insert([{ ...values, tenant_id: tenantId, created_by: user?.id }] as any);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['hr_candidates'] }); toast({ title: 'Candidate added' }); },
+    onSuccess: (_d: any, variables: Record<string, any>) => {
+      qc.invalidateQueries({ queryKey: ['hr_candidates'] });
+      toast({ title: 'Candidate added' });
+      notifyHRUsers(variables.full_name || 'New Candidate', variables.job_opening_id || '', user?.id);
+    },
     onError: (e: Error) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
   });
 
@@ -336,7 +316,11 @@ export const useHRCandidates = (jobOpeningId?: string) => {
       const { error } = await supabase.from('hr_candidates').update({ ...values, updated_at: new Date().toISOString() } as any).eq('id', id);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['hr_candidates'] }); toast({ title: 'Candidate updated' }); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['hr_candidates'] });
+      toast({ title: 'Candidate updated' });
+      notifyHRUsers('Candidate status updated', '', user?.id);
+    },
     onError: (e: Error) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
   });
 
@@ -366,7 +350,11 @@ export const useHRInterviews = (candidateId?: string) => {
       const { error } = await supabase.from('hr_interviews').insert([{ ...values, tenant_id: tenantId, created_by: user?.id }] as any);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['hr_interviews'] }); toast({ title: 'Interview scheduled' }); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['hr_interviews'] });
+      toast({ title: 'Interview scheduled' });
+      notifyHRUsers('Interview Scheduled', '', user?.id);
+    },
     onError: (e: Error) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
   });
 
@@ -441,7 +429,11 @@ export const useHREmployees = () => {
       const { error } = await supabase.from('hr_employees').insert([{ ...values, tenant_id: tenantId, created_by: user?.id }] as any);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['hr_employees'] }); toast({ title: 'Employee record created' }); },
+    onSuccess: (_d: any, variables: Record<string, any>) => {
+      qc.invalidateQueries({ queryKey: ['hr_employees'] });
+      toast({ title: 'Employee record created' });
+      notifyHRUsers(variables.full_name || 'New Employee', '', user?.id);
+    },
     onError: (e: Error) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
   });
 

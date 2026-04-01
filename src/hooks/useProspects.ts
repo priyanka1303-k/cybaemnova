@@ -3,10 +3,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
-import { fireNotificationEmail } from '@/lib/notificationEmail';
+import { notifyByRoles } from '@/lib/moduleNotifications';
 
 /** Helper: notify prospect stakeholders (creator, assigned user, sales managers, branch managers) */
-const notifyProspectStakeholders = async (
+const notifyProspectStakeholders = (
   eventType: string,
   title: string,
   message: string,
@@ -14,46 +14,16 @@ const notifyProspectStakeholders = async (
   creatorId?: string | null,
   assignedUserId?: string | null,
 ) => {
-  try {
-    // Collect unique user IDs to notify
-    const notifyIds = new Set<string>();
-    if (creatorId) notifyIds.add(creatorId);
-    if (assignedUserId) notifyIds.add(assignedUserId);
-
-    // Fetch sales managers and branch managers from the same tenant
-    const { data: managers } = await supabase
-      .from('user_roles')
-      .select('user_id, role')
-      .in('role', ['sales_manager', 'branch_manager']);
-
-    (managers || []).forEach(m => notifyIds.add(m.user_id));
-
-    if (notifyIds.size === 0) return;
-
-    // Fetch profiles for all users
-    const { data: profiles } = await supabase
-      .from('profiles')
-      .select('id, email, full_name')
-      .in('id', [...notifyIds]);
-
-    (profiles || []).forEach(profile => {
-      if (profile.email) {
-        fireNotificationEmail({
-          event_type: eventType,
-          user_id: profile.id,
-          user_email: profile.email,
-          user_name: profile.full_name || undefined,
-          title,
-          message,
-          module: 'prospects',
-          entity_id: prospectId,
-          entity_type: 'prospect',
-        });
-      }
-    });
-  } catch (err) {
-    console.error('Prospect notification failed:', err);
-  }
+  notifyByRoles({
+    roles: ['sales_manager', 'branch_manager'],
+    additionalUserIds: [creatorId, assignedUserId],
+    eventType,
+    title,
+    message,
+    module: 'prospects',
+    entityId: prospectId,
+    entityType: 'prospect',
+  });
 };
 
 export type ProspectStatus = 

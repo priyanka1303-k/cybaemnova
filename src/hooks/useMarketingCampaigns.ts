@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { notifyByRoles } from '@/lib/moduleNotifications';
 
 export interface MarketingCampaign {
   id: string;
@@ -87,9 +88,19 @@ export const useMarketingCampaigns = () => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['marketing_campaigns'] });
       toast({ title: 'Campaign created successfully' });
+      notifyByRoles({
+        roles: ['admin', 'tenant_admin', 'marketing_manager', 'digital_marketing'],
+        additionalUserIds: [data?.campaign_owner, data?.created_by],
+        eventType: 'campaign_created',
+        title: 'New Marketing Campaign',
+        message: `Campaign "${data?.campaign_name}" has been created.`,
+        module: 'marketing',
+        entityId: data?.id,
+        entityType: 'campaign',
+      });
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to create campaign', description: error.message, variant: 'destructive' });
@@ -107,9 +118,19 @@ export const useMarketingCampaigns = () => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['marketing_campaigns'] });
       toast({ title: 'Campaign updated' });
+      notifyByRoles({
+        roles: ['admin', 'tenant_admin', 'marketing_manager'],
+        additionalUserIds: [data?.campaign_owner],
+        eventType: 'campaign_updated',
+        title: 'Campaign Updated',
+        message: `Campaign "${data?.campaign_name}" has been updated.`,
+        module: 'marketing',
+        entityId: data?.id,
+        entityType: 'campaign',
+      });
     },
     onError: (error: Error) => {
       toast({ title: 'Update failed', description: error.message, variant: 'destructive' });

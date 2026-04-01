@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
 import { useToast } from '@/hooks/use-toast';
+import { notifyByRoles } from '@/lib/moduleNotifications';
 
 export interface ServerMonitor {
   id: string; tenant_id: string; asset_id: string | null;
@@ -161,7 +162,18 @@ export const useAcknowledgeAlert = () => {
       const { error } = await supabase.from('it_alerts').update({ status: 'acknowledged', acknowledged_at: new Date().toISOString() }).eq('id', alertId);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['it-alerts'] }); toast({ title: 'Alert Acknowledged' }); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['it-alerts'] });
+      toast({ title: 'Alert Acknowledged' });
+      notifyByRoles({
+        roles: ['admin', 'tenant_admin', 'support_itsm'],
+        eventType: 'it_alert_acknowledged',
+        title: 'IT Alert Acknowledged',
+        message: 'An IT alert has been acknowledged.',
+        module: 'it_operations',
+        entityType: 'it_alert',
+      });
+    },
   });
 };
 
@@ -173,7 +185,18 @@ export const useResolveAlert = () => {
       const { error } = await supabase.from('it_alerts').update({ status: 'resolved', resolved_at: new Date().toISOString() }).eq('id', alertId);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['it-alerts'] }); toast({ title: 'Alert Resolved' }); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['it-alerts'] });
+      toast({ title: 'Alert Resolved' });
+      notifyByRoles({
+        roles: ['admin', 'support_itsm'],
+        eventType: 'it_alert_resolved',
+        title: 'IT Alert Resolved',
+        message: 'An IT alert has been resolved.',
+        module: 'it_operations',
+        entityType: 'it_alert',
+      });
+    },
   });
 };
 
@@ -214,7 +237,19 @@ export const useCreateDevice = () => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['monitored-devices'] }); toast({ title: 'Device Added' }); },
+    onSuccess: (data: any) => {
+      qc.invalidateQueries({ queryKey: ['monitored-devices'] });
+      toast({ title: 'Device Added' });
+      notifyByRoles({
+        roles: ['admin', 'support_itsm'],
+        eventType: 'device_added',
+        title: 'New Device Added',
+        message: `Device "${data?.device_name}" has been added for monitoring.`,
+        module: 'it_operations',
+        entityId: data?.id,
+        entityType: 'monitored_device',
+      });
+    },
     onError: (e) => { toast({ title: 'Error', description: e.message, variant: 'destructive' }); },
   });
 };

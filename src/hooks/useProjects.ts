@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { notifyByRoles } from '@/lib/moduleNotifications';
 
 export type ProjectStatus = 'draft' | 'active' | 'on_hold' | 'at_risk' | 'delayed' | 'completed' | 'cancelled';
 export type ProjectBillableType = 'fixed' | 'time_and_material';
@@ -113,9 +114,19 @@ export const useProjects = (filters?: { status?: ProjectStatus[] }) => {
 
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
       toast({ title: 'Project created successfully' });
+      notifyByRoles({
+        roles: ['admin', 'tenant_admin', 'delivery_manager', 'branch_manager'],
+        additionalUserIds: [data?.project_manager_id, data?.created_by],
+        eventType: 'project_created',
+        title: 'New Project Created',
+        message: `Project "${data?.project_name}" has been created.`,
+        module: 'delivery',
+        entityId: data?.id,
+        entityType: 'project',
+      });
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to create project', description: error.message, variant: 'destructive' });
@@ -133,9 +144,19 @@ export const useProjects = (filters?: { status?: ProjectStatus[] }) => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
       toast({ title: 'Project updated' });
+      notifyByRoles({
+        roles: ['admin', 'delivery_manager'],
+        additionalUserIds: [data?.project_manager_id],
+        eventType: 'project_updated',
+        title: 'Project Updated',
+        message: `Project "${data?.project_name}" has been updated.`,
+        module: 'delivery',
+        entityId: data?.id,
+        entityType: 'project',
+      });
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to update project', description: error.message, variant: 'destructive' });
