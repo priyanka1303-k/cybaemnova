@@ -1,7 +1,7 @@
 import React from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield, Palette, Chrome, Sparkles, Linkedin, Database, Search, FileText, Zap, UserCog } from 'lucide-react';
+import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield, Palette, Chrome, Sparkles, Linkedin, Database, Search, FileText, Zap, UserCog, Mail } from 'lucide-react';
 import CompanyProfilePanel from '@/components/settings/CompanyProfilePanel';
 import { OrganizationSettingsTab } from '@/components/settings/OrganizationSettingsTab';
 import { ServicesSettingsTab } from '@/components/settings/ServicesSettingsTab';
@@ -28,6 +28,7 @@ import SessionSecurityCard from '@/components/settings/SessionSecurityCard';
 import SessionManagementPanel from '@/components/security/SessionManagementPanel';
 import IPControlPanel from '@/components/security/IPControlPanel';
 import ComplianceReportPanel from '@/components/security/ComplianceReportPanel';
+import WelcomeEmailCard from '@/components/settings/WelcomeEmailCard';
 
 // Unified Users & Access Control panel (Users + Access Control + AI Access Control)
 const UsersAndAccessPanel: React.FC = () => (
@@ -139,6 +140,10 @@ const Settings = () => {
               <Zap className="h-4 w-4" />
               AI Auto Discovery
             </TabsTrigger>
+            <TabsTrigger value="email-tools" className="flex items-center gap-2">
+              <Mail className="h-4 w-4" />
+              Email Tools
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="organization">
@@ -216,6 +221,10 @@ const Settings = () => {
 
           <TabsContent value="auto-discovery">
             <AutoDiscoverySettingsTab />
+          </TabsContent>
+
+          <TabsContent value="email-tools">
+            <WelcomeEmailCard />
           </TabsContent>
         </Tabs>
       </div>
