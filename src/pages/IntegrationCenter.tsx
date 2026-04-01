@@ -299,6 +299,13 @@ const IntegrationCenter = () => {
         integrationId={selectedIntegrationId}
         integrationName={selectedIntegrationName}
       />
+
+      {/* SMTP Test Dialog */}
+      <SmtpTestDialog
+        open={smtpTestOpen}
+        onOpenChange={setSmtpTestOpen}
+        tenantIntegration={smtpTestIntegration}
+      />
     </MainLayout>
   );
 };
