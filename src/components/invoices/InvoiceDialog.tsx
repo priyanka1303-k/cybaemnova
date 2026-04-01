@@ -13,6 +13,7 @@ import { useUsers } from '@/hooks/useUsers';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency, formatDate } from '@/lib/formatters';
+import { sendEmail } from '@/lib/sendEmail';
 
 interface InvoiceDialogProps {
   closure: {
@@ -128,11 +129,10 @@ const InvoiceDialog: React.FC<InvoiceDialogProps> = ({ closure, trigger }) => {
 
     try {
       // Send email with invoice
-      await supabase.functions.invoke('send-email', {
-        body: {
-          to: closure.client_email,
-          subject: `Invoice #${invoice.invoice_number} from Cybaem Nova`,
-          html: `
+      await sendEmail({
+        to: closure.client_email,
+        subject: `Invoice #${invoice.invoice_number} from Cybaem Nova`,
+        html: `
             <div style="font-family: Arial, sans-serif; padding: 20px;">
               <h2>Invoice #${invoice.invoice_number}</h2>
               <p>Dear ${closure.business_name},</p>
@@ -156,9 +156,8 @@ const InvoiceDialog: React.FC<InvoiceDialogProps> = ({ closure, trigger }) => {
               <p>Thank you for your business!</p>
             </div>
           `,
-          closure_id: closure.id,
-          email_type: 'invoice',
-        },
+        closure_id: closure.id,
+        email_type: 'invoice',
       });
 
       // Mark as sent and update shared status
