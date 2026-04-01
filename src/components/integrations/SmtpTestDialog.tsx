@@ -46,6 +46,8 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
   const smtpPassword = credentials.smtp_password || credentials.password || '';
   const fromName = credentials.from_name || credentials.smtp_from_name || 'CRM System';
   const fromEmail = credentials.from_email || '';
+
+  const updateStep = (index: number, updates: Partial<TestStep>) => {
     setSteps(prev => prev.map((s, i) => i === index ? { ...s, ...updates } : s));
   };
 
