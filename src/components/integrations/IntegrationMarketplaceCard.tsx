@@ -47,6 +47,7 @@ interface IntegrationMarketplaceCardProps {
   onToggle: (id: string, enabled: boolean) => void;
   onSync: (tenantIntegration: TenantIntegration) => void;
   onViewLogs: () => void;
+  onSmtpTest?: (tenantIntegration: TenantIntegration) => void;
   isConnecting: boolean;
   isSyncing: boolean;
   onUpgrade: () => void;
