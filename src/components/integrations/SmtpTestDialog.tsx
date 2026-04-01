@@ -8,7 +8,6 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-
 import {
   Loader2, TestTube, Send, CheckCircle, XCircle, Shield, Clock, Mail,
 } from 'lucide-react';
@@ -39,14 +38,57 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
   const [steps, setSteps] = useState<TestStep[]>([]);
   const [sendResult, setSendResult] = useState<{ success: boolean; message: string } | null>(null);
 
-  const credentials = tenantIntegration?.credentials || {};
+  const creds = tenantIntegration?.credentials || {};
+
+  // Normalize credential keys — ConnectIntegrationDialog stores as host/port/username/password/from_email
+  const smtpHost = creds.smtp_host || creds.host || '';
+  const smtpPort = creds.smtp_port || creds.port || '587';
+  const smtpEncryption = creds.smtp_encryption || creds.encryption || 'tls';
+  const smtpUsername = creds.smtp_username || creds.username || '';
+  const smtpPassword = creds.smtp_password || creds.password || '';
+  const fromName = creds.from_name || creds.smtp_from_name || 'CRM System';
+  const fromEmail = creds.from_email || '';
+
+  const hasConfig = !!smtpHost;
+
+  const buildSmtpConfig = () => ({
+    host: smtpHost,
+    port: parseInt(smtpPort),
+    encryption: smtpEncryption,
+    username: smtpUsername,
+    password: smtpPassword,
+    from_name: fromName,
+    from_email: fromEmail,
+  });
 
   const updateStep = (index: number, updates: Partial<TestStep>) => {
     setSteps(prev => prev.map((s, i) => i === index ? { ...s, ...updates } : s));
   };
 
+  const logSmtpTest = async (eventType: string, success: boolean, message: string) => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data: profile } = await supabase.from('profiles').select('tenant_id').eq('id', user.id).single();
+      if (!profile?.tenant_id) return;
+
+      await supabase.from('integration_logs').insert({
+        tenant_id: profile.tenant_id,
+        integration_id: tenantIntegration?.integration_id,
+        tenant_integration_id: tenantIntegration?.id,
+        event_type: `smtp_${eventType}`,
+        status: success ? 'success' : 'failed',
+        error_message: success ? undefined : message,
+        entity_type: 'smtp_test',
+      });
+      queryClient.invalidateQueries({ queryKey: ['integration-logs'] });
+    } catch (e) {
+      console.warn('Failed to log SMTP test event', e);
+    }
+  };
+
   const handleVerifySmtp = async () => {
-    if (!credentials.smtp_host) {
+    if (!hasConfig) {
       toast({ title: 'Missing SMTP configuration', description: 'Please configure SMTP credentials first.', variant: 'destructive' });
       return;
     }
@@ -66,12 +108,11 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
     updateStep(0, { status: 'running' });
     await new Promise(r => setTimeout(r, 400));
 
-    const requiredFields = ['smtp_host', 'smtp_port', 'from_email'];
-    const missing = requiredFields.filter(f => !credentials[f]);
-    if (missing.length > 0) {
-      updateStep(0, { status: 'error', message: `Missing: ${missing.join(', ')}`, duration: Date.now() - step1Start });
+    const requiredFields = [smtpHost, fromEmail];
+    if (requiredFields.some(f => !f)) {
+      updateStep(0, { status: 'error', message: 'Missing host or from_email', duration: Date.now() - step1Start });
       setIsVerifying(false);
-      await logSmtpTest('verify', false, `Missing fields: ${missing.join(', ')}`);
+      await logSmtpTest('verify', false, 'Missing required fields');
       return;
     }
     updateStep(0, { status: 'success', message: 'All required fields present', duration: Date.now() - step1Start });
@@ -83,19 +124,11 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
     try {
       const { data, error } = await supabase.functions.invoke('send-email', {
         body: {
-          to: credentials.from_email || 'test@test.com',
+          to: fromEmail,
           subject: 'SMTP Verification Test',
           html: '<p>SMTP connection verification test from Integration Center.</p>',
           test_mode: true,
-          smtp_config: {
-            host: credentials.smtp_host,
-            port: parseInt(credentials.smtp_port || '587'),
-            encryption: credentials.smtp_encryption || 'tls',
-            username: credentials.smtp_username || '',
-            password: credentials.smtp_password || '',
-            from_name: credentials.from_name || 'CRM System',
-            from_email: credentials.from_email || '',
-          },
+          smtp_config: buildSmtpConfig(),
         },
       });
 
@@ -103,19 +136,16 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
 
       if (data?.success) {
         updateStep(1, { status: 'success', message: 'Server reachable', duration: Date.now() - step2Start });
-        
-        // Step 3
+
         const step3Start = Date.now();
         updateStep(2, { status: 'running' });
         await new Promise(r => setTimeout(r, 300));
         updateStep(2, { status: 'success', message: 'Authentication successful', duration: Date.now() - step3Start });
 
-        // Step 4
         const step4Start = Date.now();
         updateStep(3, { status: 'running' });
         await new Promise(r => setTimeout(r, 200));
-        const enc = credentials.smtp_encryption || 'tls';
-        updateStep(3, { status: 'success', message: `${enc.toUpperCase()} encryption active`, duration: Date.now() - step4Start });
+        updateStep(3, { status: 'success', message: `${smtpEncryption.toUpperCase()} encryption active`, duration: Date.now() - step4Start });
 
         toast({ title: 'SMTP Verified', description: 'All checks passed successfully.' });
         await logSmtpTest('verify', true, 'All verification steps passed');
@@ -159,9 +189,9 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
               <div style="background: #ffffff; padding: 30px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 12px 12px;">
                 <p style="color: #374151; font-size: 16px;">Your SMTP configuration is working correctly.</p>
                 <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
-                  <tr><td style="padding: 8px; border-bottom: 1px solid #f3f4f6; color: #6b7280; font-size: 14px;">Host</td><td style="padding: 8px; border-bottom: 1px solid #f3f4f6; font-weight: 600;">${credentials.smtp_host || 'N/A'}</td></tr>
-                  <tr><td style="padding: 8px; border-bottom: 1px solid #f3f4f6; color: #6b7280; font-size: 14px;">Port</td><td style="padding: 8px; border-bottom: 1px solid #f3f4f6; font-weight: 600;">${credentials.smtp_port || '587'}</td></tr>
-                  <tr><td style="padding: 8px; border-bottom: 1px solid #f3f4f6; color: #6b7280; font-size: 14px;">Encryption</td><td style="padding: 8px; border-bottom: 1px solid #f3f4f6; font-weight: 600;">${(credentials.smtp_encryption || 'TLS').toUpperCase()}</td></tr>
+                  <tr><td style="padding: 8px; border-bottom: 1px solid #f3f4f6; color: #6b7280; font-size: 14px;">Host</td><td style="padding: 8px; border-bottom: 1px solid #f3f4f6; font-weight: 600;">${smtpHost}</td></tr>
+                  <tr><td style="padding: 8px; border-bottom: 1px solid #f3f4f6; color: #6b7280; font-size: 14px;">Port</td><td style="padding: 8px; border-bottom: 1px solid #f3f4f6; font-weight: 600;">${smtpPort}</td></tr>
+                  <tr><td style="padding: 8px; border-bottom: 1px solid #f3f4f6; color: #6b7280; font-size: 14px;">Encryption</td><td style="padding: 8px; border-bottom: 1px solid #f3f4f6; font-weight: 600;">${smtpEncryption.toUpperCase()}</td></tr>
                   <tr><td style="padding: 8px; color: #6b7280; font-size: 14px;">Tested At</td><td style="padding: 8px; font-weight: 600;">${new Date().toLocaleString()}</td></tr>
                 </table>
                 <p style="color: #9ca3af; font-size: 12px; margin-top: 20px;">This is an automated test email from your CRM Integration Center.</p>
@@ -169,15 +199,7 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
             </div>
           `,
           email_type: 'smtp_test',
-          smtp_config: {
-            host: credentials.smtp_host,
-            port: parseInt(credentials.smtp_port || '587'),
-            encryption: credentials.smtp_encryption || 'tls',
-            username: credentials.smtp_username || '',
-            password: credentials.smtp_password || '',
-            from_name: credentials.from_name || 'CRM System',
-            from_email: credentials.from_email || '',
-          },
+          smtp_config: buildSmtpConfig(),
         },
       });
 
@@ -198,28 +220,6 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
       await logSmtpTest('test_email', false, err.message);
     } finally {
       setIsSending(false);
-    }
-  };
-
-  const logSmtpTest = async (eventType: string, success: boolean, message: string) => {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-      const { data: profile } = await supabase.from('profiles').select('tenant_id').eq('id', user.id).single();
-      if (!profile?.tenant_id) return;
-
-      await supabase.from('integration_logs').insert({
-        tenant_id: profile.tenant_id,
-        integration_id: tenantIntegration?.integration_id,
-        tenant_integration_id: tenantIntegration?.id,
-        event_type: `smtp_${eventType}`,
-        status: success ? 'success' : 'failed',
-        error_message: success ? undefined : message,
-        entity_type: 'smtp_test',
-      });
-      queryClient.invalidateQueries({ queryKey: ['integration-logs'] });
-    } catch (e) {
-      console.warn('Failed to log SMTP test event', e);
     }
   };
 
@@ -247,18 +247,18 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
 
         <div className="space-y-5">
           {/* SMTP Info Summary */}
-          {credentials.smtp_host && (
+          {hasConfig && (
             <div className="rounded-lg border bg-muted/30 p-3 space-y-1.5">
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Current Configuration</p>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
                 <span className="text-muted-foreground">Host:</span>
-                <span className="font-medium">{credentials.smtp_host}</span>
+                <span className="font-medium">{smtpHost}</span>
                 <span className="text-muted-foreground">Port:</span>
-                <span className="font-medium">{credentials.smtp_port || '587'}</span>
+                <span className="font-medium">{smtpPort}</span>
                 <span className="text-muted-foreground">Encryption:</span>
-                <span className="font-medium">{(credentials.smtp_encryption || 'TLS').toUpperCase()}</span>
+                <span className="font-medium">{smtpEncryption.toUpperCase()}</span>
                 <span className="text-muted-foreground">From:</span>
-                <span className="font-medium truncate">{credentials.from_email || '-'}</span>
+                <span className="font-medium truncate">{fromEmail || '-'}</span>
               </div>
             </div>
           )}
@@ -274,7 +274,7 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
                 size="sm"
                 variant="outline"
                 onClick={handleVerifySmtp}
-                disabled={isVerifying || !credentials.smtp_host}
+                disabled={isVerifying || !hasConfig}
               >
                 {isVerifying ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Shield className="h-4 w-4 mr-1.5" />}
                 {isVerifying ? 'Verifying…' : 'Run Verification'}
@@ -323,7 +323,7 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
               />
               <Button
                 onClick={handleSendTestEmail}
-                disabled={isSending || !testEmail || !credentials.smtp_host}
+                disabled={isSending || !testEmail || !hasConfig}
               >
                 {isSending ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Send className="h-4 w-4 mr-1.5" />}
                 Send Test
@@ -342,7 +342,7 @@ const SmtpTestDialog: React.FC<SmtpTestDialogProps> = ({ open, onOpenChange, ten
             </Alert>
           )}
 
-          {!credentials.smtp_host && (
+          {!hasConfig && (
             <Alert>
               <AlertDescription className="text-sm">
                 No SMTP credentials found. Please connect and configure the SMTP integration first.
