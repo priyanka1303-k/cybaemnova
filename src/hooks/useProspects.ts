@@ -538,10 +538,20 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['prospects'] });
       queryClient.invalidateQueries({ queryKey: ['call_lists'] });
       toast({ title: 'Prospect updated successfully' });
+
+      // Notify stakeholders on update (status change, assign/unassign, etc.)
+      notifyProspectStakeholders(
+        'prospect_updated',
+        'Prospect Updated',
+        `Prospect "${data.business_name}" has been updated.`,
+        data.id,
+        data.created_by_user_id,
+        data.assigned_sales_executive_id,
+      );
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to update prospect', description: error.message, variant: 'destructive' });
