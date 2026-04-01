@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { 
-  CheckCircle2, XCircle, AlertCircle, Settings, Play, Unplug, FileText, Loader2, RefreshCw, Lock
+  CheckCircle2, XCircle, AlertCircle, Settings, Unplug, FileText, Loader2, RefreshCw, Lock, TestTube
 } from 'lucide-react';
 import { IntegrationMaster, TenantIntegration, PLAN_COLORS } from '@/hooks/useIntegrationCenter';
 import { formatDistanceToNow } from 'date-fns';
@@ -47,6 +47,7 @@ interface IntegrationMarketplaceCardProps {
   onToggle: (id: string, enabled: boolean) => void;
   onSync: (tenantIntegration: TenantIntegration) => void;
   onViewLogs: () => void;
+  onSmtpTest?: (tenantIntegration: TenantIntegration) => void;
   isConnecting: boolean;
   isSyncing: boolean;
   onUpgrade: () => void;
@@ -61,6 +62,7 @@ const IntegrationMarketplaceCard: React.FC<IntegrationMarketplaceCardProps> = ({
   onToggle,
   onSync,
   onViewLogs,
+  onSmtpTest,
   isConnecting,
   isSyncing,
   onUpgrade,
@@ -165,6 +167,12 @@ const IntegrationMarketplaceCard: React.FC<IntegrationMarketplaceCardProps> = ({
                       {isSyncing ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <RefreshCw className="h-3 w-3 mr-1" />}
                       Sync
                     </Button>
+                    {integration.auth_type === 'smtp' && onSmtpTest && (
+                      <Button variant="outline" size="sm" onClick={() => onSmtpTest(tenantIntegration!)}>
+                        <TestTube className="h-3 w-3 mr-1" />
+                        Test
+                      </Button>
+                    )}
                     <Button variant="outline" size="sm" onClick={() => setDisconnectOpen(true)}>
                       <Unplug className="h-3 w-3 mr-1" />
                       Disconnect

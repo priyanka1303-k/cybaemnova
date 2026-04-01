@@ -18,6 +18,7 @@ import {
 } from '@/hooks/useIntegrationCenter';
 import IntegrationMarketplaceCard from '@/components/integrations/IntegrationMarketplaceCard';
 import IntegrationLogsDialog from '@/components/integrations/IntegrationLogsDialog';
+import SmtpTestDialog from '@/components/integrations/SmtpTestDialog';
 import { useNavigate } from 'react-router-dom';
 
 // Plan gating: determine what plan the current tenant has
@@ -32,6 +33,8 @@ const IntegrationCenter = () => {
   const [logsOpen, setLogsOpen] = useState(false);
   const [selectedIntegrationId, setSelectedIntegrationId] = useState<string | undefined>();
   const [selectedIntegrationName, setSelectedIntegrationName] = useState<string | undefined>();
+  const [smtpTestOpen, setSmtpTestOpen] = useState(false);
+  const [smtpTestIntegration, setSmtpTestIntegration] = useState<TenantIntegration | undefined>();
 
   const { data: masterList = [], isLoading: masterLoading } = useIntegrationMaster();
   const { data: tenantIntegrations = [], isLoading: tenantLoading } = useTenantIntegrations();
@@ -69,6 +72,11 @@ const IntegrationCenter = () => {
     setSelectedIntegrationId(integrationId);
     setSelectedIntegrationName(integrationName);
     setLogsOpen(true);
+  };
+
+  const handleSmtpTest = (ti: TenantIntegration) => {
+    setSmtpTestIntegration(ti);
+    setSmtpTestOpen(true);
   };
 
   if (masterLoading || tenantLoading) {
@@ -212,6 +220,7 @@ const IntegrationCenter = () => {
                         onToggle={(id, enabled) => toggleIntegration.mutate({ id, is_enabled: enabled })}
                         onSync={(ti) => syncNow.mutate(ti)}
                         onViewLogs={() => handleViewLogs(integration.id, integration.name)}
+                        onSmtpTest={handleSmtpTest}
                         isConnecting={connectIntegration.isPending}
                         isSyncing={syncNow.isPending}
                         onUpgrade={() => navigate('/billing')}
@@ -255,6 +264,7 @@ const IntegrationCenter = () => {
                       onToggle={(id, enabled) => toggleIntegration.mutate({ id, is_enabled: enabled })}
                       onSync={(t) => syncNow.mutate(t)}
                       onViewLogs={() => handleViewLogs(ti.integration_id, ti.integration?.name)}
+                      onSmtpTest={handleSmtpTest}
                       isConnecting={connectIntegration.isPending}
                       isSyncing={syncNow.isPending}
                       onUpgrade={() => navigate('/billing')}
@@ -288,6 +298,13 @@ const IntegrationCenter = () => {
         onOpenChange={setLogsOpen}
         integrationId={selectedIntegrationId}
         integrationName={selectedIntegrationName}
+      />
+
+      {/* SMTP Test Dialog */}
+      <SmtpTestDialog
+        open={smtpTestOpen}
+        onOpenChange={setSmtpTestOpen}
+        tenantIntegration={smtpTestIntegration}
       />
     </MainLayout>
   );

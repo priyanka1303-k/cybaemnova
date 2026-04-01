@@ -312,27 +312,25 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Log email to database (skip for test mode)
-    if (!test_mode) {
-      const { error: logError } = await supabase
-        .from('email_logs')
-        .insert({
-          closure_id,
-          lead_id,
-          sender_email: smtp_config?.from_email || from || 'noreply@crm.com',
-          recipient_email: to,
-          subject,
-          body_preview: html.substring(0, 500),
-          email_type: email_type || notification_type || 'manual',
-          direction: 'outgoing',
-          status: emailResult.success ? 'sent' : 'failed',
-          sent_at: new Date().toISOString(),
-          attachments: attachments?.map(a => ({ filename: a.filename })) || [],
-        });
+    // Log email to database
+    const { error: logError } = await supabase
+      .from('email_logs')
+      .insert({
+        closure_id,
+        lead_id,
+        sender_email: smtp_config?.from_email || from || 'noreply@crm.com',
+        recipient_email: to,
+        subject,
+        body_preview: html.substring(0, 500),
+        email_type: test_mode ? 'smtp_test' : (email_type || notification_type || 'manual'),
+        direction: 'outgoing',
+        status: emailResult.success ? 'sent' : 'failed',
+        sent_at: new Date().toISOString(),
+        attachments: attachments?.map(a => ({ filename: a.filename })) || [],
+      });
 
-      if (logError) {
-        console.error('Failed to log email:', logError);
-      }
+    if (logError) {
+      console.error('Failed to log email:', logError);
     }
 
     console.log('Email result:', emailResult);
