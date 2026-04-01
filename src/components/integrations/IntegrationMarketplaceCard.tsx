@@ -167,6 +167,12 @@ const IntegrationMarketplaceCard: React.FC<IntegrationMarketplaceCardProps> = ({
                       {isSyncing ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <RefreshCw className="h-3 w-3 mr-1" />}
                       Sync
                     </Button>
+                    {integration.auth_type === 'smtp' && onSmtpTest && (
+                      <Button variant="outline" size="sm" onClick={() => onSmtpTest(tenantIntegration!)}>
+                        <TestTube className="h-3 w-3 mr-1" />
+                        Test
+                      </Button>
+                    )}
                     <Button variant="outline" size="sm" onClick={() => setDisconnectOpen(true)}>
                       <Unplug className="h-3 w-3 mr-1" />
                       Disconnect
