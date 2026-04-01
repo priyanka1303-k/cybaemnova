@@ -192,7 +192,6 @@ Deno.serve(async (req) => {
     if (gateway === 'stripe') {
       const stripeKey = Deno.env.get('STRIPE_SECRET_KEY')
       if (stripeKey) {
-        // Create Stripe Checkout session (simplified)
         const params = new URLSearchParams()
         params.append('mode', 'subscription')
         params.append('success_url', `${Deno.env.get('SITE_URL') || 'https://app.cybaem.com'}/billing?success=true`)
@@ -228,6 +227,49 @@ Deno.serve(async (req) => {
         }
       }
       // Fall through to manual if Stripe not configured
+    }
+
+    // Zoho Subscriptions gateway
+    if (gateway === 'zoho') {
+      const { data: profile } = await supabaseAdmin
+        .from('profiles')
+        .select('email, full_name')
+        .eq('id', userId)
+        .single()
+
+      if (profile) {
+        const { data: zohoResult, error: zohoError } = await fetch(
+          `${Deno.env.get('SUPABASE_URL')}/functions/v1/zoho-billing`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': req.headers.get('Authorization') || '',
+            },
+            body: JSON.stringify({
+              action: 'create_subscription',
+              tenant_id: tenantId,
+              plan_code: planName,
+              customer_email: profile.email,
+              customer_name: profile.full_name || profile.email,
+              billing_interval: interval,
+            }),
+          }
+        ).then(r => r.json()).then(d => ({ data: d, error: null })).catch(e => ({ data: null, error: e }))
+
+        if (zohoResult?.payment_url) {
+          return new Response(JSON.stringify({
+            success: true,
+            gateway: 'zoho',
+            url: zohoResult.payment_url,
+            payment_url: zohoResult.payment_url,
+          }), {
+            status: 200,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          })
+        }
+      }
+      // Fall through to manual if Zoho not configured
     }
 
     // Manual activation (no payment gateway configured)
