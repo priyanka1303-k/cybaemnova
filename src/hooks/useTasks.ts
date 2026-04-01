@@ -115,7 +115,7 @@ export const useTasks = (filters?: {
       toast({ title: 'Task created successfully' });
 
       // Fire task assigned notification to the owner
-      if (data?.owner_id) {
+      if (data?.owner_id && data.owner_id !== user?.id) {
         supabase.from('profiles').select('email, full_name').eq('id', data.owner_id).single().then(({ data: profile }) => {
           if (profile?.email) {
             fireNotificationEmail({
@@ -138,6 +138,18 @@ export const useTasks = (filters?: {
           }
         });
       }
+
+      // Notify admin roles about new task
+      notifyByRoles({
+        roles: ['admin', 'tenant_admin'],
+        additionalUserIds: [data?.owner_id].filter((id: string) => id && id !== user?.id),
+        eventType: 'task_created',
+        title: '📋 New Task Created',
+        message: `A new task "${data?.title}" has been created.`,
+        module: 'tasks',
+        entityId: data?.id,
+        entityType: 'task',
+      });
     },
   });
 
