@@ -7321,30 +7321,48 @@ export type Database = {
       crm_notification_settings: {
         Row: {
           created_at: string
+          description: string | null
           email_enabled: boolean | null
           event_type: string
           id: string
+          in_app_enabled: boolean | null
+          is_mandatory: boolean | null
+          module: string | null
           notify_all_users: boolean | null
+          notify_roles: string[] | null
           tenant_id: string
           updated_at: string
+          whatsapp_enabled: boolean | null
         }
         Insert: {
           created_at?: string
+          description?: string | null
           email_enabled?: boolean | null
           event_type: string
           id?: string
+          in_app_enabled?: boolean | null
+          is_mandatory?: boolean | null
+          module?: string | null
           notify_all_users?: boolean | null
+          notify_roles?: string[] | null
           tenant_id: string
           updated_at?: string
+          whatsapp_enabled?: boolean | null
         }
         Update: {
           created_at?: string
+          description?: string | null
           email_enabled?: boolean | null
           event_type?: string
           id?: string
+          in_app_enabled?: boolean | null
+          is_mandatory?: boolean | null
+          module?: string | null
           notify_all_users?: boolean | null
+          notify_roles?: string[] | null
           tenant_id?: string
           updated_at?: string
+          whatsapp_enabled?: boolean | null
         }
         Relationships: []
       }
