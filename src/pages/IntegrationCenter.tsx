@@ -33,6 +33,8 @@ const IntegrationCenter = () => {
   const [logsOpen, setLogsOpen] = useState(false);
   const [selectedIntegrationId, setSelectedIntegrationId] = useState<string | undefined>();
   const [selectedIntegrationName, setSelectedIntegrationName] = useState<string | undefined>();
+  const [smtpTestOpen, setSmtpTestOpen] = useState(false);
+  const [smtpTestIntegration, setSmtpTestIntegration] = useState<TenantIntegration | undefined>();
 
   const { data: masterList = [], isLoading: masterLoading } = useIntegrationMaster();
   const { data: tenantIntegrations = [], isLoading: tenantLoading } = useTenantIntegrations();
