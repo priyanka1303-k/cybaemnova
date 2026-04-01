@@ -396,32 +396,68 @@ async function handleRequestReset(supabase: any, email: string | undefined, clie
   const companyName = orgSettings?.setting_value || 'Cybaem Nova';
   const resetUrl = `${Deno.env.get('SUPABASE_URL')?.replace('.supabase.co', '.lovable.app')}/reset-password?token=${rawToken}`;
 
-  // Queue email
-  await supabase.from('email_queue').insert({
-    email_type: 'password_reset',
-    recipient_email: normalizedEmail,
-    recipient_name: user.full_name,
-    subject: `Password Reset Request - ${companyName}`,
-    html_body: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h1 style="color: #1a1a2e;">Password Reset Request</h1>
-        <p>Hello ${user.full_name || 'there'},</p>
-        <p>We received a request to reset your password for your ${companyName} account.</p>
-        <p style="margin: 30px 0;">
-          <a href="${resetUrl}" style="background-color: #4F46E5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
-            Reset Password
-          </a>
-        </p>
-        <p><strong>This link expires in 15 minutes.</strong></p>
-        <p>If you didn't request this, you can safely ignore this email. Your password will remain unchanged.</p>
-        <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
-        <p style="color: #666; font-size: 12px;">
-          For security, this request was received from IP: ${clientIp}
-        </p>
-      </div>
-    `,
-    priority: 1, // High priority
-  });
+  // Send email via SMTP
+  const smtpConfig = await resolveSmtpConfig(supabase);
+  
+  const resetHtml = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      <h1 style="color: #1a1a2e;">Password Reset Request</h1>
+      <p>Hello ${user.full_name || 'there'},</p>
+      <p>We received a request to reset your password for your ${companyName} account.</p>
+      <p style="margin: 30px 0;">
+        <a href="${resetUrl}" style="background-color: #4F46E5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
+          Reset Password
+        </a>
+      </p>
+      <p><strong>This link expires in 15 minutes.</strong></p>
+      <p>If you didn't request this, you can safely ignore this email. Your password will remain unchanged.</p>
+      <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
+      <p style="color: #666; font-size: 12px;">
+        For security, this request was received from IP: ${clientIp}
+      </p>
+    </div>
+  `;
+
+  if (smtpConfig && smtpConfig.host) {
+    try {
+      await sendSmtpEmailDirect(
+        smtpConfig,
+        normalizedEmail,
+        `Password Reset Request - ${companyName}`,
+        resetHtml,
+      );
+      console.log('Password reset email sent via SMTP to:', normalizedEmail);
+    } catch (smtpErr) {
+      console.error('SMTP send failed for password reset:', smtpErr);
+      // Fallback: try via send-email edge function
+      try {
+        await supabase.functions.invoke('send-email', {
+          body: {
+            to: normalizedEmail,
+            subject: `Password Reset Request - ${companyName}`,
+            html: resetHtml,
+            email_type: 'password_reset',
+          },
+        });
+      } catch (fallbackErr) {
+        console.error('Fallback email also failed:', fallbackErr);
+      }
+    }
+  } else {
+    // No SMTP config: use send-email edge function
+    try {
+      await supabase.functions.invoke('send-email', {
+        body: {
+          to: normalizedEmail,
+          subject: `Password Reset Request - ${companyName}`,
+          html: resetHtml,
+          email_type: 'password_reset',
+        },
+      });
+    } catch (emailErr) {
+      console.error('Email send failed:', emailErr);
+    }
+  }
 
   // Log success
   await supabase.from('security_audit_logs').insert({
