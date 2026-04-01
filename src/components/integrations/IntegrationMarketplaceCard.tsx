@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { 
-  CheckCircle2, XCircle, AlertCircle, Settings, Play, Unplug, FileText, Loader2, RefreshCw, Lock
+  CheckCircle2, XCircle, AlertCircle, Settings, Play, Unplug, FileText, Loader2, RefreshCw, Lock, TestTube
 } from 'lucide-react';
 import { IntegrationMaster, TenantIntegration, PLAN_COLORS } from '@/hooks/useIntegrationCenter';
 import { formatDistanceToNow } from 'date-fns';
