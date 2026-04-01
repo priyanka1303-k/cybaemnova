@@ -76,6 +76,15 @@ export const usePurchaseOrders = () => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['purchase_orders'] });
       toast({ title: 'Purchase order created' });
+      notifyByRoles({
+        roles: ['admin', 'tenant_admin', 'purchase_manager', 'purchase_executive'],
+        additionalUserIds: [user?.id],
+        eventType: 'purchase_order_created',
+        title: 'New Purchase Order',
+        message: 'A new purchase order has been created.',
+        module: 'purchase',
+        entityType: 'purchase_order',
+      });
     },
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
   });
