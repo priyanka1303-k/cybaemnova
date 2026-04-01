@@ -1,5 +1,186 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
+const SMTP_STEP_TIMEOUT_MS = 8000;
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+type SmtpEncryption = 'ssl' | 'tls' | 'none';
+
+interface SmtpConfig {
+  host: string;
+  port: number;
+  encryption: SmtpEncryption;
+  username: string;
+  password: string;
+  from_name: string;
+  from_email: string;
+}
+
+interface SmtpSocket {
+  conn: Deno.Conn;
+  buffer: string;
+}
+
+const withTimeout = async <T>(promise: Promise<T>, ms: number, label: string): Promise<T> => {
+  let timeoutId: number | undefined;
+  const timeoutPromise = new Promise<T>((_, reject) => {
+    timeoutId = setTimeout(() => reject(new Error(`${label} timed out after ${Math.ceil(ms / 1000)}s`)), ms);
+  });
+  try { return await Promise.race([promise, timeoutPromise]); } finally { if (timeoutId !== undefined) clearTimeout(timeoutId); }
+};
+
+async function connectSmtpSocket(config: SmtpConfig): Promise<SmtpSocket> {
+  const conn = config.encryption === 'ssl'
+    ? await withTimeout(Deno.connectTls({ hostname: config.host, port: config.port }), SMTP_STEP_TIMEOUT_MS, 'SMTP SSL')
+    : await withTimeout(Deno.connect({ hostname: config.host, port: config.port }), SMTP_STEP_TIMEOUT_MS, 'SMTP connect');
+  return { conn, buffer: '' };
+}
+
+async function writeCmd(socket: SmtpSocket, cmd: string) {
+  await withTimeout(socket.conn.write(encoder.encode(`${cmd}\r\n`)), SMTP_STEP_TIMEOUT_MS, `SMTP ${cmd.split(' ')[0]}`);
+}
+
+async function readResp(socket: SmtpSocket) {
+  const chunk = new Uint8Array(1024);
+  while (true) {
+    const nl = socket.buffer.indexOf('\n');
+    if (nl >= 0) {
+      const lines: string[] = [];
+      while (true) {
+        const idx = socket.buffer.indexOf('\n');
+        if (idx < 0) break;
+        const raw = socket.buffer.slice(0, idx).replace(/\r$/, '');
+        socket.buffer = socket.buffer.slice(idx + 1);
+        if (!raw) continue;
+        lines.push(raw);
+        if (raw.length >= 4 && raw[3] !== '-') {
+          const code = Number(raw.slice(0, 3));
+          if (!Number.isFinite(code)) throw new Error(`Invalid SMTP: ${raw}`);
+          return { code, lines };
+        }
+      }
+    }
+    const n = await withTimeout(socket.conn.read(chunk), SMTP_STEP_TIMEOUT_MS, 'SMTP read');
+    if (n === null) throw new Error('SMTP server closed connection');
+    socket.buffer += decoder.decode(chunk.subarray(0, n), { stream: true });
+  }
+}
+
+function assertCode(resp: { code: number; lines: string[] }, codes: number[], msg: string) {
+  if (!codes.includes(resp.code)) throw new Error(`${msg}: ${resp.lines.join(' | ')}`);
+}
+
+async function sendSmtpEmailDirect(config: SmtpConfig, to: string, subject: string, html: string) {
+  let socket: SmtpSocket | null = null;
+  try {
+    socket = await connectSmtpSocket(config);
+    assertCode(await readResp(socket), [220], 'SMTP greeting failed');
+
+    await writeCmd(socket, `EHLO ${config.host}`);
+    let ehlo = await readResp(socket);
+    assertCode(ehlo, [250], 'EHLO failed');
+
+    if (config.encryption === 'tls') {
+      await writeCmd(socket, 'STARTTLS');
+      assertCode(await readResp(socket), [220], 'STARTTLS failed');
+      socket = {
+        conn: await withTimeout(Deno.startTls(socket.conn as Deno.TcpConn, { hostname: config.host }), SMTP_STEP_TIMEOUT_MS, 'TLS'),
+        buffer: '',
+      };
+      await writeCmd(socket, `EHLO ${config.host}`);
+      ehlo = await readResp(socket);
+      assertCode(ehlo, [250], 'EHLO after TLS failed');
+    }
+
+    if (config.username) {
+      await writeCmd(socket, 'AUTH LOGIN');
+      assertCode(await readResp(socket), [334], 'AUTH failed');
+      await writeCmd(socket, btoa(config.username));
+      assertCode(await readResp(socket), [334], 'Username rejected');
+      await writeCmd(socket, btoa(config.password));
+      assertCode(await readResp(socket), [235], 'Password rejected');
+    }
+
+    const fromAddr = config.from_email || config.username;
+    await writeCmd(socket, `MAIL FROM:<${fromAddr}>`);
+    assertCode(await readResp(socket), [250], 'MAIL FROM rejected');
+
+    await writeCmd(socket, `RCPT TO:<${to}>`);
+    assertCode(await readResp(socket), [250, 251], 'RCPT TO rejected');
+
+    await writeCmd(socket, 'DATA');
+    assertCode(await readResp(socket), [354], 'DATA rejected');
+
+    const fromHeader = config.from_name ? `"${config.from_name}" <${fromAddr}>` : fromAddr;
+    const boundary = `----=_Part_${Date.now()}`;
+    const msg = [
+      `From: ${fromHeader}`, `To: ${to}`, `Subject: ${subject}`,
+      `MIME-Version: 1.0`, `Content-Type: multipart/alternative; boundary="${boundary}"`,
+      `Date: ${new Date().toUTCString()}`,
+      `Message-ID: <${Date.now()}.${Math.random().toString(36).slice(2)}@${config.host}>`,
+      '', `--${boundary}`, `Content-Type: text/html; charset=UTF-8`, `Content-Transfer-Encoding: 7bit`,
+      '', html, '', `--${boundary}--`, '.',
+    ].join('\r\n');
+
+    await socket.conn.write(encoder.encode(msg + '\r\n'));
+    assertCode(await readResp(socket), [250], 'Message delivery failed');
+    try { await writeCmd(socket, 'QUIT'); } catch { /* */ }
+    return true;
+  } finally {
+    try { socket?.conn.close(); } catch { /* */ }
+  }
+}
+
+async function resolveSmtpConfig(supabase: any): Promise<SmtpConfig | null> {
+  const { data: settings } = await supabase
+    .from('integration_settings')
+    .select('*')
+    .eq('integration_name', 'smtp')
+    .eq('is_enabled', true)
+    .maybeSingle();
+
+  if (settings?.settings) {
+    const s = settings.settings as any;
+    return {
+      host: s.host || s.smtp_host || '',
+      port: Number(s.port || s.smtp_port) || 587,
+      encryption: (s.encryption || s.smtp_encryption || 'tls') as SmtpEncryption,
+      username: s.username || s.smtp_username || '',
+      password: s.password || s.smtp_password || s.smtp_password_encrypted || '',
+      from_name: s.from_name || s.smtp_from_name || 'CRM System',
+      from_email: s.from_email || '',
+    };
+  }
+
+  // Try tenant_integrations
+  const { data: tenantInt } = await supabase
+    .from('tenant_integrations')
+    .select('credentials, integration:integrations_master(auth_type, name)')
+    .eq('is_enabled', true)
+    .eq('connection_status', 'connected')
+    .order('updated_at', { ascending: false });
+
+  const smtp = (tenantInt || []).find((r: any) => {
+    const int = Array.isArray(r.integration) ? r.integration[0] : r.integration;
+    return int?.auth_type === 'smtp' || int?.name?.toLowerCase?.().includes('smtp');
+  }) as any;
+
+  if (smtp?.credentials?.host || smtp?.credentials?.smtp_host) {
+    const c = smtp.credentials;
+    return {
+      host: c.smtp_host || c.host,
+      port: Number(c.smtp_port || c.port) || 587,
+      encryption: (c.smtp_encryption || c.encryption || 'tls') as SmtpEncryption,
+      username: c.smtp_username || c.username || '',
+      password: c.smtp_password || c.smtp_password_encrypted || c.password || '',
+      from_name: c.smtp_from_name || c.from_name || 'CRM System',
+      from_email: c.from_email || '',
+    };
+  }
+
+  return null;
+}
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
@@ -215,32 +396,68 @@ async function handleRequestReset(supabase: any, email: string | undefined, clie
   const companyName = orgSettings?.setting_value || 'Cybaem Nova';
   const resetUrl = `${Deno.env.get('SUPABASE_URL')?.replace('.supabase.co', '.lovable.app')}/reset-password?token=${rawToken}`;
 
-  // Queue email
-  await supabase.from('email_queue').insert({
-    email_type: 'password_reset',
-    recipient_email: normalizedEmail,
-    recipient_name: user.full_name,
-    subject: `Password Reset Request - ${companyName}`,
-    html_body: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h1 style="color: #1a1a2e;">Password Reset Request</h1>
-        <p>Hello ${user.full_name || 'there'},</p>
-        <p>We received a request to reset your password for your ${companyName} account.</p>
-        <p style="margin: 30px 0;">
-          <a href="${resetUrl}" style="background-color: #4F46E5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
-            Reset Password
-          </a>
-        </p>
-        <p><strong>This link expires in 15 minutes.</strong></p>
-        <p>If you didn't request this, you can safely ignore this email. Your password will remain unchanged.</p>
-        <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
-        <p style="color: #666; font-size: 12px;">
-          For security, this request was received from IP: ${clientIp}
-        </p>
-      </div>
-    `,
-    priority: 1, // High priority
-  });
+  // Send email via SMTP
+  const smtpConfig = await resolveSmtpConfig(supabase);
+  
+  const resetHtml = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      <h1 style="color: #1a1a2e;">Password Reset Request</h1>
+      <p>Hello ${user.full_name || 'there'},</p>
+      <p>We received a request to reset your password for your ${companyName} account.</p>
+      <p style="margin: 30px 0;">
+        <a href="${resetUrl}" style="background-color: #4F46E5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
+          Reset Password
+        </a>
+      </p>
+      <p><strong>This link expires in 15 minutes.</strong></p>
+      <p>If you didn't request this, you can safely ignore this email. Your password will remain unchanged.</p>
+      <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
+      <p style="color: #666; font-size: 12px;">
+        For security, this request was received from IP: ${clientIp}
+      </p>
+    </div>
+  `;
+
+  if (smtpConfig && smtpConfig.host) {
+    try {
+      await sendSmtpEmailDirect(
+        smtpConfig,
+        normalizedEmail,
+        `Password Reset Request - ${companyName}`,
+        resetHtml,
+      );
+      console.log('Password reset email sent via SMTP to:', normalizedEmail);
+    } catch (smtpErr) {
+      console.error('SMTP send failed for password reset:', smtpErr);
+      // Fallback: try via send-email edge function
+      try {
+        await supabase.functions.invoke('send-email', {
+          body: {
+            to: normalizedEmail,
+            subject: `Password Reset Request - ${companyName}`,
+            html: resetHtml,
+            email_type: 'password_reset',
+          },
+        });
+      } catch (fallbackErr) {
+        console.error('Fallback email also failed:', fallbackErr);
+      }
+    }
+  } else {
+    // No SMTP config: use send-email edge function
+    try {
+      await supabase.functions.invoke('send-email', {
+        body: {
+          to: normalizedEmail,
+          subject: `Password Reset Request - ${companyName}`,
+          html: resetHtml,
+          email_type: 'password_reset',
+        },
+      });
+    } catch (emailErr) {
+      console.error('Email send failed:', emailErr);
+    }
+  }
 
   // Log success
   await supabase.from('security_audit_logs').insert({
