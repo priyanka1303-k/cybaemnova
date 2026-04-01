@@ -325,7 +325,7 @@ export const usePurchaseRequests = () => {
         } as any).eq('purchase_request_id', id).neq('status', 'completed');
       }
     },
-    onSuccess: (_d: any, variables: { id: string; action: string; toStatus: string }) => {
+    onSuccess: (_d: any, variables: { id: string; action: string; toStatus: string; comments?: string }) => {
       qc.invalidateQueries({ queryKey: ['purchase_requests'] });
       qc.invalidateQueries({ queryKey: ['purchase_activities'] });
       qc.invalidateQueries({ queryKey: ['purchase_approval_history'] });
