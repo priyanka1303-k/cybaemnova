@@ -607,11 +607,25 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (_data: any, prospectId: string) => {
       queryClient.invalidateQueries({ queryKey: ['prospects'] });
       queryClient.invalidateQueries({ queryKey: ['call_lists'] });
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       toast({ title: 'Prospect converted to lead successfully' });
+
+      // Find the prospect from cache to get details
+      const cachedProspects = queryClient.getQueryData<Prospect[]>(['prospects']) || [];
+      const prospect = cachedProspects.find(p => p.id === prospectId) || prospects.find(p => p.id === prospectId);
+      if (prospect) {
+        notifyProspectStakeholders(
+          'prospect_converted',
+          'Prospect Converted to Lead',
+          `Prospect "${prospect.business_name}" has been converted to a lead.`,
+          prospectId,
+          prospect.created_by_user_id,
+          prospect.assigned_sales_executive_id,
+        );
+      }
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to convert prospect', description: error.message, variant: 'destructive' });

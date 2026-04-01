@@ -280,7 +280,14 @@ export const useJobOpenings = () => {
       }));
       await supabase.from('hr_activities').insert(tasks as any);
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['job_openings'] }); qc.invalidateQueries({ queryKey: ['hr_activities'] }); toast({ title: 'Job opening created with recruitment tasks' }); },
+    onSuccess: (_data: any, variables: Record<string, any>) => {
+      qc.invalidateQueries({ queryKey: ['job_openings'] });
+      qc.invalidateQueries({ queryKey: ['hr_activities'] });
+      toast({ title: 'Job opening created with recruitment tasks' });
+
+      // Notify HR admin and all HR users
+      notifyHRUsers(variables.title || 'New Opening', _data?.id || '', user?.id);
+    },
     onError: (e: Error) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
   });
 
