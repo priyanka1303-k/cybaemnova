@@ -158,6 +158,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         },
       },
     });
+
+    // Fire welcome email on successful signup (fire-and-forget)
+    if (!error) {
+      supabase.functions.invoke('send-welcome-email', {
+        body: {
+          action: 'send_single',
+          user_email: email,
+          user_name: fullName,
+        },
+      }).catch(err => console.error('Welcome email error:', err));
+    }
+
     return { error: error as Error | null };
   };
 

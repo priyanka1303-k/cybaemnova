@@ -277,12 +277,34 @@ export const useLeads = () => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       toast({ title: 'Lead updated successfully' });
-    },
-    onError: (error: Error) => {
-      toast({ title: 'Failed to update lead', description: error.message, variant: 'destructive' });
+
+      // Fire notification for lead update
+      supabase.auth.getUser().then(({ data: ud }) => {
+        if (ud.user && data) {
+          supabase.from('profiles').select('email, full_name').eq('id', ud.user.id).single().then(({ data: profile }) => {
+            if (profile?.email) {
+              fireNotificationEmail({
+                event_type: 'lead_updated',
+                user_id: ud.user!.id,
+                user_email: profile.email,
+                user_name: profile.full_name || undefined,
+                title: 'Lead Updated',
+                message: `Lead "${data.business_name}" has been updated.`,
+                module: 'leads',
+                entity_id: data.id,
+                entity_type: 'lead',
+                details: {
+                  'Business Name': data.business_name || '',
+                  'Status': data.call_status || '',
+                },
+              });
+            }
+          });
+        }
+      });
     },
   });
 

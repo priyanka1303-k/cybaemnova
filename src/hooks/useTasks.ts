@@ -155,12 +155,33 @@ export const useTasks = (filters?: {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       toast({ title: 'Task updated' });
-    },
-    onError: (error: Error) => {
-      toast({ title: 'Failed to update task', description: error.message, variant: 'destructive' });
+
+      // Fire notification for status changes
+      if (data?.owner_id) {
+        supabase.from('profiles').select('email, full_name').eq('id', data.owner_id).single().then(({ data: profile }) => {
+          if (profile?.email) {
+            fireNotificationEmail({
+              event_type: 'task_updated',
+              user_id: data.owner_id,
+              user_email: profile.email,
+              user_name: profile.full_name || undefined,
+              title: data.status === 'done' ? '✅ Task Completed' : '📋 Task Updated',
+              message: `Task "${data.title}" has been updated. Status: ${data.status}.`,
+              module: 'tasks',
+              entity_id: data.id,
+              entity_type: 'task',
+              details: {
+                'Task': data.title || '',
+                'Status': data.status || '',
+                'Priority': data.priority || '',
+              },
+            });
+          }
+        });
+      }
     },
   });
 
