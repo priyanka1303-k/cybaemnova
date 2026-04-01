@@ -401,7 +401,10 @@ async function sendSmtpEmail(
       assertSmtpCode(authPass, [235], 'SMTP password rejected');
     }
 
-    const fromAddr = config.from_email;
+    const fromAddr = config.from_email || config.username;
+    if (!fromAddr || !fromAddr.includes('@')) {
+      throw new Error(`Invalid sender email address: "${fromAddr || '(empty)'}". Please configure a valid From email.`);
+    }
     await writeSmtpCommand(socket, `MAIL FROM:<${fromAddr}>`);
     const mailFrom = await readSmtpResponse(socket);
     assertSmtpCode(mailFrom, [250], 'SMTP MAIL FROM rejected');
