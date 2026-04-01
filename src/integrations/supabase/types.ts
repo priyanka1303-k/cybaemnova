@@ -25585,6 +25585,7 @@ export type Database = {
           grace_period_days: number
           id: string
           is_active: boolean
+          payment_provider: string | null
           plan_id: string | null
           plan_name: string
           price_per_user: number
@@ -25595,6 +25596,8 @@ export type Database = {
           tenant_id: string
           updated_at: string
           user_limit: number | null
+          zoho_customer_id: string | null
+          zoho_subscription_id: string | null
         }
         Insert: {
           active_users?: number
@@ -25610,6 +25613,7 @@ export type Database = {
           grace_period_days?: number
           id?: string
           is_active?: boolean
+          payment_provider?: string | null
           plan_id?: string | null
           plan_name?: string
           price_per_user?: number
@@ -25620,6 +25624,8 @@ export type Database = {
           tenant_id: string
           updated_at?: string
           user_limit?: number | null
+          zoho_customer_id?: string | null
+          zoho_subscription_id?: string | null
         }
         Update: {
           active_users?: number
@@ -25635,6 +25641,7 @@ export type Database = {
           grace_period_days?: number
           id?: string
           is_active?: boolean
+          payment_provider?: string | null
           plan_id?: string | null
           plan_name?: string
           price_per_user?: number
@@ -25645,6 +25652,8 @@ export type Database = {
           tenant_id?: string
           updated_at?: string
           user_limit?: number | null
+          zoho_customer_id?: string | null
+          zoho_subscription_id?: string | null
         }
         Relationships: [
           {
@@ -28023,6 +28032,56 @@ export type Database = {
           trigger_event?: string
         }
         Relationships: []
+      }
+      zoho_billing_logs: {
+        Row: {
+          created_at: string
+          error_message: string | null
+          event_type: string
+          id: string
+          payload: Json | null
+          processed_at: string | null
+          status: string | null
+          tenant_id: string | null
+          zoho_customer_id: string | null
+          zoho_plan_code: string | null
+          zoho_subscription_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          error_message?: string | null
+          event_type: string
+          id?: string
+          payload?: Json | null
+          processed_at?: string | null
+          status?: string | null
+          tenant_id?: string | null
+          zoho_customer_id?: string | null
+          zoho_plan_code?: string | null
+          zoho_subscription_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          error_message?: string | null
+          event_type?: string
+          id?: string
+          payload?: Json | null
+          processed_at?: string | null
+          status?: string | null
+          tenant_id?: string | null
+          zoho_customer_id?: string | null
+          zoho_plan_code?: string | null
+          zoho_subscription_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zoho_billing_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       zoho_settings: {
         Row: {
