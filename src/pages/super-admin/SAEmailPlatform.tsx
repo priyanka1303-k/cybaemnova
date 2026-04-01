@@ -88,6 +88,10 @@ const SAEmailPlatform: React.FC = () => {
             <TabsTrigger value="smtp">SMTP Config</TabsTrigger>
             <TabsTrigger value="templates">Templates</TabsTrigger>
             <TabsTrigger value="triggers">Auto Triggers</TabsTrigger>
+            <TabsTrigger value="email-tools" className="flex items-center gap-1.5">
+              <Wrench className="h-3.5 w-3.5" />
+              Email Tools
+            </TabsTrigger>
           </TabsList>
 
           {/* SMTP */}
