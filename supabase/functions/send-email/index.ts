@@ -409,11 +409,13 @@ async function sendSmtpEmail(
       assertSmtpCode(authPass, [235], 'SMTP password rejected');
     }
 
-    const fromAddr = config.from_email || config.username;
-    if (!fromAddr || !fromAddr.includes('@')) {
-      throw new Error(`Invalid sender email address: "${fromAddr || '(empty)'}". Please configure a valid From email.`);
+    // Office 365 requires MAIL FROM to match the authenticated user (Send As permission).
+    // Always use the SMTP username as the envelope sender to avoid SendAsDenied errors.
+    const envelopeFrom = config.username || config.from_email;
+    if (!envelopeFrom || !envelopeFrom.includes('@')) {
+      throw new Error(`Invalid sender email address: "${envelopeFrom || '(empty)'}". Please configure a valid From email.`);
     }
-    await writeSmtpCommand(socket, `MAIL FROM:<${fromAddr}>`);
+    await writeSmtpCommand(socket, `MAIL FROM:<${envelopeFrom}>`);
     const mailFrom = await readSmtpResponse(socket);
     assertSmtpCode(mailFrom, [250], 'SMTP MAIL FROM rejected');
 
