@@ -225,7 +225,10 @@ const Settings = () => {
           </TabsContent>
 
           <TabsContent value="email-tools">
-            <WelcomeEmailCard />
+            <div className="space-y-6">
+              <AdminNotificationManager />
+              <WelcomeEmailCard />
+            </div>
           </TabsContent>
         </Tabs>
       </div>
