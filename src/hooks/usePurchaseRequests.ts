@@ -325,11 +325,21 @@ export const usePurchaseRequests = () => {
         } as any).eq('purchase_request_id', id).neq('status', 'completed');
       }
     },
-    onSuccess: () => {
+    onSuccess: (_d: any, variables: { id: string; action: string; toStatus: string }) => {
       qc.invalidateQueries({ queryKey: ['purchase_requests'] });
       qc.invalidateQueries({ queryKey: ['purchase_activities'] });
       qc.invalidateQueries({ queryKey: ['purchase_approval_history'] });
       toast({ title: 'Status updated successfully' });
+      notifyByRoles({
+        roles: ['admin', 'purchase_manager', 'purchase_executive'],
+        additionalUserIds: [user?.id],
+        eventType: `purchase_request_${variables.toStatus}`,
+        title: `Purchase Request ${variables.toStatus.replace(/_/g, ' ').toUpperCase()}`,
+        message: `A purchase request has been ${variables.action}.`,
+        module: 'purchase',
+        entityId: variables.id,
+        entityType: 'purchase_request',
+      });
     },
     onError: (e: Error) => toast({ title: 'Action failed', description: e.message, variant: 'destructive' }),
   });
