@@ -114,9 +114,19 @@ export const useProjects = (filters?: { status?: ProjectStatus[] }) => {
 
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
       toast({ title: 'Project created successfully' });
+      notifyByRoles({
+        roles: ['admin', 'tenant_admin', 'delivery_manager', 'branch_manager'],
+        additionalUserIds: [data?.project_manager_id, data?.created_by],
+        eventType: 'project_created',
+        title: 'New Project Created',
+        message: `Project "${data?.project_name}" has been created.`,
+        module: 'delivery',
+        entityId: data?.id,
+        entityType: 'project',
+      });
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to create project', description: error.message, variant: 'destructive' });
