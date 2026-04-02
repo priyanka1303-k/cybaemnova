@@ -201,7 +201,27 @@ const Closures: React.FC = () => {
           <h1 className="text-xl font-bold text-foreground tracking-tight">Closures</h1>
           <p className="text-sm text-muted-foreground">Track your closed deals</p>
         </div>
-        {!isDeliveryRole && <AddClosureDialog />}
+        <div className="flex items-center gap-2">
+          <div className="flex items-center border rounded-md overflow-hidden">
+            <Button
+              variant={viewMode === 'table' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('table')}
+              className="rounded-none h-8 px-3"
+            >
+              <List className="h-4 w-4 mr-1" /> Table
+            </Button>
+            <Button
+              variant={viewMode === 'pipeline' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('pipeline')}
+              className="rounded-none h-8 px-3"
+            >
+              <LayoutGrid className="h-4 w-4 mr-1" /> Pipeline
+            </Button>
+          </div>
+          {!isDeliveryRole && <AddClosureDialog />}
+        </div>
       </div>
 
       <div className="mb-2">
