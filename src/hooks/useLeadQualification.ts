@@ -34,7 +34,7 @@ export interface StageTransition {
 
 export const useLeadQualification = () => {
   const { tenant } = useTenant();
-  const { user } = useAuth();
+  const _auth = useAuth();
   const queryClient = useQueryClient();
   const tenantId = tenant?.id;
 

@@ -5,10 +5,10 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useUnifiedLeadFunnel, UnifiedFunnelLead } from '@/hooks/useUnifiedLeadFunnel';
-import { Search, Filter, TrendingUp, Users, Target, ArrowRight, Zap } from 'lucide-react';
+import { useUnifiedLeadFunnel } from '@/hooks/useUnifiedLeadFunnel';
+import { Search, TrendingUp, Users, Target, ArrowRight, Zap } from 'lucide-react';
 import { format } from 'date-fns';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, FunnelChart, Funnel, LabelList, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 const STAGE_COLORS: Record<string, string> = {
   new: 'bg-muted text-muted-foreground',
