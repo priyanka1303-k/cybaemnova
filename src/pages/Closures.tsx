@@ -249,6 +249,8 @@ const Closures: React.FC = () => {
 
       {isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+      ) : viewMode === 'pipeline' ? (
+        <DealPipelineKanban onDealClick={(dealId) => setSelectedClosureId(dealId)} />
       ) : (
         <div className="bg-card border rounded-lg overflow-hidden">
           <Table>
