@@ -272,6 +272,12 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 isDeliveryRole={isDeliveryRole}
               />
             </TabsContent>
+            <TabsContent value="calls" className="mt-4">
+              <EntityCallHistory entityType="deal" entityId={closure.id} />
+            </TabsContent>
+            <TabsContent value="followups" className="mt-4">
+              <FollowUpReminderPanel entityType="deal" entityId={closure.id} />
+            </TabsContent>
             <TabsContent value="chat" className="mt-4">
               <EntityChatPanel
                 entityType="closure"
