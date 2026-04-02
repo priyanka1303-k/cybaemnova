@@ -22,7 +22,7 @@ const PERIOD_LABELS: Record<Period, string> = {
 
 const TargetProgressWidget: React.FC = () => {
   const [period, setPeriod] = useState<Period>('this_month');
-  const now = new Date();
+  const now = useMemo(() => new Date(), []);
 
   const dateRange = useMemo(() => {
     switch (period) {
