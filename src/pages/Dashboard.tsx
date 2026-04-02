@@ -17,31 +17,30 @@ const Dashboard: React.FC = () => {
       <DashboardFilterProvider>
         <SecurityAlertsBanner />
 
-        {/* Header */}
-        <div className="mb-3">
+        {/* Header + Filter bar */}
+        <div className="mb-4 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h1 className="text-lg font-bold">Dashboard</h1>
-              <p className="text-xs text-muted-foreground">Welcome back! Here is your performance overview.</p>
+              <h1 className="text-lg font-bold tracking-tight">Dashboard</h1>
+              <p className="text-xs text-muted-foreground">
+                Welcome back! Here is your performance overview.
+              </p>
             </div>
-            <Badge variant="outline" className="text-xs h-6">
-              <Zap className="h-3 w-3 mr-1" />
-              Cybaem Nova — AI-Powered Business OS
+            <Badge variant="outline" className="text-[10px] h-5 px-2">
+              <Zap className="h-2.5 w-2.5 mr-1" />
+              Cybaem Nova
             </Badge>
           </div>
-        </div>
 
-        {/* Date filter bar */}
-        <div className="mb-4">
           <DashboardDateFilter />
         </div>
 
         {/* Access-controlled KPI cards */}
-        <div className="mb-4">
+        <div className="mb-5">
           <DashboardKPISection />
         </div>
 
-        {/* Existing widget grid */}
+        {/* Customizable widget grid */}
         <DashboardGrid />
       </DashboardFilterProvider>
     </MainLayout>
