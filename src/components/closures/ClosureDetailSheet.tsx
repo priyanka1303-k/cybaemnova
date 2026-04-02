@@ -1,5 +1,6 @@
 import React from 'react';
 import { AIDealCoach } from '@/components/ai/AIDealCoach';
+import AINextBestAction from '@/components/ai/AINextBestAction';
 import EntityCallHistory from '@/components/calling/EntityCallHistory';
 import FollowUpReminderPanel from '@/components/reminders/FollowUpReminderPanel';
 import { DealMomentumBadge } from './DealMomentumBadge';
@@ -95,6 +96,14 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
               )}
             </div>
           )}
+
+          {/* AI Next Best Action */}
+          <AINextBestAction
+            entityType="deal"
+            entityId={closure.id}
+            entityData={closure}
+            compact
+          />
 
           <Tabs defaultValue="details">
             <div className="overflow-x-auto -mx-1 px-1">
