@@ -115,7 +115,7 @@ export const useServerPaginatedProspects = (dataScope: ProspectDataScope = 'all'
         } else if (filters.statusTab === 'converted_to_lead') {
           q = q.eq('status', 'converted_to_lead');
         } else if (filters.statusTab === 'not_interested') {
-          q = q.in('status', ['not_interested', 'do_not_call']);
+          q = q.in('status', ['not_interested', 'do_not_call'] as ProspectStatus[]);
         } else if (filters.statusTab === 'follow_up') {
           q = q.in('status', ['follow_up_required', 'callback_scheduled'] as ProspectStatus[]);
         } else if (filters.statusTab === 'call_attempted') {
