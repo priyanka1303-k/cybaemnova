@@ -19,9 +19,9 @@ const DeliveryManagement: React.FC = () => {
   return (
     <MainLayout allowedRoles={['admin', 'tenant_admin', 'founder', 'delivery', 'delivery_manager', 'operations_manager', 'operations_executive', 'project_manager', 'technical_engineer', 'support_itsm']}>
       <div className="mb-5">
-        <h1 className="page-header">Delivery Management</h1>
+        <h1 className="page-header">Project Management</h1>
         <p className="page-subtitle">
-          {isEngineer ? 'Your assigned work orders, visits, and tasks' : 'Manage IT, Cloud & Software teams with SLA tracking and resource optimization'}
+          {isEngineer ? 'Your assigned work orders, visits, and tasks' : 'Manage projects, teams, SLA tracking, and resource optimization'}
         </p>
       </div>
 

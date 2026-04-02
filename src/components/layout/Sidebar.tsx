@@ -81,14 +81,14 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: 'Delivery',
+    label: 'Projects',
     icon: FolderKanban,
     section: 'core',
     items: [
-      { path: '/delivery-management', label: 'Delivery Hub', icon: Zap, moduleKey: 'delivery' },
-      { path: '/projects', label: 'Projects', icon: FolderKanban, moduleKey: 'delivery' },
+      { path: '/delivery-management', label: 'Project Management', icon: Zap, moduleKey: 'delivery' },
+      { path: '/projects', label: 'All Projects', icon: FolderKanban, moduleKey: 'delivery' },
       { path: '/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'delivery' },
-      { path: '/delivery', label: 'Delivery SLA', icon: Clock, moduleKey: 'delivery' },
+      { path: '/delivery', label: 'SLA Tracking', icon: Clock, moduleKey: 'delivery' },
       { path: '/reports/utilization', label: 'Utilization', icon: BarChart3, moduleKey: 'delivery' },
       { path: '/documents', label: 'Documents', icon: FolderOpen, moduleKey: 'settings' },
     ],
