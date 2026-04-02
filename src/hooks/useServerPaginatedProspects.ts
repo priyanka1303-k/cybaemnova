@@ -117,16 +117,16 @@ export const useServerPaginatedProspects = (dataScope: ProspectDataScope = 'all'
         } else if (filters.statusTab === 'not_interested') {
           q = q.in('status', ['not_interested', 'do_not_call']);
         } else if (filters.statusTab === 'follow_up') {
-          q = q.in('status', ['follow_up_required', 'callback_scheduled']);
+          q = q.in('status', ['follow_up_required', 'callback_scheduled'] as ProspectStatus[]);
         } else if (filters.statusTab === 'call_attempted') {
-          q = q.in('status', ['call_attempted', 'not_reachable', 'connected', 'contacted']);
+          q = q.in('status', ['call_attempted', 'not_reachable', 'connected', 'contacted'] as ProspectStatus[]);
         } else if (filters.statusTab !== 'all') {
-          q = q.eq('status', filters.statusTab);
+          q = q.eq('status', filters.statusTab as ProspectStatus);
         }
 
         // Source filter
         if (filters.source !== 'all') {
-          q = q.eq('source', filters.source);
+          q = q.eq('source', filters.source as any);
         }
 
         // Priority filter (AI score ranges)
