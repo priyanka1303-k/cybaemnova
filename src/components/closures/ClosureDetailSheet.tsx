@@ -107,6 +107,8 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 {!hideFinance && <TabsTrigger value="invoices" className="text-xs px-2.5 py-1.5">Invoice</TabsTrigger>}
                 {!hideFinance && <TabsTrigger value="sop" className="text-xs px-2.5 py-1.5">SOP</TabsTrigger>}
                 <TabsTrigger value="time" className="text-xs px-2.5 py-1.5"><Timer className="h-3 w-3 mr-1" />Time</TabsTrigger>
+                <TabsTrigger value="calls" className="text-xs px-2.5 py-1.5"><Phone className="h-3 w-3 mr-1" />Calls</TabsTrigger>
+                <TabsTrigger value="followups" className="text-xs px-2.5 py-1.5">Follow-ups</TabsTrigger>
                 <TabsTrigger value="chat" className="text-xs px-2.5 py-1.5">Chat</TabsTrigger>
               </TabsList>
             </div>
