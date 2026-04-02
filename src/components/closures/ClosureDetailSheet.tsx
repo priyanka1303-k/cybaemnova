@@ -97,6 +97,14 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
             </div>
           )}
 
+          {/* AI Next Best Action */}
+          <AINextBestAction
+            entityType="deal"
+            entityId={closure.id}
+            entityData={closure}
+            compact
+          />
+
           <Tabs defaultValue="details">
             <div className="overflow-x-auto -mx-1 px-1">
               <TabsList className="inline-flex h-9 w-max gap-0.5 p-1">
