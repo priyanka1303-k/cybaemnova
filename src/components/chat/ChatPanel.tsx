@@ -30,12 +30,12 @@ const ChatPanel: React.FC = () => {
     setShowNewChat(false);
   };
 
-  // Floating button (closed state)
+  // Floating button (closed state) — positioned above typical pagination/buttons
   if (!isOpen) {
     return (
       <Button
         size="icon"
-        className="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full shadow-lg bg-primary hover:bg-primary/90"
+        className="fixed bottom-20 right-5 z-50 w-12 h-12 rounded-full shadow-lg bg-primary hover:bg-primary/90"
         onClick={() => setIsOpen(true)}
       >
         <MessageCircle className="w-5 h-5" />
