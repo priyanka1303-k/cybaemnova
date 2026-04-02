@@ -14692,6 +14692,123 @@ export type Database = {
         }
         Relationships: []
       }
+      lead_qualification_rules: {
+        Row: {
+          auto_assign_strategy: string | null
+          auto_assign_to: string | null
+          created_at: string | null
+          from_stage: string
+          id: string
+          is_active: boolean | null
+          notify_on_trigger: boolean | null
+          rule_name: string
+          rule_type: string
+          score_threshold: number | null
+          tenant_id: string
+          to_stage: string
+          updated_at: string | null
+        }
+        Insert: {
+          auto_assign_strategy?: string | null
+          auto_assign_to?: string | null
+          created_at?: string | null
+          from_stage?: string
+          id?: string
+          is_active?: boolean | null
+          notify_on_trigger?: boolean | null
+          rule_name: string
+          rule_type?: string
+          score_threshold?: number | null
+          tenant_id: string
+          to_stage?: string
+          updated_at?: string | null
+        }
+        Update: {
+          auto_assign_strategy?: string | null
+          auto_assign_to?: string | null
+          created_at?: string | null
+          from_stage?: string
+          id?: string
+          is_active?: boolean | null
+          notify_on_trigger?: boolean | null
+          rule_name?: string
+          rule_type?: string
+          score_threshold?: number | null
+          tenant_id?: string
+          to_stage?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_qualification_rules_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_stage_transitions: {
+        Row: {
+          from_stage: string | null
+          id: string
+          marketing_lead_id: string | null
+          metadata: Json | null
+          sales_lead_id: string | null
+          tenant_id: string
+          to_stage: string
+          transitioned_at: string
+          transitioned_by: string | null
+          trigger_type: string
+        }
+        Insert: {
+          from_stage?: string | null
+          id?: string
+          marketing_lead_id?: string | null
+          metadata?: Json | null
+          sales_lead_id?: string | null
+          tenant_id: string
+          to_stage: string
+          transitioned_at?: string
+          transitioned_by?: string | null
+          trigger_type?: string
+        }
+        Update: {
+          from_stage?: string | null
+          id?: string
+          marketing_lead_id?: string | null
+          metadata?: Json | null
+          sales_lead_id?: string | null
+          tenant_id?: string
+          to_stage?: string
+          transitioned_at?: string
+          transitioned_by?: string | null
+          trigger_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_stage_transitions_marketing_lead_id_fkey"
+            columns: ["marketing_lead_id"]
+            isOneToOne: false
+            referencedRelation: "marketing_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_stage_transitions_sales_lead_id_fkey"
+            columns: ["sales_lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_stage_transitions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lead_sync_logs: {
         Row: {
           action: string
@@ -15784,16 +15901,19 @@ export type Database = {
           deleted_by: string | null
           designation: string | null
           email: string | null
+          engaged_at: string | null
           id: string
           is_deleted: boolean
           lead_name: string
           lead_score: number
           lead_source: string
+          mql_at: string | null
           notes: string | null
           phone: string | null
           prospect_sync_error: string | null
           prospect_sync_status: string
           score_breakdown: Json | null
+          sql_at: string | null
           status: string
           synced_prospect_id: string | null
           tenant_id: string
@@ -15817,16 +15937,19 @@ export type Database = {
           deleted_by?: string | null
           designation?: string | null
           email?: string | null
+          engaged_at?: string | null
           id?: string
           is_deleted?: boolean
           lead_name: string
           lead_score?: number
           lead_source?: string
+          mql_at?: string | null
           notes?: string | null
           phone?: string | null
           prospect_sync_error?: string | null
           prospect_sync_status?: string
           score_breakdown?: Json | null
+          sql_at?: string | null
           status?: string
           synced_prospect_id?: string | null
           tenant_id: string
@@ -15850,16 +15973,19 @@ export type Database = {
           deleted_by?: string | null
           designation?: string | null
           email?: string | null
+          engaged_at?: string | null
           id?: string
           is_deleted?: boolean
           lead_name?: string
           lead_score?: number
           lead_source?: string
+          mql_at?: string | null
           notes?: string | null
           phone?: string | null
           prospect_sync_error?: string | null
           prospect_sync_status?: string
           score_breakdown?: Json | null
+          sql_at?: string | null
           status?: string
           synced_prospect_id?: string | null
           tenant_id?: string
