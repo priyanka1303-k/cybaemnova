@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import DealPipelineKanban from '@/components/deals/DealPipelineKanban';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import MainLayout from '@/components/layout/MainLayout';
