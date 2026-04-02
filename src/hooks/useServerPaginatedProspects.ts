@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { useState, useCallback, useMemo } from 'react';
-import type { Prospect, ProspectStatus, ProspectSource, ProspectDataScope } from '@/hooks/useProspects';
+import type { Prospect, ProspectStatus, ProspectDataScope } from '@/hooks/useProspects';
 
 const MANAGER_ROLES = ['admin', 'tenant_admin', 'founder', 'branch_manager', 'sales_manager', 'delivery_manager', 'operations_manager'];
 const CLOSED_STATUSES: ProspectStatus[] = ['converted_to_lead', 'not_interested', 'do_not_call'];
