@@ -46,6 +46,7 @@ const Closures: React.FC = () => {
   const [deletingClosure, setDeletingClosure] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'table' | 'pipeline'>('table');
   const isAdminUser = ['admin', 'tenant_admin', 'founder', 'super_admin'].includes(role ?? '');
 
   const isDeliveryRole = role === 'delivery';
