@@ -36,7 +36,7 @@ export const useEntityCallHistory = (
     queryKey: ['entity-call-history', entityType, entityId, tenantId],
     enabled: !!entityId && !!tenantId,
     queryFn: async () => {
-      const col = columnMap[entityType];
+      const col = columnMap[entityType] as 'prospect_id' | 'lead_id' | 'closure_id';
       const { data, error } = await supabase
         .from('daily_call_logs')
         .select('id, call_date, business_name, contact_person, mobile, call_type, call_outcome, call_duration_minutes, call_duration_seconds, call_start_time, call_end_time, notes, conversion_status, created_at, sales_executive_id')
