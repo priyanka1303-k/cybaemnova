@@ -1,5 +1,7 @@
 import React from 'react';
 import { AIDealCoach } from '@/components/ai/AIDealCoach';
+import EntityCallHistory from '@/components/calling/EntityCallHistory';
+import FollowUpReminderPanel from '@/components/reminders/FollowUpReminderPanel';
 import { DealMomentumBadge } from './DealMomentumBadge';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
