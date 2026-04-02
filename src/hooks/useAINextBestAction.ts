@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { differenceInDays, differenceInHours, parseISO } from 'date-fns';
+import { differenceInDays, parseISO } from 'date-fns';
 
 export interface AIAction {
   type: string;

@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useTenantContext } from '@/contexts/TenantContext';
-import { useAuth } from '@/hooks/useAuth';
+import { useTenant } from '@/contexts/TenantContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, addDays, subDays } from 'date-fns';
 
@@ -23,10 +23,9 @@ export interface Meeting {
 
 export function useMeetings(currentDate: Date, view: 'day' | 'week' | 'month') {
   const queryClient = useQueryClient();
-  const { currentTenantId } = useTenantContext();
+  const { currentTenantId } = useTenant();
   const { user } = useAuth();
 
-  // Calculate date range based on view
   const getRange = () => {
     if (view === 'day') return { start: currentDate, end: addDays(currentDate, 1) };
     if (view === 'week') {
@@ -41,7 +40,7 @@ export function useMeetings(currentDate: Date, view: 'day' | 'week' | 'month') {
     queryFn: async () => {
       if (!currentTenantId) return [];
       const { start, end } = getRange();
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('meetings')
         .select('*')
         .eq('tenant_id', currentTenantId)
@@ -57,7 +56,7 @@ export function useMeetings(currentDate: Date, view: 'day' | 'week' | 'month') {
   const createMeeting = useMutation({
     mutationFn: async (input: Omit<Meeting, 'id' | 'created_by' | 'tenant_id' | 'created_at'>) => {
       if (!currentTenantId || !user?.id) throw new Error('Missing context');
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('meetings')
         .insert({ ...input, tenant_id: currentTenantId, created_by: user.id })
         .select()
@@ -74,7 +73,7 @@ export function useMeetings(currentDate: Date, view: 'day' | 'week' | 'month') {
 
   const updateMeeting = useMutation({
     mutationFn: async ({ id, ...updates }: Partial<Meeting> & { id: string }) => {
-      const { error } = await supabase.from('meetings').update(updates).eq('id', id);
+      const { error } = await (supabase as any).from('meetings').update(updates).eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -86,7 +85,7 @@ export function useMeetings(currentDate: Date, view: 'day' | 'week' | 'month') {
 
   const deleteMeeting = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('meetings').delete().eq('id', id);
+      const { error } = await (supabase as any).from('meetings').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {

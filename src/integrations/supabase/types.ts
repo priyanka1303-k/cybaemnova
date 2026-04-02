@@ -15894,6 +15894,65 @@ export type Database = {
           },
         ]
       }
+      meetings: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          end_time: string | null
+          entity_id: string | null
+          entity_type: string | null
+          id: string
+          location: string | null
+          meeting_type: string
+          participants: Json | null
+          start_time: string
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          description?: string | null
+          end_time?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          location?: string | null
+          meeting_type?: string
+          participants?: Json | null
+          start_time: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          end_time?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          location?: string | null
+          meeting_type?: string
+          participants?: Json | null
+          start_time?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meetings_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       message_templates: {
         Row: {
           created_at: string
