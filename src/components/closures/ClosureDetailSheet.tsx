@@ -1,5 +1,6 @@
 import React from 'react';
 import { AIDealCoach } from '@/components/ai/AIDealCoach';
+import AINextBestAction from '@/components/ai/AINextBestAction';
 import EntityCallHistory from '@/components/calling/EntityCallHistory';
 import FollowUpReminderPanel from '@/components/reminders/FollowUpReminderPanel';
 import { DealMomentumBadge } from './DealMomentumBadge';
