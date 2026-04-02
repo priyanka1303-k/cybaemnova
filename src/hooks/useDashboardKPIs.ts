@@ -32,11 +32,17 @@ export const useDashboardKPIs = () => {
   const { user, role } = useAuth();
   const { tenantId } = useTenantFilter();
   const { fromISO, toISO } = useDashboardFilter();
-  const { isAdmin, isManager, dataScope, canAccessModule } = usePermissions();
+  const { isAdmin, dataScope, canAccessModule, isLoading: permissionsLoading } = usePermissions();
+
+  // Pre-compute access flags so they're stable values in the query key
+  const hasLeads = canAccessModule('leads');
+  const hasDeals = canAccessModule('deals');
+  const hasDelivery = canAccessModule('delivery');
+  const hasTasks = canAccessModule('tasks');
 
   const { data: kpis, isLoading } = useQuery({
-    queryKey: ['dashboard_kpis', tenantId, fromISO, toISO, role, dataScope],
-    enabled: !!user && !!tenantId,
+    queryKey: ['dashboard_kpis', tenantId, fromISO, toISO, role, dataScope, hasLeads, hasDeals, hasDelivery, hasTasks],
+    enabled: !!user && !!tenantId && !permissionsLoading,
     refetchInterval: 60000,
     queryFn: async (): Promise<DashboardKPIs> => {
       const userId = user!.id;
@@ -44,7 +50,7 @@ export const useDashboardKPIs = () => {
       // ---- LEADS ----
       let totalLeads = 0;
       let newLeads = 0;
-      if (canAccessModule('leads')) {
+      if (hasLeads) {
         let q = supabase
           .from('leads')
           .select('id, call_status, created_at', { count: 'exact', head: false })
@@ -65,7 +71,7 @@ export const useDashboardKPIs = () => {
       let totalDeals = 0;
       let activeDeals = 0;
       let totalRevenue = 0;
-      if (canAccessModule('deals')) {
+      if (hasDeals) {
         let q = supabase
           .from('closures')
           .select('id, payment_status, amount, created_at')
@@ -85,8 +91,8 @@ export const useDashboardKPIs = () => {
 
       // ---- PROSPECTS ----
       let hotProspects = 0;
-      if (canAccessModule('leads')) {
-        let q = supabase
+      if (hasLeads) {
+        const { data: prospects = [] } = await supabase
           .from('ai_prospects')
           .select('id, score')
           .eq('tenant_id', tenantId!)
@@ -94,7 +100,6 @@ export const useDashboardKPIs = () => {
           .lte('created_at', toISO)
           .gte('score', 70);
 
-        const { data: prospects = [] } = await q;
         hotProspects = prospects.length;
       }
 
@@ -102,7 +107,7 @@ export const useDashboardKPIs = () => {
       let activeProjects = 0;
       let totalProjects = 0;
       let atRiskProjects = 0;
-      if (canAccessModule('delivery')) {
+      if (hasDelivery) {
         let q = supabase
           .from('projects')
           .select('id, status')
@@ -123,7 +128,7 @@ export const useDashboardKPIs = () => {
       let pendingTasks = 0;
       let overdueTasks = 0;
       let completedTasks = 0;
-      if (canAccessModule('tasks')) {
+      if (hasTasks) {
         let q = supabase
           .from('tasks')
           .select('id, status, due_date')
@@ -150,7 +155,7 @@ export const useDashboardKPIs = () => {
       let totalHoursLogged = 0;
       let billableHours = 0;
       let utilizationPercent = 0;
-      if (canAccessModule('tasks') || canAccessModule('delivery')) {
+      if (hasTasks || hasDelivery) {
         let q = supabase
           .from('time_entries')
           .select('duration_minutes, is_billable')
@@ -192,5 +197,5 @@ export const useDashboardKPIs = () => {
     },
   });
 
-  return { kpis, isLoading };
+  return { kpis, isLoading: isLoading || permissionsLoading };
 };
