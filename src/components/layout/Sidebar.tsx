@@ -51,6 +51,7 @@ const navGroups: NavGroup[] = [
       { path: '/closures', label: 'Deals', icon: Handshake, moduleKey: 'deals' },
       { path: '/clients', label: 'Clients', icon: UserCircle, moduleKey: 'clients' },
       { path: '/sales/tasks', label: 'Sales Tasks', icon: CheckSquare, moduleKey: 'leads' },
+      { path: '/meetings', label: 'Meetings', icon: CalendarIcon, moduleKey: 'leads' },
       { path: '/sales/quotation-workflow', label: 'Quotation Workflow', icon: FileText, moduleKey: 'leads' },
       { path: '/sales/forecasting', label: 'Sales Forecasting', icon: TrendingUp, moduleKey: 'targets' },
       { path: '/sales/proposal-builder', label: 'Proposal Builder', icon: FileText, moduleKey: 'leads' },
