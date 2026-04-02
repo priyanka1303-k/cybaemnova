@@ -6720,6 +6720,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           currency: string | null
+          current_stage_id: string | null
           deal_lost_reason: string | null
           deal_margin: number | null
           deal_number: number
@@ -6779,6 +6780,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           currency?: string | null
+          current_stage_id?: string | null
           deal_lost_reason?: string | null
           deal_margin?: number | null
           deal_number?: number
@@ -6838,6 +6840,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           currency?: string | null
+          current_stage_id?: string | null
           deal_lost_reason?: string | null
           deal_margin?: number | null
           deal_number?: number
@@ -6911,6 +6914,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_client_lifetime_value"
             referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "closures_current_stage_id_fkey"
+            columns: ["current_stage_id"]
+            isOneToOne: false
+            referencedRelation: "pipeline_stages"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "closures_industry_id_fkey"
@@ -10816,6 +10826,68 @@ export type Database = {
             columns: ["work_order_id"]
             isOneToOne: false
             referencedRelation: "work_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      follow_up_reminders: {
+        Row: {
+          completed_at: string | null
+          created_at: string | null
+          entity_id: string
+          entity_type: string
+          id: string
+          is_completed: boolean | null
+          is_snoozed: boolean | null
+          notes: string | null
+          reminder_date: string
+          reminder_time: string | null
+          snoozed_until: string | null
+          tenant_id: string
+          title: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          is_completed?: boolean | null
+          is_snoozed?: boolean | null
+          notes?: string | null
+          reminder_date: string
+          reminder_time?: string | null
+          snoozed_until?: string | null
+          tenant_id: string
+          title: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          is_completed?: boolean | null
+          is_snoozed?: boolean | null
+          notes?: string | null
+          reminder_date?: string
+          reminder_time?: string | null
+          snoozed_until?: string | null
+          tenant_id?: string
+          title?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follow_up_reminders_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -24375,6 +24447,7 @@ export type Database = {
           id: string
           is_auto_created: boolean | null
           is_billable: boolean | null
+          is_reminder_sent: boolean | null
           linked_entity_id: string | null
           linked_entity_type: string | null
           notes: string | null
@@ -24383,6 +24456,8 @@ export type Database = {
           priority: Database["public"]["Enums"]["task_priority"] | null
           progress_percent: number | null
           project_id: string | null
+          reminder_at: string | null
+          snooze_until: string | null
           sort_order: number | null
           status: Database["public"]["Enums"]["task_status"] | null
           tenant_id: string
@@ -24405,6 +24480,7 @@ export type Database = {
           id?: string
           is_auto_created?: boolean | null
           is_billable?: boolean | null
+          is_reminder_sent?: boolean | null
           linked_entity_id?: string | null
           linked_entity_type?: string | null
           notes?: string | null
@@ -24413,6 +24489,8 @@ export type Database = {
           priority?: Database["public"]["Enums"]["task_priority"] | null
           progress_percent?: number | null
           project_id?: string | null
+          reminder_at?: string | null
+          snooze_until?: string | null
           sort_order?: number | null
           status?: Database["public"]["Enums"]["task_status"] | null
           tenant_id?: string
@@ -24435,6 +24513,7 @@ export type Database = {
           id?: string
           is_auto_created?: boolean | null
           is_billable?: boolean | null
+          is_reminder_sent?: boolean | null
           linked_entity_id?: string | null
           linked_entity_type?: string | null
           notes?: string | null
@@ -24443,6 +24522,8 @@ export type Database = {
           priority?: Database["public"]["Enums"]["task_priority"] | null
           progress_percent?: number | null
           project_id?: string | null
+          reminder_at?: string | null
+          snooze_until?: string | null
           sort_order?: number | null
           status?: Database["public"]["Enums"]["task_status"] | null
           tenant_id?: string

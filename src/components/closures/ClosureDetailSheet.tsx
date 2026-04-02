@@ -1,5 +1,7 @@
 import React from 'react';
 import { AIDealCoach } from '@/components/ai/AIDealCoach';
+import EntityCallHistory from '@/components/calling/EntityCallHistory';
+import FollowUpReminderPanel from '@/components/reminders/FollowUpReminderPanel';
 import { DealMomentumBadge } from './DealMomentumBadge';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
@@ -105,6 +107,8 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 {!hideFinance && <TabsTrigger value="invoices" className="text-xs px-2.5 py-1.5">Invoice</TabsTrigger>}
                 {!hideFinance && <TabsTrigger value="sop" className="text-xs px-2.5 py-1.5">SOP</TabsTrigger>}
                 <TabsTrigger value="time" className="text-xs px-2.5 py-1.5"><Timer className="h-3 w-3 mr-1" />Time</TabsTrigger>
+                <TabsTrigger value="calls" className="text-xs px-2.5 py-1.5"><Phone className="h-3 w-3 mr-1" />Calls</TabsTrigger>
+                <TabsTrigger value="followups" className="text-xs px-2.5 py-1.5">Follow-ups</TabsTrigger>
                 <TabsTrigger value="chat" className="text-xs px-2.5 py-1.5">Chat</TabsTrigger>
               </TabsList>
             </div>
@@ -267,6 +271,12 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 closureId={closure.id}
                 isDeliveryRole={isDeliveryRole}
               />
+            </TabsContent>
+            <TabsContent value="calls" className="mt-4">
+              <EntityCallHistory entityType="deal" entityId={closure.id} />
+            </TabsContent>
+            <TabsContent value="followups" className="mt-4">
+              <FollowUpReminderPanel entityType="deal" entityId={closure.id} />
             </TabsContent>
             <TabsContent value="chat" className="mt-4">
               <EntityChatPanel

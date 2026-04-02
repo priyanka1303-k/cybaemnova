@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import DealPipelineKanban from '@/components/deals/DealPipelineKanban';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import MainLayout from '@/components/layout/MainLayout';
@@ -20,7 +21,7 @@ import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatCurrency, formatPhone } from '@/lib/formatters';
 import { PAYMENT_STATUS_LABELS } from '@/types/crm';
-import { Loader2, Pencil, CreditCard, Mail, FileText, Eye, ArrowRightCircle, Trash2 } from 'lucide-react';
+import { Loader2, Pencil, CreditCard, Mail, FileText, Eye, ArrowRightCircle, Trash2, LayoutGrid, List } from 'lucide-react';
 import AddClosureDialog from '@/components/closures/AddClosureDialog';
 import EditClosureDialog from '@/components/closures/EditClosureDialog';
 import AssignDeliveryDialog from '@/components/closures/AssignDeliveryDialog';
@@ -45,6 +46,7 @@ const Closures: React.FC = () => {
   const [deletingClosure, setDeletingClosure] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'table' | 'pipeline'>('table');
   const isAdminUser = ['admin', 'tenant_admin', 'founder', 'super_admin'].includes(role ?? '');
 
   const isDeliveryRole = role === 'delivery';
@@ -199,7 +201,27 @@ const Closures: React.FC = () => {
           <h1 className="text-xl font-bold text-foreground tracking-tight">Closures</h1>
           <p className="text-sm text-muted-foreground">Track your closed deals</p>
         </div>
-        {!isDeliveryRole && <AddClosureDialog />}
+        <div className="flex items-center gap-2">
+          <div className="flex items-center border rounded-md overflow-hidden">
+            <Button
+              variant={viewMode === 'table' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('table')}
+              className="rounded-none h-8 px-3"
+            >
+              <List className="h-4 w-4 mr-1" /> Table
+            </Button>
+            <Button
+              variant={viewMode === 'pipeline' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('pipeline')}
+              className="rounded-none h-8 px-3"
+            >
+              <LayoutGrid className="h-4 w-4 mr-1" /> Pipeline
+            </Button>
+          </div>
+          {!isDeliveryRole && <AddClosureDialog />}
+        </div>
       </div>
 
       <div className="mb-2">
@@ -227,6 +249,8 @@ const Closures: React.FC = () => {
 
       {isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+      ) : viewMode === 'pipeline' ? (
+        <DealPipelineKanban onDealClick={(dealId) => setSelectedClosureId(dealId)} />
       ) : (
         <div className="bg-card border rounded-lg overflow-hidden">
           <Table>
