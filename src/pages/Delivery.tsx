@@ -24,7 +24,7 @@ const Delivery: React.FC = () => {
   return (
     <MainLayout allowedRoles={['admin', 'delivery', 'delivery_manager', 'branch_manager', 'sales_executive', 'founder', 'tenant_admin', 'sales_manager']}>
       <div className="mb-5">
-        <h1 className="page-header">Delivery</h1>
+        <h1 className="page-header">SLA Tracking</h1>
         <p className="page-subtitle">Agile sprints, SLA management & project delivery</p>
       </div>
 
