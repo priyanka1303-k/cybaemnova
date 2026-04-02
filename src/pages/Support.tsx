@@ -170,7 +170,7 @@ const Support = () => {
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-3xl font-bold">Service Execution</h1>
-            <p className="text-muted-foreground">Unified support, tasks, and delivery management</p>
+            <p className="text-muted-foreground">Unified support, tasks, and project management</p>
           </div>
           <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
             <DialogTrigger asChild>

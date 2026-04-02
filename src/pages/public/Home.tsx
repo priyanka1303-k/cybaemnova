@@ -176,7 +176,7 @@ const Home: React.FC = () => {
               { icon: Package, title: 'Asset Management', desc: 'QR-based asset tracking, lifecycle management, and assignment workflows.', color: 'bg-amber-500/10 text-amber-600' },
               { icon: BarChart3, title: 'Billing & SaaS', desc: 'Subscription management, usage analytics, Razorpay/Stripe integration, and invoice tracking.', color: 'bg-emerald-500/10 text-emerald-600' },
               { icon: Megaphone, title: 'Marketing', desc: 'Campaign management, lead scoring, nurturing workflows, and marketing analytics.', color: 'bg-pink-500/10 text-pink-600' },
-              { icon: Truck, title: 'Delivery', desc: 'Project management, sprint tracking, delivery SLA enforcement, and resource utilization.', color: 'bg-teal-500/10 text-teal-600' },
+              { icon: Truck, title: 'Projects', desc: 'Project management, sprint tracking, SLA enforcement, and resource utilization.', color: 'bg-teal-500/10 text-teal-600' },
               { icon: UserCheck, title: 'HR & People', desc: 'Employee management, attendance, leave tracking, and team directory.', color: 'bg-violet-500/10 text-violet-600' },
               { icon: Brain, title: 'AI Intelligence', desc: 'AI prospecting, pricing suggestions, coaching, performance predictions, and smart insights.', color: 'bg-fuchsia-500/10 text-fuchsia-600' },
             ].map((v, i) => (
