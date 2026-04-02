@@ -121,7 +121,14 @@ export const useChatRooms = () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
 
-      // Create room
+      // Get tenant_id for isolation
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('tenant_id')
+        .eq('id', userData.user.id)
+        .single();
+
+      // Create room with tenant isolation
       const { data: room, error: roomError } = await supabase
         .from('chat_rooms')
         .insert({
@@ -130,6 +137,7 @@ export const useChatRooms = () => {
           closure_id: roomData.closure_id,
           lead_id: roomData.lead_id,
           created_by: userData.user.id,
+          tenant_id: profile?.tenant_id,
         })
         .select()
         .single();
