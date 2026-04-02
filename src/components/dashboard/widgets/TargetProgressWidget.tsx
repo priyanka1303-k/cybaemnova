@@ -43,7 +43,7 @@ const TargetProgressWidget: React.FC = () => {
       default:
         return { from: startOfDay(now), to: endOfDay(now) };
     }
-  }, [period]);
+  }, [period, now]);
 
   const { data, isLoading } = useQuery({
     queryKey: ['target-progress', period, dateRange.from.toISOString()],
