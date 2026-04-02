@@ -64,7 +64,7 @@ const TargetProgressWidget: React.FC = () => {
     },
   });
 
-  const closures = data || [];
+  const closures = useMemo(() => data || [], [data]);
 
   // Calculate metrics based on period
   const metrics = useMemo(() => {
