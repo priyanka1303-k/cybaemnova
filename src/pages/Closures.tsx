@@ -21,7 +21,7 @@ import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatCurrency, formatPhone } from '@/lib/formatters';
 import { PAYMENT_STATUS_LABELS } from '@/types/crm';
-import { Loader2, Pencil, CreditCard, Mail, FileText, Eye, ArrowRightCircle, Trash2 } from 'lucide-react';
+import { Loader2, Pencil, CreditCard, Mail, FileText, Eye, ArrowRightCircle, Trash2, LayoutGrid, List } from 'lucide-react';
 import AddClosureDialog from '@/components/closures/AddClosureDialog';
 import EditClosureDialog from '@/components/closures/EditClosureDialog';
 import AssignDeliveryDialog from '@/components/closures/AssignDeliveryDialog';
