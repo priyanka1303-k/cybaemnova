@@ -23,7 +23,8 @@ export interface Meeting {
 
 export function useMeetings(currentDate: Date, view: 'day' | 'week' | 'month') {
   const queryClient = useQueryClient();
-  const { currentTenantId } = useTenant();
+  const { tenant } = useTenant();
+  const currentTenantId = tenant?.id;
   const { user } = useAuth();
 
   const getRange = () => {
