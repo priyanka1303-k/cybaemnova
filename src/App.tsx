@@ -125,6 +125,7 @@ const ITOperations = lazy(() => import("./pages/ITOperations"));
 const ITAssetsDashboard = lazy(() => import("./pages/ITAssetsDashboard"));
 const DeliveryManagement = lazy(() => import("./pages/DeliveryManagement"));
 const Documentation = lazy(() => import("./pages/Documentation"));
+const Meetings = lazy(() => import("./pages/Meetings"));
 
 // Eagerly loaded global components
 import ProtectedRoute from "./components/auth/ProtectedRoute";
