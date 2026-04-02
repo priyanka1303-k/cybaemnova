@@ -6,7 +6,6 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { useDealPipeline } from '@/hooks/useDealPipeline';
-import { formatCurrency } from '@/lib/formatters';
 import { Loader2, Search, IndianRupee, User, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 

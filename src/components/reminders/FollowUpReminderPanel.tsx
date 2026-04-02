@@ -12,7 +12,7 @@ import {
   Bell, Check, Clock, Plus, AlarmClock, AlertTriangle, CalendarDays, Loader2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { format, isToday, isPast, isFuture } from 'date-fns';
+import { format, isToday, isPast } from 'date-fns';
 
 interface Props {
   entityType?: string;
