@@ -76,7 +76,7 @@ export const useFieldService = () => {
       const [clients, users, deals, amcs] = await Promise.all([
         clientIds.length ? supabase.from('clients').select('id, business_name').in('id', clientIds).then(r => r.data || []) : [],
         userIds.length ? supabase.from('profiles').select('id, full_name').in('id', userIds).then(r => r.data || []) : [],
-        dealIds.length ? supabase.from('closures').select('id, title').in('id', dealIds).then(r => r.data || []) : [],
+        dealIds.length ? supabase.from('closures').select('id, business_name').in('id', dealIds).then(r => r.data || []) : [],
         amcIds.length ? supabase.from('amc_contracts').select('id, contract_number').in('id', amcIds).then(r => r.data || []) : [],
       ]);
 

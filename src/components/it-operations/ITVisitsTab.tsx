@@ -139,7 +139,7 @@ const ITVisitsTab: React.FC = () => {
   const { data: deals = [] } = useQuery({
     queryKey: ['deals-it-visits'],
     queryFn: async () => {
-      const { data } = await supabase.from('closures').select('id, title').order('title');
+      const { data } = await supabase.from('closures').select('id, business_name').order('business_name');
       return data || [];
     },
   });
