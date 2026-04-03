@@ -41,6 +41,7 @@ const routeToTab: Record<string, string> = {
   '/hr': 'dashboard', '/hr/openings': 'openings', '/hr/candidates': 'candidates',
   '/hr/interviews': 'interviews', '/hr/offers': 'offers', '/hr/onboarding': 'onboarding',
   '/hr/employees': 'employees', '/hr/pipeline': 'pipeline', '/hr/activities': 'activities',
+  '/hr/reports': 'reports',
 };
 const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).map(([k, v]) => [v, k]));
 
