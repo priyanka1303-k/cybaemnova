@@ -40,6 +40,8 @@ const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onC
   const { data: openings = [], isLoading, update } = useJobOpenings();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [assignJobId, setAssignJobId] = useState<string | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
 
   const tableFilters = useTableFilters({
     defaultSort: { field: 'created_at', direction: 'desc' },
