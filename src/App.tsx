@@ -122,6 +122,7 @@ const AssetManagement = lazy(() => import("./pages/AssetManagement"));
 const AssetDetail = lazy(() => import("./pages/AssetDetail"));
 const AMCManagement = lazy(() => import("./pages/AMCManagement"));
 const ITOperations = lazy(() => import("./pages/ITOperations"));
+const VisitManagement = lazy(() => import("./pages/VisitManagement"));
 const ITAssetsDashboard = lazy(() => import("./pages/ITAssetsDashboard"));
 const DeliveryManagement = lazy(() => import("./pages/DeliveryManagement"));
 const Documentation = lazy(() => import("./pages/Documentation"));
