@@ -100,9 +100,8 @@ const emptyForm: CreateForm = {
 };
 
 const ITVisitsTab: React.FC = () => {
-  const { visits, isLoading, createVisit, updateVisit } = useFieldService();
-  const { user } = useAuth();
-  const { getCurrentLocation, calculateDistance, loading: gpsLoading } = useGPSLocation();
+  const { visits, createVisit, updateVisit } = useFieldService();
+  const { getCurrentLocation, calculateDistance } = useGPSLocation();
 
   const [view, setView] = useState<'list' | 'calendar' | 'engineer'>('list');
   const [showCreate, setShowCreate] = useState(false);
