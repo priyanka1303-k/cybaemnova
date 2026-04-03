@@ -946,6 +946,76 @@ const ITVisitsTab: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Recurring Visit Generation Dialog */}
+      <Dialog open={showRecurring} onOpenChange={setShowRecurring}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RefreshCw className="h-5 w-5" /> Generate AMC Recurring Visits
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>AMC Contract *</Label>
+              <Select value={recurringForm.amc_contract_id} onValueChange={v => setRecurringForm(f => ({ ...f, amc_contract_id: v }))}>
+                <SelectTrigger><SelectValue placeholder="Select AMC contract" /></SelectTrigger>
+                <SelectContent>{amcContracts.map(a => <SelectItem key={a.id} value={a.id}>{a.contract_number}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label>Visit Frequency</Label>
+              <Select value={recurringForm.frequency} onValueChange={v => setRecurringForm(f => ({ ...f, frequency: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="weekly">Weekly</SelectItem>
+                  <SelectItem value="biweekly">Bi-Weekly</SelectItem>
+                  <SelectItem value="monthly">Monthly</SelectItem>
+                  <SelectItem value="quarterly">Quarterly</SelectItem>
+                  <SelectItem value="yearly">Yearly</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label>Default Engineer (optional)</Label>
+              <Select value={recurringForm.assigned_user_id} onValueChange={v => setRecurringForm(f => ({ ...f, assigned_user_id: v }))}>
+                <SelectTrigger><SelectValue placeholder="Auto-assign to engineer" /></SelectTrigger>
+                <SelectContent>{engineers.map(u => <SelectItem key={u.id} value={u.id}>{u.full_name}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+
+            {/* AMC visit summary for selected contract */}
+            {recurringForm.amc_contract_id && (() => {
+              const amcVisits = visits.filter(v => v.amc_contract_id === recurringForm.amc_contract_id);
+              const completed = amcVisits.filter(v => v.status === 'completed').length;
+              const pending = amcVisits.filter(v => ['scheduled', 'assigned', 'in_transit', 'on_site'].includes(v.status)).length;
+              return (
+                <div className="p-3 rounded-lg bg-muted/40 space-y-1">
+                  <p className="text-xs font-medium">Existing Visits for this AMC</p>
+                  <div className="flex gap-4 text-xs">
+                    <span>Total: <strong>{amcVisits.length}</strong></span>
+                    <span className="text-green-600">Completed: <strong>{completed}</strong></span>
+                    <span className="text-yellow-600">Pending: <strong>{pending}</strong></span>
+                  </div>
+                </div>
+              );
+            })()}
+
+            <p className="text-xs text-muted-foreground">
+              Visits will be generated from today (or contract start date if future) until the contract end date. Duplicate dates will be skipped.
+            </p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowRecurring(false)}>Cancel</Button>
+            <Button onClick={handleGenerateRecurring} disabled={recurringLoading}>
+              {recurringLoading ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <RefreshCw className="h-4 w-4 mr-1" />}
+              Generate Visits
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
