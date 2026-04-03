@@ -14,6 +14,7 @@ import {
   Mail, Phone, Building2, Briefcase, Calendar, Star, FileText, Plus,
   ArrowRight, X, Clock, MessageSquare, User, ExternalLink,
 } from 'lucide-react';
+import InterviewFeedbackPanel from '@/components/hr/InterviewFeedbackPanel';
 import {
   HRCandidate, HRInterview, HRStatus, HR_STATUSES, HR_STATUS_LABELS, HR_STATUS_COLORS,
   INTERVIEW_TYPES, useHRCandidates, useHRInterviews,
