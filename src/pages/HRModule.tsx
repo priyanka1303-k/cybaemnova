@@ -28,10 +28,12 @@ import {
 import {
   Plus, Briefcase, Users, UserCheck, Clock, Search, ChevronRight, Building2,
   MapPin, Calendar, Star, FileText, UserPlus, BarChart3, ClipboardCheck,
-  TrendingUp, AlertTriangle, CheckCircle2, Pencil, Filter,
+  TrendingUp, AlertTriangle, CheckCircle2, Pencil, Filter, Upload, Download,
 } from 'lucide-react';
 import { format, isToday, isThisMonth, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
+import CandidateImportDialog from '@/components/hr/CandidateImportDialog';
+import CandidateExportDialog from '@/components/hr/CandidateExportDialog';
 
 const routeToTab: Record<string, string> = {
   '/hr': 'dashboard', '/hr/openings': 'openings', '/hr/candidates': 'candidates',
