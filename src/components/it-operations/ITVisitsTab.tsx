@@ -8,12 +8,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useFieldService, type FieldServiceVisit, type VisitType, type VisitPriority } from '@/hooks/useFieldService';
-import { useAuth } from '@/contexts/AuthContext';
 import { useGPSLocation } from '@/hooks/useGPSLocation';
 import { sendVisitWhatsApp } from '@/hooks/useVisitNotifications';
 import { useQuery } from '@tanstack/react-query';
@@ -21,10 +18,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import {
   Plus, MapPin, Clock, CheckCircle, FileText, Calendar as CalendarIcon, List, Users,
-  Navigation, Loader2, MessageCircle, Send, AlertTriangle, Play, Square, X,
-  Building2, Briefcase, Wrench, Eye, ChevronLeft, ChevronRight, Filter
+  Navigation, Loader2, AlertTriangle, Play, Square, X,
+  Building2, Wrench, Eye, ChevronLeft, ChevronRight, Filter
 } from 'lucide-react';
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isSameMonth, addMonths, subMonths, isToday, isBefore } from 'date-fns';
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, subMonths, isToday, isBefore } from 'date-fns';
 import { toast } from 'sonner';
 
 const VISIT_TYPES: { value: VisitType; label: string }[] = [
