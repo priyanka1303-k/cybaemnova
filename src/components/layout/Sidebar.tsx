@@ -115,6 +115,7 @@ const navGroups: NavGroup[] = [
       { path: '/assets', label: 'Assets', icon: Package, moduleKey: 'it_assets' },
       { path: '/amc', label: 'AMC Contracts', icon: FileText, moduleKey: 'it_assets' },
       { path: '/it-operations', label: 'Monitoring', icon: Server, moduleKey: 'it_assets' },
+      { path: '/it-operations?tab=visits', label: 'Visits', icon: CalendarCheck, moduleKey: 'it_assets' },
     ],
   },
   {
