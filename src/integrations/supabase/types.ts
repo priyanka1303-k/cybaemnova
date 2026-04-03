@@ -11735,6 +11735,7 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string | null
+          education: string | null
           email: string | null
           expected_salary: number | null
           experience_years: number | null
@@ -11746,9 +11747,13 @@ export type Database = {
           interviewer_id: string | null
           job_opening_id: string
           joining_date: string | null
+          linkedin_url: string | null
+          location: string | null
+          notice_period: string | null
           offer_amount: number | null
           offer_date: string | null
           offer_letter_url: string | null
+          parsed_resume_data: Json | null
           phone: string | null
           present_company: string | null
           present_role: string | null
@@ -11757,6 +11762,7 @@ export type Database = {
           rejection_reason: string | null
           remarks: string | null
           resume_url: string | null
+          skills: string | null
           source: string | null
           tenant_id: string
           updated_at: string
@@ -11764,6 +11770,7 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
+          education?: string | null
           email?: string | null
           expected_salary?: number | null
           experience_years?: number | null
@@ -11775,9 +11782,13 @@ export type Database = {
           interviewer_id?: string | null
           job_opening_id: string
           joining_date?: string | null
+          linkedin_url?: string | null
+          location?: string | null
+          notice_period?: string | null
           offer_amount?: number | null
           offer_date?: string | null
           offer_letter_url?: string | null
+          parsed_resume_data?: Json | null
           phone?: string | null
           present_company?: string | null
           present_role?: string | null
@@ -11786,6 +11797,7 @@ export type Database = {
           rejection_reason?: string | null
           remarks?: string | null
           resume_url?: string | null
+          skills?: string | null
           source?: string | null
           tenant_id: string
           updated_at?: string
@@ -11793,6 +11805,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string | null
+          education?: string | null
           email?: string | null
           expected_salary?: number | null
           experience_years?: number | null
@@ -11804,9 +11817,13 @@ export type Database = {
           interviewer_id?: string | null
           job_opening_id?: string
           joining_date?: string | null
+          linkedin_url?: string | null
+          location?: string | null
+          notice_period?: string | null
           offer_amount?: number | null
           offer_date?: string | null
           offer_letter_url?: string | null
+          parsed_resume_data?: Json | null
           phone?: string | null
           present_company?: string | null
           present_role?: string | null
@@ -11815,6 +11832,7 @@ export type Database = {
           rejection_reason?: string | null
           remarks?: string | null
           resume_url?: string | null
+          skills?: string | null
           source?: string | null
           tenant_id?: string
           updated_at?: string
