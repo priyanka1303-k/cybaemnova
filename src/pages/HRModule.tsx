@@ -90,8 +90,8 @@ const HRModule: React.FC = () => {
           <TabsContent value="openings"><JobOpeningsTabWrapper /></TabsContent>
           <TabsContent value="candidates"><CandidatesTable /></TabsContent>
           <TabsContent value="interviews"><InterviewsTab /></TabsContent>
-          <TabsContent value="offers"><OffersTab /></TabsContent>
-          <TabsContent value="onboarding"><OnboardingTab /></TabsContent>
+          <TabsContent value="offers"><OfferLetterManager /></TabsContent>
+          <TabsContent value="onboarding"><EnhancedOnboardingModule /></TabsContent>
           <TabsContent value="employees"><EmployeesTab /></TabsContent>
           <TabsContent value="activities"><HRActivitiesTab /></TabsContent>
           <TabsContent value="pipeline"><PipelineTab /></TabsContent>
