@@ -8,6 +8,8 @@ import CandidateDetailSheet from '@/components/hr/CandidateDetailSheet';
 import JobOpeningsTable from '@/components/hr/JobOpeningsTable';
 import CandidatesTable from '@/components/hr/CandidatesTable';
 import ResumeUploadParser from '@/components/hr/ResumeUploadParser';
+import OfferLetterManager from '@/components/hr/OfferLetterManager';
+import EnhancedOnboardingModule from '@/components/hr/EnhancedOnboardingModule';
 import { JobOpeningAssignedUsers } from '@/components/hr/JobOpeningAssignedUsers';
 import { useMyJobAssignments } from '@/hooks/useJobOpeningAssignments';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -88,8 +90,8 @@ const HRModule: React.FC = () => {
           <TabsContent value="openings"><JobOpeningsTabWrapper /></TabsContent>
           <TabsContent value="candidates"><CandidatesTable /></TabsContent>
           <TabsContent value="interviews"><InterviewsTab /></TabsContent>
-          <TabsContent value="offers"><OffersTab /></TabsContent>
-          <TabsContent value="onboarding"><OnboardingTab /></TabsContent>
+          <TabsContent value="offers"><OfferLetterManager /></TabsContent>
+          <TabsContent value="onboarding"><EnhancedOnboardingModule /></TabsContent>
           <TabsContent value="employees"><EmployeesTab /></TabsContent>
           <TabsContent value="activities"><HRActivitiesTab /></TabsContent>
           <TabsContent value="pipeline"><PipelineTab /></TabsContent>
@@ -789,122 +791,7 @@ const InterviewRow: React.FC<{ interview: HRInterview; onUpdate: (id: string, va
   );
 };
 
-/* ═══════════════════════════════════════════
-   OFFERS TAB
-   ═══════════════════════════════════════════ */
-const OffersTab: React.FC = () => {
-  const { data: candidates = [], update } = useHRCandidates();
 
-  const offerCandidates = candidates.filter(c =>
-    ['candidate_selected', 'offer_sent', 'offer_accepted'].includes(c.recruitment_status)
-  );
-
-  return (
-    <div className="space-y-4 mt-4">
-      <h3 className="font-semibold text-sm text-foreground">Offer Management</h3>
-      {offerCandidates.length === 0 ? (
-        <Card><CardContent className="py-12 text-center text-muted-foreground">No candidates at offer stage.</CardContent></Card>
-      ) : (
-        <div className="space-y-2">
-          {offerCandidates.map(c => (
-            <Card key={c.id} className="border border-border/40">
-              <CardContent className="p-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-medium text-sm text-foreground">{c.full_name}</p>
-                    <p className="text-xs text-muted-foreground">{c.job_opening?.title} {c.offer_amount && `• ₹${c.offer_amount.toLocaleString()}`}</p>
-                    {c.joining_date && <p className="text-[10px] text-muted-foreground">Joining: {format(parseISO(c.joining_date), 'dd MMM yyyy')}</p>}
-                  </div>
-                  <Badge className={cn('text-[10px]', HR_STATUS_COLORS[c.recruitment_status])}>
-                    {HR_STATUS_LABELS[c.recruitment_status]}
-                  </Badge>
-                </div>
-                <div className="mt-2 flex items-center gap-2 flex-wrap">
-                  <Input type="number" placeholder="Offer Amount" defaultValue={c.offer_amount || ''} className="h-7 text-xs w-32"
-                    onBlur={e => e.target.value && update.mutate({ id: c.id, offer_amount: +e.target.value })} />
-                  <Input type="date" placeholder="Joining Date" defaultValue={c.joining_date?.split('T')[0] || ''} className="h-7 text-xs w-36"
-                    onBlur={e => e.target.value && update.mutate({ id: c.id, joining_date: e.target.value })} />
-                  <Select value={c.recruitment_status} onValueChange={v => update.mutate({ id: c.id, recruitment_status: v })}>
-                    <SelectTrigger className="h-7 text-xs w-36"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="candidate_selected">Selected</SelectItem>
-                      <SelectItem value="offer_sent">Offer Sent</SelectItem>
-                      <SelectItem value="offer_accepted">Offer Accepted</SelectItem>
-                      <SelectItem value="rejected">Rejected</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
-
-/* ═══════════════════════════════════════════
-   ONBOARDING TAB
-   ═══════════════════════════════════════════ */
-const OnboardingTab: React.FC = () => {
-  const { data: candidates = [] } = useHRCandidates();
-  const onboardingCandidates = candidates.filter(c =>
-    ['offer_accepted', 'onboarding_in_progress', 'onboarding_completed'].includes(c.recruitment_status)
-  );
-
-  return (
-    <div className="space-y-4 mt-4">
-      <h3 className="font-semibold text-sm text-foreground">Onboarding Tracker</h3>
-      {onboardingCandidates.length === 0 ? (
-        <Card><CardContent className="py-12 text-center text-muted-foreground">No candidates in onboarding.</CardContent></Card>
-      ) : (
-        <div className="space-y-3">
-          {onboardingCandidates.map(c => <OnboardingCard key={c.id} candidate={c} />)}
-        </div>
-      )}
-    </div>
-  );
-};
-
-const OnboardingCard: React.FC<{ candidate: HRCandidate }> = ({ candidate }) => {
-  const { data: tasks = [], createDefaults, toggleTask } = useHROnboarding(candidate.id);
-  const completed = tasks.filter(t => t.is_completed).length;
-  const progress = tasks.length ? (completed / tasks.length) * 100 : 0;
-
-  return (
-    <Card className="border border-border/50">
-      <CardContent className="p-4">
-        <div className="flex items-center justify-between mb-3">
-          <div>
-            <p className="font-medium text-sm text-foreground">{candidate.full_name}</p>
-            <p className="text-xs text-muted-foreground">{candidate.job_opening?.title}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground">{completed}/{tasks.length}</span>
-            {tasks.length === 0 && (
-              <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => createDefaults.mutate(candidate.id)}>
-                <ClipboardCheck className="w-3 h-3 mr-1" />Init Checklist
-              </Button>
-            )}
-          </div>
-        </div>
-        {tasks.length > 0 && (
-          <>
-            <Progress value={progress} className="h-1.5 mb-3" />
-            <div className="space-y-1.5">
-              {tasks.map(t => (
-                <label key={t.id} className="flex items-center gap-2 text-xs cursor-pointer">
-                  <Checkbox checked={t.is_completed} onCheckedChange={checked => toggleTask.mutate({ id: t.id, completed: !!checked })} />
-                  <span className={cn(t.is_completed && 'line-through text-muted-foreground')}>{t.task_name}</span>
-                </label>
-              ))}
-            </div>
-          </>
-        )}
-      </CardContent>
-    </Card>
-  );
-};
 
 /* ═══════════════════════════════════════════
    EMPLOYEES TAB

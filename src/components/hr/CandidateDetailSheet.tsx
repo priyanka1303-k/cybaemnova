@@ -14,6 +14,7 @@ import {
   Mail, Phone, Building2, Briefcase, Calendar, Star, FileText, Plus,
   ArrowRight, X, Clock, MessageSquare, User, ExternalLink,
 } from 'lucide-react';
+import InterviewFeedbackPanel from '@/components/hr/InterviewFeedbackPanel';
 import {
   HRCandidate, HRInterview, HRStatus, HR_STATUSES, HR_STATUS_LABELS, HR_STATUS_COLORS,
   INTERVIEW_TYPES, useHRCandidates, useHRInterviews,
@@ -161,6 +162,7 @@ const CandidateDetailSheet: React.FC<Props> = ({ candidate: candidateProp, open,
             <TabsList className="h-8">
               <TabsTrigger value="overview" className="text-xs px-3">Overview</TabsTrigger>
               <TabsTrigger value="interviews" className="text-xs px-3">Interviews ({interviews.length})</TabsTrigger>
+              <TabsTrigger value="feedback" className="text-xs px-3">Feedback</TabsTrigger>
               <TabsTrigger value="notes" className="text-xs px-3">Notes ({notes.length})</TabsTrigger>
               <TabsTrigger value="resume" className="text-xs px-3">Resume</TabsTrigger>
             </TabsList>
@@ -212,6 +214,11 @@ const CandidateDetailSheet: React.FC<Props> = ({ candidate: candidateProp, open,
                   ))}
                 </div>
               )}
+            </TabsContent>
+
+            {/* Feedback Tab */}
+            <TabsContent value="feedback" className="mt-3">
+              <InterviewFeedbackPanel candidateId={candidate.id} candidate={candidate} />
             </TabsContent>
 
             {/* Notes Tab */}
