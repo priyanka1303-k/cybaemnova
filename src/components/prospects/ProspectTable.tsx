@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { format } from 'date-fns';
 import ProspectDetailSheet from './ProspectDetailSheet';
 import { Card, CardContent } from '@/components/ui/card';
+import { TablePagination } from '@/components/common/TablePagination';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -139,6 +140,8 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [sortField, setSortField] = useState<SortField>('created_at');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
 
   // Edit form state
   const [editForm, setEditForm] = useState({
@@ -168,6 +171,14 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
       default: return 0;
     }
   });
+
+  // Pagination
+  const totalPages = Math.ceil(sortedProspects.length / pageSize);
+  const safePage = Math.min(page, totalPages || 1);
+  const paginatedProspects = sortedProspects.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  // Reset page when data changes
+  React.useEffect(() => { setPage(1); }, [prospects.length, sortField, sortDir, pageSize]);
 
   const toggleSort = (field: SortField) => {
     if (sortField === field) {
@@ -358,7 +369,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {sortedProspects.map((prospect) => {
+                {paginatedProspects.map((prospect) => {
                   const aiLabel = getAIScoreLabel(prospect.ai_score);
                   const enrichment = getEnrichmentLabel(prospect.intent_signal, prospect.ai_score);
                   const intentPriority = prospect.ai_score !== null
@@ -555,7 +566,16 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
         </CardContent>
       </Card>
 
-      {/* Call Dialog */}
+      <TablePagination
+        page={safePage}
+        pageSize={pageSize}
+        totalItems={sortedProspects.length}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
+        pageSizeOptions={[15, 25, 50, 100]}
+      />
+
+
       {selectedProspect && (
         <ProspectCallDialog
           open={showCallDialog}
