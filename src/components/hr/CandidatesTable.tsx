@@ -23,6 +23,8 @@ const CandidatesTable: React.FC = () => {
   const { data: openings = [] } = useJobOpenings();
   const [selectedCandidate, setSelectedCandidate] = useState<HRCandidate | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [exportOpen, setExportOpen] = useState(false);
+  const { toast } = useToast();
   const { toast } = useToast();
 
   const tableFilters = useTableFilters({
