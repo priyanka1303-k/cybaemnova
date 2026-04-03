@@ -565,7 +565,16 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
         </CardContent>
       </Card>
 
-      {/* Call Dialog */}
+      <TablePagination
+        page={safePage}
+        pageSize={pageSize}
+        totalItems={sortedProspects.length}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
+        pageSizeOptions={[15, 25, 50, 100]}
+      />
+
+
       {selectedProspect && (
         <ProspectCallDialog
           open={showCallDialog}
