@@ -441,6 +441,7 @@ const ITOperations: React.FC = () => {
             <TabsTrigger value="backups" className="text-xs"><HardDrive className="w-3 h-3 mr-1" />Backups</TabsTrigger>
             <TabsTrigger value="network" className="text-xs"><Wifi className="w-3 h-3 mr-1" />Network</TabsTrigger>
             <TabsTrigger value="alerts" className="text-xs"><Bell className="w-3 h-3 mr-1" />Alerts{activeAlerts.length > 0 && <Badge variant="destructive" className="ml-1 text-[9px] h-4 px-1">{activeAlerts.length}</Badge>}</TabsTrigger>
+            <TabsTrigger value="visits" className="text-xs"><MapPin className="w-3 h-3 mr-1" />Visits</TabsTrigger>
           </TabsList>
 
           {/* Devices Tab */}
