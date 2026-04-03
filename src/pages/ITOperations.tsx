@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import AgentSetupPanel from '@/components/it-operations/AgentSetupPanel';
@@ -133,6 +133,11 @@ const ITOperations: React.FC = () => {
   const [searchParams] = useSearchParams();
   const initialTab = searchParams.get('tab') || 'devices';
   const [tab, setTab] = useState(initialTab);
+
+  useEffect(() => {
+    const urlTab = searchParams.get('tab');
+    if (urlTab) setTab(urlTab);
+  }, [searchParams]);
   const [showAddDevice, setShowAddDevice] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<MonitoredDevice | null>(null);
   const [editDevice, setEditDevice] = useState<MonitoredDevice | null>(null);
