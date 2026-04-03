@@ -13,7 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useFieldService, type FieldServiceVisit, type VisitType, type VisitPriority } from '@/hooks/useFieldService';
 import { useGPSLocation } from '@/hooks/useGPSLocation';
 import { sendVisitWhatsApp } from '@/hooks/useVisitNotifications';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
 import { useAuth } from '@/contexts/AuthContext';
