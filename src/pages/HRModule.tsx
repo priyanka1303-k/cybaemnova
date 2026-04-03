@@ -791,11 +791,8 @@ const InterviewRow: React.FC<{ interview: HRInterview; onUpdate: (id: string, va
   );
 };
 
-/* ═══════════════════════════════════════════
-   OFFERS TAB
-   ═══════════════════════════════════════════ */
-const OffersTab: React.FC = () => {
-  const { data: candidates = [], update } = useHRCandidates();
+/* Old OffersTab and OnboardingTab removed - replaced by OfferLetterManager and EnhancedOnboardingModule */
+
 
   const offerCandidates = candidates.filter(c =>
     ['candidate_selected', 'offer_sent', 'offer_accepted'].includes(c.recruitment_status)
