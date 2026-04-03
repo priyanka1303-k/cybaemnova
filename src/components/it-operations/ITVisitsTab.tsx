@@ -105,11 +105,15 @@ const emptyForm: CreateForm = {
 const ITVisitsTab: React.FC = () => {
   const { visits, createVisit, updateVisit } = useFieldService();
   const { getCurrentLocation, calculateDistance } = useGPSLocation();
+  const { tenant } = useTenant();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   const [view, setView] = useState<'list' | 'calendar' | 'engineer'>('list');
   const [showCreate, setShowCreate] = useState(false);
   const [showDetail, setShowDetail] = useState<FieldServiceVisit | null>(null);
   const [showReport, setShowReport] = useState<FieldServiceVisit | null>(null);
+  const [showRecurring, setShowRecurring] = useState(false);
   const [form, setForm] = useState<CreateForm>(emptyForm);
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
