@@ -25,7 +25,6 @@ const CandidatesTable: React.FC = () => {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [exportOpen, setExportOpen] = useState(false);
   const { toast } = useToast();
-  const { toast } = useToast();
 
   const tableFilters = useTableFilters({
     defaultSort: { field: 'created_at', direction: 'desc' },
