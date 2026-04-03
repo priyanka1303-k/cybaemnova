@@ -12,10 +12,11 @@ import {
   CANDIDATE_SOURCES, HRCandidate,
 } from '@/hooks/useHRModule';
 import { useTableFilters } from '@/hooks/useTableFilters';
-import { Search, Star, X, ArrowRight, XCircle, ChevronDown } from 'lucide-react';
+import { Search, Star, X, ArrowRight, XCircle, ChevronDown, Download } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import CandidateExportDialog from '@/components/hr/CandidateExportDialog';
 
 const CandidatesTable: React.FC = () => {
   const { data: candidates = [], isLoading, update } = useHRCandidates();
