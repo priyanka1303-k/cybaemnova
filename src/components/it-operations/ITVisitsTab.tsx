@@ -617,7 +617,7 @@ const ITVisitsTab: React.FC = () => {
                   <Label>Deal (optional)</Label>
                   <Select value={form.deal_id} onValueChange={v => setForm(f => ({ ...f, deal_id: v }))}>
                     <SelectTrigger><SelectValue placeholder="Link to deal" /></SelectTrigger>
-                    <SelectContent>{deals.map(d => <SelectItem key={d.id} value={d.id}>{d.title}</SelectItem>)}</SelectContent>
+                    <SelectContent>{deals.map((d: any) => <SelectItem key={d.id} value={d.id}>{d.business_name}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div>
