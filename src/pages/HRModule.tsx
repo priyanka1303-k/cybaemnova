@@ -547,9 +547,12 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
           </div>
         )}
 
-        <div className="mt-5 flex items-center justify-between">
+        <div className="mt-5 flex items-center justify-between flex-wrap gap-2">
           <h4 className="font-semibold text-sm">Candidates ({candidates.length})</h4>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Button size="sm" variant="outline" onClick={() => setResumeUploadOpen(true)}>
+              <FileText className="w-3 h-3 mr-1" />Upload Resume / LinkedIn
+            </Button>
             <Button size="sm" variant="outline" onClick={() => setImportCandOpen(true)}>
               <Upload className="w-3 h-3 mr-1" />Import
             </Button>
@@ -562,6 +565,12 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
           </div>
         </div>
 
+        <ResumeUploadParser
+          open={resumeUploadOpen}
+          onOpenChange={setResumeUploadOpen}
+          jobOpeningId={opening.id}
+          jobTitle={opening.title}
+        />
         <CandidateImportDialog
           open={importCandOpen}
           onOpenChange={setImportCandOpen}
