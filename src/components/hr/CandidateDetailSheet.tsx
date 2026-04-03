@@ -216,6 +216,11 @@ const CandidateDetailSheet: React.FC<Props> = ({ candidate: candidateProp, open,
               )}
             </TabsContent>
 
+            {/* Feedback Tab */}
+            <TabsContent value="feedback" className="mt-3">
+              <InterviewFeedbackPanel candidateId={candidate.id} candidate={candidate} />
+            </TabsContent>
+
             {/* Notes Tab */}
             <TabsContent value="notes" className="space-y-3 mt-3">
               <div className="space-y-2">
