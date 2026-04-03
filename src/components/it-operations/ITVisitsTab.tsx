@@ -13,15 +13,18 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useFieldService, type FieldServiceVisit, type VisitType, type VisitPriority } from '@/hooks/useFieldService';
 import { useGPSLocation } from '@/hooks/useGPSLocation';
 import { sendVisitWhatsApp } from '@/hooks/useVisitNotifications';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useTenant } from '@/contexts/TenantContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
+import { downloadServiceReportPdf } from '@/lib/serviceReportPdf';
 import {
   Plus, MapPin, Clock, CheckCircle, FileText, Calendar as CalendarIcon, List, Users,
   Navigation, Loader2, AlertTriangle, Play, Square, X,
-  Building2, Wrench, Eye, ChevronLeft, ChevronRight, Filter
+  Building2, Wrench, Eye, ChevronLeft, ChevronRight, Filter, Download, RefreshCw, Send
 } from 'lucide-react';
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, subMonths, isToday, isBefore } from 'date-fns';
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, subMonths, isToday, isBefore, addDays } from 'date-fns';
 import { toast } from 'sonner';
 
 const VISIT_TYPES: { value: VisitType; label: string }[] = [
