@@ -851,6 +851,10 @@ const ITOperations: React.FC = () => {
               </Table>
             </CardContent></Card>
           </TabsContent>
+
+          <TabsContent value="visits">
+            <ITVisitsTab />
+          </TabsContent>
         </Tabs>
 
         {/* Add Device Dialog */}
