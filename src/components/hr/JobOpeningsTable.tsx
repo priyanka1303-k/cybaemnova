@@ -200,6 +200,9 @@ const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onC
           </div>
         </div>
       )}
+
+      <JobOpeningImportDialog open={importOpen} onOpenChange={setImportOpen} />
+      <JobOpeningExportDialog open={exportOpen} onOpenChange={setExportOpen} />
     </div>
   );
 };

@@ -543,8 +543,31 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
 
         <div className="mt-5 flex items-center justify-between">
           <h4 className="font-semibold text-sm">Candidates ({candidates.length})</h4>
-          <Button size="sm" variant="outline" onClick={() => setAdding(true)}><Plus className="w-3 h-3 mr-1" />Add Candidate</Button>
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="outline" onClick={() => setImportCandOpen(true)}>
+              <Upload className="w-3 h-3 mr-1" />Import
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setExportCandOpen(true)}>
+              <Download className="w-3 h-3 mr-1" />Export
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setAdding(true)}>
+              <Plus className="w-3 h-3 mr-1" />Add Candidate
+            </Button>
+          </div>
         </div>
+
+        <CandidateImportDialog
+          open={importCandOpen}
+          onOpenChange={setImportCandOpen}
+          jobOpeningId={opening.id}
+          jobTitle={opening.title}
+        />
+        <CandidateExportDialog
+          open={exportCandOpen}
+          onOpenChange={setExportCandOpen}
+          jobOpeningId={opening.id}
+          jobTitle={opening.title}
+        />
 
         {adding && (
           <Card className="mt-3 border border-border/50">
