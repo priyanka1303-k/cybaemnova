@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import AgentSetupPanel from '@/components/it-operations/AgentSetupPanel';
 import RemoteCommandPanel from '@/components/it-operations/RemoteCommandPanel';
-import ITVisitsTab from '@/components/it-operations/ITVisitsTab';
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
