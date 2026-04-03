@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import AgentSetupPanel from '@/components/it-operations/AgentSetupPanel';
 import RemoteCommandPanel from '@/components/it-operations/RemoteCommandPanel';
-import ITVisitsTab from '@/components/it-operations/ITVisitsTab';
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -449,7 +449,7 @@ const ITOperations: React.FC = () => {
             <TabsTrigger value="backups" className="text-xs"><HardDrive className="w-3 h-3 mr-1" />Backups</TabsTrigger>
             <TabsTrigger value="network" className="text-xs"><Wifi className="w-3 h-3 mr-1" />Network</TabsTrigger>
             <TabsTrigger value="alerts" className="text-xs"><Bell className="w-3 h-3 mr-1" />Alerts{activeAlerts.length > 0 && <Badge variant="destructive" className="ml-1 text-[9px] h-4 px-1">{activeAlerts.length}</Badge>}</TabsTrigger>
-            <TabsTrigger value="visits" className="text-xs"><MapPin className="w-3 h-3 mr-1" />Visits</TabsTrigger>
+            
           </TabsList>
 
           {/* Devices Tab */}
@@ -860,9 +860,6 @@ const ITOperations: React.FC = () => {
             </CardContent></Card>
           </TabsContent>
 
-          <TabsContent value="visits">
-            <ITVisitsTab />
-          </TabsContent>
         </Tabs>
 
         {/* Add Device Dialog */}

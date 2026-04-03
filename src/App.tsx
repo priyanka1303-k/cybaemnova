@@ -122,6 +122,7 @@ const AssetManagement = lazy(() => import("./pages/AssetManagement"));
 const AssetDetail = lazy(() => import("./pages/AssetDetail"));
 const AMCManagement = lazy(() => import("./pages/AMCManagement"));
 const ITOperations = lazy(() => import("./pages/ITOperations"));
+const VisitManagement = lazy(() => import("./pages/VisitManagement"));
 const ITAssetsDashboard = lazy(() => import("./pages/ITAssetsDashboard"));
 const DeliveryManagement = lazy(() => import("./pages/DeliveryManagement"));
 const Documentation = lazy(() => import("./pages/Documentation"));
@@ -309,6 +310,7 @@ const App = () => (
                     <Route path="/assets/:id" element={<ProtectedRoute path="/assets"><AssetDetail /></ProtectedRoute>} />
                     <Route path="/amc" element={<ProtectedRoute path="/amc"><AMCManagement /></ProtectedRoute>} />
                     <Route path="/it-operations" element={<ProtectedRoute path="/it-operations"><ITOperations /></ProtectedRoute>} />
+                    <Route path="/visit-management" element={<ProtectedRoute path="/visit-management"><VisitManagement /></ProtectedRoute>} />
                     <Route path="/delivery-management" element={<ProtectedRoute path="/delivery-management"><DeliveryManagement /></ProtectedRoute>} />
 
                     {/* Founder routes */}

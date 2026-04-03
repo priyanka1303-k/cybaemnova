@@ -8,8 +8,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Progress } from '@/components/ui/progress';
 import { useFieldService, type FieldServiceVisit, type VisitType, type VisitPriority } from '@/hooks/useFieldService';
 import { useGPSLocation } from '@/hooks/useGPSLocation';
 import { sendVisitWhatsApp } from '@/hooks/useVisitNotifications';
@@ -22,7 +23,8 @@ import { downloadServiceReportPdf } from '@/lib/serviceReportPdf';
 import {
   Plus, MapPin, Clock, CheckCircle, FileText, Calendar as CalendarIcon, List, Users,
   Navigation, Loader2, AlertTriangle, Play, Square, X,
-  Building2, Wrench, Eye, ChevronLeft, ChevronRight, Filter, Download, RefreshCw
+  Building2, Wrench, Eye, ChevronLeft, ChevronRight, Filter, Download, RefreshCw,
+  Search, BarChart3, Send, TrendingUp, Shield
 } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, subMonths, isToday, isBefore } from 'date-fns';
 import { toast } from 'sonner';
@@ -109,6 +111,7 @@ const ITVisitsTab: React.FC = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
+  const [mainTab, setMainTab] = useState<'visits' | 'amc-dashboard'>('visits');
   const [view, setView] = useState<'list' | 'calendar' | 'engineer'>('list');
   const [showCreate, setShowCreate] = useState(false);
   const [showDetail, setShowDetail] = useState<FieldServiceVisit | null>(null);
@@ -117,6 +120,7 @@ const ITVisitsTab: React.FC = () => {
   const [form, setForm] = useState<CreateForm>(emptyForm);
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [calendarMonth, setCalendarMonth] = useState(new Date());
   const [trackingId, setTrackingId] = useState<string | null>(null);
 
@@ -154,8 +158,8 @@ const ITVisitsTab: React.FC = () => {
   const { data: amcContracts = [] } = useQuery({
     queryKey: ['amc-it-visits'],
     queryFn: async () => {
-      const { data } = await supabase.from('amc_contracts').select('id, contract_number').order('contract_number');
-      return data || [];
+      const { data } = await supabase.from('amc_contracts').select('id, contract_number, title, client_id, start_date, end_date, status, visit_frequency, clients(business_name)').is('deleted_at', null).order('contract_number');
+      return (data || []).map((a: any) => ({ ...a, client_name: a.clients?.business_name }));
     },
   });
 
@@ -185,18 +189,43 @@ const ITVisitsTab: React.FC = () => {
       ['scheduled', 'assigned'].includes(v.status) &&
       isBefore(new Date(v.visit_date), new Date()) && !isToday(new Date(v.visit_date))
     ).length;
-    const cancelled = visits.filter(v => v.status === 'cancelled').length;
-    return { total, completed, pending, overdue, cancelled };
+    const amcVisits = visits.filter(v => v.amc_contract_id).length;
+    return { total, completed, pending, overdue, amcVisits };
   }, [visits]);
+
+  // AMC Dashboard stats
+  const amcStats = useMemo(() => {
+    return amcContracts.map((contract: any) => {
+      const contractVisits = visits.filter(v => v.amc_contract_id === contract.id);
+      const completed = contractVisits.filter(v => v.status === 'completed').length;
+      const pending = contractVisits.filter(v => ['scheduled', 'assigned', 'in_transit', 'on_site'].includes(v.status)).length;
+      const overdue = contractVisits.filter(v =>
+        ['scheduled', 'assigned'].includes(v.status) &&
+        isBefore(new Date(v.visit_date), new Date()) && !isToday(new Date(v.visit_date))
+      ).length;
+      const total = contractVisits.length;
+      const compliance = total > 0 ? Math.round((completed / total) * 100) : 0;
+      return { ...contract, visitStats: { total, completed, pending, overdue, compliance } };
+    });
+  }, [amcContracts, visits]);
 
   // Filtered visits
   const filteredVisits = useMemo(() => {
     return visits.filter(v => {
       if (statusFilter !== 'all' && v.status !== statusFilter) return false;
       if (typeFilter !== 'all' && v.visit_type !== typeFilter) return false;
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const match = (v.visit_title || '').toLowerCase().includes(q) ||
+          (v.client_name || '').toLowerCase().includes(q) ||
+          (v.engineer_name || '').toLowerCase().includes(q) ||
+          (v.location || '').toLowerCase().includes(q) ||
+          (v.amc_title || '').toLowerCase().includes(q);
+        if (!match) return false;
+      }
       return true;
     });
-  }, [visits, statusFilter, typeFilter]);
+  }, [visits, statusFilter, typeFilter, searchQuery]);
 
   // Engineer workload
   const engineerWorkload = useMemo(() => {
@@ -366,7 +395,6 @@ const ITVisitsTab: React.FC = () => {
       const now = new Date();
       const effectiveStart = start > now ? start : now;
 
-      // Check existing visits for this AMC to avoid duplicates
       const { data: existingVisits } = await supabase
         .from('field_service_visits')
         .select('visit_date')
@@ -404,7 +432,6 @@ const ITVisitsTab: React.FC = () => {
         return;
       }
 
-      // Insert in batches of 50
       for (let i = 0; i < newVisits.length; i += 50) {
         const batch = newVisits.slice(i, i + 50);
         const { error } = await supabase.from('field_service_visits').insert(batch);
@@ -441,16 +468,36 @@ const ITVisitsTab: React.FC = () => {
     });
   };
 
+  // Send report to client via WhatsApp
+  const handleSendToClient = (visit: FieldServiceVisit) => {
+    const client = clients.find(c => c.id === visit.client_id);
+    sendVisitWhatsApp('visit_completed', {
+      visitId: visit.id,
+      clientName: visit.client_name,
+      engineerName: visit.engineer_name,
+      location: visit.location,
+      visitDate: format(new Date(visit.visit_date), 'MMM dd, yyyy'),
+      reportNotes: visit.work_done_summary || 'N/A',
+      phone: client?.mobile,
+    });
+  };
+
   // Action buttons for a visit
   const renderActions = (visit: FieldServiceVisit) => {
     const isTracking = trackingId === visit.id;
     return (
       <div className="flex gap-1 items-center">
         {visit.status === 'completed' && (
-          <Button variant="outline" size="sm" className="h-7 text-xs gap-1"
-            onClick={() => handleDownloadReport(visit)}>
-            <Download className="h-3 w-3" /> Report
-          </Button>
+          <>
+            <Button variant="outline" size="sm" className="h-7 text-xs gap-1"
+              onClick={() => handleDownloadReport(visit)}>
+              <Download className="h-3 w-3" /> Report
+            </Button>
+            <Button variant="outline" size="sm" className="h-7 text-xs gap-1"
+              onClick={() => handleSendToClient(visit)}>
+              <Send className="h-3 w-3" /> Send
+            </Button>
+          </>
         )}
         {visit.status === 'scheduled' && (
           <Button variant="outline" size="sm" className="h-7 text-xs"
@@ -494,207 +541,367 @@ const ITVisitsTab: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        {[
-          { label: 'Total Visits', value: stats.total, icon: <CalendarIcon className="h-4 w-4 text-primary" /> },
-          { label: 'Completed', value: stats.completed, icon: <CheckCircle className="h-4 w-4 text-green-500" /> },
-          { label: 'Pending', value: stats.pending, icon: <Clock className="h-4 w-4 text-yellow-500" /> },
-          { label: 'Overdue', value: stats.overdue, icon: <AlertTriangle className="h-4 w-4 text-red-500" /> },
-          { label: 'Cancelled', value: stats.cancelled, icon: <X className="h-4 w-4 text-muted-foreground" /> },
-        ].map(s => (
-          <Card key={s.label}>
-            <CardContent className="p-3 flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-muted">{s.icon}</div>
-              <div>
-                <p className="text-2xl font-bold">{s.value}</p>
-                <p className="text-[11px] text-muted-foreground">{s.label}</p>
+      {/* Main Tabs: Visits vs AMC Dashboard */}
+      <Tabs value={mainTab} onValueChange={v => setMainTab(v as any)}>
+        <TabsList className="h-9">
+          <TabsTrigger value="visits" className="text-xs gap-1.5">
+            <CalendarIcon className="h-3.5 w-3.5" /> All Visits
+          </TabsTrigger>
+          <TabsTrigger value="amc-dashboard" className="text-xs gap-1.5">
+            <BarChart3 className="h-3.5 w-3.5" /> AMC Dashboard
+          </TabsTrigger>
+        </TabsList>
+
+        {/* ===== ALL VISITS TAB ===== */}
+        <TabsContent value="visits" className="space-y-4">
+          {/* Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            {[
+              { label: 'Total Visits', value: stats.total, icon: <CalendarIcon className="h-4 w-4 text-primary" /> },
+              { label: 'Completed', value: stats.completed, icon: <CheckCircle className="h-4 w-4 text-green-500" /> },
+              { label: 'Pending', value: stats.pending, icon: <Clock className="h-4 w-4 text-yellow-500" /> },
+              { label: 'Overdue', value: stats.overdue, icon: <AlertTriangle className="h-4 w-4 text-red-500" /> },
+              { label: 'AMC Visits', value: stats.amcVisits, icon: <Shield className="h-4 w-4 text-primary" /> },
+            ].map(s => (
+              <Card key={s.label}>
+                <CardContent className="p-3 flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-muted">{s.icon}</div>
+                  <div>
+                    <p className="text-2xl font-bold">{s.value}</p>
+                    <p className="text-[11px] text-muted-foreground">{s.label}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* Toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex gap-2 items-center flex-wrap">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                <Input
+                  placeholder="Search visits..."
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  className="pl-8 h-8 w-[200px] text-xs"
+                />
               </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
 
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex gap-2 items-center">
-          <Tabs value={view} onValueChange={v => setView(v as any)}>
-            <TabsList className="h-8">
-              <TabsTrigger value="list" className="text-xs h-7"><List className="h-3 w-3 mr-1" />List</TabsTrigger>
-              <TabsTrigger value="calendar" className="text-xs h-7"><CalendarIcon className="h-3 w-3 mr-1" />Calendar</TabsTrigger>
-              <TabsTrigger value="engineer" className="text-xs h-7"><Users className="h-3 w-3 mr-1" />Engineers</TabsTrigger>
-            </TabsList>
-          </Tabs>
+              <Tabs value={view} onValueChange={v => setView(v as any)}>
+                <TabsList className="h-8">
+                  <TabsTrigger value="list" className="text-xs h-7"><List className="h-3 w-3 mr-1" />List</TabsTrigger>
+                  <TabsTrigger value="calendar" className="text-xs h-7"><CalendarIcon className="h-3 w-3 mr-1" />Calendar</TabsTrigger>
+                  <TabsTrigger value="engineer" className="text-xs h-7"><Users className="h-3 w-3 mr-1" />Engineers</TabsTrigger>
+                </TabsList>
+              </Tabs>
 
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[130px] h-8 text-xs"><Filter className="h-3 w-3 mr-1" /><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              {Object.entries(STATUS_CONFIG).map(([k, v]) => (
-                <SelectItem key={k} value={k}>{v.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger className="w-[130px] h-8 text-xs"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Types</SelectItem>
-              {VISIT_TYPES.map(t => (
-                <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={() => setShowRecurring(true)}>
-            <RefreshCw className="h-4 w-4 mr-1" /> AMC Recurring
-          </Button>
-          <Button size="sm" onClick={() => setShowCreate(true)}>
-            <Plus className="h-4 w-4 mr-1" /> Schedule Visit
-          </Button>
-        </div>
-      </div>
-      {/* List View */}
-      {view === 'list' && (
-        <Card>
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="text-xs">Title</TableHead>
-                  <TableHead className="text-xs">Client</TableHead>
-                  <TableHead className="text-xs">Type</TableHead>
-                  <TableHead className="text-xs">Priority</TableHead>
-                  <TableHead className="text-xs">Engineer</TableHead>
-                  <TableHead className="text-xs">Date</TableHead>
-                  <TableHead className="text-xs">Status</TableHead>
-                  <TableHead className="text-xs text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredVisits.map(v => (
-                  <TableRow key={v.id} className="cursor-pointer hover:bg-muted/30" onClick={() => setShowDetail(v)}>
-                    <TableCell className="text-xs font-medium">{v.visit_title || 'Untitled Visit'}</TableCell>
-                    <TableCell className="text-xs">{v.client_name || '—'}</TableCell>
-                    <TableCell>{typeBadge(v.visit_type)}</TableCell>
-                    <TableCell>{priorityBadge(v.priority)}</TableCell>
-                    <TableCell className="text-xs">{v.engineer_name || 'Unassigned'}</TableCell>
-                    <TableCell className="text-xs">
-                      {format(new Date(v.visit_date), 'MMM dd, yyyy')}
-                      {v.scheduled_time && <span className="text-muted-foreground ml-1">{v.scheduled_time}</span>}
-                    </TableCell>
-                    <TableCell>{statusBadge(v.status)}</TableCell>
-                    <TableCell className="text-right" onClick={e => e.stopPropagation()}>{renderActions(v)}</TableCell>
-                  </TableRow>
-                ))}
-                {filteredVisits.length === 0 && (
-                  <TableRow><TableCell colSpan={8} className="text-center text-sm text-muted-foreground py-8">No visits found</TableCell></TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Calendar View */}
-      {view === 'calendar' && (
-        <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setCalendarMonth(m => subMonths(m, 1))}>
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <CardTitle className="text-sm">{format(calendarMonth, 'MMMM yyyy')}</CardTitle>
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setCalendarMonth(m => addMonths(m, 1))}>
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-7 gap-px bg-border rounded-lg overflow-hidden">
-              {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
-                <div key={d} className="bg-muted p-2 text-center text-[11px] font-medium text-muted-foreground">{d}</div>
-              ))}
-              {/* Padding for first day */}
-              {Array.from({ length: calendarDays[0]?.getDay() || 0 }).map((_, i) => (
-                <div key={`pad-${i}`} className="bg-background p-2 min-h-[80px]" />
-              ))}
-              {calendarDays.map(day => {
-                const key = format(day, 'yyyy-MM-dd');
-                const dayVisits = visitsByDate.get(key) || [];
-                return (
-                  <div key={key} className={cn(
-                    'bg-background p-1.5 min-h-[80px] border-t',
-                    isToday(day) && 'bg-primary/5',
-                  )}>
-                    <div className={cn(
-                      'text-[11px] mb-1',
-                      isToday(day) ? 'font-bold text-primary' : 'text-muted-foreground',
-                    )}>
-                      {format(day, 'd')}
-                    </div>
-                    <div className="space-y-0.5">
-                      {dayVisits.slice(0, 3).map(v => (
-                        <div key={v.id} className="text-[9px] px-1 py-0.5 rounded bg-primary/10 text-primary truncate cursor-pointer hover:bg-primary/20"
-                          onClick={() => setShowDetail(v)}>
-                          {v.scheduled_time && <span className="font-medium">{v.scheduled_time} </span>}
-                          {v.client_name || v.visit_title || 'Visit'}
-                        </div>
-                      ))}
-                      {dayVisits.length > 3 && (
-                        <div className="text-[9px] text-muted-foreground px-1">+{dayVisits.length - 3} more</div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Engineer View */}
-      {view === 'engineer' && (
-        <div className="space-y-3">
-          {engineerWorkload.length === 0 && (
-            <p className="text-center text-sm text-muted-foreground py-8">No engineers with assigned visits</p>
-          )}
-          {engineerWorkload.map(eng => (
-            <Card key={eng.id}>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
-                      {eng.name.charAt(0)}
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium">{eng.name}</p>
-                      <p className="text-[11px] text-muted-foreground">{eng.total} visits · {eng.completed} done · {eng.pending} pending</p>
-                    </div>
-                  </div>
-                  <Badge variant="outline" className="text-[10px]">
-                    {eng.total > 0 ? Math.round((eng.completed / eng.total) * 100) : 0}% completion
-                  </Badge>
-                </div>
-                <div className="space-y-1">
-                  {filteredVisits.filter(v => v.assigned_user_id === eng.id).slice(0, 5).map(v => (
-                    <div key={v.id} className="flex items-center justify-between py-1.5 px-2 rounded bg-muted/30 text-xs">
-                      <div className="flex items-center gap-2">
-                        {statusBadge(v.status)}
-                        <span>{v.visit_title || v.client_name || 'Visit'}</span>
-                        <span className="text-muted-foreground">{format(new Date(v.visit_date), 'MMM dd')}</span>
-                      </div>
-                      {renderActions(v)}
-                    </div>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-[130px] h-8 text-xs"><Filter className="h-3 w-3 mr-1" /><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  {Object.entries(STATUS_CONFIG).map(([k, v]) => (
+                    <SelectItem key={k} value={k}>{v.label}</SelectItem>
                   ))}
+                </SelectContent>
+              </Select>
+
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger className="w-[130px] h-8 text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Types</SelectItem>
+                  {VISIT_TYPES.map(t => (
+                    <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" onClick={() => setShowRecurring(true)}>
+                <RefreshCw className="h-4 w-4 mr-1" /> AMC Recurring
+              </Button>
+              <Button size="sm" onClick={() => setShowCreate(true)}>
+                <Plus className="h-4 w-4 mr-1" /> Schedule Visit
+              </Button>
+            </div>
+          </div>
+
+          {/* List View */}
+          {view === 'list' && (
+            <Card>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="text-xs">Title</TableHead>
+                      <TableHead className="text-xs">Client</TableHead>
+                      <TableHead className="text-xs">Type</TableHead>
+                      <TableHead className="text-xs">Priority</TableHead>
+                      <TableHead className="text-xs">Engineer</TableHead>
+                      <TableHead className="text-xs">Date</TableHead>
+                      <TableHead className="text-xs">Status</TableHead>
+                      <TableHead className="text-xs text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredVisits.map(v => (
+                      <TableRow key={v.id} className="cursor-pointer hover:bg-muted/30" onClick={() => setShowDetail(v)}>
+                        <TableCell className="text-xs font-medium">
+                          <div className="flex items-center gap-1.5">
+                            {v.visit_title || 'Untitled Visit'}
+                            {v.amc_contract_id && (
+                              <Badge variant="secondary" className="text-[9px] px-1.5 py-0">AMC</Badge>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-xs">{v.client_name || '—'}</TableCell>
+                        <TableCell>{typeBadge(v.visit_type)}</TableCell>
+                        <TableCell>{priorityBadge(v.priority)}</TableCell>
+                        <TableCell className="text-xs">{v.engineer_name || 'Unassigned'}</TableCell>
+                        <TableCell className="text-xs">
+                          {format(new Date(v.visit_date), 'MMM dd, yyyy')}
+                          {v.scheduled_time && <span className="text-muted-foreground ml-1">{v.scheduled_time}</span>}
+                        </TableCell>
+                        <TableCell>{statusBadge(v.status)}</TableCell>
+                        <TableCell className="text-right" onClick={e => e.stopPropagation()}>{renderActions(v)}</TableCell>
+                      </TableRow>
+                    ))}
+                    {filteredVisits.length === 0 && (
+                      <TableRow><TableCell colSpan={8} className="text-center text-sm text-muted-foreground py-8">No visits found</TableCell></TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Calendar View */}
+          {view === 'calendar' && (
+            <Card>
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setCalendarMonth(m => subMonths(m, 1))}>
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  <CardTitle className="text-sm">{format(calendarMonth, 'MMMM yyyy')}</CardTitle>
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setCalendarMonth(m => addMonths(m, 1))}>
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-7 gap-px bg-border rounded-lg overflow-hidden">
+                  {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
+                    <div key={d} className="bg-muted p-2 text-center text-[11px] font-medium text-muted-foreground">{d}</div>
+                  ))}
+                  {Array.from({ length: calendarDays[0]?.getDay() || 0 }).map((_, i) => (
+                    <div key={`pad-${i}`} className="bg-background p-2 min-h-[80px]" />
+                  ))}
+                  {calendarDays.map(day => {
+                    const key = format(day, 'yyyy-MM-dd');
+                    const dayVisits = visitsByDate.get(key) || [];
+                    return (
+                      <div key={key} className={cn(
+                        'bg-background p-1.5 min-h-[80px] border-t',
+                        isToday(day) && 'bg-primary/5',
+                      )}>
+                        <div className={cn(
+                          'text-[11px] mb-1',
+                          isToday(day) ? 'font-bold text-primary' : 'text-muted-foreground',
+                        )}>
+                          {format(day, 'd')}
+                        </div>
+                        <div className="space-y-0.5">
+                          {dayVisits.slice(0, 3).map(v => (
+                            <div key={v.id} className="text-[9px] px-1 py-0.5 rounded bg-primary/10 text-primary truncate cursor-pointer hover:bg-primary/20"
+                              onClick={() => setShowDetail(v)}>
+                              {v.scheduled_time && <span className="font-medium">{v.scheduled_time} </span>}
+                              {v.client_name || v.visit_title || 'Visit'}
+                            </div>
+                          ))}
+                          {dayVisits.length > 3 && (
+                            <div className="text-[9px] text-muted-foreground px-1">+{dayVisits.length - 3} more</div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>
-          ))}
-        </div>
-      )}
+          )}
+
+          {/* Engineer View */}
+          {view === 'engineer' && (
+            <div className="space-y-3">
+              {engineerWorkload.length === 0 && (
+                <p className="text-center text-sm text-muted-foreground py-8">No engineers with assigned visits</p>
+              )}
+              {engineerWorkload.map(eng => (
+                <Card key={eng.id}>
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
+                          {eng.name.charAt(0)}
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium">{eng.name}</p>
+                          <p className="text-[11px] text-muted-foreground">{eng.total} visits · {eng.completed} done · {eng.pending} pending</p>
+                        </div>
+                      </div>
+                      <Badge variant="outline" className="text-[10px]">
+                        {eng.total > 0 ? Math.round((eng.completed / eng.total) * 100) : 0}% completion
+                      </Badge>
+                    </div>
+                    <div className="space-y-1">
+                      {filteredVisits.filter(v => v.assigned_user_id === eng.id).slice(0, 5).map(v => (
+                        <div key={v.id} className="flex items-center justify-between py-1.5 px-2 rounded bg-muted/30 text-xs">
+                          <div className="flex items-center gap-2">
+                            {statusBadge(v.status)}
+                            <span>{v.visit_title || v.client_name || 'Visit'}</span>
+                            <span className="text-muted-foreground">{format(new Date(v.visit_date), 'MMM dd')}</span>
+                          </div>
+                          {renderActions(v)}
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        {/* ===== AMC DASHBOARD TAB ===== */}
+        <TabsContent value="amc-dashboard" className="space-y-4">
+          {/* AMC Summary Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[
+              { label: 'Active AMC Contracts', value: amcContracts.filter((a: any) => a.status === 'active').length, icon: <FileText className="h-4 w-4 text-primary" /> },
+              { label: 'Total AMC Visits', value: stats.amcVisits, icon: <CalendarIcon className="h-4 w-4 text-primary" /> },
+              { label: 'Completed AMC Visits', value: visits.filter(v => v.amc_contract_id && v.status === 'completed').length, icon: <CheckCircle className="h-4 w-4 text-green-500" /> },
+              { label: 'Overdue AMC Visits', value: visits.filter(v => v.amc_contract_id && ['scheduled', 'assigned'].includes(v.status) && isBefore(new Date(v.visit_date), new Date()) && !isToday(new Date(v.visit_date))).length, icon: <AlertTriangle className="h-4 w-4 text-red-500" /> },
+            ].map(s => (
+              <Card key={s.label}>
+                <CardContent className="p-3 flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-muted">{s.icon}</div>
+                  <div>
+                    <p className="text-2xl font-bold">{s.value}</p>
+                    <p className="text-[11px] text-muted-foreground">{s.label}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* AMC Contract-wise visit tracking */}
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold">Contract-wise Visit Tracking</h3>
+            <Button size="sm" variant="outline" onClick={() => setShowRecurring(true)}>
+              <RefreshCw className="h-4 w-4 mr-1" /> Generate Visits
+            </Button>
+          </div>
+
+          {amcStats.length === 0 ? (
+            <Card>
+              <CardContent className="py-12 text-center text-sm text-muted-foreground">
+                No AMC contracts found. Create AMC contracts to track visits.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-3">
+              {amcStats.map((amc: any) => (
+                <Card key={amc.id}>
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-semibold">{amc.contract_number}</p>
+                          <Badge variant={amc.status === 'active' ? 'default' : 'secondary'} className="text-[10px]">{amc.status}</Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {amc.client_name || 'Unknown Client'} · {amc.title}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {amc.start_date ? format(new Date(amc.start_date), 'MMM dd, yyyy') : '—'} → {amc.end_date ? format(new Date(amc.end_date), 'MMM dd, yyyy') : '—'}
+                          {amc.visit_frequency && <span className="ml-2">· {amc.visit_frequency} visits</span>}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <div className="flex items-center gap-1">
+                          <TrendingUp className="h-3 w-3 text-muted-foreground" />
+                          <span className={cn(
+                            'text-lg font-bold',
+                            amc.visitStats.compliance >= 80 ? 'text-green-600' :
+                            amc.visitStats.compliance >= 50 ? 'text-yellow-600' : 'text-red-600'
+                          )}>{amc.visitStats.compliance}%</span>
+                        </div>
+                        <p className="text-[10px] text-muted-foreground">SLA Compliance</p>
+                      </div>
+                    </div>
+
+                    {/* Progress bar */}
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between text-[11px]">
+                        <span className="text-muted-foreground">Visit Progress</span>
+                        <span className="font-medium">{amc.visitStats.completed} / {amc.visitStats.total}</span>
+                      </div>
+                      <Progress value={amc.visitStats.total > 0 ? (amc.visitStats.completed / amc.visitStats.total) * 100 : 0} className="h-2" />
+                    </div>
+
+                    {/* Mini stats */}
+                    <div className="flex gap-4 mt-3 text-[11px]">
+                      <span className="flex items-center gap-1">
+                        <div className="h-2 w-2 rounded-full bg-green-500" />
+                        Completed: <strong>{amc.visitStats.completed}</strong>
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <div className="h-2 w-2 rounded-full bg-yellow-500" />
+                        Pending: <strong>{amc.visitStats.pending}</strong>
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <div className="h-2 w-2 rounded-full bg-red-500" />
+                        Overdue: <strong>{amc.visitStats.overdue}</strong>
+                      </span>
+                    </div>
+
+                    {/* Recent visits */}
+                    {amc.visitStats.total > 0 && (
+                      <div className="mt-3 pt-3 border-t space-y-1">
+                        <p className="text-[11px] font-medium text-muted-foreground mb-1">Recent Visits</p>
+                        {visits
+                          .filter(v => v.amc_contract_id === amc.id)
+                          .slice(0, 3)
+                          .map(v => (
+                            <div key={v.id} className="flex items-center justify-between py-1 px-2 rounded bg-muted/30 text-[11px]">
+                              <div className="flex items-center gap-2">
+                                {statusBadge(v.status)}
+                                <span>{v.engineer_name || 'Unassigned'}</span>
+                                <span className="text-muted-foreground">{format(new Date(v.visit_date), 'MMM dd')}</span>
+                              </div>
+                              <div className="flex gap-1">
+                                {v.status === 'completed' && (
+                                  <Button variant="ghost" size="sm" className="h-6 text-[10px] gap-1" onClick={() => handleDownloadReport(v)}>
+                                    <Download className="h-2.5 w-2.5" /> Report
+                                  </Button>
+                                )}
+                                <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setShowDetail(v)}>
+                                  <Eye className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
 
       {/* Create Visit Dialog */}
       <Dialog open={showCreate} onOpenChange={setShowCreate}>
@@ -744,7 +951,7 @@ const ITVisitsTab: React.FC = () => {
                   <Label>AMC Contract (optional)</Label>
                   <Select value={form.amc_contract_id} onValueChange={v => setForm(f => ({ ...f, amc_contract_id: v }))}>
                     <SelectTrigger><SelectValue placeholder="Link to AMC" /></SelectTrigger>
-                    <SelectContent>{amcContracts.map(a => <SelectItem key={a.id} value={a.id}>{a.contract_number}</SelectItem>)}</SelectContent>
+                    <SelectContent>{amcContracts.map((a: any) => <SelectItem key={a.id} value={a.id}>{a.contract_number}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               </div>
@@ -813,6 +1020,9 @@ const ITVisitsTab: React.FC = () => {
                 <DialogTitle className="flex items-center gap-2">
                   {showDetail.visit_title || 'Visit Details'}
                   {statusBadge(showDetail.status)}
+                  {showDetail.amc_contract_id && (
+                    <Badge variant="secondary" className="text-[9px]">AMC</Badge>
+                  )}
                 </DialogTitle>
               </DialogHeader>
               <div className="space-y-3">
@@ -826,6 +1036,7 @@ const ITVisitsTab: React.FC = () => {
                   {showDetail.expected_duration && <div><span className="text-muted-foreground">Duration:</span> {showDetail.expected_duration}</div>}
                   {showDetail.deal_title && <div><span className="text-muted-foreground">Deal:</span> {showDetail.deal_title}</div>}
                   {showDetail.amc_title && <div><span className="text-muted-foreground">AMC:</span> {showDetail.amc_title}</div>}
+                  {showDetail.assigned_by_name && <div><span className="text-muted-foreground">Assigned By:</span> {showDetail.assigned_by_name}</div>}
                 </div>
 
                 {showDetail.location && (
@@ -891,7 +1102,7 @@ const ITVisitsTab: React.FC = () => {
                 )}
 
                 {/* Actions */}
-                <div className="flex gap-2 pt-2 border-t">
+                <div className="flex gap-2 pt-2 border-t flex-wrap">
                   {renderActions(showDetail)}
                   {showDetail.status !== 'completed' && showDetail.status !== 'cancelled' && (
                     <Button variant="outline" size="sm" className="h-7 text-xs"
@@ -960,7 +1171,7 @@ const ITVisitsTab: React.FC = () => {
               <Label>AMC Contract *</Label>
               <Select value={recurringForm.amc_contract_id} onValueChange={v => setRecurringForm(f => ({ ...f, amc_contract_id: v }))}>
                 <SelectTrigger><SelectValue placeholder="Select AMC contract" /></SelectTrigger>
-                <SelectContent>{amcContracts.map(a => <SelectItem key={a.id} value={a.id}>{a.contract_number}</SelectItem>)}</SelectContent>
+                <SelectContent>{amcContracts.map((a: any) => <SelectItem key={a.id} value={a.id}>{a.contract_number} - {a.client_name || a.title}</SelectItem>)}</SelectContent>
               </Select>
             </div>
 
@@ -986,7 +1197,6 @@ const ITVisitsTab: React.FC = () => {
               </Select>
             </div>
 
-            {/* AMC visit summary for selected contract */}
             {recurringForm.amc_contract_id && (() => {
               const amcVisits = visits.filter(v => v.amc_contract_id === recurringForm.amc_contract_id);
               const completed = amcVisits.filter(v => v.status === 'completed').length;
