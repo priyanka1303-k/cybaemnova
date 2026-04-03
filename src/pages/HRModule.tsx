@@ -791,12 +791,8 @@ const InterviewRow: React.FC<{ interview: HRInterview; onUpdate: (id: string, va
   );
 };
 
-/* Old OffersTab and OnboardingTab removed - now using OfferLetterManager and EnhancedOnboardingModule */
 
 
-  return (
-    <div className="space-y-4 mt-4">
-      <h3 className="font-semibold text-sm text-foreground">Offer Management</h3>
       {offerCandidates.length === 0 ? (
         <Card><CardContent className="py-12 text-center text-muted-foreground">No candidates at offer stage.</CardContent></Card>
       ) : (
