@@ -130,7 +130,9 @@ const ITOperations: React.FC = () => {
   });
   const { data: assets } = useAssets();
 
-  const [tab, setTab] = useState('devices');
+  const [searchParams] = useSearchParams();
+  const initialTab = searchParams.get('tab') || 'devices';
+  const [tab, setTab] = useState(initialTab);
   const [showAddDevice, setShowAddDevice] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<MonitoredDevice | null>(null);
   const [editDevice, setEditDevice] = useState<MonitoredDevice | null>(null);
