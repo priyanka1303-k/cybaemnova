@@ -16,9 +16,12 @@ export interface PipelineStage {
 export const PIPELINE_STAGES: PipelineStage[] = [
   { id: 'applied', label: 'Applied', statuses: ['application_received'], color: 'border-t-blue-500' },
   { id: 'screening', label: 'Screening', statuses: ['resume_screening', 'candidate_sourcing'], color: 'border-t-purple-500' },
-  { id: 'interview', label: 'Interview', statuses: ['interview_scheduled', 'interview_completed', 'technical_round', 'hr_round'], color: 'border-t-amber-500' },
+  { id: 'interview', label: 'Interview', statuses: ['interview_scheduled', 'interview_completed'], color: 'border-t-amber-500' },
+  { id: 'technical', label: 'Technical Round', statuses: ['technical_round'], color: 'border-t-violet-500' },
+  { id: 'hr_round', label: 'HR Round', statuses: ['hr_round'], color: 'border-t-pink-500' },
   { id: 'offer', label: 'Offer', statuses: ['candidate_selected', 'offer_sent'], color: 'border-t-indigo-500' },
   { id: 'hired', label: 'Hired', statuses: ['offer_accepted', 'onboarding_in_progress', 'onboarding_completed'], color: 'border-t-green-500' },
+  { id: 'rejected', label: 'Rejected', statuses: ['rejected'], color: 'border-t-red-500' },
 ];
 
 // Map stage id to the first status in that stage (used when dragging)
@@ -26,8 +29,11 @@ const stageToStatus: Record<string, HRStatus> = {
   applied: 'application_received',
   screening: 'resume_screening',
   interview: 'interview_scheduled',
+  technical: 'technical_round',
+  hr_round: 'hr_round',
   offer: 'candidate_selected',
   hired: 'offer_accepted',
+  rejected: 'rejected',
 };
 
 interface Props {
@@ -64,7 +70,7 @@ const CandidatePipelineKanban: React.FC<Props> = ({ candidates, onStatusChange, 
 
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-3 min-h-[55vh]">
+      <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-8 gap-2 min-h-[55vh]">
         {PIPELINE_STAGES.map(stage => {
           const items = getStageCandidates(stage);
           return (

@@ -2,10 +2,12 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import HRActivitiesTab from '@/components/hr/HRActivitiesTab';
+import HRReportingTab from '@/components/hr/HRReportingTab';
 import CandidatePipelineKanban from '@/components/hr/CandidatePipelineKanban';
 import CandidateDetailSheet from '@/components/hr/CandidateDetailSheet';
 import JobOpeningsTable from '@/components/hr/JobOpeningsTable';
 import CandidatesTable from '@/components/hr/CandidatesTable';
+import ResumeUploadParser from '@/components/hr/ResumeUploadParser';
 import { JobOpeningAssignedUsers } from '@/components/hr/JobOpeningAssignedUsers';
 import { useMyJobAssignments } from '@/hooks/useJobOpeningAssignments';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -39,6 +41,7 @@ const routeToTab: Record<string, string> = {
   '/hr': 'dashboard', '/hr/openings': 'openings', '/hr/candidates': 'candidates',
   '/hr/interviews': 'interviews', '/hr/offers': 'offers', '/hr/onboarding': 'onboarding',
   '/hr/employees': 'employees', '/hr/pipeline': 'pipeline', '/hr/activities': 'activities',
+  '/hr/reports': 'reports',
 };
 const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).map(([k, v]) => [v, k]));
 
@@ -78,6 +81,7 @@ const HRModule: React.FC = () => {
               <TabsTrigger value="employees" className="text-xs px-3">Employees</TabsTrigger>
               <TabsTrigger value="activities" className="text-xs px-3">HR Tasks</TabsTrigger>
               <TabsTrigger value="pipeline" className="text-xs px-3">Pipeline</TabsTrigger>
+              <TabsTrigger value="reports" className="text-xs px-3">Reports</TabsTrigger>
             </TabsList>
           </div>
           <TabsContent value="dashboard"><HRDashboard /></TabsContent>
@@ -89,6 +93,7 @@ const HRModule: React.FC = () => {
           <TabsContent value="employees"><EmployeesTab /></TabsContent>
           <TabsContent value="activities"><HRActivitiesTab /></TabsContent>
           <TabsContent value="pipeline"><PipelineTab /></TabsContent>
+          <TabsContent value="reports"><HRReportingTab /></TabsContent>
         </Tabs>
       </div>
     </MainLayout>
@@ -353,6 +358,7 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
   const [editing, setEditing] = useState(false);
   const [importCandOpen, setImportCandOpen] = useState(false);
   const [exportCandOpen, setExportCandOpen] = useState(false);
+  const [resumeUploadOpen, setResumeUploadOpen] = useState(false);
   const [form, setForm] = useState({ full_name: '', email: '', phone: '', present_company: '', present_role: '', source: 'direct', expected_salary: '' });
 
   // Edit form state
@@ -541,9 +547,12 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
           </div>
         )}
 
-        <div className="mt-5 flex items-center justify-between">
+        <div className="mt-5 flex items-center justify-between flex-wrap gap-2">
           <h4 className="font-semibold text-sm">Candidates ({candidates.length})</h4>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Button size="sm" variant="outline" onClick={() => setResumeUploadOpen(true)}>
+              <FileText className="w-3 h-3 mr-1" />Upload Resume / LinkedIn
+            </Button>
             <Button size="sm" variant="outline" onClick={() => setImportCandOpen(true)}>
               <Upload className="w-3 h-3 mr-1" />Import
             </Button>
@@ -556,6 +565,12 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
           </div>
         </div>
 
+        <ResumeUploadParser
+          open={resumeUploadOpen}
+          onOpenChange={setResumeUploadOpen}
+          jobOpeningId={opening.id}
+          jobTitle={opening.title}
+        />
         <CandidateImportDialog
           open={importCandOpen}
           onOpenChange={setImportCandOpen}
