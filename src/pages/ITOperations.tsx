@@ -432,17 +432,19 @@ const ITOperations: React.FC = () => {
         </div>
 
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="flex-wrap h-auto gap-1">
-            <TabsTrigger value="devices" className="text-xs"><Monitor className="w-3 h-3 mr-1" />Devices</TabsTrigger>
-            <TabsTrigger value="agent-setup" className="text-xs"><Terminal className="w-3 h-3 mr-1" />Agent Setup</TabsTrigger>
-            <TabsTrigger value="discovery" className="text-xs"><Search className="w-3 h-3 mr-1" />Discovery</TabsTrigger>
-            <TabsTrigger value="tickets" className="text-xs"><Ticket className="w-3 h-3 mr-1" />Tickets{openTickets.length > 0 && <Badge variant="secondary" className="ml-1 text-[9px] h-4 px-1">{openTickets.length}</Badge>}</TabsTrigger>
-            <TabsTrigger value="servers" className="text-xs"><Server className="w-3 h-3 mr-1" />Servers</TabsTrigger>
-            <TabsTrigger value="backups" className="text-xs"><HardDrive className="w-3 h-3 mr-1" />Backups</TabsTrigger>
-            <TabsTrigger value="network" className="text-xs"><Wifi className="w-3 h-3 mr-1" />Network</TabsTrigger>
-            <TabsTrigger value="alerts" className="text-xs"><Bell className="w-3 h-3 mr-1" />Alerts{activeAlerts.length > 0 && <Badge variant="destructive" className="ml-1 text-[9px] h-4 px-1">{activeAlerts.length}</Badge>}</TabsTrigger>
-            <TabsTrigger value="visits" className="text-xs"><MapPin className="w-3 h-3 mr-1" />Visits</TabsTrigger>
-          </TabsList>
+          <div className="overflow-x-auto -mx-1 px-1">
+            <TabsList className="inline-flex h-auto gap-1 w-max">
+              <TabsTrigger value="devices" className="text-xs"><Monitor className="w-3 h-3 mr-1" />Devices</TabsTrigger>
+              <TabsTrigger value="agent-setup" className="text-xs"><Terminal className="w-3 h-3 mr-1" />Agent Setup</TabsTrigger>
+              <TabsTrigger value="discovery" className="text-xs"><Search className="w-3 h-3 mr-1" />Discovery</TabsTrigger>
+              <TabsTrigger value="tickets" className="text-xs"><Ticket className="w-3 h-3 mr-1" />Tickets{openTickets.length > 0 && <Badge variant="secondary" className="ml-1 text-[9px] h-4 px-1">{openTickets.length}</Badge>}</TabsTrigger>
+              <TabsTrigger value="servers" className="text-xs"><Server className="w-3 h-3 mr-1" />Servers</TabsTrigger>
+              <TabsTrigger value="backups" className="text-xs"><HardDrive className="w-3 h-3 mr-1" />Backups</TabsTrigger>
+              <TabsTrigger value="network" className="text-xs"><Wifi className="w-3 h-3 mr-1" />Network</TabsTrigger>
+              <TabsTrigger value="alerts" className="text-xs"><Bell className="w-3 h-3 mr-1" />Alerts{activeAlerts.length > 0 && <Badge variant="destructive" className="ml-1 text-[9px] h-4 px-1">{activeAlerts.length}</Badge>}</TabsTrigger>
+              <TabsTrigger value="visits" className="text-xs"><MapPin className="w-3 h-3 mr-1" />Visits</TabsTrigger>
+            </TabsList>
+          </div>
 
           {/* Devices Tab */}
           <TabsContent value="devices">
