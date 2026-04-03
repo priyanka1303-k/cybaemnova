@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import AgentSetupPanel from '@/components/it-operations/AgentSetupPanel';
 import RemoteCommandPanel from '@/components/it-operations/RemoteCommandPanel';
+import ITVisitsTab from '@/components/it-operations/ITVisitsTab';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -28,7 +29,7 @@ import {
   Server, HardDrive, Shield, Wifi, Bell, AlertTriangle, CheckCircle, XCircle,
   Activity, Cpu, MemoryStick, Database, Clock, Eye, Check, Plus, Monitor,
   Settings, Copy, Loader2, ArrowLeft, Terminal, Laptop, Router, Search,
-  Ticket, Timer, Zap, Radio, Network
+  Ticket, Timer, Zap, Radio, Network, MapPin
 } from 'lucide-react';
 import { format, differenceInMinutes } from 'date-fns';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -440,6 +441,7 @@ const ITOperations: React.FC = () => {
             <TabsTrigger value="backups" className="text-xs"><HardDrive className="w-3 h-3 mr-1" />Backups</TabsTrigger>
             <TabsTrigger value="network" className="text-xs"><Wifi className="w-3 h-3 mr-1" />Network</TabsTrigger>
             <TabsTrigger value="alerts" className="text-xs"><Bell className="w-3 h-3 mr-1" />Alerts{activeAlerts.length > 0 && <Badge variant="destructive" className="ml-1 text-[9px] h-4 px-1">{activeAlerts.length}</Badge>}</TabsTrigger>
+            <TabsTrigger value="visits" className="text-xs"><MapPin className="w-3 h-3 mr-1" />Visits</TabsTrigger>
           </TabsList>
 
           {/* Devices Tab */}
@@ -848,6 +850,10 @@ const ITOperations: React.FC = () => {
                 </TableBody>
               </Table>
             </CardContent></Card>
+          </TabsContent>
+
+          <TabsContent value="visits">
+            <ITVisitsTab />
           </TabsContent>
         </Tabs>
 
