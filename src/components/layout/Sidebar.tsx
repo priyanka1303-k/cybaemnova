@@ -8,7 +8,7 @@ import {
   FolderOpen, Headphones, Brain, Zap, CreditCard, FolderKanban, Timer,
   ChevronDown, ChevronRight, Menu, X, Shield, Megaphone, UserPlus, Briefcase, ClipboardCheck, Contact,
   ShoppingCart, Package, Store, Workflow, Bell, PieChart, Server, Wifi, HardDrive, Activity, QrCode,
-  Layers, Cog, CalendarDays as CalendarIcon, type LucideIcon
+  Layers, Cog, CalendarDays as CalendarIcon, CalendarCheck, type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUnifiedAccess } from '@/hooks/useUnifiedAccess';
@@ -115,6 +115,7 @@ const navGroups: NavGroup[] = [
       { path: '/assets', label: 'Assets', icon: Package, moduleKey: 'it_assets' },
       { path: '/amc', label: 'AMC Contracts', icon: FileText, moduleKey: 'it_assets' },
       { path: '/it-operations', label: 'Monitoring', icon: Server, moduleKey: 'it_assets' },
+      { path: '/it-operations?tab=visits', label: 'Visits', icon: CalendarCheck, moduleKey: 'it_assets' },
     ],
   },
   {
