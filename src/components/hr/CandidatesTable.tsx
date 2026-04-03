@@ -287,6 +287,11 @@ const CandidatesTable: React.FC = () => {
           onClose={() => setSelectedCandidate(null)}
         />
       )}
+
+      <CandidateExportDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+      />
     </div>
   );
 };
