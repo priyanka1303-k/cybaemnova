@@ -11894,6 +11894,8 @@ export type Database = {
           joining_date: string | null
           notice_period_days: number | null
           phone: string | null
+          profile_id: string | null
+          reporting_manager: string | null
           reporting_manager_id: string | null
           salary: number | null
           tenant_id: string
@@ -11917,6 +11919,8 @@ export type Database = {
           joining_date?: string | null
           notice_period_days?: number | null
           phone?: string | null
+          profile_id?: string | null
+          reporting_manager?: string | null
           reporting_manager_id?: string | null
           salary?: number | null
           tenant_id: string
@@ -11940,6 +11944,8 @@ export type Database = {
           joining_date?: string | null
           notice_period_days?: number | null
           phone?: string | null
+          profile_id?: string | null
+          reporting_manager?: string | null
           reporting_manager_id?: string | null
           salary?: number | null
           tenant_id?: string
@@ -11968,6 +11974,20 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "hr_employees_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "hr_employees_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "hr_employees_reporting_manager_id_fkey"
             columns: ["reporting_manager_id"]
             isOneToOne: false
@@ -11979,6 +11999,97 @@ export type Database = {
             columns: ["reporting_manager_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_interview_feedback: {
+        Row: {
+          candidate_id: string
+          comments: string | null
+          communication: number | null
+          created_at: string
+          culture_fit: number | null
+          id: string
+          interview_date: string | null
+          interview_id: string | null
+          interviewer_id: string | null
+          interviewer_name: string
+          job_opening_id: string | null
+          overall_rating: number | null
+          problem_solving: number | null
+          recommendation: string
+          round_type: string
+          strengths: string | null
+          technical_skills: number | null
+          tenant_id: string
+          updated_at: string
+          weaknesses: string | null
+        }
+        Insert: {
+          candidate_id: string
+          comments?: string | null
+          communication?: number | null
+          created_at?: string
+          culture_fit?: number | null
+          id?: string
+          interview_date?: string | null
+          interview_id?: string | null
+          interviewer_id?: string | null
+          interviewer_name: string
+          job_opening_id?: string | null
+          overall_rating?: number | null
+          problem_solving?: number | null
+          recommendation?: string
+          round_type?: string
+          strengths?: string | null
+          technical_skills?: number | null
+          tenant_id: string
+          updated_at?: string
+          weaknesses?: string | null
+        }
+        Update: {
+          candidate_id?: string
+          comments?: string | null
+          communication?: number | null
+          created_at?: string
+          culture_fit?: number | null
+          id?: string
+          interview_date?: string | null
+          interview_id?: string | null
+          interviewer_id?: string | null
+          interviewer_name?: string
+          job_opening_id?: string | null
+          overall_rating?: number | null
+          problem_solving?: number | null
+          recommendation?: string
+          round_type?: string
+          strengths?: string | null
+          technical_skills?: number | null
+          tenant_id?: string
+          updated_at?: string
+          weaknesses?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_interview_feedback_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "hr_candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_interview_feedback_interview_id_fkey"
+            columns: ["interview_id"]
+            isOneToOne: false
+            referencedRelation: "hr_interviews"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_interview_feedback_job_opening_id_fkey"
+            columns: ["job_opening_id"]
+            isOneToOne: false
+            referencedRelation: "job_openings"
             referencedColumns: ["id"]
           },
         ]
@@ -12077,8 +12188,199 @@ export type Database = {
           },
         ]
       }
+      hr_offer_letters: {
+        Row: {
+          accepted_at: string | null
+          candidate_id: string
+          candidate_name: string
+          created_at: string
+          created_by: string | null
+          department: string | null
+          id: string
+          job_opening_id: string | null
+          job_title: string
+          joining_date: string | null
+          letter_content: string | null
+          letter_pdf_url: string | null
+          location: string | null
+          rejected_at: string | null
+          rejection_reason: string | null
+          reporting_manager: string | null
+          salary_ctc: number | null
+          sent_at: string | null
+          status: string
+          template_id: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          candidate_id: string
+          candidate_name: string
+          created_at?: string
+          created_by?: string | null
+          department?: string | null
+          id?: string
+          job_opening_id?: string | null
+          job_title: string
+          joining_date?: string | null
+          letter_content?: string | null
+          letter_pdf_url?: string | null
+          location?: string | null
+          rejected_at?: string | null
+          rejection_reason?: string | null
+          reporting_manager?: string | null
+          salary_ctc?: number | null
+          sent_at?: string | null
+          status?: string
+          template_id?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          candidate_id?: string
+          candidate_name?: string
+          created_at?: string
+          created_by?: string | null
+          department?: string | null
+          id?: string
+          job_opening_id?: string | null
+          job_title?: string
+          joining_date?: string | null
+          letter_content?: string | null
+          letter_pdf_url?: string | null
+          location?: string | null
+          rejected_at?: string | null
+          rejection_reason?: string | null
+          reporting_manager?: string | null
+          salary_ctc?: number | null
+          sent_at?: string | null
+          status?: string
+          template_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_offer_letters_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "hr_candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_offer_letters_job_opening_id_fkey"
+            columns: ["job_opening_id"]
+            isOneToOne: false
+            referencedRelation: "job_openings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_offer_letters_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "hr_offer_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_offer_templates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          is_default: boolean | null
+          template_content: string
+          template_name: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_default?: boolean | null
+          template_content: string
+          template_name: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_default?: boolean | null
+          template_content?: string
+          template_name?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      hr_onboarding_documents: {
+        Row: {
+          candidate_id: string
+          created_at: string
+          document_name: string
+          document_type: string
+          employee_id: string | null
+          file_url: string | null
+          id: string
+          is_verified: boolean | null
+          tenant_id: string
+          updated_at: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          candidate_id: string
+          created_at?: string
+          document_name: string
+          document_type: string
+          employee_id?: string | null
+          file_url?: string | null
+          id?: string
+          is_verified?: boolean | null
+          tenant_id: string
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          candidate_id?: string
+          created_at?: string
+          document_name?: string
+          document_type?: string
+          employee_id?: string | null
+          file_url?: string | null
+          id?: string
+          is_verified?: boolean | null
+          tenant_id?: string
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_onboarding_documents_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "hr_candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_onboarding_documents_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "hr_employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hr_onboarding_tasks: {
         Row: {
+          assigned_to: string | null
           candidate_id: string
           completed_at: string | null
           completed_by: string | null
@@ -12086,10 +12388,13 @@ export type Database = {
           due_date: string | null
           id: string
           is_completed: boolean
+          notes: string | null
+          priority: string | null
           task_name: string
           tenant_id: string
         }
         Insert: {
+          assigned_to?: string | null
           candidate_id: string
           completed_at?: string | null
           completed_by?: string | null
@@ -12097,10 +12402,13 @@ export type Database = {
           due_date?: string | null
           id?: string
           is_completed?: boolean
+          notes?: string | null
+          priority?: string | null
           task_name: string
           tenant_id: string
         }
         Update: {
+          assigned_to?: string | null
           candidate_id?: string
           completed_at?: string | null
           completed_by?: string | null
@@ -12108,6 +12416,8 @@ export type Database = {
           due_date?: string | null
           id?: string
           is_completed?: boolean
+          notes?: string | null
+          priority?: string | null
           task_name?: string
           tenant_id?: string
         }
