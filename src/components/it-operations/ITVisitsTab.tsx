@@ -421,12 +421,22 @@ const ITVisitsTab: React.FC = () => {
     setRecurringLoading(false);
   };
 
+  // Fetch tenant branding for PDF
+  const { data: tenantBranding } = useQuery({
+    queryKey: ['tenant-branding-visits', tenant?.id],
+    queryFn: async () => {
+      const { data } = await supabase.from('tenants').select('logo_url').eq('id', tenant!.id).single();
+      return data;
+    },
+    enabled: !!tenant,
+  });
+
   // Download Service Report PDF
   const handleDownloadReport = (visit: FieldServiceVisit) => {
     downloadServiceReportPdf({
       visit,
       companyName: tenant?.name || 'Company',
-      companyLogo: tenant?.logo_url || undefined,
+      companyLogo: tenantBranding?.logo_url || undefined,
       brandColor: '#1e40af',
     });
   };
