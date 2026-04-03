@@ -171,6 +171,14 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
     }
   });
 
+  // Pagination
+  const totalPages = Math.ceil(sortedProspects.length / pageSize);
+  const safePage = Math.min(page, totalPages || 1);
+  const paginatedProspects = sortedProspects.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  // Reset page when data changes
+  React.useEffect(() => { setPage(1); }, [prospects.length, sortField, sortDir, pageSize]);
+
   const toggleSort = (field: SortField) => {
     if (sortField === field) {
       setSortDir(d => d === 'asc' ? 'desc' : 'asc');
