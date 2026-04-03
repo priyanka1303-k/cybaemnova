@@ -10735,57 +10735,131 @@ export type Database = {
       }
       field_service_visits: {
         Row: {
+          amc_contract_id: string | null
+          asset_id: string | null
+          assigned_by: string | null
           assigned_user_id: string | null
+          check_in_lat: number | null
+          check_in_lng: number | null
           check_in_time: string | null
+          check_out_lat: number | null
+          check_out_lng: number | null
           check_out_time: string | null
+          client_feedback: string | null
           client_id: string | null
           created_at: string
+          created_by: string | null
           customer_signature: boolean | null
+          deal_id: string | null
+          distance_km: number | null
+          expected_duration: string | null
           id: string
+          instructions: string | null
+          issue_resolved: boolean | null
           location: string | null
+          parts_used: string | null
+          priority: string | null
+          problem_description: string | null
           report_notes: string | null
           scheduled_time: string | null
           status: string
           tenant_id: string
           updated_at: string
           visit_date: string
+          visit_title: string | null
+          visit_type: string | null
+          work_done_summary: string | null
           work_order_id: string | null
         }
         Insert: {
+          amc_contract_id?: string | null
+          asset_id?: string | null
+          assigned_by?: string | null
           assigned_user_id?: string | null
+          check_in_lat?: number | null
+          check_in_lng?: number | null
           check_in_time?: string | null
+          check_out_lat?: number | null
+          check_out_lng?: number | null
           check_out_time?: string | null
+          client_feedback?: string | null
           client_id?: string | null
           created_at?: string
+          created_by?: string | null
           customer_signature?: boolean | null
+          deal_id?: string | null
+          distance_km?: number | null
+          expected_duration?: string | null
           id?: string
+          instructions?: string | null
+          issue_resolved?: boolean | null
           location?: string | null
+          parts_used?: string | null
+          priority?: string | null
+          problem_description?: string | null
           report_notes?: string | null
           scheduled_time?: string | null
           status?: string
           tenant_id: string
           updated_at?: string
           visit_date: string
+          visit_title?: string | null
+          visit_type?: string | null
+          work_done_summary?: string | null
           work_order_id?: string | null
         }
         Update: {
+          amc_contract_id?: string | null
+          asset_id?: string | null
+          assigned_by?: string | null
           assigned_user_id?: string | null
+          check_in_lat?: number | null
+          check_in_lng?: number | null
           check_in_time?: string | null
+          check_out_lat?: number | null
+          check_out_lng?: number | null
           check_out_time?: string | null
+          client_feedback?: string | null
           client_id?: string | null
           created_at?: string
+          created_by?: string | null
           customer_signature?: boolean | null
+          deal_id?: string | null
+          distance_km?: number | null
+          expected_duration?: string | null
           id?: string
+          instructions?: string | null
+          issue_resolved?: boolean | null
           location?: string | null
+          parts_used?: string | null
+          priority?: string | null
+          problem_description?: string | null
           report_notes?: string | null
           scheduled_time?: string | null
           status?: string
           tenant_id?: string
           updated_at?: string
           visit_date?: string
+          visit_title?: string | null
+          visit_type?: string | null
+          work_done_summary?: string | null
           work_order_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "field_service_visits_amc_contract_id_fkey"
+            columns: ["amc_contract_id"]
+            isOneToOne: false
+            referencedRelation: "amc_contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "field_service_visits_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "field_service_visits_assigned_user_id_fkey"
             columns: ["assigned_user_id"]
@@ -10813,6 +10887,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_client_lifetime_value"
             referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "field_service_visits_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "field_service_visits_tenant_id_fkey"
