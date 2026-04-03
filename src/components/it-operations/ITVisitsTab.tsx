@@ -22,9 +22,9 @@ import { downloadServiceReportPdf } from '@/lib/serviceReportPdf';
 import {
   Plus, MapPin, Clock, CheckCircle, FileText, Calendar as CalendarIcon, List, Users,
   Navigation, Loader2, AlertTriangle, Play, Square, X,
-  Building2, Wrench, Eye, ChevronLeft, ChevronRight, Filter, Download, RefreshCw, Send
+  Building2, Wrench, Eye, ChevronLeft, ChevronRight, Filter, Download, RefreshCw
 } from 'lucide-react';
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, subMonths, isToday, isBefore, addDays } from 'date-fns';
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, subMonths, isToday, isBefore } from 'date-fns';
 import { toast } from 'sonner';
 
 const VISIT_TYPES: { value: VisitType; label: string }[] = [
