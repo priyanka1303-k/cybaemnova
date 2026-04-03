@@ -791,12 +791,8 @@ const InterviewRow: React.FC<{ interview: HRInterview; onUpdate: (id: string, va
   );
 };
 
-/* Old OffersTab and OnboardingTab removed - replaced by OfferLetterManager and EnhancedOnboardingModule */
+/* Old OffersTab and OnboardingTab removed - now using OfferLetterManager and EnhancedOnboardingModule */
 
-
-  const offerCandidates = candidates.filter(c =>
-    ['candidate_selected', 'offer_sent', 'offer_accepted'].includes(c.recruitment_status)
-  );
 
   return (
     <div className="space-y-4 mt-4">
