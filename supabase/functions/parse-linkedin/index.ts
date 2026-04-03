@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const aiResponse = await fetch("https://ai.lovable.dev/api/chat", {
+    const aiResponse = await fetch("https://ai-gateway.lovable.dev/api/chat", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
