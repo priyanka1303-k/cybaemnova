@@ -13,13 +13,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useFieldService, type FieldServiceVisit, type VisitType, type VisitPriority } from '@/hooks/useFieldService';
 import { useGPSLocation } from '@/hooks/useGPSLocation';
 import { sendVisitWhatsApp } from '@/hooks/useVisitNotifications';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useTenant } from '@/contexts/TenantContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
+import { downloadServiceReportPdf } from '@/lib/serviceReportPdf';
 import {
   Plus, MapPin, Clock, CheckCircle, FileText, Calendar as CalendarIcon, List, Users,
   Navigation, Loader2, AlertTriangle, Play, Square, X,
-  Building2, Wrench, Eye, ChevronLeft, ChevronRight, Filter
+  Building2, Wrench, Eye, ChevronLeft, ChevronRight, Filter, Download, RefreshCw
 } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, subMonths, isToday, isBefore } from 'date-fns';
 import { toast } from 'sonner';
@@ -102,11 +105,15 @@ const emptyForm: CreateForm = {
 const ITVisitsTab: React.FC = () => {
   const { visits, createVisit, updateVisit } = useFieldService();
   const { getCurrentLocation, calculateDistance } = useGPSLocation();
+  const { tenant } = useTenant();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   const [view, setView] = useState<'list' | 'calendar' | 'engineer'>('list');
   const [showCreate, setShowCreate] = useState(false);
   const [showDetail, setShowDetail] = useState<FieldServiceVisit | null>(null);
   const [showReport, setShowReport] = useState<FieldServiceVisit | null>(null);
+  const [showRecurring, setShowRecurring] = useState(false);
   const [form, setForm] = useState<CreateForm>(emptyForm);
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
@@ -331,11 +338,120 @@ const ITVisitsTab: React.FC = () => {
     return map;
   }, [filteredVisits]);
 
+  // Recurring visit state
+  const [recurringForm, setRecurringForm] = useState({
+    amc_contract_id: '', frequency: 'monthly', assigned_user_id: '',
+  });
+  const [recurringLoading, setRecurringLoading] = useState(false);
+
+  // Generate recurring visits from AMC
+  const handleGenerateRecurring = async () => {
+    if (!recurringForm.amc_contract_id || !tenant) {
+      toast.error('Please select an AMC contract');
+      return;
+    }
+    setRecurringLoading(true);
+    try {
+      const { data: contract } = await supabase
+        .from('amc_contracts')
+        .select('*, clients:client_id(business_name, address)')
+        .eq('id', recurringForm.amc_contract_id)
+        .single();
+      if (!contract) throw new Error('Contract not found');
+
+      const freqMap: Record<string, number> = { weekly: 7, biweekly: 14, monthly: 30, quarterly: 90, yearly: 365 };
+      const interval = freqMap[recurringForm.frequency] || 30;
+      const start = new Date(contract.start_date);
+      const end = new Date(contract.end_date);
+      const now = new Date();
+      const effectiveStart = start > now ? start : now;
+
+      // Check existing visits for this AMC to avoid duplicates
+      const { data: existingVisits } = await supabase
+        .from('field_service_visits')
+        .select('visit_date')
+        .eq('amc_contract_id', recurringForm.amc_contract_id)
+        .neq('status', 'cancelled');
+      const existingDates = new Set((existingVisits || []).map((v: any) => v.visit_date));
+
+      const newVisits: any[] = [];
+      let current = new Date(effectiveStart);
+      while (current <= end) {
+        const dateStr = current.toISOString().split('T')[0];
+        if (!existingDates.has(dateStr)) {
+          newVisits.push({
+            tenant_id: tenant.id,
+            client_id: contract.client_id,
+            amc_contract_id: contract.id,
+            visit_title: `AMC Maintenance - ${(contract as any).clients?.business_name || contract.title}`,
+            visit_type: 'maintenance',
+            priority: 'medium',
+            status: recurringForm.assigned_user_id ? 'assigned' : 'scheduled',
+            visit_date: dateStr,
+            assigned_user_id: recurringForm.assigned_user_id || null,
+            assigned_by: recurringForm.assigned_user_id ? user?.id : null,
+            created_by: user?.id,
+            location: (contract as any).clients?.address || null,
+            problem_description: `Scheduled ${recurringForm.frequency} maintenance visit for AMC: ${contract.contract_number}`,
+          });
+        }
+        current.setDate(current.getDate() + interval);
+      }
+
+      if (newVisits.length === 0) {
+        toast.info('No new visits to create - all dates already have visits');
+        setRecurringLoading(false);
+        return;
+      }
+
+      // Insert in batches of 50
+      for (let i = 0; i < newVisits.length; i += 50) {
+        const batch = newVisits.slice(i, i + 50);
+        const { error } = await supabase.from('field_service_visits').insert(batch);
+        if (error) throw error;
+      }
+
+      queryClient.invalidateQueries({ queryKey: ['field-service-visits'] });
+      toast.success(`${newVisits.length} recurring visits scheduled for AMC: ${contract.contract_number}`);
+      setShowRecurring(false);
+      setRecurringForm({ amc_contract_id: '', frequency: 'monthly', assigned_user_id: '' });
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to generate visits');
+    }
+    setRecurringLoading(false);
+  };
+
+  // Fetch tenant branding for PDF
+  const { data: tenantBranding } = useQuery({
+    queryKey: ['tenant-branding-visits', tenant?.id],
+    queryFn: async () => {
+      const { data } = await supabase.from('tenants').select('logo_url').eq('id', tenant!.id).single();
+      return data;
+    },
+    enabled: !!tenant,
+  });
+
+  // Download Service Report PDF
+  const handleDownloadReport = (visit: FieldServiceVisit) => {
+    downloadServiceReportPdf({
+      visit,
+      companyName: tenant?.name || 'Company',
+      companyLogo: tenantBranding?.logo_url || undefined,
+      brandColor: '#1e40af',
+    });
+  };
+
   // Action buttons for a visit
   const renderActions = (visit: FieldServiceVisit) => {
     const isTracking = trackingId === visit.id;
     return (
       <div className="flex gap-1 items-center">
+        {visit.status === 'completed' && (
+          <Button variant="outline" size="sm" className="h-7 text-xs gap-1"
+            onClick={() => handleDownloadReport(visit)}>
+            <Download className="h-3 w-3" /> Report
+          </Button>
+        )}
         {visit.status === 'scheduled' && (
           <Button variant="outline" size="sm" className="h-7 text-xs"
             onClick={() => updateVisit.mutate({ id: visit.id, status: 'assigned' } as any)}>
@@ -431,11 +547,15 @@ const ITVisitsTab: React.FC = () => {
           </Select>
         </div>
 
-        <Button size="sm" onClick={() => setShowCreate(true)}>
-          <Plus className="h-4 w-4 mr-1" /> Schedule Visit
-        </Button>
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={() => setShowRecurring(true)}>
+            <RefreshCw className="h-4 w-4 mr-1" /> AMC Recurring
+          </Button>
+          <Button size="sm" onClick={() => setShowCreate(true)}>
+            <Plus className="h-4 w-4 mr-1" /> Schedule Visit
+          </Button>
+        </div>
       </div>
-
       {/* List View */}
       {view === 'list' && (
         <Card>
@@ -822,6 +942,76 @@ const ITVisitsTab: React.FC = () => {
             <Button onClick={handleSubmitReport} disabled={updateVisit.isPending}>
               {updateVisit.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <CheckCircle className="h-4 w-4 mr-1" />}
               Submit Report
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Recurring Visit Generation Dialog */}
+      <Dialog open={showRecurring} onOpenChange={setShowRecurring}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RefreshCw className="h-5 w-5" /> Generate AMC Recurring Visits
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>AMC Contract *</Label>
+              <Select value={recurringForm.amc_contract_id} onValueChange={v => setRecurringForm(f => ({ ...f, amc_contract_id: v }))}>
+                <SelectTrigger><SelectValue placeholder="Select AMC contract" /></SelectTrigger>
+                <SelectContent>{amcContracts.map(a => <SelectItem key={a.id} value={a.id}>{a.contract_number}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label>Visit Frequency</Label>
+              <Select value={recurringForm.frequency} onValueChange={v => setRecurringForm(f => ({ ...f, frequency: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="weekly">Weekly</SelectItem>
+                  <SelectItem value="biweekly">Bi-Weekly</SelectItem>
+                  <SelectItem value="monthly">Monthly</SelectItem>
+                  <SelectItem value="quarterly">Quarterly</SelectItem>
+                  <SelectItem value="yearly">Yearly</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label>Default Engineer (optional)</Label>
+              <Select value={recurringForm.assigned_user_id} onValueChange={v => setRecurringForm(f => ({ ...f, assigned_user_id: v }))}>
+                <SelectTrigger><SelectValue placeholder="Auto-assign to engineer" /></SelectTrigger>
+                <SelectContent>{engineers.map(u => <SelectItem key={u.id} value={u.id}>{u.full_name}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+
+            {/* AMC visit summary for selected contract */}
+            {recurringForm.amc_contract_id && (() => {
+              const amcVisits = visits.filter(v => v.amc_contract_id === recurringForm.amc_contract_id);
+              const completed = amcVisits.filter(v => v.status === 'completed').length;
+              const pending = amcVisits.filter(v => ['scheduled', 'assigned', 'in_transit', 'on_site'].includes(v.status)).length;
+              return (
+                <div className="p-3 rounded-lg bg-muted/40 space-y-1">
+                  <p className="text-xs font-medium">Existing Visits for this AMC</p>
+                  <div className="flex gap-4 text-xs">
+                    <span>Total: <strong>{amcVisits.length}</strong></span>
+                    <span className="text-green-600">Completed: <strong>{completed}</strong></span>
+                    <span className="text-yellow-600">Pending: <strong>{pending}</strong></span>
+                  </div>
+                </div>
+              );
+            })()}
+
+            <p className="text-xs text-muted-foreground">
+              Visits will be generated from today (or contract start date if future) until the contract end date. Duplicate dates will be skipped.
+            </p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowRecurring(false)}>Cancel</Button>
+            <Button onClick={handleGenerateRecurring} disabled={recurringLoading}>
+              {recurringLoading ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <RefreshCw className="h-4 w-4 mr-1" />}
+              Generate Visits
             </Button>
           </DialogFooter>
         </DialogContent>
