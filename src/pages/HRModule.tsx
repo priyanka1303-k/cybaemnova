@@ -358,6 +358,7 @@ const JobOpeningSheet: React.FC<{ opening: JobOpening; open: boolean; onClose: (
   const [editing, setEditing] = useState(false);
   const [importCandOpen, setImportCandOpen] = useState(false);
   const [exportCandOpen, setExportCandOpen] = useState(false);
+  const [resumeUploadOpen, setResumeUploadOpen] = useState(false);
   const [form, setForm] = useState({ full_name: '', email: '', phone: '', present_company: '', present_role: '', source: 'direct', expected_salary: '' });
 
   // Edit form state
