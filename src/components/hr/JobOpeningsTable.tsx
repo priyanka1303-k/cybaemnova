@@ -10,7 +10,10 @@ import { SortableTableHead } from '@/components/common/SortableTableHead';
 import { JobOpeningAssignedUsers } from '@/components/hr/JobOpeningAssignedUsers';
 import { useJobOpenings, useHRCandidates, JobOpening } from '@/hooks/useHRModule';
 import { useTableFilters } from '@/hooks/useTableFilters';
-import { Search, MoreHorizontal, ChevronDown, ChevronRight, Eye, Pencil, UserPlus, XCircle, Plus, MapPin, Building2, Calendar, Briefcase } from 'lucide-react';
+import { Search, MoreHorizontal, ChevronDown, ChevronRight, Eye, Pencil, UserPlus, XCircle, Plus, MapPin, Building2, Calendar, Briefcase, Upload, Download } from 'lucide-react';
+import JobOpeningImportDialog from '@/components/hr/JobOpeningImportDialog';
+import JobOpeningExportDialog from '@/components/hr/JobOpeningExportDialog';
+
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 
@@ -37,6 +40,8 @@ const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onC
   const { data: openings = [], isLoading, update } = useJobOpenings();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [assignJobId, setAssignJobId] = useState<string | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
 
   const tableFilters = useTableFilters({
     defaultSort: { field: 'created_at', direction: 'desc' },
@@ -111,9 +116,17 @@ const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onC
             </SelectContent>
           </Select>
         </div>
-        <Button size="sm" onClick={onCreateNew} className="h-8">
-          <Plus className="w-3.5 h-3.5 mr-1" />New Opening
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => setImportOpen(true)} className="h-8">
+            <Upload className="w-3.5 h-3.5 mr-1" />Import
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setExportOpen(true)} className="h-8">
+            <Download className="w-3.5 h-3.5 mr-1" />Export
+          </Button>
+          <Button size="sm" onClick={onCreateNew} className="h-8">
+            <Plus className="w-3.5 h-3.5 mr-1" />New Opening
+          </Button>
+        </div>
       </div>
 
       {/* Table */}
@@ -187,6 +200,9 @@ const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onC
           </div>
         </div>
       )}
+
+      <JobOpeningImportDialog open={importOpen} onOpenChange={setImportOpen} />
+      <JobOpeningExportDialog open={exportOpen} onOpenChange={setExportOpen} />
     </div>
   );
 };

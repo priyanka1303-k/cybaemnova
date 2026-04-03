@@ -12,16 +12,18 @@ import {
   CANDIDATE_SOURCES, HRCandidate,
 } from '@/hooks/useHRModule';
 import { useTableFilters } from '@/hooks/useTableFilters';
-import { Search, Star, X, ArrowRight, XCircle, ChevronDown } from 'lucide-react';
+import { Search, Star, X, ArrowRight, XCircle, ChevronDown, Download } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import CandidateExportDialog from '@/components/hr/CandidateExportDialog';
 
 const CandidatesTable: React.FC = () => {
   const { data: candidates = [], isLoading, update } = useHRCandidates();
   const { data: openings = [] } = useJobOpenings();
   const [selectedCandidate, setSelectedCandidate] = useState<HRCandidate | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [exportOpen, setExportOpen] = useState(false);
   const { toast } = useToast();
 
   const tableFilters = useTableFilters({
@@ -119,6 +121,9 @@ const CandidatesTable: React.FC = () => {
             {CANDIDATE_SOURCES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
           </SelectContent>
         </Select>
+        <Button size="sm" variant="outline" className="h-8" onClick={() => setExportOpen(true)}>
+          <Download className="w-3.5 h-3.5 mr-1" />Export
+        </Button>
       </div>
 
       {/* Bulk Action Bar */}
@@ -282,6 +287,11 @@ const CandidatesTable: React.FC = () => {
           onClose={() => setSelectedCandidate(null)}
         />
       )}
+
+      <CandidateExportDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+      />
     </div>
   );
 };
