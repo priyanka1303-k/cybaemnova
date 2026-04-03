@@ -310,6 +310,7 @@ const App = () => (
                     <Route path="/assets/:id" element={<ProtectedRoute path="/assets"><AssetDetail /></ProtectedRoute>} />
                     <Route path="/amc" element={<ProtectedRoute path="/amc"><AMCManagement /></ProtectedRoute>} />
                     <Route path="/it-operations" element={<ProtectedRoute path="/it-operations"><ITOperations /></ProtectedRoute>} />
+                    <Route path="/visit-management" element={<ProtectedRoute path="/visit-management"><VisitManagement /></ProtectedRoute>} />
                     <Route path="/delivery-management" element={<ProtectedRoute path="/delivery-management"><DeliveryManagement /></ProtectedRoute>} />
 
                     {/* Founder routes */}
