@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -10,7 +10,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { FileText, Plus, Eye, Send, Download, Trash2, Printer, Building2, User, Briefcase, MapPin, Calendar, IndianRupee, Users } from 'lucide-react';
+import {
+  FileText, Plus, Eye, Send, Download, Trash2, Printer, Building2,
+  User, Briefcase, MapPin, Calendar, IndianRupee, Users, Mail,
+  CheckCircle2, XCircle, Clock, FilePlus,
+} from 'lucide-react';
 import { useOfferLetters, useOfferTemplates, DEFAULT_OFFER_TEMPLATE, OFFER_STATUS_COLORS, OfferLetter } from '@/hooks/useOfferLetters';
 import { useHRCandidates } from '@/hooks/useHRModule';
 import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
@@ -19,40 +23,10 @@ import { cn } from '@/lib/utils';
 import { previewOfferLetter, downloadOfferLetterPdf, OfferLetterPdfData } from '@/lib/offerLetterPdf';
 import { useToast } from '@/hooks/use-toast';
 
-const OfferLetterManager: React.FC = () => {
-  const { data: offers = [], create, update } = useOfferLetters();
-  const { data: templates = [], create: createTemplate, remove: removeTemplate } = useOfferTemplates();
-  const { data: candidates = [] } = useHRCandidates();
-  const { fillTemplate } = useOfferLetters();
+/* ─── Helper: build PDF data from an offer ─── */
+const useBuildPdfData = () => {
   const { companyInfo } = useOrganizationSettings();
-  const { toast } = useToast();
-
-  const [showCreate, setShowCreate] = useState(false);
-  const [showPreview, setShowPreview] = useState<OfferLetter | null>(null);
-  const [showTemplateForm, setShowTemplateForm] = useState(false);
-  const [templateForm, setTemplateForm] = useState({ template_name: '', template_content: DEFAULT_OFFER_TEMPLATE });
-  const [tab, setTab] = useState('letters');
-
-  const eligibleCandidates = candidates.filter(c =>
-    ['candidate_selected', 'offer_sent', 'offer_accepted'].includes(c.recruitment_status)
-  );
-
-  const [form, setForm] = useState({
-    candidate_id: '',
-    job_title: '',
-    department: '',
-    salary_ctc: '',
-    joining_date: '',
-    location: '',
-    reporting_manager: '',
-    template_id: '',
-    signatory_name: '',
-    signatory_designation: 'HR Manager',
-  });
-
-  const selectedCandidate = candidates.find(c => c.id === form.candidate_id);
-
-  const buildPdfData = (offer: OfferLetter): OfferLetterPdfData => ({
+  return (offer: OfferLetter, sigName?: string, sigDesig?: string): OfferLetterPdfData => ({
     candidateName: offer.candidate_name,
     jobTitle: offer.job_title,
     department: offer.department || undefined,
@@ -68,15 +42,48 @@ const OfferLetterManager: React.FC = () => {
     companyPhone: companyInfo?.phone || undefined,
     companyWebsite: companyInfo?.website || undefined,
     brandColor: companyInfo?.brand_color || undefined,
+    signatoryName: sigName || undefined,
+    signatoryDesignation: sigDesig || undefined,
+  });
+};
+
+/* ═════════════════════════════════════════════════════
+   Main Component — SaaS full-page layout
+   ═════════════════════════════════════════════════════ */
+const OfferLetterManager: React.FC = () => {
+  const { data: offers = [], create, update } = useOfferLetters();
+  const { data: templates = [], create: createTemplate, remove: removeTemplate } = useOfferTemplates();
+  const { data: candidates = [] } = useHRCandidates();
+  const { fillTemplate } = useOfferLetters();
+  const { companyInfo } = useOrganizationSettings();
+  const { toast } = useToast();
+  const buildPdfData = useBuildPdfData();
+
+  const [mode, setMode] = useState<'list' | 'create'>('list');
+  const [showPreview, setShowPreview] = useState<OfferLetter | null>(null);
+  const [showTemplateForm, setShowTemplateForm] = useState(false);
+  const [templateForm, setTemplateForm] = useState({ template_name: '', template_content: DEFAULT_OFFER_TEMPLATE });
+  const [tab, setTab] = useState('letters');
+
+  const eligibleCandidates = candidates.filter(c =>
+    ['candidate_selected', 'offer_sent', 'offer_accepted'].includes(c.recruitment_status)
+  );
+
+  const [form, setForm] = useState({
+    candidate_id: '', job_title: '', department: '', salary_ctc: '',
+    joining_date: '', location: '', reporting_manager: '', template_id: '',
+    signatory_name: '', signatory_designation: 'HR Manager',
   });
 
-  // Live preview content for create form
+  const selectedCandidate = candidates.find(c => c.id === form.candidate_id);
+  const brandColor = companyInfo?.brand_color || 'hsl(var(--primary))';
+
+  /* ── Live preview content ── */
   const livePreviewContent = useMemo(() => {
-    const templateContent = form.template_id
+    const tpl = form.template_id
       ? templates.find(t => t.id === form.template_id)?.template_content || DEFAULT_OFFER_TEMPLATE
       : DEFAULT_OFFER_TEMPLATE;
-
-    return fillTemplate(templateContent, {
+    return fillTemplate(tpl, {
       candidate_name: selectedCandidate?.full_name || '{{candidate_name}}',
       job_title: form.job_title || '{{job_title}}',
       department: form.department || '{{department}}',
@@ -88,80 +95,60 @@ const OfferLetterManager: React.FC = () => {
     });
   }, [form, selectedCandidate, templates, companyInfo]);
 
+  /* ── Handlers ── */
+  const resetForm = () => setForm({
+    candidate_id: '', job_title: '', department: '', salary_ctc: '',
+    joining_date: '', location: '', reporting_manager: '', template_id: '',
+    signatory_name: '', signatory_designation: 'HR Manager',
+  });
+
   const handleCreate = () => {
-    const templateContent = form.template_id
+    const tpl = form.template_id
       ? templates.find(t => t.id === form.template_id)?.template_content || DEFAULT_OFFER_TEMPLATE
       : DEFAULT_OFFER_TEMPLATE;
-
-    const filledContent = fillTemplate(templateContent, {
+    const filled = fillTemplate(tpl, {
       candidate_name: selectedCandidate?.full_name || '',
-      job_title: form.job_title,
-      department: form.department,
+      job_title: form.job_title, department: form.department,
       salary_ctc: form.salary_ctc ? `₹${Number(form.salary_ctc).toLocaleString('en-IN')}` : '',
       joining_date: form.joining_date ? format(new Date(form.joining_date), 'dd MMM yyyy') : '',
-      location: form.location,
-      reporting_manager: form.reporting_manager,
+      location: form.location, reporting_manager: form.reporting_manager,
       company_name: companyInfo?.name || '',
     });
-
     create.mutate({
       candidate_id: form.candidate_id,
       job_opening_id: selectedCandidate?.job_opening_id || null,
       candidate_name: selectedCandidate?.full_name || '',
-      job_title: form.job_title,
-      department: form.department,
+      job_title: form.job_title, department: form.department,
       salary_ctc: form.salary_ctc ? +form.salary_ctc : null,
-      joining_date: form.joining_date || null,
-      location: form.location || null,
+      joining_date: form.joining_date || null, location: form.location || null,
       reporting_manager: form.reporting_manager || null,
-      template_id: form.template_id || null,
-      letter_content: filledContent,
-      status: 'draft',
+      template_id: form.template_id || null, letter_content: filled, status: 'draft',
     }, {
-      onSuccess: () => {
-        setShowCreate(false);
-        setForm({ candidate_id: '', job_title: '', department: '', salary_ctc: '', joining_date: '', location: '', reporting_manager: '', template_id: '', signatory_name: '', signatory_designation: 'HR Manager' });
-        toast({ title: 'Offer letter generated successfully' });
-      },
-    });
-  };
-
-  const handleSaveTemplate = () => {
-    if (!templateForm.template_name) return;
-    createTemplate.mutate(templateForm, {
-      onSuccess: () => {
-        setShowTemplateForm(false);
-        setTemplateForm({ template_name: '', template_content: DEFAULT_OFFER_TEMPLATE });
-      },
+      onSuccess: () => { resetForm(); setMode('list'); toast({ title: 'Offer letter generated successfully' }); },
     });
   };
 
   const handleStatusChange = (offer: OfferLetter, newStatus: string) => {
-    const updateData: Record<string, any> = { status: newStatus };
-    if (newStatus === 'sent') updateData.sent_at = new Date().toISOString();
-    if (newStatus === 'accepted') updateData.accepted_at = new Date().toISOString();
-    if (newStatus === 'rejected') updateData.rejected_at = new Date().toISOString();
-    update.mutate({ id: offer.id, ...updateData });
+    const u: Record<string, any> = { status: newStatus };
+    if (newStatus === 'sent') u.sent_at = new Date().toISOString();
+    if (newStatus === 'accepted') u.accepted_at = new Date().toISOString();
+    if (newStatus === 'rejected') u.rejected_at = new Date().toISOString();
+    update.mutate({ id: offer.id, ...u });
   };
 
   const handlePreviewPdf = (offer: OfferLetter) => {
-    try {
-      previewOfferLetter(buildPdfData(offer));
-    } catch {
-      toast({ title: 'Failed to generate preview', variant: 'destructive' });
-    }
+    try { previewOfferLetter(buildPdfData(offer)); } catch { toast({ title: 'Preview failed', variant: 'destructive' }); }
   };
-
   const handleDownloadPdf = (offer: OfferLetter) => {
-    try {
-      downloadOfferLetterPdf(buildPdfData(offer));
-      toast({ title: 'PDF generated', description: 'Use the print dialog to save as PDF' });
-    } catch {
-      toast({ title: 'Failed to generate PDF', variant: 'destructive' });
-    }
+    try { downloadOfferLetterPdf(buildPdfData(offer)); toast({ title: 'PDF generated — use print dialog to save' }); } catch { toast({ title: 'Download failed', variant: 'destructive' }); }
   };
 
-  // Stats
+  const handleSaveTemplate = () => {
+    if (!templateForm.template_name) return;
+    createTemplate.mutate(templateForm, { onSuccess: () => { setShowTemplateForm(false); setTemplateForm({ template_name: '', template_content: DEFAULT_OFFER_TEMPLATE }); } });
+  };
+
+  /* ── Stats ── */
   const stats = useMemo(() => ({
     total: offers.length,
     draft: offers.filter(o => o.status === 'draft').length,
@@ -170,21 +157,276 @@ const OfferLetterManager: React.FC = () => {
     rejected: offers.filter(o => o.status === 'rejected').length,
   }), [offers]);
 
+  /* ── Detail rows for live preview table ── */
+  const detailRows = [
+    { label: 'Position', value: form.job_title },
+    { label: 'Department', value: form.department },
+    { label: 'Annual CTC', value: form.salary_ctc ? `₹${Number(form.salary_ctc).toLocaleString('en-IN')}` : '' },
+    { label: 'Joining Date', value: form.joining_date ? format(new Date(form.joining_date), 'dd MMM yyyy') : '' },
+    { label: 'Location', value: form.location },
+    { label: 'Reporting Manager', value: form.reporting_manager },
+  ].filter(r => r.value);
+
+  /* ══════════════════════ RENDER ══════════════════════ */
+
+  // ── CREATE MODE: Full-page split layout ──
+  if (mode === 'create') {
+    return (
+      <div className="space-y-4 mt-4">
+        {/* Top Bar */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+              <FilePlus className="w-5 h-5 text-primary" />
+              Offer Letter Generator
+            </h2>
+            <p className="text-xs text-muted-foreground">Fill in candidate details — preview updates live on the right</p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => { resetForm(); setMode('list'); }}>
+            ← Back to Offers
+          </Button>
+        </div>
+
+        {/* Split Pane */}
+        <div className="grid lg:grid-cols-2 gap-4 items-start">
+          {/* ─── LEFT: Candidate Info Form ─── */}
+          <Card className="border-border/50">
+            <CardContent className="p-5 space-y-4">
+              <p className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                <User className="w-4 h-4 text-primary" /> Candidate Information
+              </p>
+
+              <div>
+                <Label className="flex items-center gap-1.5 mb-1.5 text-xs"><User className="w-3 h-3" />Candidate *</Label>
+                <Select value={form.candidate_id} onValueChange={v => {
+                  const c = candidates.find(cd => cd.id === v);
+                  setForm(f => ({
+                    ...f, candidate_id: v,
+                    job_title: c?.job_opening?.title || f.job_title,
+                    department: c?.job_opening?.department || f.department,
+                    salary_ctc: c?.offer_amount?.toString() || f.salary_ctc,
+                    joining_date: c?.joining_date?.split('T')[0] || f.joining_date,
+                  }));
+                }}>
+                  <SelectTrigger className="h-9"><SelectValue placeholder="Select candidate" /></SelectTrigger>
+                  <SelectContent>
+                    {eligibleCandidates.length === 0 && <SelectItem value="_none" disabled>No eligible candidates</SelectItem>}
+                    {eligibleCandidates.map(c => <SelectItem key={c.id} value={c.id}>{c.full_name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {templates.length > 0 && (
+                <div>
+                  <Label className="flex items-center gap-1.5 mb-1.5 text-xs"><FileText className="w-3 h-3" />Template</Label>
+                  <Select value={form.template_id} onValueChange={v => setForm(f => ({ ...f, template_id: v }))}>
+                    <SelectTrigger className="h-9"><SelectValue placeholder="Default template" /></SelectTrigger>
+                    <SelectContent>
+                      {templates.map(t => <SelectItem key={t.id} value={t.id}>{t.template_name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              <Separator />
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="flex items-center gap-1.5 mb-1 text-xs"><Briefcase className="w-3 h-3" />Job Title *</Label>
+                  <Input className="h-9" value={form.job_title} onChange={e => setForm(f => ({ ...f, job_title: e.target.value }))} placeholder="e.g. Software Engineer" />
+                </div>
+                <div>
+                  <Label className="flex items-center gap-1.5 mb-1 text-xs"><Building2 className="w-3 h-3" />Department</Label>
+                  <Input className="h-9" value={form.department} onChange={e => setForm(f => ({ ...f, department: e.target.value }))} placeholder="e.g. Engineering" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="flex items-center gap-1.5 mb-1 text-xs"><IndianRupee className="w-3 h-3" />Salary (CTC ₹)</Label>
+                  <Input className="h-9" type="number" value={form.salary_ctc} onChange={e => setForm(f => ({ ...f, salary_ctc: e.target.value }))} placeholder="e.g. 1200000" />
+                </div>
+                <div>
+                  <Label className="flex items-center gap-1.5 mb-1 text-xs"><Calendar className="w-3 h-3" />Joining Date</Label>
+                  <Input className="h-9" type="date" value={form.joining_date} onChange={e => setForm(f => ({ ...f, joining_date: e.target.value }))} />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="flex items-center gap-1.5 mb-1 text-xs"><MapPin className="w-3 h-3" />Location</Label>
+                  <Input className="h-9" value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))} placeholder="e.g. Bangalore" />
+                </div>
+                <div>
+                  <Label className="flex items-center gap-1.5 mb-1 text-xs"><Users className="w-3 h-3" />Reporting Manager</Label>
+                  <Input className="h-9" value={form.reporting_manager} onChange={e => setForm(f => ({ ...f, reporting_manager: e.target.value }))} placeholder="e.g. John Doe" />
+                </div>
+              </div>
+
+              <Separator />
+              <p className="text-xs font-semibold text-muted-foreground">Signatory Details</p>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="mb-1 text-xs">Signatory Name</Label>
+                  <Input className="h-9" value={form.signatory_name} onChange={e => setForm(f => ({ ...f, signatory_name: e.target.value }))} placeholder="Authorized signatory" />
+                </div>
+                <div>
+                  <Label className="mb-1 text-xs">Designation</Label>
+                  <Input className="h-9" value={form.signatory_designation} onChange={e => setForm(f => ({ ...f, signatory_designation: e.target.value }))} />
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-col gap-2 pt-2">
+                <Button onClick={handleCreate} disabled={!form.candidate_id || !form.job_title || create.isPending} className="w-full">
+                  <Eye className="w-4 h-4 mr-1.5" />
+                  {create.isPending ? 'Generating...' : 'Generate & Preview'}
+                </Button>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="outline" className="w-full" disabled={!form.candidate_id || !form.job_title} onClick={() => {
+                    const pdfData: OfferLetterPdfData = {
+                      candidateName: selectedCandidate?.full_name || form.job_title,
+                      jobTitle: form.job_title, department: form.department || undefined,
+                      salaryCTC: form.salary_ctc ? `₹${Number(form.salary_ctc).toLocaleString('en-IN')}` : undefined,
+                      joiningDate: form.joining_date ? format(new Date(form.joining_date), 'dd MMM yyyy') : undefined,
+                      location: form.location || undefined, reportingManager: form.reporting_manager || undefined,
+                      companyName: companyInfo?.name || 'Company', companyLogo: companyInfo?.logo_url || undefined,
+                      companyAddress: companyInfo?.address || undefined, companyEmail: companyInfo?.email || undefined,
+                      companyPhone: companyInfo?.phone || undefined, companyWebsite: companyInfo?.website || undefined,
+                      brandColor: companyInfo?.brand_color || undefined,
+                      signatoryName: form.signatory_name || undefined, signatoryDesignation: form.signatory_designation || undefined,
+                    };
+                    downloadOfferLetterPdf(pdfData);
+                  }}>
+                    <Download className="w-4 h-4 mr-1.5" />Download PDF
+                  </Button>
+                  <Button variant="outline" className="w-full" disabled>
+                    <Mail className="w-4 h-4 mr-1.5" />Send Email
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* ─── RIGHT: Live Preview Panel ─── */}
+          <Card className="border-border/50 overflow-hidden">
+            <div className="px-4 py-2.5 bg-muted/40 border-b flex items-center gap-2">
+              <Eye className="w-4 h-4 text-muted-foreground" />
+              <span className="text-xs font-semibold text-muted-foreground">Live PDF Preview</span>
+            </div>
+            <CardContent className="p-0">
+              <ScrollArea className="max-h-[72vh]">
+                <div className="p-5">
+                  <div className="bg-white dark:bg-card border rounded-lg shadow-sm mx-auto" style={{ maxWidth: 620 }}>
+                    {/* Header */}
+                    <div className="flex items-start justify-between p-5 pb-3 border-b-[3px]" style={{ borderColor: brandColor }}>
+                      <div className="flex items-center gap-3">
+                        {companyInfo?.logo_url && <img src={companyInfo.logo_url} alt="" className="h-9 object-contain" />}
+                        <span className="font-bold text-base" style={{ color: brandColor }}>{companyInfo?.name || 'Company'}</span>
+                      </div>
+                      <div className="text-[10px] text-muted-foreground text-right leading-relaxed">
+                        {companyInfo?.address && <div>{companyInfo.address}</div>}
+                        {companyInfo?.email && <div>{companyInfo.email}</div>}
+                        {companyInfo?.phone && <div>{companyInfo.phone}</div>}
+                        {companyInfo?.website && <div>{companyInfo.website}</div>}
+                      </div>
+                    </div>
+
+                    {/* Title */}
+                    <div className="text-center py-2 text-xs font-bold tracking-[3px] uppercase text-white" style={{ backgroundColor: brandColor }}>
+                      Offer Letter
+                    </div>
+
+                    {/* Date */}
+                    <div className="text-right px-5 pt-3 text-[10px] text-muted-foreground">
+                      Date: {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}
+                    </div>
+
+                    {/* Body */}
+                    <div className="px-5 py-3 text-xs leading-relaxed text-foreground">
+                      <p className="mb-2">Dear <strong>{selectedCandidate?.full_name || '{{candidate_name}}'}</strong>,</p>
+                      <p className="mb-2">
+                        We are pleased to offer you the position of{' '}
+                        <strong>{form.job_title || '{{job_title}}'}</strong> at{' '}
+                        <strong>{companyInfo?.name || '{{company_name}}'}</strong>.
+                      </p>
+
+                      {/* Details Table */}
+                      {detailRows.length > 0 && (
+                        <div className="my-3 border rounded overflow-hidden">
+                          {detailRows.map(r => (
+                            <div key={r.label} className="flex border-b last:border-b-0">
+                              <div className="w-2/5 bg-muted/50 px-3 py-1.5 font-semibold text-[11px]">{r.label}</div>
+                              <div className="w-3/5 px-3 py-1.5 text-[11px]">{r.value}</div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {form.salary_ctc && (
+                        <p className="mb-2">
+                          <strong>Compensation:</strong> Your total CTC will be{' '}
+                          <strong>₹{Number(form.salary_ctc).toLocaleString('en-IN')}</strong> per annum.
+                        </p>
+                      )}
+
+                      <div className="mb-2">
+                        <strong>Terms & Conditions:</strong>
+                        <ul className="ml-4 mt-1 space-y-0.5 list-disc text-[10px] text-muted-foreground">
+                          <li>Subject to company policies and guidelines</li>
+                          <li>Confidentiality of proprietary information must be maintained</li>
+                          <li>Probation period applicable</li>
+                        </ul>
+                      </div>
+
+                      <p className="italic text-muted-foreground mt-3">
+                        We look forward to having you as a valuable member of our team.
+                      </p>
+                    </div>
+
+                    {/* Signature */}
+                    <div className="px-5 pb-5 pt-3">
+                      <p className="text-[10px] text-muted-foreground mb-1">Regards,</p>
+                      <div className="w-28 border-t border-muted-foreground/30 mb-1 mt-4" />
+                      <p className="text-xs font-bold">{form.signatory_name || 'Authorized Signatory'}</p>
+                      <p className="text-[10px] text-muted-foreground">{form.signatory_designation}</p>
+                    </div>
+
+                    {/* Footer bar */}
+                    <div className="text-center py-2 text-[9px] text-white rounded-b-lg" style={{ backgroundColor: brandColor }}>
+                      {companyInfo?.name || 'Company'}{companyInfo?.website ? ` | ${companyInfo.website}` : ''}{companyInfo?.email ? ` | ${companyInfo.email}` : ''}
+                    </div>
+                  </div>
+                </div>
+              </ScrollArea>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  // ── LIST MODE ──
   return (
     <div className="space-y-4 mt-4">
-      {/* Stats Row */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      {/* Stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {[
-          { label: 'Total', value: stats.total, color: 'text-foreground' },
-          { label: 'Draft', value: stats.draft, color: 'text-muted-foreground' },
-          { label: 'Sent', value: stats.sent, color: 'text-blue-600' },
-          { label: 'Accepted', value: stats.accepted, color: 'text-green-600' },
-          { label: 'Rejected', value: stats.rejected, color: 'text-destructive' },
+          { label: 'Total', value: stats.total, icon: FileText, color: 'text-foreground' },
+          { label: 'Draft', value: stats.draft, icon: Clock, color: 'text-muted-foreground' },
+          { label: 'Sent', value: stats.sent, icon: Send, color: 'text-blue-600' },
+          { label: 'Accepted', value: stats.accepted, icon: CheckCircle2, color: 'text-green-600' },
+          { label: 'Rejected', value: stats.rejected, icon: XCircle, color: 'text-destructive' },
         ].map(s => (
           <Card key={s.label} className="border-border/40">
-            <CardContent className="p-3 text-center">
-              <p className={cn('text-xl font-bold', s.color)}>{s.value}</p>
-              <p className="text-[10px] text-muted-foreground">{s.label}</p>
+            <CardContent className="p-3 flex items-center gap-3">
+              <div className={cn('p-2 rounded-lg bg-muted/50', s.color)}>
+                <s.icon className="w-4 h-4" />
+              </div>
+              <div>
+                <p className={cn('text-xl font-bold leading-none', s.color)}>{s.value}</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">{s.label}</p>
+              </div>
             </CardContent>
           </Card>
         ))}
@@ -198,7 +440,7 @@ const OfferLetterManager: React.FC = () => {
           </TabsList>
           <div className="flex gap-2">
             {tab === 'letters' && (
-              <Button size="sm" onClick={() => setShowCreate(true)}>
+              <Button size="sm" onClick={() => setMode('create')}>
                 <Plus className="w-3 h-3 mr-1" />Generate Offer
               </Button>
             )}
@@ -210,12 +452,19 @@ const OfferLetterManager: React.FC = () => {
           </div>
         </div>
 
+        {/* Letters Tab */}
         <TabsContent value="letters">
           {offers.length === 0 ? (
-            <Card><CardContent className="py-12 text-center text-muted-foreground text-sm">
-              <FileText className="w-10 h-10 mx-auto mb-3 text-muted-foreground/40" />
-              No offer letters generated yet. Click "Generate Offer" to create one.
-            </CardContent></Card>
+            <Card className="border-dashed">
+              <CardContent className="py-16 text-center text-muted-foreground">
+                <FileText className="w-12 h-12 mx-auto mb-3 text-muted-foreground/30" />
+                <p className="text-sm font-medium">No offer letters yet</p>
+                <p className="text-xs mt-1">Click "Generate Offer" to create your first branded offer letter</p>
+                <Button size="sm" className="mt-4" onClick={() => setMode('create')}>
+                  <FilePlus className="w-3.5 h-3.5 mr-1" />Create First Offer
+                </Button>
+              </CardContent>
+            </Card>
           ) : (
             <div className="space-y-2">
               {offers.map(offer => (
@@ -223,7 +472,7 @@ const OfferLetterManager: React.FC = () => {
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <User className="w-4 h-4 text-muted-foreground shrink-0" />
                           <p className="font-semibold text-sm text-foreground">{offer.candidate_name}</p>
                           <Badge className={cn('text-[10px] shrink-0', OFFER_STATUS_COLORS[offer.status])}>
@@ -245,10 +494,10 @@ const OfferLetterManager: React.FC = () => {
                         <Eye className="w-3 h-3 mr-1" />Preview
                       </Button>
                       <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handlePreviewPdf(offer)}>
-                        <Printer className="w-3 h-3 mr-1" />Print Preview
+                        <Printer className="w-3 h-3 mr-1" />Print
                       </Button>
                       <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handleDownloadPdf(offer)}>
-                        <Download className="w-3 h-3 mr-1" />Download PDF
+                        <Download className="w-3 h-3 mr-1" />PDF
                       </Button>
                       {offer.status === 'draft' && (
                         <Button size="sm" className="h-7 text-xs" onClick={() => handleStatusChange(offer, 'sent')}>
@@ -258,10 +507,10 @@ const OfferLetterManager: React.FC = () => {
                       {offer.status === 'sent' && (
                         <>
                           <Button size="sm" variant="success" className="h-7 text-xs" onClick={() => handleStatusChange(offer, 'accepted')}>
-                            Accept
+                            <CheckCircle2 className="w-3 h-3 mr-1" />Accept
                           </Button>
                           <Button size="sm" variant="destructive" className="h-7 text-xs" onClick={() => handleStatusChange(offer, 'rejected')}>
-                            Reject
+                            <XCircle className="w-3 h-3 mr-1" />Reject
                           </Button>
                         </>
                       )}
@@ -273,12 +522,16 @@ const OfferLetterManager: React.FC = () => {
           )}
         </TabsContent>
 
+        {/* Templates Tab */}
         <TabsContent value="templates">
           {templates.length === 0 ? (
-            <Card><CardContent className="py-12 text-center text-muted-foreground text-sm">
-              <FileText className="w-10 h-10 mx-auto mb-3 text-muted-foreground/40" />
-              No templates created. Create your first offer template.
-            </CardContent></Card>
+            <Card className="border-dashed">
+              <CardContent className="py-16 text-center text-muted-foreground">
+                <FileText className="w-12 h-12 mx-auto mb-3 text-muted-foreground/30" />
+                <p className="text-sm font-medium">No templates yet</p>
+                <p className="text-xs mt-1">Create reusable offer letter templates with dynamic placeholders</p>
+              </CardContent>
+            </Card>
           ) : (
             <div className="space-y-2">
               {templates.map(t => (
@@ -299,160 +552,7 @@ const OfferLetterManager: React.FC = () => {
         </TabsContent>
       </Tabs>
 
-      {/* ─── Create Offer Dialog (Split pane: Form + Live Preview) ─── */}
-      <Dialog open={showCreate} onOpenChange={setShowCreate}>
-        <DialogContent className="max-w-5xl max-h-[90vh] p-0 overflow-hidden">
-          <DialogHeader className="px-6 pt-5 pb-0">
-            <DialogTitle className="flex items-center gap-2">
-              <FileText className="w-5 h-5 text-primary" />
-              Generate Offer Letter
-            </DialogTitle>
-          </DialogHeader>
-          <div className="grid md:grid-cols-2 gap-0 h-[75vh]">
-            {/* Left: Form */}
-            <ScrollArea className="border-r border-border/40 p-5">
-              <div className="space-y-4 pr-2">
-                <div>
-                  <Label className="flex items-center gap-1.5 mb-1.5"><User className="w-3.5 h-3.5" />Candidate *</Label>
-                  <Select value={form.candidate_id} onValueChange={v => {
-                    const c = candidates.find(cd => cd.id === v);
-                    setForm(f => ({
-                      ...f,
-                      candidate_id: v,
-                      job_title: c?.job_opening?.title || f.job_title,
-                      department: c?.job_opening?.department || f.department,
-                      salary_ctc: c?.offer_amount?.toString() || f.salary_ctc,
-                      joining_date: c?.joining_date?.split('T')[0] || f.joining_date,
-                    }));
-                  }}>
-                    <SelectTrigger><SelectValue placeholder="Select candidate" /></SelectTrigger>
-                    <SelectContent>
-                      {eligibleCandidates.length === 0 && <SelectItem value="_none" disabled>No eligible candidates</SelectItem>}
-                      {eligibleCandidates.map(c => <SelectItem key={c.id} value={c.id}>{c.full_name}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {templates.length > 0 && (
-                  <div>
-                    <Label className="flex items-center gap-1.5 mb-1.5"><FileText className="w-3.5 h-3.5" />Template</Label>
-                    <Select value={form.template_id} onValueChange={v => setForm(f => ({ ...f, template_id: v }))}>
-                      <SelectTrigger><SelectValue placeholder="Default template" /></SelectTrigger>
-                      <SelectContent>
-                        {templates.map(t => <SelectItem key={t.id} value={t.id}>{t.template_name}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
-
-                <Separator />
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label className="flex items-center gap-1.5 mb-1.5"><Briefcase className="w-3.5 h-3.5" />Job Title *</Label>
-                    <Input value={form.job_title} onChange={e => setForm(f => ({ ...f, job_title: e.target.value }))} placeholder="e.g. Software Engineer" />
-                  </div>
-                  <div>
-                    <Label className="flex items-center gap-1.5 mb-1.5"><Building2 className="w-3.5 h-3.5" />Department</Label>
-                    <Input value={form.department} onChange={e => setForm(f => ({ ...f, department: e.target.value }))} placeholder="e.g. Engineering" />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label className="flex items-center gap-1.5 mb-1.5"><IndianRupee className="w-3.5 h-3.5" />Salary (CTC ₹)</Label>
-                    <Input type="number" value={form.salary_ctc} onChange={e => setForm(f => ({ ...f, salary_ctc: e.target.value }))} placeholder="e.g. 1200000" />
-                  </div>
-                  <div>
-                    <Label className="flex items-center gap-1.5 mb-1.5"><Calendar className="w-3.5 h-3.5" />Joining Date</Label>
-                    <Input type="date" value={form.joining_date} onChange={e => setForm(f => ({ ...f, joining_date: e.target.value }))} />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label className="flex items-center gap-1.5 mb-1.5"><MapPin className="w-3.5 h-3.5" />Location</Label>
-                    <Input value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))} placeholder="e.g. Bangalore" />
-                  </div>
-                  <div>
-                    <Label className="flex items-center gap-1.5 mb-1.5"><Users className="w-3.5 h-3.5" />Reporting Manager</Label>
-                    <Input value={form.reporting_manager} onChange={e => setForm(f => ({ ...f, reporting_manager: e.target.value }))} placeholder="e.g. John Doe" />
-                  </div>
-                </div>
-
-                <Separator />
-                <p className="text-xs font-medium text-muted-foreground">Signatory Details</p>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label className="mb-1.5">Signatory Name</Label>
-                    <Input value={form.signatory_name} onChange={e => setForm(f => ({ ...f, signatory_name: e.target.value }))} placeholder="Authorized signatory" />
-                  </div>
-                  <div>
-                    <Label className="mb-1.5">Designation</Label>
-                    <Input value={form.signatory_designation} onChange={e => setForm(f => ({ ...f, signatory_designation: e.target.value }))} />
-                  </div>
-                </div>
-
-                <Button onClick={handleCreate} disabled={!form.candidate_id || !form.job_title || create.isPending} className="w-full mt-4">
-                  {create.isPending ? 'Generating...' : 'Generate Offer Letter'}
-                </Button>
-              </div>
-            </ScrollArea>
-
-            {/* Right: Live Preview */}
-            <ScrollArea className="bg-muted/30">
-              <div className="p-5">
-                <p className="text-xs font-medium text-muted-foreground mb-3 flex items-center gap-1.5"><Eye className="w-3.5 h-3.5" />Live Preview</p>
-                <div className="bg-white dark:bg-card rounded-lg border shadow-sm p-6 min-h-[400px]">
-                  {/* Mini header */}
-                  <div className="flex items-center justify-between pb-3 mb-4 border-b-2" style={{ borderColor: companyInfo?.brand_color || 'hsl(var(--primary))' }}>
-                    <div className="flex items-center gap-2">
-                      {companyInfo?.logo_url && <img src={companyInfo.logo_url} alt="" className="h-8 object-contain" />}
-                      <span className="font-bold text-sm" style={{ color: companyInfo?.brand_color || 'hsl(var(--primary))' }}>{companyInfo?.name || 'Company'}</span>
-                    </div>
-                    <div className="text-[10px] text-muted-foreground text-right leading-relaxed">
-                      {companyInfo?.address && <div>{companyInfo.address}</div>}
-                      {companyInfo?.email && <div>{companyInfo.email}</div>}
-                    </div>
-                  </div>
-                  <div className="text-center py-2 mb-3 text-xs font-bold tracking-[2px] uppercase text-white rounded" style={{ backgroundColor: companyInfo?.brand_color || 'hsl(var(--primary))' }}>
-                    Offer Letter
-                  </div>
-                  <div className="prose prose-sm max-w-none dark:prose-invert">
-                    <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-foreground">
-                      {livePreviewContent}
-                    </pre>
-                  </div>
-                  {(form.job_title || form.department || form.salary_ctc || form.joining_date || form.location || form.reporting_manager) && (
-                    <div className="mt-4 border rounded overflow-hidden text-xs">
-                      {[
-                        { label: 'Position', value: form.job_title },
-                        { label: 'Department', value: form.department },
-                        { label: 'Annual CTC', value: form.salary_ctc ? `₹${Number(form.salary_ctc).toLocaleString('en-IN')}` : '' },
-                        { label: 'Joining Date', value: form.joining_date ? format(new Date(form.joining_date), 'dd MMM yyyy') : '' },
-                        { label: 'Location', value: form.location },
-                        { label: 'Reporting Manager', value: form.reporting_manager },
-                      ].filter(r => r.value).map(r => (
-                        <div key={r.label} className="flex border-b last:border-b-0">
-                          <div className="w-1/3 bg-muted/50 px-3 py-1.5 font-medium">{r.label}</div>
-                          <div className="w-2/3 px-3 py-1.5">{r.value}</div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  <div className="mt-8 pt-4">
-                    <div className="w-32 border-t border-muted-foreground/30 mb-1" />
-                    <p className="text-xs font-semibold">{form.signatory_name || 'Authorized Signatory'}</p>
-                    <p className="text-[10px] text-muted-foreground">{form.signatory_designation || 'HR Department'}</p>
-                  </div>
-                </div>
-              </div>
-            </ScrollArea>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* ─── Template Form Dialog ─── */}
+      {/* ── Template Form Dialog ── */}
       <Dialog open={showTemplateForm} onOpenChange={setShowTemplateForm}>
         <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Create Offer Template</DialogTitle></DialogHeader>
@@ -465,9 +565,9 @@ const OfferLetterManager: React.FC = () => {
               <Label>Template Content</Label>
               <div className="flex flex-wrap gap-1 my-1.5">
                 {['candidate_name', 'job_title', 'department', 'salary_ctc', 'joining_date', 'location', 'reporting_manager', 'company_name'].map(p => (
-                  <Badge key={p} variant="secondary" className="text-[10px] cursor-pointer" onClick={() => {
-                    setTemplateForm(f => ({ ...f, template_content: f.template_content + `{{${p}}}` }));
-                  }}>
+                  <Badge key={p} variant="secondary" className="text-[10px] cursor-pointer" onClick={() =>
+                    setTemplateForm(f => ({ ...f, template_content: f.template_content + `{{${p}}}` }))
+                  }>
                     {`{{${p}}}`}
                   </Badge>
                 ))}
@@ -481,24 +581,24 @@ const OfferLetterManager: React.FC = () => {
         </DialogContent>
       </Dialog>
 
-      {/* ─── Preview Dialog (Branded) ─── */}
+      {/* ── Preview Dialog (Branded) ── */}
       <Dialog open={!!showPreview} onOpenChange={() => setShowPreview(null)}>
         <DialogContent className="max-w-3xl max-h-[90vh] p-0 overflow-hidden">
           <DialogHeader className="px-6 pt-5 pb-3 border-b">
             <DialogTitle className="flex items-center gap-2">
               <Eye className="w-5 h-5 text-primary" />
-              Offer Letter Preview — {showPreview?.candidate_name}
+              Offer Letter — {showPreview?.candidate_name}
             </DialogTitle>
           </DialogHeader>
           {showPreview && (
             <ScrollArea className="max-h-[75vh]">
               <div className="p-6">
-                <div className="bg-white dark:bg-card rounded-lg border shadow-sm p-8 max-w-[700px] mx-auto">
-                  {/* Branded Header */}
-                  <div className="flex items-center justify-between pb-4 mb-5 border-b-[3px]" style={{ borderColor: companyInfo?.brand_color || 'hsl(var(--primary))' }}>
+                <div className="bg-white dark:bg-card rounded-lg border shadow-sm max-w-[640px] mx-auto overflow-hidden">
+                  {/* Header */}
+                  <div className="flex items-start justify-between p-5 pb-3 border-b-[3px]" style={{ borderColor: brandColor }}>
                     <div className="flex items-center gap-3">
                       {companyInfo?.logo_url && <img src={companyInfo.logo_url} alt="" className="h-10 object-contain" />}
-                      <span className="font-bold text-lg" style={{ color: companyInfo?.brand_color || 'hsl(var(--primary))' }}>{companyInfo?.name || 'Company'}</span>
+                      <span className="font-bold text-lg" style={{ color: brandColor }}>{companyInfo?.name || 'Company'}</span>
                     </div>
                     <div className="text-xs text-muted-foreground text-right leading-relaxed">
                       {companyInfo?.address && <div>{companyInfo.address}</div>}
@@ -507,55 +607,59 @@ const OfferLetterManager: React.FC = () => {
                       {companyInfo?.website && <div>{companyInfo.website}</div>}
                     </div>
                   </div>
-
-                  {/* Title */}
-                  <div className="text-center py-2.5 mb-5 font-bold tracking-[3px] uppercase text-white rounded text-sm" style={{ backgroundColor: companyInfo?.brand_color || 'hsl(var(--primary))' }}>
+                  <div className="text-center py-2.5 font-bold tracking-[3px] uppercase text-white text-sm" style={{ backgroundColor: brandColor }}>
                     Offer Letter
                   </div>
-
-                  {/* Date */}
-                  <p className="text-xs text-muted-foreground text-right mb-4">
+                  <div className="text-right px-5 pt-3 text-xs text-muted-foreground">
                     Date: {format(parseISO(showPreview.created_at), 'dd MMMM yyyy')}
-                  </p>
-
-                  {/* Content */}
-                  <div className="prose prose-sm max-w-none dark:prose-invert">
-                    <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground">
-                      {showPreview.letter_content}
-                    </pre>
                   </div>
 
-                  {/* Details Table */}
-                  {(showPreview.department || showPreview.salary_ctc || showPreview.joining_date || showPreview.location || showPreview.reporting_manager) && (
-                    <div className="mt-5 border rounded-lg overflow-hidden text-sm">
+                  {/* Body */}
+                  <div className="px-5 py-3 text-sm leading-relaxed text-foreground">
+                    <p className="mb-2">Dear <strong>{showPreview.candidate_name}</strong>,</p>
+                    <p className="mb-3">We are pleased to offer you the position of <strong>{showPreview.job_title}</strong> at <strong>{companyInfo?.name || 'Company'}</strong>.</p>
+
+                    {/* Details */}
+                    <div className="border rounded-lg overflow-hidden mb-3 text-sm">
                       {[
-                        { label: 'Position', value: showPreview.job_title },
-                        { label: 'Department', value: showPreview.department },
-                        { label: 'Annual CTC', value: showPreview.salary_ctc ? `₹${Number(showPreview.salary_ctc).toLocaleString('en-IN')}` : '' },
-                        { label: 'Joining Date', value: showPreview.joining_date ? format(parseISO(showPreview.joining_date), 'dd MMM yyyy') : '' },
-                        { label: 'Location', value: showPreview.location },
-                        { label: 'Reporting Manager', value: showPreview.reporting_manager },
-                      ].filter(r => r.value).map(r => (
-                        <div key={r.label} className="flex border-b last:border-b-0">
-                          <div className="w-1/3 bg-muted/50 px-4 py-2 font-semibold">{r.label}</div>
-                          <div className="w-2/3 px-4 py-2">{r.value}</div>
+                        { l: 'Position', v: showPreview.job_title },
+                        { l: 'Department', v: showPreview.department },
+                        { l: 'Annual CTC', v: showPreview.salary_ctc ? `₹${Number(showPreview.salary_ctc).toLocaleString('en-IN')}` : '' },
+                        { l: 'Joining Date', v: showPreview.joining_date ? format(parseISO(showPreview.joining_date), 'dd MMM yyyy') : '' },
+                        { l: 'Location', v: showPreview.location },
+                        { l: 'Reporting Manager', v: showPreview.reporting_manager },
+                      ].filter(r => r.v).map(r => (
+                        <div key={r.l} className="flex border-b last:border-b-0">
+                          <div className="w-2/5 bg-muted/50 px-4 py-2 font-semibold text-xs">{r.l}</div>
+                          <div className="w-3/5 px-4 py-2 text-xs">{r.v}</div>
                         </div>
                       ))}
                     </div>
-                  )}
 
-                  {/* Signature */}
-                  <div className="mt-10 pt-4">
-                    <div className="w-40 border-t border-muted-foreground/40 mb-1.5" />
-                    <p className="font-bold text-sm">Authorized Signatory</p>
+                    <div className="mb-2 text-xs">
+                      <strong>Terms & Conditions:</strong>
+                      <ul className="ml-4 mt-1 space-y-0.5 list-disc text-muted-foreground">
+                        <li>Subject to company policies and guidelines</li>
+                        <li>Confidentiality must be maintained</li>
+                        <li>Probation period applicable</li>
+                      </ul>
+                    </div>
+
+                    <p className="italic text-muted-foreground text-xs mt-4">We look forward to having you as a valuable member of our team.</p>
+                  </div>
+
+                  {/* Sig */}
+                  <div className="px-5 pb-4 pt-2">
+                    <p className="text-[10px] text-muted-foreground mb-1">Regards,</p>
+                    <div className="w-32 border-t border-muted-foreground/30 mb-1 mt-5" />
+                    <p className="text-sm font-bold">Authorized Signatory</p>
                     <p className="text-xs text-muted-foreground">HR Department</p>
                     <p className="text-[10px] text-muted-foreground/60 mt-1">{format(parseISO(showPreview.created_at), 'dd MMMM yyyy')}</p>
                   </div>
 
-                  {/* Footer */}
-                  <div className="mt-8 pt-3 border-t text-center text-[10px] text-muted-foreground">
-                    <p>This is a confidential document intended only for the named recipient.</p>
-                    <p>{companyInfo?.name}{companyInfo?.website ? ` | ${companyInfo.website}` : ''}{companyInfo?.email ? ` | ${companyInfo.email}` : ''}</p>
+                  <div className="text-center py-2 text-[9px] text-white" style={{ backgroundColor: brandColor }}>
+                    {companyInfo?.name}{companyInfo?.website ? ` | ${companyInfo.website}` : ''}{companyInfo?.email ? ` | ${companyInfo.email}` : ''}
+                    <br />This is a confidential document intended only for the named recipient.
                   </div>
                 </div>
 
@@ -568,10 +672,7 @@ const OfferLetterManager: React.FC = () => {
                     <Download className="w-4 h-4 mr-1.5" />Download PDF
                   </Button>
                   {showPreview.status === 'draft' && (
-                    <Button variant="default" onClick={() => {
-                      handleStatusChange(showPreview, 'sent');
-                      setShowPreview(null);
-                    }}>
+                    <Button onClick={() => { handleStatusChange(showPreview, 'sent'); setShowPreview(null); }}>
                       <Send className="w-4 h-4 mr-1.5" />Send Offer
                     </Button>
                   )}
