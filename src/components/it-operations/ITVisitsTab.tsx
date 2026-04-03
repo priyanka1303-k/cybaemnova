@@ -555,7 +555,7 @@ const ITVisitsTab: React.FC = () => {
             <Plus className="h-4 w-4 mr-1" /> Schedule Visit
           </Button>
         </div>
-
+      </div>
       {/* List View */}
       {view === 'list' && (
         <Card>
