@@ -13,7 +13,7 @@ import { useTableFilters } from '@/hooks/useTableFilters';
 import { Search, MoreHorizontal, ChevronDown, ChevronRight, Eye, Pencil, UserPlus, XCircle, Plus, MapPin, Building2, Calendar, Briefcase, Upload, Download } from 'lucide-react';
 import JobOpeningImportDialog from '@/components/hr/JobOpeningImportDialog';
 import JobOpeningExportDialog from '@/components/hr/JobOpeningExportDialog';
-import { Search, MoreHorizontal, ChevronDown, ChevronRight, Eye, Pencil, UserPlus, XCircle, Plus, MapPin, Building2, Calendar, Briefcase } from 'lucide-react';
+
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 
