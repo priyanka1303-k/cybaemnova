@@ -338,11 +338,110 @@ const ITVisitsTab: React.FC = () => {
     return map;
   }, [filteredVisits]);
 
+  // Recurring visit state
+  const [recurringForm, setRecurringForm] = useState({
+    amc_contract_id: '', frequency: 'monthly', assigned_user_id: '',
+  });
+  const [recurringLoading, setRecurringLoading] = useState(false);
+
+  // Generate recurring visits from AMC
+  const handleGenerateRecurring = async () => {
+    if (!recurringForm.amc_contract_id || !tenant) {
+      toast.error('Please select an AMC contract');
+      return;
+    }
+    setRecurringLoading(true);
+    try {
+      const { data: contract } = await supabase
+        .from('amc_contracts')
+        .select('*, clients:client_id(business_name, address)')
+        .eq('id', recurringForm.amc_contract_id)
+        .single();
+      if (!contract) throw new Error('Contract not found');
+
+      const freqMap: Record<string, number> = { weekly: 7, biweekly: 14, monthly: 30, quarterly: 90, yearly: 365 };
+      const interval = freqMap[recurringForm.frequency] || 30;
+      const start = new Date(contract.start_date);
+      const end = new Date(contract.end_date);
+      const now = new Date();
+      const effectiveStart = start > now ? start : now;
+
+      // Check existing visits for this AMC to avoid duplicates
+      const { data: existingVisits } = await supabase
+        .from('field_service_visits')
+        .select('visit_date')
+        .eq('amc_contract_id', recurringForm.amc_contract_id)
+        .neq('status', 'cancelled');
+      const existingDates = new Set((existingVisits || []).map((v: any) => v.visit_date));
+
+      const newVisits: any[] = [];
+      let current = new Date(effectiveStart);
+      while (current <= end) {
+        const dateStr = current.toISOString().split('T')[0];
+        if (!existingDates.has(dateStr)) {
+          newVisits.push({
+            tenant_id: tenant.id,
+            client_id: contract.client_id,
+            amc_contract_id: contract.id,
+            visit_title: `AMC Maintenance - ${(contract as any).clients?.business_name || contract.title}`,
+            visit_type: 'maintenance',
+            priority: 'medium',
+            status: recurringForm.assigned_user_id ? 'assigned' : 'scheduled',
+            visit_date: dateStr,
+            assigned_user_id: recurringForm.assigned_user_id || null,
+            assigned_by: recurringForm.assigned_user_id ? user?.id : null,
+            created_by: user?.id,
+            location: (contract as any).clients?.address || null,
+            problem_description: `Scheduled ${recurringForm.frequency} maintenance visit for AMC: ${contract.contract_number}`,
+          });
+        }
+        current.setDate(current.getDate() + interval);
+      }
+
+      if (newVisits.length === 0) {
+        toast.info('No new visits to create - all dates already have visits');
+        setRecurringLoading(false);
+        return;
+      }
+
+      // Insert in batches of 50
+      for (let i = 0; i < newVisits.length; i += 50) {
+        const batch = newVisits.slice(i, i + 50);
+        const { error } = await supabase.from('field_service_visits').insert(batch);
+        if (error) throw error;
+      }
+
+      queryClient.invalidateQueries({ queryKey: ['field-service-visits'] });
+      toast.success(`${newVisits.length} recurring visits scheduled for AMC: ${contract.contract_number}`);
+      setShowRecurring(false);
+      setRecurringForm({ amc_contract_id: '', frequency: 'monthly', assigned_user_id: '' });
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to generate visits');
+    }
+    setRecurringLoading(false);
+  };
+
+  // Download Service Report PDF
+  const handleDownloadReport = (visit: FieldServiceVisit) => {
+    downloadServiceReportPdf({
+      visit,
+      companyName: tenant?.name || 'Company',
+      companyLogo: tenant?.logo_url || undefined,
+      brandColor: '#1e40af',
+    });
+  };
+
   // Action buttons for a visit
   const renderActions = (visit: FieldServiceVisit) => {
     const isTracking = trackingId === visit.id;
     return (
       <div className="flex gap-1 items-center">
+        {visit.status === 'completed' && (
+          <Button variant="outline" size="sm" className="h-7 text-xs gap-1"
+            onClick={() => handleDownloadReport(visit)}>
+            <Download className="h-3 w-3" /> Report
+          </Button>
+        )}
         {visit.status === 'scheduled' && (
           <Button variant="outline" size="sm" className="h-7 text-xs"
             onClick={() => updateVisit.mutate({ id: visit.id, status: 'assigned' } as any)}>
