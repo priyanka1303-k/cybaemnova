@@ -368,7 +368,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {sortedProspects.map((prospect) => {
+                {paginatedProspects.map((prospect) => {
                   const aiLabel = getAIScoreLabel(prospect.ai_score);
                   const enrichment = getEnrichmentLabel(prospect.intent_signal, prospect.ai_score);
                   const intentPriority = prospect.ai_score !== null
