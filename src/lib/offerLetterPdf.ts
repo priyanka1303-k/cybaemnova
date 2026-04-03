@@ -199,7 +199,6 @@ export const generateOfferLetterHtml = (data: OfferLetterPdfData): string => {
   <div class="header">
     <div class="header-left">
       ${data.companyLogo ? `<img src="${data.companyLogo}" class="logo" alt="Logo"/>` : ''}
-      <span class="company-name-header">${esc(data.companyName)}</span>
     </div>
     <div class="company-details">
       <strong>${esc(data.companyName)}</strong><br/>
