@@ -43,7 +43,6 @@ interface ValidationResult {
 
 type ImportStep = 'upload' | 'preview' | 'importing' | 'done';
 
-const REQUIRED_FIELDS = ['full_name', 'email', 'phone'];
 const HEADER_MAP: Record<string, string> = {
   'full name': 'full_name', 'name': 'full_name', 'candidate name': 'full_name',
   'email': 'email', 'email address': 'email', 'e-mail': 'email',
