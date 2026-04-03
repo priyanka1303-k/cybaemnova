@@ -122,6 +122,9 @@ const CandidatesTable: React.FC = () => {
             {CANDIDATE_SOURCES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
           </SelectContent>
         </Select>
+        <Button size="sm" variant="outline" className="h-8" onClick={() => setExportOpen(true)}>
+          <Download className="w-3.5 h-3.5 mr-1" />Export
+        </Button>
       </div>
 
       {/* Bulk Action Bar */}
