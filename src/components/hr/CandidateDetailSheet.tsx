@@ -162,6 +162,7 @@ const CandidateDetailSheet: React.FC<Props> = ({ candidate: candidateProp, open,
             <TabsList className="h-8">
               <TabsTrigger value="overview" className="text-xs px-3">Overview</TabsTrigger>
               <TabsTrigger value="interviews" className="text-xs px-3">Interviews ({interviews.length})</TabsTrigger>
+              <TabsTrigger value="feedback" className="text-xs px-3">Feedback</TabsTrigger>
               <TabsTrigger value="notes" className="text-xs px-3">Notes ({notes.length})</TabsTrigger>
               <TabsTrigger value="resume" className="text-xs px-3">Resume</TabsTrigger>
             </TabsList>
