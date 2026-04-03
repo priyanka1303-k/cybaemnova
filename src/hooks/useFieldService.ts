@@ -82,7 +82,7 @@ export const useFieldService = () => {
 
       const clientMap = new Map(clients.map(c => [c.id, c.business_name] as [string, string]));
       const userMap = new Map(users.map(u => [u.id, u.full_name] as [string, string]));
-      const dealMap = new Map(deals.map(d => [d.id, d.title] as [string, string]));
+      const dealMap = new Map(deals.map((d: any) => [d.id, d.business_name] as [string, string]));
       const amcMap = new Map(amcs.map(a => [a.id, a.contract_number] as [string, string]));
 
       return (data || []).map(v => ({
