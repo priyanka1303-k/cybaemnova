@@ -547,10 +547,14 @@ const ITVisitsTab: React.FC = () => {
           </Select>
         </div>
 
-        <Button size="sm" onClick={() => setShowCreate(true)}>
-          <Plus className="h-4 w-4 mr-1" /> Schedule Visit
-        </Button>
-      </div>
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={() => setShowRecurring(true)}>
+            <RefreshCw className="h-4 w-4 mr-1" /> AMC Recurring
+          </Button>
+          <Button size="sm" onClick={() => setShowCreate(true)}>
+            <Plus className="h-4 w-4 mr-1" /> Schedule Visit
+          </Button>
+        </div>
 
       {/* List View */}
       {view === 'list' && (
