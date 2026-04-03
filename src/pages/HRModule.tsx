@@ -8,6 +8,8 @@ import CandidateDetailSheet from '@/components/hr/CandidateDetailSheet';
 import JobOpeningsTable from '@/components/hr/JobOpeningsTable';
 import CandidatesTable from '@/components/hr/CandidatesTable';
 import ResumeUploadParser from '@/components/hr/ResumeUploadParser';
+import OfferLetterManager from '@/components/hr/OfferLetterManager';
+import EnhancedOnboardingModule from '@/components/hr/EnhancedOnboardingModule';
 import { JobOpeningAssignedUsers } from '@/components/hr/JobOpeningAssignedUsers';
 import { useMyJobAssignments } from '@/hooks/useJobOpeningAssignments';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
