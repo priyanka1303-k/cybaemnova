@@ -45,7 +45,7 @@ const SASuperAdminUsers: React.FC = () => {
     try {
       const { data: roleData, error } = await supabase
         .from('user_roles')
-        .select('id, user_id, role, created_at')
+        .select('id, user_id, role')
         .eq('role', 'super_admin');
 
       if (error) throw error;
