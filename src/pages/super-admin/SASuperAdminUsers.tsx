@@ -73,7 +73,7 @@ const SASuperAdminUsers: React.FC = () => {
           email: p?.email || '—',
           full_name: p?.full_name || 'Unknown',
           is_active: p?.is_active ?? true,
-          created_at: r.created_at,
+          created_at: '',
         };
       });
 
