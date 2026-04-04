@@ -235,6 +235,7 @@ const App = () => (
                     <Route path="/super-admin/plans" element={<ProtectedRoute path="/super-admin/plans" requiredRoles={['super_admin']}><SAPlansManager /></ProtectedRoute>} />
                     <Route path="/super-admin/modules" element={<ProtectedRoute path="/super-admin/modules" requiredRoles={['super_admin']}><SAModuleManager /></ProtectedRoute>} />
                     <Route path="/super-admin/addons" element={<ProtectedRoute path="/super-admin/addons" requiredRoles={['super_admin']}><SAAddonManager /></ProtectedRoute>} />
+                    <Route path="/super-admin/super-admins" element={<ProtectedRoute path="/super-admin/super-admins" requiredRoles={['super_admin']}><SASuperAdminUsers /></ProtectedRoute>} />
                     <Route path="/system-health" element={<ProtectedRoute path="/system-health" requiredRoles={['super_admin', 'admin']}><SystemHealth /></ProtectedRoute>} />
                     <Route path="/go-live" element={<ProtectedRoute path="/go-live" requiredRoles={['super_admin', 'admin']}><GoLiveChecklist /></ProtectedRoute>} />
 

@@ -19,6 +19,7 @@ const SuperAdminSidebar: React.FC = () => {
 
   const links = [
     { path: '/super-admin', label: 'Tenants & Overview', icon: Building2 },
+    { path: '/super-admin/super-admins', label: 'Super Admin Users', icon: ShieldAlert },
     { path: '/super-admin/tenant-admins', label: 'Admin Users', icon: Shield },
     { path: '/super-admin/subscriptions', label: 'Subscriptions', icon: CreditCard },
     { path: '/super-admin/plans', label: 'Plans & Features', icon: LayoutGrid },
