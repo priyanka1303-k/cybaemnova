@@ -191,8 +191,8 @@ const SASuperAdminUsers: React.FC = () => {
           </Card>
           <Card>
             <CardContent className="pt-4 pb-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-orange-500/10 flex items-center justify-center">
-                <UserX className="h-5 w-5 text-orange-500" />
+              <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
+                <UserX className="h-5 w-5 text-destructive" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{users.filter(u => !u.is_active).length}</p>
