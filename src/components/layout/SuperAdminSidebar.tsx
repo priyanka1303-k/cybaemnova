@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Building2, CreditCard, Settings2, Activity, AlertTriangle, Rocket, Shield, LogOut, BarChart3, Mail, Tag, ShieldCheck, FileText, LayoutGrid, Menu, Globe, Receipt, TrendingUp, Wallet, Link2,
+  Building2, CreditCard, Settings2, Activity, AlertTriangle, Rocket, Shield, LogOut, BarChart3, Mail, Tag, ShieldCheck, FileText, LayoutGrid, Menu, Globe, Receipt, TrendingUp, Wallet, Link2, ShieldAlert,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -19,6 +19,7 @@ const SuperAdminSidebar: React.FC = () => {
 
   const links = [
     { path: '/super-admin', label: 'Tenants & Overview', icon: Building2 },
+    { path: '/super-admin/super-admins', label: 'Super Admin Users', icon: ShieldAlert },
     { path: '/super-admin/tenant-admins', label: 'Admin Users', icon: Shield },
     { path: '/super-admin/subscriptions', label: 'Subscriptions', icon: CreditCard },
     { path: '/super-admin/plans', label: 'Plans & Features', icon: LayoutGrid },
