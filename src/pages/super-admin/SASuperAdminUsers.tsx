@@ -5,13 +5,15 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  ShieldAlert, Search, Plus, Trash2, RefreshCw, UserCheck, UserX, Crown, AlertTriangle,
+  ShieldAlert, Search, Plus, Trash2, RefreshCw, UserCheck, UserX, Crown, AlertTriangle, Pencil, Eye, EyeOff, KeyRound, Mail, User,
 } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -24,6 +26,8 @@ interface SuperAdminUser {
   is_active: boolean;
   created_at: string;
 }
+
+const PRIMARY_SA_EMAIL = 'nova@cybaemtech.com';
 
 const SASuperAdminUsers: React.FC = () => {
   const { toast } = useToast();
@@ -39,6 +43,15 @@ const SASuperAdminUsers: React.FC = () => {
 
   // Revoke dialog
   const [revokeUser, setRevokeUser] = useState<SuperAdminUser | null>(null);
+
+  // Edit dialog
+  const [editUser, setEditUser] = useState<SuperAdminUser | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [editPassword, setEditPassword] = useState('');
+  const [editActive, setEditActive] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
+  const [editTab, setEditTab] = useState('profile');
 
   const fetchSuperAdmins = useCallback(async () => {
     setLoading(true);
@@ -86,6 +99,13 @@ const SASuperAdminUsers: React.FC = () => {
 
   useEffect(() => { fetchSuperAdmins(); }, [fetchSuperAdmins]);
 
+  const callManageFunction = async (body: Record<string, unknown>) => {
+    const { data, error } = await supabase.functions.invoke('manage-super-admin', { body });
+    if (error) throw new Error(error.message || 'Function call failed');
+    if (data?.error) throw new Error(data.error);
+    return data;
+  };
+
   const handleGrant = async () => {
     if (!grantEmail.trim()) {
       toast({ title: 'Enter an email address', variant: 'destructive' });
@@ -93,7 +113,6 @@ const SASuperAdminUsers: React.FC = () => {
     }
     setProcessing(true);
     try {
-      // Look up profile by email
       const { data: profile, error: pErr } = await supabase
         .from('profiles')
         .select('id, full_name, email')
@@ -103,7 +122,6 @@ const SASuperAdminUsers: React.FC = () => {
       if (pErr) throw pErr;
       if (!profile) throw new Error('No user found with that email');
 
-      // Check if already super_admin
       const existing = users.find(u => u.user_id === profile.id);
       if (existing) {
         toast({ title: 'Already a Super Admin', variant: 'destructive' });
@@ -111,7 +129,6 @@ const SASuperAdminUsers: React.FC = () => {
         return;
       }
 
-      // Insert role
       const { error: insertErr } = await supabase
         .from('user_roles')
         .insert({ user_id: profile.id, role: 'super_admin' });
@@ -148,11 +165,80 @@ const SASuperAdminUsers: React.FC = () => {
     setProcessing(false);
   };
 
+  const openEditDialog = (u: SuperAdminUser) => {
+    setEditUser(u);
+    setEditName(u.full_name);
+    setEditEmail(u.email);
+    setEditPassword('');
+    setEditActive(u.is_active);
+    setShowPassword(false);
+    setEditTab('profile');
+  };
+
+  const handleSaveProfile = async () => {
+    if (!editUser) return;
+    setProcessing(true);
+    try {
+      await callManageFunction({
+        action: 'update_profile',
+        target_user_id: editUser.user_id,
+        full_name: editName,
+        is_active: editActive,
+      });
+      toast({ title: 'Profile updated', description: `${editName}'s profile has been saved.` });
+      fetchSuperAdmins();
+    } catch (err: any) {
+      toast({ title: 'Error', description: err.message, variant: 'destructive' });
+    }
+    setProcessing(false);
+  };
+
+  const handleSaveEmail = async () => {
+    if (!editUser) return;
+    if (!editEmail.trim()) {
+      toast({ title: 'Email is required', variant: 'destructive' });
+      return;
+    }
+    setProcessing(true);
+    try {
+      await callManageFunction({
+        action: 'update_email',
+        target_user_id: editUser.user_id,
+        email: editEmail,
+      });
+      toast({ title: 'Email updated', description: `Email changed to ${editEmail.trim().toLowerCase()}` });
+      setEditUser({ ...editUser, email: editEmail.trim().toLowerCase() });
+      fetchSuperAdmins();
+    } catch (err: any) {
+      toast({ title: 'Error', description: err.message, variant: 'destructive' });
+    }
+    setProcessing(false);
+  };
+
+  const handleSavePassword = async () => {
+    if (!editUser) return;
+    if (editPassword.length < 8) {
+      toast({ title: 'Password must be at least 8 characters', variant: 'destructive' });
+      return;
+    }
+    setProcessing(true);
+    try {
+      await callManageFunction({
+        action: 'update_password',
+        target_user_id: editUser.user_id,
+        password: editPassword,
+      });
+      toast({ title: 'Password updated', description: 'New password has been set.' });
+      setEditPassword('');
+    } catch (err: any) {
+      toast({ title: 'Error', description: err.message, variant: 'destructive' });
+    }
+    setProcessing(false);
+  };
+
   const filtered = users.filter(u =>
     !search || u.full_name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase())
   );
-
-  const PRIMARY_SA_EMAIL = 'nova@cybaemtech.com';
 
   return (
     <SuperAdminLayout>
@@ -260,27 +346,36 @@ const SASuperAdminUsers: React.FC = () => {
                       <TableCell className="text-sm text-muted-foreground">{u.email}</TableCell>
                       <TableCell className="text-center">
                         <Badge variant={u.is_active ? 'default' : 'destructive'}>
-                          {u.is_active ? 'Active' : 'Inactive'}
+                          {u.is_active ? 'Active' : 'Disabled'}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-center text-sm text-muted-foreground">
                         {u.created_at ? format(new Date(u.created_at), 'dd MMM yyyy') : '—'}
                       </TableCell>
                       <TableCell className="text-center">
-                        {isPrimary ? (
-                          <span className="text-xs text-muted-foreground">Protected</span>
-                        ) : isSelf ? (
-                          <span className="text-xs text-muted-foreground">Cannot revoke self</span>
-                        ) : (
+                        <div className="flex items-center justify-center gap-1">
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="text-destructive hover:text-destructive"
-                            onClick={() => setRevokeUser(u)}
+                            onClick={() => openEditDialog(u)}
                           >
-                            <Trash2 className="h-3.5 w-3.5 mr-1" /> Revoke
+                            <Pencil className="h-3.5 w-3.5 mr-1" /> Edit
                           </Button>
-                        )}
+                          {isPrimary ? (
+                            <span className="text-xs text-muted-foreground">Protected</span>
+                          ) : isSelf ? (
+                            <span className="text-xs text-muted-foreground">Cannot revoke self</span>
+                          ) : (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-destructive hover:text-destructive"
+                              onClick={() => setRevokeUser(u)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5 mr-1" /> Revoke
+                            </Button>
+                          )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
@@ -340,6 +435,122 @@ const SASuperAdminUsers: React.FC = () => {
                 {processing ? 'Revoking...' : 'Revoke Access'}
               </Button>
             </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Dialog */}
+        <Dialog open={!!editUser} onOpenChange={o => !o && setEditUser(null)}>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Pencil className="h-5 w-5 text-primary" /> Edit Super Admin
+              </DialogTitle>
+              <DialogDescription>
+                Editing <strong>{editUser?.full_name}</strong> — {editUser?.email}
+              </DialogDescription>
+            </DialogHeader>
+
+            <Tabs value={editTab} onValueChange={setEditTab}>
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="profile" className="gap-1.5"><User className="h-3.5 w-3.5" /> Profile</TabsTrigger>
+                <TabsTrigger value="email" className="gap-1.5"><Mail className="h-3.5 w-3.5" /> Email</TabsTrigger>
+                <TabsTrigger value="password" className="gap-1.5"><KeyRound className="h-3.5 w-3.5" /> Password</TabsTrigger>
+              </TabsList>
+
+              {/* Profile Tab */}
+              <TabsContent value="profile" className="space-y-4 pt-2">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-name">Full Name</Label>
+                  <Input
+                    id="edit-name"
+                    value={editName}
+                    onChange={e => setEditName(e.target.value)}
+                    placeholder="Enter full name"
+                  />
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-border p-4">
+                  <div className="space-y-0.5">
+                    <Label>Account Status</Label>
+                    <p className="text-xs text-muted-foreground">
+                      {editActive ? 'User can log in and access the platform' : 'User is blocked from logging in'}
+                    </p>
+                  </div>
+                  <Switch checked={editActive} onCheckedChange={setEditActive} />
+                </div>
+                {!editActive && (
+                  <div className="bg-destructive/5 border border-destructive/20 rounded-md p-3 text-sm text-muted-foreground">
+                    <strong className="text-destructive">⚠ Disabling</strong> this account will immediately block the user from logging in and terminate active sessions.
+                  </div>
+                )}
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setEditUser(null)}>Cancel</Button>
+                  <Button onClick={handleSaveProfile} disabled={processing || editName.trim().length < 2}>
+                    {processing ? 'Saving...' : 'Save Profile'}
+                  </Button>
+                </DialogFooter>
+              </TabsContent>
+
+              {/* Email Tab */}
+              <TabsContent value="email" className="space-y-4 pt-2">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-email">Email Address</Label>
+                  <Input
+                    id="edit-email"
+                    type="email"
+                    value={editEmail}
+                    onChange={e => setEditEmail(e.target.value)}
+                    placeholder="Enter new email"
+                  />
+                </div>
+                <div className="bg-muted/50 border border-border rounded-md p-3 text-sm text-muted-foreground">
+                  Changing the email will update both the login credential and profile. The user will need to use the new email to sign in.
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setEditUser(null)}>Cancel</Button>
+                  <Button onClick={handleSaveEmail} disabled={processing || !editEmail.trim() || editEmail.trim().toLowerCase() === editUser?.email.toLowerCase()}>
+                    {processing ? 'Updating...' : 'Update Email'}
+                  </Button>
+                </DialogFooter>
+              </TabsContent>
+
+              {/* Password Tab */}
+              <TabsContent value="password" className="space-y-4 pt-2">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-password">New Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="edit-password"
+                      type={showPassword ? 'text' : 'password'}
+                      value={editPassword}
+                      onChange={e => setEditPassword(e.target.value)}
+                      placeholder="Min 8 characters"
+                      className="pr-10"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
+                    </Button>
+                  </div>
+                  {editPassword && editPassword.length < 8 && (
+                    <p className="text-xs text-destructive">Password must be at least 8 characters</p>
+                  )}
+                </div>
+                <div className="bg-muted/50 border border-border rounded-md p-3 text-sm text-muted-foreground">
+                  This will immediately change the user's password. They will need to use the new password on their next login.
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setEditUser(null)}>Cancel</Button>
+                  <Button onClick={handleSavePassword} disabled={processing || editPassword.length < 8}>
+                    {processing ? 'Updating...' : 'Reset Password'}
+                  </Button>
+                </DialogFooter>
+              </TabsContent>
+            </Tabs>
           </DialogContent>
         </Dialog>
       </div>
