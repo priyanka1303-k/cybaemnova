@@ -70,6 +70,7 @@ const SATenantAdmins = lazy(() => import("./pages/super-admin/SATenantAdmins"));
 const SAAuditLogs = lazy(() => import("./pages/super-admin/SAAuditLogs"));
 const SAAffiliateManager = lazy(() => import("./pages/super-admin/SAAffiliateManager"));
 const SAAddonManager = lazy(() => import("./pages/super-admin/SAAddonManager"));
+const SASuperAdminUsers = lazy(() => import("./pages/super-admin/SASuperAdminUsers"));
 const AffiliateDashboard = lazy(() => import("./pages/AffiliateDashboard"));
 const TenantSubscriptionDashboard = lazy(() => import("./pages/TenantSubscriptionDashboard"));
 const ClientLogin = lazy(() => import("./pages/client/ClientLogin"));
