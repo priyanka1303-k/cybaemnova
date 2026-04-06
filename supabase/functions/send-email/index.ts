@@ -453,6 +453,7 @@ async function sendSmtpEmail(
     const messageLines = [
       `From: ${fromHeader}`,
       `To: ${to}`,
+      ...(ccRecipients && ccRecipients.length > 0 ? [`Cc: ${ccRecipients.join(', ')}`] : []),
       `Subject: ${subject}`,
       `MIME-Version: 1.0`,
       `Content-Type: multipart/alternative; boundary="${boundary}"`,
