@@ -5,12 +5,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
 
 export interface EmailVariables {
-  // User
   user_name: string;
   user_email: string;
   designation: string;
   phone: string;
-  // Company
   company_name: string;
   company_email: string;
   company_phone: string;
@@ -64,7 +62,7 @@ export const useEmailVariables = (leadData?: {
       if (!user?.id) return null;
       const { data } = await supabase
         .from('profiles')
-        .select('full_name, email, designation, phone')
+        .select('full_name, email, employee_title, mobile')
         .eq('id', user.id)
         .maybeSingle();
       return data;
@@ -75,8 +73,8 @@ export const useEmailVariables = (leadData?: {
   const variables: EmailVariables = useMemo(() => ({
     user_name: userProfile?.full_name || user?.user_metadata?.full_name || 'Team',
     user_email: userProfile?.email || user?.email || '',
-    designation: userProfile?.designation || 'Sales Executive',
-    phone: userProfile?.phone || '',
+    designation: userProfile?.employee_title || 'Sales Executive',
+    phone: userProfile?.mobile || '',
     company_name: companyInfo.name || 'Company',
     company_email: companyInfo.email || '',
     company_phone: companyInfo.phone || '',
@@ -89,19 +87,16 @@ export const useEmailVariables = (leadData?: {
     return (text: string): string => {
       if (!text) return text;
       return text
-        // User
         .replace(/\{\{user_name\}\}/g, variables.user_name)
         .replace(/\{\{sender_name\}\}/g, variables.user_name)
         .replace(/\{\{user_email\}\}/g, variables.user_email)
         .replace(/\{\{designation\}\}/g, variables.designation)
         .replace(/\{\{phone\}\}/g, variables.phone || '')
-        // Company
         .replace(/\{\{company_name\}\}/g, variables.company_name)
         .replace(/\{\{company_email\}\}/g, variables.company_email)
         .replace(/\{\{company_phone\}\}/g, variables.company_phone)
         .replace(/\{\{website\}\}/g, variables.website)
         .replace(/\{\{company_address\}\}/g, variables.company_address)
-        // Lead/Recipient
         .replace(/\{\{name\}\}/g, leadData?.name || 'Sir/Madam')
         .replace(/\{\{contact_name\}\}/g, leadData?.name || 'Sir/Madam')
         .replace(/\{\{company\}\}/g, leadData?.company || '')
@@ -109,7 +104,7 @@ export const useEmailVariables = (leadData?: {
     };
   }, [variables, leadData]);
 
-  const generateSignatureHtml = useMemo(() => {
+  const signatureHtml = useMemo(() => {
     const lines: string[] = [];
     lines.push(`<strong>${variables.user_name}</strong>`);
     if (variables.designation) lines.push(variables.designation);
@@ -124,7 +119,7 @@ export const useEmailVariables = (leadData?: {
   return {
     variables,
     replacePlaceholders,
-    signatureHtml: generateSignatureHtml,
+    signatureHtml,
     userProfile,
   };
 };
