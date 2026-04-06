@@ -8,10 +8,12 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Mail, Loader2, Send, Paperclip, X, FileText, Upload,
   RotateCcw, Eye, EyeOff, Bold, Italic, Underline as UnderlineIcon,
   List, ListOrdered, AlignLeft, AlignCenter, AlignRight, Rocket,
+  Variable,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
@@ -19,6 +21,7 @@ import { sendEmail } from '@/lib/sendEmail';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { useEmailFollowUps } from '@/hooks/useEmailFollowUps';
+import { useEmailVariables, EMAIL_VARIABLE_GROUPS } from '@/hooks/useEmailVariables';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
@@ -43,13 +46,6 @@ interface Attachment {
   content: string;
   size: number;
 }
-
-const COMPANY_DEFAULTS = {
-  company_name: 'Cybaem Technologies',
-  phone: '+91-XXXXXXXXXX',
-  website: 'www.cybaemtech.com',
-  designation: 'Sales Executive',
-};
 
 /* ────────────────────────────────────────────────────── */
 /*  Toolbar                                              */
@@ -82,7 +78,7 @@ const ToolbarButton: React.FC<{
   </TooltipProvider>
 );
 
-const RichTextToolbar: React.FC<{ editor: any }> = ({ editor }) => {
+const RichTextToolbar: React.FC<{ editor: any; onInsertVariable: (key: string) => void }> = ({ editor, onInsertVariable }) => {
   if (!editor) return null;
 
   return (
@@ -117,6 +113,43 @@ const RichTextToolbar: React.FC<{ editor: any }> = ({ editor }) => {
       <ToolbarButton active={editor.isActive({ textAlign: 'right' })} onClick={() => editor.chain().focus().setTextAlign('right').run()} tooltip="Align Right">
         <AlignRight className="w-3.5 h-3.5" />
       </ToolbarButton>
+
+      <div className="w-px h-5 bg-border mx-1" />
+
+      {/* Insert Variable Dropdown */}
+      <Popover>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            className="h-7 px-2 flex items-center gap-1 rounded text-[10px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          >
+            <Variable className="w-3.5 h-3.5" />
+            Insert Variable
+          </button>
+        </PopoverTrigger>
+        <PopoverContent className="w-56 p-1" align="start">
+          <ScrollArea className="max-h-64">
+            {EMAIL_VARIABLE_GROUPS.map((group) => (
+              <div key={group.label}>
+                <div className="px-2 py-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  {group.label}
+                </div>
+                {group.variables.map((v) => (
+                  <button
+                    key={v.key}
+                    type="button"
+                    className="w-full text-left px-2 py-1.5 text-xs rounded hover:bg-muted transition-colors flex items-center justify-between"
+                    onClick={() => onInsertVariable(v.key)}
+                  >
+                    <span>{v.label}</span>
+                    <code className="text-[9px] text-muted-foreground bg-muted px-1 rounded">{v.key}</code>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </ScrollArea>
+        </PopoverContent>
+      </Popover>
     </div>
   );
 };
@@ -146,27 +179,11 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
   const { user } = useAuth();
   const { createFollowUpTasks } = useEmailFollowUps();
 
-  const senderEmail = user?.email || '';
-  const senderName = user?.user_metadata?.full_name || '';
-
-  const { data: userProfile } = useQuery({
-    queryKey: ['user_profile_email', user?.id],
-    queryFn: async () => {
-      if (!user?.id) return null;
-      const { data } = await supabase.from('profiles').select('full_name, email').eq('id', user.id).maybeSingle();
-      return data;
-    },
-    enabled: !!user?.id,
+  const { variables, replacePlaceholders, signatureHtml } = useEmailVariables({
+    name: contactName,
   });
 
-  const actualName = userProfile?.full_name || senderName || 'Team';
-  const actualEmail = userProfile?.email || senderEmail;
-  const actualDesignation = COMPANY_DEFAULTS.designation;
-  const actualPhone = COMPANY_DEFAULTS.phone;
-
-  const signatureHtml = useMemo(() => {
-    return `<p style="margin-top:16px">Best Regards,<br/><strong>${actualName}</strong><br/>${actualDesignation}<br/>${COMPANY_DEFAULTS.company_name}<br/>📞 ${actualPhone}<br/>🌐 ${COMPANY_DEFAULTS.website}</p>`;
-  }, [actualName, actualDesignation, actualPhone]);
+  const senderEmail = user?.email || '';
 
   const editor = useEditor({
     extensions: [
@@ -198,17 +215,11 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
     },
   });
 
-  const replacePlaceholders = useCallback((text: string) => {
-    return text
-      .replace(/\{\{contact_name\}\}/g, contactName || 'Sir/Madam')
-      .replace(/\{\{name\}\}/g, contactName || 'Sir/Madam')
-      .replace(/\{\{company_name\}\}/g, COMPANY_DEFAULTS.company_name)
-      .replace(/\{\{sender_name\}\}/g, actualName)
-      .replace(/\{\{user_name\}\}/g, actualName)
-      .replace(/\{\{designation\}\}/g, actualDesignation)
-      .replace(/\{\{phone\}\}/g, actualPhone)
-      .replace(/\{\{website\}\}/g, COMPANY_DEFAULTS.website);
-  }, [contactName, actualName, actualDesignation, actualPhone]);
+  const handleInsertVariable = useCallback((variableKey: string) => {
+    if (editor) {
+      editor.chain().focus().insertContent(variableKey).run();
+    }
+  }, [editor]);
 
   const handleTemplateSelect = (templateId: string) => {
     setSelectedTemplate(templateId);
@@ -218,7 +229,6 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
       if (editor) {
         const bodyHtml = replacePlaceholders(template.email_body || '');
         editor.commands.setContent(bodyHtml + '<br/>' + signatureHtml);
-        // Auto-focus after content set
         setTimeout(() => editor.commands.focus('end'), 50);
       }
     }
@@ -276,20 +286,20 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
 
     setIsSending(true);
     try {
-      const htmlContent = getFullHtml();
+      const htmlContent = replacePlaceholders(getFullHtml());
       const ccList = cc.split(',').map(e => e.trim()).filter(Boolean);
 
       const result = await sendEmail({
         to,
-        subject,
+        subject: replacePlaceholders(subject),
         html: htmlContent,
-        from: actualEmail,
+        from: variables.user_email || senderEmail,
         ...(entityType === 'lead' ? { lead_id: entityId } : {}),
         email_type: 'manual',
         attachments: attachments.map((a) => ({ filename: a.filename, content: a.content })),
         cc: ccList,
         prospect_id: entityType === 'prospect' ? entityId : undefined,
-        sender_name: actualName,
+        sender_name: variables.user_name,
       } as any);
 
       if (result.success) {
@@ -364,7 +374,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
             <div className="flex items-center gap-3">
               <Label className="text-[11px] font-medium text-muted-foreground w-14 text-right shrink-0">From</Label>
               <div className="flex-1 px-3 py-1.5 rounded-md bg-muted/40 border border-border/40 text-xs text-muted-foreground">
-                {actualName} &lt;{actualEmail}&gt;
+                {variables.user_name} &lt;{variables.user_email}&gt;
               </div>
             </div>
 
@@ -452,16 +462,16 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
               <div className="rounded-lg border border-border/60 bg-card overflow-hidden">
                 <div className="px-3 py-1.5 border-b bg-muted/30 flex items-center gap-1.5">
                   <Eye className="w-3 h-3 text-primary" />
-                  <span className="text-[10px] font-medium text-muted-foreground">Email Preview</span>
+                  <span className="text-[10px] font-medium text-muted-foreground">Email Preview (variables replaced)</span>
                 </div>
                 <div
                   className="px-5 py-4 prose prose-sm max-w-none text-sm leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1.5 [&_strong]:font-semibold"
-                  dangerouslySetInnerHTML={{ __html: getFullHtml() }}
+                  dangerouslySetInnerHTML={{ __html: replacePlaceholders(getFullHtml()) }}
                 />
               </div>
             ) : (
               <div className="rounded-lg border border-border/60 overflow-hidden bg-card focus-within:ring-1 focus-within:ring-primary/30 transition-shadow">
-                <RichTextToolbar editor={editor} />
+                <RichTextToolbar editor={editor} onInsertVariable={handleInsertVariable} />
                 <EditorContent editor={editor} />
 
                 {/* Signature preview below editor */}
@@ -526,7 +536,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
         {/* ── Footer ── */}
         <div className="flex items-center justify-between px-5 py-3 border-t border-border/60 bg-muted/10 flex-shrink-0">
           <p className="text-[10px] text-muted-foreground">
-            Sending as <span className="font-medium">{actualEmail}</span>
+            Sending as <span className="font-medium">{variables.user_email}</span>
           </p>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={() => onOpenChange(false)} className="text-xs h-8 px-3">
