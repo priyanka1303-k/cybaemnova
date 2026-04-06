@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +10,8 @@ import { Mail, Loader2, Send, Variable } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { sendEmail } from '@/lib/sendEmail';
 import { useEmailVariables, EMAIL_VARIABLE_GROUPS } from '@/hooks/useEmailVariables';
+import FromEmailSelector from '@/components/email/FromEmailSelector';
+import { useAllEmailAccounts, EmailAccount } from '@/hooks/useAllEmailAccounts';
 
 interface EmailComposerProps {
   defaultTo?: string;
@@ -37,9 +39,19 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
   const [subject, setSubject] = useState(defaultSubject);
   const [body, setBody] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [selectedAccountId, setSelectedAccountId] = useState('');
+  const [selectedAccount, setSelectedAccount] = useState<EmailAccount | null>(null);
   const { toast } = useToast();
+  const { defaultAccount } = useAllEmailAccounts();
 
-  const { variables, replacePlaceholders, signatureHtml, userEmailConfig, hasPersonalEmail } = useEmailVariables({
+  useEffect(() => {
+    if (defaultAccount && !selectedAccountId) {
+      setSelectedAccountId(defaultAccount.id);
+      setSelectedAccount(defaultAccount);
+    }
+  }, [defaultAccount]);
+
+  const { variables, replacePlaceholders, userEmailConfig } = useEmailVariables({
     name: contactName,
   });
 
@@ -74,10 +86,11 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
         to,
         subject: resolvedSubject,
         html: `<div style="font-family: Arial, sans-serif; padding: 20px;">${resolvedBody.replace(/\n/g, '<br/>')}</div>`,
+        from: selectedAccount?.email,
         closure_id: closureId,
         lead_id: leadId,
         email_type: emailType,
-        sender_name: variables.user_name,
+        sender_name: selectedAccount?.displayName || variables.user_name,
         user_email_config_id: userEmailConfig?.id,
       });
 
@@ -120,14 +133,13 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>From</Label>
-            <div className="px-3 py-2 rounded-md bg-muted/40 border text-sm text-muted-foreground">
-              {variables.user_name} &lt;{variables.user_email}&gt;
-            </div>
-            {!hasPersonalEmail && (
-              <p className="text-[10px] text-amber-600 flex items-center gap-1">
-                ⚠️ Using system default. Configure your email in Settings → Email & Notifications.
-              </p>
-            )}
+            <FromEmailSelector
+              value={selectedAccountId}
+              onChange={(id, acct) => {
+                setSelectedAccountId(id);
+                setSelectedAccount(acct);
+              }}
+            />
           </div>
 
           <div className="space-y-2">

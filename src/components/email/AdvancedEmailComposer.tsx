@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,6 +27,8 @@ import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
 import TextAlign from '@tiptap/extension-text-align';
 import Placeholder from '@tiptap/extension-placeholder';
+import FromEmailSelector from '@/components/email/FromEmailSelector';
+import { useAllEmailAccounts, EmailAccount } from '@/hooks/useAllEmailAccounts';
 
 interface AdvancedEmailComposerProps {
   open: boolean;
@@ -175,15 +177,25 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [isSending, setIsSending] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [selectedAccountId, setSelectedAccountId] = useState('');
+  const [selectedAccount, setSelectedAccount] = useState<EmailAccount | null>(null);
   const { toast } = useToast();
   const { user } = useAuth();
   const { createFollowUpTasks } = useEmailFollowUps();
+  const { defaultAccount } = useAllEmailAccounts();
 
   const { variables, replacePlaceholders, signatureHtml, brandingHeaderHtml, brandingFooterHtml, userEmailConfig, hasPersonalEmail } = useEmailVariables({
     name: contactName,
   });
 
-  const senderEmail = user?.email || '';
+  const senderEmail = selectedAccount?.email || user?.email || '';
+
+  React.useEffect(() => {
+    if (defaultAccount && !selectedAccountId) {
+      setSelectedAccountId(defaultAccount.id);
+      setSelectedAccount(defaultAccount);
+    }
+  }, [defaultAccount]);
 
   const editor = useEditor({
     extensions: [
@@ -297,13 +309,13 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
         to,
         subject: replacePlaceholders(subject),
         html: htmlContent,
-        from: variables.user_email || senderEmail,
+        from: selectedAccount?.email || variables.user_email || senderEmail,
         ...(entityType === 'lead' ? { lead_id: entityId } : {}),
         email_type: 'manual',
         attachments: attachments.map((a) => ({ filename: a.filename, content: a.content })),
         cc: ccList,
         prospect_id: entityType === 'prospect' ? entityId : undefined,
-        sender_name: variables.user_name,
+        sender_name: selectedAccount?.displayName || variables.user_name,
         user_email_config_id: userEmailConfig?.id,
       } as any);
 
@@ -379,14 +391,13 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
             <div className="flex items-center gap-3">
               <Label className="text-[11px] font-medium text-muted-foreground w-14 text-right shrink-0">From</Label>
               <div className="flex-1">
-                <div className="px-3 py-1.5 rounded-md bg-muted/40 border border-border/40 text-xs text-muted-foreground">
-                  {variables.user_name} &lt;{variables.user_email}&gt;
-                </div>
-                {!hasPersonalEmail && (
-                  <p className="text-[9px] text-amber-600 mt-0.5">
-                    ⚠️ Using system default. Configure your email in Settings → Email & Notifications.
-                  </p>
-                )}
+                <FromEmailSelector
+                  value={selectedAccountId}
+                  onChange={(id, acct) => {
+                    setSelectedAccountId(id);
+                    setSelectedAccount(acct);
+                  }}
+                />
               </div>
             </div>
 

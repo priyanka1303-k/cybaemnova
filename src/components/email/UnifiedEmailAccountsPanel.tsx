@@ -3,9 +3,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -15,8 +15,11 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from '@/components/ui/dialog';
 import {
-  Mail, Link2, Unlink, RefreshCw, Loader2, CheckCircle2, Clock, Plus,
-  Trash2, XCircle, Shield, Star, TestTube, Server, AlertTriangle,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table';
+import {
+  Mail, Unlink, RefreshCw, Loader2, CheckCircle2, Plus,
+  Trash2, XCircle, Shield, Star, TestTube, Server, Users, Edit2,
 } from 'lucide-react';
 import { useEmailOAuth } from '@/hooks/useEmailOAuth';
 import { useUserEmailConfig, UserEmailConfig } from '@/hooks/useUserEmailConfig';
@@ -39,6 +42,8 @@ interface ConfigFormState {
   smtp_username: string;
   smtp_password_encrypted: string;
   from_name: string;
+  display_name: string;
+  is_shared: boolean;
 }
 
 const defaultForm: ConfigFormState = {
@@ -50,17 +55,17 @@ const defaultForm: ConfigFormState = {
   smtp_username: '',
   smtp_password_encrypted: '',
   from_name: '',
+  display_name: '',
+  is_shared: false,
 };
 
 const UnifiedEmailAccountsPanel: React.FC = () => {
-  // OAuth state
   const {
     accounts: oauthAccounts, isLoading: oauthLoading, isSyncing, configuredProviders,
     connectProvider, disconnectAccount, syncEmails,
   } = useEmailOAuth();
   const [disconnectId, setDisconnectId] = useState<string | null>(null);
 
-  // SMTP state
   const {
     emailConfigs, isLoading: smtpLoading, saveConfig, deleteConfig, testConnection, setDefault,
   } = useUserEmailConfig();
@@ -76,6 +81,8 @@ const UnifiedEmailAccountsPanel: React.FC = () => {
       smtp_host: c.smtp_host || '', smtp_port: c.smtp_port || 587,
       smtp_encryption: c.smtp_encryption || 'tls', smtp_username: c.smtp_username || '',
       smtp_password_encrypted: c.smtp_password_encrypted || '', from_name: c.from_name || '',
+      display_name: (c as any).display_name || '',
+      is_shared: (c as any).is_shared || false,
     });
     const match = Object.entries(PRESETS).find(([, v]) => v.host === c.smtp_host);
     setPreset(match ? match[0] : 'custom');
@@ -93,7 +100,39 @@ const UnifiedEmailAccountsPanel: React.FC = () => {
   const getProviderIcon = (provider: string) => provider === 'google' ? '🔴' : provider === 'microsoft' ? '🔵' : '📧';
   const getProviderLabel = (provider: string) => provider === 'google' ? 'Gmail' : provider === 'microsoft' ? 'Outlook' : provider;
 
-  
+  // Merge all accounts for table view
+  const allAccounts = [
+    ...oauthAccounts.map(a => ({
+      id: a.id,
+      source: 'oauth' as const,
+      name: getProviderLabel(a.provider),
+      email: a.email,
+      type: getProviderLabel(a.provider),
+      status: a.is_active ? 'Connected' : 'Inactive',
+      statusColor: a.is_active ? 'text-green-600' : 'text-muted-foreground',
+      isDefault: false,
+      isShared: false,
+      isVerified: a.is_active,
+      icon: getProviderIcon(a.provider),
+      lastSync: a.last_sync_at,
+      raw: a,
+    })),
+    ...emailConfigs.map(c => ({
+      id: c.id,
+      source: 'smtp' as const,
+      name: (c as any).display_name || c.from_name || c.email_address.split('@')[0],
+      email: c.email_address,
+      type: 'SMTP',
+      status: c.is_verified ? 'Active' : 'Unverified',
+      statusColor: c.is_verified ? 'text-green-600' : 'text-amber-600',
+      isDefault: c.is_default || false,
+      isShared: (c as any).is_shared || false,
+      isVerified: c.is_verified || false,
+      icon: '📧',
+      lastSync: null,
+      raw: c,
+    })),
+  ];
 
   return (
     <Card>
@@ -103,169 +142,152 @@ const UnifiedEmailAccountsPanel: React.FC = () => {
           Email Accounts
         </CardTitle>
         <CardDescription>
-          Connect your email via OAuth (recommended) or SMTP for seamless 2-way sync and sending.
+          Connect multiple email accounts via OAuth or SMTP. Select sender identity when composing emails.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Tabs defaultValue="oauth" className="w-full">
-          <TabsList className="w-full grid grid-cols-2">
-            <TabsTrigger value="oauth" className="gap-2">
-              <Link2 className="h-4 w-4" />
-              OAuth (Recommended)
-            </TabsTrigger>
-            <TabsTrigger value="smtp" className="gap-2">
-              <Server className="h-4 w-4" />
-              SMTP
-            </TabsTrigger>
-          </TabsList>
-
-          {/* === OAuth Tab === */}
-          <TabsContent value="oauth" className="space-y-4 mt-4">
-            <div className="flex flex-wrap gap-3">
-              <div className="flex flex-col gap-1">
-                <Button variant="outline" className="gap-2" onClick={() => connectProvider('google')} disabled={oauthLoading || !configuredProviders.google}>
-                  <span className="text-lg">🔴</span> Connect Gmail
-                </Button>
-                {!configuredProviders.google && !oauthLoading && (
-                  <p className="text-xs text-muted-foreground">Not configured yet</p>
-                )}
-              </div>
-              <div className="flex flex-col gap-1">
-                <Button variant="outline" className="gap-2" onClick={() => connectProvider('microsoft')} disabled={oauthLoading || !configuredProviders.microsoft}>
-                  <span className="text-lg">🔵</span> Connect Outlook
-                </Button>
-                {!configuredProviders.microsoft && !oauthLoading && (
-                  <p className="text-xs text-muted-foreground">Not configured yet</p>
-                )}
-              </div>
-            </div>
-
-            {oauthLoading && (
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Loading...
-              </div>
+        {/* Quick actions */}
+        <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col gap-1">
+            <Button variant="outline" size="sm" className="gap-2" onClick={() => connectProvider('google')} disabled={oauthLoading || !configuredProviders.google}>
+              <span className="text-base">🔴</span> Connect Gmail
+            </Button>
+            {!configuredProviders.google && !oauthLoading && (
+              <p className="text-[10px] text-muted-foreground">Not configured yet</p>
             )}
+          </div>
+          <div className="flex flex-col gap-1">
+            <Button variant="outline" size="sm" className="gap-2" onClick={() => connectProvider('microsoft')} disabled={oauthLoading || !configuredProviders.microsoft}>
+              <span className="text-base">🔵</span> Connect Outlook
+            </Button>
+            {!configuredProviders.microsoft && !oauthLoading && (
+              <p className="text-[10px] text-muted-foreground">Not configured yet</p>
+            )}
+          </div>
+          <Button onClick={openNew} size="sm" variant="outline" className="gap-2">
+            <Plus className="h-4 w-4" /> Add SMTP
+          </Button>
+        </div>
 
-            {oauthAccounts.length > 0 && (
-              <>
-                <Separator />
-                <div className="space-y-3">
-                  {oauthAccounts.map((account) => (
-                    <div key={account.id} className="flex items-center justify-between p-4 rounded-lg border bg-card">
-                      <div className="flex items-center gap-3">
-                        <span className="text-xl">{getProviderIcon(account.provider)}</span>
+        <Separator />
+
+        {/* Combined table view */}
+        {(oauthLoading || smtpLoading) ? (
+          <div className="flex items-center justify-center py-8">
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          </div>
+        ) : allAccounts.length === 0 ? (
+          <div className="text-center py-8 space-y-3">
+            <div className="w-14 h-14 mx-auto rounded-full bg-muted flex items-center justify-center">
+              <Mail className="h-7 w-7 text-muted-foreground" />
+            </div>
+            <div>
+              <p className="font-medium">No email accounts connected</p>
+              <p className="text-sm text-muted-foreground">Connect Gmail, Outlook, or add an SMTP account to start sending emails.</p>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-lg border">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/30">
+                  <TableHead className="text-xs">Name</TableHead>
+                  <TableHead className="text-xs">Email</TableHead>
+                  <TableHead className="text-xs">Type</TableHead>
+                  <TableHead className="text-xs">Status</TableHead>
+                  <TableHead className="text-xs text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {allAccounts.map(acct => (
+                  <TableRow key={`${acct.source}-${acct.id}`} className="hover:bg-muted/20">
+                    <TableCell className="py-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-base">{acct.icon}</span>
                         <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium text-foreground">{account.email}</span>
-                            <Badge variant="outline" className="text-xs">{getProviderLabel(account.provider)}</Badge>
-                            {account.is_active && (
-                              <Badge className="bg-green-500/10 text-green-600 border-green-200 text-xs">
-                                <CheckCircle2 className="h-3 w-3 mr-1" /> Connected
+                          <span className="font-medium text-sm">{acct.name}</span>
+                          <div className="flex items-center gap-1 mt-0.5">
+                            {acct.isDefault && (
+                              <Badge variant="secondary" className="text-[9px] h-4 gap-0.5 px-1">
+                                <Star className="h-2.5 w-2.5" /> Default
+                              </Badge>
+                            )}
+                            {acct.isShared && (
+                              <Badge variant="outline" className="text-[9px] h-4 gap-0.5 px-1">
+                                <Users className="h-2.5 w-2.5" /> Shared
                               </Badge>
                             )}
                           </div>
-                          <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
-                            <Clock className="h-3 w-3" />
-                            {account.last_sync_at
-                              ? `Last synced ${formatDistanceToNow(new Date(account.last_sync_at), { addSuffix: true })}`
-                              : 'Never synced'}
-                          </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Button variant="outline" size="sm" onClick={() => syncEmails(account.id)} disabled={isSyncing} className="gap-1">
-                          {isSyncing ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
-                          Sync
-                        </Button>
-                        <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive gap-1" onClick={() => setDisconnectId(account.id)}>
-                          <Unlink className="h-3 w-3" /> Disconnect
-                        </Button>
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{acct.email}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="text-[10px]">{acct.type}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1">
+                        {acct.isVerified ? (
+                          <CheckCircle2 className="h-3.5 w-3.5 text-green-600" />
+                        ) : (
+                          <XCircle className="h-3.5 w-3.5 text-amber-500" />
+                        )}
+                        <span className={`text-xs ${acct.statusColor}`}>{acct.status}</span>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {!oauthLoading && oauthAccounts.length === 0 && (
-              <div className="text-center py-6 text-muted-foreground">
-                <Mail className="h-8 w-8 mx-auto mb-2 opacity-40" />
-                <p className="text-sm">No OAuth accounts connected yet.</p>
-              </div>
-            )}
-          </TabsContent>
-
-          {/* === SMTP Tab === */}
-          <TabsContent value="smtp" className="space-y-4 mt-4">
-            <div className="flex justify-end">
-              <Button onClick={openNew} size="sm" className="gap-2">
-                <Plus className="h-4 w-4" /> Add SMTP Account
-              </Button>
-            </div>
-
-            {smtpLoading ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-              </div>
-            ) : emailConfigs.length === 0 ? (
-              <div className="text-center py-6 space-y-3">
-                <div className="w-14 h-14 mx-auto rounded-full bg-muted flex items-center justify-center">
-                  <AlertTriangle className="h-7 w-7 text-muted-foreground" />
-                </div>
-                <div>
-                  <p className="font-medium">No SMTP account configured</p>
-                  <p className="text-sm text-muted-foreground">Add your own SMTP email for manual sending.</p>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {emailConfigs.map((config) => (
-                  <div key={config.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/30 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                        <Mail className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium">{config.email_address}</span>
-                          {config.is_default && (
-                            <Badge variant="secondary" className="text-[10px] gap-1"><Star className="h-3 w-3" /> Default</Badge>
-                          )}
-                          {config.is_verified ? (
-                            <Badge variant="outline" className="text-[10px] text-green-600 border-green-200 gap-1"><CheckCircle2 className="h-3 w-3" /> Verified</Badge>
-                          ) : (
-                            <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-200 gap-1"><XCircle className="h-3 w-3" /> Unverified</Badge>
-                          )}
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          SMTP · {config.smtp_host || 'Not configured'}:{config.smtp_port || 587}
-                          {config.from_name ? ` · ${config.from_name}` : ''}
+                      {acct.lastSync && (
+                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                          Synced {formatDistanceToNow(new Date(acct.lastSync), { addSuffix: true })}
                         </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {!config.is_default && (
-                        <Button variant="ghost" size="sm" onClick={() => setDefault.mutate(config.id)} className="text-xs">Set Default</Button>
                       )}
-                      <Button variant="ghost" size="sm" onClick={() => openEdit(config)}>Edit</Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteConfig.mutate(config.id)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        {acct.source === 'oauth' && (
+                          <>
+                            <Button variant="ghost" size="sm" className="h-7 text-[11px] gap-1" onClick={() => syncEmails(acct.id)} disabled={isSyncing}>
+                              {isSyncing ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
+                              Sync
+                            </Button>
+                            <Button variant="ghost" size="sm" className="h-7 text-[11px] text-destructive gap-1" onClick={() => setDisconnectId(acct.id)}>
+                              <Unlink className="h-3 w-3" /> Disconnect
+                            </Button>
+                          </>
+                        )}
+                        {acct.source === 'smtp' && (
+                          <>
+                            {!acct.isDefault && (
+                              <Button variant="ghost" size="sm" className="h-7 text-[11px]" onClick={() => setDefault.mutate(acct.id)}>
+                                Set Default
+                              </Button>
+                            )}
+                            <Button variant="ghost" size="sm" className="h-7 text-[11px] gap-1" onClick={() => testConnection.mutate(acct.raw as any)}>
+                              {testConnection.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <TestTube className="h-3 w-3" />}
+                              Test
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(acct.raw as UserEmailConfig)}>
+                              <Edit2 className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => deleteConfig.mutate(acct.id)}>
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </div>
-            )}
-          </TabsContent>
-        </Tabs>
+              </TableBody>
+            </Table>
+          </div>
+        )}
 
         {/* How it works */}
         <div className="rounded-lg bg-muted/50 p-4 text-xs text-muted-foreground space-y-1">
           <p className="font-medium text-foreground text-sm">How it works:</p>
           <p>• OAuth: Emails sent from CRM appear in your real inbox's Sent folder with auto-sync</p>
           <p>• SMTP: Emails are sent directly via your mail server credentials</p>
-          <p>• Full conversation threads are visible on each lead/prospect</p>
-          <p>• Your credentials and tokens are securely stored</p>
+          <p>• Select sender identity from the "From" dropdown in email composer</p>
+          <p>• Shared accounts are visible to team members for collaborative sending</p>
         </div>
       </CardContent>
 
@@ -292,7 +314,7 @@ const UnifiedEmailAccountsPanel: React.FC = () => {
 
       {/* SMTP Config Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Server className="h-5 w-5" />
@@ -320,8 +342,23 @@ const UnifiedEmailAccountsPanel: React.FC = () => {
                 <Input type="email" placeholder="you@company.com" value={form.email_address} onChange={e => setForm(p => ({ ...p, email_address: e.target.value }))} />
               </div>
               <div className="space-y-2">
-                <Label>Display Name</Label>
+                <Label>Display Name *</Label>
+                <Input placeholder="e.g. Rohan / Sales Team" value={form.display_name} onChange={e => setForm(p => ({ ...p, display_name: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <Label>From Name (in emails)</Label>
                 <Input placeholder="Your Name" value={form.from_name} onChange={e => setForm(p => ({ ...p, from_name: e.target.value }))} />
+              </div>
+              <div className="flex items-center gap-3 pt-6">
+                <Switch
+                  checked={form.is_shared}
+                  onCheckedChange={(checked) => setForm(p => ({ ...p, is_shared: checked }))}
+                />
+                <Label className="text-sm flex items-center gap-1.5">
+                  <Users className="h-3.5 w-3.5" /> Shared Account
+                </Label>
               </div>
             </div>
             <div className="space-y-3">
