@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { ShoppingCart, FileText, Truck, Users, Clock, CheckCircle, AlertTriangle, TrendingUp, Package, DollarSign, BarChart3, Wallet, Box, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { ShoppingCart, FileText, Users, Clock, AlertTriangle, TrendingUp, Package, DollarSign, BarChart3, Wallet, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { usePurchaseRequests, PR_STATUS_LABELS, PR_STATUS_COLORS } from '@/hooks/usePurchaseRequests';
 import { usePurchaseOrders } from '@/hooks/usePurchaseOrders';
 import { useVendors } from '@/hooks/useVendors';
