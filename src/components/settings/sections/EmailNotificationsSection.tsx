@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FileText, PenLine, Palette, Bell, Mail, Globe, Server } from 'lucide-react';
+import { FileText, PenLine, Palette, Bell, Mail, Globe, Server, Activity } from 'lucide-react';
 import EmailTemplateManager from '@/components/settings/EmailTemplateManager';
 import EmailSignatureDesigner from '@/components/email/EmailSignatureDesigner';
 import EmailBrandingSettings from '@/components/email/EmailBrandingSettings';
@@ -8,6 +8,7 @@ import AdminNotificationManager from '@/components/settings/AdminNotificationMan
 import WelcomeEmailCard from '@/components/settings/WelcomeEmailCard';
 import DomainAuthenticationSetup from '@/components/settings/DomainAuthenticationSetup';
 import UnifiedEmailAccountsPanel from '@/components/email/UnifiedEmailAccountsPanel';
+import DomainHealthDashboard from '@/components/settings/DomainHealthDashboard';
 
 const EmailNotificationsSection: React.FC = () => (
   <div className="space-y-6">
@@ -23,6 +24,7 @@ const EmailNotificationsSection: React.FC = () => (
           <TabsTrigger value="signature" className="gap-2"><PenLine className="h-3.5 w-3.5" />Signature</TabsTrigger>
           <TabsTrigger value="branding" className="gap-2"><Palette className="h-3.5 w-3.5" />Branding</TabsTrigger>
           <TabsTrigger value="domain" className="gap-2"><Globe className="h-3.5 w-3.5" />Domain Setup</TabsTrigger>
+          <TabsTrigger value="health" className="gap-2"><Activity className="h-3.5 w-3.5" />Domain Health</TabsTrigger>
           <TabsTrigger value="notifications" className="gap-2"><Bell className="h-3.5 w-3.5" />Notifications</TabsTrigger>
           <TabsTrigger value="welcome" className="gap-2"><Mail className="h-3.5 w-3.5" />Welcome Email</TabsTrigger>
         </TabsList>
@@ -32,6 +34,7 @@ const EmailNotificationsSection: React.FC = () => (
       <TabsContent value="signature"><EmailSignatureDesigner /></TabsContent>
       <TabsContent value="branding"><EmailBrandingSettings /></TabsContent>
       <TabsContent value="domain"><DomainAuthenticationSetup /></TabsContent>
+      <TabsContent value="health"><DomainHealthDashboard /></TabsContent>
       <TabsContent value="notifications"><AdminNotificationManager /></TabsContent>
       <TabsContent value="welcome"><WelcomeEmailCard /></TabsContent>
     </Tabs>

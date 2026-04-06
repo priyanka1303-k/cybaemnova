@@ -325,6 +325,16 @@ const DomainAuthenticationSetup: React.FC = () => {
           </Card>
         ))
       )}
+
+      <CloudflareAutoSetup
+        domainId={cfDomainId}
+        domainName={cfDomainName}
+        open={cfDialogOpen}
+        onOpenChange={setCfDialogOpen}
+        onComplete={() => {
+          verifyDomain(cfDomainId);
+        }}
+      />
     </div>
   );
 };
