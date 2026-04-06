@@ -47,7 +47,8 @@ export interface EmailMessage {
 
 export function useEmailOAuth() {
   const { user } = useAuth();
-  const { currentTenantId } = useTenant();
+  const { tenant } = useTenant();
+  const currentTenantId = tenant?.id;
   const [accounts, setAccounts] = useState<EmailOAuthAccount[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
