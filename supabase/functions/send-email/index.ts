@@ -112,6 +112,48 @@ const normalizeSmtpConfig = (config: SmtpConfig): NormalizedSmtpConfig => {
   };
 };
 
+const isEmailAddress = (value?: string | null) => Boolean(value?.trim() && value.includes('@'));
+
+const isOffice365Host = (host: string) => /office365|outlook|exchange/i.test(host);
+
+interface ResolvedSenderIdentity {
+  envelopeFrom: string;
+  headerFromEmail: string;
+  headerFromName: string;
+  replyTo?: string;
+}
+
+const resolveSenderIdentity = (
+  config: NormalizedSmtpConfig,
+  requestedFrom?: string,
+  requestedFromName?: string,
+): ResolvedSenderIdentity => {
+  const authenticatedEmail = config.username?.trim() || '';
+  const requestedEmail = requestedFrom?.trim() || '';
+  const configuredFromEmail = config.from_email?.trim() || '';
+  const preferredEmail = isEmailAddress(requestedEmail) ? requestedEmail : configuredFromEmail;
+  const office365RequiresAuthenticatedFrom = isOffice365Host(config.host) && isEmailAddress(authenticatedEmail);
+  const headerFromEmail = office365RequiresAuthenticatedFrom
+    ? authenticatedEmail
+    : preferredEmail || authenticatedEmail;
+  const envelopeFrom = isEmailAddress(authenticatedEmail) ? authenticatedEmail : headerFromEmail;
+
+  if (!isEmailAddress(headerFromEmail) || !isEmailAddress(envelopeFrom)) {
+    throw new Error('Invalid sender email address. Please configure a valid SMTP username or From email.');
+  }
+
+  const replyTo = isEmailAddress(preferredEmail) && preferredEmail.toLowerCase() !== headerFromEmail.toLowerCase()
+    ? preferredEmail
+    : undefined;
+
+  return {
+    envelopeFrom,
+    headerFromEmail,
+    headerFromName: requestedFromName?.trim() || config.from_name || 'CRM System',
+    replyTo,
+  };
+};
+
 // Raw SMTP socket-based email sending (replaces denomailer which has BadResource TLS bugs in edge runtime)
 
 async function connectSmtpSocket(config: NormalizedSmtpConfig): Promise<SmtpSocket> {
