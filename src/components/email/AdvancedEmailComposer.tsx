@@ -358,7 +358,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
         </DialogHeader>
 
         {/* ── Body ── */}
-        <ScrollArea className="flex-1 min-h-0">
+        <ScrollArea className="flex-1 min-h-0 overflow-auto">
           <div className="px-5 py-4 space-y-3">
             {/* From */}
             <div className="flex items-center gap-3">
