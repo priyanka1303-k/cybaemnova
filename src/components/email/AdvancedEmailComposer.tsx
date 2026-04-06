@@ -12,6 +12,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { sendEmail } from '@/lib/sendEmail';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
+import { useEmailFollowUps } from '@/hooks/useEmailFollowUps';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
