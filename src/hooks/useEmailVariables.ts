@@ -3,6 +3,13 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
+import {
+  useEmailSignatures,
+  useEmailBranding,
+  generateSignatureHtml,
+  generateBrandingHeaderHtml,
+  generateBrandingFooterHtml,
+} from '@/hooks/useEmailBranding';
 
 export interface EmailVariables {
   user_name: string;
@@ -55,6 +62,8 @@ export const useEmailVariables = (leadData?: {
 }) => {
   const { user } = useAuth();
   const { companyInfo } = useOrganizationSettings();
+  const { defaultSignature } = useEmailSignatures();
+  const { branding } = useEmailBranding();
 
   const { data: userProfile } = useQuery({
     queryKey: ['email-user-profile', user?.id],
@@ -70,18 +79,19 @@ export const useEmailVariables = (leadData?: {
     enabled: !!user?.id,
   });
 
+  // Signature fields take priority > profile > fallback
   const variables: EmailVariables = useMemo(() => ({
-    user_name: userProfile?.full_name || user?.user_metadata?.full_name || 'Team',
-    user_email: userProfile?.email || user?.email || '',
-    designation: userProfile?.employee_title || 'Sales Executive',
-    phone: userProfile?.mobile || '',
-    company_name: companyInfo.name || 'Company',
+    user_name: defaultSignature?.display_name || userProfile?.full_name || user?.user_metadata?.full_name || 'Team',
+    user_email: defaultSignature?.email || userProfile?.email || user?.email || '',
+    designation: defaultSignature?.designation || userProfile?.employee_title || 'Sales Executive',
+    phone: defaultSignature?.phone || userProfile?.mobile || '',
+    company_name: branding?.company_name || companyInfo.name || 'Company',
     company_email: companyInfo.email || '',
     company_phone: companyInfo.phone || '',
-    website: companyInfo.website || '',
+    website: defaultSignature?.website || companyInfo.website || '',
     company_address: companyInfo.address || '',
-    logo_url: companyInfo.logo_url || '',
-  }), [userProfile, user, companyInfo]);
+    logo_url: branding?.logo_url || companyInfo.logo_url || '',
+  }), [defaultSignature, userProfile, user, companyInfo, branding]);
 
   const replacePlaceholders = useMemo(() => {
     return (text: string): string => {
@@ -104,7 +114,12 @@ export const useEmailVariables = (leadData?: {
     };
   }, [variables, leadData]);
 
+  // Use saved signature style if available, otherwise generate basic one
   const signatureHtml = useMemo(() => {
+    if (defaultSignature) {
+      return generateSignatureHtml(defaultSignature, branding);
+    }
+    // Fallback: basic signature
     const lines: string[] = [];
     lines.push(`<strong>${variables.user_name}</strong>`);
     if (variables.designation) lines.push(variables.designation);
@@ -112,14 +127,27 @@ export const useEmailVariables = (leadData?: {
     if (variables.phone) lines.push(`📞 ${variables.phone}`);
     if (variables.user_email) lines.push(`✉ ${variables.user_email}`);
     if (variables.website) lines.push(`🌐 ${variables.website}`);
-
     return `<p style="margin-top:16px">Best Regards,<br/>${lines.join('<br/>')}</p>`;
-  }, [variables]);
+  }, [defaultSignature, branding, variables]);
+
+  // Branding header/footer
+  const brandingHeaderHtml = useMemo(() => {
+    if (!branding?.is_active) return '';
+    return generateBrandingHeaderHtml(branding);
+  }, [branding]);
+
+  const brandingFooterHtml = useMemo(() => {
+    if (!branding?.is_active) return '';
+    return generateBrandingFooterHtml(branding);
+  }, [branding]);
 
   return {
     variables,
     replacePlaceholders,
     signatureHtml,
+    brandingHeaderHtml,
+    brandingFooterHtml,
     userProfile,
+    branding,
   };
 };
