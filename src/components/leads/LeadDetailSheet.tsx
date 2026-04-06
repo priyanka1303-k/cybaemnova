@@ -38,6 +38,10 @@ import InterestedLeadQuotationPanel from './InterestedLeadQuotationPanel';
 import AdvancedEmailComposer from '@/components/email/AdvancedEmailComposer';
 import EmailHistoryPanel from '@/components/email/EmailHistoryPanel';
 import FollowUpAlerts from '@/components/email/FollowUpAlerts';
+import AIReplySuggestions from '@/components/email/AIReplySuggestions';
+import LeadScoreBadge from '@/components/email/LeadScoreBadge';
+import LeadEngagementScorecard from '@/components/email/LeadEngagementScorecard';
+import EmailSyncSetup from '@/components/email/EmailSyncSetup';
 
 interface LeadDetailSheetProps {
   lead: any;
