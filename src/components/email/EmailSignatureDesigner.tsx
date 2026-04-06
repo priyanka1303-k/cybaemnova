@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,9 +39,13 @@ const EmailSignatureDesigner: React.FC = () => {
     layout_style: 'modern' as EmailSignature['layout_style'],
   });
 
-  // Pre-fill from existing signature or user profile
+  const initialized = useRef(false);
+
+  // Pre-fill from existing signature or user profile — only once
   useEffect(() => {
+    if (initialized.current) return;
     if (defaultSignature) {
+      initialized.current = true;
       setForm({
         id: defaultSignature.id,
         signature_name: defaultSignature.signature_name,
@@ -57,6 +61,7 @@ const EmailSignatureDesigner: React.FC = () => {
         layout_style: defaultSignature.layout_style || 'modern',
       });
     } else if (variables.user_name) {
+      initialized.current = true;
       setForm(prev => ({
         ...prev,
         display_name: prev.display_name || variables.user_name,

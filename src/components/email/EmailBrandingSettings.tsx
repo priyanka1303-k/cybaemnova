@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -49,8 +49,12 @@ const EmailBrandingSettings: React.FC = () => {
     footer_text: '',
   });
 
+  const initialized = useRef(false);
+
   useEffect(() => {
+    if (initialized.current) return;
     if (branding) {
+      initialized.current = true;
       setForm({
         company_name: branding.company_name || '',
         logo_url: branding.logo_url || '',
@@ -63,6 +67,7 @@ const EmailBrandingSettings: React.FC = () => {
         footer_text: branding.footer_text || '',
       });
     } else if (companyInfo) {
+      initialized.current = true;
       setForm(prev => ({
         ...prev,
         company_name: prev.company_name || companyInfo.name,
