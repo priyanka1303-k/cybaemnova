@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { useForm } from 'react-hook-form';
+import { Plus, Trash2 } from 'lucide-react';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { usePurchaseOrders } from '@/hooks/usePurchaseOrders';
 import { useVendors } from '@/hooks/useVendors';
 
@@ -14,53 +15,81 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
+interface ItemRow {
+  name: string;
+  description: string;
+  quantity: number;
+  unit_price: number;
+}
+
 interface FormData {
   vendor_id: string;
-  total_amount: number;
-  tax_amount: number;
-  discount_amount: number;
   delivery_date: string;
   payment_terms: string;
   notes: string;
+  delivery_address: string;
+  items: ItemRow[];
 }
 
 const AddPurchaseOrderDialog: React.FC<Props> = ({ open, onOpenChange }) => {
   const { createOrder } = usePurchaseOrders();
   const { vendors } = useVendors();
-  const { register, handleSubmit, reset, setValue, watch, formState: { isSubmitting } } = useForm<FormData>({
-    defaultValues: { vendor_id: '', total_amount: 0, tax_amount: 0, discount_amount: 0, delivery_date: '', payment_terms: '', notes: '' },
+  const [vendorId, setVendorId] = useState('');
+
+  const { register, handleSubmit, reset, control, watch, formState: { isSubmitting } } = useForm<FormData>({
+    defaultValues: {
+      vendor_id: '',
+      delivery_date: '',
+      payment_terms: '',
+      notes: '',
+      delivery_address: '',
+      items: [{ name: '', description: '', quantity: 1, unit_price: 0 }],
+    },
   });
 
-  const total = watch('total_amount') || 0;
-  const tax = watch('tax_amount') || 0;
-  const discount = watch('discount_amount') || 0;
-  const grandTotal = total + tax - discount;
+  const { fields, append, remove } = useFieldArray({ control, name: 'items' });
+  const watchItems = watch('items');
+
+  const subtotal = (watchItems || []).reduce((sum, item) => sum + (Number(item.quantity) || 0) * (Number(item.unit_price) || 0), 0);
+  const taxRate = 0.18;
+  const taxAmount = Math.round(subtotal * taxRate * 100) / 100;
+  const grandTotal = subtotal + taxAmount;
 
   const onSubmit = async (data: FormData) => {
+    const items = data.items.filter(i => i.name.trim()).map(i => ({
+      name: i.name,
+      description: i.description,
+      quantity: Number(i.quantity),
+      unit_price: Number(i.unit_price),
+      total: Number(i.quantity) * Number(i.unit_price),
+    }));
+
     await createOrder.mutateAsync({
-      vendor_id: data.vendor_id,
-      total_amount: data.total_amount,
-      tax_amount: data.tax_amount,
-      discount_amount: data.discount_amount,
-      grand_total: data.total_amount + data.tax_amount - data.discount_amount,
+      vendor_id: vendorId,
+      total_amount: subtotal,
+      tax_amount: taxAmount,
+      discount_amount: 0,
+      grand_total: grandTotal,
       delivery_date: data.delivery_date || null,
+      delivery_address: data.delivery_address || null,
       payment_terms: data.payment_terms || null,
       notes: data.notes || null,
-      items: [],
+      items,
     });
     reset();
+    setVendorId('');
     onOpenChange(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader><DialogTitle>New Purchase Order</DialogTitle></DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
               <Label>Vendor *</Label>
-              <Select value={watch('vendor_id')} onValueChange={v => setValue('vendor_id', v)}>
+              <Select value={vendorId} onValueChange={setVendorId}>
                 <SelectTrigger><SelectValue placeholder="Select vendor" /></SelectTrigger>
                 <SelectContent>
                   {vendors.filter(v => v.is_active).map(v => (
@@ -68,22 +97,6 @@ const AddPurchaseOrderDialog: React.FC<Props> = ({ open, onOpenChange }) => {
                   ))}
                 </SelectContent>
               </Select>
-            </div>
-            <div>
-              <Label>Amount (₹)</Label>
-              <Input type="number" min={0} {...register('total_amount', { valueAsNumber: true })} />
-            </div>
-            <div>
-              <Label>Tax (₹)</Label>
-              <Input type="number" min={0} {...register('tax_amount', { valueAsNumber: true })} />
-            </div>
-            <div>
-              <Label>Discount (₹)</Label>
-              <Input type="number" min={0} {...register('discount_amount', { valueAsNumber: true })} />
-            </div>
-            <div>
-              <Label>Grand Total</Label>
-              <Input value={`₹${grandTotal.toLocaleString()}`} disabled />
             </div>
             <div>
               <Label>Delivery Date</Label>
@@ -94,13 +107,66 @@ const AddPurchaseOrderDialog: React.FC<Props> = ({ open, onOpenChange }) => {
               <Input {...register('payment_terms')} placeholder="e.g. Net 30" />
             </div>
             <div className="col-span-2">
-              <Label>Notes</Label>
-              <Textarea {...register('notes')} rows={2} />
+              <Label>Delivery Address</Label>
+              <Input {...register('delivery_address')} placeholder="Delivery address" />
             </div>
           </div>
+
+          {/* Items */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <Label className="text-xs font-semibold uppercase tracking-wide">Items</Label>
+              <Button type="button" size="sm" variant="outline" onClick={() => append({ name: '', description: '', quantity: 1, unit_price: 0 })}>
+                <Plus className="w-3 h-3 mr-1" />Add Item
+              </Button>
+            </div>
+            <div className="space-y-2">
+              {fields.map((field, index) => (
+                <div key={field.id} className="grid grid-cols-12 gap-2 items-start p-2 rounded border bg-muted/20">
+                  <div className="col-span-4">
+                    <Input {...register(`items.${index}.name`)} placeholder="Item name *" className="text-xs" />
+                  </div>
+                  <div className="col-span-3">
+                    <Input {...register(`items.${index}.description`)} placeholder="Description" className="text-xs" />
+                  </div>
+                  <div className="col-span-2">
+                    <Input type="number" min={1} {...register(`items.${index}.quantity`, { valueAsNumber: true })} placeholder="Qty" className="text-xs" />
+                  </div>
+                  <div className="col-span-2">
+                    <Input type="number" min={0} {...register(`items.${index}.unit_price`, { valueAsNumber: true })} placeholder="Price" className="text-xs" />
+                  </div>
+                  <div className="col-span-1 flex items-center justify-center">
+                    {fields.length > 1 && (
+                      <Button type="button" variant="ghost" size="sm" className="h-8 w-8 p-0 text-destructive" onClick={() => remove(index)}>
+                        <Trash2 className="w-3 h-3" />
+                      </Button>
+                    )}
+                  </div>
+                  <div className="col-span-12 text-right text-[10px] text-muted-foreground pr-10">
+                    Line total: ₹{((Number(watchItems?.[index]?.quantity) || 0) * (Number(watchItems?.[index]?.unit_price) || 0)).toLocaleString('en-IN')}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Totals */}
+          <div className="flex justify-end">
+            <div className="w-56 space-y-1 text-sm">
+              <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>₹{subtotal.toLocaleString('en-IN')}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Tax (18%)</span><span>₹{taxAmount.toLocaleString('en-IN')}</span></div>
+              <div className="flex justify-between font-bold border-t pt-1 text-primary"><span>Grand Total</span><span>₹{grandTotal.toLocaleString('en-IN')}</span></div>
+            </div>
+          </div>
+
+          <div className="col-span-2">
+            <Label>Notes</Label>
+            <Textarea {...register('notes')} rows={2} />
+          </div>
+
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={isSubmitting || !watch('vendor_id')}>{isSubmitting ? 'Creating...' : 'Create PO'}</Button>
+            <Button type="submit" disabled={isSubmitting || !vendorId}>{isSubmitting ? 'Creating...' : 'Create PO'}</Button>
           </div>
         </form>
       </DialogContent>
