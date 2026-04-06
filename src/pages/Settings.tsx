@@ -33,6 +33,7 @@ import AdminNotificationManager from '@/components/settings/AdminNotificationMan
 import EmailTemplateManager from '@/components/settings/EmailTemplateManager';
 import EmailSignatureDesigner from '@/components/email/EmailSignatureDesigner';
 import EmailBrandingSettings from '@/components/email/EmailBrandingSettings';
+import UserEmailConfigPanel from '@/components/email/UserEmailConfigPanel';
 
 // Unified Users & Access Control panel (Users + Access Control + AI Access Control)
 const UsersAndAccessPanel: React.FC = () => (
@@ -229,6 +230,7 @@ const Settings = () => {
 
           <TabsContent value="email-tools">
             <div className="space-y-6">
+              <UserEmailConfigPanel />
               <EmailSignatureDesigner />
               <EmailBrandingSettings />
               <EmailTemplateManager />

@@ -10,6 +10,7 @@ import {
   generateBrandingHeaderHtml,
   generateBrandingFooterHtml,
 } from '@/hooks/useEmailBranding';
+import { useUserEmailConfig } from '@/hooks/useUserEmailConfig';
 
 export interface EmailVariables {
   user_name: string;
@@ -64,6 +65,7 @@ export const useEmailVariables = (leadData?: {
   const { companyInfo } = useOrganizationSettings();
   const { defaultSignature } = useEmailSignatures();
   const { branding } = useEmailBranding();
+  const { defaultConfig: userEmailConfig } = useUserEmailConfig();
 
   const { data: userProfile } = useQuery({
     queryKey: ['email-user-profile', user?.id],
@@ -79,10 +81,10 @@ export const useEmailVariables = (leadData?: {
     enabled: !!user?.id,
   });
 
-  // Signature fields take priority > profile > fallback
+  // User email config takes priority for sending identity
   const variables: EmailVariables = useMemo(() => ({
-    user_name: defaultSignature?.display_name || userProfile?.full_name || user?.user_metadata?.full_name || 'Team',
-    user_email: defaultSignature?.email || userProfile?.email || user?.email || '',
+    user_name: userEmailConfig?.from_name || defaultSignature?.display_name || userProfile?.full_name || user?.user_metadata?.full_name || 'Team',
+    user_email: userEmailConfig?.email_address || defaultSignature?.email || userProfile?.email || user?.email || '',
     designation: defaultSignature?.designation || userProfile?.employee_title || 'Sales Executive',
     phone: defaultSignature?.phone || userProfile?.mobile || '',
     company_name: branding?.company_name || companyInfo.name || 'Company',
@@ -91,7 +93,7 @@ export const useEmailVariables = (leadData?: {
     website: defaultSignature?.website || companyInfo.website || '',
     company_address: companyInfo.address || '',
     logo_url: branding?.logo_url || companyInfo.logo_url || '',
-  }), [defaultSignature, userProfile, user, companyInfo, branding]);
+  }), [userEmailConfig, defaultSignature, userProfile, user, companyInfo, branding]);
 
   const replacePlaceholders = useMemo(() => {
     return (text: string): string => {
@@ -149,5 +151,7 @@ export const useEmailVariables = (leadData?: {
     brandingFooterHtml,
     userProfile,
     branding,
+    userEmailConfig,
+    hasPersonalEmail: !!userEmailConfig,
   };
 };

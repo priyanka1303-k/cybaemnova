@@ -51,6 +51,7 @@ interface EmailRequest {
   attachments?: Array<{ filename: string; content: string }>;
   test_mode?: boolean;
   smtp_config?: SmtpConfig;
+  user_email_config_id?: string;
 }
 
 interface SmtpResolution {
@@ -332,12 +333,59 @@ async function verifySmtpConnection(config: NormalizedSmtpConfig) {
   }
 }
 
+async function resolveUserEmailConfig(
+  supabase: any,
+  userId?: string,
+  configId?: string,
+): Promise<SmtpResolution> {
+  if (!userId) return { config: null, source: 'none' };
+
+  let query = supabase
+    .from('user_email_configs')
+    .select('*')
+    .eq('user_id', userId);
+
+  if (configId) {
+    query = query.eq('id', configId);
+  } else {
+    query = query.eq('is_default', true);
+  }
+
+  const { data: userConfig } = await query.maybeSingle();
+
+  if (userConfig?.smtp_host && userConfig?.config_type === 'smtp') {
+    return {
+      config: normalizeSmtpConfig({
+        host: userConfig.smtp_host,
+        port: userConfig.smtp_port || 587,
+        encryption: userConfig.smtp_encryption || 'tls',
+        username: userConfig.smtp_username || '',
+        password: userConfig.smtp_password_encrypted || '',
+        from_name: userConfig.from_name || 'CRM System',
+        from_email: userConfig.email_address || '',
+      }),
+      source: 'request',
+    };
+  }
+
+  return { config: null, source: 'none' };
+}
+
 async function resolveSmtpConfig(
   supabase: any,
   providedConfig?: SmtpConfig,
+  userId?: string,
+  userConfigId?: string,
 ): Promise<SmtpResolution> {
   if (providedConfig?.host) {
     return { config: normalizeSmtpConfig(providedConfig), source: 'request' };
+  }
+
+  // Try user-level config first
+  const userResolution = await resolveUserEmailConfig(supabase, userId, userConfigId);
+  if (userResolution.config) {
+    console.log('Using user-level SMTP configuration');
+    return userResolution;
   }
 
   const { data: smtpSettings } = await supabase
@@ -547,6 +595,17 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    // Extract user ID from auth header for user-level SMTP resolution
+    let userId: string | undefined;
+    const authHeader = req.headers.get('authorization');
+    if (authHeader?.startsWith('Bearer ')) {
+      try {
+        const token = authHeader.replace('Bearer ', '');
+        const { data: { user } } = await supabase.auth.getUser(token);
+        userId = user?.id;
+      } catch { /* ignore auth errors */ }
+    }
+
     const {
       action,
       to,
@@ -564,6 +623,7 @@ Deno.serve(async (req) => {
       attachments,
       test_mode,
       smtp_config,
+      user_email_config_id,
     }: EmailRequest = await req.json();
 
     if (action !== 'verify_smtp' && (!to || !subject || !html)) {
@@ -573,7 +633,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const smtpResolution = await resolveSmtpConfig(supabase, smtp_config);
+    const smtpResolution = await resolveSmtpConfig(supabase, smtp_config, userId, user_email_config_id);
 
     if (action === 'verify_smtp') {
       if (!smtpResolution.config) {

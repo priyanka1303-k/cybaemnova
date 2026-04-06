@@ -179,7 +179,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
   const { user } = useAuth();
   const { createFollowUpTasks } = useEmailFollowUps();
 
-  const { variables, replacePlaceholders, signatureHtml, brandingHeaderHtml, brandingFooterHtml } = useEmailVariables({
+  const { variables, replacePlaceholders, signatureHtml, brandingHeaderHtml, brandingFooterHtml, userEmailConfig, hasPersonalEmail } = useEmailVariables({
     name: contactName,
   });
 
@@ -304,6 +304,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
         cc: ccList,
         prospect_id: entityType === 'prospect' ? entityId : undefined,
         sender_name: variables.user_name,
+        user_email_config_id: userEmailConfig?.id,
       } as any);
 
       if (result.success) {
@@ -377,8 +378,15 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
             {/* From */}
             <div className="flex items-center gap-3">
               <Label className="text-[11px] font-medium text-muted-foreground w-14 text-right shrink-0">From</Label>
-              <div className="flex-1 px-3 py-1.5 rounded-md bg-muted/40 border border-border/40 text-xs text-muted-foreground">
-                {variables.user_name} &lt;{variables.user_email}&gt;
+              <div className="flex-1">
+                <div className="px-3 py-1.5 rounded-md bg-muted/40 border border-border/40 text-xs text-muted-foreground">
+                  {variables.user_name} &lt;{variables.user_email}&gt;
+                </div>
+                {!hasPersonalEmail && (
+                  <p className="text-[9px] text-amber-600 mt-0.5">
+                    ⚠️ Using system default. Configure your email in Settings → Email & Notifications.
+                  </p>
+                )}
               </div>
             </div>
 

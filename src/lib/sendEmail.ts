@@ -32,6 +32,7 @@ export interface SendEmailPayload {
   attachments?: EmailAttachment[];
   test_mode?: boolean;
   smtp_config?: Partial<EmailSmtpConfig>;
+  user_email_config_id?: string;
 }
 
 export interface SendEmailResult {

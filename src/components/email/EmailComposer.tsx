@@ -39,7 +39,7 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
   const [isSending, setIsSending] = useState(false);
   const { toast } = useToast();
 
-  const { variables, replacePlaceholders, signatureHtml } = useEmailVariables({
+  const { variables, replacePlaceholders, signatureHtml, userEmailConfig, hasPersonalEmail } = useEmailVariables({
     name: contactName,
   });
 
@@ -78,6 +78,7 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
         lead_id: leadId,
         email_type: emailType,
         sender_name: variables.user_name,
+        user_email_config_id: userEmailConfig?.id,
       });
 
       if (data.success) {
@@ -122,6 +123,11 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
             <div className="px-3 py-2 rounded-md bg-muted/40 border text-sm text-muted-foreground">
               {variables.user_name} &lt;{variables.user_email}&gt;
             </div>
+            {!hasPersonalEmail && (
+              <p className="text-[10px] text-amber-600 flex items-center gap-1">
+                ⚠️ Using system default. Configure your email in Settings → Email & Notifications.
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
