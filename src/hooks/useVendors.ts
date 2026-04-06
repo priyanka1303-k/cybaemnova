@@ -87,5 +87,38 @@ export const useVendors = () => {
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
   });
 
-  return { ...query, vendors: query.data || [], createVendor, updateVendor };
+  const deleteVendor = useMutation({
+    mutationFn: async (id: string) => {
+      // Check for active POs
+      const { count: poCount } = await supabase
+        .from('purchase_orders')
+        .select('id', { count: 'exact', head: true })
+        .eq('vendor_id', id)
+        .not('status', 'in', '("closed","cancelled")');
+      if (poCount && poCount > 0) {
+        throw new Error(`Cannot delete: vendor has ${poCount} active purchase order(s).`);
+      }
+      const { error } = await supabase.from('vendors').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['vendors'] });
+      toast({ title: 'Vendor deleted' });
+    },
+    onError: (e: Error) => toast({ title: 'Delete failed', description: e.message, variant: 'destructive' }),
+  });
+
+  const bulkDeleteVendors = useMutation({
+    mutationFn: async (ids: string[]) => {
+      const { error } = await supabase.from('vendors').delete().in('id', ids);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['vendors'] });
+      toast({ title: 'Vendors deleted' });
+    },
+    onError: (e: Error) => toast({ title: 'Bulk delete failed', description: e.message, variant: 'destructive' }),
+  });
+
+  return { ...query, vendors: query.data || [], createVendor, updateVendor, deleteVendor, bulkDeleteVendors };
 };
