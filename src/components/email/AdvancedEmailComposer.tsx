@@ -131,6 +131,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
   const [isSending, setIsSending] = useState(false);
   const { toast } = useToast();
   const { user } = useAuth();
+  const { createFollowUpTasks } = useEmailFollowUps();
 
   const senderEmail = user?.email || '';
   const senderName = user?.user_metadata?.full_name || '';
