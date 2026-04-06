@@ -37,6 +37,7 @@ import { SmartAssignmentEngine } from './SmartAssignmentEngine';
 import InterestedLeadQuotationPanel from './InterestedLeadQuotationPanel';
 import AdvancedEmailComposer from '@/components/email/AdvancedEmailComposer';
 import EmailHistoryPanel from '@/components/email/EmailHistoryPanel';
+import FollowUpAlerts from '@/components/email/FollowUpAlerts';
 
 interface LeadDetailSheetProps {
   lead: any;
