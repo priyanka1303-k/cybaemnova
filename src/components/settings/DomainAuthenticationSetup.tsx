@@ -96,6 +96,9 @@ const DnsGuide = () => {
 const DomainAuthenticationSetup: React.FC = () => {
   const { domains, isLoading, addDomain, verifyDomain, verifying, deleteDomain } = useDomainAuthentication();
   const [newDomain, setNewDomain] = useState('');
+  const [cfDialogOpen, setCfDialogOpen] = useState(false);
+  const [cfDomainId, setCfDomainId] = useState('');
+  const [cfDomainName, setCfDomainName] = useState('');
 
   const handleAdd = () => {
     const d = newDomain.trim();
