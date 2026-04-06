@@ -17,16 +17,16 @@ const EmailNotificationsSection: React.FC = () => (
       <p className="text-sm text-muted-foreground">Email accounts, templates, signatures, branding, domain setup & notifications</p>
     </div>
     <Tabs defaultValue="accounts" className="space-y-4">
-      <div className="overflow-x-auto">
-        <TabsList className="bg-muted/50 border inline-flex">
-          <TabsTrigger value="accounts" className="gap-2"><Server className="h-3.5 w-3.5" />Email Accounts</TabsTrigger>
-          <TabsTrigger value="templates" className="gap-2"><FileText className="h-3.5 w-3.5" />Templates</TabsTrigger>
-          <TabsTrigger value="signature" className="gap-2"><PenLine className="h-3.5 w-3.5" />Signature</TabsTrigger>
-          <TabsTrigger value="branding" className="gap-2"><Palette className="h-3.5 w-3.5" />Branding</TabsTrigger>
-          <TabsTrigger value="domain" className="gap-2"><Globe className="h-3.5 w-3.5" />Domain Setup</TabsTrigger>
-          <TabsTrigger value="health" className="gap-2"><Activity className="h-3.5 w-3.5" />Domain Health</TabsTrigger>
-          <TabsTrigger value="notifications" className="gap-2"><Bell className="h-3.5 w-3.5" />Notifications</TabsTrigger>
-          <TabsTrigger value="welcome" className="gap-2"><Mail className="h-3.5 w-3.5" />Welcome Email</TabsTrigger>
+      <div className="overflow-x-auto -mx-1 px-1 pb-1">
+        <TabsList className="bg-muted/50 border inline-flex min-w-max">
+          <TabsTrigger value="accounts" className="gap-2 text-xs"><Server className="h-3.5 w-3.5" />Accounts</TabsTrigger>
+          <TabsTrigger value="templates" className="gap-2 text-xs"><FileText className="h-3.5 w-3.5" />Templates</TabsTrigger>
+          <TabsTrigger value="signature" className="gap-2 text-xs"><PenLine className="h-3.5 w-3.5" />Signature</TabsTrigger>
+          <TabsTrigger value="branding" className="gap-2 text-xs"><Palette className="h-3.5 w-3.5" />Branding</TabsTrigger>
+          <TabsTrigger value="domain" className="gap-2 text-xs"><Globe className="h-3.5 w-3.5" />Domain</TabsTrigger>
+          <TabsTrigger value="health" className="gap-2 text-xs"><Activity className="h-3.5 w-3.5" />Health</TabsTrigger>
+          <TabsTrigger value="notifications" className="gap-2 text-xs"><Bell className="h-3.5 w-3.5" />Notifications</TabsTrigger>
+          <TabsTrigger value="welcome" className="gap-2 text-xs"><Mail className="h-3.5 w-3.5" />Welcome</TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="accounts"><UnifiedEmailAccountsPanel /></TabsContent>
