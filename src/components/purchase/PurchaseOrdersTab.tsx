@@ -112,6 +112,7 @@ const PurchaseOrdersTab: React.FC = () => {
                 <TableRow key={o.id} className="cursor-pointer hover:bg-muted/30" onClick={() => setSelectedPO(o)}>
                   <TableCell className="font-mono text-xs">PO-{o.po_number}</TableCell>
                   <TableCell className="font-medium text-sm">{(o as any).vendor?.vendor_name || '—'}</TableCell>
+                  <TableCell><Badge variant="outline" className="text-[9px]">{TEMPLATE_TYPE_LABELS[(o as any).template_type || 'standard'] || 'Standard'}</Badge></TableCell>
                   <TableCell className="text-right font-medium">₹{Number(o.grand_total).toLocaleString('en-IN')}</TableCell>
                   <TableCell>
                     <Badge variant={statusColor(o.status)} className="text-[10px]">
