@@ -6,6 +6,7 @@ import { Plus, Search, Filter } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePurchaseOrders, PO_STATUS_LABELS } from '@/hooks/usePurchaseOrders';
+import { TEMPLATE_TYPE_LABELS } from '@/hooks/usePOTemplates';
 import { format } from 'date-fns';
 import AddPurchaseOrderDialog from './AddPurchaseOrderDialog';
 import PurchaseOrderDetailDialog from './PurchaseOrderDetailDialog';
@@ -94,6 +95,7 @@ const PurchaseOrdersTab: React.FC = () => {
               <TableRow>
                 <TableHead className="w-[80px]">PO #</TableHead>
                 <TableHead>Vendor</TableHead>
+                <TableHead>Template</TableHead>
                 <TableHead className="text-right">Total</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Payment</TableHead>
@@ -103,13 +105,14 @@ const PurchaseOrdersTab: React.FC = () => {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
+                <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
               ) : filtered.length === 0 ? (
-                <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">No purchase orders found</TableCell></TableRow>
+                <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">No purchase orders found</TableCell></TableRow>
               ) : filtered.map(o => (
                 <TableRow key={o.id} className="cursor-pointer hover:bg-muted/30" onClick={() => setSelectedPO(o)}>
                   <TableCell className="font-mono text-xs">PO-{o.po_number}</TableCell>
                   <TableCell className="font-medium text-sm">{(o as any).vendor?.vendor_name || '—'}</TableCell>
+                  <TableCell><Badge variant="outline" className="text-[9px]">{TEMPLATE_TYPE_LABELS[(o as any).template_type || 'standard'] || 'Standard'}</Badge></TableCell>
                   <TableCell className="text-right font-medium">₹{Number(o.grand_total).toLocaleString('en-IN')}</TableCell>
                   <TableCell>
                     <Badge variant={statusColor(o.status)} className="text-[10px]">

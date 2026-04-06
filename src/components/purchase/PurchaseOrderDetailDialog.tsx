@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
+import { TEMPLATE_TYPE_LABELS } from '@/hooks/usePOTemplates';
 import { Separator } from '@/components/ui/separator';
 import { Check, X, Download, Eye, Send, Clock, ChevronRight, FileText } from 'lucide-react';
 import { format } from 'date-fns';
@@ -36,6 +37,10 @@ interface PurchaseOrder {
   approved_at: string | null;
   vendor?: { vendor_name: string } | null;
   creator?: { full_name: string } | null;
+  template_type?: string | null;
+  custom_content?: string | null;
+  service_details?: Record<string, string> | null;
+  amc_details?: Record<string, string> | null;
 }
 
 interface Props {
@@ -97,6 +102,7 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
       paymentTerms: order.payment_terms || undefined,
       notes: order.notes || undefined,
       status: order.status,
+      templateType: order.template_type || 'standard',
       companyName: orgProfile?.company_name || 'Company',
       companyLogo: orgProfile?.logo_url || undefined,
       companyAddress: [orgProfile?.address_line1, orgProfile?.city, orgProfile?.state, orgProfile?.country].filter(Boolean).join(', ') || undefined,
@@ -119,6 +125,9 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
       discountAmount: Number(order.discount_amount) || 0,
       grandTotal: Number(order.grand_total) || 0,
       currency: 'INR',
+      customContent: order.custom_content || undefined,
+      serviceDetails: (order.service_details as Record<string, string>) || undefined,
+      amcDetails: (order.amc_details as Record<string, string>) || undefined,
     };
   };
 
@@ -171,6 +180,11 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
             <Badge variant={statusColor(order.status) as any} className="text-[10px] ml-2">
               {EXTENDED_STATUSES[order.status] || order.status}
             </Badge>
+            {order.template_type && order.template_type !== 'standard' && (
+              <Badge variant="outline" className="text-[9px] ml-1">
+                {TEMPLATE_TYPE_LABELS[order.template_type] || order.template_type}
+              </Badge>
+            )}
           </DialogTitle>
         </DialogHeader>
 
@@ -194,6 +208,44 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
               <Badge variant="outline" className="text-[10px] capitalize">{order.payment_status}</Badge>
             </div>
           </div>
+
+          {/* Service Details */}
+          {order.template_type === 'service' && order.service_details && (
+            <div>
+              <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-2">Service Details</h4>
+              <div className="border rounded-md p-3 bg-muted/10 space-y-1.5 text-xs">
+                {Object.entries(order.service_details as Record<string, string>).filter(([, v]) => v).map(([k, v]) => (
+                  <div key={k} className="flex gap-2">
+                    <span className="text-muted-foreground capitalize min-w-[120px]">{k.replace(/_/g, ' ')}:</span>
+                    <span className="font-medium">{v}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* AMC Details */}
+          {order.template_type === 'amc' && order.amc_details && (
+            <div>
+              <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-2">AMC Details</h4>
+              <div className="border rounded-md p-3 bg-muted/10 space-y-1.5 text-xs">
+                {Object.entries(order.amc_details as Record<string, string>).filter(([, v]) => v).map(([k, v]) => (
+                  <div key={k} className="flex gap-2">
+                    <span className="text-muted-foreground capitalize min-w-[120px]">{k.replace(/_/g, ' ')}:</span>
+                    <span className="font-medium">{v}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Custom Content (Blank template) */}
+          {order.template_type === 'blank' && order.custom_content && (
+            <div>
+              <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-2">Custom Content</h4>
+              <div className="border rounded-md p-4 prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: order.custom_content }} />
+            </div>
+          )}
 
           {/* Items Table */}
           {order.items && order.items.length > 0 && (
