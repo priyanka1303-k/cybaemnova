@@ -633,6 +633,7 @@ Deno.serve(async (req) => {
         requestedFromName,
       );
     } else {
+      const resendApiKey = Deno.env.get('RESEND_API_KEY');
 
       if (!resendApiKey) {
         console.log('Email demo mode - no email provider configured');
