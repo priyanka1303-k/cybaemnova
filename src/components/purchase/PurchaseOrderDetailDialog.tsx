@@ -79,7 +79,6 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
   if (!order) return null;
 
   const vendor = vendors.find(v => v.id === order.vendor_id);
-  const pendingApprovals = approvals.filter(a => a.status === 'pending');
   const nextStatuses = NEXT_STATUSES[order.status] || [];
 
   const buildPdfData = (): POPdfData => {
