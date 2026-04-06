@@ -513,9 +513,13 @@ async function sendSmtpEmail(
     const mailFrom = await readSmtpResponse(socket);
     assertSmtpCode(mailFrom, [250], 'SMTP MAIL FROM rejected');
 
-    await writeSmtpCommand(socket, `RCPT TO:<${to}>`);
-    const rcptTo = await readSmtpResponse(socket);
-    assertSmtpCode(rcptTo, [250, 251], 'SMTP RCPT TO rejected');
+    // Split comma/semicolon-separated TO recipients into individual RCPT TO commands
+    const toRecipients = to.split(/[,;]/).map(addr => addr.trim()).filter(addr => addr.includes('@'));
+    for (const toAddr of toRecipients) {
+      await writeSmtpCommand(socket, `RCPT TO:<${toAddr}>`);
+      const rcptTo = await readSmtpResponse(socket);
+      assertSmtpCode(rcptTo, [250, 251], 'SMTP RCPT TO rejected');
+    }
 
     if (ccRecipients && ccRecipients.length > 0) {
       for (const ccAddr of ccRecipients) {
