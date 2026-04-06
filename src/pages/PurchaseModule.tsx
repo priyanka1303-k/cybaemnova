@@ -13,6 +13,7 @@ import PaymentsTab from '@/components/purchase/PaymentsTab';
 import BudgetControlTab from '@/components/purchase/BudgetControlTab';
 import InventoryTab from '@/components/purchase/InventoryTab';
 import { usePurchaseActivities, useTeamMembers } from '@/hooks/usePurchaseActivities';
+import { LayoutDashboard, FileText, ShoppingCart, Users, Package, CreditCard, Wallet, Box, ListTodo, Clock } from 'lucide-react';
 
 const routeToTab: Record<string, string> = {
   '/purchase': 'dashboard',
@@ -27,6 +28,19 @@ const routeToTab: Record<string, string> = {
   '/purchase/time-tracking': 'time-tracking',
 };
 const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).map(([k, v]) => [v, k]));
+
+const tabItems = [
+  { value: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { value: 'requests', label: 'Requests', icon: FileText },
+  { value: 'orders', label: 'Orders', icon: ShoppingCart },
+  { value: 'vendors', label: 'Vendors', icon: Users },
+  { value: 'grn', label: 'GRN', icon: Package },
+  { value: 'payments', label: 'Payments', icon: CreditCard },
+  { value: 'budget', label: 'Budget', icon: Wallet },
+  { value: 'inventory', label: 'Inventory', icon: Box },
+  { value: 'tasks', label: 'Tasks', icon: ListTodo },
+  { value: 'time-tracking', label: 'Time', icon: Clock },
+];
 
 const PurchaseModule: React.FC = () => {
   const location = useLocation();
@@ -49,24 +63,36 @@ const PurchaseModule: React.FC = () => {
 
   return (
     <MainLayout>
-      <div className="space-y-5">
-        <div>
-          <h1 className="page-header">Purchase & Procurement</h1>
-          <p className="text-sm text-muted-foreground">Complete procurement lifecycle — requests, approvals, orders, receiving, inventory, budget control, and payments</p>
+      <div className="space-y-6">
+        {/* Page Header */}
+        <div className="relative">
+          <div className="absolute inset-0 -mx-4 -mt-4 h-32 bg-gradient-to-br from-primary/8 via-primary/4 to-transparent rounded-b-3xl pointer-events-none" />
+          <div className="relative pt-2">
+            <div className="flex items-center gap-3 mb-1">
+              <div className="p-2.5 rounded-xl bg-primary/10 shadow-sm">
+                <ShoppingCart className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight text-foreground">Purchase & Procurement</h1>
+                <p className="text-sm text-muted-foreground">End-to-end procurement lifecycle — requests, approvals, orders, receiving, inventory & payments</p>
+              </div>
+            </div>
+          </div>
         </div>
+
         <Tabs value={tab} onValueChange={handleTabChange}>
-          <div className="overflow-x-auto -mx-1 px-1">
-            <TabsList className="inline-flex h-9 w-max gap-0.5 p-1">
-              <TabsTrigger value="dashboard" className="text-xs px-3">Dashboard</TabsTrigger>
-              <TabsTrigger value="requests" className="text-xs px-3">Requests</TabsTrigger>
-              <TabsTrigger value="orders" className="text-xs px-3">Orders</TabsTrigger>
-              <TabsTrigger value="vendors" className="text-xs px-3">Vendors</TabsTrigger>
-              <TabsTrigger value="grn" className="text-xs px-3">GRN</TabsTrigger>
-              <TabsTrigger value="payments" className="text-xs px-3">Payments</TabsTrigger>
-              <TabsTrigger value="budget" className="text-xs px-3">Budget</TabsTrigger>
-              <TabsTrigger value="inventory" className="text-xs px-3">Inventory</TabsTrigger>
-              <TabsTrigger value="tasks" className="text-xs px-3">Tasks</TabsTrigger>
-              <TabsTrigger value="time-tracking" className="text-xs px-3">Time</TabsTrigger>
+          <div className="overflow-x-auto -mx-1 px-1 pb-1">
+            <TabsList className="inline-flex h-10 w-max gap-0.5 p-1 bg-muted/50 backdrop-blur-sm rounded-xl shadow-sm">
+              {tabItems.map(item => (
+                <TabsTrigger
+                  key={item.value}
+                  value={item.value}
+                  className="text-xs px-3 py-2 gap-1.5 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm data-[state=active]:text-primary transition-all duration-200"
+                >
+                  <item.icon className="w-3.5 h-3.5" />
+                  {item.label}
+                </TabsTrigger>
+              ))}
             </TabsList>
           </div>
           <TabsContent value="dashboard"><PurchaseDashboard /></TabsContent>
