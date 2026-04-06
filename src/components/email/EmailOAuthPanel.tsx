@@ -8,9 +8,8 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import {
-  Mail, Link2, Unlink, RefreshCw, Loader2, CheckCircle2, Clock, AlertCircle,
+  Mail, Link2, Unlink, RefreshCw, Loader2, CheckCircle2, Clock,
 } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useEmailOAuth } from '@/hooks/useEmailOAuth';
 import { formatDistanceToNow } from 'date-fns';
 
