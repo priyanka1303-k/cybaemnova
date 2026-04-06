@@ -159,11 +159,12 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
                 )}
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
+                <Button variant="outline" size="sm" onClick={() => setShowEmailComposer(true)}>
+                  <Send className="w-3.5 h-3.5 mr-1" /> Email
+                </Button>
                 <Button variant="outline" size="sm" onClick={openEditDialog}>
                   <Edit className="w-3.5 h-3.5 mr-1" /> Edit
                 </Button>
-
-
               </div>
             </div>
           </SheetHeader>
