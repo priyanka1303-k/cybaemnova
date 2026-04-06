@@ -32,14 +32,18 @@ export interface PurchaseOrder {
   creator?: { full_name: string };
 }
 
-export const PO_STATUSES = ['draft', 'sent', 'acknowledged', 'in_transit', 'delivered', 'cancelled'] as const;
+export const PO_STATUSES = ['draft', 'pending_approval', 'approved', 'rejected', 'sent', 'acknowledged', 'in_transit', 'delivered', 'closed', 'cancelled'] as const;
 
 export const PO_STATUS_LABELS: Record<string, string> = {
   draft: 'Draft',
+  pending_approval: 'Pending Approval',
+  approved: 'Approved',
+  rejected: 'Rejected',
   sent: 'Sent to Vendor',
   acknowledged: 'Acknowledged',
   in_transit: 'In Transit',
   delivered: 'Delivered',
+  closed: 'Closed',
   cancelled: 'Cancelled',
 };
 
