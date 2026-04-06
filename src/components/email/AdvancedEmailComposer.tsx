@@ -419,7 +419,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
         {/* Actions */}
         <div className="flex items-center justify-between pt-4 border-t">
           <p className="text-[10px] text-muted-foreground">
-            Sending as {senderEmail}
+            Sending as {actualEmail}
           </p>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
