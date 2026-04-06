@@ -78,6 +78,7 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
         lead_id: leadId,
         email_type: emailType,
         sender_name: variables.user_name,
+        user_email_config_id: userEmailConfig?.id,
       });
 
       if (data.success) {
