@@ -151,5 +151,7 @@ export const useEmailVariables = (leadData?: {
     brandingFooterHtml,
     userProfile,
     branding,
+    userEmailConfig,
+    hasPersonalEmail: !!userEmailConfig,
   };
 };
