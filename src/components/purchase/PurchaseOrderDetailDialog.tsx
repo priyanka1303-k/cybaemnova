@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
+import { TEMPLATE_TYPE_LABELS } from '@/hooks/usePOTemplates';
 import { Separator } from '@/components/ui/separator';
 import { Check, X, Download, Eye, Send, Clock, ChevronRight, FileText } from 'lucide-react';
 import { format } from 'date-fns';
