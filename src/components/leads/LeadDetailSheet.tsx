@@ -315,6 +315,15 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
 
             <TabsContent value="emails" className="mt-4 space-y-4">
               <FollowUpAlerts />
+              <AIReplySuggestions
+                lastEmail={null}
+                leadDetails={{ name: lead.contact_person, company: lead.business_name, status: lead.call_status }}
+                onUseSuggestion={(s) => {
+                  setShowEmailComposer(true);
+                }}
+              />
+              <LeadEngagementScorecard leadId={lead.id} />
+              <EmailSyncSetup />
               <EmailHistoryPanel entityType="lead" entityId={lead.id} />
             </TabsContent>
 

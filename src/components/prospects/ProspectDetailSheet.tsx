@@ -238,6 +238,12 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
 
                 <TabsContent value="emails" className="mt-0 space-y-4">
                   <FollowUpAlerts />
+                  <AIReplySuggestions
+                    lastEmail={null}
+                    leadDetails={{ name: prospect.contact_person, company: prospect.business_name }}
+                    onUseSuggestion={() => setShowEmailComposer(true)}
+                  />
+                  <EmailSyncSetup />
                   <EmailHistoryPanel entityType="prospect" entityId={prospect.id} />
                 </TabsContent>
 
