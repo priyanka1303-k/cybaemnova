@@ -132,14 +132,13 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>From</Label>
-            <div className="px-3 py-2 rounded-md bg-muted/40 border text-sm text-muted-foreground">
-              {variables.user_name} &lt;{variables.user_email}&gt;
-            </div>
-            {!hasPersonalEmail && (
-              <p className="text-[10px] text-amber-600 flex items-center gap-1">
-                ⚠️ Using system default. Configure your email in Settings → Email & Notifications.
-              </p>
-            )}
+            <FromEmailSelector
+              value={selectedAccountId}
+              onChange={(id, acct) => {
+                setSelectedAccountId(id);
+                setSelectedAccount(acct);
+              }}
+            />
           </div>
 
           <div className="space-y-2">
