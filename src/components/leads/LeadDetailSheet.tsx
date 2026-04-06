@@ -127,12 +127,15 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
           </div>
 
           <Tabs defaultValue="details">
-            <TabsList className="grid w-full grid-cols-8">
+            <TabsList className="grid w-full grid-cols-9">
               <TabsTrigger value="details">Details</TabsTrigger>
               <TabsTrigger value="quotation">
                 <FileText className="h-3 w-3 mr-1" />Quote
               </TabsTrigger>
               <TabsTrigger value="tasks">Tasks</TabsTrigger>
+              <TabsTrigger value="emails">
+                <Mail className="h-3 w-3 mr-1" />Emails
+              </TabsTrigger>
               <TabsTrigger value="time">
                 <Timer className="h-3 w-3 mr-1" />Time
               </TabsTrigger>
