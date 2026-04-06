@@ -356,7 +356,8 @@ async function sendSmtpEmail(
   to: string,
   subject: string,
   html: string,
-  _attachments?: Array<{ filename: string; content: string }>
+  _attachments?: Array<{ filename: string; content: string }>,
+  ccRecipients?: string[],
 ) {
   console.log('SMTP Email Request:', {
     host: config.host,
