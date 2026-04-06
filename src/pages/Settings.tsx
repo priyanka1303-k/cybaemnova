@@ -79,7 +79,8 @@ const Settings = () => {
         </div>
 
         <Tabs defaultValue="organization" className="space-y-4">
-          <TabsList className="flex-wrap h-auto gap-1">
+          <div className="overflow-x-auto -mx-1 px-1">
+            <TabsList className="inline-flex h-auto gap-1 min-w-max">
             <TabsTrigger value="organization" className="flex items-center gap-2">
               <Building2 className="h-4 w-4" />
               Organization
