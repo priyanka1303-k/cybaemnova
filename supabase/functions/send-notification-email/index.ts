@@ -145,6 +145,32 @@ function getQueuePriority(priority?: string): number {
   }
 }
 
+function normalizeNotificationType(eventType: string): string {
+  const allowedTypes = new Set([
+    'deal_closed',
+    'payment_received',
+    'website_live',
+    'sla_warning',
+    'sla_breach',
+    'wrong_commitment',
+    'target_met',
+    'task_assigned',
+    'task_updated',
+    'task_overdue',
+    'task_comment',
+    'task_deadline',
+    'lead_assigned',
+    'deal_updated',
+    'purchase_approved',
+    'hr_update',
+    'invoice_update',
+    'reminder',
+    'general',
+  ]);
+
+  return allowedTypes.has(eventType) ? eventType : 'general';
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -174,7 +200,7 @@ Deno.serve(async (req) => {
       user_id: data.user_id,
       title: data.title,
       message: data.message,
-      notification_type: 'system' as any,
+      notification_type: normalizeNotificationType(data.event_type) as any,
       module_source: data.module,
       related_entity_id: data.entity_id,
       related_entity_type: data.entity_type,
