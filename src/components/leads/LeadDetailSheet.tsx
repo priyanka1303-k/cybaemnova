@@ -313,6 +313,10 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               />
             </TabsContent>
 
+            <TabsContent value="emails" className="mt-4">
+              <EmailHistoryPanel entityType="lead" entityId={lead.id} />
+            </TabsContent>
+
             <TabsContent value="history" className="mt-4">
               <Card>
                 <CardContent className="py-8 text-center text-muted-foreground">
@@ -324,6 +328,17 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
           </Tabs>
         </div>
       </SheetContent>
+
+      <AdvancedEmailComposer
+        open={showEmailComposer}
+        onOpenChange={setShowEmailComposer}
+        defaultTo={lead.email || ''}
+        entityType="lead"
+        entityId={lead.id}
+        entityName={lead.business_name}
+        contactName={lead.contact_person}
+        onSent={() => {}}
+      />
     </Sheet>
   );
 };
