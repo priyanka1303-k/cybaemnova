@@ -391,14 +391,13 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
             <div className="flex items-center gap-3">
               <Label className="text-[11px] font-medium text-muted-foreground w-14 text-right shrink-0">From</Label>
               <div className="flex-1">
-                <div className="px-3 py-1.5 rounded-md bg-muted/40 border border-border/40 text-xs text-muted-foreground">
-                  {variables.user_name} &lt;{variables.user_email}&gt;
-                </div>
-                {!hasPersonalEmail && (
-                  <p className="text-[9px] text-amber-600 mt-0.5">
-                    ⚠️ Using system default. Configure your email in Settings → Email & Notifications.
-                  </p>
-                )}
+                <FromEmailSelector
+                  value={selectedAccountId}
+                  onChange={(id, acct) => {
+                    setSelectedAccountId(id);
+                    setSelectedAccount(acct);
+                  }}
+                />
               </div>
             </div>
 
