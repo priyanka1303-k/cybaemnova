@@ -209,6 +209,44 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
             </div>
           </div>
 
+          {/* Service Details */}
+          {order.template_type === 'service' && order.service_details && (
+            <div>
+              <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-2">Service Details</h4>
+              <div className="border rounded-md p-3 bg-muted/10 space-y-1.5 text-xs">
+                {Object.entries(order.service_details as Record<string, string>).filter(([, v]) => v).map(([k, v]) => (
+                  <div key={k} className="flex gap-2">
+                    <span className="text-muted-foreground capitalize min-w-[120px]">{k.replace(/_/g, ' ')}:</span>
+                    <span className="font-medium">{v}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* AMC Details */}
+          {order.template_type === 'amc' && order.amc_details && (
+            <div>
+              <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-2">AMC Details</h4>
+              <div className="border rounded-md p-3 bg-muted/10 space-y-1.5 text-xs">
+                {Object.entries(order.amc_details as Record<string, string>).filter(([, v]) => v).map(([k, v]) => (
+                  <div key={k} className="flex gap-2">
+                    <span className="text-muted-foreground capitalize min-w-[120px]">{k.replace(/_/g, ' ')}:</span>
+                    <span className="font-medium">{v}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Custom Content (Blank template) */}
+          {order.template_type === 'blank' && order.custom_content && (
+            <div>
+              <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-2">Custom Content</h4>
+              <div className="border rounded-md p-4 prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: order.custom_content }} />
+            </div>
+          )}
+
           {/* Items Table */}
           {order.items && order.items.length > 0 && (
             <div>
