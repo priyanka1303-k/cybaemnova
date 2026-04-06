@@ -25,7 +25,7 @@ const POFreeFormEditor: React.FC<Props> = ({ content, onChange }) => {
       Underline,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Placeholder.configure({ placeholder: 'Start typing your custom purchase order content...\n\nYou can add headings, tables, lists, and formatted text.' }),
-      Table_.configure({ resizable: true }),
+      TableExtension.configure({ resizable: true }),
       TableRow,
       TableCell,
       TableHeader,
