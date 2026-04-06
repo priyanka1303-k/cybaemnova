@@ -25,6 +25,8 @@ import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
 import AdvancedEmailComposer from '@/components/email/AdvancedEmailComposer';
 import EmailHistoryPanel from '@/components/email/EmailHistoryPanel';
 import FollowUpAlerts from '@/components/email/FollowUpAlerts';
+import AIReplySuggestions from '@/components/email/AIReplySuggestions';
+import EmailSyncSetup from '@/components/email/EmailSyncSetup';
 
 const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   not_called: 'secondary',
@@ -236,6 +238,12 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
 
                 <TabsContent value="emails" className="mt-0 space-y-4">
                   <FollowUpAlerts />
+                  <AIReplySuggestions
+                    lastEmail={null}
+                    leadDetails={{ name: prospect.contact_person, company: prospect.business_name }}
+                    onUseSuggestion={() => setShowEmailComposer(true)}
+                  />
+                  <EmailSyncSetup />
                   <EmailHistoryPanel entityType="prospect" entityId={prospect.id} />
                 </TabsContent>
 

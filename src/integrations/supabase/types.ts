@@ -868,6 +868,66 @@ export type Database = {
           },
         ]
       }
+      ai_email_suggestions: {
+        Row: {
+          context_summary: string | null
+          created_at: string
+          email_id: string | null
+          id: string
+          lead_id: string | null
+          prospect_id: string | null
+          status: string | null
+          suggestions: Json
+          tenant_id: string | null
+          tone: string | null
+          used_suggestion_index: number | null
+          user_id: string
+        }
+        Insert: {
+          context_summary?: string | null
+          created_at?: string
+          email_id?: string | null
+          id?: string
+          lead_id?: string | null
+          prospect_id?: string | null
+          status?: string | null
+          suggestions?: Json
+          tenant_id?: string | null
+          tone?: string | null
+          used_suggestion_index?: number | null
+          user_id: string
+        }
+        Update: {
+          context_summary?: string | null
+          created_at?: string
+          email_id?: string | null
+          id?: string
+          lead_id?: string | null
+          prospect_id?: string | null
+          status?: string | null
+          suggestions?: Json
+          tenant_id?: string | null
+          tone?: string | null
+          used_suggestion_index?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_email_suggestions_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_email_suggestions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_form_abandonments: {
         Row: {
           abandoned_at: string | null
@@ -9945,6 +10005,125 @@ export type Database = {
           },
         ]
       }
+      email_sync_accounts: {
+        Row: {
+          access_token_encrypted: string | null
+          connection_status: string | null
+          created_at: string
+          email_address: string
+          error_message: string | null
+          id: string
+          last_sync_at: string | null
+          last_sync_status: string | null
+          provider: string
+          refresh_token_encrypted: string | null
+          sync_cursor: string | null
+          sync_enabled: boolean | null
+          tenant_id: string | null
+          token_expires_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_token_encrypted?: string | null
+          connection_status?: string | null
+          created_at?: string
+          email_address: string
+          error_message?: string | null
+          id?: string
+          last_sync_at?: string | null
+          last_sync_status?: string | null
+          provider: string
+          refresh_token_encrypted?: string | null
+          sync_cursor?: string | null
+          sync_enabled?: boolean | null
+          tenant_id?: string | null
+          token_expires_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token_encrypted?: string | null
+          connection_status?: string | null
+          created_at?: string
+          email_address?: string
+          error_message?: string | null
+          id?: string
+          last_sync_at?: string | null
+          last_sync_status?: string | null
+          provider?: string
+          refresh_token_encrypted?: string | null
+          sync_cursor?: string | null
+          sync_enabled?: boolean | null
+          tenant_id?: string | null
+          token_expires_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_sync_accounts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_threads: {
+        Row: {
+          created_at: string
+          id: string
+          is_replied: boolean | null
+          last_message_at: string | null
+          lead_id: string | null
+          message_count: number | null
+          prospect_id: string | null
+          subject: string
+          tenant_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_replied?: boolean | null
+          last_message_at?: string | null
+          lead_id?: string | null
+          message_count?: number | null
+          prospect_id?: string | null
+          subject: string
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_replied?: boolean | null
+          last_message_at?: string | null
+          lead_id?: string | null
+          message_count?: number | null
+          prospect_id?: string | null
+          subject?: string
+          tenant_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_threads_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_threads_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employee_ranges_master: {
         Row: {
           apollo_filter: string | null
@@ -15125,6 +15304,78 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_behavior_scores: {
+        Row: {
+          auto_qualified: boolean | null
+          auto_qualified_at: string | null
+          bounce_penalties: number | null
+          created_at: string
+          email_opens: number | null
+          id: string
+          last_engagement_at: string | null
+          lead_id: string
+          link_clicks: number | null
+          multiple_interactions: number | null
+          no_response_penalties: number | null
+          replies_received: number | null
+          temperature: string | null
+          tenant_id: string | null
+          total_score: number | null
+          updated_at: string
+        }
+        Insert: {
+          auto_qualified?: boolean | null
+          auto_qualified_at?: string | null
+          bounce_penalties?: number | null
+          created_at?: string
+          email_opens?: number | null
+          id?: string
+          last_engagement_at?: string | null
+          lead_id: string
+          link_clicks?: number | null
+          multiple_interactions?: number | null
+          no_response_penalties?: number | null
+          replies_received?: number | null
+          temperature?: string | null
+          tenant_id?: string | null
+          total_score?: number | null
+          updated_at?: string
+        }
+        Update: {
+          auto_qualified?: boolean | null
+          auto_qualified_at?: string | null
+          bounce_penalties?: number | null
+          created_at?: string
+          email_opens?: number | null
+          id?: string
+          last_engagement_at?: string | null
+          lead_id?: string
+          link_clicks?: number | null
+          multiple_interactions?: number | null
+          no_response_penalties?: number | null
+          replies_received?: number | null
+          temperature?: string | null
+          tenant_id?: string | null
+          total_score?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_behavior_scores_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: true
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_behavior_scores_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]

@@ -38,6 +38,10 @@ import InterestedLeadQuotationPanel from './InterestedLeadQuotationPanel';
 import AdvancedEmailComposer from '@/components/email/AdvancedEmailComposer';
 import EmailHistoryPanel from '@/components/email/EmailHistoryPanel';
 import FollowUpAlerts from '@/components/email/FollowUpAlerts';
+import AIReplySuggestions from '@/components/email/AIReplySuggestions';
+import LeadScoreBadge from '@/components/email/LeadScoreBadge';
+import LeadEngagementScorecard from '@/components/email/LeadEngagementScorecard';
+import EmailSyncSetup from '@/components/email/EmailSyncSetup';
 
 interface LeadDetailSheetProps {
   lead: any;
@@ -104,6 +108,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                 createdAt={lead.created_at}
                 compact
               />
+              <LeadScoreBadge leadId={lead.id} compact />
             </div>
           </div>
         </SheetHeader>
@@ -316,6 +321,15 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
 
             <TabsContent value="emails" className="mt-4 space-y-4">
               <FollowUpAlerts />
+              <AIReplySuggestions
+                lastEmail={null}
+                leadDetails={{ name: lead.contact_person, company: lead.business_name, status: lead.call_status }}
+                onUseSuggestion={(s) => {
+                  setShowEmailComposer(true);
+                }}
+              />
+              <LeadEngagementScorecard leadId={lead.id} />
+              <EmailSyncSetup />
               <EmailHistoryPanel entityType="lead" entityId={lead.id} />
             </TabsContent>
 
