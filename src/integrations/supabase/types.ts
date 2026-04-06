@@ -9740,6 +9740,57 @@ export type Database = {
           },
         ]
       }
+      email_branding: {
+        Row: {
+          company_name: string | null
+          created_at: string
+          email_width: number | null
+          font_family: string | null
+          footer_style: string | null
+          footer_text: string | null
+          header_style: string | null
+          id: string
+          is_active: boolean | null
+          logo_url: string | null
+          primary_color: string | null
+          secondary_color: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          company_name?: string | null
+          created_at?: string
+          email_width?: number | null
+          font_family?: string | null
+          footer_style?: string | null
+          footer_text?: string | null
+          header_style?: string | null
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          primary_color?: string | null
+          secondary_color?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          company_name?: string | null
+          created_at?: string
+          email_width?: number | null
+          font_family?: string | null
+          footer_style?: string | null
+          footer_text?: string | null
+          header_style?: string | null
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          primary_color?: string | null
+          secondary_color?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       email_events: {
         Row: {
           created_at: string
@@ -10004,6 +10055,69 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      email_signatures: {
+        Row: {
+          brand_color: string | null
+          created_at: string
+          designation: string | null
+          display_name: string | null
+          email: string | null
+          font_family: string | null
+          id: string
+          is_active: boolean | null
+          is_default: boolean | null
+          layout_style: string | null
+          logo_url: string | null
+          phone: string | null
+          photo_url: string | null
+          signature_name: string
+          tenant_id: string | null
+          updated_at: string
+          user_id: string
+          website: string | null
+        }
+        Insert: {
+          brand_color?: string | null
+          created_at?: string
+          designation?: string | null
+          display_name?: string | null
+          email?: string | null
+          font_family?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_default?: boolean | null
+          layout_style?: string | null
+          logo_url?: string | null
+          phone?: string | null
+          photo_url?: string | null
+          signature_name?: string
+          tenant_id?: string | null
+          updated_at?: string
+          user_id: string
+          website?: string | null
+        }
+        Update: {
+          brand_color?: string | null
+          created_at?: string
+          designation?: string | null
+          display_name?: string | null
+          email?: string | null
+          font_family?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_default?: boolean | null
+          layout_style?: string | null
+          logo_url?: string | null
+          phone?: string | null
+          photo_url?: string | null
+          signature_name?: string
+          tenant_id?: string | null
+          updated_at?: string
+          user_id?: string
+          website?: string | null
+        }
+        Relationships: []
       }
       email_sync_accounts: {
         Row: {
