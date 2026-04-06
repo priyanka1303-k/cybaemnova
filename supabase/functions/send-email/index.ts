@@ -348,16 +348,16 @@ async function resolveSmtpConfig(
     .maybeSingle();
 
   const smtpSettingsRecord = smtpSettings as Record<string, any> | null;
-  if (smtpSettings?.smtp_host) {
+  if (smtpSettingsRecord?.smtp_host) {
     return {
       config: normalizeSmtpConfig({
-        host: smtpSettings.smtp_host,
-        port: smtpSettings.smtp_port || 587,
-        encryption: smtpSettings.smtp_encryption || 'tls',
-        username: smtpSettings.smtp_username || '',
-        password: smtpSettings.smtp_password_encrypted || '',
-        from_name: smtpSettings.smtp_from_name || 'CRM System',
-        from_email: smtpSettings.from_email || 'noreply@crm.com',
+        host: smtpSettingsRecord.smtp_host,
+        port: smtpSettingsRecord.smtp_port || 587,
+        encryption: smtpSettingsRecord.smtp_encryption || 'tls',
+        username: smtpSettingsRecord.smtp_username || '',
+        password: smtpSettingsRecord.smtp_password_encrypted || '',
+        from_name: smtpSettingsRecord.smtp_from_name || 'CRM System',
+        from_email: smtpSettingsRecord.from_email || 'noreply@crm.com',
       }),
       source: 'integration_settings',
     };
