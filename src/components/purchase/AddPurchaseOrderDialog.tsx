@@ -122,7 +122,27 @@ const AddPurchaseOrderDialog: React.FC<Props> = ({ open, onOpenChange }) => {
     setServiceDetails(defaultServiceDetails);
     setAmcDetails(defaultAMCDetails);
     setCustomContent('');
+    setLinkedPRId('');
     onOpenChange(false);
+  };
+
+  // Approved PRs available for linking
+  const approvedPRs = requests.filter(r => r.status === 'approved');
+
+  const handlePRSelect = (prId: string) => {
+    setLinkedPRId(prId);
+    const pr = requests.find(r => r.id === prId);
+    if (pr) {
+      if (pr.vendor_id) setVendorId(pr.vendor_id);
+      if (pr.required_date) setValue('delivery_date', pr.required_date.split('T')[0]);
+      // Auto-populate items from PR
+      setValue('items', [{
+        name: pr.item_name,
+        description: pr.item_description || '',
+        quantity: pr.quantity,
+        unit_price: Math.round(pr.estimated_budget / pr.quantity),
+      }]);
+    }
   };
 
   return (
