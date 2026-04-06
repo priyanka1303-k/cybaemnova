@@ -48,6 +48,7 @@ interface PurchaseOrder {
   custom_content?: string | null;
   service_details?: Record<string, string> | null;
   amc_details?: Record<string, string> | null;
+  purchase_request_id?: string | null;
 }
 
 interface Props {
