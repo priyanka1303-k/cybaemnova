@@ -448,6 +448,11 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
               )}
             </TabsContent>
 
+            {/* Linked Records Tab */}
+            <TabsContent value="linked" className="mt-0">
+              <LinkedRecordsSection records={linkedRecords} emptyMessage="No linked records. Link a Purchase Request, GRN, or Payment to this PO." />
+            </TabsContent>
+
             {/* Approvals Tab */}
             <TabsContent value="approvals" className="space-y-4 mt-0">
               {approvals.length === 0 ? (
