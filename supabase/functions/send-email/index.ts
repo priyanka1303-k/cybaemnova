@@ -51,6 +51,7 @@ interface EmailRequest {
   attachments?: Array<{ filename: string; content: string }>;
   test_mode?: boolean;
   smtp_config?: SmtpConfig;
+  user_email_config_id?: string;
 }
 
 interface SmtpResolution {
