@@ -1,0 +1,4 @@
+ALTER TABLE public.email_logs 
+  ADD COLUMN IF NOT EXISTS cc_emails jsonb DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS from_name text DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS prospect_id text DEFAULT NULL;

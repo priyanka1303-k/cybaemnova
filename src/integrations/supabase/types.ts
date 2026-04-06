@@ -9892,12 +9892,15 @@ export type Database = {
         Row: {
           attachments: Json | null
           body_preview: string | null
+          cc_emails: Json | null
           closure_id: string | null
           created_at: string
           direction: string
           email_type: string
+          from_name: string | null
           id: string
           lead_id: string | null
+          prospect_id: string | null
           recipient_email: string
           sender_email: string
           sent_at: string | null
@@ -9909,12 +9912,15 @@ export type Database = {
         Insert: {
           attachments?: Json | null
           body_preview?: string | null
+          cc_emails?: Json | null
           closure_id?: string | null
           created_at?: string
           direction?: string
           email_type?: string
+          from_name?: string | null
           id?: string
           lead_id?: string | null
+          prospect_id?: string | null
           recipient_email: string
           sender_email: string
           sent_at?: string | null
@@ -9926,12 +9932,15 @@ export type Database = {
         Update: {
           attachments?: Json | null
           body_preview?: string | null
+          cc_emails?: Json | null
           closure_id?: string | null
           created_at?: string
           direction?: string
           email_type?: string
+          from_name?: string | null
           id?: string
           lead_id?: string | null
+          prospect_id?: string | null
           recipient_email?: string
           sender_email?: string
           sent_at?: string | null
