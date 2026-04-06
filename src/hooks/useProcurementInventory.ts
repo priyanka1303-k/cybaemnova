@@ -139,5 +139,29 @@ export const useProcurementInventory = () => {
     onError: (e: Error) => toast({ title: 'Failed to sync inventory', description: e.message, variant: 'destructive' }),
   });
 
-  return { ...query, inventory: query.data || [], createItem, updateItem, addFromGRN };
+  const deleteItem = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('procurement_inventory' as any).delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['procurement_inventory'] });
+      toast({ title: 'Inventory item deleted' });
+    },
+    onError: (e: Error) => toast({ title: 'Delete failed', description: e.message, variant: 'destructive' }),
+  });
+
+  const bulkDeleteItems = useMutation({
+    mutationFn: async (ids: string[]) => {
+      const { error } = await supabase.from('procurement_inventory' as any).delete().in('id', ids);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['procurement_inventory'] });
+      toast({ title: 'Inventory items deleted' });
+    },
+    onError: (e: Error) => toast({ title: 'Bulk delete failed', description: e.message, variant: 'destructive' }),
+  });
+
+  return { ...query, inventory: query.data || [], createItem, updateItem, addFromGRN, deleteItem, bulkDeleteItems };
 };
