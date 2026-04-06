@@ -231,6 +231,7 @@ const Settings = () => {
           <TabsContent value="email-tools">
             <div className="space-y-6">
               <UnifiedEmailAccountsPanel />
+              <EmailSignatureDesigner />
               <EmailBrandingSettings />
               <EmailTemplateManager />
               <AdminNotificationManager />
