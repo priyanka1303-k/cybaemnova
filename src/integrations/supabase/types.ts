@@ -30014,6 +30014,10 @@ export type Database = {
         | "visit_reminder_client"
         | "visit_started"
         | "visit_completed"
+        | "introduction"
+        | "follow_up"
+        | "proposal"
+        | "meeting_request"
       tenant_plan:
         | "free"
         | "starter"
@@ -30545,6 +30549,10 @@ export const Constants = {
         "visit_reminder_client",
         "visit_started",
         "visit_completed",
+        "introduction",
+        "follow_up",
+        "proposal",
+        "meeting_request",
       ],
       tenant_plan: [
         "free",
