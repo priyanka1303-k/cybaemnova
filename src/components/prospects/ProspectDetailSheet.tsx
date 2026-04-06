@@ -234,7 +234,8 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
                   <TabsTrigger value="activity" className="text-xs">Activity</TabsTrigger>
                 </TabsList>
 
-                <TabsContent value="emails" className="mt-0">
+                <TabsContent value="emails" className="mt-0 space-y-4">
+                  <FollowUpAlerts />
                   <EmailHistoryPanel entityType="prospect" entityId={prospect.id} />
                 </TabsContent>
 
