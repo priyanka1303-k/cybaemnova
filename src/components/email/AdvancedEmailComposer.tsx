@@ -179,7 +179,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
   const { user } = useAuth();
   const { createFollowUpTasks } = useEmailFollowUps();
 
-  const { variables, replacePlaceholders, signatureHtml } = useEmailVariables({
+  const { variables, replacePlaceholders, signatureHtml, brandingHeaderHtml, brandingFooterHtml } = useEmailVariables({
     name: contactName,
   });
 
@@ -274,8 +274,12 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
 
   const getFullHtml = () => {
     const bodyHtml = editor?.getHTML() || '';
-    if (bodyHtml.includes('Best Regards')) return bodyHtml;
-    return bodyHtml + '<br/>' + signatureHtml;
+    const bodyWithSig = bodyHtml.includes('Best Regards') ? bodyHtml : bodyHtml + '<br/>' + signatureHtml;
+    // Wrap with branding header/footer if available
+    if (brandingHeaderHtml || brandingFooterHtml) {
+      return `<div style="max-width:600px;margin:0 auto">${brandingHeaderHtml}<div style="padding:20px 24px">${bodyWithSig}</div>${brandingFooterHtml}</div>`;
+    }
+    return bodyWithSig;
   };
 
   const handleSend = async () => {

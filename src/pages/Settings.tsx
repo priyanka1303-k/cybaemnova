@@ -31,6 +31,8 @@ import ComplianceReportPanel from '@/components/security/ComplianceReportPanel';
 import WelcomeEmailCard from '@/components/settings/WelcomeEmailCard';
 import AdminNotificationManager from '@/components/settings/AdminNotificationManager';
 import EmailTemplateManager from '@/components/settings/EmailTemplateManager';
+import EmailSignatureDesigner from '@/components/email/EmailSignatureDesigner';
+import EmailBrandingSettings from '@/components/email/EmailBrandingSettings';
 
 // Unified Users & Access Control panel (Users + Access Control + AI Access Control)
 const UsersAndAccessPanel: React.FC = () => (
@@ -227,6 +229,8 @@ const Settings = () => {
 
           <TabsContent value="email-tools">
             <div className="space-y-6">
+              <EmailSignatureDesigner />
+              <EmailBrandingSettings />
               <EmailTemplateManager />
               <AdminNotificationManager />
               <WelcomeEmailCard />
