@@ -108,12 +108,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                 createdAt={lead.created_at}
                 compact
               />
-            </div>
-          </div>
-        </SheetHeader>
-
-        <div className="space-y-6">
-          {/* Quick Actions */}
+              <LeadScoreBadge leadId={lead.id} compact />
           <div className="flex gap-2 flex-wrap">
             <Button variant="outline" size="sm" onClick={onEdit}>
               <Pencil className="w-4 h-4 mr-2" />
