@@ -571,7 +571,7 @@ Deno.serve(async (req) => {
     if (smtpResolution.config) {
       console.log(`Using SMTP configuration from ${smtpResolution.source}`);
       senderEmail = smtpResolution.config.from_email || senderEmail;
-      emailResult = await sendSmtpEmail(smtpResolution.config, to, subject, html, attachments);
+      emailResult = await sendSmtpEmail(smtpResolution.config, to, subject, html, attachments, cc);
     } else {
       const resendApiKey = Deno.env.get('RESEND_API_KEY');
 
