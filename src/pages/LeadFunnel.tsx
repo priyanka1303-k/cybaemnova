@@ -1,15 +1,24 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import UnifiedLeadFunnel from '@/components/leads/UnifiedLeadFunnel';
 import QualificationRulesPanel from '@/components/leads/QualificationRulesPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { TrendingUp, Zap } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { TrendingUp, Zap, ArrowLeft } from 'lucide-react';
 
 const LeadFunnelPage: React.FC = () => {
+  const navigate = useNavigate();
+
   return (
     <div className="p-4 space-y-4 max-w-[1400px] mx-auto">
-      <div>
-        <h1 className="text-lg font-bold text-foreground">Lead Funnel</h1>
-        <p className="text-xs text-muted-foreground">Unified view across Marketing &amp; Sales pipelines</p>
+      <div className="flex items-center gap-3">
+        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => navigate(-1)}>
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <div>
+          <h1 className="text-lg font-bold text-foreground">Lead Funnel</h1>
+          <p className="text-xs text-muted-foreground">Unified view across Marketing &amp; Sales pipelines</p>
+        </div>
       </div>
 
       <Tabs defaultValue="funnel" className="space-y-3">
