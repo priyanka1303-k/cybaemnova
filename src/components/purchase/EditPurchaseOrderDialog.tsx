@@ -146,10 +146,10 @@ const EditPurchaseOrderDialog: React.FC<Props> = ({ open, onOpenChange, order })
 
           {/* Service / AMC specific */}
           {templateType === 'service' && (
-            <ServicePOFields details={serviceDetails} onChange={setServiceDetails} />
+            <ServicePOFields value={serviceDetails} onChange={setServiceDetails} />
           )}
           {templateType === 'amc' && (
-            <AMCPOFields details={amcDetails} onChange={setAmcDetails} />
+            <AMCPOFields value={amcDetails} onChange={setAmcDetails} />
           )}
 
           {/* Free-form editor */}
