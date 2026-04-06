@@ -333,7 +333,7 @@ async function verifySmtpConnection(config: NormalizedSmtpConfig) {
 }
 
 async function resolveSmtpConfig(
-  supabase: ReturnType<typeof createClient>,
+  supabase: any,
   providedConfig?: SmtpConfig,
 ): Promise<SmtpResolution> {
   if (providedConfig?.host) {
@@ -347,6 +347,7 @@ async function resolveSmtpConfig(
     .eq('is_enabled', true)
     .maybeSingle();
 
+  const smtpSettingsRecord = smtpSettings as Record<string, any> | null;
   if (smtpSettings?.smtp_host) {
     return {
       config: normalizeSmtpConfig({
