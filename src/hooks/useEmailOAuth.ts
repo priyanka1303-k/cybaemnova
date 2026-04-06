@@ -211,6 +211,7 @@ export function useEmailOAuth() {
 
   return {
     accounts,
+    configuredProviders,
     isLoading,
     isSyncing,
     connectProvider,
