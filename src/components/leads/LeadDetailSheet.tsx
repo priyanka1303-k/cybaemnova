@@ -54,7 +54,8 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
   onEdit,
   onConvert,
   canConvert = false,
-}) => {
+  const [showEmailComposer, setShowEmailComposer] = useState(false);
+
   if (!lead) return null;
 
   const canConvertByStatus =
