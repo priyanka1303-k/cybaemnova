@@ -54,11 +54,13 @@ const TEMPLATE_DESCRIPTIONS: Record<TemplateType, string> = {
 const AddPurchaseOrderDialog: React.FC<Props> = ({ open, onOpenChange }) => {
   const { createOrder } = usePurchaseOrders();
   const { vendors } = useVendors();
+  const { requests } = usePurchaseRequests();
   const [vendorId, setVendorId] = useState('');
   const [templateType, setTemplateType] = useState<TemplateType>('standard');
   const [serviceDetails, setServiceDetails] = useState(defaultServiceDetails);
   const [amcDetails, setAmcDetails] = useState(defaultAMCDetails);
   const [customContent, setCustomContent] = useState('');
+  const [linkedPRId, setLinkedPRId] = useState('');
 
   const { register, handleSubmit, reset, control, watch, setValue, formState: { isSubmitting } } = useForm<FormData>({
     defaultValues: {
