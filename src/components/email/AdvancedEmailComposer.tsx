@@ -129,10 +129,24 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [isSending, setIsSending] = useState(false);
   const { toast } = useToast();
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
 
-  const senderEmail = profile?.email || user?.email || '';
-  const senderName = profile?.full_name || '';
+  const senderEmail = user?.email || '';
+  const senderName = user?.user_metadata?.full_name || '';
+
+  // Fetch profile for full_name
+  const { data: userProfile } = useQuery({
+    queryKey: ['user_profile_email', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return null;
+      const { data } = await supabase.from('profiles').select('full_name, email').eq('id', user.id).maybeSingle();
+      return data;
+    },
+    enabled: !!user?.id,
+  });
+
+  const displayName = userProfile?.full_name || senderName;
+  const displayEmail = userProfile?.email || senderEmail;
 
   const editor = useEditor({
     extensions: [
