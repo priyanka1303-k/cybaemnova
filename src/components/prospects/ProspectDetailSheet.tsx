@@ -529,6 +529,17 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
         prospectId={prospect.id}
         prospectName={prospect.business_name}
       />
+
+      <AdvancedEmailComposer
+        open={showEmailComposer}
+        onOpenChange={setShowEmailComposer}
+        defaultTo={prospect.email || ''}
+        entityType="prospect"
+        entityId={prospect.id}
+        entityName={prospect.business_name}
+        contactName={prospect.contact_person || ''}
+        onSent={() => {}}
+      />
     </>
   );
 };
