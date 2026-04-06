@@ -40,11 +40,14 @@ interface EmailRequest {
   subject: string;
   html: string;
   from?: string;
+  cc?: string[];
   closure_id?: string;
   lead_id?: string;
+  prospect_id?: string;
   email_type?: string;
   notification_type?: string;
   module_source?: string;
+  sender_name?: string;
   attachments?: Array<{ filename: string; content: string }>;
   test_mode?: boolean;
   smtp_config?: SmtpConfig;
