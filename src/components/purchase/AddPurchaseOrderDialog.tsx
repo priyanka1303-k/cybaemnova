@@ -211,6 +211,34 @@ const AddPurchaseOrderDialog: React.FC<Props> = ({ open, onOpenChange }) => {
               <h3 className="text-sm font-semibold">Order Information</h3>
             </div>
             <div className="grid grid-cols-2 gap-3">
+              {/* Link to Purchase Request */}
+              <div className="col-span-2">
+                <Label className="text-xs font-medium flex items-center gap-1.5">
+                  <Link className="w-3 h-3" />Link to Purchase Request
+                </Label>
+                <Select value={linkedPRId} onValueChange={handlePRSelect}>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Link to an approved PR (optional)" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {approvedPRs.map(pr => (
+                      <SelectItem key={pr.id} value={pr.id}>
+                        PR-{pr.request_number} — {pr.item_name} ({pr.quantity} units)
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {linkedPRId && (
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <Badge variant="outline" className="text-[10px]">
+                      PR-{requests.find(r => r.id === linkedPRId)?.request_number} linked
+                    </Badge>
+                    <Button type="button" variant="ghost" size="sm" className="h-5 text-[10px] text-muted-foreground" onClick={() => setLinkedPRId('')}>
+                      Unlink
+                    </Button>
+                  </div>
+                )}
+              </div>
               <div className="col-span-2">
                 <Label className="text-xs font-medium">Vendor <span className="text-destructive">*</span></Label>
                 <Select value={vendorId} onValueChange={setVendorId}>
