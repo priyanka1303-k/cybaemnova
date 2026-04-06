@@ -252,7 +252,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
         // Pass CC and prospect info via the payload
         cc: ccList,
         prospect_id: entityType === 'prospect' ? entityId : undefined,
-        sender_name: senderName,
+        sender_name: actualName,
       } as any);
 
       if (result.success) {
