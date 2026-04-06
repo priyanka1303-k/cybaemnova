@@ -104,8 +104,8 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
 
   const actualName = userProfile?.full_name || senderName || 'Team';
   const actualEmail = userProfile?.email || senderEmail;
-  const actualDesignation = (userProfile as any)?.designation || COMPANY_DEFAULTS.designation;
-  const actualPhone = (userProfile as any)?.phone || COMPANY_DEFAULTS.phone;
+  const actualDesignation = COMPANY_DEFAULTS.designation;
+  const actualPhone = COMPANY_DEFAULTS.phone;
 
   // Build signature HTML
   const signatureHtml = useMemo(() => {
