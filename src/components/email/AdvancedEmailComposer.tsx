@@ -182,7 +182,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
     return text
       .replace(/\{\{contact_name\}\}/g, contactName || 'Sir/Madam')
       .replace(/\{\{company_name\}\}/g, entityName || 'your company')
-      .replace(/\{\{sender_name\}\}/g, senderName || 'Team');
+      .replace(/\{\{sender_name\}\}/g, actualName || 'Team');
   };
 
   const handleTemplateSelect = (templateId: string) => {
