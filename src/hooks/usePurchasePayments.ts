@@ -104,5 +104,33 @@ export const usePurchasePayments = () => {
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
   });
 
-  return { ...query, payments: query.data || [], createPayment, updatePayment };
+  const deletePayment = useMutation({
+    mutationFn: async (id: string) => {
+      const { data: payment } = await supabase.from('purchase_payments' as any).select('status').eq('id', id).single();
+      if ((payment as any)?.status === 'paid') {
+        throw new Error('Cannot delete a completed payment.');
+      }
+      const { error } = await supabase.from('purchase_payments' as any).delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['purchase_payments'] });
+      toast({ title: 'Payment deleted' });
+    },
+    onError: (e: Error) => toast({ title: 'Delete failed', description: e.message, variant: 'destructive' }),
+  });
+
+  const bulkDeletePayments = useMutation({
+    mutationFn: async (ids: string[]) => {
+      const { error } = await supabase.from('purchase_payments' as any).delete().in('id', ids);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['purchase_payments'] });
+      toast({ title: 'Payments deleted' });
+    },
+    onError: (e: Error) => toast({ title: 'Bulk delete failed', description: e.message, variant: 'destructive' }),
+  });
+
+  return { ...query, payments: query.data || [], createPayment, updatePayment, deletePayment, bulkDeletePayments };
 };

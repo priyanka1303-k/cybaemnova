@@ -356,5 +356,45 @@ export const usePurchaseRequests = () => {
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
   });
 
-  return { ...query, requests: query.data || [], createRequest, updateRequest, approvalAction, useApprovalHistory };
+  const deleteRequest = useMutation({
+    mutationFn: async (id: string) => {
+      // Check for linked POs
+      const { count } = await supabase
+        .from('purchase_orders')
+        .select('id', { count: 'exact', head: true })
+        .eq('purchase_request_id', id);
+      if (count && count > 0) {
+        throw new Error(`Cannot delete: request has ${count} linked purchase order(s).`);
+      }
+      // Delete linked tasks
+      await supabase.from('purchase_activities').delete().eq('purchase_request_id', id);
+      // Delete approval history
+      await supabase.from('purchase_approval_history').delete().eq('purchase_request_id', id);
+      const { error } = await supabase.from('purchase_requests').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['purchase_requests'] });
+      qc.invalidateQueries({ queryKey: ['purchase_activities'] });
+      toast({ title: 'Purchase request deleted' });
+    },
+    onError: (e: Error) => toast({ title: 'Delete failed', description: e.message, variant: 'destructive' }),
+  });
+
+  const bulkDeleteRequests = useMutation({
+    mutationFn: async (ids: string[]) => {
+      await supabase.from('purchase_activities').delete().in('purchase_request_id', ids);
+      await supabase.from('purchase_approval_history').delete().in('purchase_request_id', ids);
+      const { error } = await supabase.from('purchase_requests').delete().in('id', ids);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['purchase_requests'] });
+      qc.invalidateQueries({ queryKey: ['purchase_activities'] });
+      toast({ title: 'Purchase requests deleted' });
+    },
+    onError: (e: Error) => toast({ title: 'Bulk delete failed', description: e.message, variant: 'destructive' }),
+  });
+
+  return { ...query, requests: query.data || [], createRequest, updateRequest, approvalAction, useApprovalHistory, deleteRequest, bulkDeleteRequests };
 };

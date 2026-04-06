@@ -104,5 +104,37 @@ export const useGoodsReceived = () => {
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
   });
 
-  return { ...query, grns: query.data || [], createGRN, updateGRN };
+  const deleteGRN = useMutation({
+    mutationFn: async (id: string) => {
+      // Check for linked payments
+      const { count } = await supabase
+        .from('purchase_payments' as any)
+        .select('id', { count: 'exact', head: true })
+        .eq('grn_id', id);
+      if (count && count > 0) {
+        throw new Error(`Cannot delete: GRN has ${count} linked payment(s).`);
+      }
+      const { error } = await supabase.from('goods_received_notes' as any).delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['goods_received_notes'] });
+      toast({ title: 'GRN deleted' });
+    },
+    onError: (e: Error) => toast({ title: 'Delete failed', description: e.message, variant: 'destructive' }),
+  });
+
+  const bulkDeleteGRNs = useMutation({
+    mutationFn: async (ids: string[]) => {
+      const { error } = await supabase.from('goods_received_notes' as any).delete().in('id', ids);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['goods_received_notes'] });
+      toast({ title: 'GRNs deleted' });
+    },
+    onError: (e: Error) => toast({ title: 'Bulk delete failed', description: e.message, variant: 'destructive' }),
+  });
+
+  return { ...query, grns: query.data || [], createGRN, updateGRN, deleteGRN, bulkDeleteGRNs };
 };
