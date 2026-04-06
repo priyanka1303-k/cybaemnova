@@ -179,7 +179,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
   const { user } = useAuth();
   const { createFollowUpTasks } = useEmailFollowUps();
 
-  const { variables, replacePlaceholders, signatureHtml } = useEmailVariables({
+  const { variables, replacePlaceholders, signatureHtml, brandingHeaderHtml, brandingFooterHtml } = useEmailVariables({
     name: contactName,
   });
 
