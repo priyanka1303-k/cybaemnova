@@ -314,7 +314,8 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               />
             </TabsContent>
 
-            <TabsContent value="emails" className="mt-4">
+            <TabsContent value="emails" className="mt-4 space-y-4">
+              <FollowUpAlerts />
               <EmailHistoryPanel entityType="lead" entityId={lead.id} />
             </TabsContent>
 
