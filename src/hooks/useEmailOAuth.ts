@@ -48,6 +48,7 @@ export function useEmailOAuth() {
   const { tenant } = useTenant();
   const currentTenantId = tenant?.id;
   const [accounts, setAccounts] = useState<EmailOAuthAccount[]>([]);
+  const [configuredProviders, setConfiguredProviders] = useState<{ google: boolean; microsoft: boolean }>({ google: false, microsoft: false });
   const [isLoading, setIsLoading] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
 
@@ -59,6 +60,9 @@ export function useEmailOAuth() {
         body: { action: 'list_accounts' },
       });
       setAccounts(data?.accounts || []);
+      if (data?.configured_providers) {
+        setConfiguredProviders(data.configured_providers);
+      }
     } catch (err) {
       console.error('Failed to fetch OAuth accounts:', err);
     } finally {
@@ -207,6 +211,7 @@ export function useEmailOAuth() {
 
   return {
     accounts,
+    configuredProviders,
     isLoading,
     isSyncing,
     connectProvider,

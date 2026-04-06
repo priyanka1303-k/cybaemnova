@@ -8,14 +8,14 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import {
-  Mail, Link2, Unlink, RefreshCw, Loader2, CheckCircle2, Clock, Chrome,
+  Mail, Link2, Unlink, RefreshCw, Loader2, CheckCircle2, Clock,
 } from 'lucide-react';
-import { useEmailOAuth, EmailOAuthAccount } from '@/hooks/useEmailOAuth';
+import { useEmailOAuth } from '@/hooks/useEmailOAuth';
 import { formatDistanceToNow } from 'date-fns';
 
 const EmailOAuthPanel: React.FC = () => {
   const {
-    accounts, isLoading, isSyncing,
+    accounts, isLoading, isSyncing, configuredProviders,
     connectProvider, disconnectAccount, syncEmails,
   } = useEmailOAuth();
   const [disconnectId, setDisconnectId] = useState<string | null>(null);
@@ -47,24 +47,34 @@ const EmailOAuthPanel: React.FC = () => {
       <CardContent className="space-y-6">
         {/* Connect Buttons */}
         <div className="flex flex-wrap gap-3">
-          <Button
-            variant="outline"
-            className="gap-2"
-            onClick={() => connectProvider('google')}
-            disabled={isLoading}
-          >
-            <span className="text-lg">🔴</span>
-            Connect Gmail
-          </Button>
-          <Button
-            variant="outline"
-            className="gap-2"
-            onClick={() => connectProvider('microsoft')}
-            disabled={isLoading}
-          >
-            <span className="text-lg">🔵</span>
-            Connect Outlook
-          </Button>
+          <div className="flex flex-col gap-1">
+            <Button
+              variant="outline"
+              className="gap-2"
+              onClick={() => connectProvider('google')}
+              disabled={isLoading || !configuredProviders.google}
+            >
+              <span className="text-lg">🔴</span>
+              Connect Gmail
+            </Button>
+            {!configuredProviders.google && !isLoading && (
+              <p className="text-xs text-muted-foreground">Not configured yet</p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1">
+            <Button
+              variant="outline"
+              className="gap-2"
+              onClick={() => connectProvider('microsoft')}
+              disabled={isLoading || !configuredProviders.microsoft}
+            >
+              <span className="text-lg">🔵</span>
+              Connect Outlook
+            </Button>
+            {!configuredProviders.microsoft && !isLoading && (
+              <p className="text-xs text-muted-foreground">Not configured yet</p>
+            )}
+          </div>
         </div>
 
         {isLoading && (

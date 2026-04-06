@@ -263,7 +263,13 @@ Deno.serve(async (req) => {
           .select('id, provider, email, is_active, last_sync_at, created_at')
           .eq('user_id', userId)
           .eq('is_active', true);
-        return jsonResponse({ accounts: accounts || [] });
+        return jsonResponse({
+          accounts: accounts || [],
+          configured_providers: {
+            google: !!GOOGLE_CLIENT_ID && !!GOOGLE_CLIENT_SECRET,
+            microsoft: !!MICROSOFT_CLIENT_ID && !!MICROSOFT_CLIENT_SECRET,
+          },
+        });
       }
 
       case 'send_email': {
