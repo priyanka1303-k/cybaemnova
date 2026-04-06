@@ -305,7 +305,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-muted-foreground">From</Label>
               <Input
-                value={senderName ? `${senderName} <${senderEmail}>` : senderEmail}
+                value={actualName ? `${actualName} <${actualEmail}>` : actualEmail}
                 disabled
                 className="bg-muted text-sm"
               />
