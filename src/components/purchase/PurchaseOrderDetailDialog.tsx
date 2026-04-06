@@ -9,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Check, X, Download, Eye, Send, Clock, ChevronRight, FileText, Building2, CalendarDays, CreditCard, Pencil } from 'lucide-react';
 import { format } from 'date-fns';
 import { usePOApprovals } from '@/hooks/usePOApprovals';
-import { PO_STATUS_LABELS } from '@/hooks/usePurchaseOrders';
+import { PO_STATUS_LABELS, usePurchaseOrders } from '@/hooks/usePurchaseOrders';
 import { useVendors } from '@/hooks/useVendors';
 import { useOrganizationProfile } from '@/hooks/useOrganizationProfile';
 import { generatePurchaseOrderHtml, previewPurchaseOrder, downloadPurchaseOrderPdf, type POPdfData, type POPdfItem } from '@/lib/purchaseOrderPdf';
@@ -17,6 +17,11 @@ import AssignedUsersSection from '@/components/shared/AssignedUsersSection';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useGoodsReceived, GRN_STATUS_LABELS } from '@/hooks/useGoodsReceived';
+import { usePurchasePayments, PAYMENT_STATUS_LABELS } from '@/hooks/usePurchasePayments';
+import { usePurchaseRequests, PR_STATUS_LABELS } from '@/hooks/usePurchaseRequests';
+import LinkedRecordsSection from './LinkedRecordsSection';
+import ProcurementLifecycleBar from './ProcurementLifecycleBar';
 
 interface PurchaseOrder {
   id: string;
