@@ -9633,6 +9633,75 @@ export type Database = {
           },
         ]
       }
+      domain_authentications: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          dkim_host: string | null
+          dkim_public_key: string | null
+          dkim_record: string | null
+          dkim_selector: string | null
+          dkim_verified: boolean | null
+          dmarc_host: string | null
+          dmarc_record: string | null
+          dmarc_verified: boolean | null
+          domain_name: string
+          id: string
+          last_verified_at: string | null
+          spf_host: string | null
+          spf_record: string | null
+          spf_verified: boolean | null
+          tenant_id: string
+          updated_at: string
+          verification_status: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          dkim_host?: string | null
+          dkim_public_key?: string | null
+          dkim_record?: string | null
+          dkim_selector?: string | null
+          dkim_verified?: boolean | null
+          dmarc_host?: string | null
+          dmarc_record?: string | null
+          dmarc_verified?: boolean | null
+          domain_name: string
+          id?: string
+          last_verified_at?: string | null
+          spf_host?: string | null
+          spf_record?: string | null
+          spf_verified?: boolean | null
+          tenant_id: string
+          updated_at?: string
+          verification_status?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          dkim_host?: string | null
+          dkim_public_key?: string | null
+          dkim_record?: string | null
+          dkim_selector?: string | null
+          dkim_verified?: boolean | null
+          dmarc_host?: string | null
+          dmarc_record?: string | null
+          dmarc_verified?: boolean | null
+          domain_name?: string
+          id?: string
+          last_verified_at?: string | null
+          spf_host?: string | null
+          spf_record?: string | null
+          spf_verified?: boolean | null
+          tenant_id?: string
+          updated_at?: string
+          verification_status?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
+      }
       dpdp_audit_logs: {
         Row: {
           action_category: string
