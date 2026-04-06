@@ -80,20 +80,45 @@ async function sendSmtp(config: SmtpConfig, to: string, subject: string, html: s
       await writeCmd(socket, btoa(config.password));
       assertCode(await readResp(socket), [235], 'Pass');
     }
-    const fromAddr = config.from_email || config.username;
-    await writeCmd(socket, `MAIL FROM:<${fromAddr}>`);
+    // Office 365: MAIL FROM must match authenticated user to avoid SendAsDenied
+    const envelopeFrom = config.username || config.from_email;
+    const headerFromEmail = /office365|outlook|exchange/i.test(config.host) && config.username?.includes('@')
+      ? config.username
+      : (config.from_email || config.username);
+    await writeCmd(socket, `MAIL FROM:<${envelopeFrom}>`);
     assertCode(await readResp(socket), [250], 'MAIL FROM');
     await writeCmd(socket, `RCPT TO:<${to}>`);
     assertCode(await readResp(socket), [250, 251], 'RCPT TO');
     await writeCmd(socket, 'DATA');
     assertCode(await readResp(socket), [354], 'DATA');
-    const fromHeader = config.from_name ? `"${config.from_name}" <${fromAddr}>` : fromAddr;
+    const fromHeader = config.from_name ? `"${config.from_name}" <${headerFromEmail}>` : headerFromEmail;
     const boundary = `----=_Part_${Date.now()}`;
     const msg = [`From: ${fromHeader}`,`To: ${to}`,`Subject: ${subject}`,`MIME-Version: 1.0`,`Content-Type: multipart/alternative; boundary="${boundary}"`,`Date: ${new Date().toUTCString()}`,`Message-ID: <${Date.now()}.${Math.random().toString(36).slice(2)}@${config.host}>`,'',`--${boundary}`,`Content-Type: text/html; charset=UTF-8`,`Content-Transfer-Encoding: 7bit`,'',html,'',`--${boundary}--`,'.'].join('\r\n');
     await socket.conn.write(encoder.encode(msg + '\r\n'));
     assertCode(await readResp(socket), [250], 'Delivery');
     try { await writeCmd(socket, 'QUIT'); } catch { /* */ }
   } finally { try { socket?.conn.close(); } catch { /* */ } }
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function sendSmtpWithRetry(config: SmtpConfig, to: string, subject: string, html: string, maxRetries = 3) {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      await sendSmtp(config, to, subject, html);
+      return;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const isRateLimit = /4\.3\.2|concurrent|throttl|too many/i.test(msg);
+      if (isRateLimit && attempt < maxRetries) {
+        const delayMs = (attempt + 1) * 3000 + Math.random() * 2000;
+        console.warn(`SMTP rate limited (attempt ${attempt + 1}/${maxRetries + 1}), retrying in ${Math.round(delayMs)}ms`);
+        await sleep(delayMs);
+        continue;
+      }
+      throw err;
+    }
+  }
 }
 
 async function resolveSmtpConfig(supabase: any): Promise<SmtpConfig | null> {
