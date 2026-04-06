@@ -30,6 +30,7 @@ const TermsOfService = lazy(() => import("./pages/public/TermsOfService"));
 const PrivacyPolicy = lazy(() => import("./pages/public/PrivacyPolicy"));
 const CookiePolicy = lazy(() => import("./pages/public/CookiePolicy"));
 const RefundPolicy = lazy(() => import("./pages/public/RefundPolicy"));
+const OAuthCallback = lazy(() => import("./pages/OAuthCallback"));
 
 // Lazy-loaded app pages
 const Dashboard = lazy(() => import("./pages/Dashboard"));
