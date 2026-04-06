@@ -427,6 +427,19 @@ async function sendSmtpEmail(
     const rcptTo = await readSmtpResponse(socket);
     assertSmtpCode(rcptTo, [250, 251], 'SMTP RCPT TO rejected');
 
+    // Add CC recipients as RCPT TO
+    if (ccRecipients && ccRecipients.length > 0) {
+      for (const ccAddr of ccRecipients) {
+        try {
+          await writeSmtpCommand(socket, `RCPT TO:<${ccAddr.trim()}>`);
+          const ccResp = await readSmtpResponse(socket);
+          assertSmtpCode(ccResp, [250, 251], `SMTP RCPT TO (CC: ${ccAddr}) rejected`);
+        } catch (ccError) {
+          console.warn(`CC recipient ${ccAddr} rejected:`, ccError);
+        }
+      }
+    }
+
     await writeSmtpCommand(socket, 'DATA');
     const dataResp = await readSmtpResponse(socket);
     assertSmtpCode(dataResp, [354], 'SMTP DATA rejected');
