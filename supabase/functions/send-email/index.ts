@@ -570,6 +570,13 @@ Deno.serve(async (req) => {
 
     if (smtpResolution.config) {
       console.log(`Using SMTP configuration from ${smtpResolution.source}`);
+      // Override the display From header with the user's identity if provided
+      if (sender_name) {
+        smtpResolution.config.from_name = sender_name;
+      }
+      if (from && from.includes('@')) {
+        smtpResolution.config.from_email = from;
+      }
       senderEmail = smtpResolution.config.from_email || senderEmail;
       emailResult = await sendSmtpEmail(smtpResolution.config, to, subject, html, attachments, cc);
     } else {
