@@ -5,9 +5,10 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { AlertCircle, CheckCircle2, Copy, Globe, Loader2, Plus, RefreshCw, Shield, ShieldCheck, ShieldX, Trash2, HelpCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Cloud, Copy, Globe, Loader2, Plus, RefreshCw, Shield, ShieldCheck, ShieldX, Trash2, HelpCircle } from 'lucide-react';
 import { useDomainAuthentication } from '@/hooks/useDomainAuthentication';
 import { toast } from 'sonner';
+import CloudflareAutoSetup from './CloudflareAutoSetup';
 import {
   AlertDialog,
   AlertDialogAction,
