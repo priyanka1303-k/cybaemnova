@@ -39,7 +39,17 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
   const [subject, setSubject] = useState(defaultSubject);
   const [body, setBody] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [selectedAccountId, setSelectedAccountId] = useState('');
+  const [selectedAccount, setSelectedAccount] = useState<EmailAccount | null>(null);
   const { toast } = useToast();
+  const { defaultAccount } = useAllEmailAccounts();
+
+  useEffect(() => {
+    if (defaultAccount && !selectedAccountId) {
+      setSelectedAccountId(defaultAccount.id);
+      setSelectedAccount(defaultAccount);
+    }
+  }, [defaultAccount]);
 
   const { variables, replacePlaceholders, signatureHtml, userEmailConfig, hasPersonalEmail } = useEmailVariables({
     name: contactName,
