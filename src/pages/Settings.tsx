@@ -1,250 +1,286 @@
-import React from 'react';
+import React, { useState, useMemo, Suspense, lazy } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Building2, Settings2, Briefcase, Phone, Award, Brain, FormInput, Users, Shield, Palette, Chrome, Sparkles, Linkedin, Database, Search, FileText, Zap, UserCog, Mail } from 'lucide-react';
-import CompanyProfilePanel from '@/components/settings/CompanyProfilePanel';
-import { OrganizationSettingsTab } from '@/components/settings/OrganizationSettingsTab';
-import { ServicesSettingsTab } from '@/components/settings/ServicesSettingsTab';
-import { IndustriesSettingsTab } from '@/components/settings/IndustriesSettingsTab';
-import { CallingSettingsTab } from '@/components/settings/CallingSettingsTab';
-import { IncentivesSettingsTab } from '@/components/settings/IncentivesSettingsTab';
-import AISettingsTab from '@/components/settings/AISettingsTab';
-import AIAccessControlTab from '@/components/settings/AIAccessControlTab';
-import CustomFieldsSettingsTab from '@/components/settings/CustomFieldsSettingsTab';
-import AccessControlTab from '@/components/settings/AccessControlTab';
-import UserManagementTab from '@/components/settings/UserManagementTab';
-import AppearanceSettingsTab from '@/components/settings/AppearanceSettingsTab';
-import ExtensionSettingsTab from '@/components/settings/ExtensionSettingsTab';
-import LinkedInSettingsTab from '@/components/settings/LinkedInSettingsTab';
-import DataManagementTab from '@/components/settings/DataManagementTab';
-import { SearchAnalyticsTab } from '@/components/settings/SearchAnalyticsTab';
-import QuotationSettingsTab from '@/components/settings/QuotationSettingsTab';
-import AutoDiscoverySettingsTab from '@/components/settings/AutoDiscoverySettingsTab';
-import DataExportTab from '@/components/settings/DataExportTab';
-import DeletedRecordsRecovery from '@/components/settings/DeletedRecordsRecovery';
-import AccountDeletionCard from '@/components/settings/AccountDeletionCard';
-import AICreditsUsageCard from '@/components/settings/AICreditsUsageCard';
-import SessionSecurityCard from '@/components/settings/SessionSecurityCard';
-import SessionManagementPanel from '@/components/security/SessionManagementPanel';
-import IPControlPanel from '@/components/security/IPControlPanel';
-import ComplianceReportPanel from '@/components/security/ComplianceReportPanel';
-import WelcomeEmailCard from '@/components/settings/WelcomeEmailCard';
-import AdminNotificationManager from '@/components/settings/AdminNotificationManager';
-import EmailTemplateManager from '@/components/settings/EmailTemplateManager';
-import EmailSignatureDesigner from '@/components/email/EmailSignatureDesigner';
-import EmailBrandingSettings from '@/components/email/EmailBrandingSettings';
-import UnifiedEmailAccountsPanel from '@/components/email/UnifiedEmailAccountsPanel';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import {
+  Building2, Users, Settings2, Plug, Mail, Brain, Briefcase,
+  BarChart3, Shield, ScrollText, CreditCard, HelpCircle,
+  Search, ChevronRight, LucideIcon,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-// Unified Users & Access Control panel (Users + Access Control + AI Access Control)
-const UsersAndAccessPanel: React.FC = () => (
-  <Tabs defaultValue="users" className="space-y-4">
-    <TabsList className="bg-muted/50 border">
-      <TabsTrigger value="users" className="flex items-center gap-2">
-        <Users className="h-4 w-4" />
-        Users
-      </TabsTrigger>
-      <TabsTrigger value="access" className="flex items-center gap-2">
-        <Shield className="h-4 w-4" />
-        Access Control
-      </TabsTrigger>
-      <TabsTrigger value="ai-access" className="flex items-center gap-2">
-        <Sparkles className="h-4 w-4" />
-        AI Access Control
-      </TabsTrigger>
-    </TabsList>
+// Lazy-loaded section components
+const OrganizationSection = lazy(() => import('@/components/settings/sections/OrganizationSection'));
+const UsersAccessSection = lazy(() => import('@/components/settings/sections/UsersAccessSection'));
+const SystemConfigSection = lazy(() => import('@/components/settings/sections/SystemConfigSection'));
+const IntegrationsSection = lazy(() => import('@/components/settings/sections/IntegrationsSection'));
+const EmailNotificationsSection = lazy(() => import('@/components/settings/sections/EmailNotificationsSection'));
+const AutomationAISection = lazy(() => import('@/components/settings/sections/AutomationAISection'));
+const BusinessModulesSection = lazy(() => import('@/components/settings/sections/BusinessModulesSection'));
+const DataAnalyticsSection = lazy(() => import('@/components/settings/sections/DataAnalyticsSection'));
+const SecuritySection = lazy(() => import('@/components/settings/sections/SecuritySection'));
+const AuditLogsSection = lazy(() => import('@/components/settings/sections/AuditLogsSection'));
+const BillingSection = lazy(() => import('@/components/settings/sections/BillingSection'));
+const SupportSection = lazy(() => import('@/components/settings/sections/SupportSection'));
 
-    <TabsContent value="users">
-      <UserManagementTab />
-    </TabsContent>
+interface SettingsGroup {
+  key: string;
+  label: string;
+  description: string;
+  icon: LucideIcon;
+  color: string;
+  component: React.LazyExoticComponent<React.ComponentType>;
+  keywords: string[];
+}
 
-    <TabsContent value="access">
-      <AccessControlTab />
-    </TabsContent>
+const SETTINGS_GROUPS: SettingsGroup[] = [
+  {
+    key: 'organization',
+    label: 'Organization',
+    description: 'Company profile, branches & branding',
+    icon: Building2,
+    color: 'text-blue-500',
+    component: OrganizationSection,
+    keywords: ['company', 'profile', 'branch', 'location', 'gst', 'tax', 'branding', 'logo', 'theme'],
+  },
+  {
+    key: 'users-access',
+    label: 'Users & Access',
+    description: 'Users, roles, departments & teams',
+    icon: Users,
+    color: 'text-violet-500',
+    component: UsersAccessSection,
+    keywords: ['users', 'roles', 'permissions', 'rbac', 'departments', 'teams', 'access'],
+  },
+  {
+    key: 'system-config',
+    label: 'System Configuration',
+    description: 'Theme, custom fields & formats',
+    icon: Settings2,
+    color: 'text-orange-500',
+    component: SystemConfigSection,
+    keywords: ['appearance', 'theme', 'custom fields', 'numbering', 'date', 'time', 'format'],
+  },
+  {
+    key: 'integrations',
+    label: 'Integrations',
+    description: 'Email, telephony, LinkedIn & APIs',
+    icon: Plug,
+    color: 'text-green-500',
+    component: IntegrationsSection,
+    keywords: ['email', 'oauth', 'gmail', 'outlook', 'telephony', 'calling', 'linkedin', 'chrome', 'extension', 'api', 'webhook'],
+  },
+  {
+    key: 'email-notifications',
+    label: 'Email & Notifications',
+    description: 'Templates, signatures & notification rules',
+    icon: Mail,
+    color: 'text-pink-500',
+    component: EmailNotificationsSection,
+    keywords: ['email', 'template', 'signature', 'branding', 'notification', 'smtp', 'welcome'],
+  },
+  {
+    key: 'automation-ai',
+    label: 'Automation & AI',
+    description: 'Workflows, AI config & lead scoring',
+    icon: Brain,
+    color: 'text-purple-500',
+    component: AutomationAISection,
+    keywords: ['automation', 'workflow', 'ai', 'suggestions', 'lead scoring', 'discovery', 'credits'],
+  },
+  {
+    key: 'business-modules',
+    label: 'Business Modules',
+    description: 'Sales, HR, Procurement & IT Ops config',
+    icon: Briefcase,
+    color: 'text-amber-500',
+    component: BusinessModulesSection,
+    keywords: ['sales', 'pipeline', 'hr', 'recruitment', 'procurement', 'purchase', 'it', 'operations', 'services', 'industries', 'quotations', 'incentives'],
+  },
+  {
+    key: 'data-analytics',
+    label: 'Data & Analytics',
+    description: 'Import, export, backup & reports',
+    icon: BarChart3,
+    color: 'text-cyan-500',
+    component: DataAnalyticsSection,
+    keywords: ['data', 'import', 'export', 'backup', 'analytics', 'reports', 'search', 'deleted', 'recovery'],
+  },
+  {
+    key: 'security',
+    label: 'Security',
+    description: 'Sessions, IP control & compliance',
+    icon: Shield,
+    color: 'text-red-500',
+    component: SecuritySection,
+    keywords: ['security', 'password', '2fa', 'session', 'ip', 'compliance', 'audit'],
+  },
+  {
+    key: 'audit-logs',
+    label: 'Audit & Logs',
+    description: 'Activity logs & system events',
+    icon: ScrollText,
+    color: 'text-slate-500',
+    component: AuditLogsSection,
+    keywords: ['audit', 'logs', 'activity', 'actions', 'system', 'events'],
+  },
+  {
+    key: 'billing',
+    label: 'Billing & Subscription',
+    description: 'Plans, usage, add-ons & payments',
+    icon: CreditCard,
+    color: 'text-emerald-500',
+    component: BillingSection,
+    keywords: ['billing', 'subscription', 'plan', 'usage', 'addon', 'payment', 'invoice'],
+  },
+  {
+    key: 'support',
+    label: 'Support',
+    description: 'Help, tickets & system status',
+    icon: HelpCircle,
+    color: 'text-sky-500',
+    component: SupportSection,
+    keywords: ['support', 'help', 'tickets', 'status', 'helpdesk'],
+  },
+];
 
-    <TabsContent value="ai-access">
-      <AIAccessControlTab />
-    </TabsContent>
-  </Tabs>
+const SectionLoader = () => (
+  <div className="flex items-center justify-center py-20">
+    <div className="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full" />
+  </div>
 );
 
 const Settings = () => {
+  const [activeSection, setActiveSection] = useState('organization');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredGroups = useMemo(() => {
+    if (!searchQuery.trim()) return SETTINGS_GROUPS;
+    const q = searchQuery.toLowerCase();
+    return SETTINGS_GROUPS.filter(g =>
+      g.label.toLowerCase().includes(q) ||
+      g.description.toLowerCase().includes(q) ||
+      g.keywords.some(k => k.includes(q))
+    );
+  }, [searchQuery]);
+
+  const activeGroup = SETTINGS_GROUPS.find(g => g.key === activeSection);
+  const ActiveComponent = activeGroup?.component;
+
+  // Breadcrumb
+  const breadcrumb = ['Admin Control Panel', activeGroup?.label].filter(Boolean);
+
   return (
     <MainLayout allowedRoles={['admin']}>
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold">Settings</h1>
-          <p className="text-muted-foreground">
-            Manage organization, services, and system configuration
-          </p>
+      <div className="flex flex-col h-[calc(100vh-4rem)]">
+        {/* Header */}
+        <div className="px-6 py-4 border-b bg-card/50 shrink-0">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                {breadcrumb.map((crumb, i) => (
+                  <React.Fragment key={i}>
+                    {i > 0 && <ChevronRight className="h-3 w-3" />}
+                    <span className={i === breadcrumb.length - 1 ? 'text-foreground font-medium' : ''}>
+                      {crumb}
+                    </span>
+                  </React.Fragment>
+                ))}
+              </div>
+              <h1 className="text-2xl font-bold text-foreground">Settings</h1>
+              <p className="text-sm text-muted-foreground">
+                Centralized administration and configuration hub
+              </p>
+            </div>
+          </div>
         </div>
 
-        <Tabs defaultValue="organization" className="space-y-4">
-          <div className="overflow-x-auto -mx-1 px-1">
-            <TabsList className="inline-flex h-auto gap-1 min-w-max">
-            <TabsTrigger value="organization" className="flex items-center gap-2">
-              <Building2 className="h-4 w-4" />
-              Organization
-            </TabsTrigger>
-            <TabsTrigger value="appearance" className="flex items-center gap-2">
-              <Palette className="h-4 w-4" />
-              Appearance
-            </TabsTrigger>
-            <TabsTrigger value="services" className="flex items-center gap-2">
-              <Settings2 className="h-4 w-4" />
-              Services
-            </TabsTrigger>
-            <TabsTrigger value="industries" className="flex items-center gap-2">
-              <Briefcase className="h-4 w-4" />
-              Client Categories
-            </TabsTrigger>
-            <TabsTrigger value="calling" className="flex items-center gap-2">
-              <Phone className="h-4 w-4" />
-              Calling & Telephony
-            </TabsTrigger>
-            <TabsTrigger value="incentives" className="flex items-center gap-2">
-              <Award className="h-4 w-4" />
-              Incentives & Gamification
-            </TabsTrigger>
-            <TabsTrigger value="ai" className="flex items-center gap-2">
-              <Brain className="h-4 w-4" />
-              AI Configuration
-            </TabsTrigger>
-            <TabsTrigger value="extension" className="flex items-center gap-2">
-              <Chrome className="h-4 w-4" />
-              Chrome Extension
-            </TabsTrigger>
-            <TabsTrigger value="linkedin" className="flex items-center gap-2">
-              <Linkedin className="h-4 w-4" />
-              LinkedIn
-            </TabsTrigger>
-            <TabsTrigger value="custom-fields" className="flex items-center gap-2">
-              <FormInput className="h-4 w-4" />
-              Custom Fields
-            </TabsTrigger>
-            {/* Combined Users & Access tab (replaces Users, Access Control, AI Access Control) */}
-            <TabsTrigger value="users-access" className="flex items-center gap-2">
-              <UserCog className="h-4 w-4" />
-              Users & Access
-            </TabsTrigger>
-            <TabsTrigger value="security" className="flex items-center gap-2">
-              <Shield className="h-4 w-4" />
-              Security
-            </TabsTrigger>
-            <TabsTrigger value="data-management" className="flex items-center gap-2">
-              <Database className="h-4 w-4" />
-              Data Management
-            </TabsTrigger>
-            <TabsTrigger value="search-analytics" className="flex items-center gap-2">
-              <Search className="h-4 w-4" />
-              Search Analytics
-            </TabsTrigger>
-            <TabsTrigger value="quotations" className="flex items-center gap-2">
-              <FileText className="h-4 w-4" />
-              Quotations
-            </TabsTrigger>
-            <TabsTrigger value="auto-discovery" className="flex items-center gap-2">
-              <Zap className="h-4 w-4" />
-              AI Auto Discovery
-            </TabsTrigger>
-            <TabsTrigger value="email-tools" className="flex items-center gap-2">
-              <Mail className="h-4 w-4" />
-              Email & Notifications
-            </TabsTrigger>
-            </TabsList>
+        {/* Main layout: sidebar + content */}
+        <div className="flex flex-1 min-h-0">
+          {/* Sidebar */}
+          <div className="w-64 border-r bg-card/30 shrink-0 flex flex-col">
+            {/* Search */}
+            <div className="p-3 border-b">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                <Input
+                  placeholder="Search settings..."
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  className="pl-8 h-8 text-xs bg-background"
+                />
+              </div>
+            </div>
+
+            {/* Navigation */}
+            <ScrollArea className="flex-1">
+              <div className="p-2 space-y-0.5">
+                {filteredGroups.map((group) => {
+                  const Icon = group.icon;
+                  const isActive = activeSection === group.key;
+                  return (
+                    <button
+                      key={group.key}
+                      onClick={() => { setActiveSection(group.key); setSearchQuery(''); }}
+                      className={cn(
+                        'w-full flex items-start gap-3 px-3 py-2.5 rounded-lg text-left transition-all duration-150 group',
+                        isActive
+                          ? 'bg-primary/10 border border-primary/20'
+                          : 'hover:bg-muted/60 border border-transparent'
+                      )}
+                    >
+                      <div className={cn(
+                        'mt-0.5 p-1.5 rounded-md shrink-0',
+                        isActive ? 'bg-primary/15' : 'bg-muted group-hover:bg-muted-foreground/10'
+                      )}>
+                        <Icon className={cn(
+                          'h-4 w-4',
+                          isActive ? 'text-primary' : group.color
+                        )} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className={cn(
+                          'text-sm font-medium truncate',
+                          isActive ? 'text-primary' : 'text-foreground'
+                        )}>
+                          {group.label}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground truncate">
+                          {group.description}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+
+                {filteredGroups.length === 0 && (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <Search className="h-5 w-5 mx-auto mb-2 opacity-40" />
+                    <p className="text-xs">No settings found</p>
+                  </div>
+                )}
+              </div>
+            </ScrollArea>
           </div>
 
-          <TabsContent value="organization">
-            <CompanyProfilePanel />
-          </TabsContent>
-
-          <TabsContent value="appearance">
-            <AppearanceSettingsTab />
-          </TabsContent>
-
-          <TabsContent value="services">
-            <ServicesSettingsTab />
-          </TabsContent>
-
-          <TabsContent value="industries">
-            <IndustriesSettingsTab />
-          </TabsContent>
-
-          <TabsContent value="calling">
-            <CallingSettingsTab />
-          </TabsContent>
-
-          <TabsContent value="incentives">
-            <IncentivesSettingsTab />
-          </TabsContent>
-
-          <TabsContent value="ai">
-            <AISettingsTab />
-          </TabsContent>
-
-          <TabsContent value="extension">
-            <ExtensionSettingsTab />
-          </TabsContent>
-
-          <TabsContent value="linkedin">
-            <LinkedInSettingsTab />
-          </TabsContent>
-
-          <TabsContent value="custom-fields">
-            <CustomFieldsSettingsTab />
-          </TabsContent>
-
-          {/* Unified Users & Access Control panel */}
-          <TabsContent value="users-access">
-            <UsersAndAccessPanel />
-          </TabsContent>
-
-          <TabsContent value="security">
-            <div className="space-y-6">
-              <SessionManagementPanel />
-              <IPControlPanel />
-              <SessionSecurityCard />
-              <ComplianceReportPanel />
-            </div>
-          </TabsContent>
-
-          <TabsContent value="data-management">
-            <div className="space-y-6">
-              <DataManagementTab />
-              <DeletedRecordsRecovery />
-              <DataExportTab />
-              <AICreditsUsageCard />
-              <SessionSecurityCard />
-              <AccountDeletionCard />
-            </div>
-          </TabsContent>
-
-          <TabsContent value="search-analytics">
-            <SearchAnalyticsTab />
-          </TabsContent>
-
-          <TabsContent value="quotations">
-            <QuotationSettingsTab />
-          </TabsContent>
-
-          <TabsContent value="auto-discovery">
-            <AutoDiscoverySettingsTab />
-          </TabsContent>
-
-          <TabsContent value="email-tools">
-            <div className="space-y-6">
-              <UnifiedEmailAccountsPanel />
-              <EmailSignatureDesigner />
-              <EmailBrandingSettings />
-              <EmailTemplateManager />
-              <AdminNotificationManager />
-              <WelcomeEmailCard />
-            </div>
-          </TabsContent>
-        </Tabs>
+          {/* Content area */}
+          <div className="flex-1 min-w-0">
+            <ScrollArea className="h-full">
+              <div className="p-6 max-w-5xl">
+                {ActiveComponent && (
+                  <Suspense fallback={<SectionLoader />}>
+                    <ActiveComponent />
+                  </Suspense>
+                )}
+              </div>
+            </ScrollArea>
+          </div>
+        </div>
       </div>
     </MainLayout>
   );
 };
 
 export default Settings;
-
