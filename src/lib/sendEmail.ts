@@ -18,14 +18,17 @@ export interface EmailSmtpConfig {
 export interface SendEmailPayload {
   action?: 'verify_smtp';
   to?: string;
+  cc?: string[];
   subject?: string;
   html?: string;
   from?: string;
   closure_id?: string;
   lead_id?: string;
+  prospect_id?: string;
   email_type?: string;
   notification_type?: string;
   module_source?: string;
+  sender_name?: string;
   attachments?: EmailAttachment[];
   test_mode?: boolean;
   smtp_config?: Partial<EmailSmtpConfig>;
