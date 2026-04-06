@@ -1,0 +1,27 @@
+import React from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Brain, Zap, CreditCard } from 'lucide-react';
+import AISettingsTab from '@/components/settings/AISettingsTab';
+import AutoDiscoverySettingsTab from '@/components/settings/AutoDiscoverySettingsTab';
+import AICreditsUsageCard from '@/components/settings/AICreditsUsageCard';
+
+const AutomationAISection: React.FC = () => (
+  <div className="space-y-6">
+    <div>
+      <h2 className="text-xl font-semibold text-foreground">Automation & AI</h2>
+      <p className="text-sm text-muted-foreground">Workflow automation, AI configuration, and credit usage</p>
+    </div>
+    <Tabs defaultValue="ai-config" className="space-y-4">
+      <TabsList className="bg-muted/50 border">
+        <TabsTrigger value="ai-config" className="gap-2"><Brain className="h-3.5 w-3.5" />AI Configuration</TabsTrigger>
+        <TabsTrigger value="auto-discovery" className="gap-2"><Zap className="h-3.5 w-3.5" />Auto Discovery</TabsTrigger>
+        <TabsTrigger value="credits" className="gap-2"><CreditCard className="h-3.5 w-3.5" />AI Credits</TabsTrigger>
+      </TabsList>
+      <TabsContent value="ai-config"><AISettingsTab /></TabsContent>
+      <TabsContent value="auto-discovery"><AutoDiscoverySettingsTab /></TabsContent>
+      <TabsContent value="credits"><AICreditsUsageCard /></TabsContent>
+    </Tabs>
+  </div>
+);
+
+export default AutomationAISection;
