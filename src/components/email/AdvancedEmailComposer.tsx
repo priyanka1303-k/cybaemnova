@@ -177,15 +177,25 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [isSending, setIsSending] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [selectedAccountId, setSelectedAccountId] = useState('');
+  const [selectedAccount, setSelectedAccount] = useState<EmailAccount | null>(null);
   const { toast } = useToast();
   const { user } = useAuth();
   const { createFollowUpTasks } = useEmailFollowUps();
+  const { defaultAccount } = useAllEmailAccounts();
 
   const { variables, replacePlaceholders, signatureHtml, brandingHeaderHtml, brandingFooterHtml, userEmailConfig, hasPersonalEmail } = useEmailVariables({
     name: contactName,
   });
 
-  const senderEmail = user?.email || '';
+  const senderEmail = selectedAccount?.email || user?.email || '';
+
+  React.useEffect(() => {
+    if (defaultAccount && !selectedAccountId) {
+      setSelectedAccountId(defaultAccount.id);
+      setSelectedAccount(defaultAccount);
+    }
+  }, [defaultAccount]);
 
   const editor = useEditor({
     extensions: [
