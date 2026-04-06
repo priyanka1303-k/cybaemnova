@@ -620,6 +620,7 @@ Deno.serve(async (req) => {
       .insert({
         closure_id,
         lead_id,
+        prospect_id,
         sender_email: senderEmail,
         recipient_email: to,
         subject,
@@ -629,6 +630,8 @@ Deno.serve(async (req) => {
         status: emailResult.success ? 'sent' : 'failed',
         sent_at: new Date().toISOString(),
         attachments: attachments?.map((a) => ({ filename: a.filename })) || [],
+        cc_emails: cc && cc.length > 0 ? cc : null,
+        from_name: sender_name || null,
       });
 
     if (logError) {
