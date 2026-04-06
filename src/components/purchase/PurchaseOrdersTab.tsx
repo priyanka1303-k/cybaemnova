@@ -91,7 +91,7 @@ const PurchaseOrdersTab: React.FC = () => {
     setSelectedIds([]);
   };
 
-  const canEdit = (o: any) => ['draft', 'rejected'].includes(o.status);
+  const canEdit = (o: any) => ['draft', 'pending_approval', 'approved', 'rejected', 'sent'].includes(o.status);
 
   return (
     <div className="space-y-6 mt-2">
