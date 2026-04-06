@@ -109,10 +109,14 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
 
         <div className="space-y-6">
           {/* Quick Actions */}
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             <Button variant="outline" size="sm" onClick={onEdit}>
               <Pencil className="w-4 h-4 mr-2" />
               Edit
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setShowEmailComposer(true)}>
+              <Send className="w-4 h-4 mr-2" />
+              Send Email
             </Button>
             {canConvert && canConvertByStatus && (
               <Button size="sm" onClick={onConvert}>
