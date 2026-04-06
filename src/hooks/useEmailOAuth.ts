@@ -189,12 +189,16 @@ export function useEmailOAuth() {
   }, []);
 
   const fetchThreads = useCallback(async (entityType: 'lead' | 'prospect' | 'client', entityId: string) => {
-    const column = `${entityType}_id`;
-    const { data } = await supabase
+    let query = supabase
       .from('email_threads')
       .select('*')
-      .eq(column as any, entityId)
       .order('last_message_at', { ascending: false });
+    
+    if (entityType === 'lead') query = query.eq('lead_id', entityId);
+    else if (entityType === 'prospect') query = query.eq('prospect_id', entityId);
+    else query = query.eq('client_id' as any, entityId);
+
+    const { data } = await query;
     return (data || []) as unknown as EmailThread[];
   }, []);
 
