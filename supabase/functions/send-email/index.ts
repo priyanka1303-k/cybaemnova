@@ -112,6 +112,48 @@ const normalizeSmtpConfig = (config: SmtpConfig): NormalizedSmtpConfig => {
   };
 };
 
+const isEmailAddress = (value?: string | null) => Boolean(value?.trim() && value.includes('@'));
+
+const isOffice365Host = (host: string) => /office365|outlook|exchange/i.test(host);
+
+interface ResolvedSenderIdentity {
+  envelopeFrom: string;
+  headerFromEmail: string;
+  headerFromName: string;
+  replyTo?: string;
+}
+
+const resolveSenderIdentity = (
+  config: NormalizedSmtpConfig,
+  requestedFrom?: string,
+  requestedFromName?: string,
+): ResolvedSenderIdentity => {
+  const authenticatedEmail = config.username?.trim() || '';
+  const requestedEmail = requestedFrom?.trim() || '';
+  const configuredFromEmail = config.from_email?.trim() || '';
+  const preferredEmail = isEmailAddress(requestedEmail) ? requestedEmail : configuredFromEmail;
+  const office365RequiresAuthenticatedFrom = isOffice365Host(config.host) && isEmailAddress(authenticatedEmail);
+  const headerFromEmail = office365RequiresAuthenticatedFrom
+    ? authenticatedEmail
+    : preferredEmail || authenticatedEmail;
+  const envelopeFrom = isEmailAddress(authenticatedEmail) ? authenticatedEmail : headerFromEmail;
+
+  if (!isEmailAddress(headerFromEmail) || !isEmailAddress(envelopeFrom)) {
+    throw new Error('Invalid sender email address. Please configure a valid SMTP username or From email.');
+  }
+
+  const replyTo = isEmailAddress(preferredEmail) && preferredEmail.toLowerCase() !== headerFromEmail.toLowerCase()
+    ? preferredEmail
+    : undefined;
+
+  return {
+    envelopeFrom,
+    headerFromEmail,
+    headerFromName: requestedFromName?.trim() || config.from_name || 'CRM System',
+    replyTo,
+  };
+};
+
 // Raw SMTP socket-based email sending (replaces denomailer which has BadResource TLS bugs in edge runtime)
 
 async function connectSmtpSocket(config: NormalizedSmtpConfig): Promise<SmtpSocket> {
@@ -291,7 +333,7 @@ async function verifySmtpConnection(config: NormalizedSmtpConfig) {
 }
 
 async function resolveSmtpConfig(
-  supabase: ReturnType<typeof createClient>,
+  supabase: any,
   providedConfig?: SmtpConfig,
 ): Promise<SmtpResolution> {
   if (providedConfig?.host) {
@@ -305,16 +347,17 @@ async function resolveSmtpConfig(
     .eq('is_enabled', true)
     .maybeSingle();
 
-  if (smtpSettings?.smtp_host) {
+  const smtpSettingsRecord = smtpSettings as Record<string, any> | null;
+  if (smtpSettingsRecord?.smtp_host) {
     return {
       config: normalizeSmtpConfig({
-        host: smtpSettings.smtp_host,
-        port: smtpSettings.smtp_port || 587,
-        encryption: smtpSettings.smtp_encryption || 'tls',
-        username: smtpSettings.smtp_username || '',
-        password: smtpSettings.smtp_password_encrypted || '',
-        from_name: smtpSettings.smtp_from_name || 'CRM System',
-        from_email: smtpSettings.from_email || 'noreply@crm.com',
+        host: smtpSettingsRecord.smtp_host,
+        port: smtpSettingsRecord.smtp_port || 587,
+        encryption: smtpSettingsRecord.smtp_encryption || 'tls',
+        username: smtpSettingsRecord.smtp_username || '',
+        password: smtpSettingsRecord.smtp_password_encrypted || '',
+        from_name: smtpSettingsRecord.smtp_from_name || 'CRM System',
+        from_email: smtpSettingsRecord.from_email || 'noreply@crm.com',
       }),
       source: 'integration_settings',
     };
@@ -358,12 +401,17 @@ async function sendSmtpEmail(
   html: string,
   _attachments?: Array<{ filename: string; content: string }>,
   ccRecipients?: string[],
+  requestedFrom?: string,
+  requestedFromName?: string,
 ) {
+  const senderIdentity = resolveSenderIdentity(config, requestedFrom, requestedFromName);
+
   console.log('SMTP Email Request:', {
     host: config.host,
     port: config.port,
     encryption: config.encryption,
-    from: `${config.from_name} <${config.from_email}>`,
+    from: `${senderIdentity.headerFromName} <${senderIdentity.headerFromEmail}>`,
+    replyTo: senderIdentity.replyTo ?? null,
     to,
     subject,
   });
@@ -413,13 +461,7 @@ async function sendSmtpEmail(
       assertSmtpCode(authPass, [235], 'SMTP password rejected');
     }
 
-    // Office 365 requires MAIL FROM to match the authenticated user (Send As permission).
-    // Always use the SMTP username as the envelope sender to avoid SendAsDenied errors.
-    const envelopeFrom = config.username || config.from_email;
-    if (!envelopeFrom || !envelopeFrom.includes('@')) {
-      throw new Error(`Invalid sender email address: "${envelopeFrom || '(empty)'}". Please configure a valid From email.`);
-    }
-    await writeSmtpCommand(socket, `MAIL FROM:<${envelopeFrom}>`);
+    await writeSmtpCommand(socket, `MAIL FROM:<${senderIdentity.envelopeFrom}>`);
     const mailFrom = await readSmtpResponse(socket);
     assertSmtpCode(mailFrom, [250], 'SMTP MAIL FROM rejected');
 
@@ -427,7 +469,6 @@ async function sendSmtpEmail(
     const rcptTo = await readSmtpResponse(socket);
     assertSmtpCode(rcptTo, [250, 251], 'SMTP RCPT TO rejected');
 
-    // Add CC recipients as RCPT TO
     if (ccRecipients && ccRecipients.length > 0) {
       for (const ccAddr of ccRecipients) {
         try {
@@ -445,13 +486,13 @@ async function sendSmtpEmail(
     assertSmtpCode(dataResp, [354], 'SMTP DATA rejected');
 
     const boundary = `----=_Part_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-    const displayFrom = config.from_email || envelopeFrom;
-    const fromHeader = config.from_name
-      ? `"${config.from_name}" <${displayFrom}>`
-      : displayFrom;
+    const fromHeader = senderIdentity.headerFromName
+      ? `"${senderIdentity.headerFromName}" <${senderIdentity.headerFromEmail}>`
+      : senderIdentity.headerFromEmail;
 
     const messageLines = [
       `From: ${fromHeader}`,
+      ...(senderIdentity.replyTo ? [`Reply-To: ${senderIdentity.replyTo}`] : []),
       `To: ${to}`,
       ...(ccRecipients && ccRecipients.length > 0 ? [`Cc: ${ccRecipients.join(', ')}`] : []),
       `Subject: ${subject}`,
@@ -566,19 +607,31 @@ Deno.serve(async (req) => {
       success: false,
       message: '',
     };
-    let senderEmail = from || 'noreply@crm.com';
+    const requestedFrom = isEmailAddress(from) ? from?.trim() : undefined;
+    const requestedFromName = sender_name?.trim() || undefined;
+    let senderEmail = requestedFrom || 'noreply@crm.com';
 
     if (smtpResolution.config) {
       console.log(`Using SMTP configuration from ${smtpResolution.source}`);
-      // Override the display From header with the user's identity if provided
-      if (sender_name) {
-        smtpResolution.config.from_name = sender_name;
+      const senderIdentity = resolveSenderIdentity(smtpResolution.config, requestedFrom, requestedFromName);
+
+      if (senderIdentity.replyTo) {
+        console.log(
+          `SMTP From header locked to authenticated account ${senderIdentity.headerFromEmail}; using Reply-To ${senderIdentity.replyTo}`,
+        );
       }
-      if (from && from.includes('@')) {
-        smtpResolution.config.from_email = from;
-      }
-      senderEmail = smtpResolution.config.from_email || senderEmail;
-      emailResult = await sendSmtpEmail(smtpResolution.config, to, subject, html, attachments, cc);
+
+      senderEmail = senderIdentity.headerFromEmail;
+      emailResult = await sendSmtpEmail(
+        smtpResolution.config,
+        to,
+        subject,
+        html,
+        attachments,
+        cc,
+        requestedFrom,
+        requestedFromName,
+      );
     } else {
       const resendApiKey = Deno.env.get('RESEND_API_KEY');
 
