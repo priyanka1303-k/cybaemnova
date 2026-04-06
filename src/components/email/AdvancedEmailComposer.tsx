@@ -96,7 +96,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
     queryKey: ['user_profile_email', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
-      const { data } = await supabase.from('profiles').select('full_name, email, designation, phone').eq('id', user.id).maybeSingle();
+      const { data } = await supabase.from('profiles').select('full_name, email').eq('id', user.id).maybeSingle();
       return data;
     },
     enabled: !!user?.id,
