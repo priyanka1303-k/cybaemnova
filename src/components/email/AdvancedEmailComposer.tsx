@@ -315,7 +315,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
         attachments: attachments.map((a) => ({ filename: a.filename, content: a.content })),
         cc: ccList,
         prospect_id: entityType === 'prospect' ? entityId : undefined,
-        sender_name: variables.user_name,
+        sender_name: selectedAccount?.displayName || variables.user_name,
         user_email_config_id: userEmailConfig?.id,
       } as any);
 

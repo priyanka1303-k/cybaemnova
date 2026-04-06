@@ -51,7 +51,7 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
     }
   }, [defaultAccount]);
 
-  const { variables, replacePlaceholders, signatureHtml, userEmailConfig, hasPersonalEmail } = useEmailVariables({
+  const { variables, replacePlaceholders, userEmailConfig } = useEmailVariables({
     name: contactName,
   });
 
