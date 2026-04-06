@@ -15,14 +15,19 @@ const EmailHistoryPanel: React.FC<EmailHistoryPanelProps> = ({ entityType, entit
   const { data: emails = [], isLoading } = useQuery({
     queryKey: ['email_history', entityType, entityId],
     queryFn: async () => {
-      const column = entityType === 'lead' ? 'lead_id' : 'prospect_id';
-      const { data, error } = await supabase
+      let query = supabase
         .from('email_logs')
-        .select('id, subject, recipient_email, sender_email, status, direction, email_type, body_preview, attachments, sent_at, created_at')
-        .eq(column, entityId)
-        .order('created_at', { ascending: false });
+        .select('id, subject, recipient_email, sender_email, status, direction, email_type, body_preview, attachments, sent_at, created_at');
+
+      if (entityType === 'lead') {
+        query = query.eq('lead_id', entityId);
+      } else {
+        query = query.eq('prospect_id' as any, entityId);
+      }
+
+      const { data, error } = await query.order('created_at', { ascending: false });
       if (error) throw error;
-      return data || [];
+      return (data || []) as any[];
     },
   });
 
