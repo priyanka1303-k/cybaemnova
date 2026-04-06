@@ -93,7 +93,7 @@ const UnifiedEmailAccountsPanel: React.FC = () => {
   const getProviderIcon = (provider: string) => provider === 'google' ? '🔴' : provider === 'microsoft' ? '🔵' : '📧';
   const getProviderLabel = (provider: string) => provider === 'google' ? 'Gmail' : provider === 'microsoft' ? 'Outlook' : provider;
 
-  const totalAccounts = oauthAccounts.length + emailConfigs.length;
+  
 
   return (
     <Card>
