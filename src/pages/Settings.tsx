@@ -2,7 +2,7 @@ import React, { useState, useMemo, Suspense, lazy } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Badge } from '@/components/ui/badge';
+
 import {
   Building2, Users, Settings2, Plug, Mail, Brain, Briefcase,
   BarChart3, Shield, ScrollText, CreditCard, HelpCircle,
