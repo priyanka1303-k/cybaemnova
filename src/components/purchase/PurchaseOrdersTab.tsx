@@ -1,16 +1,30 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Search, Filter, FileText, TrendingUp, Clock, CheckCircle2, Truck, IndianRupee } from 'lucide-react';
+import { Plus, Search, Filter, FileText, TrendingUp, Clock, CheckCircle2, Truck, IndianRupee, Pencil, Trash2, MoreHorizontal } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePurchaseOrders, PO_STATUS_LABELS } from '@/hooks/usePurchaseOrders';
 import { TEMPLATE_TYPE_LABELS, TEMPLATE_TYPE_ICONS } from '@/hooks/usePOTemplates';
 import { format } from 'date-fns';
 import AddPurchaseOrderDialog from './AddPurchaseOrderDialog';
+import EditPurchaseOrderDialog from './EditPurchaseOrderDialog';
 import PurchaseOrderDetailDialog from './PurchaseOrderDetailDialog';
+import { BulkDeleteBar } from '@/components/common/BulkDeleteBar';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Checkbox } from '@/components/ui/checkbox';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const EXTENDED_STATUSES: Record<string, string> = {
   ...PO_STATUS_LABELS,
@@ -28,11 +42,14 @@ const statusVariant = (s: string): 'default' | 'destructive' | 'secondary' | 'ou
 };
 
 const PurchaseOrdersTab: React.FC = () => {
-  const { orders, isLoading } = usePurchaseOrders();
+  const { orders, isLoading, deleteOrder, bulkDeleteOrders } = usePurchaseOrders();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showAdd, setShowAdd] = useState(false);
   const [selectedPO, setSelectedPO] = useState<any>(null);
+  const [editPO, setEditPO] = useState<any>(null);
+  const [deletePO, setDeletePO] = useState<any>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const filtered = orders.filter(o => {
     if (search && !(o as any).vendor?.vendor_name?.toLowerCase().includes(search.toLowerCase()) &&
@@ -56,13 +73,33 @@ const PurchaseOrdersTab: React.FC = () => {
     { label: 'Total Value', value: `₹${totalValue.toLocaleString('en-IN')}`, icon: IndianRupee, color: 'text-primary', bgColor: 'bg-primary/10' },
   ];
 
+  const toggleSelect = (id: string) => {
+    setSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+  };
+  const toggleAll = () => {
+    setSelectedIds(prev => prev.length === filtered.length ? [] : filtered.map(o => o.id));
+  };
+
+  const handleDelete = async () => {
+    if (!deletePO) return;
+    await deleteOrder.mutateAsync(deletePO.id);
+    setDeletePO(null);
+  };
+
+  const handleBulkDelete = async () => {
+    await bulkDeleteOrders.mutateAsync(selectedIds);
+    setSelectedIds([]);
+  };
+
+  const canEdit = (o: any) => ['draft', 'rejected'].includes(o.status);
+
   return (
     <div className="space-y-6 mt-2">
-      {/* Page Header */}
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold tracking-tight">Purchase Orders</h2>
-          <p className="text-sm text-muted-foreground mt-0.5">Manage and track all purchase orders across templates</p>
+          <p className="text-sm text-muted-foreground mt-0.5">Manage and track all purchase orders</p>
         </div>
         <Button onClick={() => setShowAdd(true)} className="shadow-sm">
           <Plus className="w-4 h-4 mr-2" />Create New PO
@@ -87,7 +124,7 @@ const PurchaseOrdersTab: React.FC = () => {
         ))}
       </div>
 
-      {/* Filters Bar */}
+      {/* Filters */}
       <Card className="border-none shadow-sm">
         <CardContent className="p-3">
           <div className="flex items-center justify-between gap-3">
@@ -114,9 +151,7 @@ const PurchaseOrdersTab: React.FC = () => {
                 </SelectContent>
               </Select>
             </div>
-            <p className="text-xs text-muted-foreground">
-              {filtered.length} of {orders.length} orders
-            </p>
+            <p className="text-xs text-muted-foreground">{filtered.length} of {orders.length} orders</p>
           </div>
         </CardContent>
       </Card>
@@ -127,6 +162,12 @@ const PurchaseOrdersTab: React.FC = () => {
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/30 hover:bg-muted/30">
+                <TableHead className="w-[40px]">
+                  <Checkbox
+                    checked={filtered.length > 0 && selectedIds.length === filtered.length}
+                    onCheckedChange={toggleAll}
+                  />
+                </TableHead>
                 <TableHead className="w-[100px] font-semibold text-xs">PO Number</TableHead>
                 <TableHead className="font-semibold text-xs">Vendor</TableHead>
                 <TableHead className="font-semibold text-xs">Template</TableHead>
@@ -134,13 +175,13 @@ const PurchaseOrdersTab: React.FC = () => {
                 <TableHead className="font-semibold text-xs">Status</TableHead>
                 <TableHead className="font-semibold text-xs">Payment</TableHead>
                 <TableHead className="font-semibold text-xs">Delivery</TableHead>
-                <TableHead className="font-semibold text-xs">Created By</TableHead>
+                <TableHead className="w-[60px] font-semibold text-xs text-center">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-16">
+                  <TableCell colSpan={9} className="text-center py-16">
                     <div className="flex flex-col items-center gap-3">
                       <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent" />
                       <p className="text-sm text-muted-foreground">Loading purchase orders...</p>
@@ -149,7 +190,7 @@ const PurchaseOrdersTab: React.FC = () => {
                 </TableRow>
               ) : filtered.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-16">
+                  <TableCell colSpan={9} className="text-center py-16">
                     <div className="flex flex-col items-center gap-3">
                       <div className="p-3 rounded-full bg-muted">
                         <FileText className="w-6 h-6 text-muted-foreground" />
@@ -167,6 +208,12 @@ const PurchaseOrdersTab: React.FC = () => {
                   className="cursor-pointer hover:bg-primary/[0.02] transition-colors group"
                   onClick={() => setSelectedPO(o)}
                 >
+                  <TableCell onClick={e => e.stopPropagation()}>
+                    <Checkbox
+                      checked={selectedIds.includes(o.id)}
+                      onCheckedChange={() => toggleSelect(o.id)}
+                    />
+                  </TableCell>
                   <TableCell>
                     <span className="font-mono text-xs font-semibold text-primary">PO-{o.po_number}</span>
                   </TableCell>
@@ -198,8 +245,27 @@ const PurchaseOrdersTab: React.FC = () => {
                   <TableCell className="text-xs text-muted-foreground">
                     {o.delivery_date ? format(new Date(o.delivery_date), 'dd MMM yyyy') : '—'}
                   </TableCell>
-                  <TableCell>
-                    <span className="text-xs text-muted-foreground">{(o as any).creator?.full_name || '—'}</span>
+                  <TableCell onClick={e => e.stopPropagation()} className="text-center">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-36">
+                        {canEdit(o) && (
+                          <DropdownMenuItem onClick={() => setEditPO(o)}>
+                            <Pencil className="h-3.5 w-3.5 mr-2" />Edit
+                          </DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem onClick={() => setSelectedPO(o)}>
+                          <FileText className="h-3.5 w-3.5 mr-2" />View
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setDeletePO(o)} className="text-destructive focus:text-destructive">
+                          <Trash2 className="h-3.5 w-3.5 mr-2" />Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                 </TableRow>
               ))}
@@ -208,8 +274,36 @@ const PurchaseOrdersTab: React.FC = () => {
         </CardContent>
       </Card>
 
+      {/* Bulk Delete Bar */}
+      <BulkDeleteBar
+        selectedCount={selectedIds.length}
+        entityLabel="Purchase Orders"
+        onDelete={handleBulkDelete}
+        onClear={() => setSelectedIds([])}
+        isDeleting={bulkDeleteOrders.isPending}
+      />
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={!!deletePO} onOpenChange={open => { if (!open) setDeletePO(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Purchase Order</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete <span className="font-semibold">PO-{deletePO?.po_number}</span>? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <AddPurchaseOrderDialog open={showAdd} onOpenChange={setShowAdd} />
-      <PurchaseOrderDetailDialog open={!!selectedPO} onOpenChange={(open) => { if (!open) setSelectedPO(null); }} order={selectedPO} />
+      <EditPurchaseOrderDialog open={!!editPO} onOpenChange={open => { if (!open) setEditPO(null); }} order={editPO} />
+      <PurchaseOrderDetailDialog open={!!selectedPO} onOpenChange={open => { if (!open) setSelectedPO(null); }} order={selectedPO} />
     </div>
   );
 };

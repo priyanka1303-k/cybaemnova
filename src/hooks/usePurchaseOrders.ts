@@ -114,5 +114,29 @@ export const usePurchaseOrders = () => {
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
   });
 
-  return { ...query, orders: query.data || [], createOrder, updateOrder };
+  const deleteOrder = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('purchase_orders').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['purchase_orders'] });
+      toast({ title: 'Purchase order deleted' });
+    },
+    onError: (e: Error) => toast({ title: 'Delete failed', description: e.message, variant: 'destructive' }),
+  });
+
+  const bulkDeleteOrders = useMutation({
+    mutationFn: async (ids: string[]) => {
+      const { error } = await supabase.from('purchase_orders').delete().in('id', ids);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['purchase_orders'] });
+      toast({ title: 'Purchase orders deleted' });
+    },
+    onError: (e: Error) => toast({ title: 'Bulk delete failed', description: e.message, variant: 'destructive' }),
+  });
+
+  return { ...query, orders: query.data || [], createOrder, updateOrder, deleteOrder, bulkDeleteOrders };
 };
