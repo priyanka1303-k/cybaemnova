@@ -15,7 +15,7 @@ import { formatDistanceToNow } from 'date-fns';
 
 const EmailOAuthPanel: React.FC = () => {
   const {
-    accounts, isLoading, isSyncing,
+    accounts, isLoading, isSyncing, configuredProviders,
     connectProvider, disconnectAccount, syncEmails,
   } = useEmailOAuth();
   const [disconnectId, setDisconnectId] = useState<string | null>(null);
