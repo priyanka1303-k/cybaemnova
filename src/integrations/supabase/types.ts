@@ -7043,6 +7043,56 @@ export type Database = {
         }
         Relationships: []
       }
+      cloudflare_connections: {
+        Row: {
+          api_token_encrypted: string
+          connection_status: string | null
+          created_at: string
+          created_by: string | null
+          domain_authentication_id: string | null
+          id: string
+          last_synced_at: string | null
+          tenant_id: string
+          updated_at: string
+          zone_id: string | null
+          zone_name: string | null
+        }
+        Insert: {
+          api_token_encrypted: string
+          connection_status?: string | null
+          created_at?: string
+          created_by?: string | null
+          domain_authentication_id?: string | null
+          id?: string
+          last_synced_at?: string | null
+          tenant_id: string
+          updated_at?: string
+          zone_id?: string | null
+          zone_name?: string | null
+        }
+        Update: {
+          api_token_encrypted?: string
+          connection_status?: string | null
+          created_at?: string
+          created_by?: string | null
+          domain_authentication_id?: string | null
+          id?: string
+          last_synced_at?: string | null
+          tenant_id?: string
+          updated_at?: string
+          zone_id?: string | null
+          zone_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cloudflare_connections_domain_authentication_id_fkey"
+            columns: ["domain_authentication_id"]
+            isOneToOne: false
+            referencedRelation: "domain_authentications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       commission_records: {
         Row: {
           adjustment_reason: string | null
@@ -10285,6 +10335,71 @@ export type Database = {
             columns: ["lead_id"]
             isOneToOne: false
             referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_reputation_stats: {
+        Row: {
+          click_rate: number | null
+          created_at: string
+          domain_id: string | null
+          emails_bounced: number | null
+          emails_delivered: number | null
+          emails_failed: number | null
+          emails_sent: number | null
+          id: string
+          open_rate: number | null
+          period_date: string
+          reply_rate: number | null
+          reputation_level: string | null
+          reputation_score: number | null
+          spam_complaints: number | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          click_rate?: number | null
+          created_at?: string
+          domain_id?: string | null
+          emails_bounced?: number | null
+          emails_delivered?: number | null
+          emails_failed?: number | null
+          emails_sent?: number | null
+          id?: string
+          open_rate?: number | null
+          period_date?: string
+          reply_rate?: number | null
+          reputation_level?: string | null
+          reputation_score?: number | null
+          spam_complaints?: number | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          click_rate?: number | null
+          created_at?: string
+          domain_id?: string | null
+          emails_bounced?: number | null
+          emails_delivered?: number | null
+          emails_failed?: number | null
+          emails_sent?: number | null
+          id?: string
+          open_rate?: number | null
+          period_date?: string
+          reply_rate?: number | null
+          reputation_level?: string | null
+          reputation_score?: number | null
+          spam_complaints?: number | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_reputation_stats_domain_id_fkey"
+            columns: ["domain_id"]
+            isOneToOne: false
+            referencedRelation: "domain_authentications"
             referencedColumns: ["id"]
           },
         ]

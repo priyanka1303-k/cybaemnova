@@ -5,9 +5,10 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { AlertCircle, CheckCircle2, Copy, Globe, Loader2, Plus, RefreshCw, Shield, ShieldCheck, ShieldX, Trash2, HelpCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Cloud, Copy, Globe, Loader2, Plus, RefreshCw, Shield, ShieldCheck, ShieldX, Trash2, HelpCircle } from 'lucide-react';
 import { useDomainAuthentication } from '@/hooks/useDomainAuthentication';
 import { toast } from 'sonner';
+import CloudflareAutoSetup from './CloudflareAutoSetup';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -95,6 +96,9 @@ const DnsGuide = () => {
 const DomainAuthenticationSetup: React.FC = () => {
   const { domains, isLoading, addDomain, verifyDomain, verifying, deleteDomain } = useDomainAuthentication();
   const [newDomain, setNewDomain] = useState('');
+  const [cfDialogOpen, setCfDialogOpen] = useState(false);
+  const [cfDomainId, setCfDomainId] = useState('');
+  const [cfDomainName, setCfDomainName] = useState('');
 
   const handleAdd = () => {
     const d = newDomain.trim();
@@ -158,6 +162,18 @@ const DomainAuthenticationSetup: React.FC = () => {
                   <VerificationStatusBadge status={domain.verification_status} />
                 </div>
                 <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1"
+                    onClick={() => {
+                      setCfDomainId(domain.id);
+                      setCfDomainName(domain.domain_name);
+                      setCfDialogOpen(true);
+                    }}
+                  >
+                    <Cloud className="h-3.5 w-3.5" /> Auto Setup
+                  </Button>
                   <Button
                     variant="outline"
                     size="sm"
@@ -309,6 +325,16 @@ const DomainAuthenticationSetup: React.FC = () => {
           </Card>
         ))
       )}
+
+      <CloudflareAutoSetup
+        domainId={cfDomainId}
+        domainName={cfDomainName}
+        open={cfDialogOpen}
+        onOpenChange={setCfDialogOpen}
+        onComplete={() => {
+          verifyDomain(cfDomainId);
+        }}
+      />
     </div>
   );
 };
