@@ -18668,6 +18668,73 @@ export type Database = {
           },
         ]
       }
+      po_templates: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          html_content: string | null
+          id: string
+          is_active: boolean | null
+          is_default: boolean | null
+          name: string
+          structure: Json | null
+          template_type: string
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          html_content?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_default?: boolean | null
+          name: string
+          structure?: Json | null
+          template_type?: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          html_content?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_default?: boolean | null
+          name?: string
+          structure?: Json | null
+          template_type?: string
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "po_templates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "po_templates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "po_templates_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       procurement_inventory: {
         Row: {
           asset_id: string | null
@@ -20891,11 +20958,13 @@ export type Database = {
       }
       purchase_orders: {
         Row: {
+          amc_details: Json | null
           approved_at: string | null
           approved_by: string | null
           created_at: string
           created_by: string
           currency: string | null
+          custom_content: string | null
           delivery_address: string | null
           delivery_date: string | null
           discount_amount: number | null
@@ -20907,19 +20976,24 @@ export type Database = {
           payment_terms: string | null
           po_number: number
           purchase_request_id: string | null
+          service_details: Json | null
           status: string | null
           tax_amount: number | null
+          template_id: string | null
+          template_type: string | null
           tenant_id: string
           total_amount: number | null
           updated_at: string
           vendor_id: string
         }
         Insert: {
+          amc_details?: Json | null
           approved_at?: string | null
           approved_by?: string | null
           created_at?: string
           created_by: string
           currency?: string | null
+          custom_content?: string | null
           delivery_address?: string | null
           delivery_date?: string | null
           discount_amount?: number | null
@@ -20931,19 +21005,24 @@ export type Database = {
           payment_terms?: string | null
           po_number?: number
           purchase_request_id?: string | null
+          service_details?: Json | null
           status?: string | null
           tax_amount?: number | null
+          template_id?: string | null
+          template_type?: string | null
           tenant_id: string
           total_amount?: number | null
           updated_at?: string
           vendor_id: string
         }
         Update: {
+          amc_details?: Json | null
           approved_at?: string | null
           approved_by?: string | null
           created_at?: string
           created_by?: string
           currency?: string | null
+          custom_content?: string | null
           delivery_address?: string | null
           delivery_date?: string | null
           discount_amount?: number | null
@@ -20955,8 +21034,11 @@ export type Database = {
           payment_terms?: string | null
           po_number?: number
           purchase_request_id?: string | null
+          service_details?: Json | null
           status?: string | null
           tax_amount?: number | null
+          template_id?: string | null
+          template_type?: string | null
           tenant_id?: string
           total_amount?: number | null
           updated_at?: string
@@ -20996,6 +21078,13 @@ export type Database = {
             columns: ["purchase_request_id"]
             isOneToOne: false
             referencedRelation: "purchase_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "po_templates"
             referencedColumns: ["id"]
           },
           {
