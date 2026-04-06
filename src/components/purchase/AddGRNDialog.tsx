@@ -192,7 +192,7 @@ const AddGRNDialog: React.FC<Props> = ({ open, onOpenChange }) => {
                       onChange={e => {
                         const newItems = [...form.items];
                         newItems[idx] = { ...newItems[idx], received_qty: Number(e.target.value) };
-                        const totalReceived = newItems.reduce((s, i) => s + (Number(i.received_qty) ?? Number(i.quantity) || 0), 0);
+                        const totalReceived = newItems.reduce((s, i) => s + (Number(i.received_qty) ?? (Number(i.quantity) || 0)), 0);
                         setForm(p => ({ ...p, items: newItems, total_received_qty: String(totalReceived) }));
                       }}
                     />
