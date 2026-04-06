@@ -28100,14 +28100,17 @@ export type Database = {
         Row: {
           config_type: string
           created_at: string
+          display_name: string | null
           email_address: string
           from_name: string | null
           id: string
           is_default: boolean | null
+          is_shared: boolean | null
           is_verified: boolean | null
           last_verified_at: string | null
           oauth_provider: string | null
           oauth_status: string | null
+          shared_with_teams: string[] | null
           smtp_encryption: string | null
           smtp_host: string | null
           smtp_password_encrypted: string | null
@@ -28120,14 +28123,17 @@ export type Database = {
         Insert: {
           config_type?: string
           created_at?: string
+          display_name?: string | null
           email_address: string
           from_name?: string | null
           id?: string
           is_default?: boolean | null
+          is_shared?: boolean | null
           is_verified?: boolean | null
           last_verified_at?: string | null
           oauth_provider?: string | null
           oauth_status?: string | null
+          shared_with_teams?: string[] | null
           smtp_encryption?: string | null
           smtp_host?: string | null
           smtp_password_encrypted?: string | null
@@ -28140,14 +28146,17 @@ export type Database = {
         Update: {
           config_type?: string
           created_at?: string
+          display_name?: string | null
           email_address?: string
           from_name?: string | null
           id?: string
           is_default?: boolean | null
+          is_shared?: boolean | null
           is_verified?: boolean | null
           last_verified_at?: string | null
           oauth_provider?: string | null
           oauth_status?: string | null
+          shared_with_teams?: string[] | null
           smtp_encryption?: string | null
           smtp_host?: string | null
           smtp_password_encrypted?: string | null
