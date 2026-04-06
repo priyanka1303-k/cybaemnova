@@ -18506,6 +18506,168 @@ export type Database = {
         }
         Relationships: []
       }
+      po_approval_levels: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          level_name: string
+          level_order: number
+          max_amount: number | null
+          min_amount: number | null
+          required_role: string
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          level_name?: string
+          level_order?: number
+          max_amount?: number | null
+          min_amount?: number | null
+          required_role?: string
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          level_name?: string
+          level_order?: number
+          max_amount?: number | null
+          min_amount?: number | null
+          required_role?: string
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "po_approval_levels_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      po_approvals: {
+        Row: {
+          acted_at: string | null
+          approval_level_id: string | null
+          approver_id: string | null
+          comments: string | null
+          created_at: string | null
+          id: string
+          level_order: number
+          purchase_order_id: string
+          status: string
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          acted_at?: string | null
+          approval_level_id?: string | null
+          approver_id?: string | null
+          comments?: string | null
+          created_at?: string | null
+          id?: string
+          level_order?: number
+          purchase_order_id: string
+          status?: string
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          acted_at?: string | null
+          approval_level_id?: string | null
+          approver_id?: string | null
+          comments?: string | null
+          created_at?: string | null
+          id?: string
+          level_order?: number
+          purchase_order_id?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "po_approvals_approval_level_id_fkey"
+            columns: ["approval_level_id"]
+            isOneToOne: false
+            referencedRelation: "po_approval_levels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "po_approvals_purchase_order_id_fkey"
+            columns: ["purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "po_approvals_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      po_status_history: {
+        Row: {
+          changed_by: string | null
+          comments: string | null
+          created_at: string | null
+          from_status: string | null
+          id: string
+          metadata: Json | null
+          purchase_order_id: string
+          tenant_id: string
+          to_status: string
+        }
+        Insert: {
+          changed_by?: string | null
+          comments?: string | null
+          created_at?: string | null
+          from_status?: string | null
+          id?: string
+          metadata?: Json | null
+          purchase_order_id: string
+          tenant_id: string
+          to_status: string
+        }
+        Update: {
+          changed_by?: string | null
+          comments?: string | null
+          created_at?: string | null
+          from_status?: string | null
+          id?: string
+          metadata?: Json | null
+          purchase_order_id?: string
+          tenant_id?: string
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "po_status_history_purchase_order_id_fkey"
+            columns: ["purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "po_status_history_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       procurement_inventory: {
         Row: {
           asset_id: string | null
