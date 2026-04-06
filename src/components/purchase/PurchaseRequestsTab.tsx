@@ -28,7 +28,7 @@ const priorityColors: Record<string, string> = {
 };
 
 const PurchaseRequestsTab: React.FC = () => {
-  const { requests, isLoading, deleteRequest, bulkDeleteRequests, updateRequest } = usePurchaseRequests();
+  const { requests, isLoading, deleteRequest, bulkDeleteRequests } = usePurchaseRequests();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [departmentFilter, setDepartmentFilter] = useState('all');

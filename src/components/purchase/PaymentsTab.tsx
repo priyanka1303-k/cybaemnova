@@ -6,8 +6,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Search, DollarSign, Clock, CheckCircle, AlertTriangle, MoreHorizontal, Eye, Pencil, Trash2, Filter, RefreshCw } from 'lucide-react';
-import { usePurchasePayments, PAYMENT_STATUS_LABELS, PAYMENT_STATUS_COLORS, PAYMENT_STATUSES, PurchasePayment } from '@/hooks/usePurchasePayments';
+import { Plus, Search, DollarSign, Clock, CheckCircle, AlertTriangle, MoreHorizontal, Eye, Trash2, Filter, RefreshCw } from 'lucide-react';
+import { usePurchasePayments, PAYMENT_STATUS_LABELS, PAYMENT_STATUS_COLORS, PurchasePayment } from '@/hooks/usePurchasePayments';
 import { format, isPast } from 'date-fns';
 import { cn } from '@/lib/utils';
 import AddPaymentDialog from './AddPaymentDialog';

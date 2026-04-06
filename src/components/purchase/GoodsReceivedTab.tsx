@@ -6,8 +6,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Search, Package, CheckCircle, AlertTriangle, MoreHorizontal, Eye, Pencil, Trash2, Filter, RefreshCw } from 'lucide-react';
-import { useGoodsReceived, GRN_STATUS_LABELS, GRN_STATUS_COLORS, QUALITY_STATUS_LABELS, QUALITY_STATUS_COLORS, GRN_STATUSES } from '@/hooks/useGoodsReceived';
+import { Plus, Search, Package, CheckCircle, AlertTriangle, MoreHorizontal, Eye, Trash2, Filter, RefreshCw } from 'lucide-react';
+import { useGoodsReceived, GRN_STATUS_LABELS, GRN_STATUS_COLORS, QUALITY_STATUS_LABELS, QUALITY_STATUS_COLORS } from '@/hooks/useGoodsReceived';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import AddGRNDialog from './AddGRNDialog';
