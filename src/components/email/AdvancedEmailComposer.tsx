@@ -309,7 +309,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
         to,
         subject: replacePlaceholders(subject),
         html: htmlContent,
-        from: variables.user_email || senderEmail,
+        from: selectedAccount?.email || variables.user_email || senderEmail,
         ...(entityType === 'lead' ? { lead_id: entityId } : {}),
         email_type: 'manual',
         attachments: attachments.map((a) => ({ filename: a.filename, content: a.content })),
