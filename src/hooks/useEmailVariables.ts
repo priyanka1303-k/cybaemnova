@@ -10,6 +10,7 @@ import {
   generateBrandingHeaderHtml,
   generateBrandingFooterHtml,
 } from '@/hooks/useEmailBranding';
+import { useUserEmailConfig } from '@/hooks/useUserEmailConfig';
 
 export interface EmailVariables {
   user_name: string;
