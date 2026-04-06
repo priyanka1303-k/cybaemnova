@@ -101,6 +101,7 @@ const AddPurchaseOrderDialog: React.FC<Props> = ({ open, onOpenChange }) => {
 
     await createOrder.mutateAsync({
       vendor_id: vendorId,
+      purchase_request_id: linkedPRId || null,
       total_amount: subtotal,
       tax_amount: taxAmount,
       discount_amount: 0,
