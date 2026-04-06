@@ -84,6 +84,9 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
   const { vendors } = useVendors();
   const { orgProfile } = useOrganizationProfile();
   const { toast } = useToast();
+  const { grns } = useGoodsReceived();
+  const { payments } = usePurchasePayments();
+  const { requests } = usePurchaseRequests();
   const [approvalComment] = useState('');
   const [rejectComment, setRejectComment] = useState('');
   const [showReject, setShowReject] = useState<string | null>(null);
@@ -94,6 +97,44 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
   const vendor = vendors.find(v => v.id === order.vendor_id);
   const nextStatuses = NEXT_STATUSES[order.status] || [];
   const templateType = order.template_type || 'standard';
+
+  // Linked records
+  const linkedPR = order.purchase_request_id ? requests.find(r => r.id === order.purchase_request_id) : null;
+  const linkedGRNs = grns.filter(g => g.purchase_order_id === order.id);
+  const linkedPayments = payments.filter(p => p.purchase_order_id === order.id);
+
+  const linkedRecords = [
+    ...(linkedPR ? [{
+      id: linkedPR.id,
+      type: 'purchase_request' as const,
+      label: 'Purchase Request',
+      number: `PR-${linkedPR.request_number}`,
+      status: PR_STATUS_LABELS[linkedPR.status] || linkedPR.status,
+      statusVariant: 'outline' as const,
+      amount: linkedPR.estimated_budget,
+      date: linkedPR.created_at,
+    }] : []),
+    ...linkedGRNs.map(g => ({
+      id: g.id,
+      type: 'grn' as const,
+      label: 'GRN',
+      number: `GRN-${g.grn_number}`,
+      status: GRN_STATUS_LABELS[g.status] || g.status,
+      statusVariant: (g.status === 'verified' ? 'default' : 'outline') as const,
+      date: g.received_date,
+      vendor: g.vendor?.vendor_name,
+    })),
+    ...linkedPayments.map(p => ({
+      id: p.id,
+      type: 'payment' as const,
+      label: 'Payment',
+      number: `PAY-${p.payment_number}`,
+      status: PAYMENT_STATUS_LABELS[p.status] || p.status,
+      statusVariant: (p.status === 'paid' ? 'default' : 'outline') as const,
+      amount: Number(p.paid_amount),
+      date: p.created_at,
+    })),
+  ];
 
   const buildPdfData = (): POPdfData => {
     const items: POPdfItem[] = (order.items || []).map((item: any) => ({
