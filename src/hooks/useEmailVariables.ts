@@ -65,6 +65,7 @@ export const useEmailVariables = (leadData?: {
   const { companyInfo } = useOrganizationSettings();
   const { defaultSignature } = useEmailSignatures();
   const { branding } = useEmailBranding();
+  const { defaultConfig: userEmailConfig } = useUserEmailConfig();
 
   const { data: userProfile } = useQuery({
     queryKey: ['email-user-profile', user?.id],
