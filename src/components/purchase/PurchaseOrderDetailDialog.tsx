@@ -36,6 +36,10 @@ interface PurchaseOrder {
   approved_at: string | null;
   vendor?: { vendor_name: string } | null;
   creator?: { full_name: string } | null;
+  template_type?: string | null;
+  custom_content?: string | null;
+  service_details?: Record<string, string> | null;
+  amc_details?: Record<string, string> | null;
 }
 
 interface Props {
