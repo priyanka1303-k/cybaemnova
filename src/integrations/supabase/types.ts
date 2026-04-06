@@ -21110,6 +21110,7 @@ export type Database = {
           created_by: string
           currency: string
           due_date: string | null
+          grn_id: string | null
           id: string
           invoice_amount: number
           invoice_date: string | null
@@ -21132,6 +21133,7 @@ export type Database = {
           created_by: string
           currency?: string
           due_date?: string | null
+          grn_id?: string | null
           id?: string
           invoice_amount?: number
           invoice_date?: string | null
@@ -21154,6 +21156,7 @@ export type Database = {
           created_by?: string
           currency?: string
           due_date?: string | null
+          grn_id?: string | null
           id?: string
           invoice_amount?: number
           invoice_date?: string | null
@@ -21171,6 +21174,13 @@ export type Database = {
           vendor_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "purchase_payments_grn_id_fkey"
+            columns: ["grn_id"]
+            isOneToOne: false
+            referencedRelation: "goods_received_notes"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "purchase_payments_purchase_order_id_fkey"
             columns: ["purchase_order_id"]
