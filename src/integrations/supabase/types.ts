@@ -9966,6 +9966,161 @@ export type Database = {
           },
         ]
       }
+      email_messages: {
+        Row: {
+          attachments: Json | null
+          bcc_emails: Json | null
+          body_html: string | null
+          body_text: string | null
+          cc_emails: Json | null
+          created_at: string | null
+          direction: string
+          external_message_id: string | null
+          from_email: string | null
+          from_name: string | null
+          has_attachments: boolean | null
+          id: string
+          is_read: boolean | null
+          labels: Json | null
+          received_at: string | null
+          sent_at: string | null
+          snippet: string | null
+          subject: string | null
+          tenant_id: string
+          thread_id: string
+          to_emails: Json | null
+          user_id: string
+        }
+        Insert: {
+          attachments?: Json | null
+          bcc_emails?: Json | null
+          body_html?: string | null
+          body_text?: string | null
+          cc_emails?: Json | null
+          created_at?: string | null
+          direction: string
+          external_message_id?: string | null
+          from_email?: string | null
+          from_name?: string | null
+          has_attachments?: boolean | null
+          id?: string
+          is_read?: boolean | null
+          labels?: Json | null
+          received_at?: string | null
+          sent_at?: string | null
+          snippet?: string | null
+          subject?: string | null
+          tenant_id: string
+          thread_id: string
+          to_emails?: Json | null
+          user_id: string
+        }
+        Update: {
+          attachments?: Json | null
+          bcc_emails?: Json | null
+          body_html?: string | null
+          body_text?: string | null
+          cc_emails?: Json | null
+          created_at?: string | null
+          direction?: string
+          external_message_id?: string | null
+          from_email?: string | null
+          from_name?: string | null
+          has_attachments?: boolean | null
+          id?: string
+          is_read?: boolean | null
+          labels?: Json | null
+          received_at?: string | null
+          sent_at?: string | null
+          snippet?: string | null
+          subject?: string | null
+          tenant_id?: string
+          thread_id?: string
+          to_emails?: Json | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_messages_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "email_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_oauth_accounts: {
+        Row: {
+          access_token_encrypted: string | null
+          created_at: string | null
+          email: string
+          id: string
+          is_active: boolean | null
+          last_sync_at: string | null
+          provider: string
+          refresh_token_encrypted: string | null
+          scopes: string[] | null
+          sync_cursor: string | null
+          tenant_id: string
+          token_expires_at: string | null
+          updated_at: string | null
+          user_id: string
+          webhook_channel_id: string | null
+          webhook_expiration: string | null
+        }
+        Insert: {
+          access_token_encrypted?: string | null
+          created_at?: string | null
+          email: string
+          id?: string
+          is_active?: boolean | null
+          last_sync_at?: string | null
+          provider: string
+          refresh_token_encrypted?: string | null
+          scopes?: string[] | null
+          sync_cursor?: string | null
+          tenant_id: string
+          token_expires_at?: string | null
+          updated_at?: string | null
+          user_id: string
+          webhook_channel_id?: string | null
+          webhook_expiration?: string | null
+        }
+        Update: {
+          access_token_encrypted?: string | null
+          created_at?: string | null
+          email?: string
+          id?: string
+          is_active?: boolean | null
+          last_sync_at?: string | null
+          provider?: string
+          refresh_token_encrypted?: string | null
+          scopes?: string[] | null
+          sync_cursor?: string | null
+          tenant_id?: string
+          token_expires_at?: string | null
+          updated_at?: string | null
+          user_id?: string
+          webhook_channel_id?: string | null
+          webhook_expiration?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_oauth_accounts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_queue: {
         Row: {
           attempt_count: number | null
@@ -10195,40 +10350,61 @@ export type Database = {
       }
       email_threads: {
         Row: {
+          client_id: string | null
           created_at: string
+          deal_id: string | null
+          external_thread_id: string | null
           id: string
+          is_read: boolean | null
           is_replied: boolean | null
           last_message_at: string | null
           lead_id: string | null
           message_count: number | null
+          oauth_account_id: string | null
           prospect_id: string | null
+          snippet: string | null
           subject: string
           tenant_id: string | null
           updated_at: string
+          user_id: string | null
         }
         Insert: {
+          client_id?: string | null
           created_at?: string
+          deal_id?: string | null
+          external_thread_id?: string | null
           id?: string
+          is_read?: boolean | null
           is_replied?: boolean | null
           last_message_at?: string | null
           lead_id?: string | null
           message_count?: number | null
+          oauth_account_id?: string | null
           prospect_id?: string | null
+          snippet?: string | null
           subject: string
           tenant_id?: string | null
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
+          client_id?: string | null
           created_at?: string
+          deal_id?: string | null
+          external_thread_id?: string | null
           id?: string
+          is_read?: boolean | null
           is_replied?: boolean | null
           last_message_at?: string | null
           lead_id?: string | null
           message_count?: number | null
+          oauth_account_id?: string | null
           prospect_id?: string | null
+          snippet?: string | null
           subject?: string
           tenant_id?: string | null
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -10236,6 +10412,13 @@ export type Database = {
             columns: ["lead_id"]
             isOneToOne: false
             referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_threads_oauth_account_id_fkey"
+            columns: ["oauth_account_id"]
+            isOneToOne: false
+            referencedRelation: "email_oauth_accounts"
             referencedColumns: ["id"]
           },
           {
