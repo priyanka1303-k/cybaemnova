@@ -166,6 +166,18 @@ const DomainAuthenticationSetup: React.FC = () => {
                     variant="outline"
                     size="sm"
                     className="gap-1"
+                    onClick={() => {
+                      setCfDomainId(domain.id);
+                      setCfDomainName(domain.domain_name);
+                      setCfDialogOpen(true);
+                    }}
+                  >
+                    <Cloud className="h-3.5 w-3.5" /> Auto Setup
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1"
                     onClick={() => verifyDomain(domain.id)}
                     disabled={verifying === domain.id}
                   >
