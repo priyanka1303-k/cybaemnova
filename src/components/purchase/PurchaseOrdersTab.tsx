@@ -95,6 +95,7 @@ const PurchaseOrdersTab: React.FC = () => {
               <TableRow>
                 <TableHead className="w-[80px]">PO #</TableHead>
                 <TableHead>Vendor</TableHead>
+                <TableHead>Template</TableHead>
                 <TableHead className="text-right">Total</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Payment</TableHead>
