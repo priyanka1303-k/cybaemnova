@@ -10,7 +10,7 @@ import { usePurchaseActivities } from '@/hooks/usePurchaseActivities';
 import { useGoodsReceived } from '@/hooks/useGoodsReceived';
 import { usePurchasePayments } from '@/hooks/usePurchasePayments';
 import { useDepartmentBudgets } from '@/hooks/useDepartmentBudgets';
-import { useProcurementInventory, INVENTORY_STATUS_LABELS, INVENTORY_STATUS_COLORS } from '@/hooks/useProcurementInventory';
+import { useProcurementInventory, INVENTORY_STATUS_LABELS } from '@/hooks/useProcurementInventory';
 import { differenceInHours, isPast, subMonths, format, startOfMonth } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
