@@ -180,6 +180,11 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
             <Badge variant={statusColor(order.status) as any} className="text-[10px] ml-2">
               {EXTENDED_STATUSES[order.status] || order.status}
             </Badge>
+            {order.template_type && order.template_type !== 'standard' && (
+              <Badge variant="outline" className="text-[9px] ml-1">
+                {TEMPLATE_TYPE_LABELS[order.template_type] || order.template_type}
+              </Badge>
+            )}
           </DialogTitle>
         </DialogHeader>
 
