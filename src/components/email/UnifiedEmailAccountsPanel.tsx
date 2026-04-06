@@ -18,8 +18,8 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import {
-  Mail, Link2, Unlink, RefreshCw, Loader2, CheckCircle2, Clock, Plus,
-  Trash2, XCircle, Shield, Star, TestTube, Server, AlertTriangle, Users, Edit2,
+  Mail, Unlink, RefreshCw, Loader2, CheckCircle2, Plus,
+  Trash2, XCircle, Shield, Star, TestTube, Server, Users, Edit2,
 } from 'lucide-react';
 import { useEmailOAuth } from '@/hooks/useEmailOAuth';
 import { useUserEmailConfig, UserEmailConfig } from '@/hooks/useUserEmailConfig';
