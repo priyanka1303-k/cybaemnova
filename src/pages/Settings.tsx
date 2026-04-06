@@ -150,7 +150,8 @@ const Settings = () => {
               <Mail className="h-4 w-4" />
               Email & Notifications
             </TabsTrigger>
-          </TabsList>
+            </TabsList>
+          </div>
 
           <TabsContent value="organization">
             <CompanyProfilePanel />
