@@ -37,6 +37,7 @@ import { SmartAssignmentEngine } from './SmartAssignmentEngine';
 import InterestedLeadQuotationPanel from './InterestedLeadQuotationPanel';
 import AdvancedEmailComposer from '@/components/email/AdvancedEmailComposer';
 import EmailHistoryPanel from '@/components/email/EmailHistoryPanel';
+import FollowUpAlerts from '@/components/email/FollowUpAlerts';
 
 interface LeadDetailSheetProps {
   lead: any;
@@ -313,7 +314,8 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               />
             </TabsContent>
 
-            <TabsContent value="emails" className="mt-4">
+            <TabsContent value="emails" className="mt-4 space-y-4">
+              <FollowUpAlerts />
               <EmailHistoryPanel entityType="lead" entityId={lead.id} />
             </TabsContent>
 

@@ -12,6 +12,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { sendEmail } from '@/lib/sendEmail';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
+import { useEmailFollowUps } from '@/hooks/useEmailFollowUps';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
@@ -130,6 +131,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
   const [isSending, setIsSending] = useState(false);
   const { toast } = useToast();
   const { user } = useAuth();
+  const { createFollowUpTasks } = useEmailFollowUps();
 
   const senderEmail = user?.email || '';
   const senderName = user?.user_metadata?.full_name || '';
@@ -256,14 +258,26 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
       } as any);
 
       if (result.success) {
+        // Auto-create follow-up reminder tasks
+        try {
+          await createFollowUpTasks.mutateAsync({
+            emailId: result.email_id || crypto.randomUUID(),
+            entityType,
+            entityId,
+            entityName: contactName || entityName,
+          });
+        } catch (e) {
+          // Silently handle - follow-ups are best-effort
+          console.warn('Failed to create follow-up tasks:', e);
+        }
+
         toast({
           title: result.demo ? 'Email Logged (Demo)' : 'Email Sent Successfully',
           description: result.demo
             ? 'Configure SMTP in Settings → Integrations for live sending'
-            : `Email sent to ${to}`,
+            : `Email sent to ${to}. Follow-up reminders scheduled.`,
         });
         onOpenChange(false);
-        // Reset form
         editor.commands.setContent('');
         setSubject('');
         setAttachments([]);

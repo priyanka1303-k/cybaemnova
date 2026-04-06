@@ -24,6 +24,7 @@ import { EntityComments } from '@/components/shared/EntityComments';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
 import AdvancedEmailComposer from '@/components/email/AdvancedEmailComposer';
 import EmailHistoryPanel from '@/components/email/EmailHistoryPanel';
+import FollowUpAlerts from '@/components/email/FollowUpAlerts';
 
 const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   not_called: 'secondary',
@@ -233,7 +234,8 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
                   <TabsTrigger value="activity" className="text-xs">Activity</TabsTrigger>
                 </TabsList>
 
-                <TabsContent value="emails" className="mt-0">
+                <TabsContent value="emails" className="mt-0 space-y-4">
+                  <FollowUpAlerts />
                   <EmailHistoryPanel entityType="prospect" entityId={prospect.id} />
                 </TabsContent>
 

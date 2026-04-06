@@ -129,6 +129,7 @@ const DeliveryManagement = lazy(() => import("./pages/DeliveryManagement"));
 const Documentation = lazy(() => import("./pages/Documentation"));
 const Meetings = lazy(() => import("./pages/Meetings"));
 const LeadFunnel = lazy(() => import("./pages/LeadFunnel"));
+const EmailPerformanceDashboard = lazy(() => import("./pages/EmailPerformanceDashboard"));
 
 // Eagerly loaded global components
 import ProtectedRoute from "./components/auth/ProtectedRoute";
@@ -269,6 +270,7 @@ const App = () => (
                     <Route path="/automations" element={<ProtectedRoute path="/automations"><Automations /></ProtectedRoute>} />
                     <Route path="/sales/forecasting" element={<ProtectedRoute path="/sales/forecasting"><SalesForecasting /></ProtectedRoute>} />
                     <Route path="/sales/drip-sequences" element={<ProtectedRoute path="/sales/drip-sequences"><EmailDripSequences /></ProtectedRoute>} />
+                    <Route path="/sales/email-performance" element={<ProtectedRoute path="/sales/email-performance"><EmailPerformanceDashboard /></ProtectedRoute>} />
                     <Route path="/billing/recurring" element={<ProtectedRoute path="/billing/recurring"><RecurringBilling /></ProtectedRoute>} />
                     <Route path="/sales/proposal-builder" element={<ProtectedRoute path="/sales/proposal-builder"><ProposalBuilder /></ProtectedRoute>} />
                     <Route path="/reports" element={<ProtectedRoute path="/reports"><Reports /></ProtectedRoute>} />
