@@ -39,7 +39,7 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
   const [isSending, setIsSending] = useState(false);
   const { toast } = useToast();
 
-  const { variables, replacePlaceholders, signatureHtml } = useEmailVariables({
+  const { variables, replacePlaceholders, signatureHtml, userEmailConfig, hasPersonalEmail } = useEmailVariables({
     name: contactName,
   });
 
