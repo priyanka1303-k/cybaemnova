@@ -145,8 +145,8 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
     enabled: !!user?.id,
   });
 
-  const displayName = userProfile?.full_name || senderName;
-  const displayEmail = userProfile?.email || senderEmail;
+  const actualName = userProfile?.full_name || senderName;
+  const actualEmail = userProfile?.email || senderEmail;
 
   const editor = useEditor({
     extensions: [
