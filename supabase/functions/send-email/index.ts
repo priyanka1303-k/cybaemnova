@@ -594,6 +594,7 @@ Deno.serve(async (req) => {
           body: JSON.stringify({
             from: from || 'CRM <noreply@crm.com>',
             to: [to],
+            cc: cc && cc.length > 0 ? cc : undefined,
             subject,
             html,
             attachments,
