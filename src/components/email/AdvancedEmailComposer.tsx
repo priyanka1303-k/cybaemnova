@@ -245,7 +245,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
         to,
         subject,
         html: htmlContent,
-        from: senderEmail,
+        from: actualEmail,
         ...(entityType === 'lead' ? { lead_id: entityId } : {}),
         email_type: 'manual',
         attachments: attachments.map((a) => ({ filename: a.filename, content: a.content })),
