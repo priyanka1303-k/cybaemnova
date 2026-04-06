@@ -226,11 +226,16 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
               <Tabs defaultValue="details" className="space-y-3">
                 <TabsList className="w-full justify-start">
                   <TabsTrigger value="details" className="text-xs">Details</TabsTrigger>
+                  <TabsTrigger value="emails" className="text-xs gap-1"><Mail className="h-3 w-3" />Emails</TabsTrigger>
                   <TabsTrigger value="history" className="text-xs">History</TabsTrigger>
                   <TabsTrigger value="time" className="text-xs gap-1"><Timer className="h-3 w-3" />Time</TabsTrigger>
                   <TabsTrigger value="comments" className="text-xs">Comments</TabsTrigger>
                   <TabsTrigger value="activity" className="text-xs">Activity</TabsTrigger>
                 </TabsList>
+
+                <TabsContent value="emails" className="mt-0">
+                  <EmailHistoryPanel entityType="prospect" entityId={prospect.id} />
+                </TabsContent>
 
                 <TabsContent value="details" className="space-y-3 mt-0">
                   <Card>
