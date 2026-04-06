@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -21,6 +21,7 @@ import {
   Brain,
   Wand2,
   FileText,
+  Send,
 } from 'lucide-react';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { formatDate, formatPhone, formatCurrency, formatDateTime } from '@/lib/formatters';
@@ -34,6 +35,8 @@ import { LeadAgingBadge } from './LeadAgingBadge';
 import { AIConversationSummary } from '@/components/ai/AIConversationSummary';
 import { SmartAssignmentEngine } from './SmartAssignmentEngine';
 import InterestedLeadQuotationPanel from './InterestedLeadQuotationPanel';
+import AdvancedEmailComposer from '@/components/email/AdvancedEmailComposer';
+import EmailHistoryPanel from '@/components/email/EmailHistoryPanel';
 
 interface LeadDetailSheetProps {
   lead: any;
@@ -52,6 +55,8 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
   onConvert,
   canConvert = false,
 }) => {
+  const [showEmailComposer, setShowEmailComposer] = useState(false);
+
   if (!lead) return null;
 
   const canConvertByStatus =
@@ -104,10 +109,14 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
 
         <div className="space-y-6">
           {/* Quick Actions */}
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             <Button variant="outline" size="sm" onClick={onEdit}>
               <Pencil className="w-4 h-4 mr-2" />
               Edit
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setShowEmailComposer(true)}>
+              <Send className="w-4 h-4 mr-2" />
+              Send Email
             </Button>
             {canConvert && canConvertByStatus && (
               <Button size="sm" onClick={onConvert}>
@@ -118,12 +127,15 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
           </div>
 
           <Tabs defaultValue="details">
-            <TabsList className="grid w-full grid-cols-8">
+            <TabsList className="grid w-full grid-cols-9">
               <TabsTrigger value="details">Details</TabsTrigger>
               <TabsTrigger value="quotation">
                 <FileText className="h-3 w-3 mr-1" />Quote
               </TabsTrigger>
               <TabsTrigger value="tasks">Tasks</TabsTrigger>
+              <TabsTrigger value="emails">
+                <Mail className="h-3 w-3 mr-1" />Emails
+              </TabsTrigger>
               <TabsTrigger value="time">
                 <Timer className="h-3 w-3 mr-1" />Time
               </TabsTrigger>
@@ -301,6 +313,10 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               />
             </TabsContent>
 
+            <TabsContent value="emails" className="mt-4">
+              <EmailHistoryPanel entityType="lead" entityId={lead.id} />
+            </TabsContent>
+
             <TabsContent value="history" className="mt-4">
               <Card>
                 <CardContent className="py-8 text-center text-muted-foreground">
@@ -312,6 +328,17 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
           </Tabs>
         </div>
       </SheetContent>
+
+      <AdvancedEmailComposer
+        open={showEmailComposer}
+        onOpenChange={setShowEmailComposer}
+        defaultTo={lead.email || ''}
+        entityType="lead"
+        entityId={lead.id}
+        entityName={lead.business_name}
+        contactName={lead.contact_person}
+        onSent={() => {}}
+      />
     </Sheet>
   );
 };

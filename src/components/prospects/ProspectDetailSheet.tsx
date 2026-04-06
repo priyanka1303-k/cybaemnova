@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Phone, Mail, MapPin, Calendar, User, Edit, UserCheck,
-  Clock, FileText, Activity, Timer,
+  Clock, FileText, Activity, Timer, Send,
 } from 'lucide-react';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { type Prospect, PROSPECT_STATUS_LABELS, type ProspectStatus, useProspects, SERVICE_CATEGORY_OPTIONS } from '@/hooks/useProspects';
@@ -22,6 +22,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ProspectHistoryDialog } from '@/components/prospects/ProspectHistoryDialog';
 import { EntityComments } from '@/components/shared/EntityComments';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
+import AdvancedEmailComposer from '@/components/email/AdvancedEmailComposer';
+import EmailHistoryPanel from '@/components/email/EmailHistoryPanel';
 
 const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   not_called: 'secondary',
@@ -52,6 +54,7 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
   const { users = [] } = useUsers();
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showHistoryDialog, setShowHistoryDialog] = useState(false);
+  const [showEmailComposer, setShowEmailComposer] = useState(false);
 
 
 
@@ -156,11 +159,12 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
                 )}
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
+                <Button variant="outline" size="sm" onClick={() => setShowEmailComposer(true)}>
+                  <Send className="w-3.5 h-3.5 mr-1" /> Email
+                </Button>
                 <Button variant="outline" size="sm" onClick={openEditDialog}>
                   <Edit className="w-3.5 h-3.5 mr-1" /> Edit
                 </Button>
-
-
               </div>
             </div>
           </SheetHeader>
@@ -222,11 +226,16 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
               <Tabs defaultValue="details" className="space-y-3">
                 <TabsList className="w-full justify-start">
                   <TabsTrigger value="details" className="text-xs">Details</TabsTrigger>
+                  <TabsTrigger value="emails" className="text-xs gap-1"><Mail className="h-3 w-3" />Emails</TabsTrigger>
                   <TabsTrigger value="history" className="text-xs">History</TabsTrigger>
                   <TabsTrigger value="time" className="text-xs gap-1"><Timer className="h-3 w-3" />Time</TabsTrigger>
                   <TabsTrigger value="comments" className="text-xs">Comments</TabsTrigger>
                   <TabsTrigger value="activity" className="text-xs">Activity</TabsTrigger>
                 </TabsList>
+
+                <TabsContent value="emails" className="mt-0">
+                  <EmailHistoryPanel entityType="prospect" entityId={prospect.id} />
+                </TabsContent>
 
                 <TabsContent value="details" className="space-y-3 mt-0">
                   <Card>
@@ -519,6 +528,17 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
         onOpenChange={setShowHistoryDialog}
         prospectId={prospect.id}
         prospectName={prospect.business_name}
+      />
+
+      <AdvancedEmailComposer
+        open={showEmailComposer}
+        onOpenChange={setShowEmailComposer}
+        defaultTo={prospect.email || ''}
+        entityType="prospect"
+        entityId={prospect.id}
+        entityName={prospect.business_name}
+        contactName={prospect.contact_person || ''}
+        onSent={() => {}}
       />
     </>
   );

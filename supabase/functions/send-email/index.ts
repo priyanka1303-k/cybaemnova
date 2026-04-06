@@ -40,11 +40,14 @@ interface EmailRequest {
   subject: string;
   html: string;
   from?: string;
+  cc?: string[];
   closure_id?: string;
   lead_id?: string;
+  prospect_id?: string;
   email_type?: string;
   notification_type?: string;
   module_source?: string;
+  sender_name?: string;
   attachments?: Array<{ filename: string; content: string }>;
   test_mode?: boolean;
   smtp_config?: SmtpConfig;
@@ -353,7 +356,8 @@ async function sendSmtpEmail(
   to: string,
   subject: string,
   html: string,
-  _attachments?: Array<{ filename: string; content: string }>
+  _attachments?: Array<{ filename: string; content: string }>,
+  ccRecipients?: string[],
 ) {
   console.log('SMTP Email Request:', {
     host: config.host,
@@ -423,6 +427,19 @@ async function sendSmtpEmail(
     const rcptTo = await readSmtpResponse(socket);
     assertSmtpCode(rcptTo, [250, 251], 'SMTP RCPT TO rejected');
 
+    // Add CC recipients as RCPT TO
+    if (ccRecipients && ccRecipients.length > 0) {
+      for (const ccAddr of ccRecipients) {
+        try {
+          await writeSmtpCommand(socket, `RCPT TO:<${ccAddr.trim()}>`);
+          const ccResp = await readSmtpResponse(socket);
+          assertSmtpCode(ccResp, [250, 251], `SMTP RCPT TO (CC: ${ccAddr}) rejected`);
+        } catch (ccError) {
+          console.warn(`CC recipient ${ccAddr} rejected:`, ccError);
+        }
+      }
+    }
+
     await writeSmtpCommand(socket, 'DATA');
     const dataResp = await readSmtpResponse(socket);
     assertSmtpCode(dataResp, [354], 'SMTP DATA rejected');
@@ -436,6 +453,7 @@ async function sendSmtpEmail(
     const messageLines = [
       `From: ${fromHeader}`,
       `To: ${to}`,
+      ...(ccRecipients && ccRecipients.length > 0 ? [`Cc: ${ccRecipients.join(', ')}`] : []),
       `Subject: ${subject}`,
       `MIME-Version: 1.0`,
       `Content-Type: multipart/alternative; boundary="${boundary}"`,
@@ -494,11 +512,14 @@ Deno.serve(async (req) => {
       subject,
       html,
       from,
+      cc,
       closure_id,
       lead_id,
+      prospect_id,
       email_type,
       notification_type,
       module_source: _module_source,
+      sender_name,
       attachments,
       test_mode,
       smtp_config,
@@ -550,7 +571,7 @@ Deno.serve(async (req) => {
     if (smtpResolution.config) {
       console.log(`Using SMTP configuration from ${smtpResolution.source}`);
       senderEmail = smtpResolution.config.from_email || senderEmail;
-      emailResult = await sendSmtpEmail(smtpResolution.config, to, subject, html, attachments);
+      emailResult = await sendSmtpEmail(smtpResolution.config, to, subject, html, attachments, cc);
     } else {
       const resendApiKey = Deno.env.get('RESEND_API_KEY');
 
@@ -573,6 +594,7 @@ Deno.serve(async (req) => {
           body: JSON.stringify({
             from: from || 'CRM <noreply@crm.com>',
             to: [to],
+            cc: cc && cc.length > 0 ? cc : undefined,
             subject,
             html,
             attachments,
@@ -598,6 +620,7 @@ Deno.serve(async (req) => {
       .insert({
         closure_id,
         lead_id,
+        prospect_id,
         sender_email: senderEmail,
         recipient_email: to,
         subject,
@@ -607,6 +630,8 @@ Deno.serve(async (req) => {
         status: emailResult.success ? 'sent' : 'failed',
         sent_at: new Date().toISOString(),
         attachments: attachments?.map((a) => ({ filename: a.filename })) || [],
+        cc_emails: cc && cc.length > 0 ? cc : null,
+        from_name: sender_name || null,
       });
 
     if (logError) {
