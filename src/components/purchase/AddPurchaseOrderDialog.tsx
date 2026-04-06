@@ -5,15 +5,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Plus, Trash2, FileText, ChevronRight } from 'lucide-react';
+import { Plus, Trash2, FileText, ChevronRight, Link } from 'lucide-react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { usePurchaseOrders } from '@/hooks/usePurchaseOrders';
 import { useVendors } from '@/hooks/useVendors';
+import { usePurchaseRequests } from '@/hooks/usePurchaseRequests';
 import { TEMPLATE_TYPE_LABELS, TEMPLATE_TYPE_ICONS } from '@/hooks/usePOTemplates';
 import ServicePOFields, { defaultServiceDetails } from './ServicePOFields';
 import AMCPOFields, { defaultAMCDetails } from './AMCPOFields';
 import POFreeFormEditor from './POFreeFormEditor';
 import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
 
 interface Props {
   open: boolean;
