@@ -101,6 +101,7 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
       paymentTerms: order.payment_terms || undefined,
       notes: order.notes || undefined,
       status: order.status,
+      templateType: order.template_type || 'standard',
       companyName: orgProfile?.company_name || 'Company',
       companyLogo: orgProfile?.logo_url || undefined,
       companyAddress: [orgProfile?.address_line1, orgProfile?.city, orgProfile?.state, orgProfile?.country].filter(Boolean).join(', ') || undefined,
@@ -123,6 +124,9 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
       discountAmount: Number(order.discount_amount) || 0,
       grandTotal: Number(order.grand_total) || 0,
       currency: 'INR',
+      customContent: order.custom_content || undefined,
+      serviceDetails: (order.service_details as Record<string, string>) || undefined,
+      amcDetails: (order.amc_details as Record<string, string>) || undefined,
     };
   };
 
