@@ -34,6 +34,7 @@ export const RevenueGuardianWidget: React.FC = () => {
       const { data: stalledDeals, count: stalledCount } = await supabase
         .from('closures')
         .select('id, amount', { count: 'exact' })
+        .eq('is_archived', false)
         .eq('payment_status', 'pending')
         .lt('updated_at', fourteenDaysAgo)
         .limit(100);
@@ -56,6 +57,7 @@ export const RevenueGuardianWidget: React.FC = () => {
       const { data: overduePayments, count: overdueCount } = await supabase
         .from('closures')
         .select('id, amount', { count: 'exact' })
+        .eq('is_archived', false)
         .eq('payment_status', 'pending')
         .limit(100);
 

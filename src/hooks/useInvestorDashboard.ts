@@ -39,7 +39,8 @@ export const useInvestorDashboard = (branchId?: string, dateRange?: { from: Date
       let closuresQuery = supabase
         .from('closures')
         .select('*, profiles:sales_executive_id(full_name), branches(city)')
-        .eq('tenant_id', tenantId!);
+        .eq('tenant_id', tenantId!)
+        .eq('is_archived', false);
       
       if (branchId) {
         closuresQuery = closuresQuery.eq('branch_id', branchId);

@@ -80,9 +80,11 @@ export const useDashboardKPIs = () => {
         const [current, prev] = await Promise.all([
           supabase.from('closures')
             .select('id, payment_status, amount')
+            .eq('is_archived', false)
             .gte('created_at', fromISO).lte('created_at', toISO),
           supabase.from('closures')
             .select('id, amount')
+            .eq('is_archived', false)
             .gte('created_at', prevFrom).lt('created_at', prevTo),
         ]);
         const deals = current.data ?? [];
