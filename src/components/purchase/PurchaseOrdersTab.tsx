@@ -6,6 +6,7 @@ import { Plus, Search, Filter } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePurchaseOrders, PO_STATUS_LABELS } from '@/hooks/usePurchaseOrders';
+import { TEMPLATE_TYPE_LABELS } from '@/hooks/usePOTemplates';
 import { format } from 'date-fns';
 import AddPurchaseOrderDialog from './AddPurchaseOrderDialog';
 import PurchaseOrderDetailDialog from './PurchaseOrderDetailDialog';
