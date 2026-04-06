@@ -286,11 +286,29 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
           </div>
         </div>
 
+        {/* Lifecycle Bar */}
+        <div className="px-6 pt-4">
+          <ProcurementLifecycleBar
+            purchaseRequestLinked={!!linkedPR}
+            poStatus={order.status}
+            grnCount={linkedGRNs.length}
+            paymentCount={linkedPayments.length}
+          />
+        </div>
+
         {/* Body - Tabbed Content */}
         <div className="px-6 pb-6 pt-4">
           <Tabs defaultValue="details" className="w-full">
             <TabsList className="w-full justify-start bg-muted/30 mb-4">
               <TabsTrigger value="details" className="text-xs">Details</TabsTrigger>
+              <TabsTrigger value="linked" className="text-xs">
+                Linked Records
+                {linkedRecords.length > 0 && (
+                  <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-primary/10 text-primary text-[9px] font-bold">
+                    {linkedRecords.length}
+                  </span>
+                )}
+              </TabsTrigger>
               <TabsTrigger value="approvals" className="text-xs">
                 Approvals
                 {approvals.filter(a => a.status === 'pending').length > 0 && (
