@@ -595,6 +595,17 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    // Extract user ID from auth header for user-level SMTP resolution
+    let userId: string | undefined;
+    const authHeader = req.headers.get('authorization');
+    if (authHeader?.startsWith('Bearer ')) {
+      try {
+        const token = authHeader.replace('Bearer ', '');
+        const { data: { user } } = await supabase.auth.getUser(token);
+        userId = user?.id;
+      } catch { /* ignore auth errors */ }
+    }
+
     const {
       action,
       to,
@@ -612,6 +623,7 @@ Deno.serve(async (req) => {
       attachments,
       test_mode,
       smtp_config,
+      user_email_config_id,
     }: EmailRequest = await req.json();
 
     if (action !== 'verify_smtp' && (!to || !subject || !html)) {
