@@ -22,6 +22,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ProspectHistoryDialog } from '@/components/prospects/ProspectHistoryDialog';
 import { EntityComments } from '@/components/shared/EntityComments';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
+import AdvancedEmailComposer from '@/components/email/AdvancedEmailComposer';
+import EmailHistoryPanel from '@/components/email/EmailHistoryPanel';
 
 const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   not_called: 'secondary',
