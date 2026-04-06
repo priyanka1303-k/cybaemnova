@@ -333,12 +333,59 @@ async function verifySmtpConnection(config: NormalizedSmtpConfig) {
   }
 }
 
+async function resolveUserEmailConfig(
+  supabase: any,
+  userId?: string,
+  configId?: string,
+): Promise<SmtpResolution> {
+  if (!userId) return { config: null, source: 'none' };
+
+  let query = supabase
+    .from('user_email_configs')
+    .select('*')
+    .eq('user_id', userId);
+
+  if (configId) {
+    query = query.eq('id', configId);
+  } else {
+    query = query.eq('is_default', true);
+  }
+
+  const { data: userConfig } = await query.maybeSingle();
+
+  if (userConfig?.smtp_host && userConfig?.config_type === 'smtp') {
+    return {
+      config: normalizeSmtpConfig({
+        host: userConfig.smtp_host,
+        port: userConfig.smtp_port || 587,
+        encryption: userConfig.smtp_encryption || 'tls',
+        username: userConfig.smtp_username || '',
+        password: userConfig.smtp_password_encrypted || '',
+        from_name: userConfig.from_name || 'CRM System',
+        from_email: userConfig.email_address || '',
+      }),
+      source: 'request',
+    };
+  }
+
+  return { config: null, source: 'none' };
+}
+
 async function resolveSmtpConfig(
   supabase: any,
   providedConfig?: SmtpConfig,
+  userId?: string,
+  userConfigId?: string,
 ): Promise<SmtpResolution> {
   if (providedConfig?.host) {
     return { config: normalizeSmtpConfig(providedConfig), source: 'request' };
+  }
+
+  // Try user-level config first
+  const userResolution = await resolveUserEmailConfig(supabase, userId, userConfigId);
+  if (userResolution.config) {
+    console.log('Using user-level SMTP configuration');
+    return userResolution;
   }
 
   const { data: smtpSettings } = await supabase
