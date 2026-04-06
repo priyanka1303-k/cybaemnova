@@ -1,69 +1,78 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { HelpCircle, MessageSquare, Activity, ExternalLink } from 'lucide-react';
+import { HelpCircle, MessageSquare, Activity, ExternalLink, BookOpen, Headphones } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const SupportSection: React.FC = () => (
   <div className="space-y-6">
     <div>
       <h2 className="text-xl font-semibold text-foreground">Support</h2>
-      <p className="text-sm text-muted-foreground">Help, tickets, and system status</p>
+      <p className="text-sm text-muted-foreground">Help, tickets & system status</p>
     </div>
-    <div className="grid gap-4 md:grid-cols-2">
-      <Card className="hover:shadow-md transition-shadow">
+
+    {/* System Status */}
+    <Card className="rounded-xl shadow-sm border-green-200 dark:border-green-900/30">
+      <CardContent className="py-4 flex items-center gap-3">
+        <div className="h-3 w-3 rounded-full bg-green-500 animate-pulse" />
+        <div>
+          <span className="text-sm font-medium text-foreground">All systems operational</span>
+          <span className="text-xs text-muted-foreground ml-2">Last checked: just now</span>
+        </div>
+      </CardContent>
+    </Card>
+
+    <div className="grid gap-4 md:grid-cols-3">
+      <Card className="rounded-xl shadow-sm hover:shadow-md transition-shadow">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
-            <div className="p-2 rounded-lg bg-sky-500/10">
-              <HelpCircle className="h-4 w-4 text-sky-500" />
+            <div className="p-2 rounded-lg bg-primary/10">
+              <BookOpen className="h-4 w-4 text-primary" />
             </div>
-            Help Center
+            Documentation
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-sm text-muted-foreground">
-            Browse documentation, FAQs, and user guides.
-          </p>
-          <Button variant="outline" size="sm" className="gap-2">
-            <ExternalLink className="h-3.5 w-3.5" /> Open Help Center
+          <p className="text-sm text-muted-foreground">Browse guides, FAQs, and user manuals.</p>
+          <Button variant="outline" size="sm" className="gap-2 w-full">
+            <ExternalLink className="h-3.5 w-3.5" /> Open Docs
           </Button>
         </CardContent>
       </Card>
-      <Card className="hover:shadow-md transition-shadow">
+
+      <Card className="rounded-xl shadow-sm hover:shadow-md transition-shadow">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
-            <div className="p-2 rounded-lg bg-violet-500/10">
-              <MessageSquare className="h-4 w-4 text-violet-500" />
+            <div className="p-2 rounded-lg bg-primary/10">
+              <MessageSquare className="h-4 w-4 text-primary" />
             </div>
-            Submit a Ticket
+            Submit Ticket
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-sm text-muted-foreground">
-            Contact our support team for technical assistance.
-          </p>
-          <Button variant="outline" size="sm" className="gap-2">
+          <p className="text-sm text-muted-foreground">Contact our support team for help.</p>
+          <Button variant="outline" size="sm" className="gap-2 w-full">
             <ExternalLink className="h-3.5 w-3.5" /> New Ticket
           </Button>
         </CardContent>
       </Card>
+
+      <Card className="rounded-xl shadow-sm hover:shadow-md transition-shadow">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <Headphones className="h-4 w-4 text-primary" />
+            </div>
+            Live Chat
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm text-muted-foreground">Chat with a support agent in real time.</p>
+          <Button variant="outline" size="sm" className="gap-2 w-full">
+            <ExternalLink className="h-3.5 w-3.5" /> Start Chat
+          </Button>
+        </CardContent>
+      </Card>
     </div>
-    <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <div className="p-2 rounded-lg bg-green-500/10">
-            <Activity className="h-4 w-4 text-green-500" />
-          </div>
-          System Status
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="flex items-center gap-2">
-          <div className="h-2.5 w-2.5 rounded-full bg-green-500 animate-pulse" />
-          <span className="text-sm font-medium text-foreground">All systems operational</span>
-        </div>
-        <p className="text-xs text-muted-foreground mt-1">Last checked: just now</p>
-      </CardContent>
-    </Card>
   </div>
 );
 
