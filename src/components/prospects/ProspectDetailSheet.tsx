@@ -54,6 +54,7 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
   const { users = [] } = useUsers();
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showHistoryDialog, setShowHistoryDialog] = useState(false);
+  const [showEmailComposer, setShowEmailComposer] = useState(false);
 
 
 
