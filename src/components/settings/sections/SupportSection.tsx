@@ -13,7 +13,7 @@ const SupportSection: React.FC = () => (
     {/* System Status */}
     <Card className="rounded-xl shadow-sm border-primary/20">
       <CardContent className="py-4 flex items-center gap-3">
-        <div className="h-3 w-3 rounded-full bg-green-500 animate-pulse" />
+        <div className="h-3 w-3 rounded-full bg-primary animate-pulse" />
         <div>
           <span className="text-sm font-medium text-foreground">All systems operational</span>
           <span className="text-xs text-muted-foreground ml-2">Last checked: just now</span>
