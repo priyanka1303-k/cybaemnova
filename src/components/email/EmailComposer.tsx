@@ -86,10 +86,11 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
         to,
         subject: resolvedSubject,
         html: `<div style="font-family: Arial, sans-serif; padding: 20px;">${resolvedBody.replace(/\n/g, '<br/>')}</div>`,
+        from: selectedAccount?.email,
         closure_id: closureId,
         lead_id: leadId,
         email_type: emailType,
-        sender_name: variables.user_name,
+        sender_name: selectedAccount?.displayName || variables.user_name,
         user_email_config_id: userEmailConfig?.id,
       });
 
