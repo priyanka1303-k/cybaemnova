@@ -193,9 +193,9 @@ export function useEmailOAuth() {
     const { data } = await supabase
       .from('email_threads')
       .select('*')
-      .eq(column, entityId)
+      .eq(column as any, entityId)
       .order('last_message_at', { ascending: false });
-    return (data || []) as AnyRow[] as EmailThread[];
+    return (data || []) as unknown as EmailThread[];
   }, []);
 
   const fetchMessages = useCallback(async (threadId: string) => {
@@ -204,7 +204,7 @@ export function useEmailOAuth() {
       .select('*')
       .eq('thread_id', threadId)
       .order('sent_at', { ascending: true });
-    return (data || []) as AnyRow[] as EmailMessage[];
+    return (data || []) as unknown as EmailMessage[];
   }, []);
 
   return {
