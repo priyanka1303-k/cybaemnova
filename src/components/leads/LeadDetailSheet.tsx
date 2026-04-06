@@ -57,32 +57,32 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
 }) => {
   const [showEmailComposer, setShowEmailComposer] = useState(false);
 
+  // Fetch profile names for created_by and last_updated_by
+  const { data: createdByProfile } = useQuery({
+    queryKey: ['profile', lead?.created_by_user_id],
+    queryFn: async () => {
+      if (!lead?.created_by_user_id) return null;
+      const { data } = await supabase.from('profiles').select('full_name').eq('id', lead.created_by_user_id).single();
+      return data;
+    },
+    enabled: !!lead?.created_by_user_id,
+  });
+
+  const { data: updatedByProfile } = useQuery({
+    queryKey: ['profile', lead?.last_updated_by],
+    queryFn: async () => {
+      if (!lead?.last_updated_by) return null;
+      const { data } = await supabase.from('profiles').select('full_name').eq('id', lead.last_updated_by).single();
+      return data;
+    },
+    enabled: !!lead?.last_updated_by,
+  });
+
   if (!lead) return null;
 
   const canConvertByStatus =
     lead.call_status === 'interested' ||
     lead.call_status === 'won';
-
-  // Fetch profile names for created_by and last_updated_by
-  const { data: createdByProfile } = useQuery({
-    queryKey: ['profile', lead.created_by_user_id],
-    queryFn: async () => {
-      if (!lead.created_by_user_id) return null;
-      const { data } = await supabase.from('profiles').select('full_name').eq('id', lead.created_by_user_id).single();
-      return data;
-    },
-    enabled: !!lead.created_by_user_id,
-  });
-
-  const { data: updatedByProfile } = useQuery({
-    queryKey: ['profile', lead.last_updated_by],
-    queryFn: async () => {
-      if (!lead.last_updated_by) return null;
-      const { data } = await supabase.from('profiles').select('full_name').eq('id', lead.last_updated_by).single();
-      return data;
-    },
-    enabled: !!lead.last_updated_by,
-  });
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
