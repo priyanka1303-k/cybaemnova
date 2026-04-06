@@ -30404,6 +30404,13 @@ export type Database = {
         | "follow_up"
         | "proposal"
         | "meeting_request"
+        | "second_follow_up"
+        | "demo_offer"
+        | "re_engagement"
+        | "service_pitch"
+        | "closing_push"
+        | "thank_you"
+        | "post_meeting"
       tenant_plan:
         | "free"
         | "starter"
@@ -30939,6 +30946,13 @@ export const Constants = {
         "follow_up",
         "proposal",
         "meeting_request",
+        "second_follow_up",
+        "demo_offer",
+        "re_engagement",
+        "service_pitch",
+        "closing_push",
+        "thank_you",
+        "post_meeting",
       ],
       tenant_plan: [
         "free",
