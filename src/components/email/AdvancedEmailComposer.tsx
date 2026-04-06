@@ -339,7 +339,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[680px] max-h-[92vh] flex flex-col p-0 gap-0 overflow-hidden">
+      <DialogContent className="max-w-[680px] max-h-[92vh] h-[92vh] flex flex-col p-0 gap-0 overflow-hidden">
         {/* ── Header ── */}
         <DialogHeader className="px-5 py-3 border-b border-border/60 bg-muted/20 flex-shrink-0">
           <div className="flex items-center justify-between">
@@ -358,7 +358,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
         </DialogHeader>
 
         {/* ── Body ── */}
-        <ScrollArea className="flex-1 min-h-0">
+        <ScrollArea className="flex-1 min-h-0 overflow-auto">
           <div className="px-5 py-4 space-y-3">
             {/* From */}
             <div className="flex items-center gap-3">
