@@ -9,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Check, X, Download, Eye, Send, Clock, ChevronRight, FileText, Building2, CalendarDays, CreditCard, Pencil } from 'lucide-react';
 import { format } from 'date-fns';
 import { usePOApprovals } from '@/hooks/usePOApprovals';
-import { PO_STATUS_LABELS, usePurchaseOrders } from '@/hooks/usePurchaseOrders';
+import { PO_STATUS_LABELS } from '@/hooks/usePurchaseOrders';
 import { useVendors } from '@/hooks/useVendors';
 import { useOrganizationProfile } from '@/hooks/useOrganizationProfile';
 import { generatePurchaseOrderHtml, previewPurchaseOrder, downloadPurchaseOrderPdf, type POPdfData, type POPdfItem } from '@/lib/purchaseOrderPdf';
