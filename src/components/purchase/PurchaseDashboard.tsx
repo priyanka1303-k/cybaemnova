@@ -121,7 +121,7 @@ const PurchaseDashboard: React.FC = () => {
 
   const PIE_COLORS = ['hsl(var(--primary))', 'hsl(var(--muted-foreground))', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899'];
 
-  const inventoryByStatus = useMemo(() => {
+  const _inventoryByStatus = useMemo(() => {
     const map: Record<string, number> = {};
     inventory.forEach(i => { map[i.status] = (map[i.status] || 0) + 1; });
     return Object.entries(map).map(([status, count]) => ({ status, count, label: INVENTORY_STATUS_LABELS[status] || status }));
