@@ -400,12 +400,17 @@ async function sendSmtpEmail(
   html: string,
   _attachments?: Array<{ filename: string; content: string }>,
   ccRecipients?: string[],
+  requestedFrom?: string,
+  requestedFromName?: string,
 ) {
+  const senderIdentity = resolveSenderIdentity(config, requestedFrom, requestedFromName);
+
   console.log('SMTP Email Request:', {
     host: config.host,
     port: config.port,
     encryption: config.encryption,
-    from: `${config.from_name} <${config.from_email}>`,
+    from: `${senderIdentity.headerFromName} <${senderIdentity.headerFromEmail}>`,
+    replyTo: senderIdentity.replyTo ?? null,
     to,
     subject,
   });
@@ -455,13 +460,7 @@ async function sendSmtpEmail(
       assertSmtpCode(authPass, [235], 'SMTP password rejected');
     }
 
-    // Office 365 requires MAIL FROM to match the authenticated user (Send As permission).
-    // Always use the SMTP username as the envelope sender to avoid SendAsDenied errors.
-    const envelopeFrom = config.username || config.from_email;
-    if (!envelopeFrom || !envelopeFrom.includes('@')) {
-      throw new Error(`Invalid sender email address: "${envelopeFrom || '(empty)'}". Please configure a valid From email.`);
-    }
-    await writeSmtpCommand(socket, `MAIL FROM:<${envelopeFrom}>`);
+    await writeSmtpCommand(socket, `MAIL FROM:<${senderIdentity.envelopeFrom}>`);
     const mailFrom = await readSmtpResponse(socket);
     assertSmtpCode(mailFrom, [250], 'SMTP MAIL FROM rejected');
 
@@ -469,7 +468,6 @@ async function sendSmtpEmail(
     const rcptTo = await readSmtpResponse(socket);
     assertSmtpCode(rcptTo, [250, 251], 'SMTP RCPT TO rejected');
 
-    // Add CC recipients as RCPT TO
     if (ccRecipients && ccRecipients.length > 0) {
       for (const ccAddr of ccRecipients) {
         try {
@@ -487,13 +485,13 @@ async function sendSmtpEmail(
     assertSmtpCode(dataResp, [354], 'SMTP DATA rejected');
 
     const boundary = `----=_Part_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-    const displayFrom = config.from_email || envelopeFrom;
-    const fromHeader = config.from_name
-      ? `"${config.from_name}" <${displayFrom}>`
-      : displayFrom;
+    const fromHeader = senderIdentity.headerFromName
+      ? `"${senderIdentity.headerFromName}" <${senderIdentity.headerFromEmail}>`
+      : senderIdentity.headerFromEmail;
 
     const messageLines = [
       `From: ${fromHeader}`,
+      ...(senderIdentity.replyTo ? [`Reply-To: ${senderIdentity.replyTo}`] : []),
       `To: ${to}`,
       ...(ccRecipients && ccRecipients.length > 0 ? [`Cc: ${ccRecipients.join(', ')}`] : []),
       `Subject: ${subject}`,
