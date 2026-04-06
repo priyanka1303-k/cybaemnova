@@ -606,21 +606,32 @@ Deno.serve(async (req) => {
       success: false,
       message: '',
     };
-    let senderEmail = from || 'noreply@crm.com';
+    const requestedFrom = isEmailAddress(from) ? from?.trim() : undefined;
+    const requestedFromName = sender_name?.trim() || undefined;
+    let senderEmail = requestedFrom || 'noreply@crm.com';
 
     if (smtpResolution.config) {
       console.log(`Using SMTP configuration from ${smtpResolution.source}`);
-      // Override the display From header with the user's identity if provided
-      if (sender_name) {
-        smtpResolution.config.from_name = sender_name;
+      const senderIdentity = resolveSenderIdentity(smtpResolution.config, requestedFrom, requestedFromName);
+
+      if (senderIdentity.replyTo) {
+        console.log(
+          `SMTP From header locked to authenticated account ${senderIdentity.headerFromEmail}; using Reply-To ${senderIdentity.replyTo}`,
+        );
       }
-      if (from && from.includes('@')) {
-        smtpResolution.config.from_email = from;
-      }
-      senderEmail = smtpResolution.config.from_email || senderEmail;
-      emailResult = await sendSmtpEmail(smtpResolution.config, to, subject, html, attachments, cc);
+
+      senderEmail = senderIdentity.headerFromEmail;
+      emailResult = await sendSmtpEmail(
+        smtpResolution.config,
+        to,
+        subject,
+        html,
+        attachments,
+        cc,
+        requestedFrom,
+        requestedFromName,
+      );
     } else {
-      const resendApiKey = Deno.env.get('RESEND_API_KEY');
 
       if (!resendApiKey) {
         console.log('Email demo mode - no email provider configured');
