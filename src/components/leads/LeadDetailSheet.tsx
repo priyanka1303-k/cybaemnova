@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -21,6 +21,7 @@ import {
   Brain,
   Wand2,
   FileText,
+  Send,
 } from 'lucide-react';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { formatDate, formatPhone, formatCurrency, formatDateTime } from '@/lib/formatters';
@@ -34,6 +35,8 @@ import { LeadAgingBadge } from './LeadAgingBadge';
 import { AIConversationSummary } from '@/components/ai/AIConversationSummary';
 import { SmartAssignmentEngine } from './SmartAssignmentEngine';
 import InterestedLeadQuotationPanel from './InterestedLeadQuotationPanel';
+import AdvancedEmailComposer from '@/components/email/AdvancedEmailComposer';
+import EmailHistoryPanel from '@/components/email/EmailHistoryPanel';
 
 interface LeadDetailSheetProps {
   lead: any;
