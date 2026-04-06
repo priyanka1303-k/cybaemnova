@@ -11,7 +11,7 @@ const SupportSection: React.FC = () => (
     </div>
 
     {/* System Status */}
-    <Card className="rounded-xl shadow-sm border-green-200 dark:border-green-900/30">
+    <Card className="rounded-xl shadow-sm border-primary/20">
       <CardContent className="py-4 flex items-center gap-3">
         <div className="h-3 w-3 rounded-full bg-green-500 animate-pulse" />
         <div>
