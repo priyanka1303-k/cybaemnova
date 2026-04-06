@@ -129,6 +129,7 @@ const DeliveryManagement = lazy(() => import("./pages/DeliveryManagement"));
 const Documentation = lazy(() => import("./pages/Documentation"));
 const Meetings = lazy(() => import("./pages/Meetings"));
 const LeadFunnel = lazy(() => import("./pages/LeadFunnel"));
+const EmailPerformanceDashboard = lazy(() => import("./pages/EmailPerformanceDashboard"));
 
 // Eagerly loaded global components
 import ProtectedRoute from "./components/auth/ProtectedRoute";
