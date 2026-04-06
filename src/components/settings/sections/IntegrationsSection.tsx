@@ -5,7 +5,7 @@ import UnifiedEmailAccountsPanel from '@/components/email/UnifiedEmailAccountsPa
 import { CallingSettingsTab } from '@/components/settings/CallingSettingsTab';
 import LinkedInSettingsTab from '@/components/settings/LinkedInSettingsTab';
 import ExtensionSettingsTab from '@/components/settings/ExtensionSettingsTab';
-import { ApiWebhooksTab } from '@/components/settings/ApiWebhooksTab';
+import ApiWebhooksTab from '@/components/settings/ApiWebhooksTab';
 
 const IntegrationsSection: React.FC = () => (
   <div className="space-y-6">

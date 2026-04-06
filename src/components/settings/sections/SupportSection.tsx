@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { HelpCircle, MessageSquare, Activity, ExternalLink, BookOpen, Headphones } from 'lucide-react';
+import { MessageSquare, ExternalLink, BookOpen, Headphones } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const SupportSection: React.FC = () => (
