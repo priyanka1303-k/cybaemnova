@@ -90,7 +90,7 @@ const AddGRNDialog: React.FC<Props> = ({ open, onOpenChange }) => {
               id: form.purchase_order_id,
               status: newStatus,
             });
-          } catch (e) {
+          } catch {
             // Status update is best-effort
           }
 
