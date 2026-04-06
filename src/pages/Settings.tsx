@@ -30,6 +30,7 @@ import IPControlPanel from '@/components/security/IPControlPanel';
 import ComplianceReportPanel from '@/components/security/ComplianceReportPanel';
 import WelcomeEmailCard from '@/components/settings/WelcomeEmailCard';
 import AdminNotificationManager from '@/components/settings/AdminNotificationManager';
+import EmailTemplateManager from '@/components/settings/EmailTemplateManager';
 
 // Unified Users & Access Control panel (Users + Access Control + AI Access Control)
 const UsersAndAccessPanel: React.FC = () => (
@@ -226,6 +227,7 @@ const Settings = () => {
 
           <TabsContent value="email-tools">
             <div className="space-y-6">
+              <EmailTemplateManager />
               <AdminNotificationManager />
               <WelcomeEmailCard />
             </div>
