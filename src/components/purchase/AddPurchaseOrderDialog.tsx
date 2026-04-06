@@ -5,15 +5,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Plus, Trash2, FileText, ChevronRight } from 'lucide-react';
+import { Plus, Trash2, FileText, ChevronRight, Link } from 'lucide-react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { usePurchaseOrders } from '@/hooks/usePurchaseOrders';
 import { useVendors } from '@/hooks/useVendors';
+import { usePurchaseRequests } from '@/hooks/usePurchaseRequests';
 import { TEMPLATE_TYPE_LABELS, TEMPLATE_TYPE_ICONS } from '@/hooks/usePOTemplates';
 import ServicePOFields, { defaultServiceDetails } from './ServicePOFields';
 import AMCPOFields, { defaultAMCDetails } from './AMCPOFields';
 import POFreeFormEditor from './POFreeFormEditor';
 import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
 
 interface Props {
   open: boolean;
@@ -52,11 +54,13 @@ const TEMPLATE_DESCRIPTIONS: Record<TemplateType, string> = {
 const AddPurchaseOrderDialog: React.FC<Props> = ({ open, onOpenChange }) => {
   const { createOrder } = usePurchaseOrders();
   const { vendors } = useVendors();
+  const { requests } = usePurchaseRequests();
   const [vendorId, setVendorId] = useState('');
   const [templateType, setTemplateType] = useState<TemplateType>('standard');
   const [serviceDetails, setServiceDetails] = useState(defaultServiceDetails);
   const [amcDetails, setAmcDetails] = useState(defaultAMCDetails);
   const [customContent, setCustomContent] = useState('');
+  const [linkedPRId, setLinkedPRId] = useState('');
 
   const { register, handleSubmit, reset, control, watch, setValue, formState: { isSubmitting } } = useForm<FormData>({
     defaultValues: {
@@ -97,6 +101,7 @@ const AddPurchaseOrderDialog: React.FC<Props> = ({ open, onOpenChange }) => {
 
     await createOrder.mutateAsync({
       vendor_id: vendorId,
+      purchase_request_id: linkedPRId || null,
       total_amount: subtotal,
       tax_amount: taxAmount,
       discount_amount: 0,
@@ -117,7 +122,27 @@ const AddPurchaseOrderDialog: React.FC<Props> = ({ open, onOpenChange }) => {
     setServiceDetails(defaultServiceDetails);
     setAmcDetails(defaultAMCDetails);
     setCustomContent('');
+    setLinkedPRId('');
     onOpenChange(false);
+  };
+
+  // Approved PRs available for linking
+  const approvedPRs = requests.filter(r => r.status === 'approved');
+
+  const handlePRSelect = (prId: string) => {
+    setLinkedPRId(prId);
+    const pr = requests.find(r => r.id === prId);
+    if (pr) {
+      if (pr.vendor_id) setVendorId(pr.vendor_id);
+      if (pr.required_date) setValue('delivery_date', pr.required_date.split('T')[0]);
+      // Auto-populate items from PR
+      setValue('items', [{
+        name: pr.item_name,
+        description: pr.item_description || '',
+        quantity: pr.quantity,
+        unit_price: Math.round(pr.estimated_budget / pr.quantity),
+      }]);
+    }
   };
 
   return (
@@ -186,6 +211,34 @@ const AddPurchaseOrderDialog: React.FC<Props> = ({ open, onOpenChange }) => {
               <h3 className="text-sm font-semibold">Order Information</h3>
             </div>
             <div className="grid grid-cols-2 gap-3">
+              {/* Link to Purchase Request */}
+              <div className="col-span-2">
+                <Label className="text-xs font-medium flex items-center gap-1.5">
+                  <Link className="w-3 h-3" />Link to Purchase Request
+                </Label>
+                <Select value={linkedPRId} onValueChange={handlePRSelect}>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Link to an approved PR (optional)" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {approvedPRs.map(pr => (
+                      <SelectItem key={pr.id} value={pr.id}>
+                        PR-{pr.request_number} — {pr.item_name} ({pr.quantity} units)
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {linkedPRId && (
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <Badge variant="outline" className="text-[10px]">
+                      PR-{requests.find(r => r.id === linkedPRId)?.request_number} linked
+                    </Badge>
+                    <Button type="button" variant="ghost" size="sm" className="h-5 text-[10px] text-muted-foreground" onClick={() => setLinkedPRId('')}>
+                      Unlink
+                    </Button>
+                  </div>
+                )}
+              </div>
               <div className="col-span-2">
                 <Label className="text-xs font-medium">Vendor <span className="text-destructive">*</span></Label>
                 <Select value={vendorId} onValueChange={setVendorId}>

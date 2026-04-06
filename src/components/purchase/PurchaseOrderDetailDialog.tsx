@@ -17,6 +17,11 @@ import AssignedUsersSection from '@/components/shared/AssignedUsersSection';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useGoodsReceived, GRN_STATUS_LABELS } from '@/hooks/useGoodsReceived';
+import { usePurchasePayments, PAYMENT_STATUS_LABELS } from '@/hooks/usePurchasePayments';
+import { usePurchaseRequests, PR_STATUS_LABELS } from '@/hooks/usePurchaseRequests';
+import LinkedRecordsSection from './LinkedRecordsSection';
+import ProcurementLifecycleBar from './ProcurementLifecycleBar';
 
 interface PurchaseOrder {
   id: string;
@@ -43,6 +48,7 @@ interface PurchaseOrder {
   custom_content?: string | null;
   service_details?: Record<string, string> | null;
   amc_details?: Record<string, string> | null;
+  purchase_request_id?: string | null;
 }
 
 interface Props {
@@ -79,6 +85,9 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
   const { vendors } = useVendors();
   const { orgProfile } = useOrganizationProfile();
   const { toast } = useToast();
+  const { grns } = useGoodsReceived();
+  const { payments } = usePurchasePayments();
+  const { requests } = usePurchaseRequests();
   const [approvalComment] = useState('');
   const [rejectComment, setRejectComment] = useState('');
   const [showReject, setShowReject] = useState<string | null>(null);
@@ -89,6 +98,44 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
   const vendor = vendors.find(v => v.id === order.vendor_id);
   const nextStatuses = NEXT_STATUSES[order.status] || [];
   const templateType = order.template_type || 'standard';
+
+  // Linked records
+  const linkedPR = order.purchase_request_id ? requests.find(r => r.id === order.purchase_request_id) : null;
+  const linkedGRNs = grns.filter(g => g.purchase_order_id === order.id);
+  const linkedPayments = payments.filter(p => p.purchase_order_id === order.id);
+
+  const linkedRecords = [
+    ...(linkedPR ? [{
+      id: linkedPR.id,
+      type: 'purchase_request' as const,
+      label: 'Purchase Request',
+      number: `PR-${linkedPR.request_number}`,
+      status: PR_STATUS_LABELS[linkedPR.status] || linkedPR.status,
+      statusVariant: 'outline' as 'outline',
+      amount: linkedPR.estimated_budget,
+      date: linkedPR.created_at,
+    }] : []),
+    ...linkedGRNs.map(g => ({
+      id: g.id,
+      type: 'grn' as const,
+      label: 'GRN',
+      number: `GRN-${g.grn_number}`,
+      status: GRN_STATUS_LABELS[g.status] || g.status,
+      statusVariant: (g.status === 'verified' ? 'default' : 'outline') as 'default' | 'outline',
+      date: g.received_date,
+      vendor: g.vendor?.vendor_name,
+    })),
+    ...linkedPayments.map(p => ({
+      id: p.id,
+      type: 'payment' as const,
+      label: 'Payment',
+      number: `PAY-${p.payment_number}`,
+      status: PAYMENT_STATUS_LABELS[p.status] || p.status,
+      statusVariant: (p.status === 'paid' ? 'default' : 'outline') as 'default' | 'outline',
+      amount: Number(p.paid_amount),
+      date: p.created_at,
+    })),
+  ];
 
   const buildPdfData = (): POPdfData => {
     const items: POPdfItem[] = (order.items || []).map((item: any) => ({
@@ -239,11 +286,29 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
           </div>
         </div>
 
+        {/* Lifecycle Bar */}
+        <div className="px-6 pt-4">
+          <ProcurementLifecycleBar
+            purchaseRequestLinked={!!linkedPR}
+            poStatus={order.status}
+            grnCount={linkedGRNs.length}
+            paymentCount={linkedPayments.length}
+          />
+        </div>
+
         {/* Body - Tabbed Content */}
         <div className="px-6 pb-6 pt-4">
           <Tabs defaultValue="details" className="w-full">
             <TabsList className="w-full justify-start bg-muted/30 mb-4">
               <TabsTrigger value="details" className="text-xs">Details</TabsTrigger>
+              <TabsTrigger value="linked" className="text-xs">
+                Linked Records
+                {linkedRecords.length > 0 && (
+                  <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-primary/10 text-primary text-[9px] font-bold">
+                    {linkedRecords.length}
+                  </span>
+                )}
+              </TabsTrigger>
               <TabsTrigger value="approvals" className="text-xs">
                 Approvals
                 {approvals.filter(a => a.status === 'pending').length > 0 && (
@@ -381,6 +446,11 @@ const PurchaseOrderDetailDialog: React.FC<Props> = ({ open, onOpenChange, order 
                   </CardContent>
                 </Card>
               )}
+            </TabsContent>
+
+            {/* Linked Records Tab */}
+            <TabsContent value="linked" className="mt-0">
+              <LinkedRecordsSection records={linkedRecords} emptyMessage="No linked records. Link a Purchase Request, GRN, or Payment to this PO." />
             </TabsContent>
 
             {/* Approvals Tab */}
