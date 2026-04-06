@@ -188,27 +188,23 @@ export function useEmailOAuth() {
     }
   }, []);
 
-  const fetchThreads = useCallback(async (entityType: 'lead' | 'prospect' | 'client', entityId: string) => {
-    let query = supabase
+  const fetchThreads = useCallback(async (entityType: 'lead' | 'prospect' | 'client', entityId: string): Promise<EmailThread[]> => {
+    const col = entityType === 'lead' ? 'lead_id' : entityType === 'prospect' ? 'prospect_id' : 'lead_id';
+    const { data } = await supabase
       .from('email_threads')
-      .select('*')
+      .select('id, external_thread_id, subject, lead_id, prospect_id, last_message_at, message_count, is_read, snippet')
+      .eq(col, entityId)
       .order('last_message_at', { ascending: false });
-    
-    if (entityType === 'lead') query = query.eq('lead_id', entityId);
-    else if (entityType === 'prospect') query = query.eq('prospect_id', entityId);
-    else query = query.eq('client_id' as any, entityId);
-
-    const { data } = await query;
-    return (data || []) as unknown as EmailThread[];
+    return (data as any as EmailThread[]) || [];
   }, []);
 
-  const fetchMessages = useCallback(async (threadId: string) => {
+  const fetchMessages = useCallback(async (threadId: string): Promise<EmailMessage[]> => {
     const { data } = await supabase
       .from('email_messages')
-      .select('*')
+      .select('id, thread_id, direction, from_email, from_name, to_emails, cc_emails, subject, body_html, body_text, snippet, has_attachments, sent_at, is_read')
       .eq('thread_id', threadId)
       .order('sent_at', { ascending: true });
-    return (data || []) as unknown as EmailMessage[];
+    return (data as any as EmailMessage[]) || [];
   }, []);
 
   return {
