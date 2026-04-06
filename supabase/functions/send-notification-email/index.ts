@@ -241,7 +241,7 @@ Deno.serve(async (req) => {
     const subject = `🔔 ${data.title}`;
     const html = generateNotificationHtml(data, companyName, brandColor);
 
-    await sendSmtp(smtpConfig, data.user_email, subject, html);
+    await sendSmtpWithRetry(smtpConfig, data.user_email, subject, html);
 
     // Log email
     try {
