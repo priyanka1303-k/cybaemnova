@@ -4,8 +4,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTenant } from '@/contexts/TenantContext';
 import { toast } from 'sonner';
 
-type AnyRow = Record<string, unknown>;
-
 export interface EmailOAuthAccount {
   id: string;
   provider: 'google' | 'microsoft';
