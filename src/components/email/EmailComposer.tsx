@@ -88,7 +88,8 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
 
     setIsSending(true);
     try {
-      const fullBody = body.includes('Best Regards') ? body : body + '\n\n' + getSignatureText();
+      const hasSignature = body.includes('Best Regards') || body.includes('Regards,');
+      const fullBody = hasSignature ? body : body + '\n\n' + getSignatureText();
       const resolvedBody = replacePlaceholders(fullBody);
       const resolvedSubject = replacePlaceholders(subject);
 

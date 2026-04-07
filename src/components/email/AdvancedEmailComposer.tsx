@@ -245,8 +245,8 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
     if (template) {
       setSubject(replacePlaceholders(template.email_subject || ''));
       if (editor) {
-        const bodyHtml = replacePlaceholders(template.email_body || '');
-        editor.commands.setContent(bodyHtml + '<br/>' + signatureHtml);
+      const bodyHtml = replacePlaceholders(template.email_body || '');
+        editor.commands.setContent(bodyHtml);
         setTimeout(() => editor.commands.focus('end'), 50);
       }
     }
@@ -292,7 +292,9 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
 
   const getFullHtml = () => {
     const bodyHtml = editor?.getHTML() || '';
-    const bodyWithSig = bodyHtml.includes('Best Regards') ? bodyHtml : bodyHtml + '<br/>' + signatureHtml;
+    // Only append signature once — skip if user already typed/pasted one
+    const hasSignature = bodyHtml.includes('Best Regards') || bodyHtml.includes('Regards,');
+    const bodyWithSig = hasSignature ? bodyHtml : bodyHtml + '<br/>' + signatureHtml;
     const innerContent = brandingHeaderHtml || brandingFooterHtml
       ? `${brandingHeaderHtml}${bodyWithSig}${brandingFooterHtml}`
       : bodyWithSig;
@@ -562,14 +564,14 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
               <RichTextToolbar editor={editor} onInsertVariable={handleInsertVariable} />
               <EditorContent editor={editor} />
 
-              {/* Signature inline */}
-              {!editor?.getHTML()?.includes('Best Regards') && (
+              {/* Signature preview (visual only — actual signature is merged in getFullHtml) */}
+              {!editor?.getHTML()?.includes('Best Regards') && !editor?.getHTML()?.includes('Regards,') && signatureHtml && (
                 <>
                   <div className="mx-4 border-t border-dashed border-border/40" />
                   <div className="px-4 py-3 bg-muted/5">
-                    <div className="text-[10px] text-muted-foreground/50 uppercase tracking-wider font-medium mb-1">Signature</div>
+                    <div className="text-[10px] text-muted-foreground/50 uppercase tracking-wider font-medium mb-1">Signature · auto-appended on send</div>
                     <div
-                      className="text-xs text-muted-foreground leading-relaxed [&_strong]:font-semibold [&_p]:my-0.5"
+                      className="text-xs text-muted-foreground/70 leading-relaxed [&_strong]:font-semibold [&_p]:my-0.5 pointer-events-none"
                       dangerouslySetInnerHTML={{ __html: signatureHtml }}
                     />
                   </div>
