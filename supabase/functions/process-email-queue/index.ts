@@ -144,6 +144,103 @@ async function sendEmail(
   return { success: true, email_id: `demo_${Date.now()}` };
 }
 
+async function resolveSmtpConfigForQueue(supabase: any): Promise<SmtpConfig | null> {
+  // 1. Check integration_settings (tenant-level SMTP)
+  const { data: smtpSettings } = await supabase
+    .from('integration_settings')
+    .select('*')
+    .eq('integration_name', 'smtp')
+    .eq('is_enabled', true)
+    .maybeSingle();
+
+  if (smtpSettings?.smtp_host) {
+    console.log('SMTP resolved from integration_settings');
+    return {
+      host: smtpSettings.smtp_host,
+      port: smtpSettings.smtp_port || 587,
+      encryption: smtpSettings.smtp_encryption || 'tls',
+      username: smtpSettings.smtp_username || '',
+      password: smtpSettings.smtp_password_encrypted || '',
+      from_name: smtpSettings.smtp_from_name || 'CRM System',
+      from_email: smtpSettings.from_email || 'noreply@crm.com',
+    };
+  }
+
+  // 2. Check user_email_configs (default SMTP account)
+  const { data: defaultUserConfig } = await supabase
+    .from('user_email_configs')
+    .select('*')
+    .eq('config_type', 'smtp')
+    .eq('is_default', true)
+    .maybeSingle();
+
+  if (defaultUserConfig?.smtp_host) {
+    console.log('SMTP resolved from user_email_configs (default)');
+    return {
+      host: defaultUserConfig.smtp_host,
+      port: defaultUserConfig.smtp_port || 587,
+      encryption: defaultUserConfig.smtp_encryption || 'tls',
+      username: defaultUserConfig.smtp_username || '',
+      password: defaultUserConfig.smtp_password_encrypted || '',
+      from_name: defaultUserConfig.from_name || defaultUserConfig.email_address?.split('@')[0] || 'CRM System',
+      from_email: defaultUserConfig.email_address || 'noreply@crm.com',
+    };
+  }
+
+  // 3. Check any user_email_configs (first available SMTP)
+  const { data: anyUserConfig } = await supabase
+    .from('user_email_configs')
+    .select('*')
+    .eq('config_type', 'smtp')
+    .eq('is_verified', true)
+    .order('created_at', { ascending: true })
+    .limit(1)
+    .maybeSingle();
+
+  if (anyUserConfig?.smtp_host) {
+    console.log('SMTP resolved from user_email_configs (first verified)');
+    return {
+      host: anyUserConfig.smtp_host,
+      port: anyUserConfig.smtp_port || 587,
+      encryption: anyUserConfig.smtp_encryption || 'tls',
+      username: anyUserConfig.smtp_username || '',
+      password: anyUserConfig.smtp_password_encrypted || '',
+      from_name: anyUserConfig.from_name || anyUserConfig.email_address?.split('@')[0] || 'CRM System',
+      from_email: anyUserConfig.email_address || 'noreply@crm.com',
+    };
+  }
+
+  // 4. Check tenant_integrations
+  const { data: tenantIntegrations } = await supabase
+    .from('tenant_integrations')
+    .select('credentials, integration:integrations_master(auth_type, name)')
+    .eq('is_enabled', true)
+    .eq('connection_status', 'connected')
+    .order('updated_at', { ascending: false });
+
+  const smtpIntegration = (tenantIntegrations || []).find((row: any) => {
+    const integration = Array.isArray(row.integration) ? row.integration[0] : row.integration;
+    return integration?.auth_type === 'smtp' || integration?.name?.toLowerCase?.().includes('smtp');
+  }) as { credentials?: Record<string, string> } | undefined;
+
+  const creds = smtpIntegration?.credentials;
+  if (creds?.host || creds?.smtp_host) {
+    console.log('SMTP resolved from tenant_integrations');
+    return {
+      host: creds.smtp_host || creds.host,
+      port: Number(creds.smtp_port || creds.port) || 587,
+      encryption: creds.smtp_encryption || creds.encryption || 'tls',
+      username: creds.smtp_username || creds.username || '',
+      password: creds.smtp_password || creds.smtp_password_encrypted || creds.password || '',
+      from_name: creds.smtp_from_name || creds.from_name || 'CRM System',
+      from_email: creds.from_email || 'noreply@crm.com',
+    };
+  }
+
+  console.log('No SMTP config found in any source');
+  return null;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -162,23 +259,8 @@ Deno.serve(async (req) => {
     const batchSize = body.batch_size || 20;
     const emailId = body.email_id; // Optional: process specific email
 
-    // Get SMTP config from integration_settings
-    const { data: smtpSettings } = await supabase
-      .from('integration_settings')
-      .select('*')
-      .eq('integration_name', 'smtp')
-      .eq('is_enabled', true)
-      .maybeSingle();
-
-    const smtpConfig: SmtpConfig | null = smtpSettings?.smtp_host ? {
-      host: smtpSettings.smtp_host,
-      port: smtpSettings.smtp_port || 587,
-      encryption: smtpSettings.smtp_encryption || 'tls',
-      username: smtpSettings.smtp_username || '',
-      password: smtpSettings.smtp_password_encrypted || '',
-      from_name: smtpSettings.smtp_from_name || 'CRM System',
-      from_email: smtpSettings.from_email || 'noreply@crm.com',
-    } : null;
+    // Resolve SMTP config: integration_settings → user_email_configs (default) → tenant_integrations
+    const smtpConfig = await resolveSmtpConfigForQueue(supabase);
 
     console.log('SMTP Config loaded:', smtpConfig ? `${smtpConfig.host}:${smtpConfig.port}` : 'none (fallback mode)');
 
