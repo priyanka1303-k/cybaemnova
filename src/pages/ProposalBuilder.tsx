@@ -559,6 +559,16 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
               )}
             </div>
 
+            {/* Proposal Type Toggle */}
+            <div className="flex gap-2">
+              <Button type="button" variant={proposalType === 'fixed_price' ? 'default' : 'outline'} size="sm" onClick={() => handleProposalTypeChange('fixed_price')} className="flex-1">
+                Fixed Price
+              </Button>
+              <Button type="button" variant={proposalType === 'time_material' ? 'default' : 'outline'} size="sm" onClick={() => handleProposalTypeChange('time_material')} className="flex-1">
+                Time &amp; Material (T&amp;M)
+              </Button>
+            </div>
+
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="grid w-full grid-cols-6">
                 <TabsTrigger value="details">Details</TabsTrigger>
