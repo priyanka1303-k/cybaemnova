@@ -134,6 +134,21 @@ export const useFieldService = () => {
     enabled: !!tenant,
   });
 
+  // Helper: log visit history
+  const logHistory = async (visitId: string, action: string, fieldName?: string, oldValue?: string, newValue?: string) => {
+    try {
+      await supabase.from('visit_history' as any).insert({
+        visit_id: visitId,
+        user_id: user!.id,
+        tenant_id: tenant!.id,
+        action,
+        field_name: fieldName || null,
+        old_value: oldValue || null,
+        new_value: newValue || null,
+      });
+    } catch { /* non-blocking */ }
+  };
+
   const createVisit = useMutation({
     mutationFn: async (visit: Partial<FieldServiceVisit> & { engineer_ids?: string[] }) => {
       const { engineer_ids, ...visitData } = visit;
@@ -160,6 +175,9 @@ export const useFieldService = () => {
         await supabase.from('visit_engineer_assignments' as any).insert(assignments);
       }
 
+      // Log creation
+      if (data) await logHistory(data.id, 'created');
+
       return data;
     },
     onSuccess: () => {
@@ -171,11 +189,29 @@ export const useFieldService = () => {
 
   const updateVisit = useMutation({
     mutationFn: async ({ id, engineer_ids, ...updates }: Partial<FieldServiceVisit> & { id: string; engineer_ids?: string[] }) => {
+      // Fetch old record for diff
+      const oldVisit = visits.find(v => v.id === id);
+
       const { error } = await supabase
         .from('field_service_visits')
         .update({ ...updates, updated_at: new Date().toISOString() } as any)
         .eq('id', id);
       if (error) throw error;
+
+      // Log field-level changes
+      if (oldVisit) {
+        const trackFields = ['status', 'visit_date', 'scheduled_time', 'priority', 'visit_type', 'assigned_user_id', 'client_id', 'visit_title', 'problem_description', 'work_done_summary', 'issue_resolved', 'parts_used', 'issues_found', 'resolution', 'report_notes', 'client_feedback'];
+        const historyPromises: Promise<void>[] = [];
+        for (const field of trackFields) {
+          const oldVal = (oldVisit as any)[field];
+          const newVal = (updates as any)[field];
+          if (newVal !== undefined && String(newVal ?? '') !== String(oldVal ?? '')) {
+            const action = field === 'status' ? 'status_change' : 'updated';
+            historyPromises.push(logHistory(id, action, field, String(oldVal ?? ''), String(newVal ?? '')));
+          }
+        }
+        await Promise.all(historyPromises);
+      }
 
       // Update multi-engineer assignments if provided
       if (engineer_ids !== undefined) {
@@ -188,11 +224,13 @@ export const useFieldService = () => {
             tenant_id: tenant!.id,
           }));
           await supabase.from('visit_engineer_assignments' as any).insert(assignments);
+          await logHistory(id, 'engineer_assigned', 'engineers', undefined, `${engineer_ids.length} engineer(s)`);
         }
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['field-service-visits'] });
+      queryClient.invalidateQueries({ queryKey: ['visit-history'] });
       toast.success('Visit updated');
     },
     onError: (e: Error) => toast.error(e.message),

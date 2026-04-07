@@ -31,6 +31,7 @@ import {
   CalendarClock, ArrowRightLeft, ClipboardPlus, Zap, LinkIcon, Eraser
 } from 'lucide-react';
 import { SignaturePad } from '@/components/ui/signature-pad';
+import VisitCommentsHistory from '@/components/it-operations/VisitCommentsHistory';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, subMonths, isToday, isBefore } from 'date-fns';
 import { toast } from 'sonner';
 
@@ -1591,6 +1592,10 @@ const ITVisitsTab: React.FC = () => {
                     </div>
                   </div>
                 )}
+
+                {/* Comments & History */}
+                <VisitCommentsHistory visitId={showDetail.id} />
+
 
                 {(showDetail.location || showDetail.location_name) && (
                   <div className="p-2 rounded-lg bg-muted/40 text-xs">
