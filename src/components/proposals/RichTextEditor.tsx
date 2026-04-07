@@ -4,12 +4,17 @@ import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
 import TextAlign from '@tiptap/extension-text-align';
 import Placeholder from '@tiptap/extension-placeholder';
+import { Table } from '@tiptap/extension-table';
+import { TableRow } from '@tiptap/extension-table-row';
+import { TableCell } from '@tiptap/extension-table-cell';
+import { TableHeader } from '@tiptap/extension-table-header';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import {
   Bold, Italic, Underline as UnderlineIcon, Strikethrough,
   List, ListOrdered, Heading1, Heading2, Heading3,
-  AlignLeft, AlignCenter, AlignRight, Undo2, Redo2, Quote, Minus
+  AlignLeft, AlignCenter, AlignRight, Undo2, Redo2, Quote, Minus,
+  Table as TableIcon
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -57,6 +62,10 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       Underline,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Placeholder.configure({ placeholder }),
+      Table.configure({ resizable: true }),
+      TableRow,
+      TableCell,
+      TableHeader,
     ],
     content,
     onUpdate: ({ editor }) => {
@@ -118,6 +127,12 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
         <Separator orientation="vertical" className="h-5 mx-1" />
 
+        <ToolbarButton onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} title="Insert Table">
+          <TableIcon className="h-3.5 w-3.5" />
+        </ToolbarButton>
+
+        <Separator orientation="vertical" className="h-5 mx-1" />
+
         <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('left').run()} isActive={editor.isActive({ textAlign: 'left' })} title="Align Left">
           <AlignLeft className="h-3.5 w-3.5" />
         </ToolbarButton>
@@ -139,7 +154,10 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       </div>
 
       {/* Editor Content */}
-      <EditorContent editor={editor} />
+      <EditorContent
+        editor={editor}
+        className="[&_.ProseMirror_table]:border-collapse [&_.ProseMirror_table]:w-full [&_.ProseMirror_td]:border [&_.ProseMirror_td]:border-border [&_.ProseMirror_td]:p-2 [&_.ProseMirror_th]:border [&_.ProseMirror_th]:border-border [&_.ProseMirror_th]:p-2 [&_.ProseMirror_th]:bg-muted/50 [&_.ProseMirror_th]:font-semibold"
+      />
     </div>
   );
 };
