@@ -585,10 +585,10 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
             )}
 
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className="grid w-full grid-cols-6">
+              <TabsList className={`grid w-full ${isBlank ? 'grid-cols-5' : 'grid-cols-6'}`}>
                 <TabsTrigger value="details">Details</TabsTrigger>
                 <TabsTrigger value="content">Content</TabsTrigger>
-                <TabsTrigger value="pricing">Pricing</TabsTrigger>
+                {!isBlank && <TabsTrigger value="pricing">Pricing</TabsTrigger>}
                 <TabsTrigger value="approval">Approval</TabsTrigger>
                 <TabsTrigger value="esign">E-Sign</TabsTrigger>
                 <TabsTrigger value="audit">Audit</TabsTrigger>
