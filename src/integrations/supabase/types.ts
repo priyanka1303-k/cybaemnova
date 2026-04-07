@@ -23900,6 +23900,8 @@ export type Database = {
           about_company: string | null
           approved_at: string | null
           approved_by: string | null
+          assumptions: string | null
+          billing_type: string | null
           client_country: string | null
           client_id: string | null
           client_industry: string | null
@@ -23917,12 +23919,15 @@ export type Database = {
           deliverables: string | null
           delivery_timeline: string | null
           discount_amount: number | null
+          engagement_notes: string | null
           executive_summary: string | null
           id: string
           installation_scope: string | null
           lead_id: string | null
           line_items: Json | null
+          payment_frequency: string | null
           proposal_number: string
+          proposal_type: string
           quotation_id: string | null
           scope_of_services: string | null
           sent_at: string | null
@@ -23935,6 +23940,7 @@ export type Database = {
           tenant_id: string | null
           terms_and_next_steps: string | null
           timeline: string | null
+          tm_resources: Json | null
           total_amount: number | null
           updated_at: string | null
           use_company_branding: boolean | null
@@ -23946,6 +23952,8 @@ export type Database = {
           about_company?: string | null
           approved_at?: string | null
           approved_by?: string | null
+          assumptions?: string | null
+          billing_type?: string | null
           client_country?: string | null
           client_id?: string | null
           client_industry?: string | null
@@ -23963,12 +23971,15 @@ export type Database = {
           deliverables?: string | null
           delivery_timeline?: string | null
           discount_amount?: number | null
+          engagement_notes?: string | null
           executive_summary?: string | null
           id?: string
           installation_scope?: string | null
           lead_id?: string | null
           line_items?: Json | null
+          payment_frequency?: string | null
           proposal_number: string
+          proposal_type?: string
           quotation_id?: string | null
           scope_of_services?: string | null
           sent_at?: string | null
@@ -23981,6 +23992,7 @@ export type Database = {
           tenant_id?: string | null
           terms_and_next_steps?: string | null
           timeline?: string | null
+          tm_resources?: Json | null
           total_amount?: number | null
           updated_at?: string | null
           use_company_branding?: boolean | null
@@ -23992,6 +24004,8 @@ export type Database = {
           about_company?: string | null
           approved_at?: string | null
           approved_by?: string | null
+          assumptions?: string | null
+          billing_type?: string | null
           client_country?: string | null
           client_id?: string | null
           client_industry?: string | null
@@ -24009,12 +24023,15 @@ export type Database = {
           deliverables?: string | null
           delivery_timeline?: string | null
           discount_amount?: number | null
+          engagement_notes?: string | null
           executive_summary?: string | null
           id?: string
           installation_scope?: string | null
           lead_id?: string | null
           line_items?: Json | null
+          payment_frequency?: string | null
           proposal_number?: string
+          proposal_type?: string
           quotation_id?: string | null
           scope_of_services?: string | null
           sent_at?: string | null
@@ -24027,6 +24044,7 @@ export type Database = {
           tenant_id?: string | null
           terms_and_next_steps?: string | null
           timeline?: string | null
+          tm_resources?: Json | null
           total_amount?: number | null
           updated_at?: string | null
           use_company_branding?: boolean | null
