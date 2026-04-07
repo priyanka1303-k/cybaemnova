@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FileText, PenLine, Palette, Bell, Mail, Globe, Server, Activity } from 'lucide-react';
+import { FileText, PenLine, Palette, Bell, Mail, Globe, Server, Activity, IdCard } from 'lucide-react';
 import EmailTemplateManager from '@/components/settings/EmailTemplateManager';
 import EmailSignatureDesigner from '@/components/email/EmailSignatureDesigner';
 import EmailBrandingSettings from '@/components/email/EmailBrandingSettings';
@@ -9,6 +9,7 @@ import WelcomeEmailCard from '@/components/settings/WelcomeEmailCard';
 import DomainAuthenticationSetup from '@/components/settings/DomainAuthenticationSetup';
 import UnifiedEmailAccountsPanel from '@/components/email/UnifiedEmailAccountsPanel';
 import DomainHealthDashboard from '@/components/settings/DomainHealthDashboard';
+import DomainEmailIdentityManager from '@/components/email/DomainEmailIdentityManager';
 
 const EmailNotificationsSection: React.FC = () => (
   <div className="space-y-6">
@@ -20,6 +21,7 @@ const EmailNotificationsSection: React.FC = () => (
       <div className="overflow-x-auto -mx-1 px-1 pb-1">
         <TabsList className="bg-muted/50 border inline-flex min-w-max">
           <TabsTrigger value="accounts" className="gap-2 text-xs"><Server className="h-3.5 w-3.5" />Accounts</TabsTrigger>
+          <TabsTrigger value="identities" className="gap-2 text-xs"><IdCard className="h-3.5 w-3.5" />Identities</TabsTrigger>
           <TabsTrigger value="templates" className="gap-2 text-xs"><FileText className="h-3.5 w-3.5" />Templates</TabsTrigger>
           <TabsTrigger value="signature" className="gap-2 text-xs"><PenLine className="h-3.5 w-3.5" />Signature</TabsTrigger>
           <TabsTrigger value="branding" className="gap-2 text-xs"><Palette className="h-3.5 w-3.5" />Branding</TabsTrigger>
@@ -30,6 +32,7 @@ const EmailNotificationsSection: React.FC = () => (
         </TabsList>
       </div>
       <TabsContent value="accounts"><UnifiedEmailAccountsPanel /></TabsContent>
+      <TabsContent value="identities"><DomainEmailIdentityManager /></TabsContent>
       <TabsContent value="templates"><EmailTemplateManager /></TabsContent>
       <TabsContent value="signature"><EmailSignatureDesigner /></TabsContent>
       <TabsContent value="branding"><EmailBrandingSettings /></TabsContent>
