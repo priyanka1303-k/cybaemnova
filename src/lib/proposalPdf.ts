@@ -349,24 +349,26 @@ export const generateProposalHtml = (data: ProposalPdfData): string => {
     .section-content table {
       width: 100%;
       border-collapse: collapse;
-      margin: 10px 0;
-      font-size: 12px;
+      margin: 6px 0;
+      font-size: 11px;
     }
     .section-content table th,
     .section-content table td {
       border: 1px solid #e2e8f0;
-      padding: 6px 10px;
+      padding: 3px 6px;
       text-align: left;
-      line-height: 1.4;
+      line-height: 1.3;
       word-wrap: break-word;
+      vertical-align: top;
     }
     .section-content table th {
       background: #f1f5f9;
       font-weight: 600;
-      font-size: 11px;
+      font-size: 10px;
       text-transform: uppercase;
       letter-spacing: 0.3px;
       color: #475569;
+      padding: 4px 6px;
     }
     .section-content table tr:nth-child(even) td {
       background: #fafbfc;
