@@ -11,6 +11,7 @@ import { Loader2, FileText, Sparkles, Download, Send, Eye } from 'lucide-react';
 import RichTextEditor from '@/components/proposals/RichTextEditor';
 import { useProposals, useProposalTemplates, CreateProposalData, type ProposalLineItem } from '@/hooks/useProposals';
 import { HardwareLineItemsEditor, calculateLineItemTotals } from '@/components/proposals/HardwareLineItemsEditor';
+import TMResourceEditor, { type TMResource, calculateTMTotals } from '@/components/proposals/TMResourceEditor';
 import { useAIRouter } from '@/hooks/useAIRouter';
 import { CURRENCY_OPTIONS } from '@/types/crm';
 import { formatCurrency } from '@/lib/formatters';
