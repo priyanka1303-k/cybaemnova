@@ -97,7 +97,7 @@ export const generateServiceReportHtml = (data: ServiceReportData): string => {
 <div class="section">
   <div class="section-title">Engineer Details</div>
   <div class="grid">
-    <div class="field"><span class="field-label">Engineer:</span><span class="field-value">${esc(v.engineer_name) || '—'}</span></div>
+    <div class="field"><span class="field-label">Engineer(s):</span><span class="field-value">${esc(v.engineer_name) || '—'}</span></div>
     <div class="field"><span class="field-label">Assigned By:</span><span class="field-value">${esc(v.assigned_by_name) || '—'}</span></div>
     <div class="field"><span class="field-label">Check-In:</span><span class="field-value">${checkIn}</span></div>
     <div class="field"><span class="field-label">Check-Out:</span><span class="field-value">${checkOut}</span></div>
