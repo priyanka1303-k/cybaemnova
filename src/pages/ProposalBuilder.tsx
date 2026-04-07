@@ -151,6 +151,11 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
   const [discountAmount, setDiscountAmount] = useState(content.discount_amount || 0);
   const [activeTab, setActiveTab] = useState('details');
   const [showPreview, setShowPreview] = useState(false);
+  const [proposalType, setProposalType] = useState<'fixed_price' | 'time_material'>(content.proposal_type || 'fixed_price');
+  const [tmResources, setTmResources] = useState<TMResource[]>(content.tm_resources || []);
+  const [billingType, setBillingType] = useState(content.billing_type || 'hourly');
+  const [paymentFrequency, setPaymentFrequency] = useState(content.payment_frequency || 'monthly');
+  const isTM = proposalType === 'time_material';
 
   useEffect(() => {
     if (mode === 'create') {
