@@ -1,14 +1,13 @@
 import React, { useState, useCallback } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Mail, Loader2, Send, Paperclip, X, FileText, Upload,
   RotateCcw, Eye, EyeOff, Bold, Italic, Underline as UnderlineIcon,
@@ -50,9 +49,7 @@ interface Attachment {
   size: number;
 }
 
-/* ────────────────────────────────────────────────────── */
-/*  Toolbar                                              */
-/* ────────────────────────────────────────────────────── */
+/* ── Toolbar Button ── */
 const ToolbarButton: React.FC<{
   active?: boolean;
   onClick: () => void;
@@ -81,11 +78,12 @@ const ToolbarButton: React.FC<{
   </TooltipProvider>
 );
 
+/* ── Rich Text Toolbar ── */
 const RichTextToolbar: React.FC<{ editor: any; onInsertVariable: (key: string) => void }> = ({ editor, onInsertVariable }) => {
   if (!editor) return null;
 
   return (
-    <div className="flex items-center gap-0.5 px-2 py-1.5 border-b border-border/60 bg-muted/20">
+    <div className="flex items-center gap-0.5 px-3 py-1.5 border-b border-border/40 bg-muted/10">
       <ToolbarButton active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} tooltip="Bold (Ctrl+B)">
         <Bold className="w-3.5 h-3.5" />
       </ToolbarButton>
@@ -96,7 +94,7 @@ const RichTextToolbar: React.FC<{ editor: any; onInsertVariable: (key: string) =
         <UnderlineIcon className="w-3.5 h-3.5" />
       </ToolbarButton>
 
-      <div className="w-px h-5 bg-border mx-1" />
+      <div className="w-px h-5 bg-border/50 mx-1" />
 
       <ToolbarButton active={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()} tooltip="Bullet List">
         <List className="w-3.5 h-3.5" />
@@ -105,7 +103,7 @@ const RichTextToolbar: React.FC<{ editor: any; onInsertVariable: (key: string) =
         <ListOrdered className="w-3.5 h-3.5" />
       </ToolbarButton>
 
-      <div className="w-px h-5 bg-border mx-1" />
+      <div className="w-px h-5 bg-border/50 mx-1" />
 
       <ToolbarButton active={editor.isActive({ textAlign: 'left' })} onClick={() => editor.chain().focus().setTextAlign('left').run()} tooltip="Align Left">
         <AlignLeft className="w-3.5 h-3.5" />
@@ -117,9 +115,8 @@ const RichTextToolbar: React.FC<{ editor: any; onInsertVariable: (key: string) =
         <AlignRight className="w-3.5 h-3.5" />
       </ToolbarButton>
 
-      <div className="w-px h-5 bg-border mx-1" />
+      <div className="w-px h-5 bg-border/50 mx-1" />
 
-      {/* Insert Variable Dropdown */}
       <Popover>
         <PopoverTrigger asChild>
           <button
@@ -127,7 +124,7 @@ const RichTextToolbar: React.FC<{ editor: any; onInsertVariable: (key: string) =
             className="h-7 px-2 flex items-center gap-1 rounded text-[10px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           >
             <Variable className="w-3.5 h-3.5" />
-            Insert Variable
+            Variables
           </button>
         </PopoverTrigger>
         <PopoverContent className="w-56 p-1" align="start">
@@ -157,9 +154,7 @@ const RichTextToolbar: React.FC<{ editor: any; onInsertVariable: (key: string) =
   );
 };
 
-/* ────────────────────────────────────────────────────── */
-/*  Main Composer                                        */
-/* ────────────────────────────────────────────────────── */
+/* ── Main Composer ── */
 const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
   open,
   onOpenChange,
@@ -173,6 +168,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
 }) => {
   const [to, setTo] = useState(defaultTo);
   const [cc, setCc] = useState('sales@cybaemtech.com');
+  const [showCc, setShowCc] = useState(true);
   const [subject, setSubject] = useState(defaultSubject);
   const [selectedTemplate, setSelectedTemplate] = useState<string>('');
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -192,6 +188,13 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
   });
 
   const senderEmail = selectedAccount?.email || user?.email || '';
+  const senderName = selectedAccount?.displayName || variables.user_name || 'User';
+  const senderInitials = senderName
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
   React.useEffect(() => {
     if (defaultAccount && !selectedAccountId) {
@@ -205,13 +208,13 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
       StarterKit,
       Underline,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      Placeholder.configure({ placeholder: 'Start writing your email...' }),
+      Placeholder.configure({ placeholder: 'Write your email here…' }),
     ],
     content: '',
     autofocus: 'end',
     editorProps: {
       attributes: {
-        class: 'prose prose-sm max-w-none min-h-[200px] px-4 py-3 focus:outline-none text-sm leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1.5',
+        class: 'prose prose-sm max-w-none min-h-[300px] px-4 py-4 focus:outline-none text-sm leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1.5',
       },
     },
   });
@@ -290,7 +293,6 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
   const getFullHtml = () => {
     const bodyHtml = editor?.getHTML() || '';
     const bodyWithSig = bodyHtml.includes('Best Regards') ? bodyHtml : bodyHtml + '<br/>' + signatureHtml;
-    // Wrap with branding header/footer if available
     const innerContent = brandingHeaderHtml || brandingFooterHtml
       ? `${brandingHeaderHtml}${bodyWithSig}${brandingFooterHtml}`
       : bodyWithSig;
@@ -308,7 +310,6 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
       const htmlContent = replacePlaceholders(getFullHtml());
       const ccList = cc.split(',').map(e => e.trim()).filter(Boolean);
 
-      // Resolve the correct config ID: use selected account's raw ID if it's SMTP, otherwise fall back to default
       const resolvedConfigId = selectedAccount?.type === 'smtp'
         ? (selectedAccount.raw as any)?.id
         : userEmailConfig?.id;
@@ -365,6 +366,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
       setTo(defaultTo);
       setSubject(defaultSubject);
       setCc('sales@cybaemtech.com');
+      setShowCc(true);
       setSelectedTemplate('');
       setAttachments([]);
       setShowPreview(false);
@@ -374,31 +376,41 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[680px] max-h-[92vh] h-[92vh] flex flex-col p-0 gap-0 overflow-hidden">
+      <DialogContent className="max-w-[720px] max-h-[92vh] h-[92vh] flex flex-col p-0 gap-0 overflow-hidden rounded-xl">
         {/* ── Header ── */}
-        <DialogHeader className="px-5 py-3 border-b border-border/60 bg-muted/20 flex-shrink-0">
-          <div className="flex items-center justify-between">
-            <DialogTitle className="flex items-center gap-2 text-sm font-semibold">
-              <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Mail className="w-3.5 h-3.5 text-primary" />
-              </div>
-              Compose Email
-            </DialogTitle>
+        <div className="flex items-center justify-between px-5 py-3 border-b border-border/50 bg-muted/20 flex-shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Mail className="w-4 h-4 text-primary" />
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-foreground">Compose Email</h2>
+              <p className="text-[10px] text-muted-foreground">
+                {entityName ? `To ${entityName}` : 'New message'}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
             {selectedTemplate && (
               <Badge variant="secondary" className="text-[10px] h-5 gap-1 font-normal">
                 Template applied
               </Badge>
             )}
           </div>
-        </DialogHeader>
+        </div>
 
-        {/* ── Body ── */}
-        <ScrollArea className="flex-1 min-h-0 overflow-auto">
-          <div className="px-5 py-4 space-y-3">
-            {/* From */}
-            <div className="flex items-center gap-3">
-              <Label className="text-[11px] font-medium text-muted-foreground w-14 text-right shrink-0">From</Label>
-              <div className="flex-1">
+        {/* ── Fields (Gmail-style inline rows) ── */}
+        <div className="divide-y divide-border/30 flex-shrink-0">
+          {/* From */}
+          <div className="flex items-center gap-3 px-5 py-2.5">
+            <span className="text-[11px] font-medium text-muted-foreground w-16 shrink-0 text-right">From</span>
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <Avatar className="h-6 w-6 shrink-0">
+                <AvatarFallback className="text-[9px] bg-primary/10 text-primary font-semibold">
+                  {senderInitials}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1 min-w-0">
                 <FromEmailSelector
                   value={selectedAccountId}
                   onChange={(id, acct) => {
@@ -408,194 +420,202 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
                 />
               </div>
             </div>
+          </div>
 
-            {/* To */}
-            <div className="flex items-center gap-3">
-              <Label className="text-[11px] font-medium w-14 text-right shrink-0">To <span className="text-destructive">*</span></Label>
-              <Input
-                type="email"
-                value={to}
-                onChange={(e) => setTo(e.target.value)}
-                placeholder="recipient@example.com"
-                className="flex-1 h-8 text-xs"
-              />
-            </div>
+          {/* To */}
+          <div className="flex items-center gap-3 px-5 py-2.5">
+            <span className="text-[11px] font-medium text-muted-foreground w-16 shrink-0 text-right">
+              To <span className="text-destructive">*</span>
+            </span>
+            <Input
+              type="email"
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+              placeholder="recipient@example.com"
+              className="flex-1 h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-0 bg-transparent"
+            />
+            {!showCc && (
+              <button
+                type="button"
+                onClick={() => setShowCc(true)}
+                className="text-[10px] text-muted-foreground hover:text-foreground transition-colors shrink-0 font-medium"
+              >
+                CC
+              </button>
+            )}
+          </div>
 
-            {/* CC */}
-            <div className="flex items-center gap-3">
-              <Label className="text-[11px] font-medium text-muted-foreground w-14 text-right shrink-0">CC</Label>
+          {/* CC */}
+          {showCc && (
+            <div className="flex items-center gap-3 px-5 py-2.5">
+              <span className="text-[11px] font-medium text-muted-foreground w-16 shrink-0 text-right">CC</span>
               <Input
                 value={cc}
                 onChange={(e) => setCc(e.target.value)}
                 placeholder="cc@example.com"
-                className="flex-1 h-8 text-xs"
+                className="flex-1 h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-0 bg-transparent"
               />
+              <button
+                type="button"
+                onClick={() => { setShowCc(false); setCc(''); }}
+                className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
+          )}
 
-            <Separator className="my-1" />
+          {/* Template + Layout + Preview row */}
+          <div className="flex items-center gap-3 px-5 py-2.5">
+            <span className="text-[11px] font-medium text-muted-foreground w-16 shrink-0 text-right">Template</span>
+            <div className="flex items-center gap-2 flex-1 min-w-0 flex-wrap">
+              <Select value={selectedTemplate} onValueChange={handleTemplateSelect}>
+                <SelectTrigger className="h-7 text-[11px] w-[180px] shrink-0">
+                  <SelectValue placeholder="Choose template…" />
+                </SelectTrigger>
+                <SelectContent className="max-h-[240px]">
+                  {templates.map((t: any) => (
+                    <SelectItem key={t.id} value={t.id} className="text-xs">
+                      {t.template_name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {selectedTemplate && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  className="h-7 text-[10px] gap-1 px-2 text-muted-foreground hover:text-foreground"
+                  onClick={handleResetTemplate}
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Reset
+                </Button>
+              )}
 
-            {/* Template + Layout + Actions */}
-            <div className="flex items-center gap-3">
-              <Label className="text-[11px] font-medium w-14 text-right shrink-0">Template</Label>
-              <div className="flex-1 flex gap-1.5">
-                <Select value={selectedTemplate} onValueChange={handleTemplateSelect}>
-                  <SelectTrigger className="h-8 text-xs flex-1">
-                    <SelectValue placeholder="Choose template..." />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-[240px]">
-                    {templates.map((t: any) => (
-                      <SelectItem key={t.id} value={t.id} className="text-xs">
-                        {t.template_name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {selectedTemplate && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 text-[11px] gap-1 px-2 shrink-0 text-muted-foreground hover:text-foreground"
-                    onClick={handleResetTemplate}
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    Reset
-                  </Button>
-                )}
+              <div className="w-px h-5 bg-border/50 mx-1 hidden sm:block" />
+
+              <div className="flex items-center gap-1.5">
+                <Layout className="w-3 h-3 text-muted-foreground" />
+                <EmailLayoutDropdown value={emailLayout} onChange={setEmailLayout} className="w-[130px]" />
+              </div>
+
+              <div className="ml-auto flex items-center gap-1.5">
+                {showPreview && <PreviewModeToggle value={previewMode} onChange={setPreviewMode} />}
+                <Button
+                  type="button"
+                  variant={showPreview ? 'default' : 'outline'}
+                  size="xs"
+                  className="h-7 text-[10px] gap-1 px-2.5"
+                  onClick={() => setShowPreview(!showPreview)}
+                >
+                  {showPreview ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                  {showPreview ? 'Edit' : 'Preview'}
+                </Button>
               </div>
             </div>
+          </div>
 
-            {/* Layout + Preview Controls */}
-            <div className="flex items-center gap-3">
-              <Label className="text-[11px] font-medium w-14 text-right shrink-0 flex items-center gap-1">
-                <Layout className="w-3 h-3" /> Layout
-              </Label>
-              <div className="flex-1 flex items-center gap-2">
-                <EmailLayoutDropdown value={emailLayout} onChange={setEmailLayout} className="w-[160px]" />
-                <div className="flex items-center gap-1.5 ml-auto">
-                  {showPreview && <PreviewModeToggle value={previewMode} onChange={setPreviewMode} />}
-                  <Button
-                    type="button"
-                    variant={showPreview ? 'default' : 'outline'}
-                    size="sm"
-                    className="h-8 text-[11px] gap-1 px-2.5 shrink-0"
-                    onClick={() => setShowPreview(!showPreview)}
-                  >
-                    {showPreview ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                    {showPreview ? 'Edit' : 'Preview'}
-                  </Button>
-                </div>
+          {/* Subject */}
+          <div className="flex items-center gap-3 px-5 py-2.5">
+            <span className="text-[11px] font-medium text-muted-foreground w-16 shrink-0 text-right">
+              Subject <span className="text-destructive">*</span>
+            </span>
+            <Input
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="Email subject"
+              className="flex-1 h-8 text-xs font-medium border-0 shadow-none focus-visible:ring-0 px-0 bg-transparent"
+            />
+          </div>
+        </div>
+
+        {/* ── Editor / Preview ── */}
+        <ScrollArea className="flex-1 min-h-0 overflow-auto">
+          {showPreview ? (
+            <div className="m-4 rounded-lg border border-border/50 overflow-hidden">
+              <div className="px-3 py-1.5 border-b bg-muted/20 flex items-center gap-1.5">
+                <Eye className="w-3 h-3 text-primary" />
+                <span className="text-[10px] font-medium text-muted-foreground">
+                  Preview · {previewMode === 'mobile' ? 'Mobile (375px)' : 'Desktop'} · {emailLayout.charAt(0).toUpperCase() + emailLayout.slice(1)}
+                </span>
               </div>
-            </div>
-
-            {/* Subject */}
-            <div className="flex items-center gap-3">
-              <Label className="text-[11px] font-medium w-14 text-right shrink-0">Subject <span className="text-destructive">*</span></Label>
-              <Input
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                placeholder="Email subject"
-                className="flex-1 h-8 text-xs font-medium"
-              />
-            </div>
-
-            <Separator className="my-1" />
-
-            {/* ── Message Editor / Preview ── */}
-            {showPreview ? (
-              <div className="rounded-lg border border-border/60 bg-card overflow-hidden">
-                <div className="px-3 py-1.5 border-b bg-muted/30 flex items-center gap-1.5">
-                  <Eye className="w-3 h-3 text-primary" />
-                  <span className="text-[10px] font-medium text-muted-foreground">
-                    Email Preview · {previewMode === 'mobile' ? 'Mobile (375px)' : 'Desktop'} · {emailLayout.charAt(0).toUpperCase() + emailLayout.slice(1)} layout
-                  </span>
-                </div>
+              <div className="overflow-x-auto bg-muted/10 flex justify-center p-4">
                 <div
-                  className="overflow-x-auto bg-muted/20 flex justify-center py-4"
+                  style={{
+                    width: previewMode === 'mobile' ? '375px' : '100%',
+                    maxWidth: previewMode === 'mobile' ? '375px' : undefined,
+                    transition: 'width 0.3s ease',
+                  }}
+                  className="bg-background border border-border/30 rounded-lg shadow-sm"
                 >
                   <div
-                    style={{
-                      width: previewMode === 'mobile' ? '375px' : '100%',
-                      maxWidth: previewMode === 'mobile' ? '375px' : undefined,
-                      transition: 'width 0.3s ease',
-                    }}
-                    className="bg-background border rounded shadow-sm"
-                  >
-                    <div
-                      className="prose prose-sm max-w-none text-sm leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2 [&_strong]:font-semibold"
-                      dangerouslySetInnerHTML={{ __html: replacePlaceholders(getFullHtml()) }}
-                    />
-                  </div>
+                    className="prose prose-sm max-w-none text-sm leading-relaxed p-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2 [&_strong]:font-semibold"
+                    dangerouslySetInnerHTML={{ __html: replacePlaceholders(getFullHtml()) }}
+                  />
                 </div>
               </div>
-            ) : (
-              <div className="rounded-lg border border-border/60 overflow-hidden bg-card focus-within:ring-1 focus-within:ring-primary/30 transition-shadow">
-                <RichTextToolbar editor={editor} onInsertVariable={handleInsertVariable} />
-                <EditorContent editor={editor} />
+            </div>
+          ) : (
+            <div className="mx-4 mt-3 mb-2 rounded-lg border border-border/50 overflow-hidden bg-card focus-within:ring-1 focus-within:ring-primary/20 transition-shadow">
+              <RichTextToolbar editor={editor} onInsertVariable={handleInsertVariable} />
+              <EditorContent editor={editor} />
 
-                {/* Signature preview below editor */}
-                {!editor?.getHTML()?.includes('Best Regards') && (
-                  <>
-                    <div className="border-t border-dashed border-border/40" />
-                    <div className="px-4 py-3 bg-muted/10">
-                      <div className="text-[10px] text-muted-foreground/60 uppercase tracking-wider font-medium mb-1">Signature</div>
-                      <div
-                        className="text-xs text-muted-foreground leading-relaxed [&_strong]:font-semibold [&_p]:my-0.5"
-                        dangerouslySetInnerHTML={{ __html: signatureHtml }}
-                      />
-                    </div>
-                  </>
-                )}
+              {/* Signature inline */}
+              {!editor?.getHTML()?.includes('Best Regards') && (
+                <>
+                  <div className="mx-4 border-t border-dashed border-border/40" />
+                  <div className="px-4 py-3 bg-muted/5">
+                    <div className="text-[10px] text-muted-foreground/50 uppercase tracking-wider font-medium mb-1">Signature</div>
+                    <div
+                      className="text-xs text-muted-foreground leading-relaxed [&_strong]:font-semibold [&_p]:my-0.5"
+                      dangerouslySetInnerHTML={{ __html: signatureHtml }}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* ── Attachments ── */}
+          <div className="mx-4 mb-3 mt-2 space-y-2">
+            {attachments.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {attachments.map((att) => (
+                  <div
+                    key={att.id}
+                    className="flex items-center gap-1.5 pl-2.5 pr-1 py-1.5 rounded-lg border border-border/50 bg-muted/20 group"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                    <span className="text-[11px] font-medium truncate max-w-[140px]">{att.filename}</span>
+                    <span className="text-[9px] text-muted-foreground">{formatFileSize(att.size)}</span>
+                    <button
+                      type="button"
+                      className="ml-0.5 p-0.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                      onClick={() => removeAttachment(att.id)}
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
               </div>
             )}
 
-            {/* ── Attachments ── */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-1.5">
-                <Paperclip className="w-3 h-3 text-muted-foreground" />
-                <span className="text-[11px] font-medium">Attachments</span>
-                {attachments.length > 0 && (
-                  <Badge variant="secondary" className="text-[9px] h-4 px-1">
-                    {attachments.length}
-                  </Badge>
-                )}
-              </div>
-
-              {attachments.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {attachments.map((att) => (
-                    <div
-                      key={att.id}
-                      className="flex items-center gap-1.5 pl-2 pr-1 py-1 rounded-md border bg-muted/30 group"
-                    >
-                      <FileText className="w-3 h-3 text-muted-foreground shrink-0" />
-                      <span className="text-[11px] font-medium truncate max-w-[120px]">{att.filename}</span>
-                      <span className="text-[9px] text-muted-foreground">{formatFileSize(att.size)}</span>
-                      <button
-                        type="button"
-                        className="ml-0.5 p-0.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
-                        onClick={() => removeAttachment(att.id)}
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <label className="flex items-center gap-2 px-3 py-2 border border-dashed border-border/60 rounded-lg cursor-pointer hover:bg-muted/40 hover:border-primary/30 transition-all">
-                <Upload className="w-3.5 h-3.5 text-muted-foreground" />
-                <span className="text-[11px] text-muted-foreground">Click to attach files (max 5MB each)</span>
-                <input type="file" multiple className="hidden" onChange={handleFileUpload} />
-              </label>
-            </div>
+            <label className="flex items-center gap-2 px-3 py-2.5 border border-dashed border-border/50 rounded-lg cursor-pointer hover:bg-muted/30 hover:border-primary/30 transition-all">
+              <Upload className="w-3.5 h-3.5 text-muted-foreground" />
+              <span className="text-[11px] text-muted-foreground">
+                {attachments.length > 0 ? 'Attach more files' : 'Click to attach files'} (max 5MB each)
+              </span>
+              <input type="file" multiple className="hidden" onChange={handleFileUpload} />
+            </label>
           </div>
         </ScrollArea>
 
         {/* ── Footer ── */}
-        <div className="flex items-center justify-between px-5 py-3 border-t border-border/60 bg-muted/10 flex-shrink-0">
-          <p className="text-[10px] text-muted-foreground">
-            Sending as <span className="font-medium">{variables.user_email}</span>
+        <div className="flex items-center justify-between px-5 py-3 border-t border-border/50 bg-muted/10 flex-shrink-0">
+          <p className="text-[10px] text-muted-foreground truncate max-w-[240px]">
+            Sending as <span className="font-medium">{selectedAccount?.email || variables.user_email}</span>
           </p>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={() => onOpenChange(false)} className="text-xs h-8 px-3">
@@ -605,12 +625,12 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
               size="sm"
               onClick={handleSend}
               disabled={isSending || !to || !subject}
-              className="gap-1.5 text-xs h-8 px-4 bg-primary hover:bg-primary/90"
+              className="gap-1.5 text-xs h-8 px-5"
             >
               {isSending ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  Sending...
+                  Sending…
                 </>
               ) : (
                 <>
