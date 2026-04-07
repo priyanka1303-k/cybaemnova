@@ -11776,23 +11776,27 @@ export type Database = {
           created_at: string
           created_by: string | null
           customer_signature: boolean | null
+          customer_signature_url: string | null
           deal_id: string | null
           distance_km: number | null
           expected_duration: string | null
           id: string
           instructions: string | null
           issue_resolved: boolean | null
+          issues_found: string | null
           lead_id: string | null
           location: string | null
           parts_used: string | null
           priority: string | null
           problem_description: string | null
           report_notes: string | null
+          resolution: string | null
           scheduled_time: string | null
           status: string
           tenant_id: string
           updated_at: string
           visit_date: string
+          visit_images: Json | null
           visit_title: string | null
           visit_type: string | null
           work_done_summary: string | null
@@ -11815,23 +11819,27 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           customer_signature?: boolean | null
+          customer_signature_url?: string | null
           deal_id?: string | null
           distance_km?: number | null
           expected_duration?: string | null
           id?: string
           instructions?: string | null
           issue_resolved?: boolean | null
+          issues_found?: string | null
           lead_id?: string | null
           location?: string | null
           parts_used?: string | null
           priority?: string | null
           problem_description?: string | null
           report_notes?: string | null
+          resolution?: string | null
           scheduled_time?: string | null
           status?: string
           tenant_id: string
           updated_at?: string
           visit_date: string
+          visit_images?: Json | null
           visit_title?: string | null
           visit_type?: string | null
           work_done_summary?: string | null
@@ -11854,23 +11862,27 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           customer_signature?: boolean | null
+          customer_signature_url?: string | null
           deal_id?: string | null
           distance_km?: number | null
           expected_duration?: string | null
           id?: string
           instructions?: string | null
           issue_resolved?: boolean | null
+          issues_found?: string | null
           lead_id?: string | null
           location?: string | null
           parts_used?: string | null
           priority?: string | null
           problem_description?: string | null
           report_notes?: string | null
+          resolution?: string | null
           scheduled_time?: string | null
           status?: string
           tenant_id?: string
           updated_at?: string
           visit_date?: string
+          visit_images?: Json | null
           visit_title?: string | null
           visit_type?: string | null
           work_done_summary?: string | null
