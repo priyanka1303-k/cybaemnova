@@ -29391,6 +29391,62 @@ export type Database = {
           },
         ]
       }
+      visit_comments: {
+        Row: {
+          comment: string
+          created_at: string
+          id: string
+          tenant_id: string
+          user_id: string
+          visit_id: string
+        }
+        Insert: {
+          comment: string
+          created_at?: string
+          id?: string
+          tenant_id: string
+          user_id: string
+          visit_id: string
+        }
+        Update: {
+          comment?: string
+          created_at?: string
+          id?: string
+          tenant_id?: string
+          user_id?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visit_comments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visit_comments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "visit_comments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visit_comments_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "field_service_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       visit_engineer_assignments: {
         Row: {
           assigned_at: string
@@ -29454,6 +29510,71 @@ export type Database = {
           },
           {
             foreignKeyName: "visit_engineer_assignments_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "field_service_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      visit_history: {
+        Row: {
+          action: string
+          created_at: string
+          field_name: string | null
+          id: string
+          new_value: string | null
+          old_value: string | null
+          tenant_id: string
+          user_id: string
+          visit_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          field_name?: string | null
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          tenant_id: string
+          user_id: string
+          visit_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          field_name?: string | null
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          tenant_id?: string
+          user_id?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visit_history_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visit_history_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "visit_history_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visit_history_visit_id_fkey"
             columns: ["visit_id"]
             isOneToOne: false
             referencedRelation: "field_service_visits"
