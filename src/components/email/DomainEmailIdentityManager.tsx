@@ -138,7 +138,7 @@ const DomainEmailIdentityManager: React.FC = () => {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={identity.is_active ? 'default' : 'outline'} className={`text-[10px] h-5 ${identity.is_active ? 'bg-emerald-500/10 text-emerald-600 border-emerald-200' : ''}`}>
+                      <Badge variant={identity.is_active ? 'default' : 'outline'} className={`text-[10px] h-5 ${identity.is_active ? 'bg-primary/10 text-primary border-primary/20' : ''}`}>
                         {identity.is_active ? 'Active' : 'Inactive'}
                       </Badge>
                     </TableCell>

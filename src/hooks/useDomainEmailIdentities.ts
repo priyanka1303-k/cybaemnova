@@ -33,7 +33,8 @@ export interface IdentityAccess {
 
 export const useDomainEmailIdentities = () => {
   const { user } = useAuth();
-  const { tenantId } = useTenant();
+  const { tenant } = useTenant();
+  const tenantId = tenant?.id;
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
