@@ -380,6 +380,7 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                   </Button>
                 </div>
 
+                <Tabs value={activeTab} onValueChange={setActiveTab}>
                   <TabsList className="grid w-full grid-cols-6">
                     <TabsTrigger value="details">Details</TabsTrigger>
                     <TabsTrigger value="content">Content</TabsTrigger>
