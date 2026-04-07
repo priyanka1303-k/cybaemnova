@@ -520,6 +520,10 @@ const ITVisitsTab: React.FC = () => {
       client_feedback: visit.client_feedback || '',
       customer_signature: visit.customer_signature || false,
       report_notes: visit.report_notes || '',
+      issues_found: visit.issues_found || '',
+      resolution: visit.resolution || '',
+      customer_signature_url: visit.customer_signature_url || '',
+      visit_images: (visit.visit_images as string[] | null) || [],
     });
   };
 
@@ -797,6 +801,10 @@ const ITVisitsTab: React.FC = () => {
                   client_feedback: visit.client_feedback || '',
                   customer_signature: visit.customer_signature || false,
                   report_notes: visit.report_notes || '',
+                  issues_found: visit.issues_found || '',
+                  resolution: visit.resolution || '',
+                  customer_signature_url: visit.customer_signature_url || '',
+                  visit_images: (visit.visit_images as string[] | null) || [],
                 });
               }}>
                 <ClipboardPlus className="h-3 w-3" /> Add Report
