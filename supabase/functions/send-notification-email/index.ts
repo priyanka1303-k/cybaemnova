@@ -216,7 +216,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const [notificationResult, orgResult, brandResult] = await Promise.all([
+    const [notificationResult, orgResult, brandResult, smtpResult] = await Promise.all([
       notificationInsert,
       supabase
         .from('organization_settings')
@@ -228,6 +228,24 @@ Deno.serve(async (req) => {
         .select('setting_value')
         .eq('setting_key', 'brand_color')
         .maybeSingle(),
+      // Resolve tenant-level from_email for queue
+      (async () => {
+        const { data: smtpSettings } = await supabase
+          .from('integration_settings')
+          .select('from_email, smtp_from_name')
+          .eq('integration_name', 'smtp')
+          .eq('is_enabled', true)
+          .maybeSingle();
+        if (smtpSettings?.from_email) return smtpSettings;
+
+        const { data: userConfig } = await supabase
+          .from('user_email_configs')
+          .select('email_address, from_name')
+          .eq('config_type', 'smtp')
+          .eq('is_default', true)
+          .maybeSingle();
+        return userConfig ? { from_email: userConfig.email_address, smtp_from_name: userConfig.from_name } : null;
+      })(),
     ]);
 
     if (notificationResult.error) {
@@ -236,6 +254,8 @@ Deno.serve(async (req) => {
 
     const companyName = orgResult.data?.setting_value || 'Cybaem Nova';
     const brandColor = brandResult.data?.setting_value || '#4F46E5';
+    const resolvedFromEmail = smtpResult?.from_email || null;
+    const resolvedFromName = smtpResult?.smtp_from_name || companyName;
     const subject = `🔔 ${data.title}`;
     const html = generateNotificationHtml(data, companyName, brandColor);
     const text = generateNotificationText(data);
@@ -247,7 +267,8 @@ Deno.serve(async (req) => {
       subject,
       html_body: html,
       text_body: text,
-      from_name: companyName,
+      from_email: resolvedFromEmail,
+      from_name: resolvedFromName,
       priority: getQueuePriority(data.priority),
       metadata: {
         event_type: data.event_type,
