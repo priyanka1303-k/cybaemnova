@@ -506,6 +506,27 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
               />
             </TabsContent>
 
+            {/* T&M Resources Tab */}
+            <TabsContent value="resources" className="space-y-4">
+              <TMResourceEditor
+                resources={tmResources}
+                onResourcesChange={setTmResources}
+                billingType={billingType}
+                onBillingTypeChange={setBillingType}
+                paymentFrequency={paymentFrequency}
+                onPaymentFrequencyChange={setPaymentFrequency}
+                engagementNotes={engagementNotes}
+                onEngagementNotesChange={setEngagementNotes}
+                assumptions={assumptions}
+                onAssumptionsChange={setAssumptions}
+                currency={currency}
+                discountAmount={discountAmount}
+                onDiscountAmountChange={setDiscountAmount}
+                taxRate={taxRate}
+                onTaxRateChange={setTaxRate}
+              />
+            </TabsContent>
+
             <TabsContent value="commercials" className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
