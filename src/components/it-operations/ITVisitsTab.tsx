@@ -197,10 +197,6 @@ const ITVisitsTab: React.FC = () => {
     },
   });
 
-  const engineerOptions = useMemo(() =>
-    engineers.map(e => ({ value: e.id, label: e.full_name || 'Unknown' })),
-    [engineers]
-  );
 
   // Engineer visit counts for availability display
   const engineerTodayCounts = useMemo(() => {
