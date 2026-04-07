@@ -105,6 +105,7 @@ export const useFieldService = () => {
       const leadMap = new Map(leads.map((l: any) => [l.id, l.business_name] as [string, string]));
       const amcMap = new Map(amcs.map(a => [a.id, a.contract_number] as [string, string]));
       const engMap = new Map(assignmentEngineers.map((e: any) => [e.id, e.full_name] as [string, string]));
+      const locationMap = new Map((locations as any[]).map((l: any) => [l.id, l.location_name] as [string, string]));
 
       // Build assignment map: visit_id -> engineer list
       const assignmentMap = new Map<string, { id: string; name: string }[]>();
