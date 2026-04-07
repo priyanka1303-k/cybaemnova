@@ -235,29 +235,56 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Template Selection */}
-          <div className="flex items-center gap-4 p-4 bg-muted rounded-lg">
-            <div className="flex-1 space-y-1">
-              <Label>Start from Template</Label>
-              <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a template..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {templates.map((t) => (
-                    <SelectItem key={t.id} value={t.id}>
-                      {t.template_name} {t.is_default && '(Default)'}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          {/* Proposal Type & Template Selection */}
+          <div className="space-y-3">
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant={proposalType === 'fixed_price' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setProposalType('fixed_price')}
+                className="flex-1"
+              >
+                Fixed Price Proposal
+              </Button>
+              <Button
+                type="button"
+                variant={proposalType === 'time_material' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => {
+                  setProposalType('time_material');
+                  if (!coverTitle.includes('Time & Material')) {
+                    setCoverTitle(`Time & Material Proposal for ${clientName || ''}`);
+                  }
+                }}
+                className="flex-1"
+              >
+                Time & Material (T&M)
+              </Button>
             </div>
-            <div className="flex items-center gap-2">
-              <Switch
-                checked={useCompanyBranding}
-                onCheckedChange={setUseCompanyBranding}
-              />
-              <Label className="text-sm">Use Company Branding</Label>
+            <div className="flex items-center gap-4 p-4 bg-muted rounded-lg">
+              <div className="flex-1 space-y-1">
+                <Label>Start from Template</Label>
+                <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a template..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {templates.map((t) => (
+                      <SelectItem key={t.id} value={t.id}>
+                        {t.template_name} {t.is_default && '(Default)'}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={useCompanyBranding}
+                  onCheckedChange={setUseCompanyBranding}
+                />
+                <Label className="text-sm">Use Company Branding</Label>
+              </div>
             </div>
           </div>
 
