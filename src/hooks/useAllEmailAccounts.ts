@@ -1,18 +1,21 @@
 import { useMemo } from 'react';
 import { useEmailOAuth, EmailOAuthAccount } from '@/hooks/useEmailOAuth';
 import { useUserEmailConfig, UserEmailConfig } from '@/hooks/useUserEmailConfig';
+import { useDomainEmailIdentities, DomainEmailIdentity } from '@/hooks/useDomainEmailIdentities';
 
 export interface EmailAccount {
   id: string;
-  type: 'oauth' | 'smtp';
-  provider: 'google' | 'microsoft' | 'smtp';
+  type: 'oauth' | 'smtp' | 'domain';
+  provider: 'google' | 'microsoft' | 'smtp' | 'domain';
   email: string;
   displayName: string;
-  label: string; // "Display Name <email>"
+  label: string;
   isDefault: boolean;
   isVerified: boolean;
   isShared: boolean;
-  raw: EmailOAuthAccount | UserEmailConfig;
+  replyTo?: string;
+  signatureOverride?: string | null;
+  raw: EmailOAuthAccount | UserEmailConfig | DomainEmailIdentity;
 }
 
 export const useAllEmailAccounts = () => {
@@ -23,9 +26,13 @@ export const useAllEmailAccounts = () => {
 
   const {
     emailConfigs,
-    defaultConfig,
     isLoading: smtpLoading,
   } = useUserEmailConfig();
+
+  const {
+    accessibleIdentities,
+    isLoading: identitiesLoading,
+  } = useDomainEmailIdentities();
 
   const allAccounts: EmailAccount[] = useMemo(() => {
     const list: EmailAccount[] = [];
@@ -65,6 +72,24 @@ export const useAllEmailAccounts = () => {
       });
     });
 
+    // Add Domain email identities
+    accessibleIdentities.forEach((identity) => {
+      list.push({
+        id: `domain-${identity.id}`,
+        type: 'domain',
+        provider: 'domain',
+        email: identity.email_address,
+        displayName: identity.display_name,
+        label: `${identity.display_name} <${identity.email_address}>`,
+        isDefault: identity.is_default,
+        isVerified: identity.is_active,
+        isShared: identity.identity_type === 'shared',
+        replyTo: identity.reply_to_email || undefined,
+        signatureOverride: identity.signature_override,
+        raw: identity,
+      });
+    });
+
     // Sort: default first, then by display name
     list.sort((a, b) => {
       if (a.isDefault && !b.isDefault) return -1;
@@ -73,13 +98,13 @@ export const useAllEmailAccounts = () => {
     });
 
     return list;
-  }, [oauthAccounts, emailConfigs]);
+  }, [oauthAccounts, emailConfigs, accessibleIdentities]);
 
   const defaultAccount = allAccounts.find((a) => a.isDefault) || allAccounts[0] || null;
 
   return {
     allAccounts,
     defaultAccount,
-    isLoading: oauthLoading || smtpLoading,
+    isLoading: oauthLoading || smtpLoading || identitiesLoading,
   };
 };

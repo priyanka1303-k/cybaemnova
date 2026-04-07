@@ -1,7 +1,7 @@
 import React from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { Mail, Star } from 'lucide-react';
+import { Mail, Star, Users, User } from 'lucide-react';
 import { EmailAccount, useAllEmailAccounts } from '@/hooks/useAllEmailAccounts';
 
 interface FromEmailSelectorProps {
@@ -12,6 +12,7 @@ interface FromEmailSelectorProps {
 const providerIcon = (provider: string) => {
   if (provider === 'google') return '🔴';
   if (provider === 'microsoft') return '🔵';
+  if (provider === 'domain') return '🌐';
   return '📧';
 };
 
@@ -66,8 +67,13 @@ const FromEmailSelector: React.FC<FromEmailSelectorProps> = ({ value, onChange }
                 </Badge>
               )}
               {acct.isShared && (
-                <Badge variant="outline" className="text-[9px] h-4 px-1 font-normal">
-                  Shared
+                <Badge variant="outline" className="text-[9px] h-4 px-1 font-normal gap-0.5">
+                  <Users className="h-2.5 w-2.5" /> Shared
+                </Badge>
+              )}
+              {acct.type === 'domain' && !acct.isShared && (
+                <Badge variant="outline" className="text-[9px] h-4 px-1 font-normal gap-0.5">
+                  <User className="h-2.5 w-2.5" /> Personal
                 </Badge>
               )}
             </div>
