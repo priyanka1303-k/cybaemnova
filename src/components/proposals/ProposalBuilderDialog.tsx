@@ -160,10 +160,26 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
       return;
     }
 
-    // Calculate totals from line items if present
+    // Calculate totals based on proposal type
+    const isTM = proposalType === 'time_material';
     const hasLineItems = lineItems.length > 0;
-    const calc = hasLineItems ? calculateLineItemTotals(lineItems, discountAmount, taxRate, taxMode) : null;
-    const finalAmount = calc ? calc.grandTotal : (parseFloat(totalAmount) || 0);
+    const hasTMResources = tmResources.length > 0;
+
+    let finalAmount = parseFloat(totalAmount) || 0;
+    let calcSubtotal = 0;
+    let calcTaxAmount = 0;
+
+    if (isTM && hasTMResources) {
+      const tmCalc = calculateTMTotals(tmResources, discountAmount, taxRate);
+      finalAmount = tmCalc.grandTotal;
+      calcSubtotal = tmCalc.subtotal;
+      calcTaxAmount = tmCalc.taxAmount;
+    } else if (!isTM && hasLineItems) {
+      const calc = calculateLineItemTotals(lineItems, discountAmount, taxRate, taxMode);
+      finalAmount = calc.grandTotal;
+      calcSubtotal = calc.subtotal;
+      calcTaxAmount = calc.taxAmount;
+    }
 
     await createProposal.mutateAsync({
       lead_id: leadId,
@@ -188,15 +204,21 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
       currency,
       valid_till: validTill || undefined,
       use_company_branding: useCompanyBranding,
-      line_items: hasLineItems ? lineItems : undefined,
-      subtotal: calc?.subtotal,
+      line_items: hasLineItems && !isTM ? lineItems : undefined,
+      subtotal: calcSubtotal,
       tax_mode: taxMode,
       tax_rate: taxRate,
-      tax_amount: calc?.taxAmount,
+      tax_amount: calcTaxAmount,
       discount_amount: discountAmount || undefined,
       delivery_timeline: deliveryTimeline || undefined,
       warranty_details: warrantyDetails || undefined,
       installation_scope: installationScope || undefined,
+      proposal_type: proposalType,
+      billing_type: isTM ? billingType : undefined,
+      payment_frequency: isTM ? paymentFrequency : undefined,
+      engagement_notes: isTM ? engagementNotes : undefined,
+      assumptions: isTM ? assumptions : undefined,
+      tm_resources: isTM && hasTMResources ? tmResources : undefined,
     });
 
     onOpenChange(false);
