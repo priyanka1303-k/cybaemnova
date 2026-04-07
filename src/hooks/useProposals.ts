@@ -113,6 +113,12 @@ export interface CreateProposalData {
   delivery_timeline?: string;
   warranty_details?: string;
   installation_scope?: string;
+  proposal_type?: string;
+  billing_type?: string;
+  payment_frequency?: string;
+  engagement_notes?: string;
+  assumptions?: string;
+  tm_resources?: any[];
 }
 
 export const useProposals = (leadId?: string, closureId?: string) => {
