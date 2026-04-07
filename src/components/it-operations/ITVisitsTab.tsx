@@ -710,13 +710,13 @@ const ITVisitsTab: React.FC = () => {
     enabled: !!tenant,
   });
 
-  const handleDownloadReport = (visit: FieldServiceVisit) => {
+  const handleDownloadReport = async (visit: FieldServiceVisit) => {
     const engineerNames = [
       visit.engineer_name,
       ...(visit.assigned_engineers || []).map(e => e.name),
     ].filter(Boolean);
 
-    downloadServiceReportPdf({
+    await downloadServiceReportPdf({
       visit: {
         ...visit,
         engineer_name: engineerNames.length > 0 ? engineerNames.join(', ') : undefined,
