@@ -440,6 +440,7 @@ const ITVisitsTab: React.FC = () => {
       visit_type: editForm.visit_type,
       priority: editForm.priority,
       client_id: editForm.client_id || null,
+      client_location_id: editForm.client_location_id || null,
       deal_id: editForm.deal_id || null,
       lead_id: editForm.lead_id || null,
       amc_contract_id: editForm.amc_contract_id || null,
