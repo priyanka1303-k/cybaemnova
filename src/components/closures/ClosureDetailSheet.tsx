@@ -1,4 +1,5 @@
 import React from 'react';
+import EntityVisitsPanel from '@/components/shared/EntityVisitsPanel';
 import { AIDealCoach } from '@/components/ai/AIDealCoach';
 import AINextBestAction from '@/components/ai/AINextBestAction';
 import EntityCallHistory from '@/components/calling/EntityCallHistory';
@@ -21,6 +22,7 @@ import {
   ClipboardList,
   Banknote,
   Timer,
+  Wrench,
 } from 'lucide-react';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { formatDate, formatPhone, formatCurrency } from '@/lib/formatters';
@@ -118,6 +120,7 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 <TabsTrigger value="time" className="text-xs px-2.5 py-1.5"><Timer className="h-3 w-3 mr-1" />Time</TabsTrigger>
                 <TabsTrigger value="calls" className="text-xs px-2.5 py-1.5"><Phone className="h-3 w-3 mr-1" />Calls</TabsTrigger>
                 <TabsTrigger value="followups" className="text-xs px-2.5 py-1.5">Follow-ups</TabsTrigger>
+                <TabsTrigger value="visits" className="text-xs px-2.5 py-1.5"><Wrench className="h-3 w-3 mr-1" />Visits</TabsTrigger>
                 <TabsTrigger value="chat" className="text-xs px-2.5 py-1.5">Chat</TabsTrigger>
               </TabsList>
             </div>
@@ -286,6 +289,9 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
             </TabsContent>
             <TabsContent value="followups" className="mt-4">
               <FollowUpReminderPanel entityType="deal" entityId={closure.id} />
+            </TabsContent>
+            <TabsContent value="visits" className="mt-4">
+              <EntityVisitsPanel entityType="deal" entityId={closure.id} />
             </TabsContent>
             <TabsContent value="chat" className="mt-4">
               <EntityChatPanel
