@@ -514,7 +514,12 @@ async function sendSmtpEmail(
     assertSmtpCode(mailFrom, [250], 'SMTP MAIL FROM rejected');
 
     // Split comma/semicolon-separated TO recipients into individual RCPT TO commands
-    const toRecipients = to.split(/[,;]/).map(addr => addr.trim()).filter(addr => addr.includes('@'));
+    // Extract pure email from formats like "Name <email>" or "<email>" or plain "email"
+    const extractEmail = (raw: string): string => {
+      const match = raw.match(/<([^>]+)>/);
+      return match ? match[1].trim() : raw.trim();
+    };
+    const toRecipients = to.split(/[,;]/).map(addr => extractEmail(addr)).filter(addr => addr.includes('@'));
     for (const toAddr of toRecipients) {
       await writeSmtpCommand(socket, `RCPT TO:<${toAddr}>`);
       const rcptTo = await readSmtpResponse(socket);
