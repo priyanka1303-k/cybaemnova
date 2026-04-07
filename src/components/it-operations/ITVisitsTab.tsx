@@ -242,19 +242,57 @@ const ITVisitsTab: React.FC = () => {
   );
 
   const handleClientChange = (clientId: string) => {
-    setForm(f => ({ ...f, client_id: clientId }));
-    const client = clients.find(c => c.id === clientId);
-    if (client?.address && !form.location) {
-      setForm(f => ({ ...f, location: client.address }));
+    setForm(f => ({ ...f, client_id: clientId, client_location_id: '' }));
+    const locs = clientLocations.filter((l: any) => l.client_id === clientId);
+    if (locs.length === 1) {
+      setForm(f => ({ ...f, client_location_id: locs[0].id, location: locs[0].address || '' }));
+    } else {
+      const client = clients.find(c => c.id === clientId);
+      if (client?.address && !form.location) {
+        setForm(f => ({ ...f, location: client.address }));
+      }
     }
   };
 
   const handleEditClientChange = (clientId: string) => {
-    setEditForm(f => ({ ...f, client_id: clientId }));
-    const client = clients.find(c => c.id === clientId);
-    if (client?.address && !editForm.location) {
-      setEditForm(f => ({ ...f, location: client.address }));
+    setEditForm(f => ({ ...f, client_id: clientId, client_location_id: '' }));
+    const locs = clientLocations.filter((l: any) => l.client_id === clientId);
+    if (locs.length === 1) {
+      setEditForm(f => ({ ...f, client_location_id: locs[0].id, location: locs[0].address || '' }));
+    } else {
+      const client = clients.find(c => c.id === clientId);
+      if (client?.address && !editForm.location) {
+        setEditForm(f => ({ ...f, location: client.address }));
+      }
     }
+  };
+
+  const handleLocationSelect = (locationId: string, formSetter: React.Dispatch<React.SetStateAction<CreateForm>>) => {
+    formSetter(f => ({ ...f, client_location_id: locationId }));
+    const loc = clientLocations.find((l: any) => l.id === locationId);
+    if (loc) {
+      formSetter(f => ({ ...f, location: [loc.address, loc.city, loc.state].filter(Boolean).join(', ') }));
+    }
+  };
+
+  const handleAddNewLocation = async (formTarget: 'create' | 'edit') => {
+    const targetClientId = formTarget === 'create' ? form.client_id : editForm.client_id;
+    if (!targetClientId || !newLocationForm.location_name) {
+      toast.error('Location name is required');
+      return;
+    }
+    const { data, error } = await supabase.from('client_locations' as any).insert({
+      client_id: targetClientId,
+      tenant_id: tenant!.id,
+      ...newLocationForm,
+    }).select().single();
+    if (error) { toast.error(error.message); return; }
+    await refetchLocations();
+    const setter = formTarget === 'create' ? setForm : setEditForm;
+    setter(f => ({ ...f, client_location_id: (data as any).id, location: [newLocationForm.address, newLocationForm.city, newLocationForm.state].filter(Boolean).join(', ') }));
+    setShowAddLocation(false);
+    setNewLocationForm({ location_name: '', address: '', city: '', state: '', contact_person: '', contact_phone: '', is_primary: false });
+    toast.success('Location added');
   };
 
   // Stats
