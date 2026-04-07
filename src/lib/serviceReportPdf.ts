@@ -16,44 +16,67 @@ const esc = (str: string | null | undefined): string =>
 
 export const generateServiceReportHtml = (data: ServiceReportData): string => {
   const accent = data.brandColor || '#1e40af';
+  const accentLight = accent + '15';
   const v = data.visit;
   const visitDate = v.visit_date ? format(new Date(v.visit_date), 'dd MMM yyyy') : '—';
   const checkIn = v.check_in_time ? format(new Date(v.check_in_time), 'dd MMM yyyy HH:mm') : '—';
   const checkOut = v.check_out_time ? format(new Date(v.check_out_time), 'dd MMM yyyy HH:mm') : '—';
+  const visitImages = (v.visit_images as string[] | null) || [];
 
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"/>
 <style>
-  @page { margin: 15mm; size: A4; }
+  @page { margin: 18mm 20mm; size: A4; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; color: #1f2937; line-height: 1.5; }
-  .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid ${accent}; padding-bottom: 16px; margin-bottom: 20px; }
-  .header-left { display: flex; align-items: center; gap: 12px; }
-  .logo { max-height: 50px; max-width: 140px; object-fit: contain; }
-  .company-name { font-size: 20px; font-weight: 700; color: ${accent}; }
-  .company-info { font-size: 11px; color: #6b7280; }
-  .report-title-box { background: ${accent}; color: white; padding: 10px 20px; border-radius: 6px; text-align: center; margin-bottom: 20px; }
-  .report-title-box h2 { font-size: 16px; margin: 0; font-weight: 700; letter-spacing: 1px; }
-  .report-title-box p { font-size: 11px; margin: 4px 0 0; opacity: 0.85; }
-  .section { margin-bottom: 18px; }
-  .section-title { font-size: 13px; font-weight: 700; color: ${accent}; border-bottom: 1.5px solid ${accent}33; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
-  .field { display: flex; gap: 6px; font-size: 12px; padding: 4px 0; }
-  .field-label { color: #6b7280; font-weight: 600; min-width: 120px; }
-  .field-value { color: #111827; }
-  .summary-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px; font-size: 12px; white-space: pre-wrap; min-height: 40px; }
-  .status-badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; color: #1f2937; line-height: 1.55; }
+
+  .header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 14px; margin-bottom: 0; }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo { max-height: 48px; max-width: 140px; object-fit: contain; }
+  .company-name { font-size: 22px; font-weight: 800; color: ${accent}; letter-spacing: -0.3px; }
+  .company-info { font-size: 10px; color: #6b7280; margin-top: 2px; }
+
+  .title-bar { background: ${accent}; color: white; padding: 10px 18px; border-radius: 6px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .title-bar h2 { font-size: 15px; margin: 0; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+  .title-bar .meta { font-size: 10px; opacity: 0.85; text-align: right; }
+  .amc-tag { background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 8px; font-size: 9px; font-weight: 600; margin-left: 10px; }
+
+  .divider { border: none; border-top: 2px solid ${accent}22; margin: 0 0 18px; }
+
+  .section { margin-bottom: 16px; page-break-inside: avoid; }
+  .section-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding-bottom: 5px; border-bottom: 2px solid ${accent}; }
+  .section-icon { font-size: 14px; }
+  .section-title { font-size: 12px; font-weight: 700; color: ${accent}; text-transform: uppercase; letter-spacing: 0.8px; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; }
+  .info-row { display: flex; gap: 8px; font-size: 11px; padding: 4px 0; border-bottom: 1px solid #f3f4f6; }
+  .info-label { color: #6b7280; font-weight: 600; min-width: 130px; flex-shrink: 0; }
+  .info-value { color: #111827; }
+
+  .content-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; font-size: 11.5px; white-space: pre-wrap; min-height: 36px; line-height: 1.6; }
+  .content-box.accent { background: ${accentLight}; border-color: ${accent}33; }
+
+  .status-badge { display: inline-block; padding: 3px 12px; border-radius: 12px; font-size: 10px; font-weight: 700; letter-spacing: 0.3px; }
   .resolved { background: #dcfce7; color: #166534; }
   .pending { background: #fef3c7; color: #92400e; }
-  .signature-row { display: flex; justify-content: space-between; margin-top: 40px; gap: 40px; }
+
+  .gps-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px; margin-top: 8px; }
+  .gps-box .info-row { border-bottom: none; font-size: 10px; }
+
+  .images-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .images-grid img { width: 100%; height: 120px; object-fit: cover; border-radius: 6px; border: 1px solid #e5e7eb; }
+
+  .signature-row { display: flex; justify-content: space-between; margin-top: 30px; gap: 50px; page-break-inside: avoid; }
   .sig-block { flex: 1; text-align: center; }
-  .sig-line { border-top: 1px solid #9ca3af; margin-top: 50px; padding-top: 6px; font-size: 12px; color: #6b7280; }
-  .footer { margin-top: 30px; border-top: 2px solid ${accent}22; padding-top: 10px; text-align: center; font-size: 10px; color: #9ca3af; }
-  .gps-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 10px; margin-top: 8px; }
-  .gps-box .field { font-size: 11px; }
-  .amc-tag { background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 8px; font-size: 10px; font-weight: 600; margin-left: 8px; }
+  .sig-image { max-height: 70px; margin: 0 auto 6px; display: block; }
+  .sig-line { border-top: 1px solid #9ca3af; margin-top: 10px; padding-top: 8px; font-size: 11px; color: #6b7280; }
+  .sig-name { font-weight: 600; color: #374151; font-size: 11px; margin-top: 2px; }
+
+  .footer { margin-top: 28px; border-top: 2px solid ${accent}22; padding-top: 10px; text-align: center; font-size: 9px; color: #9ca3af; }
+  .footer-brand { color: ${accent}; font-weight: 600; }
 </style></head><body>
 
+<!-- HEADER -->
 <div class="header">
   <div class="header-left">
     ${data.companyLogo ? `<img src="${data.companyLogo}" class="logo" alt="Logo"/>` : ''}
@@ -67,92 +90,171 @@ export const generateServiceReportHtml = (data: ServiceReportData): string => {
   </div>
 </div>
 
-<div class="report-title-box">
-  <h2>SERVICE REPORT</h2>
-  <p>Visit ID: ${esc(v.id.slice(0, 8).toUpperCase())}${v.amc_title ? `<span class="amc-tag">AMC: ${esc(v.amc_title)}</span>` : ''}</p>
-</div>
-
-<div class="section">
-  <div class="section-title">Visit Details</div>
-  <div class="grid">
-    <div class="field"><span class="field-label">Visit Title:</span><span class="field-value">${esc(v.visit_title) || '—'}</span></div>
-    <div class="field"><span class="field-label">Visit Date:</span><span class="field-value">${visitDate}</span></div>
-    <div class="field"><span class="field-label">Visit Type:</span><span class="field-value">${esc(v.visit_type)}</span></div>
-    <div class="field"><span class="field-label">Priority:</span><span class="field-value">${esc(v.priority)}</span></div>
-    <div class="field"><span class="field-label">Scheduled Time:</span><span class="field-value">${esc(v.scheduled_time) || '—'}</span></div>
-    <div class="field"><span class="field-label">Expected Duration:</span><span class="field-value">${esc(v.expected_duration) || '—'}</span></div>
+<!-- TITLE BAR -->
+<div class="title-bar">
+  <h2>SERVICE VISIT REPORT${v.amc_title ? `<span class="amc-tag">AMC: ${esc(v.amc_title)}</span>` : ''}</h2>
+  <div class="meta">
+    Report ID: ${esc(v.id.slice(0, 8).toUpperCase())}<br/>
+    ${visitDate}
   </div>
 </div>
 
+<!-- VISIT DETAILS -->
 <div class="section">
-  <div class="section-title">Client Details</div>
-  <div class="grid">
-    <div class="field"><span class="field-label">Client Name:</span><span class="field-value">${esc(v.client_name) || '—'}</span></div>
-    <div class="field"><span class="field-label">Location:</span><span class="field-value">${esc(v.location) || '—'}</span></div>
-    ${v.deal_title ? `<div class="field"><span class="field-label">Deal:</span><span class="field-value">${esc(v.deal_title)}</span></div>` : ''}
-    ${v.amc_title ? `<div class="field"><span class="field-label">AMC Contract:</span><span class="field-value">${esc(v.amc_title)}</span></div>` : ''}
+  <div class="section-header">
+    <span class="section-icon">📋</span>
+    <span class="section-title">Visit Details</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-row"><span class="info-label">Visit Title:</span><span class="info-value">${esc(v.visit_title) || '—'}</span></div>
+    <div class="info-row"><span class="info-label">Visit Date:</span><span class="info-value">${visitDate}</span></div>
+    <div class="info-row"><span class="info-label">Visit Type:</span><span class="info-value" style="text-transform:capitalize;">${esc(v.visit_type)}</span></div>
+    <div class="info-row"><span class="info-label">Priority:</span><span class="info-value" style="text-transform:capitalize;">${esc(v.priority)}</span></div>
+    <div class="info-row"><span class="info-label">Scheduled Time:</span><span class="info-value">${esc(v.scheduled_time) || '—'}</span></div>
+    <div class="info-row"><span class="info-label">Expected Duration:</span><span class="info-value">${esc(v.expected_duration) || '—'}</span></div>
+    <div class="info-row"><span class="info-label">Status:</span><span class="info-value" style="text-transform:capitalize;">${esc(v.status)}</span></div>
   </div>
 </div>
 
+<!-- CLIENT DETAILS -->
 <div class="section">
-  <div class="section-title">Engineer Details</div>
-  <div class="grid">
-    <div class="field"><span class="field-label">Engineer(s):</span><span class="field-value">${esc(v.engineer_name) || '—'}</span></div>
-    <div class="field"><span class="field-label">Assigned By:</span><span class="field-value">${esc(v.assigned_by_name) || '—'}</span></div>
-    <div class="field"><span class="field-label">Check-In:</span><span class="field-value">${checkIn}</span></div>
-    <div class="field"><span class="field-label">Check-Out:</span><span class="field-value">${checkOut}</span></div>
+  <div class="section-header">
+    <span class="section-icon">🏢</span>
+    <span class="section-title">Client Details</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-row"><span class="info-label">Client Name:</span><span class="info-value">${esc(v.client_name) || '—'}</span></div>
+    <div class="info-row"><span class="info-label">Location:</span><span class="info-value">${esc(v.location_name || v.location) || '—'}</span></div>
+    ${v.deal_title ? `<div class="info-row"><span class="info-label">Linked Deal:</span><span class="info-value">${esc(v.deal_title)}</span></div>` : ''}
+    ${v.lead_title ? `<div class="info-row"><span class="info-label">Linked Lead:</span><span class="info-value">${esc(v.lead_title)}</span></div>` : ''}
+    ${v.amc_title ? `<div class="info-row"><span class="info-label">AMC Contract:</span><span class="info-value">${esc(v.amc_title)}</span></div>` : ''}
+  </div>
+</div>
+
+<!-- ENGINEER DETAILS -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-icon">👨‍🔧</span>
+    <span class="section-title">Engineer Details</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-row"><span class="info-label">Engineer(s):</span><span class="info-value">${esc(v.engineer_name) || '—'}</span></div>
+    <div class="info-row"><span class="info-label">Assigned By:</span><span class="info-value">${esc(v.assigned_by_name) || '—'}</span></div>
+    <div class="info-row"><span class="info-label">Check-In:</span><span class="info-value">${checkIn}</span></div>
+    <div class="info-row"><span class="info-label">Check-Out:</span><span class="info-value">${checkOut}</span></div>
   </div>
   ${v.check_in_lat || v.check_out_lat ? `
   <div class="gps-box">
-    <div class="grid">
-      ${v.check_in_lat ? `<div class="field"><span class="field-label">Check-In GPS:</span><span class="field-value">${v.check_in_lat.toFixed(5)}, ${v.check_in_lng?.toFixed(5)}</span></div>` : ''}
-      ${v.check_out_lat ? `<div class="field"><span class="field-label">Check-Out GPS:</span><span class="field-value">${v.check_out_lat.toFixed(5)}, ${v.check_out_lng?.toFixed(5)}</span></div>` : ''}
-      ${v.distance_km != null ? `<div class="field"><span class="field-label">Distance:</span><span class="field-value">${v.distance_km} km</span></div>` : ''}
+    <div class="info-grid">
+      ${v.check_in_lat ? `<div class="info-row"><span class="info-label">Check-In GPS:</span><span class="info-value">${v.check_in_lat.toFixed(5)}, ${v.check_in_lng?.toFixed(5)}</span></div>` : ''}
+      ${v.check_out_lat ? `<div class="info-row"><span class="info-label">Check-Out GPS:</span><span class="info-value">${v.check_out_lat.toFixed(5)}, ${v.check_out_lng?.toFixed(5)}</span></div>` : ''}
+      ${v.distance_km != null ? `<div class="info-row"><span class="info-label">Distance:</span><span class="info-value">${v.distance_km} km</span></div>` : ''}
     </div>
   </div>` : ''}
 </div>
 
+<!-- PROBLEM DESCRIPTION -->
+${v.problem_description ? `
 <div class="section">
-  <div class="section-title">Problem Description</div>
-  <div class="summary-box">${esc(v.problem_description) || 'N/A'}</div>
-</div>
+  <div class="section-header">
+    <span class="section-icon">📝</span>
+    <span class="section-title">Problem Description</span>
+  </div>
+  <div class="content-box">${esc(v.problem_description)}</div>
+</div>` : ''}
 
+<!-- WORK SUMMARY -->
 <div class="section">
-  <div class="section-title">Work Summary</div>
-  <div class="summary-box">${esc(v.work_done_summary) || 'N/A'}</div>
+  <div class="section-header">
+    <span class="section-icon">🔧</span>
+    <span class="section-title">Work Summary</span>
+  </div>
+  <div class="content-box">${esc(v.work_done_summary) || 'N/A'}</div>
   <div style="margin-top: 10px;">
-    <div class="grid">
-      <div class="field">
-        <span class="field-label">Resolution Status:</span>
-        <span class="field-value"><span class="status-badge ${v.issue_resolved ? 'resolved' : 'pending'}">${v.issue_resolved ? 'Resolved' : 'Pending'}</span></span>
+    <div class="info-grid">
+      <div class="info-row">
+        <span class="info-label">Resolution Status:</span>
+        <span class="info-value"><span class="status-badge ${v.issue_resolved ? 'resolved' : 'pending'}">${v.issue_resolved ? '✓ Resolved' : '⏳ Pending'}</span></span>
       </div>
-      <div class="field"><span class="field-label">Parts Used:</span><span class="field-value">${esc(v.parts_used) || 'None'}</span></div>
+      <div class="info-row"><span class="info-label">Parts Used:</span><span class="info-value">${esc(v.parts_used) || 'None'}</span></div>
     </div>
   </div>
 </div>
 
-${v.report_notes ? `
+<!-- ISSUES FOUND -->
+${v.issues_found ? `
 <div class="section">
-  <div class="section-title">Additional Notes</div>
-  <div class="summary-box">${esc(v.report_notes)}</div>
+  <div class="section-header">
+    <span class="section-icon">⚠️</span>
+    <span class="section-title">Issues Found</span>
+  </div>
+  <div class="content-box accent">${esc(v.issues_found)}</div>
 </div>` : ''}
 
+<!-- RESOLUTION -->
+${v.resolution ? `
 <div class="section">
-  <div class="section-title">Client Feedback</div>
-  <div class="summary-box">${esc(v.client_feedback) || 'No feedback provided'}</div>
+  <div class="section-header">
+    <span class="section-icon">✅</span>
+    <span class="section-title">Resolution</span>
+  </div>
+  <div class="content-box">${esc(v.resolution)}</div>
+</div>` : ''}
+
+<!-- ADDITIONAL NOTES -->
+${v.report_notes ? `
+<div class="section">
+  <div class="section-header">
+    <span class="section-icon">📄</span>
+    <span class="section-title">Additional Notes</span>
+  </div>
+  <div class="content-box">${esc(v.report_notes)}</div>
+</div>` : ''}
+
+<!-- CLIENT FEEDBACK -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-icon">🧾</span>
+    <span class="section-title">Client Feedback</span>
+  </div>
+  <div class="content-box accent">${esc(v.client_feedback) || 'No feedback provided'}</div>
 </div>
 
+<!-- VISIT IMAGES -->
+${visitImages.length > 0 ? `
+<div class="section">
+  <div class="section-header">
+    <span class="section-icon">📷</span>
+    <span class="section-title">Visit Photos (${visitImages.length})</span>
+  </div>
+  <div class="images-grid">
+    ${visitImages.map(url => `<img src="${url}" alt="Visit photo"/>`).join('')}
+  </div>
+</div>` : ''}
+
+<!-- SIGNATURES -->
 <div class="signature-row">
   <div class="sig-block">
-    <div class="sig-line">Engineer Signature<br/><strong>${esc(v.engineer_name) || '—'}</strong></div>
+    ${v.customer_signature_url ? '' : '<div style="height:70px;"></div>'}
+    <div class="sig-line">Engineer Signature</div>
+    <div class="sig-name">${esc(v.engineer_name) || '—'}</div>
   </div>
   <div class="sig-block">
-    <div class="sig-line">Client Signature<br/>${v.customer_signature ? '<strong style="color: #166534;">✓ Signed</strong>' : '<em style="color: #9ca3af;">Not obtained</em>'}</div>
+    ${v.customer_signature_url
+      ? `<img src="${v.customer_signature_url}" class="sig-image" alt="Client Signature"/>`
+      : (v.customer_signature
+        ? '<div style="height:70px; display:flex; align-items:center; justify-content:center;"><span style="color:#166534; font-weight:700;">✓ Signed</span></div>'
+        : '<div style="height:70px;"></div>'
+      )
+    }
+    <div class="sig-line">Client Signature</div>
+    <div class="sig-name">${v.customer_signature_url || v.customer_signature ? 'Verified' : 'Not obtained'}</div>
   </div>
 </div>
 
+<!-- FOOTER -->
 <div class="footer">
-  This is a system-generated service report from ${esc(data.companyName)} · Generated on ${format(new Date(), 'dd MMM yyyy HH:mm')}
+  <span class="footer-brand">${esc(data.companyName)}</span> · System-Generated Service Report · ${format(new Date(), 'dd MMM yyyy HH:mm')}
 </div>
 
 </body></html>`;
@@ -162,7 +264,7 @@ export const downloadServiceReportPdf = (data: ServiceReportData): void => {
   const html = generateServiceReportHtml(data);
   const clientName = (data.visit.client_name || 'Client').replace(/[^a-zA-Z0-9]/g, '_');
   const visitDate = data.visit.visit_date ? format(new Date(data.visit.visit_date), 'yyyy-MM-dd') : 'undated';
-  const filename = `Service_Report_${clientName}_${visitDate}`;
+  const filename = `Visit_Report_${clientName}_${visitDate}`;
 
   const win = window.open('', '_blank');
   if (!win) return;
