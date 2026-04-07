@@ -341,7 +341,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
             </TabsContent>
 
             <TabsContent value="visits" className="mt-4">
-              <EntityVisitsPanel entityType="lead" entityId={lead.id} />
+              <EntityVisitsPanel entityType="lead" entityId={lead.id} entityName={lead.business_name} clientId={lead.client_id} />
             </TabsContent>
 
             <TabsContent value="history" className="mt-4">
