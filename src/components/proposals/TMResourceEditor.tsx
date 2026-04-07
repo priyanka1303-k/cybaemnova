@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
-import { Plus, Trash2, Users, Clock, IndianRupee } from 'lucide-react';
+import { Plus, Trash2, Users, Clock } from 'lucide-react';
 
 export interface TMResource {
   sr_no: number;
