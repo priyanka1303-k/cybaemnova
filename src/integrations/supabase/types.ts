@@ -9752,6 +9752,148 @@ export type Database = {
         }
         Relationships: []
       }
+      domain_email_identities: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          display_name: string
+          domain_name: string | null
+          email_address: string
+          id: string
+          identity_type: string
+          is_active: boolean
+          is_default: boolean
+          owner_user_id: string | null
+          reply_to_email: string | null
+          signature_override: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          display_name: string
+          domain_name?: string | null
+          email_address: string
+          id?: string
+          identity_type?: string
+          is_active?: boolean
+          is_default?: boolean
+          owner_user_id?: string | null
+          reply_to_email?: string | null
+          signature_override?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          display_name?: string
+          domain_name?: string | null
+          email_address?: string
+          id?: string
+          identity_type?: string
+          is_active?: boolean
+          is_default?: boolean
+          owner_user_id?: string | null
+          reply_to_email?: string | null
+          signature_override?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "domain_email_identities_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      domain_email_identity_access: {
+        Row: {
+          created_at: string
+          granted_by: string | null
+          id: string
+          identity_id: string
+          team_name: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          granted_by?: string | null
+          id?: string
+          identity_id: string
+          team_name?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          granted_by?: string | null
+          id?: string
+          identity_id?: string
+          team_name?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "domain_email_identity_access_identity_id_fkey"
+            columns: ["identity_id"]
+            isOneToOne: false
+            referencedRelation: "domain_email_identities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      domain_email_identity_usage_logs: {
+        Row: {
+          action: string
+          created_at: string
+          email_log_id: string | null
+          id: string
+          identity_id: string
+          recipient: string | null
+          tenant_id: string | null
+          user_id: string
+        }
+        Insert: {
+          action?: string
+          created_at?: string
+          email_log_id?: string | null
+          id?: string
+          identity_id: string
+          recipient?: string | null
+          tenant_id?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          email_log_id?: string | null
+          id?: string
+          identity_id?: string
+          recipient?: string | null
+          tenant_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "domain_email_identity_usage_logs_identity_id_fkey"
+            columns: ["identity_id"]
+            isOneToOne: false
+            referencedRelation: "domain_email_identities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "domain_email_identity_usage_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dpdp_audit_logs: {
         Row: {
           action_category: string
