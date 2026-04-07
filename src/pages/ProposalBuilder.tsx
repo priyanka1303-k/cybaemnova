@@ -100,6 +100,12 @@ const TEMPLATE_DEFAULTS: Record<string, { name: string; sections: Record<string,
       'Terms & Conditions': '<ul><li>Payment due within 15 days of invoice</li><li>Monthly invoicing based on timesheets</li><li>30-day notice period for contract termination</li><li>All work products are client IP upon payment</li><li>Confidentiality &amp; NDA applicable</li></ul>',
     },
   },
+  blank: {
+    name: 'Blank / Freeform',
+    sections: {
+      'Section 1': '',
+    },
+  },
 };
 
 // ─── BUILDER VIEW ──────────────────────────
