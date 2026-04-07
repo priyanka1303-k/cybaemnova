@@ -385,6 +385,7 @@ const ITVisitsTab: React.FC = () => {
       visit_type: form.visit_type,
       priority: form.priority,
       client_id: form.client_id,
+      client_location_id: form.client_location_id || null,
       deal_id: form.deal_id || null,
       lead_id: form.lead_id || null,
       amc_contract_id: form.amc_contract_id || null,
