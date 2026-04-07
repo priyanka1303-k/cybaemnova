@@ -1711,6 +1711,55 @@ const ITVisitsTab: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Add Location Dialog */}
+      <Dialog open={showAddLocation} onOpenChange={setShowAddLocation}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><MapPin className="h-5 w-5" /> Add Client Location</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>Location Name *</Label>
+              <Input value={newLocationForm.location_name} onChange={e => setNewLocationForm(f => ({ ...f, location_name: e.target.value }))} placeholder="e.g. Head Office, Branch Office, Warehouse" />
+            </div>
+            <div>
+              <Label>Address</Label>
+              <Input value={newLocationForm.address} onChange={e => setNewLocationForm(f => ({ ...f, address: e.target.value }))} placeholder="Street address" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>City</Label>
+                <Input value={newLocationForm.city} onChange={e => setNewLocationForm(f => ({ ...f, city: e.target.value }))} />
+              </div>
+              <div>
+                <Label>State</Label>
+                <Input value={newLocationForm.state} onChange={e => setNewLocationForm(f => ({ ...f, state: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Contact Person</Label>
+                <Input value={newLocationForm.contact_person} onChange={e => setNewLocationForm(f => ({ ...f, contact_person: e.target.value }))} />
+              </div>
+              <div>
+                <Label>Contact Phone</Label>
+                <Input value={newLocationForm.contact_phone} onChange={e => setNewLocationForm(f => ({ ...f, contact_phone: e.target.value }))} />
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch checked={newLocationForm.is_primary} onCheckedChange={v => setNewLocationForm(f => ({ ...f, is_primary: v }))} />
+              <Label className="text-xs">Mark as primary location</Label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAddLocation(false)}>Cancel</Button>
+            <Button onClick={() => handleAddNewLocation(addLocationFor)}>
+              <Plus className="h-4 w-4 mr-1" /> Add Location
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
