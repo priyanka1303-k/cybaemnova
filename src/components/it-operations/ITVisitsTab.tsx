@@ -94,6 +94,7 @@ interface CreateForm {
   visit_type: string;
   priority: string;
   client_id: string;
+  client_location_id: string;
   deal_id: string;
   lead_id: string;
   amc_contract_id: string;
@@ -110,7 +111,7 @@ interface CreateForm {
 }
 
 const emptyForm: CreateForm = {
-  visit_title: '', visit_type: 'support', priority: 'medium', client_id: '',
+  visit_title: '', visit_type: 'support', priority: 'medium', client_id: '', client_location_id: '',
   deal_id: '', lead_id: '', amc_contract_id: '', assigned_user_id: '', engineer_ids: [],
   visit_date: '', scheduled_time: '', end_time: '', expected_duration: '', location: '',
   problem_description: '', instructions: '', asset_id: '',
@@ -131,6 +132,9 @@ const ITVisitsTab: React.FC = () => {
   const [showRecurring, setShowRecurring] = useState(false);
   const [showEdit, setShowEdit] = useState<FieldServiceVisit | null>(null);
   const [showDelete, setShowDelete] = useState<FieldServiceVisit | null>(null);
+  const [showAddLocation, setShowAddLocation] = useState(false);
+  const [newLocationForm, setNewLocationForm] = useState({ location_name: '', address: '', city: '', state: '', contact_person: '', contact_phone: '', is_primary: false });
+  const [addLocationFor, setAddLocationFor] = useState<'create' | 'edit'>('create');
   const [form, setForm] = useState<CreateForm>(emptyForm);
   const [editForm, setEditForm] = useState<CreateForm>(emptyForm);
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -197,6 +201,18 @@ const ITVisitsTab: React.FC = () => {
     },
   });
 
+  // Client locations query
+  const { data: clientLocations = [], refetch: refetchLocations } = useQuery({
+    queryKey: ['client-locations-visits'],
+    queryFn: async () => {
+      const { data } = await supabase.from('client_locations' as any).select('id, client_id, location_name, address, city, state, is_primary, is_active, contact_person, contact_phone').eq('is_active', true).order('is_primary', { ascending: false });
+      return (data || []) as any[];
+    },
+  });
+
+
+
+
 
   // Engineer visit counts for availability display
   const engineerTodayCounts = useMemo(() => {
@@ -226,19 +242,57 @@ const ITVisitsTab: React.FC = () => {
   );
 
   const handleClientChange = (clientId: string) => {
-    setForm(f => ({ ...f, client_id: clientId }));
-    const client = clients.find(c => c.id === clientId);
-    if (client?.address && !form.location) {
-      setForm(f => ({ ...f, location: client.address }));
+    setForm(f => ({ ...f, client_id: clientId, client_location_id: '' }));
+    const locs = clientLocations.filter((l: any) => l.client_id === clientId);
+    if (locs.length === 1) {
+      setForm(f => ({ ...f, client_location_id: locs[0].id, location: locs[0].address || '' }));
+    } else {
+      const client = clients.find(c => c.id === clientId);
+      if (client?.address && !form.location) {
+        setForm(f => ({ ...f, location: client.address }));
+      }
     }
   };
 
   const handleEditClientChange = (clientId: string) => {
-    setEditForm(f => ({ ...f, client_id: clientId }));
-    const client = clients.find(c => c.id === clientId);
-    if (client?.address && !editForm.location) {
-      setEditForm(f => ({ ...f, location: client.address }));
+    setEditForm(f => ({ ...f, client_id: clientId, client_location_id: '' }));
+    const locs = clientLocations.filter((l: any) => l.client_id === clientId);
+    if (locs.length === 1) {
+      setEditForm(f => ({ ...f, client_location_id: locs[0].id, location: locs[0].address || '' }));
+    } else {
+      const client = clients.find(c => c.id === clientId);
+      if (client?.address && !editForm.location) {
+        setEditForm(f => ({ ...f, location: client.address }));
+      }
     }
+  };
+
+  const handleLocationSelect = (locationId: string, formSetter: React.Dispatch<React.SetStateAction<CreateForm>>) => {
+    formSetter(f => ({ ...f, client_location_id: locationId }));
+    const loc = clientLocations.find((l: any) => l.id === locationId);
+    if (loc) {
+      formSetter(f => ({ ...f, location: [loc.address, loc.city, loc.state].filter(Boolean).join(', ') }));
+    }
+  };
+
+  const handleAddNewLocation = async (formTarget: 'create' | 'edit') => {
+    const targetClientId = formTarget === 'create' ? form.client_id : editForm.client_id;
+    if (!targetClientId || !newLocationForm.location_name) {
+      toast.error('Location name is required');
+      return;
+    }
+    const { data, error } = await supabase.from('client_locations' as any).insert({
+      client_id: targetClientId,
+      tenant_id: tenant!.id,
+      ...newLocationForm,
+    }).select().single();
+    if (error) { toast.error(error.message); return; }
+    await refetchLocations();
+    const setter = formTarget === 'create' ? setForm : setEditForm;
+    setter(f => ({ ...f, client_location_id: (data as any).id, location: [newLocationForm.address, newLocationForm.city, newLocationForm.state].filter(Boolean).join(', ') }));
+    setShowAddLocation(false);
+    setNewLocationForm({ location_name: '', address: '', city: '', state: '', contact_person: '', contact_phone: '', is_primary: false });
+    toast.success('Location added');
   };
 
   // Stats
@@ -331,6 +385,7 @@ const ITVisitsTab: React.FC = () => {
       visit_type: form.visit_type,
       priority: form.priority,
       client_id: form.client_id,
+      client_location_id: form.client_location_id || null,
       deal_id: form.deal_id || null,
       lead_id: form.lead_id || null,
       amc_contract_id: form.amc_contract_id || null,
@@ -359,6 +414,7 @@ const ITVisitsTab: React.FC = () => {
       visit_type: visit.visit_type,
       priority: visit.priority,
       client_id: visit.client_id || '',
+      client_location_id: visit.client_location_id || '',
       deal_id: visit.deal_id || '',
       lead_id: visit.lead_id || '',
       amc_contract_id: visit.amc_contract_id || '',
@@ -384,6 +440,7 @@ const ITVisitsTab: React.FC = () => {
       visit_type: editForm.visit_type,
       priority: editForm.priority,
       client_id: editForm.client_id || null,
+      client_location_id: editForm.client_location_id || null,
       deal_id: editForm.deal_id || null,
       lead_id: editForm.lead_id || null,
       amc_contract_id: editForm.amc_contract_id || null,
@@ -799,6 +856,51 @@ const ITVisitsTab: React.FC = () => {
             <SelectContent>{clients.map(c => <SelectItem key={c.id} value={c.id}>{c.business_name}</SelectItem>)}</SelectContent>
           </Select>
         </div>
+
+        {/* Location Picker - shows when client is selected */}
+        {formData.client_id && (() => {
+          const locs = clientLocations.filter((l: any) => l.client_id === formData.client_id);
+          return (
+            <div className="border rounded-md p-2.5 space-y-2 bg-background">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs flex items-center gap-1"><MapPin className="h-3 w-3" /> Visit Location</Label>
+                <Button
+                  type="button" variant="ghost" size="sm" className="h-6 text-[10px] gap-1"
+                  onClick={() => { setAddLocationFor(formData === form ? 'create' : 'edit'); setShowAddLocation(true); }}
+                >
+                  <Plus className="h-3 w-3" /> Add Location
+                </Button>
+              </div>
+              {locs.length > 0 ? (
+                <div className="space-y-1.5">
+                  {locs.map((loc: any) => (
+                    <div
+                      key={loc.id}
+                      onClick={() => handleLocationSelect(loc.id, setFormData)}
+                      className={cn(
+                        'flex items-center gap-2 p-2 rounded-md border cursor-pointer transition-colors text-xs',
+                        formData.client_location_id === loc.id
+                          ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
+                          : 'border-border hover:bg-muted/50'
+                      )}
+                    >
+                      <MapPin className={cn('h-3.5 w-3.5 shrink-0', formData.client_location_id === loc.id ? 'text-primary' : 'text-muted-foreground')} />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium truncate">{loc.location_name}{loc.is_primary && <span className="text-muted-foreground ml-1">(Primary)</span>}</p>
+                        {loc.address && <p className="text-muted-foreground truncate">{[loc.address, loc.city, loc.state].filter(Boolean).join(', ')}</p>}
+                        {loc.contact_person && <p className="text-muted-foreground">{loc.contact_person}{loc.contact_phone ? ` · ${loc.contact_phone}` : ''}</p>}
+                      </div>
+                      {formData.client_location_id === loc.id && <CheckCircle className="h-3.5 w-3.5 text-primary shrink-0" />}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground py-2">No locations added for this client. Click "Add Location" to create one.</p>
+              )}
+            </div>
+          );
+        })()}
+
         <div className="grid grid-cols-2 gap-3">
           <div>
             <Label>Lead (optional)</Label>
@@ -1066,7 +1168,10 @@ const ITVisitsTab: React.FC = () => {
                             )}
                           </div>
                         </TableCell>
-                        <TableCell className="text-xs">{v.client_name || '—'}</TableCell>
+                        <TableCell className="text-xs">
+                          <div>{v.client_name || '—'}</div>
+                          {v.location_name && <div className="text-[10px] text-muted-foreground flex items-center gap-0.5"><MapPin className="h-2.5 w-2.5" />{v.location_name}</div>}
+                        </TableCell>
                         <TableCell>{typeBadge(v.visit_type)}</TableCell>
                         <TableCell>{priorityBadge(v.priority)}</TableCell>
                         <TableCell>{renderEngineers(v)}</TableCell>
@@ -1428,9 +1533,16 @@ const ITVisitsTab: React.FC = () => {
                   </div>
                 )}
 
-                {showDetail.location && (
-                  <div className="p-2 rounded-lg bg-muted/40 text-xs flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />{showDetail.location}
+                {(showDetail.location || showDetail.location_name) && (
+                  <div className="p-2 rounded-lg bg-muted/40 text-xs">
+                    <div className="flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
+                      <div>
+                        {showDetail.location_name && <span className="font-medium">{showDetail.location_name}</span>}
+                        {showDetail.location_name && showDetail.location && <span className="text-muted-foreground"> · </span>}
+                        {showDetail.location && <span className="text-muted-foreground">{showDetail.location}</span>}
+                      </div>
+                    </div>
                   </div>
                 )}
                 {showDetail.problem_description && (
@@ -1605,6 +1717,55 @@ const ITVisitsTab: React.FC = () => {
             <Button onClick={handleGenerateRecurring} disabled={recurringLoading}>
               {recurringLoading ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <RefreshCw className="h-4 w-4 mr-1" />}
               Generate Visits
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Location Dialog */}
+      <Dialog open={showAddLocation} onOpenChange={setShowAddLocation}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><MapPin className="h-5 w-5" /> Add Client Location</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>Location Name *</Label>
+              <Input value={newLocationForm.location_name} onChange={e => setNewLocationForm(f => ({ ...f, location_name: e.target.value }))} placeholder="e.g. Head Office, Branch Office, Warehouse" />
+            </div>
+            <div>
+              <Label>Address</Label>
+              <Input value={newLocationForm.address} onChange={e => setNewLocationForm(f => ({ ...f, address: e.target.value }))} placeholder="Street address" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>City</Label>
+                <Input value={newLocationForm.city} onChange={e => setNewLocationForm(f => ({ ...f, city: e.target.value }))} />
+              </div>
+              <div>
+                <Label>State</Label>
+                <Input value={newLocationForm.state} onChange={e => setNewLocationForm(f => ({ ...f, state: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Contact Person</Label>
+                <Input value={newLocationForm.contact_person} onChange={e => setNewLocationForm(f => ({ ...f, contact_person: e.target.value }))} />
+              </div>
+              <div>
+                <Label>Contact Phone</Label>
+                <Input value={newLocationForm.contact_phone} onChange={e => setNewLocationForm(f => ({ ...f, contact_phone: e.target.value }))} />
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch checked={newLocationForm.is_primary} onCheckedChange={v => setNewLocationForm(f => ({ ...f, is_primary: v }))} />
+              <Label className="text-xs">Mark as primary location</Label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAddLocation(false)}>Cancel</Button>
+            <Button onClick={() => handleAddNewLocation(addLocationFor)}>
+              <Plus className="h-4 w-4 mr-1" /> Add Location
             </Button>
           </DialogFooter>
         </DialogContent>

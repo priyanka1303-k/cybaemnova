@@ -16,6 +16,7 @@ export interface FieldServiceVisit {
   priority: string;
   work_order_id: string | null;
   client_id: string | null;
+  client_location_id: string | null;
   deal_id: string | null;
   lead_id: string | null;
   amc_contract_id: string | null;
@@ -52,6 +53,7 @@ export interface FieldServiceVisit {
   amc_title?: string;
   assigned_by_name?: string;
   assigned_engineers?: { id: string; name: string }[];
+  location_name?: string;
 }
 
 export const useFieldService = () => {
@@ -76,15 +78,17 @@ export const useFieldService = () => {
       const dealIds = [...new Set((data || []).filter(v => (v as any).deal_id).map(v => (v as any).deal_id!))];
       const leadIds = [...new Set((data || []).filter(v => (v as any).lead_id).map(v => (v as any).lead_id!))];
       const amcIds = [...new Set((data || []).filter(v => (v as any).amc_contract_id).map(v => (v as any).amc_contract_id!))];
+      const locationIds = [...new Set((data || []).filter(v => (v as any).client_location_id).map(v => (v as any).client_location_id!))];
       const visitIds = (data || []).map(v => v.id);
 
-      const [clients, users, deals, leads, amcs, assignments] = await Promise.all([
+      const [clients, users, deals, leads, amcs, assignments, locations] = await Promise.all([
         clientIds.length ? supabase.from('clients').select('id, business_name').in('id', clientIds).then(r => r.data || []) : [],
         userIds.length ? supabase.from('profiles').select('id, full_name').in('id', userIds).then(r => r.data || []) : [],
         dealIds.length ? supabase.from('closures').select('id, business_name').in('id', dealIds).then(r => r.data || []) : [],
         leadIds.length ? supabase.from('leads').select('id, business_name').in('id', leadIds).then(r => r.data || []) : [],
         amcIds.length ? supabase.from('amc_contracts').select('id, contract_number').in('id', amcIds).then(r => r.data || []) : [],
         visitIds.length ? supabase.from('visit_engineer_assignments' as any).select('visit_id, engineer_id').in('visit_id', visitIds).then(r => r.data || []) : [],
+        locationIds.length ? supabase.from('client_locations' as any).select('id, location_name').in('id', locationIds).then(r => r.data || []) : [],
       ]);
 
       // Fetch engineer names for assignments
@@ -101,6 +105,7 @@ export const useFieldService = () => {
       const leadMap = new Map(leads.map((l: any) => [l.id, l.business_name] as [string, string]));
       const amcMap = new Map(amcs.map(a => [a.id, a.contract_number] as [string, string]));
       const engMap = new Map(assignmentEngineers.map((e: any) => [e.id, e.full_name] as [string, string]));
+      const locationMap = new Map((locations as any[]).map((l: any) => [l.id, l.location_name] as [string, string]));
 
       // Build assignment map: visit_id -> engineer list
       const assignmentMap = new Map<string, { id: string; name: string }[]>();
@@ -119,6 +124,7 @@ export const useFieldService = () => {
         amc_title: (v as any).amc_contract_id ? amcMap.get((v as any).amc_contract_id) : undefined,
         assigned_by_name: (v as any).assigned_by ? userMap.get((v as any).assigned_by) : undefined,
         assigned_engineers: assignmentMap.get(v.id) || [],
+        location_name: (v as any).client_location_id ? locationMap.get((v as any).client_location_id) : undefined,
       })) as unknown as FieldServiceVisit[];
     },
     enabled: !!tenant,
