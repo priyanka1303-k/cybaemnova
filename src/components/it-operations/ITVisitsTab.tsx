@@ -28,8 +28,9 @@ import {
   Navigation, Loader2, AlertTriangle, Square, MoreHorizontal,
   Building2, Wrench, Eye, ChevronLeft, ChevronRight, Filter, Download, RefreshCw,
   Search, BarChart3, Send, TrendingUp, Shield, Pencil, Trash2, UserPlus,
-  CalendarClock, ArrowRightLeft, ClipboardPlus, Zap, LinkIcon
+  CalendarClock, ArrowRightLeft, ClipboardPlus, Zap, LinkIcon, Eraser
 } from 'lucide-react';
+import { SignaturePad } from '@/components/ui/signature-pad';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, subMonths, isToday, isBefore } from 'date-fns';
 import { toast } from 'sonner';
 
@@ -150,7 +151,10 @@ const ITVisitsTab: React.FC = () => {
   const [reportForm, setReportForm] = useState({
     work_done_summary: '', issue_resolved: true, parts_used: '',
     client_feedback: '', customer_signature: false, report_notes: '',
+    issues_found: '', resolution: '', customer_signature_url: '' as string,
+    visit_images: [] as string[],
   });
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   // Lookups
   const { data: clients = [] } = useQuery({
@@ -517,12 +521,59 @@ const ITVisitsTab: React.FC = () => {
       client_feedback: visit.client_feedback || '',
       customer_signature: visit.customer_signature || false,
       report_notes: visit.report_notes || '',
+      issues_found: visit.issues_found || '',
+      resolution: visit.resolution || '',
+      customer_signature_url: visit.customer_signature_url || '',
+      visit_images: (visit.visit_images as string[] | null) || [],
     });
   };
 
+  // Upload signature to storage
+  const uploadSignature = async (dataUrl: string, visitId: string): Promise<string | null> => {
+    try {
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      const path = `signatures/${visitId}_${Date.now()}.png`;
+      const { error } = await supabase.storage.from('visit-attachments').upload(path, blob, { contentType: 'image/png' });
+      if (error) throw error;
+      const { data: urlData } = supabase.storage.from('visit-attachments').getPublicUrl(path);
+      return urlData.publicUrl;
+    } catch (e: any) {
+      console.error('Signature upload failed:', e);
+      return null;
+    }
+  };
+
+  // Upload visit image
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    setUploadingImage(true);
+    try {
+      const newUrls: string[] = [];
+      for (const file of Array.from(files)) {
+        const path = `visit-photos/${showReport?.id || 'temp'}_${Date.now()}_${file.name}`;
+        const { error } = await supabase.storage.from('visit-attachments').upload(path, file, { contentType: file.type });
+        if (error) throw error;
+        const { data: urlData } = supabase.storage.from('visit-attachments').getPublicUrl(path);
+        newUrls.push(urlData.publicUrl);
+      }
+      setReportForm(f => ({ ...f, visit_images: [...f.visit_images, ...newUrls] }));
+      toast.success(`${newUrls.length} image(s) uploaded`);
+    } catch (err: any) {
+      toast.error(err.message || 'Image upload failed');
+    }
+    setUploadingImage(false);
+  };
+
   // Submit report
-  const handleSubmitReport = () => {
+  const handleSubmitReport = async () => {
     if (!showReport) return;
+    let signatureUrl = reportForm.customer_signature_url || null;
+    // If there's a data URL signature, upload it first
+    if (signatureUrl && signatureUrl.startsWith('data:')) {
+      signatureUrl = await uploadSignature(signatureUrl, showReport.id);
+    }
     updateVisit.mutate({
       id: showReport.id, status: 'completed',
       check_out_time: new Date().toISOString(),
@@ -530,8 +581,12 @@ const ITVisitsTab: React.FC = () => {
       issue_resolved: reportForm.issue_resolved,
       parts_used: reportForm.parts_used || null,
       client_feedback: reportForm.client_feedback || null,
-      customer_signature: reportForm.customer_signature,
+      customer_signature: !!signatureUrl || reportForm.customer_signature,
+      customer_signature_url: signatureUrl,
       report_notes: reportForm.report_notes || null,
+      issues_found: reportForm.issues_found || null,
+      resolution: reportForm.resolution || null,
+      visit_images: reportForm.visit_images.length > 0 ? reportForm.visit_images : null,
     } as any, {
       onSuccess: () => {
         setShowReport(null);
@@ -794,6 +849,10 @@ const ITVisitsTab: React.FC = () => {
                   client_feedback: visit.client_feedback || '',
                   customer_signature: visit.customer_signature || false,
                   report_notes: visit.report_notes || '',
+                  issues_found: visit.issues_found || '',
+                  resolution: visit.resolution || '',
+                  customer_signature_url: visit.customer_signature_url || '',
+                  visit_images: (visit.visit_images as string[] | null) || [],
                 });
               }}>
                 <ClipboardPlus className="h-3 w-3" /> Add Report
@@ -1585,9 +1644,32 @@ const ITVisitsTab: React.FC = () => {
                     {showDetail.work_done_summary && <div className="text-xs"><span className="text-muted-foreground">Work Done:</span> {showDetail.work_done_summary}</div>}
                     {showDetail.issue_resolved != null && <div className="text-xs"><span className="text-muted-foreground">Issue Resolved:</span> {showDetail.issue_resolved ? 'Yes' : 'No'}</div>}
                     {showDetail.parts_used && <div className="text-xs"><span className="text-muted-foreground">Parts Used:</span> {showDetail.parts_used}</div>}
-                    {showDetail.client_feedback && <div className="text-xs"><span className="text-muted-foreground">Client Feedback:</span> {showDetail.client_feedback}</div>}
-                    {showDetail.customer_signature && <Badge variant="default" className="text-[9px]"><CheckCircle className="h-2.5 w-2.5 mr-0.5" /> Client Signed</Badge>}
+                    {showDetail.issues_found && <div className="text-xs"><span className="text-muted-foreground">Issues Found:</span> {showDetail.issues_found}</div>}
+                    {showDetail.resolution && <div className="text-xs"><span className="text-muted-foreground">Resolution:</span> {showDetail.resolution}</div>}
+                    {showDetail.client_feedback && <div className="text-xs"><span className="text-muted-foreground">Client Feedback:</span> <em>"{showDetail.client_feedback}"</em></div>}
                     {showDetail.report_notes && <div className="text-xs"><span className="text-muted-foreground">Notes:</span> {showDetail.report_notes}</div>}
+                    {/* Visit Photos */}
+                    {((showDetail.visit_images as string[] | null) || []).length > 0 && (
+                      <div>
+                        <p className="text-[10px] text-muted-foreground mb-1">Visit Photos</p>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {((showDetail.visit_images as string[] | null) || []).map((url, i) => (
+                            <img key={i} src={url} alt={`Photo ${i+1}`} className="w-full h-16 object-cover rounded border" />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {/* Signature */}
+                    {showDetail.customer_signature_url ? (
+                      <div>
+                        <p className="text-[10px] text-muted-foreground mb-1">Client Signature</p>
+                        <div className="bg-white border rounded p-1.5 inline-block">
+                          <img src={showDetail.customer_signature_url} alt="Client Signature" className="max-h-12" />
+                        </div>
+                      </div>
+                    ) : showDetail.customer_signature ? (
+                      <Badge variant="default" className="text-[9px]"><CheckCircle className="h-2.5 w-2.5 mr-0.5" /> Client Signed</Badge>
+                    ) : null}
                   </div>
                 )}
                 <div className="flex gap-2 pt-2 border-t flex-wrap">
@@ -1622,7 +1704,7 @@ const ITVisitsTab: React.FC = () => {
 
       {/* Visit Report Dialog */}
       <Dialog open={!!showReport} onOpenChange={o => !o && setShowReport(null)}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
           <DialogHeader><DialogTitle className="flex items-center gap-2"><ClipboardPlus className="h-5 w-5" /> Visit Report</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div>
@@ -1638,17 +1720,85 @@ const ITVisitsTab: React.FC = () => {
               <Label>Parts Used</Label>
               <Input value={reportForm.parts_used} onChange={e => setReportForm(f => ({ ...f, parts_used: e.target.value }))} placeholder="List parts used" />
             </div>
+
+            {/* Issues Found & Resolution */}
+            <div className="border rounded-lg p-3 space-y-3 bg-muted/20">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+                <AlertTriangle className="h-3 w-3" /> Issues & Resolution
+              </p>
+              <div>
+                <Label>Issues Found</Label>
+                <Textarea value={reportForm.issues_found} onChange={e => setReportForm(f => ({ ...f, issues_found: e.target.value }))} rows={2} placeholder="e.g. Network latency issue, outdated firmware..." />
+              </div>
+              <div>
+                <Label>Resolution</Label>
+                <Textarea value={reportForm.resolution} onChange={e => setReportForm(f => ({ ...f, resolution: e.target.value }))} rows={2} placeholder="e.g. Optimized routing, updated firmware to v3.2..." />
+              </div>
+            </div>
+
             <div>
               <Label>Client Feedback</Label>
-              <Textarea value={reportForm.client_feedback} onChange={e => setReportForm(f => ({ ...f, client_feedback: e.target.value }))} rows={2} />
+              <Textarea value={reportForm.client_feedback} onChange={e => setReportForm(f => ({ ...f, client_feedback: e.target.value }))} rows={2} placeholder='"Service was excellent"' />
             </div>
             <div>
               <Label>Additional Notes</Label>
               <Textarea value={reportForm.report_notes} onChange={e => setReportForm(f => ({ ...f, report_notes: e.target.value }))} rows={2} />
             </div>
-            <div className="flex items-center gap-2">
-              <Switch checked={reportForm.customer_signature} onCheckedChange={v => setReportForm(f => ({ ...f, customer_signature: v }))} />
-              <Label className="text-xs">Client Signature Obtained</Label>
+
+            {/* Image Upload */}
+            <div className="border rounded-lg p-3 space-y-2 bg-muted/20">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+                📷 Visit Photos
+              </p>
+              {reportForm.visit_images.length > 0 && (
+                <div className="grid grid-cols-3 gap-2">
+                  {reportForm.visit_images.map((url, i) => (
+                    <div key={i} className="relative group">
+                      <img src={url} alt={`Visit photo ${i + 1}`} className="w-full h-20 object-cover rounded-md border" />
+                      <Button
+                        type="button" variant="destructive" size="sm"
+                        className="absolute top-0.5 right-0.5 h-5 w-5 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={() => setReportForm(f => ({ ...f, visit_images: f.visit_images.filter((_, idx) => idx !== i) }))}
+                      >
+                        <Trash2 className="h-2.5 w-2.5" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div>
+                <Input
+                  type="file" accept="image/*" multiple
+                  onChange={handleImageUpload}
+                  disabled={uploadingImage}
+                  className="text-xs h-8"
+                />
+                {uploadingImage && <p className="text-[10px] text-muted-foreground flex items-center gap-1 mt-1"><Loader2 className="h-3 w-3 animate-spin" /> Uploading...</p>}
+              </div>
+            </div>
+
+            {/* Digital Signature */}
+            <div className="border rounded-lg p-3 space-y-2 bg-muted/20">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+                ✍️ Client Digital Signature
+              </p>
+              {reportForm.customer_signature_url ? (
+                <div className="space-y-2">
+                  <div className="border rounded-md bg-white p-2">
+                    <img src={reportForm.customer_signature_url} alt="Client signature" className="max-h-16 mx-auto" />
+                  </div>
+                  <Button type="button" variant="outline" size="sm" className="h-7 text-xs gap-1 w-full"
+                    onClick={() => setReportForm(f => ({ ...f, customer_signature_url: '', customer_signature: false }))}>
+                    <Eraser className="h-3 w-3" /> Clear & Re-sign
+                  </Button>
+                </div>
+              ) : (
+                <SignaturePad
+                  onSave={(dataUrl) => setReportForm(f => ({ ...f, customer_signature_url: dataUrl, customer_signature: true }))}
+                  width={380}
+                  height={150}
+                />
+              )}
             </div>
           </div>
           <DialogFooter>

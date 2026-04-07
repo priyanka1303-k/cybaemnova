@@ -44,6 +44,10 @@ export interface FieldServiceVisit {
   parts_used: string | null;
   client_feedback: string | null;
   customer_signature: boolean;
+  customer_signature_url: string | null;
+  visit_images: string[] | null;
+  issues_found: string | null;
+  resolution: string | null;
   created_at: string;
   // Joined fields
   client_name?: string;
