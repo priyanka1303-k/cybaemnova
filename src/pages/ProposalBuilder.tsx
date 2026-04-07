@@ -27,6 +27,7 @@ import ProposalLineItemsEditor, {
   type ProposalLineItem as EnhancedLineItem,
   calculateProposalLineItemTotals,
 } from '@/components/proposals/ProposalLineItemsEditor';
+import TMResourceEditor, { type TMResource, calculateTMTotals } from '@/components/proposals/TMResourceEditor';
 import ProposalLivePreview from '@/components/proposals/ProposalLivePreview';
 import ProposalApprovalWorkflow from '@/components/proposals/ProposalApprovalWorkflow';
 import ProposalESignature from '@/components/proposals/ProposalESignature';
@@ -90,6 +91,15 @@ const TEMPLATE_DEFAULTS: Record<string, { name: string; sections: Record<string,
       'Terms': '<ul><li>Annual subscription</li><li>30-day free trial</li><li>Data export anytime</li></ul>',
     },
   },
+  time_material: {
+    name: 'Time & Material (T&M)',
+    sections: {
+      'Project Overview': '<p>This Time &amp; Material proposal outlines our engagement model for delivering flexible, resource-based services. Billing is based on actual effort and resource allocation.</p>',
+      'Engagement Model': '<ul><li><strong>Billing:</strong> Based on actual hours/days worked</li><li><strong>Invoicing:</strong> Monthly cycle with detailed timesheets</li><li><strong>Resource Allocation:</strong> Dedicated resources as per the rate card below</li><li><strong>Reporting:</strong> Weekly progress reports &amp; timesheet summaries</li></ul>',
+      'Assumptions': '<ul><li>Scope may evolve based on project needs</li><li>Billing is based on actual effort logged</li><li>Client approval required for scope changes</li><li>Resources can be scaled up/down with 2-week notice</li><li>Working hours: 9 AM – 6 PM (Mon–Fri)</li></ul>',
+      'Terms & Conditions': '<ul><li>Payment due within 15 days of invoice</li><li>Monthly invoicing based on timesheets</li><li>30-day notice period for contract termination</li><li>All work products are client IP upon payment</li><li>Confidentiality &amp; NDA applicable</li></ul>',
+    },
+  },
 };
 
 // ─── BUILDER VIEW ──────────────────────────
@@ -141,6 +151,15 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
   const [discountAmount, setDiscountAmount] = useState(content.discount_amount || 0);
   const [activeTab, setActiveTab] = useState('details');
   const [showPreview, setShowPreview] = useState(false);
+  const [proposalType, setProposalType] = useState<'fixed_price' | 'time_material'>(content.proposal_type || 'fixed_price');
+  const [tmResources, setTmResources] = useState<TMResource[]>(content.tm_resources || []);
+  const [billingType, setBillingType] = useState(content.billing_type || 'hourly');
+  const [paymentFrequency, setPaymentFrequency] = useState(content.payment_frequency || 'monthly');
+  const [engagementNotes, setEngagementNotes] = useState(content.engagement_notes || '');
+  const [assumptions, setAssumptions] = useState(content.assumptions || '');
+  const [tmDiscountAmount, setTmDiscountAmount] = useState(content.tm_discount_amount || 0);
+  const [tmTaxRate, setTmTaxRate] = useState(content.tm_tax_rate ?? 18);
+  const isTM = proposalType === 'time_material';
 
   useEffect(() => {
     if (mode === 'create') {
@@ -148,6 +167,15 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
       if (tmpl) setForm(prev => ({ ...prev, sections: { ...tmpl.sections } }));
     }
   }, [selectedTemplate, mode]);
+
+  const handleProposalTypeChange = (type: 'fixed_price' | 'time_material') => {
+    setProposalType(type);
+    if (type === 'time_material' && selectedTemplate !== 'time_material') {
+      setSelectedTemplate('time_material');
+    } else if (type === 'fixed_price' && selectedTemplate === 'time_material') {
+      setSelectedTemplate('standard');
+    }
+  };
 
   const handleLinkChange = (type: string) => {
     setLinkType(type as any);
@@ -220,6 +248,7 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
       esign_status: form.esignStatus,
       content: {
         template: selectedTemplate,
+        proposal_type: proposalType,
         sections: form.sections,
         client: { name: form.clientName, company: form.clientCompany, email: form.clientEmail, phone: form.clientPhone, address: form.clientAddress },
         linked_type: linkType !== 'none' ? linkType : undefined,
@@ -230,6 +259,9 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
         total: taxCalc.total,
         line_items: hasLineItems ? lineItems : undefined,
         discount_amount: discountAmount || undefined,
+        tm_resources: isTM ? tmResources : undefined,
+        billing_type: isTM ? billingType : undefined,
+        payment_frequency: isTM ? paymentFrequency : undefined,
       },
     };
     if (form.closure_id) data.closure_id = form.closure_id;
@@ -342,6 +374,16 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                   )}
                 </div>
 
+                {/* Proposal Type Toggle */}
+                <div className="flex gap-2">
+                  <Button type="button" variant={proposalType === 'fixed_price' ? 'default' : 'outline'} size="sm" onClick={() => handleProposalTypeChange('fixed_price')} className="flex-1">
+                    Fixed Price
+                  </Button>
+                  <Button type="button" variant={proposalType === 'time_material' ? 'default' : 'outline'} size="sm" onClick={() => handleProposalTypeChange('time_material')} className="flex-1">
+                    Time &amp; Material (T&amp;M)
+                  </Button>
+                </div>
+
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
                   <TabsList className="grid w-full grid-cols-6">
                     <TabsTrigger value="details">Details</TabsTrigger>
@@ -417,8 +459,12 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                       </div>
                     )}
 
-                    {/* Line Items */}
-                    <ProposalLineItemsEditor lineItems={lineItems} onLineItemsChange={setLineItems} currency={form.currency} discountAmount={discountAmount} onDiscountAmountChange={setDiscountAmount} />
+                    {/* Line Items / T&M Resources */}
+                    {isTM ? (
+                      <TMResourceEditor resources={tmResources} onResourcesChange={setTmResources} currency={form.currency} billingType={billingType} onBillingTypeChange={setBillingType} paymentFrequency={paymentFrequency} onPaymentFrequencyChange={setPaymentFrequency} engagementNotes={engagementNotes} onEngagementNotesChange={setEngagementNotes} assumptions={assumptions} onAssumptionsChange={setAssumptions} discountAmount={tmDiscountAmount} onDiscountAmountChange={setTmDiscountAmount} taxRate={tmTaxRate} onTaxRateChange={setTmTaxRate} />
+                    ) : (
+                      <ProposalLineItemsEditor lineItems={lineItems} onLineItemsChange={setLineItems} currency={form.currency} discountAmount={discountAmount} onDiscountAmountChange={setDiscountAmount} />
+                    )}
 
                     {/* Multi-Currency & Discount/Margin */}
                     <ProposalMultiCurrency currency={form.currency} baseCurrency={form.baseCurrency} amount={taxCalc.total} exchangeRate={form.exchangeRate} onCurrencyChange={v => setForm(p => ({ ...p, currency: v }))} onBaseCurrencyChange={v => setForm(p => ({ ...p, baseCurrency: v }))} onExchangeRateChange={v => setForm(p => ({ ...p, exchangeRate: v }))} />
@@ -517,6 +563,16 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
               )}
             </div>
 
+            {/* Proposal Type Toggle */}
+            <div className="flex gap-2">
+              <Button type="button" variant={proposalType === 'fixed_price' ? 'default' : 'outline'} size="sm" onClick={() => handleProposalTypeChange('fixed_price')} className="flex-1">
+                Fixed Price
+              </Button>
+              <Button type="button" variant={proposalType === 'time_material' ? 'default' : 'outline'} size="sm" onClick={() => handleProposalTypeChange('time_material')} className="flex-1">
+                Time &amp; Material (T&amp;M)
+              </Button>
+            </div>
+
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="grid w-full grid-cols-6">
                 <TabsTrigger value="details">Details</TabsTrigger>
@@ -592,8 +648,12 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                   </div>
                 )}
 
-                {/* Line Items */}
-                <ProposalLineItemsEditor lineItems={lineItems} onLineItemsChange={setLineItems} currency={form.currency} discountAmount={discountAmount} onDiscountAmountChange={setDiscountAmount} />
+                {/* Line Items / T&M Resources */}
+                {isTM ? (
+                  <TMResourceEditor resources={tmResources} onResourcesChange={setTmResources} currency={form.currency} billingType={billingType} onBillingTypeChange={setBillingType} paymentFrequency={paymentFrequency} onPaymentFrequencyChange={setPaymentFrequency} engagementNotes={engagementNotes} onEngagementNotesChange={setEngagementNotes} assumptions={assumptions} onAssumptionsChange={setAssumptions} discountAmount={tmDiscountAmount} onDiscountAmountChange={setTmDiscountAmount} taxRate={tmTaxRate} onTaxRateChange={setTmTaxRate} />
+                ) : (
+                  <ProposalLineItemsEditor lineItems={lineItems} onLineItemsChange={setLineItems} currency={form.currency} discountAmount={discountAmount} onDiscountAmountChange={setDiscountAmount} />
+                )}
 
                 {/* Multi-Currency & Discount/Margin */}
                 <ProposalMultiCurrency currency={form.currency} baseCurrency={form.baseCurrency} amount={taxCalc.total} exchangeRate={form.exchangeRate} onCurrencyChange={v => setForm(p => ({ ...p, currency: v }))} onBaseCurrencyChange={v => setForm(p => ({ ...p, baseCurrency: v }))} onExchangeRateChange={v => setForm(p => ({ ...p, exchangeRate: v }))} />
