@@ -705,7 +705,7 @@ const ITVisitsTab: React.FC = () => {
   const { data: tenantBranding } = useQuery({
     queryKey: ['tenant-branding-visits', tenant?.id],
     queryFn: async () => {
-      const { data } = await supabase.from('tenants').select('logo_url').eq('id', tenant!.id).single();
+      const { data } = await supabase.from('tenants').select('logo_url, address, phone, email, website').eq('id', tenant!.id).single();
       return data;
     },
     enabled: !!tenant,
@@ -724,6 +724,10 @@ const ITVisitsTab: React.FC = () => {
       },
       companyName: tenant?.name || 'Company',
       companyLogo: tenantBranding?.logo_url || undefined,
+      companyAddress: (tenantBranding as any)?.address || undefined,
+      companyPhone: (tenantBranding as any)?.phone || undefined,
+      companyEmail: (tenantBranding as any)?.email || undefined,
+      companyWebsite: (tenantBranding as any)?.website || undefined,
       brandColor: '#1e40af',
     });
   };
