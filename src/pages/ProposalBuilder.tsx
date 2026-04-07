@@ -644,8 +644,12 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                   </div>
                 )}
 
-                {/* Line Items */}
-                <ProposalLineItemsEditor lineItems={lineItems} onLineItemsChange={setLineItems} currency={form.currency} discountAmount={discountAmount} onDiscountAmountChange={setDiscountAmount} />
+                {/* Line Items / T&M Resources */}
+                {isTM ? (
+                  <TMResourceEditor resources={tmResources} onResourcesChange={setTmResources} currency={form.currency} />
+                ) : (
+                  <ProposalLineItemsEditor lineItems={lineItems} onLineItemsChange={setLineItems} currency={form.currency} discountAmount={discountAmount} onDiscountAmountChange={setDiscountAmount} />
+                )}
 
                 {/* Multi-Currency & Discount/Margin */}
                 <ProposalMultiCurrency currency={form.currency} baseCurrency={form.baseCurrency} amount={taxCalc.total} exchangeRate={form.exchangeRate} onCurrencyChange={v => setForm(p => ({ ...p, currency: v }))} onBaseCurrencyChange={v => setForm(p => ({ ...p, baseCurrency: v }))} onExchangeRateChange={v => setForm(p => ({ ...p, exchangeRate: v }))} />
