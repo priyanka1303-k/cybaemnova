@@ -1533,9 +1533,16 @@ const ITVisitsTab: React.FC = () => {
                   </div>
                 )}
 
-                {showDetail.location && (
-                  <div className="p-2 rounded-lg bg-muted/40 text-xs flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />{showDetail.location}
+                {(showDetail.location || showDetail.location_name) && (
+                  <div className="p-2 rounded-lg bg-muted/40 text-xs">
+                    <div className="flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
+                      <div>
+                        {showDetail.location_name && <span className="font-medium">{showDetail.location_name}</span>}
+                        {showDetail.location_name && showDetail.location && <span className="text-muted-foreground"> · </span>}
+                        {showDetail.location && <span className="text-muted-foreground">{showDetail.location}</span>}
+                      </div>
+                    </div>
                   </div>
                 )}
                 {showDetail.problem_description && (
