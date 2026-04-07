@@ -1,0 +1,2 @@
+ALTER TABLE public.field_service_visits DROP CONSTRAINT field_service_visits_status_check;
+ALTER TABLE public.field_service_visits ADD CONSTRAINT field_service_visits_status_check CHECK (status = ANY (ARRAY['scheduled', 'assigned', 'in_transit', 'on_site', 'completed', 'cancelled', 'rescheduled']));
