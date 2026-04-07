@@ -201,6 +201,18 @@ const ITVisitsTab: React.FC = () => {
     },
   });
 
+  // Client locations query
+  const { data: clientLocations = [], refetch: refetchLocations } = useQuery({
+    queryKey: ['client-locations-visits'],
+    queryFn: async () => {
+      const { data } = await supabase.from('client_locations' as any).select('id, client_id, location_name, address, city, state, is_primary, is_active, contact_person, contact_phone').eq('is_active', true).order('is_primary', { ascending: false });
+      return (data || []) as any[];
+    },
+  });
+
+  // Get locations for a specific client
+  const getClientLocations = (clientId: string) => clientLocations.filter((l: any) => l.client_id === clientId);
+
 
   // Engineer visit counts for availability display
   const engineerTodayCounts = useMemo(() => {
