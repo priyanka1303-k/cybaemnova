@@ -303,7 +303,7 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
         {/* ── Footer ── */}
         <div className="flex items-center justify-between px-5 py-3 border-t border-border/40 bg-muted/10">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+            <div className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
             <p className="text-[11px] text-muted-foreground truncate">
               {senderName && <span className="font-medium text-foreground/70">{senderName}</span>}
               {senderName && ' · '}
