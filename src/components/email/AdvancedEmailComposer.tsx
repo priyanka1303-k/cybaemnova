@@ -305,6 +305,11 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
       const htmlContent = replacePlaceholders(getFullHtml());
       const ccList = cc.split(',').map(e => e.trim()).filter(Boolean);
 
+      // Resolve the correct config ID: use selected account's raw ID if it's SMTP, otherwise fall back to default
+      const resolvedConfigId = selectedAccount?.type === 'smtp'
+        ? (selectedAccount.raw as any)?.id
+        : userEmailConfig?.id;
+
       const result = await sendEmail({
         to,
         subject: replacePlaceholders(subject),
@@ -316,7 +321,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
         cc: ccList,
         prospect_id: entityType === 'prospect' ? entityId : undefined,
         sender_name: selectedAccount?.displayName || variables.user_name,
-        user_email_config_id: userEmailConfig?.id,
+        user_email_config_id: resolvedConfigId,
       } as any);
 
       if (result.success) {
