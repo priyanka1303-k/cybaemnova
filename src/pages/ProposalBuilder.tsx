@@ -166,6 +166,7 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
   const [tmDiscountAmount, setTmDiscountAmount] = useState(content.tm_discount_amount || 0);
   const [tmTaxRate, setTmTaxRate] = useState(content.tm_tax_rate ?? 18);
   const isTM = proposalType === 'time_material';
+  const isBlank = selectedTemplate === 'blank';
 
   useEffect(() => {
     if (mode === 'create') {
