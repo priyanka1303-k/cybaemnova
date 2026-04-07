@@ -294,7 +294,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
     const innerContent = brandingHeaderHtml || brandingFooterHtml
       ? `${brandingHeaderHtml}${bodyWithSig}${brandingFooterHtml}`
       : bodyWithSig;
-    return wrapWithLayout(innerContent, emailLayout, variables.font_family || 'Inter');
+    return wrapWithLayout(innerContent, emailLayout, 'Inter');
   };
 
   const handleSend = async () => {
