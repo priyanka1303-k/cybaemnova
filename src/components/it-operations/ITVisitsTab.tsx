@@ -132,6 +132,9 @@ const ITVisitsTab: React.FC = () => {
   const [showRecurring, setShowRecurring] = useState(false);
   const [showEdit, setShowEdit] = useState<FieldServiceVisit | null>(null);
   const [showDelete, setShowDelete] = useState<FieldServiceVisit | null>(null);
+  const [showAddLocation, setShowAddLocation] = useState(false);
+  const [newLocationForm, setNewLocationForm] = useState({ location_name: '', address: '', city: '', state: '', contact_person: '', contact_phone: '', is_primary: false });
+  const [addLocationFor, setAddLocationFor] = useState<'create' | 'edit'>('create');
   const [form, setForm] = useState<CreateForm>(emptyForm);
   const [editForm, setEditForm] = useState<CreateForm>(emptyForm);
   const [statusFilter, setStatusFilter] = useState<string>('all');
