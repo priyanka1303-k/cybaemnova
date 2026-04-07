@@ -529,7 +529,7 @@ async function sendSmtpEmail(
     if (ccRecipients && ccRecipients.length > 0) {
       for (const ccAddr of ccRecipients) {
         try {
-          await writeSmtpCommand(socket, `RCPT TO:<${ccAddr.trim()}>`);
+          await writeSmtpCommand(socket, `RCPT TO:<${extractEmail(ccAddr)}>`);
           const ccResp = await readSmtpResponse(socket);
           assertSmtpCode(ccResp, [250, 251], `SMTP RCPT TO (CC: ${ccAddr}) rejected`);
         } catch (ccError) {
