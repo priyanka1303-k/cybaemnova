@@ -6295,6 +6295,85 @@ export type Database = {
           },
         ]
       }
+      client_locations: {
+        Row: {
+          address: string | null
+          city: string | null
+          client_id: string
+          contact_person: string | null
+          contact_phone: string | null
+          country: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          is_primary: boolean
+          location_name: string
+          notes: string | null
+          postal_code: string | null
+          state: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          client_id: string
+          contact_person?: string | null
+          contact_phone?: string | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_primary?: boolean
+          location_name: string
+          notes?: string | null
+          postal_code?: string | null
+          state?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          client_id?: string
+          contact_person?: string | null
+          contact_phone?: string | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_primary?: boolean
+          location_name?: string
+          notes?: string | null
+          postal_code?: string | null
+          state?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_locations_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_locations_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "client_locations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_merge_history: {
         Row: {
           created_at: string | null
@@ -11693,6 +11772,7 @@ export type Database = {
           check_out_time: string | null
           client_feedback: string | null
           client_id: string | null
+          client_location_id: string | null
           created_at: string
           created_by: string | null
           customer_signature: boolean | null
@@ -11731,6 +11811,7 @@ export type Database = {
           check_out_time?: string | null
           client_feedback?: string | null
           client_id?: string | null
+          client_location_id?: string | null
           created_at?: string
           created_by?: string | null
           customer_signature?: boolean | null
@@ -11769,6 +11850,7 @@ export type Database = {
           check_out_time?: string | null
           client_feedback?: string | null
           client_id?: string | null
+          client_location_id?: string | null
           created_at?: string
           created_by?: string | null
           customer_signature?: boolean | null
@@ -11836,6 +11918,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_client_lifetime_value"
             referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "field_service_visits_client_location_id_fkey"
+            columns: ["client_location_id"]
+            isOneToOne: false
+            referencedRelation: "client_locations"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "field_service_visits_deal_id_fkey"
