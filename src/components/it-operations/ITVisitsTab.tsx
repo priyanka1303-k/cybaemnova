@@ -94,6 +94,7 @@ interface CreateForm {
   visit_type: string;
   priority: string;
   client_id: string;
+  client_location_id: string;
   deal_id: string;
   lead_id: string;
   amc_contract_id: string;
@@ -110,7 +111,7 @@ interface CreateForm {
 }
 
 const emptyForm: CreateForm = {
-  visit_title: '', visit_type: 'support', priority: 'medium', client_id: '',
+  visit_title: '', visit_type: 'support', priority: 'medium', client_id: '', client_location_id: '',
   deal_id: '', lead_id: '', amc_contract_id: '', assigned_user_id: '', engineer_ids: [],
   visit_date: '', scheduled_time: '', end_time: '', expected_duration: '', location: '',
   problem_description: '', instructions: '', asset_id: '',
