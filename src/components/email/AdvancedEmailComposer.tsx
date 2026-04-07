@@ -13,8 +13,9 @@ import {
   Mail, Loader2, Send, Paperclip, X, FileText, Upload,
   RotateCcw, Eye, EyeOff, Bold, Italic, Underline as UnderlineIcon,
   List, ListOrdered, AlignLeft, AlignCenter, AlignRight, Rocket,
-  Variable,
+  Variable, Layout,
 } from 'lucide-react';
+import { EmailLayoutDropdown, PreviewModeToggle, wrapWithLayout, type EmailLayoutStyle, type PreviewMode, DEFAULT_LAYOUT } from '@/components/email/EmailLayoutSelector';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { sendEmail } from '@/lib/sendEmail';
@@ -177,6 +178,8 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [isSending, setIsSending] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [emailLayout, setEmailLayout] = useState<EmailLayoutStyle>(DEFAULT_LAYOUT);
+  const [previewMode, setPreviewMode] = useState<PreviewMode>('desktop');
   const [selectedAccountId, setSelectedAccountId] = useState('');
   const [selectedAccount, setSelectedAccount] = useState<EmailAccount | null>(null);
   const { toast } = useToast();
@@ -288,10 +291,10 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
     const bodyHtml = editor?.getHTML() || '';
     const bodyWithSig = bodyHtml.includes('Best Regards') ? bodyHtml : bodyHtml + '<br/>' + signatureHtml;
     // Wrap with branding header/footer if available
-    if (brandingHeaderHtml || brandingFooterHtml) {
-      return `<div style="max-width:600px;margin:0 auto">${brandingHeaderHtml}<div style="padding:20px 24px">${bodyWithSig}</div>${brandingFooterHtml}</div>`;
-    }
-    return bodyWithSig;
+    const innerContent = brandingHeaderHtml || brandingFooterHtml
+      ? `${brandingHeaderHtml}${bodyWithSig}${brandingFooterHtml}`
+      : bodyWithSig;
+    return wrapWithLayout(innerContent, emailLayout, variables.font_family || 'Inter');
   };
 
   const handleSend = async () => {
@@ -431,7 +434,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
 
             <Separator className="my-1" />
 
-            {/* Template + Actions */}
+            {/* Template + Layout + Actions */}
             <div className="flex items-center gap-3">
               <Label className="text-[11px] font-medium w-14 text-right shrink-0">Template</Label>
               <div className="flex-1 flex gap-1.5">
@@ -447,16 +450,6 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
                     ))}
                   </SelectContent>
                 </Select>
-                <Button
-                  type="button"
-                  variant={showPreview ? 'default' : 'outline'}
-                  size="sm"
-                  className="h-8 text-[11px] gap-1 px-2.5 shrink-0"
-                  onClick={() => setShowPreview(!showPreview)}
-                >
-                  {showPreview ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                  {showPreview ? 'Edit' : 'Preview'}
-                </Button>
                 {selectedTemplate && (
                   <Button
                     type="button"
@@ -469,6 +462,29 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
                     Reset
                   </Button>
                 )}
+              </div>
+            </div>
+
+            {/* Layout + Preview Controls */}
+            <div className="flex items-center gap-3">
+              <Label className="text-[11px] font-medium w-14 text-right shrink-0 flex items-center gap-1">
+                <Layout className="w-3 h-3" /> Layout
+              </Label>
+              <div className="flex-1 flex items-center gap-2">
+                <EmailLayoutDropdown value={emailLayout} onChange={setEmailLayout} className="w-[160px]" />
+                <div className="flex items-center gap-1.5 ml-auto">
+                  {showPreview && <PreviewModeToggle value={previewMode} onChange={setPreviewMode} />}
+                  <Button
+                    type="button"
+                    variant={showPreview ? 'default' : 'outline'}
+                    size="sm"
+                    className="h-8 text-[11px] gap-1 px-2.5 shrink-0"
+                    onClick={() => setShowPreview(!showPreview)}
+                  >
+                    {showPreview ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                    {showPreview ? 'Edit' : 'Preview'}
+                  </Button>
+                </div>
               </div>
             </div>
 
@@ -490,12 +506,27 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
               <div className="rounded-lg border border-border/60 bg-card overflow-hidden">
                 <div className="px-3 py-1.5 border-b bg-muted/30 flex items-center gap-1.5">
                   <Eye className="w-3 h-3 text-primary" />
-                  <span className="text-[10px] font-medium text-muted-foreground">Email Preview (variables replaced)</span>
+                  <span className="text-[10px] font-medium text-muted-foreground">
+                    Email Preview · {previewMode === 'mobile' ? 'Mobile (375px)' : 'Desktop'} · {emailLayout.charAt(0).toUpperCase() + emailLayout.slice(1)} layout
+                  </span>
                 </div>
                 <div
-                  className="px-5 py-4 prose prose-sm max-w-none text-sm leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1.5 [&_strong]:font-semibold"
-                  dangerouslySetInnerHTML={{ __html: replacePlaceholders(getFullHtml()) }}
-                />
+                  className="overflow-x-auto bg-muted/20 flex justify-center py-4"
+                >
+                  <div
+                    style={{
+                      width: previewMode === 'mobile' ? '375px' : '100%',
+                      maxWidth: previewMode === 'mobile' ? '375px' : undefined,
+                      transition: 'width 0.3s ease',
+                    }}
+                    className="bg-background border rounded shadow-sm"
+                  >
+                    <div
+                      className="prose prose-sm max-w-none text-sm leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2 [&_strong]:font-semibold"
+                      dangerouslySetInnerHTML={{ __html: replacePlaceholders(getFullHtml()) }}
+                    />
+                  </div>
+                </div>
               </div>
             ) : (
               <div className="rounded-lg border border-border/60 overflow-hidden bg-card focus-within:ring-1 focus-within:ring-primary/30 transition-shadow">
