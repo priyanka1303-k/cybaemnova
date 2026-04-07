@@ -291,7 +291,7 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
               <FollowUpReminderPanel entityType="deal" entityId={closure.id} />
             </TabsContent>
             <TabsContent value="visits" className="mt-4">
-              <EntityVisitsPanel entityType="deal" entityId={closure.id} />
+              <EntityVisitsPanel entityType="deal" entityId={closure.id} entityName={closure.business_name} clientId={closure.client_id} />
             </TabsContent>
             <TabsContent value="chat" className="mt-4">
               <EntityChatPanel
