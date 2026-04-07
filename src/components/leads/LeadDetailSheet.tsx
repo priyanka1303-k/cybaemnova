@@ -22,6 +22,7 @@ import {
   Wand2,
   FileText,
   Send,
+  Wrench,
 } from 'lucide-react';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { formatDate, formatPhone, formatCurrency, formatDateTime } from '@/lib/formatters';
@@ -42,6 +43,7 @@ import AIReplySuggestions from '@/components/email/AIReplySuggestions';
 import LeadScoreBadge from '@/components/email/LeadScoreBadge';
 import LeadEngagementScorecard from '@/components/email/LeadEngagementScorecard';
 import EmailSyncSetup from '@/components/email/EmailSyncSetup';
+import EntityVisitsPanel from '@/components/shared/EntityVisitsPanel';
 
 interface LeadDetailSheetProps {
   lead: any;
@@ -133,27 +135,32 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
           </div>
 
           <Tabs defaultValue="details">
-            <TabsList className="grid w-full grid-cols-9">
-              <TabsTrigger value="details">Details</TabsTrigger>
-              <TabsTrigger value="quotation">
-                <FileText className="h-3 w-3 mr-1" />Quote
-              </TabsTrigger>
-              <TabsTrigger value="tasks">Tasks</TabsTrigger>
-              <TabsTrigger value="emails">
-                <Mail className="h-3 w-3 mr-1" />Emails
-              </TabsTrigger>
-              <TabsTrigger value="time">
-                <Timer className="h-3 w-3 mr-1" />Time
-              </TabsTrigger>
-              <TabsTrigger value="comments">Comments</TabsTrigger>
-              <TabsTrigger value="ai">
-                <Brain className="h-3 w-3 mr-1" />AI
-              </TabsTrigger>
-              <TabsTrigger value="assign">
-                <Wand2 className="h-3 w-3 mr-1" />Assign
-              </TabsTrigger>
-              <TabsTrigger value="history">History</TabsTrigger>
-            </TabsList>
+            <div className="overflow-x-auto -mx-1 px-1">
+              <TabsList className="inline-flex h-9 w-max gap-0.5 p-1">
+                <TabsTrigger value="details" className="text-xs px-2.5 py-1.5">Details</TabsTrigger>
+                <TabsTrigger value="quotation" className="text-xs px-2.5 py-1.5">
+                  <FileText className="h-3 w-3 mr-1" />Quote
+                </TabsTrigger>
+                <TabsTrigger value="tasks" className="text-xs px-2.5 py-1.5">Tasks</TabsTrigger>
+                <TabsTrigger value="emails" className="text-xs px-2.5 py-1.5">
+                  <Mail className="h-3 w-3 mr-1" />Emails
+                </TabsTrigger>
+                <TabsTrigger value="visits" className="text-xs px-2.5 py-1.5">
+                  <Wrench className="h-3 w-3 mr-1" />Visits
+                </TabsTrigger>
+                <TabsTrigger value="time" className="text-xs px-2.5 py-1.5">
+                  <Timer className="h-3 w-3 mr-1" />Time
+                </TabsTrigger>
+                <TabsTrigger value="comments" className="text-xs px-2.5 py-1.5">Comments</TabsTrigger>
+                <TabsTrigger value="ai" className="text-xs px-2.5 py-1.5">
+                  <Brain className="h-3 w-3 mr-1" />AI
+                </TabsTrigger>
+                <TabsTrigger value="assign" className="text-xs px-2.5 py-1.5">
+                  <Wand2 className="h-3 w-3 mr-1" />Assign
+                </TabsTrigger>
+                <TabsTrigger value="history" className="text-xs px-2.5 py-1.5">History</TabsTrigger>
+              </TabsList>
+            </div>
 
             <TabsContent value="quotation" className="mt-4">
               <InterestedLeadQuotationPanel lead={lead} />
@@ -331,6 +338,10 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               <LeadEngagementScorecard leadId={lead.id} />
               <EmailSyncSetup />
               <EmailHistoryPanel entityType="lead" entityId={lead.id} />
+            </TabsContent>
+
+            <TabsContent value="visits" className="mt-4">
+              <EntityVisitsPanel entityType="lead" entityId={lead.id} />
             </TabsContent>
 
             <TabsContent value="history" className="mt-4">
