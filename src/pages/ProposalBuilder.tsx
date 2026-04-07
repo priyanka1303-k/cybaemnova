@@ -235,6 +235,7 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
       esign_status: form.esignStatus,
       content: {
         template: selectedTemplate,
+        proposal_type: proposalType,
         sections: form.sections,
         client: { name: form.clientName, company: form.clientCompany, email: form.clientEmail, phone: form.clientPhone, address: form.clientAddress },
         linked_type: linkType !== 'none' ? linkType : undefined,
@@ -245,6 +246,9 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
         total: taxCalc.total,
         line_items: hasLineItems ? lineItems : undefined,
         discount_amount: discountAmount || undefined,
+        tm_resources: isTM ? tmResources : undefined,
+        billing_type: isTM ? billingType : undefined,
+        payment_frequency: isTM ? paymentFrequency : undefined,
       },
     };
     if (form.closure_id) data.closure_id = form.closure_id;
