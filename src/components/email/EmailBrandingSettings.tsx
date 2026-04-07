@@ -6,7 +6,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Save, Building2, Eye, Palette } from 'lucide-react';
+import { Loader2, Save, Building2, Eye, Palette, Monitor, Smartphone } from 'lucide-react';
+import { EmailLayoutDropdown, PreviewModeToggle, type EmailLayoutStyle, type PreviewMode, EMAIL_LAYOUTS, DEFAULT_LAYOUT } from '@/components/email/EmailLayoutSelector';
 import {
   useEmailBranding,
   generateBrandingHeaderHtml,
@@ -48,6 +49,8 @@ const EmailBrandingSettings: React.FC = () => {
     email_width: 600,
     footer_text: '',
   });
+  const [layoutPreset, setLayoutPreset] = useState<EmailLayoutStyle>(DEFAULT_LAYOUT);
+  const [previewMode, setPreviewMode] = useState<PreviewMode>('desktop');
 
   const initialized = useRef(false);
 
@@ -66,6 +69,12 @@ const EmailBrandingSettings: React.FC = () => {
         email_width: branding.email_width || 600,
         footer_text: branding.footer_text || '',
       });
+      // Derive layout preset from saved width
+      const w = branding.email_width || 600;
+      if (w >= 1000) setLayoutPreset('wide');
+      else if (w >= 800) setLayoutPreset('standard');
+      else if (w >= 900) setLayoutPreset('full');
+      else setLayoutPreset('compact');
     } else if (companyInfo) {
       initialized.current = true;
       setForm(prev => ({
@@ -78,6 +87,13 @@ const EmailBrandingSettings: React.FC = () => {
   }, [branding, companyInfo]);
 
   const update = (key: string, value: string | number) => setForm(prev => ({ ...prev, [key]: value }));
+
+  const handleLayoutChange = (preset: EmailLayoutStyle) => {
+    setLayoutPreset(preset);
+    const cfg = EMAIL_LAYOUTS[preset];
+    const widthNum = preset === 'full' ? 9999 : parseInt(cfg.maxWidth);
+    setForm(prev => ({ ...prev, email_width: widthNum }));
+  };
 
   const headerHtml = useMemo(() => generateBrandingHeaderHtml(form), [form]);
   const footerHtml = useMemo(() => generateBrandingFooterHtml(form), [form]);
@@ -169,8 +185,8 @@ const EmailBrandingSettings: React.FC = () => {
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Email Width (px)</Label>
-                <Input type="number" value={form.email_width} onChange={e => update('email_width', parseInt(e.target.value) || 600)} className="h-8 text-xs" min={400} max={800} />
+                <Label className="text-xs">Email Layout</Label>
+                <EmailLayoutDropdown value={layoutPreset} onChange={handleLayoutChange} className="w-full" />
               </div>
             </div>
 
@@ -208,12 +224,25 @@ const EmailBrandingSettings: React.FC = () => {
 
           {/* ── Preview Panel ── */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2 text-sm font-medium">
-              <Eye className="w-3.5 h-3.5" />
-              Email Preview
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-medium">
+                <Eye className="w-3.5 h-3.5" />
+                Email Preview
+              </div>
+              <PreviewModeToggle value={previewMode} onChange={setPreviewMode} />
             </div>
 
-            <div className="border rounded-lg bg-background overflow-hidden" style={{ maxWidth: form.email_width }}>
+            <div
+              className="flex justify-center bg-muted/20 rounded-lg py-4 overflow-x-auto"
+            >
+              <div
+                style={{
+                  width: previewMode === 'mobile' ? '375px' : '100%',
+                  maxWidth: previewMode === 'mobile' ? '375px' : (layoutPreset === 'full' ? '100%' : `${form.email_width}px`),
+                  transition: 'width 0.3s ease, max-width 0.3s ease',
+                }}
+                className="border rounded-lg bg-background overflow-hidden shadow-sm"
+              >
               {/* Header */}
               <div dangerouslySetInnerHTML={{ __html: headerHtml }} />
 
@@ -235,7 +264,8 @@ const EmailBrandingSettings: React.FC = () => {
               <div dangerouslySetInnerHTML={{ __html: footerHtml }} />
             </div>
           </div>
-        </div>
+            </div>
+            </div>
       </CardContent>
     </Card>
   );
