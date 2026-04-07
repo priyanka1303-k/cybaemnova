@@ -705,8 +705,18 @@ const ITVisitsTab: React.FC = () => {
   const { data: tenantBranding } = useQuery({
     queryKey: ['tenant-branding-visits', tenant?.id],
     queryFn: async () => {
-      const { data } = await supabase.from('tenants').select('logo_url, address, phone, email, website').eq('id', tenant!.id).single();
-      return data;
+      const [tenantRes, orgRes] = await Promise.all([
+        supabase.from('tenants').select('logo_url, name, company_domain').eq('id', tenant!.id).single(),
+        supabase.from('organization_settings').select('setting_key, setting_value').eq('tenant_id', tenant!.id).in('setting_key', ['company_address', 'company_phone', 'company_email', 'company_website']),
+      ]);
+      const orgMap = new Map((orgRes.data || []).map(s => [s.setting_key, s.setting_value as string]));
+      return {
+        logo_url: tenantRes.data?.logo_url,
+        address: orgMap.get('company_address') || '',
+        phone: orgMap.get('company_phone') || '',
+        email: orgMap.get('company_email') || '',
+        website: orgMap.get('company_website') || tenantRes.data?.company_domain || '',
+      };
     },
     enabled: !!tenant,
   });
@@ -724,10 +734,10 @@ const ITVisitsTab: React.FC = () => {
       },
       companyName: tenant?.name || 'Company',
       companyLogo: tenantBranding?.logo_url || undefined,
-      companyAddress: (tenantBranding as any)?.address || undefined,
-      companyPhone: (tenantBranding as any)?.phone || undefined,
-      companyEmail: (tenantBranding as any)?.email || undefined,
-      companyWebsite: (tenantBranding as any)?.website || undefined,
+      companyAddress: tenantBranding?.address || undefined,
+      companyPhone: tenantBranding?.phone || undefined,
+      companyEmail: tenantBranding?.email || undefined,
+      companyWebsite: tenantBranding?.website || undefined,
       brandColor: '#1e40af',
     });
   };
