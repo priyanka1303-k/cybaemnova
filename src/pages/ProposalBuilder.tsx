@@ -164,6 +164,15 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
     }
   }, [selectedTemplate, mode]);
 
+  const handleProposalTypeChange = (type: 'fixed_price' | 'time_material') => {
+    setProposalType(type);
+    if (type === 'time_material' && selectedTemplate !== 'time_material') {
+      setSelectedTemplate('time_material');
+    } else if (type === 'fixed_price' && selectedTemplate === 'time_material') {
+      setSelectedTemplate('standard');
+    }
+  };
+
   const handleLinkChange = (type: string) => {
     setLinkType(type as any);
     setForm(prev => ({ ...prev, closure_id: '', lead_id: '' }));
