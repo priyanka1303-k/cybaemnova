@@ -210,8 +210,8 @@ const ITVisitsTab: React.FC = () => {
     },
   });
 
-  // Get locations for a specific client
-  const getClientLocations = (clientId: string) => clientLocations.filter((l: any) => l.client_id === clientId);
+
+
 
 
   // Engineer visit counts for availability display
