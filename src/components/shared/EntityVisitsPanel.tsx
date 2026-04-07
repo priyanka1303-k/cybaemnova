@@ -83,10 +83,10 @@ const emptyForm: QuickVisitForm = {
 const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entityId, entityName, clientId }) => {
   const { tenant } = useTenant();
   const { user } = useAuth();
-  const { createVisit } = useFieldService();
   const queryClient = useQueryClient();
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState<QuickVisitForm>(emptyForm);
+  const [isCreating, setIsCreating] = useState(false);
 
   const { data: visits = [], isLoading } = useQuery({
     queryKey: ['entity-visits', entityType, entityId, tenant?.id],
@@ -118,35 +118,47 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
     enabled: !!tenant?.id && !!entityId,
   });
 
-  const handleCreateVisit = () => {
+  const handleCreateVisit = async () => {
     if (!form.visit_date) {
       toast.error('Visit date is required');
       return;
     }
+    if (!tenant?.id) return;
 
-    const payload: any = {
-      visit_title: form.visit_title || `${entityType === 'lead' ? 'Lead' : 'Deal'} Visit`,
-      visit_type: form.visit_type,
-      priority: form.priority,
-      visit_date: form.visit_date,
-      scheduled_time: form.scheduled_time || null,
-      location: form.location || null,
-      problem_description: form.problem_description || null,
-      status: 'scheduled',
-      client_id: clientId || null,
-      lead_id: entityType === 'lead' ? entityId : null,
-      deal_id: entityType === 'deal' ? entityId : null,
-      assigned_user_id: user?.id || null,
-    };
+    setIsCreating(true);
+    try {
+      const { error } = await supabase
+        .from('field_service_visits')
+        .insert({
+          visit_title: form.visit_title || `${entityType === 'lead' ? 'Lead' : 'Deal'} Visit`,
+          visit_type: form.visit_type,
+          priority: form.priority,
+          visit_date: form.visit_date,
+          scheduled_time: form.scheduled_time || null,
+          location: form.location || null,
+          problem_description: form.problem_description || null,
+          status: 'scheduled',
+          tenant_id: tenant.id,
+          client_id: clientId || null,
+          lead_id: entityType === 'lead' ? entityId : null,
+          deal_id: entityType === 'deal' ? entityId : null,
+          assigned_user_id: user?.id || null,
+          created_by: user?.id || null,
+          assigned_by: user?.id || null,
+        } as any);
 
-    createVisit.mutate(payload, {
-      onSuccess: () => {
-        setShowCreate(false);
-        setForm(emptyForm);
-        queryClient.invalidateQueries({ queryKey: ['entity-visits', entityType, entityId] });
-        toast.success('Visit scheduled successfully');
-      },
-    });
+      if (error) throw error;
+
+      setShowCreate(false);
+      setForm(emptyForm);
+      queryClient.invalidateQueries({ queryKey: ['entity-visits', entityType, entityId] });
+      queryClient.invalidateQueries({ queryKey: ['field-service-visits'] });
+      toast.success('Visit scheduled successfully');
+    } catch (e: any) {
+      toast.error(e.message || 'Failed to schedule visit');
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   if (isLoading) {
