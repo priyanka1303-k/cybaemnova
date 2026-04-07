@@ -293,7 +293,11 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
               <TabsTrigger value="basics">Basics</TabsTrigger>
               <TabsTrigger value="content">Content</TabsTrigger>
               <TabsTrigger value="scope">Scope</TabsTrigger>
-              <TabsTrigger value="hardware">Hardware Items</TabsTrigger>
+              {proposalType === 'time_material' ? (
+                <TabsTrigger value="resources">Resources & Rates</TabsTrigger>
+              ) : (
+                <TabsTrigger value="hardware">Hardware Items</TabsTrigger>
+              )}
               <TabsTrigger value="commercials">Commercials</TabsTrigger>
               <TabsTrigger value="terms">Terms</TabsTrigger>
             </TabsList>
