@@ -207,9 +207,9 @@ export const generateProposalHtml = (data: ProposalPdfData): string => {
     .section-content li { margin-bottom: 4px; }
     .section-content blockquote { border-left: 3px solid #93c5fd; padding: 8px 16px; margin: 12px 0; background: #f0f7ff; color: #1e3a5f; }
     .section-content p { margin: 6px 0; }
-    .section-content table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 8px 0; }
-    .section-content table th, .section-content table td { border: 1px solid #e5e7eb; padding: 8px 12px; text-align: left; word-wrap: break-word; }
-    .section-content table th { background: #f9fafb; font-weight: 600; }
+    .section-content table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 8px 0; font-size: 12px; }
+    .section-content table th, .section-content table td { border: 1px solid #e5e7eb; padding: 4px 8px; text-align: left; word-wrap: break-word; line-height: 1.4; }
+    .section-content table th { background: #f9fafb; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
     .commercials { background: #f8fafc; }
     .total-box {
       display: flex;
