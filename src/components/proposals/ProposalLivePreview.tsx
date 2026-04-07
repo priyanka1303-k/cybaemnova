@@ -37,11 +37,15 @@ const formatAmt = (amount: number, currency: string) => {
 };
 
 const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
-  title, clientName, clientCompany, clientEmail, clientPhone, clientAddress,
+  title, clientName, clientCompany, clientEmail, clientPhone, clientAddress: _clientAddress,
   sections, currency, amount, lineItems, discountAmount, companyName, companyLogo,
+  proposalType = 'fixed_price', tmResources = [], billingType = 'hourly', taxRate = 18,
 }) => {
   const calc = useMemo(() => calculateProposalLineItemTotals(lineItems, discountAmount), [lineItems, discountAmount]);
+  const tmCalc = useMemo(() => calculateTMTotals(tmResources, discountAmount, taxRate), [tmResources, discountAmount, taxRate]);
+  const isTM = proposalType === 'time_material';
   const hasLineItems = lineItems.length > 0;
+  const hasTMResources = tmResources.length > 0;
   const dateStr = format(new Date(), 'dd MMMM yyyy');
 
   return (
