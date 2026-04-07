@@ -1168,7 +1168,10 @@ const ITVisitsTab: React.FC = () => {
                             )}
                           </div>
                         </TableCell>
-                        <TableCell className="text-xs">{v.client_name || '—'}</TableCell>
+                        <TableCell className="text-xs">
+                          <div>{v.client_name || '—'}</div>
+                          {v.location_name && <div className="text-[10px] text-muted-foreground flex items-center gap-0.5"><MapPin className="h-2.5 w-2.5" />{v.location_name}</div>}
+                        </TableCell>
                         <TableCell>{typeBadge(v.visit_type)}</TableCell>
                         <TableCell>{priorityBadge(v.priority)}</TableCell>
                         <TableCell>{renderEngineers(v)}</TableCell>
