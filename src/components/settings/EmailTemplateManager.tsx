@@ -15,6 +15,7 @@ import {
   Plus, Pencil, Trash2, Eye, Search, Mail, FileText, Loader2, RotateCcw,
   Bold, Italic, Underline as UnderlineIcon, List, ListOrdered, AlignLeft, AlignCenter, AlignRight,
 } from 'lucide-react';
+import { EmailLayoutDropdown, PreviewModeToggle, wrapWithLayout, type EmailLayoutStyle, type PreviewMode, EMAIL_LAYOUTS, DEFAULT_LAYOUT } from '@/components/email/EmailLayoutSelector';
 import { useToast } from '@/hooks/use-toast';
 import { useTenant } from '@/contexts/TenantContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -109,6 +110,8 @@ const TemplateEditorDialog: React.FC<EditorDialogProps> = ({ open, onOpenChange,
   const [category, setCategory] = useState<string>('introduction');
   const [isActive, setIsActive] = useState(true);
   const [preview, setPreview] = useState(false);
+  const [layoutStyle, setLayoutStyle] = useState<EmailLayoutStyle>(DEFAULT_LAYOUT);
+  const [previewMode, setPreviewMode] = useState<PreviewMode>('desktop');
 
   const editor = useEditor({
     extensions: [
@@ -130,12 +133,15 @@ const TemplateEditorDialog: React.FC<EditorDialogProps> = ({ open, onOpenChange,
       setSubject(template.email_subject || '');
       setCategory(template.template_type || 'introduction');
       setIsActive(template.is_active ?? true);
+      setLayoutStyle(template.layout_style || DEFAULT_LAYOUT);
       editor?.commands.setContent(template.email_body || template.message_content || '');
     } else if (open && !template) {
       setName('');
       setSubject('');
       setCategory('introduction');
       setIsActive(true);
+      setLayoutStyle(DEFAULT_LAYOUT);
+      setPreviewMode('desktop');
       editor?.commands.setContent('');
     }
   }, [open, template, editor]);
@@ -151,6 +157,7 @@ const TemplateEditorDialog: React.FC<EditorDialogProps> = ({ open, onOpenChange,
       template_type: category,
       is_active: isActive,
       is_email_template: true,
+      layout_style: layoutStyle,
     });
   };
 
@@ -191,23 +198,46 @@ const TemplateEditorDialog: React.FC<EditorDialogProps> = ({ open, onOpenChange,
               <Input value={subject} onChange={e => setSubject(e.target.value)} placeholder="e.g. Introduction – {{company_name}}" className="h-9 text-sm" />
             </div>
 
-            {/* Active toggle */}
-            <div className="flex items-center gap-2">
-              <Switch checked={isActive} onCheckedChange={setIsActive} />
-              <Label className="text-xs">Active</Label>
+            {/* Active toggle + Layout */}
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <Switch checked={isActive} onCheckedChange={setIsActive} />
+                <Label className="text-xs">Active</Label>
+              </div>
+              <div className="flex items-center gap-2 ml-auto">
+                <Label className="text-xs text-muted-foreground">Layout:</Label>
+                <EmailLayoutDropdown value={layoutStyle} onChange={setLayoutStyle} className="w-[150px]" />
+              </div>
             </div>
 
             {/* Body editor / preview */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label className="text-xs font-medium">Email Body</Label>
-                <Button type="button" variant="ghost" size="sm" className="h-7 text-xs gap-1" onClick={() => setPreview(!preview)}>
-                  {preview ? <><Pencil className="h-3 w-3" /> Edit</> : <><Eye className="h-3 w-3" /> Preview</>}
-                </Button>
+                <div className="flex items-center gap-2">
+                  {preview && <PreviewModeToggle value={previewMode} onChange={setPreviewMode} />}
+                  <Button type="button" variant="ghost" size="sm" className="h-7 text-xs gap-1" onClick={() => setPreview(!preview)}>
+                    {preview ? <><Pencil className="h-3 w-3" /> Edit</> : <><Eye className="h-3 w-3" /> Preview</>}
+                  </Button>
+                </div>
               </div>
 
               {preview ? (
-                <div className="border rounded-lg p-4 bg-background min-h-[200px] prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: editor?.getHTML() || '' }} />
+                <div className="border rounded-lg bg-muted/20 overflow-x-auto flex justify-center py-4">
+                  <div
+                    style={{
+                      width: previewMode === 'mobile' ? '375px' : '100%',
+                      maxWidth: previewMode === 'mobile' ? '375px' : undefined,
+                      transition: 'width 0.3s ease',
+                    }}
+                    className="bg-background border rounded shadow-sm"
+                  >
+                    <div
+                      className="prose prose-sm max-w-none min-h-[200px]"
+                      dangerouslySetInnerHTML={{ __html: wrapWithLayout(editor?.getHTML() || '', layoutStyle) }}
+                    />
+                  </div>
+                </div>
               ) : (
                 <div className="border rounded-lg overflow-hidden bg-background">
                   <EditorToolbar editor={editor} />
