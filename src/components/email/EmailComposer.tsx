@@ -88,7 +88,8 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
 
     setIsSending(true);
     try {
-      const fullBody = body.includes('Best Regards') ? body : body + '\n\n' + getSignatureText();
+      const hasSignature = body.includes('Best Regards') || body.includes('Regards,');
+      const fullBody = hasSignature ? body : body + '\n\n' + getSignatureText();
       const resolvedBody = replacePlaceholders(fullBody);
       const resolvedSubject = replacePlaceholders(subject);
 
@@ -288,11 +289,12 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
             className="min-h-[240px] border-0 rounded-none shadow-none focus-visible:ring-0 resize-none text-sm leading-relaxed px-4 py-3 bg-transparent placeholder:text-muted-foreground/40"
           />
 
-          {/* Signature */}
-          {!body.includes('Best Regards') && (
+          {/* Signature preview (visual only — merged on send) */}
+          {!body.includes('Best Regards') && !body.includes('Regards,') && (
             <div className="px-4 pb-3">
               <div className="border-t border-dashed border-border/50 pt-3 mt-1">
-                <pre className="text-[12px] text-muted-foreground/70 whitespace-pre-wrap font-sans leading-relaxed">
+                <div className="text-[10px] text-muted-foreground/50 uppercase tracking-wider font-medium mb-1">Signature · auto-appended on send</div>
+                <pre className="text-[12px] text-muted-foreground/60 whitespace-pre-wrap font-sans leading-relaxed pointer-events-none">
                   {getSignatureText()}
                 </pre>
               </div>
