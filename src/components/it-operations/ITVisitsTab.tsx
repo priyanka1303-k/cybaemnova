@@ -28,8 +28,9 @@ import {
   Navigation, Loader2, AlertTriangle, Square, MoreHorizontal,
   Building2, Wrench, Eye, ChevronLeft, ChevronRight, Filter, Download, RefreshCw,
   Search, BarChart3, Send, TrendingUp, Shield, Pencil, Trash2, UserPlus,
-  CalendarClock, ArrowRightLeft, ClipboardPlus, Zap, LinkIcon
+  CalendarClock, ArrowRightLeft, ClipboardPlus, Zap, LinkIcon, Eraser, Camera
 } from 'lucide-react';
+import { SignaturePad } from '@/components/ui/signature-pad';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, subMonths, isToday, isBefore } from 'date-fns';
 import { toast } from 'sonner';
 
