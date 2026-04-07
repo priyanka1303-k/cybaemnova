@@ -82,16 +82,21 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
       const resolvedBody = replacePlaceholders(fullBody);
       const resolvedSubject = replacePlaceholders(subject);
 
+      // Resolve the correct config ID: use selected account's raw ID if it's SMTP, otherwise fall back to default
+      const resolvedConfigId = selectedAccount?.type === 'smtp'
+        ? (selectedAccount.raw as any)?.id
+        : userEmailConfig?.id;
+
       const data = await sendEmail({
         to,
         subject: resolvedSubject,
         html: `<div style="font-family: Arial, sans-serif; padding: 20px;">${resolvedBody.replace(/\n/g, '<br/>')}</div>`,
-        from: selectedAccount?.email,
+        from: selectedAccount?.email || variables.user_email,
         closure_id: closureId,
         lead_id: leadId,
         email_type: emailType,
         sender_name: selectedAccount?.displayName || variables.user_name,
-        user_email_config_id: userEmailConfig?.id,
+        user_email_config_id: resolvedConfigId,
       });
 
       if (data.success) {
