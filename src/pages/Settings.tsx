@@ -6,7 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Building2, Users, Settings2, Plug, Mail, Brain, Briefcase,
   BarChart3, Shield, ScrollText, CreditCard, HelpCircle,
-  Search, ChevronRight, LucideIcon,
+  Search, ChevronRight, LucideIcon, Wrench,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -23,6 +23,7 @@ const SecuritySection = lazy(() => import('@/components/settings/sections/Securi
 const AuditLogsSection = lazy(() => import('@/components/settings/sections/AuditLogsSection'));
 const BillingSection = lazy(() => import('@/components/settings/sections/BillingSection'));
 const SupportSection = lazy(() => import('@/components/settings/sections/SupportSection'));
+const MaintenanceSection = lazy(() => import('@/components/settings/sections/MaintenanceSection'));
 
 interface SettingsGroup {
   key: string;
@@ -142,6 +143,15 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     color: 'text-sky-500',
     component: SupportSection,
     keywords: ['support', 'help', 'tickets', 'status', 'helpdesk'],
+  },
+  {
+    key: 'maintenance',
+    label: 'Maintenance',
+    description: 'Rebuild, cache & system health',
+    icon: Wrench,
+    color: 'text-teal-500',
+    component: MaintenanceSection,
+    keywords: ['maintenance', 'rebuild', 'cache', 'deploy', 'pull', 'health', 'system'],
   },
 ];
 
