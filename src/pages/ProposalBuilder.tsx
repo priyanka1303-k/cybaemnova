@@ -650,7 +650,7 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
 
                 {/* Line Items / T&M Resources */}
                 {isTM ? (
-                  <TMResourceEditor resources={tmResources} onResourcesChange={setTmResources} currency={form.currency} />
+                  <TMResourceEditor resources={tmResources} onResourcesChange={setTmResources} currency={form.currency} billingType={billingType} onBillingTypeChange={setBillingType} paymentFrequency={paymentFrequency} onPaymentFrequencyChange={setPaymentFrequency} engagementNotes={engagementNotes} onEngagementNotesChange={setEngagementNotes} assumptions={assumptions} onAssumptionsChange={setAssumptions} discountAmount={tmDiscountAmount} onDiscountAmountChange={setTmDiscountAmount} taxRate={tmTaxRate} onTaxRateChange={setTmTaxRate} />
                 ) : (
                   <ProposalLineItemsEditor lineItems={lineItems} onLineItemsChange={setLineItems} currency={form.currency} discountAmount={discountAmount} onDiscountAmountChange={setDiscountAmount} />
                 )}
