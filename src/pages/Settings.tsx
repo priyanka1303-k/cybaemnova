@@ -6,7 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Building2, Users, Settings2, Plug, Mail, Brain, Briefcase,
   BarChart3, Shield, ScrollText, CreditCard, HelpCircle,
-  Search, ChevronRight, LucideIcon,
+  Search, ChevronRight, LucideIcon, Wrench,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
