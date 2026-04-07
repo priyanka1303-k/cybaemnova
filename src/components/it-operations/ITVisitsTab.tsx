@@ -856,6 +856,51 @@ const ITVisitsTab: React.FC = () => {
             <SelectContent>{clients.map(c => <SelectItem key={c.id} value={c.id}>{c.business_name}</SelectItem>)}</SelectContent>
           </Select>
         </div>
+
+        {/* Location Picker - shows when client is selected */}
+        {formData.client_id && (() => {
+          const locs = clientLocations.filter((l: any) => l.client_id === formData.client_id);
+          return (
+            <div className="border rounded-md p-2.5 space-y-2 bg-background">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs flex items-center gap-1"><MapPin className="h-3 w-3" /> Visit Location</Label>
+                <Button
+                  type="button" variant="ghost" size="sm" className="h-6 text-[10px] gap-1"
+                  onClick={() => { setAddLocationFor(formData === form ? 'create' : 'edit'); setShowAddLocation(true); }}
+                >
+                  <Plus className="h-3 w-3" /> Add Location
+                </Button>
+              </div>
+              {locs.length > 0 ? (
+                <div className="space-y-1.5">
+                  {locs.map((loc: any) => (
+                    <div
+                      key={loc.id}
+                      onClick={() => handleLocationSelect(loc.id, setFormData)}
+                      className={cn(
+                        'flex items-center gap-2 p-2 rounded-md border cursor-pointer transition-colors text-xs',
+                        formData.client_location_id === loc.id
+                          ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
+                          : 'border-border hover:bg-muted/50'
+                      )}
+                    >
+                      <MapPin className={cn('h-3.5 w-3.5 shrink-0', formData.client_location_id === loc.id ? 'text-primary' : 'text-muted-foreground')} />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium truncate">{loc.location_name}{loc.is_primary && <span className="text-muted-foreground ml-1">(Primary)</span>}</p>
+                        {loc.address && <p className="text-muted-foreground truncate">{[loc.address, loc.city, loc.state].filter(Boolean).join(', ')}</p>}
+                        {loc.contact_person && <p className="text-muted-foreground">{loc.contact_person}{loc.contact_phone ? ` · ${loc.contact_phone}` : ''}</p>}
+                      </div>
+                      {formData.client_location_id === loc.id && <CheckCircle className="h-3.5 w-3.5 text-primary shrink-0" />}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground py-2">No locations added for this client. Click "Add Location" to create one.</p>
+              )}
+            </div>
+          );
+        })()}
+
         <div className="grid grid-cols-2 gap-3">
           <div>
             <Label>Lead (optional)</Label>
