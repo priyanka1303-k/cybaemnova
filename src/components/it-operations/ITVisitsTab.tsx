@@ -150,7 +150,10 @@ const ITVisitsTab: React.FC = () => {
   const [reportForm, setReportForm] = useState({
     work_done_summary: '', issue_resolved: true, parts_used: '',
     client_feedback: '', customer_signature: false, report_notes: '',
+    issues_found: '', resolution: '', customer_signature_url: '' as string,
+    visit_images: [] as string[],
   });
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   // Lookups
   const { data: clients = [] } = useQuery({
