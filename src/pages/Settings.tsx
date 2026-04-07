@@ -23,6 +23,7 @@ const SecuritySection = lazy(() => import('@/components/settings/sections/Securi
 const AuditLogsSection = lazy(() => import('@/components/settings/sections/AuditLogsSection'));
 const BillingSection = lazy(() => import('@/components/settings/sections/BillingSection'));
 const SupportSection = lazy(() => import('@/components/settings/sections/SupportSection'));
+const MaintenanceSection = lazy(() => import('@/components/settings/sections/MaintenanceSection'));
 
 interface SettingsGroup {
   key: string;
