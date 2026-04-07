@@ -27,6 +27,7 @@ import ProposalLineItemsEditor, {
   type ProposalLineItem as EnhancedLineItem,
   calculateProposalLineItemTotals,
 } from '@/components/proposals/ProposalLineItemsEditor';
+import TMResourceEditor, { type TMResource, calculateTMTotals } from '@/components/proposals/TMResourceEditor';
 import ProposalLivePreview from '@/components/proposals/ProposalLivePreview';
 import ProposalApprovalWorkflow from '@/components/proposals/ProposalApprovalWorkflow';
 import ProposalESignature from '@/components/proposals/ProposalESignature';
