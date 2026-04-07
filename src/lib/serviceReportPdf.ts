@@ -1,4 +1,6 @@
 import { format } from 'date-fns';
+import { jsPDF } from 'jspdf';
+import html2canvas from 'html2canvas';
 import type { FieldServiceVisit } from '@/hooks/useFieldService';
 
 export interface ServiceReportData {
@@ -23,14 +25,17 @@ export const generateServiceReportHtml = (data: ServiceReportData): string => {
   const checkOut = v.check_out_time ? format(new Date(v.check_out_time), 'dd MMM yyyy HH:mm') : '—';
   const visitImages = (v.visit_images as string[] | null) || [];
 
+  const engineerNames = v.assigned_engineers && v.assigned_engineers.length > 0
+    ? v.assigned_engineers.map(e => e.name).join(', ')
+    : v.engineer_name || '—';
+
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"/>
 <style>
-  @page { margin: 18mm 20mm; size: A4; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; color: #1f2937; line-height: 1.55; }
+  body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 12px; color: #1f2937; line-height: 1.55; width: 794px; padding: 40px 44px; background: #fff; }
 
-  .header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 14px; margin-bottom: 0; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 14px; }
   .header-left { display: flex; align-items: center; gap: 14px; }
   .logo { max-height: 48px; max-width: 140px; object-fit: contain; }
   .company-name { font-size: 22px; font-weight: 800; color: ${accent}; letter-spacing: -0.3px; }
@@ -43,7 +48,7 @@ export const generateServiceReportHtml = (data: ServiceReportData): string => {
 
   .divider { border: none; border-top: 2px solid ${accent}22; margin: 0 0 18px; }
 
-  .section { margin-bottom: 16px; page-break-inside: avoid; }
+  .section { margin-bottom: 16px; }
   .section-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding-bottom: 5px; border-bottom: 2px solid ${accent}; }
   .section-icon { font-size: 14px; }
   .section-title { font-size: 12px; font-weight: 700; color: ${accent}; text-transform: uppercase; letter-spacing: 0.8px; }
@@ -66,7 +71,7 @@ export const generateServiceReportHtml = (data: ServiceReportData): string => {
   .images-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
   .images-grid img { width: 100%; height: 120px; object-fit: cover; border-radius: 6px; border: 1px solid #e5e7eb; }
 
-  .signature-row { display: flex; justify-content: space-between; margin-top: 30px; gap: 50px; page-break-inside: avoid; }
+  .signature-row { display: flex; justify-content: space-between; margin-top: 30px; gap: 50px; }
   .sig-block { flex: 1; text-align: center; }
   .sig-image { max-height: 70px; margin: 0 auto 6px; display: block; }
   .sig-line { border-top: 1px solid #9ca3af; margin-top: 10px; padding-top: 8px; font-size: 11px; color: #6b7280; }
@@ -102,8 +107,7 @@ export const generateServiceReportHtml = (data: ServiceReportData): string => {
 <!-- VISIT DETAILS -->
 <div class="section">
   <div class="section-header">
-    <span class="section-icon">📋</span>
-    <span class="section-title">Visit Details</span>
+    <span class="section-title">VISIT DETAILS</span>
   </div>
   <div class="info-grid">
     <div class="info-row"><span class="info-label">Visit Title:</span><span class="info-value">${esc(v.visit_title) || '—'}</span></div>
@@ -119,8 +123,7 @@ export const generateServiceReportHtml = (data: ServiceReportData): string => {
 <!-- CLIENT DETAILS -->
 <div class="section">
   <div class="section-header">
-    <span class="section-icon">🏢</span>
-    <span class="section-title">Client Details</span>
+    <span class="section-title">CLIENT DETAILS</span>
   </div>
   <div class="info-grid">
     <div class="info-row"><span class="info-label">Client Name:</span><span class="info-value">${esc(v.client_name) || '—'}</span></div>
@@ -134,11 +137,10 @@ export const generateServiceReportHtml = (data: ServiceReportData): string => {
 <!-- ENGINEER DETAILS -->
 <div class="section">
   <div class="section-header">
-    <span class="section-icon">👨‍🔧</span>
-    <span class="section-title">Engineer Details</span>
+    <span class="section-title">ENGINEER DETAILS</span>
   </div>
   <div class="info-grid">
-    <div class="info-row"><span class="info-label">Engineer(s):</span><span class="info-value">${esc(v.engineer_name) || '—'}</span></div>
+    <div class="info-row"><span class="info-label">Engineer(s):</span><span class="info-value">${esc(engineerNames)}</span></div>
     <div class="info-row"><span class="info-label">Assigned By:</span><span class="info-value">${esc(v.assigned_by_name) || '—'}</span></div>
     <div class="info-row"><span class="info-label">Check-In:</span><span class="info-value">${checkIn}</span></div>
     <div class="info-row"><span class="info-label">Check-Out:</span><span class="info-value">${checkOut}</span></div>
@@ -157,8 +159,7 @@ export const generateServiceReportHtml = (data: ServiceReportData): string => {
 ${v.problem_description ? `
 <div class="section">
   <div class="section-header">
-    <span class="section-icon">📝</span>
-    <span class="section-title">Problem Description</span>
+    <span class="section-title">PROBLEM DESCRIPTION</span>
   </div>
   <div class="content-box">${esc(v.problem_description)}</div>
 </div>` : ''}
@@ -166,15 +167,14 @@ ${v.problem_description ? `
 <!-- WORK SUMMARY -->
 <div class="section">
   <div class="section-header">
-    <span class="section-icon">🔧</span>
-    <span class="section-title">Work Summary</span>
+    <span class="section-title">WORK SUMMARY</span>
   </div>
   <div class="content-box">${esc(v.work_done_summary) || 'N/A'}</div>
   <div style="margin-top: 10px;">
     <div class="info-grid">
       <div class="info-row">
         <span class="info-label">Resolution Status:</span>
-        <span class="info-value"><span class="status-badge ${v.issue_resolved ? 'resolved' : 'pending'}">${v.issue_resolved ? '✓ Resolved' : '⏳ Pending'}</span></span>
+        <span class="info-value"><span class="status-badge ${v.issue_resolved ? 'resolved' : 'pending'}">${v.issue_resolved ? 'Resolved' : 'Pending'}</span></span>
       </div>
       <div class="info-row"><span class="info-label">Parts Used:</span><span class="info-value">${esc(v.parts_used) || 'None'}</span></div>
     </div>
@@ -185,8 +185,7 @@ ${v.problem_description ? `
 ${v.issues_found ? `
 <div class="section">
   <div class="section-header">
-    <span class="section-icon">⚠️</span>
-    <span class="section-title">Issues Found</span>
+    <span class="section-title">ISSUES FOUND</span>
   </div>
   <div class="content-box accent">${esc(v.issues_found)}</div>
 </div>` : ''}
@@ -195,8 +194,7 @@ ${v.issues_found ? `
 ${v.resolution ? `
 <div class="section">
   <div class="section-header">
-    <span class="section-icon">✅</span>
-    <span class="section-title">Resolution</span>
+    <span class="section-title">RESOLUTION</span>
   </div>
   <div class="content-box">${esc(v.resolution)}</div>
 </div>` : ''}
@@ -205,8 +203,7 @@ ${v.resolution ? `
 ${v.report_notes ? `
 <div class="section">
   <div class="section-header">
-    <span class="section-icon">📄</span>
-    <span class="section-title">Additional Notes</span>
+    <span class="section-title">ADDITIONAL NOTES</span>
   </div>
   <div class="content-box">${esc(v.report_notes)}</div>
 </div>` : ''}
@@ -214,8 +211,7 @@ ${v.report_notes ? `
 <!-- CLIENT FEEDBACK -->
 <div class="section">
   <div class="section-header">
-    <span class="section-icon">🧾</span>
-    <span class="section-title">Client Feedback</span>
+    <span class="section-title">CLIENT FEEDBACK</span>
   </div>
   <div class="content-box accent">${esc(v.client_feedback) || 'No feedback provided'}</div>
 </div>
@@ -224,8 +220,7 @@ ${v.report_notes ? `
 ${visitImages.length > 0 ? `
 <div class="section">
   <div class="section-header">
-    <span class="section-icon">📷</span>
-    <span class="section-title">Visit Photos (${visitImages.length})</span>
+    <span class="section-title">VISIT PHOTOS (${visitImages.length})</span>
   </div>
   <div class="images-grid">
     ${visitImages.map(url => `<img src="${url}" alt="Visit photo"/>`).join('')}
@@ -237,13 +232,13 @@ ${visitImages.length > 0 ? `
   <div class="sig-block">
     ${v.customer_signature_url ? '' : '<div style="height:70px;"></div>'}
     <div class="sig-line">Engineer Signature</div>
-    <div class="sig-name">${esc(v.engineer_name) || '—'}</div>
+    <div class="sig-name">${esc(engineerNames)}</div>
   </div>
   <div class="sig-block">
     ${v.customer_signature_url
       ? `<img src="${v.customer_signature_url}" class="sig-image" alt="Client Signature"/>`
       : (v.customer_signature
-        ? '<div style="height:70px; display:flex; align-items:center; justify-content:center;"><span style="color:#166534; font-weight:700;">✓ Signed</span></div>'
+        ? '<div style="height:70px; display:flex; align-items:center; justify-content:center;"><span style="color:#166534; font-weight:700;">Signed</span></div>'
         : '<div style="height:70px;"></div>'
       )
     }
@@ -254,22 +249,72 @@ ${visitImages.length > 0 ? `
 
 <!-- FOOTER -->
 <div class="footer">
-  <span class="footer-brand">${esc(data.companyName)}</span> · System-Generated Service Report · ${format(new Date(), 'dd MMM yyyy HH:mm')}
+  <span class="footer-brand">${esc(data.companyName)}</span> &middot; System-Generated Service Report &middot; ${format(new Date(), 'dd MMM yyyy HH:mm')}
 </div>
 
 </body></html>`;
 };
 
-export const downloadServiceReportPdf = (data: ServiceReportData): void => {
+export const downloadServiceReportPdf = async (data: ServiceReportData): Promise<void> => {
   const html = generateServiceReportHtml(data);
   const clientName = (data.visit.client_name || 'Client').replace(/[^a-zA-Z0-9]/g, '_');
   const visitDate = data.visit.visit_date ? format(new Date(data.visit.visit_date), 'yyyy-MM-dd') : 'undated';
-  const filename = `Visit_Report_${clientName}_${visitDate}`;
+  const filename = `Visit_Report_${clientName}_${visitDate}.pdf`;
 
-  const win = window.open('', '_blank');
-  if (!win) return;
-  win.document.write(html);
-  win.document.close();
-  win.document.title = filename;
-  setTimeout(() => win.print(), 500);
+  // Create a hidden container to render the HTML
+  const container = document.createElement('div');
+  container.style.position = 'fixed';
+  container.style.top = '-10000px';
+  container.style.left = '-10000px';
+  container.style.width = '794px'; // A4 width at 96dpi
+  container.style.background = '#fff';
+  container.innerHTML = html.replace(/<!DOCTYPE html>[\s\S]*?<body>/, '').replace(/<\/body>[\s\S]*<\/html>/, '');
+
+  // Apply body styles
+  const styleMatch = html.match(/<style>([\s\S]*?)<\/style>/);
+  if (styleMatch) {
+    const style = document.createElement('style');
+    style.textContent = styleMatch[1];
+    container.prepend(style);
+  }
+
+  document.body.appendChild(container);
+
+  try {
+    // Wait for fonts/images to load
+    await new Promise(r => setTimeout(r, 300));
+
+    const canvas = await html2canvas(container, {
+      scale: 2,
+      useCORS: true,
+      logging: false,
+      backgroundColor: '#ffffff',
+      width: 794,
+      windowWidth: 794,
+    });
+
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const pdfWidth = 210;
+    const pdfHeight = 297;
+    const imgWidth = pdfWidth;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+    let heightLeft = imgHeight;
+    let position = 0;
+
+    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+    heightLeft -= pdfHeight;
+
+    while (heightLeft > 0) {
+      position -= pdfHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pdfHeight;
+    }
+
+    pdf.save(filename);
+  } finally {
+    document.body.removeChild(container);
+  }
 };
