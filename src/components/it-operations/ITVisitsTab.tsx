@@ -527,9 +527,52 @@ const ITVisitsTab: React.FC = () => {
     });
   };
 
+  // Upload signature to storage
+  const uploadSignature = async (dataUrl: string, visitId: string): Promise<string | null> => {
+    try {
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      const path = `signatures/${visitId}_${Date.now()}.png`;
+      const { error } = await supabase.storage.from('visit-attachments').upload(path, blob, { contentType: 'image/png' });
+      if (error) throw error;
+      const { data: urlData } = supabase.storage.from('visit-attachments').getPublicUrl(path);
+      return urlData.publicUrl;
+    } catch (e: any) {
+      console.error('Signature upload failed:', e);
+      return null;
+    }
+  };
+
+  // Upload visit image
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    setUploadingImage(true);
+    try {
+      const newUrls: string[] = [];
+      for (const file of Array.from(files)) {
+        const path = `visit-photos/${showReport?.id || 'temp'}_${Date.now()}_${file.name}`;
+        const { error } = await supabase.storage.from('visit-attachments').upload(path, file, { contentType: file.type });
+        if (error) throw error;
+        const { data: urlData } = supabase.storage.from('visit-attachments').getPublicUrl(path);
+        newUrls.push(urlData.publicUrl);
+      }
+      setReportForm(f => ({ ...f, visit_images: [...f.visit_images, ...newUrls] }));
+      toast.success(`${newUrls.length} image(s) uploaded`);
+    } catch (err: any) {
+      toast.error(err.message || 'Image upload failed');
+    }
+    setUploadingImage(false);
+  };
+
   // Submit report
-  const handleSubmitReport = () => {
+  const handleSubmitReport = async () => {
     if (!showReport) return;
+    let signatureUrl = reportForm.customer_signature_url || null;
+    // If there's a data URL signature, upload it first
+    if (signatureUrl && signatureUrl.startsWith('data:')) {
+      signatureUrl = await uploadSignature(signatureUrl, showReport.id);
+    }
     updateVisit.mutate({
       id: showReport.id, status: 'completed',
       check_out_time: new Date().toISOString(),
@@ -537,8 +580,12 @@ const ITVisitsTab: React.FC = () => {
       issue_resolved: reportForm.issue_resolved,
       parts_used: reportForm.parts_used || null,
       client_feedback: reportForm.client_feedback || null,
-      customer_signature: reportForm.customer_signature,
+      customer_signature: !!signatureUrl || reportForm.customer_signature,
+      customer_signature_url: signatureUrl,
       report_notes: reportForm.report_notes || null,
+      issues_found: reportForm.issues_found || null,
+      resolution: reportForm.resolution || null,
+      visit_images: reportForm.visit_images.length > 0 ? reportForm.visit_images : null,
     } as any, {
       onSuccess: () => {
         setShowReport(null);
