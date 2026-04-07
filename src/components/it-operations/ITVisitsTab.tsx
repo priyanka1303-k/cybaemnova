@@ -1644,9 +1644,32 @@ const ITVisitsTab: React.FC = () => {
                     {showDetail.work_done_summary && <div className="text-xs"><span className="text-muted-foreground">Work Done:</span> {showDetail.work_done_summary}</div>}
                     {showDetail.issue_resolved != null && <div className="text-xs"><span className="text-muted-foreground">Issue Resolved:</span> {showDetail.issue_resolved ? 'Yes' : 'No'}</div>}
                     {showDetail.parts_used && <div className="text-xs"><span className="text-muted-foreground">Parts Used:</span> {showDetail.parts_used}</div>}
-                    {showDetail.client_feedback && <div className="text-xs"><span className="text-muted-foreground">Client Feedback:</span> {showDetail.client_feedback}</div>}
-                    {showDetail.customer_signature && <Badge variant="default" className="text-[9px]"><CheckCircle className="h-2.5 w-2.5 mr-0.5" /> Client Signed</Badge>}
+                    {showDetail.issues_found && <div className="text-xs"><span className="text-muted-foreground">Issues Found:</span> {showDetail.issues_found}</div>}
+                    {showDetail.resolution && <div className="text-xs"><span className="text-muted-foreground">Resolution:</span> {showDetail.resolution}</div>}
+                    {showDetail.client_feedback && <div className="text-xs"><span className="text-muted-foreground">Client Feedback:</span> <em>"{showDetail.client_feedback}"</em></div>}
                     {showDetail.report_notes && <div className="text-xs"><span className="text-muted-foreground">Notes:</span> {showDetail.report_notes}</div>}
+                    {/* Visit Photos */}
+                    {((showDetail.visit_images as string[] | null) || []).length > 0 && (
+                      <div>
+                        <p className="text-[10px] text-muted-foreground mb-1">Visit Photos</p>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {((showDetail.visit_images as string[] | null) || []).map((url, i) => (
+                            <img key={i} src={url} alt={`Photo ${i+1}`} className="w-full h-16 object-cover rounded border" />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {/* Signature */}
+                    {showDetail.customer_signature_url ? (
+                      <div>
+                        <p className="text-[10px] text-muted-foreground mb-1">Client Signature</p>
+                        <div className="bg-white border rounded p-1.5 inline-block">
+                          <img src={showDetail.customer_signature_url} alt="Client Signature" className="max-h-12" />
+                        </div>
+                      </div>
+                    ) : showDetail.customer_signature ? (
+                      <Badge variant="default" className="text-[9px]"><CheckCircle className="h-2.5 w-2.5 mr-0.5" /> Client Signed</Badge>
+                    ) : null}
                   </div>
                 )}
                 <div className="flex gap-2 pt-2 border-t flex-wrap">
