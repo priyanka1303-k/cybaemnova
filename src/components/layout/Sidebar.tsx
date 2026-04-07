@@ -61,6 +61,7 @@ const navGroups: NavGroup[] = [
       { path: '/documentation', label: 'Documentation', icon: FolderOpen, moduleKey: 'leads' },
       { path: '/performance', label: 'Leaderboard', icon: TrendingUp, moduleKey: 'targets' },
       { path: '/incentives', label: 'Incentives', icon: Award, moduleKey: 'incentives' },
+      { path: '/visit-management', label: 'Visit Management', icon: CalendarCheck, moduleKey: 'leads' },
     ],
   },
   {
