@@ -144,6 +144,15 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     component: SupportSection,
     keywords: ['support', 'help', 'tickets', 'status', 'helpdesk'],
   },
+  {
+    key: 'maintenance',
+    label: 'Maintenance',
+    description: 'Rebuild, cache & system health',
+    icon: Wrench,
+    color: 'text-teal-500',
+    component: MaintenanceSection,
+    keywords: ['maintenance', 'rebuild', 'cache', 'deploy', 'pull', 'health', 'system'],
+  },
 ];
 
 const SectionLoader = () => (
