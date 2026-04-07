@@ -90,6 +90,15 @@ const TEMPLATE_DEFAULTS: Record<string, { name: string; sections: Record<string,
       'Terms': '<ul><li>Annual subscription</li><li>30-day free trial</li><li>Data export anytime</li></ul>',
     },
   },
+  time_material: {
+    name: 'Time & Material (T&M)',
+    sections: {
+      'Project Overview': '<p>This Time &amp; Material proposal outlines our engagement model for delivering flexible, resource-based services. Billing is based on actual effort and resource allocation.</p>',
+      'Engagement Model': '<ul><li><strong>Billing:</strong> Based on actual hours/days worked</li><li><strong>Invoicing:</strong> Monthly cycle with detailed timesheets</li><li><strong>Resource Allocation:</strong> Dedicated resources as per the rate card below</li><li><strong>Reporting:</strong> Weekly progress reports &amp; timesheet summaries</li></ul>',
+      'Assumptions': '<ul><li>Scope may evolve based on project needs</li><li>Billing is based on actual effort logged</li><li>Client approval required for scope changes</li><li>Resources can be scaled up/down with 2-week notice</li><li>Working hours: 9 AM – 6 PM (Mon–Fri)</li></ul>',
+      'Terms & Conditions': '<ul><li>Payment due within 15 days of invoice</li><li>Monthly invoicing based on timesheets</li><li>30-day notice period for contract termination</li><li>All work products are client IP upon payment</li><li>Confidentiality &amp; NDA applicable</li></ul>',
+    },
+  },
 };
 
 // ─── BUILDER VIEW ──────────────────────────
