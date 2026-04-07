@@ -16,6 +16,7 @@ export interface FieldServiceVisit {
   priority: string;
   work_order_id: string | null;
   client_id: string | null;
+  client_location_id: string | null;
   deal_id: string | null;
   lead_id: string | null;
   amc_contract_id: string | null;
@@ -52,6 +53,7 @@ export interface FieldServiceVisit {
   amc_title?: string;
   assigned_by_name?: string;
   assigned_engineers?: { id: string; name: string }[];
+  location_name?: string;
 }
 
 export const useFieldService = () => {
