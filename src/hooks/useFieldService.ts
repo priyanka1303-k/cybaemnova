@@ -17,6 +17,7 @@ export interface FieldServiceVisit {
   work_order_id: string | null;
   client_id: string | null;
   deal_id: string | null;
+  lead_id: string | null;
   amc_contract_id: string | null;
   assigned_user_id: string | null;
   assigned_by: string | null;
@@ -47,8 +48,10 @@ export interface FieldServiceVisit {
   client_name?: string;
   engineer_name?: string;
   deal_title?: string;
+  lead_title?: string;
   amc_title?: string;
   assigned_by_name?: string;
+  assigned_engineers?: { id: string; name: string }[];
 }
 
 export const useFieldService = () => {
@@ -71,45 +74,82 @@ export const useFieldService = () => {
         ...(data || []).filter(v => (v as any).assigned_by).map(v => (v as any).assigned_by!),
       ])];
       const dealIds = [...new Set((data || []).filter(v => (v as any).deal_id).map(v => (v as any).deal_id!))];
+      const leadIds = [...new Set((data || []).filter(v => (v as any).lead_id).map(v => (v as any).lead_id!))];
       const amcIds = [...new Set((data || []).filter(v => (v as any).amc_contract_id).map(v => (v as any).amc_contract_id!))];
+      const visitIds = (data || []).map(v => v.id);
 
-      const [clients, users, deals, amcs] = await Promise.all([
+      const [clients, users, deals, leads, amcs, assignments] = await Promise.all([
         clientIds.length ? supabase.from('clients').select('id, business_name').in('id', clientIds).then(r => r.data || []) : [],
         userIds.length ? supabase.from('profiles').select('id, full_name').in('id', userIds).then(r => r.data || []) : [],
         dealIds.length ? supabase.from('closures').select('id, business_name').in('id', dealIds).then(r => r.data || []) : [],
+        leadIds.length ? supabase.from('leads').select('id, business_name').in('id', leadIds).then(r => r.data || []) : [],
         amcIds.length ? supabase.from('amc_contracts').select('id, contract_number').in('id', amcIds).then(r => r.data || []) : [],
+        visitIds.length ? supabase.from('visit_engineer_assignments' as any).select('visit_id, engineer_id').in('visit_id', visitIds).then(r => r.data || []) : [],
       ]);
+
+      // Fetch engineer names for assignments
+      const assignmentEngineerIds = [...new Set((assignments as any[]).map((a: any) => a.engineer_id))];
+      let assignmentEngineers: any[] = [];
+      if (assignmentEngineerIds.length) {
+        const { data: engData } = await supabase.from('profiles').select('id, full_name').in('id', assignmentEngineerIds);
+        assignmentEngineers = engData || [];
+      }
 
       const clientMap = new Map(clients.map(c => [c.id, c.business_name] as [string, string]));
       const userMap = new Map(users.map(u => [u.id, u.full_name] as [string, string]));
       const dealMap = new Map(deals.map((d: any) => [d.id, d.business_name] as [string, string]));
+      const leadMap = new Map(leads.map((l: any) => [l.id, l.business_name] as [string, string]));
       const amcMap = new Map(amcs.map(a => [a.id, a.contract_number] as [string, string]));
+      const engMap = new Map(assignmentEngineers.map((e: any) => [e.id, e.full_name] as [string, string]));
+
+      // Build assignment map: visit_id -> engineer list
+      const assignmentMap = new Map<string, { id: string; name: string }[]>();
+      (assignments as any[]).forEach((a: any) => {
+        const list = assignmentMap.get(a.visit_id) || [];
+        list.push({ id: a.engineer_id, name: engMap.get(a.engineer_id) || 'Unknown' });
+        assignmentMap.set(a.visit_id, list);
+      });
 
       return (data || []).map(v => ({
         ...v,
         client_name: v.client_id ? clientMap.get(v.client_id) : undefined,
         engineer_name: v.assigned_user_id ? userMap.get(v.assigned_user_id) : undefined,
         deal_title: (v as any).deal_id ? dealMap.get((v as any).deal_id) : undefined,
+        lead_title: (v as any).lead_id ? leadMap.get((v as any).lead_id) : undefined,
         amc_title: (v as any).amc_contract_id ? amcMap.get((v as any).amc_contract_id) : undefined,
         assigned_by_name: (v as any).assigned_by ? userMap.get((v as any).assigned_by) : undefined,
+        assigned_engineers: assignmentMap.get(v.id) || [],
       })) as unknown as FieldServiceVisit[];
     },
     enabled: !!tenant,
   });
 
   const createVisit = useMutation({
-    mutationFn: async (visit: Partial<FieldServiceVisit>) => {
+    mutationFn: async (visit: Partial<FieldServiceVisit> & { engineer_ids?: string[] }) => {
+      const { engineer_ids, ...visitData } = visit;
       const { data, error } = await supabase
         .from('field_service_visits')
         .insert({
-          ...visit,
+          ...visitData,
           tenant_id: tenant!.id,
           created_by: user?.id,
-          assigned_by: visit.assigned_user_id ? user?.id : null,
+          assigned_by: visitData.assigned_user_id ? user?.id : null,
         } as any)
         .select()
         .single();
       if (error) throw error;
+
+      // Insert multi-engineer assignments
+      if (engineer_ids && engineer_ids.length > 0 && data) {
+        const assignments = engineer_ids.map(eid => ({
+          visit_id: data.id,
+          engineer_id: eid,
+          assigned_by: user?.id,
+          tenant_id: tenant!.id,
+        }));
+        await supabase.from('visit_engineer_assignments' as any).insert(assignments);
+      }
+
       return data;
     },
     onSuccess: () => {
@@ -120,12 +160,26 @@ export const useFieldService = () => {
   });
 
   const updateVisit = useMutation({
-    mutationFn: async ({ id, ...updates }: Partial<FieldServiceVisit> & { id: string }) => {
+    mutationFn: async ({ id, engineer_ids, ...updates }: Partial<FieldServiceVisit> & { id: string; engineer_ids?: string[] }) => {
       const { error } = await supabase
         .from('field_service_visits')
         .update({ ...updates, updated_at: new Date().toISOString() } as any)
         .eq('id', id);
       if (error) throw error;
+
+      // Update multi-engineer assignments if provided
+      if (engineer_ids !== undefined) {
+        await supabase.from('visit_engineer_assignments' as any).delete().eq('visit_id', id);
+        if (engineer_ids.length > 0) {
+          const assignments = engineer_ids.map(eid => ({
+            visit_id: id,
+            engineer_id: eid,
+            assigned_by: user?.id,
+            tenant_id: tenant!.id,
+          }));
+          await supabase.from('visit_engineer_assignments' as any).insert(assignments);
+        }
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['field-service-visits'] });

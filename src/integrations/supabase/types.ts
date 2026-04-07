@@ -11702,6 +11702,7 @@ export type Database = {
           id: string
           instructions: string | null
           issue_resolved: boolean | null
+          lead_id: string | null
           location: string | null
           parts_used: string | null
           priority: string | null
@@ -11739,6 +11740,7 @@ export type Database = {
           id?: string
           instructions?: string | null
           issue_resolved?: boolean | null
+          lead_id?: string | null
           location?: string | null
           parts_used?: string | null
           priority?: string | null
@@ -11776,6 +11778,7 @@ export type Database = {
           id?: string
           instructions?: string | null
           issue_resolved?: boolean | null
+          lead_id?: string | null
           location?: string | null
           parts_used?: string | null
           priority?: string | null
@@ -11839,6 +11842,13 @@ export type Database = {
             columns: ["deal_id"]
             isOneToOne: false
             referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "field_service_visits_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
             referencedColumns: ["id"]
           },
           {
@@ -29276,6 +29286,76 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      visit_engineer_assignments: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          engineer_id: string
+          id: string
+          tenant_id: string
+          visit_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          engineer_id: string
+          id?: string
+          tenant_id: string
+          visit_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          engineer_id?: string
+          id?: string
+          tenant_id?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visit_engineer_assignments_assigned_by_fkey"
+            columns: ["assigned_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "visit_engineer_assignments_assigned_by_fkey"
+            columns: ["assigned_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visit_engineer_assignments_engineer_id_fkey"
+            columns: ["engineer_id"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "visit_engineer_assignments_engineer_id_fkey"
+            columns: ["engineer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visit_engineer_assignments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visit_engineer_assignments_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "field_service_visits"
             referencedColumns: ["id"]
           },
         ]

@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { MultiSelect } from '@/components/ui/multi-select';
 import { useFieldService, type FieldServiceVisit, type VisitType, type VisitPriority } from '@/hooks/useFieldService';
 import { useGPSLocation } from '@/hooks/useGPSLocation';
 import { sendVisitWhatsApp } from '@/hooks/useVisitNotifications';
@@ -27,7 +28,7 @@ import {
   Navigation, Loader2, AlertTriangle, Square, MoreHorizontal,
   Building2, Wrench, Eye, ChevronLeft, ChevronRight, Filter, Download, RefreshCw,
   Search, BarChart3, Send, TrendingUp, Shield, Pencil, Trash2, UserPlus,
-  CalendarClock, ArrowRightLeft, ClipboardPlus, Zap
+  CalendarClock, ArrowRightLeft, ClipboardPlus, Zap, LinkIcon
 } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, addMonths, subMonths, isToday, isBefore } from 'date-fns';
 import { toast } from 'sonner';
@@ -94,10 +95,13 @@ interface CreateForm {
   priority: string;
   client_id: string;
   deal_id: string;
+  lead_id: string;
   amc_contract_id: string;
   assigned_user_id: string;
+  engineer_ids: string[];
   visit_date: string;
   scheduled_time: string;
+  end_time: string;
   expected_duration: string;
   location: string;
   problem_description: string;
@@ -107,9 +111,9 @@ interface CreateForm {
 
 const emptyForm: CreateForm = {
   visit_title: '', visit_type: 'support', priority: 'medium', client_id: '',
-  deal_id: '', amc_contract_id: '', assigned_user_id: '', visit_date: '',
-  scheduled_time: '', expected_duration: '', location: '', problem_description: '',
-  instructions: '', asset_id: '',
+  deal_id: '', lead_id: '', amc_contract_id: '', assigned_user_id: '', engineer_ids: [],
+  visit_date: '', scheduled_time: '', end_time: '', expected_duration: '', location: '',
+  problem_description: '', instructions: '', asset_id: '',
 };
 
 const ITVisitsTab: React.FC = () => {
@@ -131,6 +135,9 @@ const ITVisitsTab: React.FC = () => {
   const [editForm, setEditForm] = useState<CreateForm>(emptyForm);
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
+  const [priorityFilter, setPriorityFilter] = useState<string>('all');
+  const [engineerFilter, setEngineerFilter] = useState<string>('all');
+  const [dateFilter, setDateFilter] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
   const [calendarMonth, setCalendarMonth] = useState(new Date());
   const [trackingId, setTrackingId] = useState<string | null>(null);
@@ -166,6 +173,14 @@ const ITVisitsTab: React.FC = () => {
     },
   });
 
+  const { data: leads = [] } = useQuery({
+    queryKey: ['leads-it-visits'],
+    queryFn: async () => {
+      const { data } = await supabase.from('leads').select('id, business_name').is('deleted_at', null).order('business_name');
+      return data || [];
+    },
+  });
+
   const { data: amcContracts = [] } = useQuery({
     queryKey: ['amc-it-visits'],
     queryFn: async () => {
@@ -181,6 +196,34 @@ const ITVisitsTab: React.FC = () => {
       return data || [];
     },
   });
+
+
+  // Engineer visit counts for availability display
+  const engineerTodayCounts = useMemo(() => {
+    const todayStr = format(new Date(), 'yyyy-MM-dd');
+    const counts = new Map<string, number>();
+    visits.forEach(v => {
+      if (v.visit_date.split('T')[0] !== todayStr) return;
+      // Count primary assignment
+      if (v.assigned_user_id) counts.set(v.assigned_user_id, (counts.get(v.assigned_user_id) || 0) + 1);
+      // Count multi-engineer assignments
+      (v.assigned_engineers || []).forEach(e => {
+        counts.set(e.id, (counts.get(e.id) || 0) + 1);
+      });
+    });
+    return counts;
+  }, [visits]);
+
+  const engineerOptionsWithAvailability = useMemo(() =>
+    engineers.map(e => {
+      const count = engineerTodayCounts.get(e.id) || 0;
+      return {
+        value: e.id,
+        label: `${e.full_name}${count > 0 ? ` (${count} visits today)` : ' (Available)'}`,
+      };
+    }),
+    [engineers, engineerTodayCounts]
+  );
 
   const handleClientChange = (clientId: string) => {
     setForm(f => ({ ...f, client_id: clientId }));
@@ -231,35 +274,48 @@ const ITVisitsTab: React.FC = () => {
     });
   }, [amcContracts, visits]);
 
-  // Filtered visits
+  // Filtered visits - enhanced with more filters
   const filteredVisits = useMemo(() => {
     return visits.filter(v => {
       if (statusFilter !== 'all' && v.status !== statusFilter) return false;
       if (typeFilter !== 'all' && v.visit_type !== typeFilter) return false;
+      if (priorityFilter !== 'all' && v.priority !== priorityFilter) return false;
+      if (engineerFilter !== 'all') {
+        const matchesPrimary = v.assigned_user_id === engineerFilter;
+        const matchesMulti = (v.assigned_engineers || []).some(e => e.id === engineerFilter);
+        if (!matchesPrimary && !matchesMulti) return false;
+      }
+      if (dateFilter && v.visit_date.split('T')[0] !== dateFilter) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
         const match = (v.visit_title || '').toLowerCase().includes(q) ||
           (v.client_name || '').toLowerCase().includes(q) ||
           (v.engineer_name || '').toLowerCase().includes(q) ||
           (v.location || '').toLowerCase().includes(q) ||
-          (v.amc_title || '').toLowerCase().includes(q);
+          (v.amc_title || '').toLowerCase().includes(q) ||
+          (v.deal_title || '').toLowerCase().includes(q) ||
+          (v.lead_title || '').toLowerCase().includes(q) ||
+          (v.assigned_engineers || []).some(e => e.name.toLowerCase().includes(q));
         if (!match) return false;
       }
       return true;
     });
-  }, [visits, statusFilter, typeFilter, searchQuery]);
+  }, [visits, statusFilter, typeFilter, priorityFilter, engineerFilter, dateFilter, searchQuery]);
 
   // Engineer workload
   const engineerWorkload = useMemo(() => {
     const map = new Map<string, { name: string; total: number; completed: number; pending: number; todayCount: number }>();
     visits.forEach(v => {
-      if (!v.assigned_user_id) return;
-      const existing = map.get(v.assigned_user_id) || { name: v.engineer_name || 'Unknown', total: 0, completed: 0, pending: 0, todayCount: 0 };
-      existing.total++;
-      if (v.status === 'completed') existing.completed++;
-      else if (v.status !== 'cancelled') existing.pending++;
-      if (v.visit_date.split('T')[0] === todayStr) existing.todayCount++;
-      map.set(v.assigned_user_id, existing);
+      const addToMap = (id: string, name: string) => {
+        const existing = map.get(id) || { name, total: 0, completed: 0, pending: 0, todayCount: 0 };
+        existing.total++;
+        if (v.status === 'completed') existing.completed++;
+        else if (v.status !== 'cancelled') existing.pending++;
+        if (v.visit_date.split('T')[0] === todayStr) existing.todayCount++;
+        map.set(id, existing);
+      };
+      if (v.assigned_user_id) addToMap(v.assigned_user_id, v.engineer_name || 'Unknown');
+      (v.assigned_engineers || []).forEach(e => addToMap(e.id, e.name));
     });
     return Array.from(map.entries()).map(([id, data]) => ({ id, ...data })).sort((a, b) => b.todayCount - a.todayCount);
   }, [visits, todayStr]);
@@ -276,6 +332,7 @@ const ITVisitsTab: React.FC = () => {
       priority: form.priority,
       client_id: form.client_id,
       deal_id: form.deal_id || null,
+      lead_id: form.lead_id || null,
       amc_contract_id: form.amc_contract_id || null,
       assigned_user_id: form.assigned_user_id || null,
       asset_id: form.asset_id || null,
@@ -285,7 +342,8 @@ const ITVisitsTab: React.FC = () => {
       location: form.location || null,
       problem_description: form.problem_description || null,
       instructions: form.instructions || null,
-      status: form.assigned_user_id ? 'assigned' : 'scheduled',
+      status: form.assigned_user_id || form.engineer_ids.length > 0 ? 'assigned' : 'scheduled',
+      engineer_ids: form.engineer_ids,
     } as any, {
       onSuccess: () => {
         setShowCreate(false);
@@ -302,10 +360,13 @@ const ITVisitsTab: React.FC = () => {
       priority: visit.priority,
       client_id: visit.client_id || '',
       deal_id: visit.deal_id || '',
+      lead_id: visit.lead_id || '',
       amc_contract_id: visit.amc_contract_id || '',
       assigned_user_id: visit.assigned_user_id || '',
+      engineer_ids: (visit.assigned_engineers || []).map(e => e.id),
       visit_date: visit.visit_date.split('T')[0],
       scheduled_time: visit.scheduled_time || '',
+      end_time: '',
       expected_duration: visit.expected_duration || '',
       location: visit.location || '',
       problem_description: visit.problem_description || '',
@@ -324,6 +385,7 @@ const ITVisitsTab: React.FC = () => {
       priority: editForm.priority,
       client_id: editForm.client_id || null,
       deal_id: editForm.deal_id || null,
+      lead_id: editForm.lead_id || null,
       amc_contract_id: editForm.amc_contract_id || null,
       assigned_user_id: editForm.assigned_user_id || null,
       asset_id: editForm.asset_id || null,
@@ -333,6 +395,7 @@ const ITVisitsTab: React.FC = () => {
       location: editForm.location || null,
       problem_description: editForm.problem_description || null,
       instructions: editForm.instructions || null,
+      engineer_ids: editForm.engineer_ids,
     } as any, { onSuccess: () => setShowEdit(null) });
   };
 
@@ -536,8 +599,16 @@ const ITVisitsTab: React.FC = () => {
   });
 
   const handleDownloadReport = (visit: FieldServiceVisit) => {
+    const engineerNames = [
+      visit.engineer_name,
+      ...(visit.assigned_engineers || []).map(e => e.name),
+    ].filter(Boolean);
+
     downloadServiceReportPdf({
-      visit,
+      visit: {
+        ...visit,
+        engineer_name: engineerNames.length > 0 ? engineerNames.join(', ') : undefined,
+      },
       companyName: tenant?.name || 'Company',
       companyLogo: tenantBranding?.logo_url || undefined,
       brandColor: '#1e40af',
@@ -571,12 +642,31 @@ const ITVisitsTab: React.FC = () => {
     } as any);
   };
 
+  // Render engineers display (multi-engineer aware)
+  const renderEngineers = (visit: FieldServiceVisit) => {
+    const allEngineers = [
+      ...(visit.engineer_name ? [visit.engineer_name] : []),
+      ...(visit.assigned_engineers || []).filter(e => e.id !== visit.assigned_user_id).map(e => e.name),
+    ];
+    if (allEngineers.length === 0) {
+      return <span className="text-muted-foreground italic text-xs">Unassigned</span>;
+    }
+    if (allEngineers.length === 1) {
+      return <span className="text-xs">{allEngineers[0]}</span>;
+    }
+    return (
+      <div className="flex items-center gap-1">
+        <span className="text-xs">{allEngineers[0]}</span>
+        <Badge variant="secondary" className="text-[9px] px-1 py-0">+{allEngineers.length - 1}</Badge>
+      </div>
+    );
+  };
+
   // Render the actions dropdown for each visit row
   const renderActions = (visit: FieldServiceVisit) => {
     const isTracking = trackingId === visit.id;
     return (
       <div className="flex gap-1 items-center justify-end">
-        {/* Primary Actions */}
         <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="View" onClick={() => setShowDetail(visit)}>
           <Eye className="h-3.5 w-3.5 text-muted-foreground" />
         </Button>
@@ -587,7 +677,6 @@ const ITVisitsTab: React.FC = () => {
           <Trash2 className="h-3.5 w-3.5 text-destructive/70" />
         </Button>
 
-        {/* Status-specific quick action */}
         {visit.status === 'in_transit' && (
           <Button variant="outline" size="sm" className="h-7 text-xs gap-1" disabled={isTracking} onClick={() => handleCheckIn(visit)}>
             {isTracking ? <Loader2 className="h-3 w-3 animate-spin" /> : <Navigation className="h-3 w-3" />} Check In
@@ -604,13 +693,11 @@ const ITVisitsTab: React.FC = () => {
           </Button>
         )}
 
-        {/* More dropdown */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="sm" className="h-7 w-7 p-0"><MoreHorizontal className="h-3.5 w-3.5" /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
-            {/* Change Status */}
             {visit.status !== 'completed' && visit.status !== 'cancelled' && (
               <>
                 <DropdownMenuItem className="text-xs gap-2" disabled>
@@ -626,7 +713,6 @@ const ITVisitsTab: React.FC = () => {
               </>
             )}
 
-            {/* Assign Engineer */}
             {visit.status !== 'completed' && visit.status !== 'cancelled' && (
               <>
                 <DropdownMenuItem className="text-xs gap-2" disabled>
@@ -641,7 +727,6 @@ const ITVisitsTab: React.FC = () => {
               </>
             )}
 
-            {/* Add Report */}
             {visit.status !== 'completed' && visit.status !== 'cancelled' && (
               <DropdownMenuItem className="text-xs gap-2" onClick={() => {
                 setShowReport(visit);
@@ -658,7 +743,6 @@ const ITVisitsTab: React.FC = () => {
               </DropdownMenuItem>
             )}
 
-            {/* Completed-only actions */}
             {visit.status === 'completed' && (
               <>
                 <DropdownMenuItem className="text-xs gap-2" onClick={() => handleSendToClient(visit)}>
@@ -702,8 +786,12 @@ const ITVisitsTab: React.FC = () => {
           </Select>
         </div>
       </div>
+
+      {/* CRM Linkage Section */}
       <div className="border rounded-lg p-3 space-y-3 bg-muted/20">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Linkage</p>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+          <LinkIcon className="h-3 w-3" /> CRM Linkage
+        </p>
         <div>
           <Label>Client *</Label>
           <Select value={formData.client_id} onValueChange={clientChangeHandler}>
@@ -713,12 +801,21 @@ const ITVisitsTab: React.FC = () => {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
+            <Label>Lead (optional)</Label>
+            <Select value={formData.lead_id} onValueChange={v => setFormData(f => ({ ...f, lead_id: v }))}>
+              <SelectTrigger><SelectValue placeholder="Link to lead" /></SelectTrigger>
+              <SelectContent>{leads.map((l: any) => <SelectItem key={l.id} value={l.id}>{l.business_name}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <div>
             <Label>Deal (optional)</Label>
             <Select value={formData.deal_id} onValueChange={v => setFormData(f => ({ ...f, deal_id: v }))}>
               <SelectTrigger><SelectValue placeholder="Link to deal" /></SelectTrigger>
               <SelectContent>{deals.map((d: any) => <SelectItem key={d.id} value={d.id}>{d.business_name}</SelectItem>)}</SelectContent>
             </Select>
           </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
           <div>
             <Label>AMC Contract (optional)</Label>
             <Select value={formData.amc_contract_id} onValueChange={v => setFormData(f => ({ ...f, amc_contract_id: v }))}>
@@ -726,29 +823,47 @@ const ITVisitsTab: React.FC = () => {
               <SelectContent>{amcContracts.map((a: any) => <SelectItem key={a.id} value={a.id}>{a.contract_number}</SelectItem>)}</SelectContent>
             </Select>
           </div>
+          <div>
+            <Label>Asset (optional)</Label>
+            <Select value={formData.asset_id} onValueChange={v => setFormData(f => ({ ...f, asset_id: v }))}>
+              <SelectTrigger><SelectValue placeholder="Link to asset" /></SelectTrigger>
+              <SelectContent>{assets.map(a => <SelectItem key={a.id} value={a.id}>{a.name} ({a.asset_tag})</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
         </div>
+      </div>
+
+      {/* Multi-Engineer Assignment */}
+      <div className="border rounded-lg p-3 space-y-3 bg-muted/20">
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+          <Users className="h-3 w-3" /> Engineer Assignment
+        </p>
         <div>
-          <Label>Asset (optional)</Label>
-          <Select value={formData.asset_id} onValueChange={v => setFormData(f => ({ ...f, asset_id: v }))}>
-            <SelectTrigger><SelectValue placeholder="Link to asset" /></SelectTrigger>
-            <SelectContent>{assets.map(a => <SelectItem key={a.id} value={a.id}>{a.name} ({a.asset_tag})</SelectItem>)}</SelectContent>
+          <Label>Primary Engineer</Label>
+          <Select value={formData.assigned_user_id} onValueChange={v => setFormData(f => ({ ...f, assigned_user_id: v }))}>
+            <SelectTrigger><SelectValue placeholder="Select primary engineer" /></SelectTrigger>
+            <SelectContent>{engineerOptionsWithAvailability.map(e => <SelectItem key={e.value} value={e.value}>{e.label}</SelectItem>)}</SelectContent>
           </Select>
         </div>
+        <div>
+          <Label>Additional Engineers (optional)</Label>
+          <MultiSelect
+            options={engineerOptionsWithAvailability}
+            selected={formData.engineer_ids}
+            onChange={v => setFormData(f => ({ ...f, engineer_ids: v }))}
+            placeholder="Assign additional engineers..."
+          />
+        </div>
       </div>
-      <div>
-        <Label>Assign Engineer</Label>
-        <Select value={formData.assigned_user_id} onValueChange={v => setFormData(f => ({ ...f, assigned_user_id: v }))}>
-          <SelectTrigger><SelectValue placeholder="Select engineer" /></SelectTrigger>
-          <SelectContent>{engineers.map(u => <SelectItem key={u.id} value={u.id}>{u.full_name}</SelectItem>)}</SelectContent>
-        </Select>
-      </div>
+
+      {/* Schedule */}
       <div className="grid grid-cols-3 gap-3">
         <div>
           <Label>Visit Date *</Label>
           <Input type="date" value={formData.visit_date} onChange={e => setFormData(f => ({ ...f, visit_date: e.target.value }))} />
         </div>
         <div>
-          <Label>Time Slot</Label>
+          <Label>Start Time</Label>
           <Input type="time" value={formData.scheduled_time} onChange={e => setFormData(f => ({ ...f, scheduled_time: e.target.value }))} />
         </div>
         <div>
@@ -785,7 +900,6 @@ const ITVisitsTab: React.FC = () => {
             </TabsTrigger>
           </TabsList>
 
-          {/* Quick Actions */}
           <div className="flex gap-2">
             <Button size="sm" variant="outline" className="h-8 text-xs gap-1.5" onClick={() => setShowRecurring(true)}>
               <RefreshCw className="h-3.5 w-3.5" /> AMC Recurring
@@ -801,78 +915,62 @@ const ITVisitsTab: React.FC = () => {
 
           {/* Hero KPI Strip */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-            {/* Today's highlight card */}
             <Card className="bg-primary/5 border-primary/20 col-span-2 md:col-span-1">
               <CardContent className="p-3.5">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-primary/10">
-                    <Zap className="h-5 w-5 text-primary" />
-                  </div>
+                  <div className="p-2 rounded-lg bg-primary/10"><Zap className="h-4 w-4 text-primary" /></div>
                   <div>
-                    <p className="text-3xl font-bold text-primary">{stats.todayTotal}</p>
-                    <p className="text-[11px] text-muted-foreground font-medium">Today's Visits</p>
+                    <p className="text-2xl font-bold">{stats.todayTotal}</p>
+                    <p className="text-[10px] text-muted-foreground">Today's Visits</p>
                   </div>
                 </div>
               </CardContent>
             </Card>
             {[
-              { label: 'Scheduled Today', value: stats.scheduledToday, icon: <CalendarClock className="h-4 w-4 text-blue-500" />, bg: 'bg-blue-500/10' },
+              { label: 'Scheduled Today', value: stats.scheduledToday, icon: <CalendarIcon className="h-4 w-4 text-blue-500" />, bg: 'bg-blue-500/10' },
               { label: 'Completed Today', value: stats.completedToday, icon: <CheckCircle className="h-4 w-4 text-green-500" />, bg: 'bg-green-500/10' },
               { label: 'Pending', value: stats.pending, icon: <Clock className="h-4 w-4 text-yellow-500" />, bg: 'bg-yellow-500/10' },
               { label: 'Overdue', value: stats.overdue, icon: <AlertTriangle className="h-4 w-4 text-red-500" />, bg: 'bg-red-500/10' },
-              { label: 'AMC Visits', value: stats.amcVisits, icon: <Shield className="h-4 w-4 text-primary" />, bg: 'bg-primary/10' },
+              { label: 'AMC Visits', value: stats.amcVisits, icon: <Shield className="h-4 w-4 text-indigo-500" />, bg: 'bg-indigo-500/10' },
             ].map(s => (
               <Card key={s.label}>
-                <CardContent className="p-3.5">
-                  <div className="flex items-center gap-3">
-                    <div className={`p-2 rounded-lg ${s.bg}`}>{s.icon}</div>
-                    <div>
-                      <p className="text-2xl font-bold">{s.value}</p>
-                      <p className="text-[10px] text-muted-foreground">{s.label}</p>
-                    </div>
+                <CardContent className="p-3.5 flex items-center gap-3">
+                  <div className={`p-2 rounded-lg ${s.bg}`}>{s.icon}</div>
+                  <div>
+                    <p className="text-2xl font-bold">{s.value}</p>
+                    <p className="text-[10px] text-muted-foreground">{s.label}</p>
                   </div>
                 </CardContent>
               </Card>
             ))}
           </div>
 
-          {/* Today's Schedule Section */}
+          {/* Today's Schedule */}
           {stats.todayVisits.length > 0 && (
-            <Card className="border-primary/10">
-              <CardHeader className="pb-2 pt-4 px-4">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                    <CalendarIcon className="h-4 w-4 text-primary" />
-                    Today's Schedule
-                    <Badge variant="secondary" className="text-[10px] ml-1">{stats.todayVisits.length}</Badge>
-                  </CardTitle>
-                  <p className="text-[11px] text-muted-foreground">{format(new Date(), 'EEEE, MMM dd, yyyy')}</p>
-                </div>
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <CalendarClock className="h-4 w-4 text-primary" />
+                  Today's Schedule ({stats.todayVisits.length})
+                </CardTitle>
               </CardHeader>
-              <CardContent className="px-4 pb-4">
-                <div className="divide-y divide-border/50">
+              <CardContent className="pt-0">
+                <div className="space-y-1.5">
                   {stats.todayVisits
-                    .sort((a, b) => (a.scheduled_time || '99:99').localeCompare(b.scheduled_time || '99:99'))
+                    .sort((a, b) => (a.scheduled_time || '').localeCompare(b.scheduled_time || ''))
                     .map(v => (
-                      <div key={v.id} className="flex items-center gap-4 py-2.5 group hover:bg-muted/30 rounded-lg px-2 -mx-2 transition-colors">
-                        <div className="w-16 shrink-0 text-center">
-                          <p className="text-sm font-semibold text-foreground">{v.scheduled_time || '—'}</p>
-                        </div>
-                        <div className={`w-1 h-10 rounded-full ${STATUS_CONFIG[v.status]?.dot || 'bg-muted'}`} />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate">{v.client_name || v.visit_title || 'Visit'}</p>
-                          <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
-                            {v.engineer_name && <span className="flex items-center gap-1"><Users className="h-3 w-3" />{v.engineer_name}</span>}
-                            {v.location && <span className="flex items-center gap-1 truncate"><MapPin className="h-3 w-3" />{v.location}</span>}
-                          </div>
+                      <div key={v.id} className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer group" onClick={() => setShowDetail(v)}>
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className={`h-2 w-2 rounded-full shrink-0 ${(STATUS_CONFIG[v.status] || STATUS_CONFIG.scheduled).dot}`} />
+                          <span className="text-xs font-medium text-muted-foreground w-14 shrink-0">{v.scheduled_time || '—'}</span>
+                          <span className="text-sm truncate">{v.client_name || v.visit_title || 'Visit'}</span>
+                          {renderEngineers(v)}
                         </div>
                         <div className="flex items-center gap-2">
                           {statusBadge(v.status)}
-                          {priorityBadge(v.priority)}
-                        </div>
-                        <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setShowDetail(v)}><Eye className="h-3.5 w-3.5" /></Button>
-                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => handleOpenEdit(v)}><Pencil className="h-3.5 w-3.5" /></Button>
+                          <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                            <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={e => { e.stopPropagation(); handleOpenEdit(v); }}><Pencil className="h-3 w-3" /></Button>
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -881,44 +979,61 @@ const ITVisitsTab: React.FC = () => {
             </Card>
           )}
 
-          {/* Toolbar / Filters */}
-          <div className="flex flex-wrap items-center justify-between gap-2 sticky top-0 z-20 bg-background/95 backdrop-blur-sm py-2 -my-2">
-            <div className="flex gap-2 items-center flex-wrap">
-              <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                <Input
-                  placeholder="Search visits..."
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  className="pl-8 h-8 w-[220px] text-xs"
-                />
-              </div>
-              <Tabs value={view} onValueChange={v => setView(v as any)}>
-                <TabsList className="h-8">
-                  <TabsTrigger value="list" className="text-xs h-7 gap-1"><List className="h-3 w-3" />List</TabsTrigger>
-                  <TabsTrigger value="calendar" className="text-xs h-7 gap-1"><CalendarIcon className="h-3 w-3" />Calendar</TabsTrigger>
-                  <TabsTrigger value="engineer" className="text-xs h-7 gap-1"><Users className="h-3 w-3" />Engineers</TabsTrigger>
-                </TabsList>
-              </Tabs>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-[130px] h-8 text-xs"><Filter className="h-3 w-3 mr-1" /><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  {Object.entries(STATUS_CONFIG).map(([k, v]) => (
-                    <SelectItem key={k} value={k}>{v.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="w-[130px] h-8 text-xs"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
-                  {VISIT_TYPES.map(t => (
-                    <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          {/* Smart Search & Filters */}
+          <div className="flex items-center gap-2 flex-wrap sticky top-0 z-10 bg-background py-2">
+            <div className="relative flex-1 min-w-[200px]">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
+                placeholder="Search by client, engineer, deal, lead, title..."
+                className="pl-8 h-8 text-xs"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+              />
             </div>
+            <Tabs value={view} onValueChange={v => setView(v as any)}>
+              <TabsList className="h-8">
+                <TabsTrigger value="list" className="text-xs h-7 gap-1"><List className="h-3 w-3" />List</TabsTrigger>
+                <TabsTrigger value="calendar" className="text-xs h-7 gap-1"><CalendarIcon className="h-3 w-3" />Calendar</TabsTrigger>
+                <TabsTrigger value="engineer" className="text-xs h-7 gap-1"><Users className="h-3 w-3" />Engineers</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-[120px] h-8 text-xs"><Filter className="h-3 w-3 mr-1" /><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                {Object.entries(STATUS_CONFIG).map(([k, v]) => (
+                  <SelectItem key={k} value={k}>{v.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={typeFilter} onValueChange={setTypeFilter}>
+              <SelectTrigger className="w-[120px] h-8 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Types</SelectItem>
+                {VISIT_TYPES.map(t => (
+                  <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+              <SelectTrigger className="w-[120px] h-8 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Priority</SelectItem>
+                {PRIORITIES.map(p => (
+                  <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={engineerFilter} onValueChange={setEngineerFilter}>
+              <SelectTrigger className="w-[140px] h-8 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Engineers</SelectItem>
+                {engineers.map(e => (
+                  <SelectItem key={e.id} value={e.id}>{e.full_name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Input type="date" className="w-[140px] h-8 text-xs" value={dateFilter} onChange={e => setDateFilter(e.target.value)} />
             <p className="text-xs text-muted-foreground">{filteredVisits.length} visits</p>
           </div>
 
@@ -933,9 +1048,10 @@ const ITVisitsTab: React.FC = () => {
                       <TableHead>Client</TableHead>
                       <TableHead>Type</TableHead>
                       <TableHead>Priority</TableHead>
-                      <TableHead>Engineer</TableHead>
+                      <TableHead>Engineers</TableHead>
                       <TableHead>Date</TableHead>
                       <TableHead>Status</TableHead>
+                      <TableHead>CRM</TableHead>
                       <TableHead className="text-right w-[200px]">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -950,27 +1066,29 @@ const ITVisitsTab: React.FC = () => {
                             )}
                           </div>
                         </TableCell>
-                        <TableCell>{v.client_name || '—'}</TableCell>
+                        <TableCell className="text-xs">{v.client_name || '—'}</TableCell>
                         <TableCell>{typeBadge(v.visit_type)}</TableCell>
                         <TableCell>{priorityBadge(v.priority)}</TableCell>
+                        <TableCell>{renderEngineers(v)}</TableCell>
                         <TableCell>
-                          <span className={cn(!v.engineer_name && 'text-muted-foreground italic')}>
-                            {v.engineer_name || 'Unassigned'}
-                          </span>
-                        </TableCell>
-                        <TableCell>
-                          <div>
+                          <div className="text-xs">
                             {format(new Date(v.visit_date), 'MMM dd, yyyy')}
                             {v.scheduled_time && <span className="text-muted-foreground ml-1 text-[11px]">{v.scheduled_time}</span>}
                           </div>
                         </TableCell>
                         <TableCell>{statusBadge(v.status)}</TableCell>
+                        <TableCell>
+                          <div className="flex gap-1">
+                            {v.lead_title && <Badge variant="outline" className="text-[8px] px-1 py-0">Lead</Badge>}
+                            {v.deal_title && <Badge variant="outline" className="text-[8px] px-1 py-0">Deal</Badge>}
+                          </div>
+                        </TableCell>
                         <TableCell className="text-right">{renderActions(v)}</TableCell>
                       </TableRow>
                     ))}
                     {filteredVisits.length === 0 && (
                       <TableRow>
-                        <TableCell colSpan={8} className="text-center text-sm text-muted-foreground py-12">
+                        <TableCell colSpan={9} className="text-center text-sm text-muted-foreground py-12">
                           <div className="flex flex-col items-center gap-2">
                             <CalendarIcon className="h-8 w-8 text-muted-foreground/40" />
                             <p>No visits found</p>
@@ -1085,7 +1203,10 @@ const ITVisitsTab: React.FC = () => {
                       </div>
                       <Progress value={completionRate} className="h-1.5 mb-3" />
                       <div className="space-y-1">
-                        {filteredVisits.filter(v => v.assigned_user_id === eng.id).slice(0, 5).map(v => (
+                        {filteredVisits.filter(v =>
+                          v.assigned_user_id === eng.id ||
+                          (v.assigned_engineers || []).some(e => e.id === eng.id)
+                        ).slice(0, 5).map(v => (
                           <div key={v.id} className="flex items-center justify-between py-1.5 px-2 rounded-md bg-muted/30 text-xs group hover:bg-muted/50 transition-colors">
                             <div className="flex items-center gap-2 min-w-0">
                               {statusBadge(v.status)}
@@ -1185,7 +1306,7 @@ const ITVisitsTab: React.FC = () => {
                           <div key={v.id} className="flex items-center justify-between py-1 px-2 rounded bg-muted/30 text-[11px]">
                             <div className="flex items-center gap-2">
                               {statusBadge(v.status)}
-                              <span>{v.engineer_name || 'Unassigned'}</span>
+                              {renderEngineers(v)}
                               <span className="text-muted-foreground">{format(new Date(v.visit_date), 'MMM dd')}</span>
                             </div>
                             <div className="flex gap-1">
@@ -1271,7 +1392,7 @@ const ITVisitsTab: React.FC = () => {
           {showDetail && (
             <>
               <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
+                <DialogTitle className="flex items-center gap-2 flex-wrap">
                   {showDetail.visit_title || 'Visit Details'}
                   {statusBadge(showDetail.status)}
                   {showDetail.amc_contract_id && <Badge variant="secondary" className="text-[9px]">AMC</Badge>}
@@ -1282,14 +1403,31 @@ const ITVisitsTab: React.FC = () => {
                   <div><span className="text-muted-foreground">Type:</span> {typeBadge(showDetail.visit_type)}</div>
                   <div><span className="text-muted-foreground">Priority:</span> {priorityBadge(showDetail.priority)}</div>
                   <div><span className="text-muted-foreground">Client:</span> {showDetail.client_name || '—'}</div>
-                  <div><span className="text-muted-foreground">Engineer:</span> {showDetail.engineer_name || 'Unassigned'}</div>
+                  <div><span className="text-muted-foreground">Primary Engineer:</span> {showDetail.engineer_name || 'Unassigned'}</div>
                   <div><span className="text-muted-foreground">Date:</span> {format(new Date(showDetail.visit_date), 'MMM dd, yyyy')}</div>
                   <div><span className="text-muted-foreground">Time:</span> {showDetail.scheduled_time || '—'}</div>
                   {showDetail.expected_duration && <div><span className="text-muted-foreground">Duration:</span> {showDetail.expected_duration}</div>}
-                  {showDetail.deal_title && <div><span className="text-muted-foreground">Deal:</span> {showDetail.deal_title}</div>}
+                  {showDetail.deal_title && <div><span className="text-muted-foreground">Deal:</span> <Badge variant="outline" className="text-[9px]">{showDetail.deal_title}</Badge></div>}
+                  {showDetail.lead_title && <div><span className="text-muted-foreground">Lead:</span> <Badge variant="outline" className="text-[9px]">{showDetail.lead_title}</Badge></div>}
                   {showDetail.amc_title && <div><span className="text-muted-foreground">AMC:</span> {showDetail.amc_title}</div>}
                   {showDetail.assigned_by_name && <div><span className="text-muted-foreground">Assigned By:</span> {showDetail.assigned_by_name}</div>}
                 </div>
+
+                {/* Multi-engineer display */}
+                {(showDetail.assigned_engineers || []).length > 0 && (
+                  <div className="p-2 rounded-lg bg-muted/40">
+                    <p className="text-xs font-medium mb-1.5 flex items-center gap-1"><Users className="h-3 w-3" /> Assigned Team</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {showDetail.engineer_name && (
+                        <Badge variant="default" className="text-[10px]">{showDetail.engineer_name} (Primary)</Badge>
+                      )}
+                      {(showDetail.assigned_engineers || []).filter(e => e.id !== showDetail.assigned_user_id).map(e => (
+                        <Badge key={e.id} variant="secondary" className="text-[10px]">{e.name}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {showDetail.location && (
                   <div className="p-2 rounded-lg bg-muted/40 text-xs flex items-center gap-1.5">
                     <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />{showDetail.location}
@@ -1356,7 +1494,7 @@ const ITVisitsTab: React.FC = () => {
                   {showDetail.status === 'completed' && (
                     <>
                       <Button variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={() => handleDownloadReport(showDetail)}>
-                        <Download className="h-3 w-3" /> Report
+                        <Download className="h-3 w-3" /> PDF Report
                       </Button>
                       <Button variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={() => handleSendToClient(showDetail)}>
                         <Send className="h-3 w-3" /> Send
