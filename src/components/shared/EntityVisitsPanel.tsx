@@ -1,27 +1,31 @@
-import React from 'react';
-import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { useFieldService } from '@/hooks/useFieldService';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
-  MapPin,
-  Calendar,
-  Clock,
-  User,
-  CheckCircle2,
-  AlertCircle,
-  Truck,
-  Wrench,
-  ArrowRight,
+  MapPin, Calendar, Clock, User, CheckCircle2, AlertCircle,
+  Truck, Wrench, ArrowRight, Plus, Loader2,
 } from 'lucide-react';
 import { formatDate, formatDateTime } from '@/lib/formatters';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from 'sonner';
 
 interface EntityVisitsPanelProps {
   entityType: 'lead' | 'deal';
   entityId: string;
+  entityName?: string;
+  clientId?: string;
 }
 
 const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline'; icon: React.ElementType }> = {
@@ -41,8 +45,48 @@ const PRIORITY_COLORS: Record<string, string> = {
   urgent: 'text-destructive font-bold',
 };
 
-const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entityId }) => {
+const VISIT_TYPES = [
+  { value: 'installation', label: 'Installation' },
+  { value: 'support', label: 'Support' },
+  { value: 'maintenance', label: 'Maintenance' },
+  { value: 'demo', label: 'Demo' },
+  { value: 'inspection', label: 'Inspection' },
+];
+
+const PRIORITIES = [
+  { value: 'low', label: 'Low' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'high', label: 'High' },
+  { value: 'critical', label: 'Critical' },
+];
+
+interface QuickVisitForm {
+  visit_title: string;
+  visit_type: string;
+  priority: string;
+  visit_date: string;
+  scheduled_time: string;
+  location: string;
+  problem_description: string;
+}
+
+const emptyForm: QuickVisitForm = {
+  visit_title: '',
+  visit_type: 'support',
+  priority: 'medium',
+  visit_date: new Date().toISOString().split('T')[0],
+  scheduled_time: '',
+  location: '',
+  problem_description: '',
+};
+
+const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entityId, entityName, clientId }) => {
   const { tenant } = useTenant();
+  const { user } = useAuth();
+  const { createVisit } = useFieldService();
+  const queryClient = useQueryClient();
+  const [showCreate, setShowCreate] = useState(false);
+  const [form, setForm] = useState<QuickVisitForm>(emptyForm);
 
   const { data: visits = [], isLoading } = useQuery({
     queryKey: ['entity-visits', entityType, entityId, tenant?.id],
@@ -59,14 +103,10 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
 
       if (error) throw error;
 
-      // Fetch engineer names
       const userIds = [...new Set((data || []).filter(v => v.assigned_user_id).map(v => v.assigned_user_id!))];
       const userMap = new Map<string, string>();
       if (userIds.length > 0) {
-        const { data: profiles } = await supabase
-          .from('profiles')
-          .select('id, full_name')
-          .in('id', userIds);
+        const { data: profiles } = await supabase.from('profiles').select('id, full_name').in('id', userIds);
         (profiles || []).forEach(p => userMap.set(p.id, p.full_name || 'Unknown'));
       }
 
@@ -78,6 +118,37 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
     enabled: !!tenant?.id && !!entityId,
   });
 
+  const handleCreateVisit = () => {
+    if (!form.visit_date) {
+      toast.error('Visit date is required');
+      return;
+    }
+
+    const payload: any = {
+      visit_title: form.visit_title || `${entityType === 'lead' ? 'Lead' : 'Deal'} Visit`,
+      visit_type: form.visit_type,
+      priority: form.priority,
+      visit_date: form.visit_date,
+      scheduled_time: form.scheduled_time || null,
+      location: form.location || null,
+      problem_description: form.problem_description || null,
+      status: 'scheduled',
+      client_id: clientId || null,
+      lead_id: entityType === 'lead' ? entityId : null,
+      deal_id: entityType === 'deal' ? entityId : null,
+      assigned_user_id: user?.id || null,
+    };
+
+    createVisit.mutate(payload, {
+      onSuccess: () => {
+        setShowCreate(false);
+        setForm(emptyForm);
+        queryClient.invalidateQueries({ queryKey: ['entity-visits', entityType, entityId] });
+        toast.success('Visit scheduled successfully');
+      },
+    });
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-3">
@@ -88,135 +159,229 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
     );
   }
 
-  if (visits.length === 0) {
-    return (
-      <Card>
-        <CardContent className="py-10 text-center text-muted-foreground">
-          <Wrench className="w-12 h-12 mx-auto mb-3 opacity-40" />
-          <p className="font-medium">No visits scheduled</p>
-          <p className="text-xs mt-1">Visits linked to this {entityType} will appear here</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
   return (
     <div className="space-y-3">
+      {/* Header with create button */}
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
           {visits.length} visit{visits.length !== 1 ? 's' : ''} linked
         </p>
-        <div className="flex gap-2 text-xs">
-          <Badge variant="outline" className="text-xs">
-            {visits.filter(v => v.status === 'completed').length} completed
-          </Badge>
-          <Badge variant="outline" className="text-xs">
-            {visits.filter(v => !['completed', 'cancelled'].includes(v.status)).length} active
-          </Badge>
-        </div>
+        <Button size="sm" onClick={() => setShowCreate(true)}>
+          <Plus className="h-4 w-4 mr-1" /> Schedule Visit
+        </Button>
       </div>
 
-      {visits.map((visit) => {
-        const config = STATUS_CONFIG[visit.status] || STATUS_CONFIG.scheduled;
-        const StatusIcon = config.icon;
+      {visits.length === 0 ? (
+        <Card>
+          <CardContent className="py-10 text-center text-muted-foreground">
+            <Wrench className="w-12 h-12 mx-auto mb-3 opacity-40" />
+            <p className="font-medium">No visits scheduled</p>
+            <p className="text-xs mt-1">Schedule a visit for this {entityType}</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <div className="flex gap-2 text-xs">
+            <Badge variant="outline" className="text-xs">
+              {visits.filter(v => v.status === 'completed').length} completed
+            </Badge>
+            <Badge variant="outline" className="text-xs">
+              {visits.filter(v => !['completed', 'cancelled'].includes(v.status)).length} active
+            </Badge>
+          </div>
 
-        return (
-          <Card key={visit.id} className="overflow-hidden">
-            <div className="flex items-stretch">
-              {/* Status stripe */}
-              <div className={`w-1.5 shrink-0 ${
-                visit.status === 'completed' ? 'bg-emerald-500' :
-                visit.status === 'cancelled' ? 'bg-destructive' :
-                visit.status === 'in_transit' || visit.status === 'on_site' ? 'bg-primary' :
-                'bg-muted-foreground/30'
-              }`} />
+          {visits.map((visit) => {
+            const config = STATUS_CONFIG[visit.status] || STATUS_CONFIG.scheduled;
+            const StatusIcon = config.icon;
 
-              <CardContent className="p-3 flex-1 space-y-2">
-                {/* Header row */}
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium text-sm truncate">
-                      {visit.visit_title || 'Service Visit'}
-                    </p>
-                    {visit.visit_type && (
-                      <span className="text-xs text-muted-foreground capitalize">{visit.visit_type.replace(/_/g, ' ')}</span>
-                    )}
-                  </div>
-                  <Badge variant={config.variant} className="text-xs shrink-0 gap-1">
-                    <StatusIcon className="h-3 w-3" />
-                    {config.label}
-                  </Badge>
-                </div>
+            return (
+              <Card key={visit.id} className="overflow-hidden">
+                <div className="flex items-stretch">
+                  <div className={`w-1.5 shrink-0 ${
+                    visit.status === 'completed' ? 'bg-emerald-500' :
+                    visit.status === 'cancelled' ? 'bg-destructive' :
+                    visit.status === 'in_transit' || visit.status === 'on_site' ? 'bg-primary' :
+                    'bg-muted-foreground/30'
+                  }`} />
 
-                {/* Meta row */}
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1">
-                    <Calendar className="h-3 w-3" />
-                    {formatDate(visit.visit_date)}
-                  </span>
-                  {visit.scheduled_time && (
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
-                      {visit.scheduled_time}
-                    </span>
-                  )}
-                  {visit.engineer_name && (
-                    <span className="flex items-center gap-1">
-                      <User className="h-3 w-3" />
-                      {visit.engineer_name}
-                    </span>
-                  )}
-                  {visit.priority && (
-                    <span className={`capitalize ${PRIORITY_COLORS[visit.priority] || ''}`}>
-                      {visit.priority}
-                    </span>
-                  )}
-                </div>
-
-                {visit.location && (
-                  <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    <MapPin className="h-3 w-3 shrink-0" />
-                    <span className="truncate">{visit.location}</span>
-                  </p>
-                )}
-
-                {/* Problem / Resolution summary for completed visits */}
-                {visit.status === 'completed' && (visit.problem_description || visit.work_done_summary) && (
-                  <>
-                    <Separator />
-                    <div className="space-y-1 text-xs">
-                      {visit.problem_description && (
-                        <p><span className="font-medium text-foreground">Problem:</span> <span className="text-muted-foreground line-clamp-1">{visit.problem_description}</span></p>
-                      )}
-                      {visit.work_done_summary && (
-                        <p><span className="font-medium text-foreground">Resolution:</span> <span className="text-muted-foreground line-clamp-1">{visit.work_done_summary}</span></p>
-                      )}
-                      {visit.issue_resolved !== null && (
-                        <p className="flex items-center gap-1">
-                          {visit.issue_resolved ? (
-                            <><CheckCircle2 className="h-3 w-3 text-emerald-500" /> <span className="text-emerald-600">Issue Resolved</span></>
-                          ) : (
-                            <><AlertCircle className="h-3 w-3 text-amber-500" /> <span className="text-amber-600">Follow-up Required</span></>
-                          )}
+                  <CardContent className="p-3 flex-1 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-sm truncate">
+                          {visit.visit_title || 'Service Visit'}
                         </p>
+                        {visit.visit_type && (
+                          <span className="text-xs text-muted-foreground capitalize">{visit.visit_type.replace(/_/g, ' ')}</span>
+                        )}
+                      </div>
+                      <Badge variant={config.variant} className="text-xs shrink-0 gap-1">
+                        <StatusIcon className="h-3 w-3" />
+                        {config.label}
+                      </Badge>
+                    </div>
+
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <Calendar className="h-3 w-3" />
+                        {formatDate(visit.visit_date)}
+                      </span>
+                      {visit.scheduled_time && (
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-3 w-3" />
+                          {visit.scheduled_time}
+                        </span>
+                      )}
+                      {visit.engineer_name && (
+                        <span className="flex items-center gap-1">
+                          <User className="h-3 w-3" />
+                          {visit.engineer_name}
+                        </span>
+                      )}
+                      {visit.priority && (
+                        <span className={`capitalize ${PRIORITY_COLORS[visit.priority] || ''}`}>
+                          {visit.priority}
+                        </span>
                       )}
                     </div>
-                  </>
-                )}
 
-                {/* Time tracking for in-progress / completed */}
-                {(visit.check_in_time || visit.check_out_time) && (
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
-                    <span>In: {visit.check_in_time ? formatDateTime(visit.check_in_time) : '—'}</span>
-                    <ArrowRight className="h-3 w-3" />
-                    <span>Out: {visit.check_out_time ? formatDateTime(visit.check_out_time) : '—'}</span>
-                  </div>
-                )}
-              </CardContent>
+                    {visit.location && (
+                      <p className="text-xs text-muted-foreground flex items-center gap-1">
+                        <MapPin className="h-3 w-3 shrink-0" />
+                        <span className="truncate">{visit.location}</span>
+                      </p>
+                    )}
+
+                    {visit.status === 'completed' && (visit.problem_description || visit.work_done_summary) && (
+                      <>
+                        <Separator />
+                        <div className="space-y-1 text-xs">
+                          {visit.problem_description && (
+                            <p><span className="font-medium text-foreground">Problem:</span> <span className="text-muted-foreground line-clamp-1">{visit.problem_description}</span></p>
+                          )}
+                          {visit.work_done_summary && (
+                            <p><span className="font-medium text-foreground">Resolution:</span> <span className="text-muted-foreground line-clamp-1">{visit.work_done_summary}</span></p>
+                          )}
+                          {visit.issue_resolved !== null && (
+                            <p className="flex items-center gap-1">
+                              {visit.issue_resolved ? (
+                                <><CheckCircle2 className="h-3 w-3 text-emerald-500" /> <span className="text-emerald-600">Issue Resolved</span></>
+                              ) : (
+                                <><AlertCircle className="h-3 w-3 text-amber-500" /> <span className="text-amber-600">Follow-up Required</span></>
+                              )}
+                            </p>
+                          )}
+                        </div>
+                      </>
+                    )}
+
+                    {(visit.check_in_time || visit.check_out_time) && (
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
+                        <span>In: {visit.check_in_time ? formatDateTime(visit.check_in_time) : '—'}</span>
+                        <ArrowRight className="h-3 w-3" />
+                        <span>Out: {visit.check_out_time ? formatDateTime(visit.check_out_time) : '—'}</span>
+                      </div>
+                    )}
+                  </CardContent>
+                </div>
+              </Card>
+            );
+          })}
+        </>
+      )}
+
+      {/* Quick Create Visit Dialog */}
+      <Dialog open={showCreate} onOpenChange={setShowCreate}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Plus className="h-5 w-5" />
+              Schedule Visit {entityName ? `for ${entityName}` : ''}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div>
+              <Label>Visit Title</Label>
+              <Input
+                placeholder="e.g. Site inspection"
+                value={form.visit_title}
+                onChange={e => setForm(f => ({ ...f, visit_title: e.target.value }))}
+              />
             </div>
-          </Card>
-        );
-      })}
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Type</Label>
+                <Select value={form.visit_type} onValueChange={v => setForm(f => ({ ...f, visit_type: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {VISIT_TYPES.map(t => (
+                      <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Priority</Label>
+                <Select value={form.priority} onValueChange={v => setForm(f => ({ ...f, priority: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {PRIORITIES.map(p => (
+                      <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Visit Date *</Label>
+                <Input
+                  type="date"
+                  value={form.visit_date}
+                  onChange={e => setForm(f => ({ ...f, visit_date: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Time</Label>
+                <Input
+                  type="time"
+                  value={form.scheduled_time}
+                  onChange={e => setForm(f => ({ ...f, scheduled_time: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label>Location</Label>
+              <Input
+                placeholder="Visit location/address"
+                value={form.location}
+                onChange={e => setForm(f => ({ ...f, location: e.target.value }))}
+              />
+            </div>
+
+            <div>
+              <Label>Problem / Purpose</Label>
+              <Textarea
+                placeholder="Describe the purpose of this visit..."
+                value={form.problem_description}
+                onChange={e => setForm(f => ({ ...f, problem_description: e.target.value }))}
+                rows={3}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowCreate(false)}>Cancel</Button>
+            <Button onClick={handleCreateVisit} disabled={createVisit.isPending}>
+              {createVisit.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Plus className="h-4 w-4 mr-1" />}
+              Schedule Visit
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
