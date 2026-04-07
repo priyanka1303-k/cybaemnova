@@ -11,6 +11,7 @@ import { Loader2, FileText, Sparkles, Download, Send, Eye } from 'lucide-react';
 import RichTextEditor from '@/components/proposals/RichTextEditor';
 import { useProposals, useProposalTemplates, CreateProposalData, type ProposalLineItem } from '@/hooks/useProposals';
 import { HardwareLineItemsEditor, calculateLineItemTotals } from '@/components/proposals/HardwareLineItemsEditor';
+import TMResourceEditor, { type TMResource, calculateTMTotals } from '@/components/proposals/TMResourceEditor';
 import { useAIRouter } from '@/hooks/useAIRouter';
 import { CURRENCY_OPTIONS } from '@/types/crm';
 import { formatCurrency } from '@/lib/formatters';
@@ -77,6 +78,12 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
   const [deliveryTimeline, setDeliveryTimeline] = useState('');
   const [warrantyDetails, setWarrantyDetails] = useState('');
   const [installationScope, setInstallationScope] = useState('');
+  const [proposalType, setProposalType] = useState<'fixed_price' | 'time_material'>('fixed_price');
+  const [tmResources, setTmResources] = useState<TMResource[]>([]);
+  const [billingType, setBillingType] = useState('hourly');
+  const [paymentFrequency, setPaymentFrequency] = useState('monthly');
+  const [engagementNotes, setEngagementNotes] = useState('');
+  const [assumptions, setAssumptions] = useState('');
 
   // Apply template
   React.useEffect(() => {
@@ -153,10 +160,26 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
       return;
     }
 
-    // Calculate totals from line items if present
+    // Calculate totals based on proposal type
+    const isTM = proposalType === 'time_material';
     const hasLineItems = lineItems.length > 0;
-    const calc = hasLineItems ? calculateLineItemTotals(lineItems, discountAmount, taxRate, taxMode) : null;
-    const finalAmount = calc ? calc.grandTotal : (parseFloat(totalAmount) || 0);
+    const hasTMResources = tmResources.length > 0;
+
+    let finalAmount = parseFloat(totalAmount) || 0;
+    let calcSubtotal = 0;
+    let calcTaxAmount = 0;
+
+    if (isTM && hasTMResources) {
+      const tmCalc = calculateTMTotals(tmResources, discountAmount, taxRate);
+      finalAmount = tmCalc.grandTotal;
+      calcSubtotal = tmCalc.subtotal;
+      calcTaxAmount = tmCalc.taxAmount;
+    } else if (!isTM && hasLineItems) {
+      const calc = calculateLineItemTotals(lineItems, discountAmount, taxRate, taxMode);
+      finalAmount = calc.grandTotal;
+      calcSubtotal = calc.subtotal;
+      calcTaxAmount = calc.taxAmount;
+    }
 
     await createProposal.mutateAsync({
       lead_id: leadId,
@@ -181,15 +204,21 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
       currency,
       valid_till: validTill || undefined,
       use_company_branding: useCompanyBranding,
-      line_items: hasLineItems ? lineItems : undefined,
-      subtotal: calc?.subtotal,
+      line_items: hasLineItems && !isTM ? lineItems : undefined,
+      subtotal: calcSubtotal,
       tax_mode: taxMode,
       tax_rate: taxRate,
-      tax_amount: calc?.taxAmount,
+      tax_amount: calcTaxAmount,
       discount_amount: discountAmount || undefined,
       delivery_timeline: deliveryTimeline || undefined,
       warranty_details: warrantyDetails || undefined,
       installation_scope: installationScope || undefined,
+      proposal_type: proposalType,
+      billing_type: isTM ? billingType : undefined,
+      payment_frequency: isTM ? paymentFrequency : undefined,
+      engagement_notes: isTM ? engagementNotes : undefined,
+      assumptions: isTM ? assumptions : undefined,
+      tm_resources: isTM && hasTMResources ? tmResources : undefined,
     });
 
     onOpenChange(false);
@@ -206,29 +235,56 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Template Selection */}
-          <div className="flex items-center gap-4 p-4 bg-muted rounded-lg">
-            <div className="flex-1 space-y-1">
-              <Label>Start from Template</Label>
-              <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a template..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {templates.map((t) => (
-                    <SelectItem key={t.id} value={t.id}>
-                      {t.template_name} {t.is_default && '(Default)'}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          {/* Proposal Type & Template Selection */}
+          <div className="space-y-3">
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant={proposalType === 'fixed_price' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setProposalType('fixed_price')}
+                className="flex-1"
+              >
+                Fixed Price Proposal
+              </Button>
+              <Button
+                type="button"
+                variant={proposalType === 'time_material' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => {
+                  setProposalType('time_material');
+                  if (!coverTitle.includes('Time & Material')) {
+                    setCoverTitle(`Time & Material Proposal for ${clientName || ''}`);
+                  }
+                }}
+                className="flex-1"
+              >
+                Time & Material (T&M)
+              </Button>
             </div>
-            <div className="flex items-center gap-2">
-              <Switch
-                checked={useCompanyBranding}
-                onCheckedChange={setUseCompanyBranding}
-              />
-              <Label className="text-sm">Use Company Branding</Label>
+            <div className="flex items-center gap-4 p-4 bg-muted rounded-lg">
+              <div className="flex-1 space-y-1">
+                <Label>Start from Template</Label>
+                <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a template..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {templates.map((t) => (
+                      <SelectItem key={t.id} value={t.id}>
+                        {t.template_name} {t.is_default && '(Default)'}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={useCompanyBranding}
+                  onCheckedChange={setUseCompanyBranding}
+                />
+                <Label className="text-sm">Use Company Branding</Label>
+              </div>
             </div>
           </div>
 
@@ -237,7 +293,11 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
               <TabsTrigger value="basics">Basics</TabsTrigger>
               <TabsTrigger value="content">Content</TabsTrigger>
               <TabsTrigger value="scope">Scope</TabsTrigger>
-              <TabsTrigger value="hardware">Hardware Items</TabsTrigger>
+              {proposalType === 'time_material' ? (
+                <TabsTrigger value="resources">Resources & Rates</TabsTrigger>
+              ) : (
+                <TabsTrigger value="hardware">Hardware Items</TabsTrigger>
+              )}
               <TabsTrigger value="commercials">Commercials</TabsTrigger>
               <TabsTrigger value="terms">Terms</TabsTrigger>
             </TabsList>
@@ -443,6 +503,27 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
                 onWarrantyDetailsChange={setWarrantyDetails}
                 installationScope={installationScope}
                 onInstallationScopeChange={setInstallationScope}
+              />
+            </TabsContent>
+
+            {/* T&M Resources Tab */}
+            <TabsContent value="resources" className="space-y-4">
+              <TMResourceEditor
+                resources={tmResources}
+                onResourcesChange={setTmResources}
+                billingType={billingType}
+                onBillingTypeChange={setBillingType}
+                paymentFrequency={paymentFrequency}
+                onPaymentFrequencyChange={setPaymentFrequency}
+                engagementNotes={engagementNotes}
+                onEngagementNotesChange={setEngagementNotes}
+                assumptions={assumptions}
+                onAssumptionsChange={setAssumptions}
+                currency={currency}
+                discountAmount={discountAmount}
+                onDiscountAmountChange={setDiscountAmount}
+                taxRate={taxRate}
+                onTaxRateChange={setTaxRate}
               />
             </TabsContent>
 

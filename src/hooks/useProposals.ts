@@ -113,6 +113,12 @@ export interface CreateProposalData {
   delivery_timeline?: string;
   warranty_details?: string;
   installation_scope?: string;
+  proposal_type?: string;
+  billing_type?: string;
+  payment_frequency?: string;
+  engagement_notes?: string;
+  assumptions?: string;
+  tm_resources?: any[];
 }
 
 export const useProposals = (leadId?: string, closureId?: string) => {
@@ -183,6 +189,12 @@ export const useProposals = (leadId?: string, closureId?: string) => {
         delivery_timeline: proposalData.delivery_timeline,
         warranty_details: proposalData.warranty_details,
         installation_scope: proposalData.installation_scope,
+        proposal_type: proposalData.proposal_type || 'fixed_price',
+        billing_type: proposalData.billing_type,
+        payment_frequency: proposalData.payment_frequency,
+        engagement_notes: proposalData.engagement_notes,
+        assumptions: proposalData.assumptions,
+        tm_resources: proposalData.tm_resources ? JSON.stringify(proposalData.tm_resources) : null,
       };
 
       const { data, error } = await supabase
