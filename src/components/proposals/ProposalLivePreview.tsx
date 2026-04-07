@@ -83,8 +83,62 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
         </div>
       )}
 
-      {/* Line Items Table */}
-      {hasLineItems && (
+      {/* T&M Resource Table */}
+      {isTM && hasTMResources && (
+        <div className="mx-4 mt-4">
+          <p className="text-[10px] font-bold text-blue-800 mb-2 pb-1 border-b-2 border-gray-200 relative">
+            Resource & Rate Card
+            <span className="absolute bottom-[-2px] left-0 w-8 h-[2px] bg-blue-700"></span>
+          </p>
+          <table className="w-full text-[9px] border-collapse">
+            <thead>
+              <tr className="bg-blue-800 text-white">
+                <th className="p-1.5 text-left font-semibold">#</th>
+                <th className="p-1.5 text-left font-semibold">Role</th>
+                <th className="p-1.5 text-left font-semibold">Type</th>
+                <th className="p-1.5 text-right font-semibold">Rate</th>
+                <th className="p-1.5 text-center font-semibold">Est. Hrs</th>
+                <th className="p-1.5 text-right font-semibold">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tmResources.map((res, i) => (
+                <tr key={i} className={i % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
+                  <td className="p-1.5">{res.sr_no}</td>
+                  <td className="p-1.5 font-medium">{res.role || '—'}</td>
+                  <td className="p-1.5">{res.resource_type || '—'}</td>
+                  <td className="p-1.5 text-right">{formatAmt(res.rate, currency)}/{res.rate_unit === 'day' ? 'day' : 'hr'}</td>
+                  <td className="p-1.5 text-center">{res.estimated_hours}</td>
+                  <td className="p-1.5 text-right font-semibold">{formatAmt(res.total, currency)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="mt-2 border rounded overflow-hidden">
+            <div className="flex justify-between p-1.5 bg-gray-50 text-[9px]">
+              <span className="text-gray-500">Subtotal</span>
+              <span className="font-medium">{formatAmt(tmCalc.subtotal, currency)}</span>
+            </div>
+            {discountAmount > 0 && (
+              <div className="flex justify-between p-1.5 text-[9px] border-t">
+                <span className="text-green-600">Discount</span>
+                <span className="font-medium text-green-600">-{formatAmt(discountAmount, currency)}</span>
+              </div>
+            )}
+            <div className="flex justify-between p-1.5 text-[9px] border-t">
+              <span className="text-gray-500">Tax ({taxRate}%)</span>
+              <span className="font-medium">{formatAmt(tmCalc.taxAmount, currency)}</span>
+            </div>
+            <div className="flex justify-between p-2 bg-blue-800 text-white text-[10px]">
+              <span className="font-semibold">Estimated Grand Total</span>
+              <span className="font-extrabold">{formatAmt(tmCalc.grandTotal, currency)}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Line Items Table (Fixed Price) */}
+      {!isTM && hasLineItems && (
         <div className="mx-4 mt-4">
           <p className="text-[10px] font-bold text-blue-800 mb-2 pb-1 border-b-2 border-gray-200 relative">
             Pricing Details
@@ -114,7 +168,6 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
               ))}
             </tbody>
           </table>
-          {/* Totals */}
           <div className="mt-2 border rounded overflow-hidden">
             <div className="flex justify-between p-1.5 bg-gray-50 text-[9px]">
               <span className="text-gray-500">Subtotal</span>
