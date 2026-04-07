@@ -162,23 +162,8 @@ Deno.serve(async (req) => {
     const batchSize = body.batch_size || 20;
     const emailId = body.email_id; // Optional: process specific email
 
-    // Get SMTP config from integration_settings
-    const { data: smtpSettings } = await supabase
-      .from('integration_settings')
-      .select('*')
-      .eq('integration_name', 'smtp')
-      .eq('is_enabled', true)
-      .maybeSingle();
-
-    const smtpConfig: SmtpConfig | null = smtpSettings?.smtp_host ? {
-      host: smtpSettings.smtp_host,
-      port: smtpSettings.smtp_port || 587,
-      encryption: smtpSettings.smtp_encryption || 'tls',
-      username: smtpSettings.smtp_username || '',
-      password: smtpSettings.smtp_password_encrypted || '',
-      from_name: smtpSettings.smtp_from_name || 'CRM System',
-      from_email: smtpSettings.from_email || 'noreply@crm.com',
-    } : null;
+    // Resolve SMTP config: integration_settings → user_email_configs (default) → tenant_integrations
+    const smtpConfig = await resolveSmtpConfigForQueue(supabase);
 
     console.log('SMTP Config loaded:', smtpConfig ? `${smtpConfig.host}:${smtpConfig.port}` : 'none (fallback mode)');
 
