@@ -24,7 +24,7 @@ import { cn } from '@/lib/utils';
 import { downloadServiceReportPdf } from '@/lib/serviceReportPdf';
 import {
   Plus, MapPin, Clock, CheckCircle, FileText, Calendar as CalendarIcon, List, Users,
-  Navigation, Loader2, AlertTriangle, Play, Square, X, MoreHorizontal,
+  Navigation, Loader2, AlertTriangle, Square, MoreHorizontal,
   Building2, Wrench, Eye, ChevronLeft, ChevronRight, Filter, Download, RefreshCw,
   Search, BarChart3, Send, TrendingUp, Shield, Pencil, Trash2, UserPlus,
   CalendarClock, ArrowRightLeft, ClipboardPlus, Zap
