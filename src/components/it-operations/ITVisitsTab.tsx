@@ -360,6 +360,7 @@ const ITVisitsTab: React.FC = () => {
       visit_type: visit.visit_type,
       priority: visit.priority,
       client_id: visit.client_id || '',
+      client_location_id: visit.client_location_id || '',
       deal_id: visit.deal_id || '',
       lead_id: visit.lead_id || '',
       amc_contract_id: visit.amc_contract_id || '',
