@@ -20274,7 +20274,9 @@ export type Database = {
           accepted_at: string | null
           amount: number
           approval_status: string | null
+          assumptions: string | null
           base_currency: string | null
+          billing_type: string | null
           closure_id: string | null
           content: Json | null
           created_at: string
@@ -20282,13 +20284,16 @@ export type Database = {
           currency: string | null
           discount_type: string | null
           discount_value: number | null
+          engagement_notes: string | null
           esign_status: string | null
           exchange_rate: number | null
           id: string
           lead_id: string | null
           margin_percent: number | null
+          payment_frequency: string | null
           pdf_url: string | null
           proposal_number: number
+          proposal_type: string
           sent_at: string | null
           status: string
           subtotal: number
@@ -20297,13 +20302,16 @@ export type Database = {
           tax_rate: number
           tenant_id: string
           title: string
+          tm_resources: Json | null
           updated_at: string
         }
         Insert: {
           accepted_at?: string | null
           amount: number
           approval_status?: string | null
+          assumptions?: string | null
           base_currency?: string | null
+          billing_type?: string | null
           closure_id?: string | null
           content?: Json | null
           created_at?: string
@@ -20311,13 +20319,16 @@ export type Database = {
           currency?: string | null
           discount_type?: string | null
           discount_value?: number | null
+          engagement_notes?: string | null
           esign_status?: string | null
           exchange_rate?: number | null
           id?: string
           lead_id?: string | null
           margin_percent?: number | null
+          payment_frequency?: string | null
           pdf_url?: string | null
           proposal_number?: number
+          proposal_type?: string
           sent_at?: string | null
           status?: string
           subtotal?: number
@@ -20326,13 +20337,16 @@ export type Database = {
           tax_rate?: number
           tenant_id?: string
           title: string
+          tm_resources?: Json | null
           updated_at?: string
         }
         Update: {
           accepted_at?: string | null
           amount?: number
           approval_status?: string | null
+          assumptions?: string | null
           base_currency?: string | null
+          billing_type?: string | null
           closure_id?: string | null
           content?: Json | null
           created_at?: string
@@ -20340,13 +20354,16 @@ export type Database = {
           currency?: string | null
           discount_type?: string | null
           discount_value?: number | null
+          engagement_notes?: string | null
           esign_status?: string | null
           exchange_rate?: number | null
           id?: string
           lead_id?: string | null
           margin_percent?: number | null
+          payment_frequency?: string | null
           pdf_url?: string | null
           proposal_number?: number
+          proposal_type?: string
           sent_at?: string | null
           status?: string
           subtotal?: number
@@ -20355,6 +20372,7 @@ export type Database = {
           tax_rate?: number
           tenant_id?: string
           title?: string
+          tm_resources?: Json | null
           updated_at?: string
         }
         Relationships: [
