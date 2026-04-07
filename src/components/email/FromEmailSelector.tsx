@@ -21,17 +21,17 @@ const FromEmailSelector: React.FC<FromEmailSelectorProps> = ({ value, onChange }
 
   if (isLoading) {
     return (
-      <div className="px-3 py-1.5 rounded-md bg-muted/40 border border-border/40 text-xs text-muted-foreground">
-        Loading email accounts...
+      <div className="h-8 flex items-center text-xs text-muted-foreground animate-pulse">
+        Loading accounts…
       </div>
     );
   }
 
   if (allAccounts.length === 0) {
     return (
-      <div className="px-3 py-1.5 rounded-md bg-muted/40 border border-border/40 text-xs text-muted-foreground flex items-center gap-2">
+      <div className="h-8 flex items-center gap-2 text-xs text-muted-foreground">
         <Mail className="h-3.5 w-3.5" />
-        No email accounts configured. Go to Settings → Integrations to add one.
+        No email accounts configured
       </div>
     );
   }
@@ -39,9 +39,14 @@ const FromEmailSelector: React.FC<FromEmailSelectorProps> = ({ value, onChange }
   if (allAccounts.length === 1) {
     const acct = allAccounts[0];
     return (
-      <div className="px-3 py-1.5 rounded-md bg-muted/40 border border-border/40 text-xs text-muted-foreground flex items-center gap-2">
-        <span>{providerIcon(acct.provider)}</span>
-        <span>{acct.displayName} &lt;{acct.email}&gt;</span>
+      <div className="h-8 flex items-center gap-2 text-sm text-foreground">
+        <span className="font-medium truncate">{acct.displayName}</span>
+        <span className="text-muted-foreground text-xs truncate">&lt;{acct.email}&gt;</span>
+        {acct.isDefault && (
+          <Badge variant="secondary" className="text-[9px] h-4 gap-0.5 px-1.5 font-normal shrink-0">
+            <Star className="h-2.5 w-2.5" /> Default
+          </Badge>
+        )}
       </div>
     );
   }
@@ -51,28 +56,28 @@ const FromEmailSelector: React.FC<FromEmailSelectorProps> = ({ value, onChange }
       const acct = allAccounts.find(a => a.id === val);
       if (acct) onChange(val, acct);
     }}>
-      <SelectTrigger className="h-8 text-xs">
-        <SelectValue placeholder="Select sender..." />
+      <SelectTrigger className="h-8 text-sm border-0 shadow-none focus:ring-0 px-0 bg-transparent hover:bg-transparent">
+        <SelectValue placeholder="Select sender…" />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className="min-w-[320px]">
         {allAccounts.map((acct) => (
-          <SelectItem key={acct.id} value={acct.id} className="text-xs">
+          <SelectItem key={acct.id} value={acct.id} className="text-sm py-2.5">
             <div className="flex items-center gap-2">
-              <span>{providerIcon(acct.provider)}</span>
+              <span className="text-sm">{providerIcon(acct.provider)}</span>
               <span className="font-medium">{acct.displayName}</span>
-              <span className="text-muted-foreground">&lt;{acct.email}&gt;</span>
+              <span className="text-muted-foreground text-xs">&lt;{acct.email}&gt;</span>
               {acct.isDefault && (
-                <Badge variant="secondary" className="text-[9px] h-4 gap-0.5 px-1 font-normal">
+                <Badge variant="secondary" className="text-[9px] h-4 gap-0.5 px-1.5 font-normal ml-auto shrink-0">
                   <Star className="h-2.5 w-2.5" /> Default
                 </Badge>
               )}
               {acct.isShared && (
-                <Badge variant="outline" className="text-[9px] h-4 px-1 font-normal gap-0.5">
+                <Badge variant="outline" className="text-[9px] h-4 px-1.5 font-normal gap-0.5 shrink-0">
                   <Users className="h-2.5 w-2.5" /> Shared
                 </Badge>
               )}
               {acct.type === 'domain' && !acct.isShared && (
-                <Badge variant="outline" className="text-[9px] h-4 px-1 font-normal gap-0.5">
+                <Badge variant="outline" className="text-[9px] h-4 px-1.5 font-normal gap-0.5 shrink-0">
                   <User className="h-2.5 w-2.5" /> Personal
                 </Badge>
               )}

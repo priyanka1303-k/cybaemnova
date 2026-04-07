@@ -5,9 +5,9 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Badge } from '@/components/ui/badge';
+
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Mail, Loader2, Send, Variable, X, ChevronDown } from 'lucide-react';
+import { Mail, Loader2, Send, Variable, X, Plus, Paperclip } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { sendEmail } from '@/lib/sendEmail';
 import { useEmailVariables, EMAIL_VARIABLE_GROUPS } from '@/hooks/useEmailVariables';
@@ -129,6 +129,9 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
     }
   };
 
+  const senderEmail = selectedAccount?.email || variables.user_email;
+  const senderName = selectedAccount?.displayName || variables.user_name || '';
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -139,28 +142,30 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-lg p-0 gap-0 overflow-hidden rounded-xl">
+      <DialogContent className="sm:max-w-[580px] p-0 gap-0 overflow-hidden rounded-2xl border-border/60 shadow-2xl">
         {/* ── Header ── */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border/50 bg-muted/30">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Mail className="w-4 h-4 text-primary" />
+        <div className="px-5 py-4 bg-gradient-to-r from-primary/5 via-transparent to-transparent border-b border-border/40">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+              <Mail className="w-4.5 h-4.5 text-primary" />
             </div>
-            <div>
-              <h2 className="text-sm font-semibold text-foreground">Compose Email</h2>
-              <p className="text-[10px] text-muted-foreground">New message</p>
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold text-foreground leading-tight">New Message</h2>
+              {contactName && (
+                <p className="text-[11px] text-muted-foreground mt-0.5 truncate">To {contactName}</p>
+              )}
             </div>
           </div>
         </div>
 
-        {/* ── Fields ── */}
-        <div className="divide-y divide-border/40">
-          {/* From row */}
-          <div className="flex items-center gap-3 px-4 py-2.5">
-            <span className="text-[11px] font-medium text-muted-foreground w-12 shrink-0 text-right">From</span>
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              <Avatar className="h-6 w-6 shrink-0">
-                <AvatarFallback className="text-[9px] bg-primary/10 text-primary font-semibold">
+        {/* ── Form Fields ── */}
+        <div className="px-5 py-1">
+          {/* From */}
+          <div className="flex items-center gap-3 py-2.5 border-b border-border/30">
+            <span className="text-xs font-medium text-muted-foreground w-14 shrink-0">From</span>
+            <div className="flex items-center gap-2.5 flex-1 min-w-0">
+              <Avatar className="h-7 w-7 shrink-0 ring-2 ring-primary/10">
+                <AvatarFallback className="text-[10px] bg-primary/10 text-primary font-bold">
                   {senderInitials}
                 </AvatarFallback>
               </Avatar>
@@ -176,107 +181,118 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
             </div>
           </div>
 
-          {/* To row */}
-          <div className="flex items-center gap-3 px-4 py-2.5">
-            <span className="text-[11px] font-medium text-muted-foreground w-12 shrink-0 text-right">To</span>
+          {/* To */}
+          <div className="flex items-center gap-3 py-2.5 border-b border-border/30">
+            <span className="text-xs font-medium text-muted-foreground w-14 shrink-0">To</span>
             <Input
               type="email"
               value={to}
               onChange={(e) => setTo(e.target.value)}
               placeholder="recipient@example.com"
-              className="flex-1 h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-0 bg-transparent"
+              className="flex-1 h-8 text-sm border-0 shadow-none focus-visible:ring-0 px-0 bg-transparent placeholder:text-muted-foreground/50"
             />
             {!showCc && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="xs"
                 onClick={() => setShowCc(true)}
-                className="text-[10px] text-muted-foreground hover:text-foreground transition-colors shrink-0"
+                className="text-[11px] text-muted-foreground hover:text-primary shrink-0 h-6 px-2"
               >
+                <Plus className="w-3 h-3 mr-0.5" />
                 CC
-              </button>
+              </Button>
             )}
           </div>
 
-          {/* CC row (conditional) */}
+          {/* CC */}
           {showCc && (
-            <div className="flex items-center gap-3 px-4 py-2.5">
-              <span className="text-[11px] font-medium text-muted-foreground w-12 shrink-0 text-right">CC</span>
+            <div className="flex items-center gap-3 py-2.5 border-b border-border/30 animate-in slide-in-from-top-1 duration-200">
+              <span className="text-xs font-medium text-muted-foreground w-14 shrink-0">CC</span>
               <Input
                 value={cc}
                 onChange={(e) => setCc(e.target.value)}
                 placeholder="cc@example.com"
-                className="flex-1 h-8 text-xs border-0 shadow-none focus-visible:ring-0 px-0 bg-transparent"
+                className="flex-1 h-8 text-sm border-0 shadow-none focus-visible:ring-0 px-0 bg-transparent placeholder:text-muted-foreground/50"
               />
               <button
                 type="button"
                 onClick={() => { setShowCc(false); setCc(''); }}
-                className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
+                className="text-muted-foreground hover:text-destructive transition-colors shrink-0 p-1 rounded-md hover:bg-destructive/10"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
           )}
 
-          {/* Subject row */}
-          <div className="flex items-center gap-3 px-4 py-2.5">
-            <span className="text-[11px] font-medium text-muted-foreground w-12 shrink-0 text-right">Subject</span>
+          {/* Subject */}
+          <div className="flex items-center gap-3 py-2.5 border-b border-border/30">
+            <span className="text-xs font-medium text-muted-foreground w-14 shrink-0">Subject</span>
             <Input
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="Email subject"
-              className="flex-1 h-8 text-xs font-medium border-0 shadow-none focus-visible:ring-0 px-0 bg-transparent"
+              placeholder="What's this email about?"
+              className="flex-1 h-8 text-sm font-medium border-0 shadow-none focus-visible:ring-0 px-0 bg-transparent placeholder:text-muted-foreground/50 placeholder:font-normal"
             />
           </div>
         </div>
 
-        {/* ── Editor Area ── */}
-        <div className="relative">
-          {/* Variable insert button */}
-          <div className="absolute top-2 right-3 z-10">
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="ghost" size="xs" className="h-6 text-[10px] gap-1 text-muted-foreground hover:text-foreground">
-                  <Variable className="w-3 h-3" />
-                  Variables
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-56 p-1" align="end">
-                <ScrollArea className="max-h-64">
-                  {EMAIL_VARIABLE_GROUPS.map((group) => (
-                    <div key={group.label}>
-                      <div className="px-2 py-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                        {group.label}
+        {/* ── Editor ── */}
+        <div className="relative mx-5 mt-2 mb-1 rounded-xl border border-border/40 bg-muted/20 overflow-hidden">
+          {/* Toolbar */}
+          <div className="flex items-center justify-between px-3 py-1.5 border-b border-border/30 bg-muted/30">
+            <div className="flex items-center gap-0.5">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="xs" className="h-7 text-[11px] gap-1.5 text-muted-foreground hover:text-primary hover:bg-primary/5">
+                    <Variable className="w-3.5 h-3.5" />
+                    Insert Variable
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-60 p-1.5" align="start">
+                  <ScrollArea className="max-h-64">
+                    {EMAIL_VARIABLE_GROUPS.map((group) => (
+                      <div key={group.label}>
+                        <div className="px-2 py-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                          {group.label}
+                        </div>
+                        {group.variables.map((v) => (
+                          <button
+                            key={v.key}
+                            type="button"
+                            className="w-full text-left px-2.5 py-1.5 text-xs rounded-md hover:bg-primary/5 hover:text-primary transition-colors flex items-center justify-between gap-2"
+                            onClick={() => insertVariable(v.key)}
+                          >
+                            <span className="font-medium">{v.label}</span>
+                            <code className="text-[9px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded font-mono">{v.key}</code>
+                          </button>
+                        ))}
                       </div>
-                      {group.variables.map((v) => (
-                        <button
-                          key={v.key}
-                          type="button"
-                          className="w-full text-left px-2 py-1.5 text-xs rounded hover:bg-muted transition-colors flex items-center justify-between"
-                          onClick={() => insertVariable(v.key)}
-                        >
-                          <span>{v.label}</span>
-                          <code className="text-[9px] text-muted-foreground bg-muted px-1 rounded">{v.key}</code>
-                        </button>
-                      ))}
-                    </div>
-                  ))}
-                </ScrollArea>
-              </PopoverContent>
-            </Popover>
+                    ))}
+                  </ScrollArea>
+                </PopoverContent>
+              </Popover>
+            </div>
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="xs" className="h-7 w-7 p-0 text-muted-foreground hover:text-primary hover:bg-primary/5">
+                <Paperclip className="w-3.5 h-3.5" />
+              </Button>
+            </div>
           </div>
 
+          {/* Text area */}
           <Textarea
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            placeholder="Write your email here…"
-            className="min-h-[280px] border-0 rounded-none shadow-none focus-visible:ring-0 resize-none text-sm leading-relaxed px-4 py-3 bg-transparent"
+            placeholder="Write your message…"
+            className="min-h-[240px] border-0 rounded-none shadow-none focus-visible:ring-0 resize-none text-sm leading-relaxed px-4 py-3 bg-transparent placeholder:text-muted-foreground/40"
           />
 
-          {/* Signature inline preview */}
+          {/* Signature */}
           {!body.includes('Best Regards') && (
             <div className="px-4 pb-3">
-              <div className="border-t border-dashed border-border/40 pt-3">
-                <pre className="text-xs text-muted-foreground whitespace-pre-wrap font-sans leading-relaxed">
+              <div className="border-t border-dashed border-border/50 pt-3 mt-1">
+                <pre className="text-[12px] text-muted-foreground/70 whitespace-pre-wrap font-sans leading-relaxed">
                   {getSignatureText()}
                 </pre>
               </div>
@@ -284,20 +300,30 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
           )}
         </div>
 
-        {/* ── Footer Actions ── */}
-        <div className="flex items-center justify-between px-4 py-3 border-t border-border/50 bg-muted/20">
-          <p className="text-[10px] text-muted-foreground truncate max-w-[200px]">
-            Sending as <span className="font-medium">{selectedAccount?.email || variables.user_email}</span>
-          </p>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => setOpen(false)} className="text-xs h-8 px-3">
-              Cancel
+        {/* ── Footer ── */}
+        <div className="flex items-center justify-between px-5 py-3 border-t border-border/40 bg-muted/10">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
+            <p className="text-[11px] text-muted-foreground truncate">
+              {senderName && <span className="font-medium text-foreground/70">{senderName}</span>}
+              {senderName && ' · '}
+              {senderEmail}
+            </p>
+          </div>
+          <div className="flex gap-2 shrink-0">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setOpen(false)}
+              className="text-xs h-9 px-4 text-muted-foreground hover:text-foreground"
+            >
+              Discard
             </Button>
             <Button
               size="sm"
               onClick={handleSend}
               disabled={isSending || !to || !subject}
-              className="gap-1.5 text-xs h-8 px-4"
+              className="gap-2 text-xs h-9 px-5 rounded-lg shadow-sm font-medium"
             >
               {isSending ? (
                 <>
@@ -307,7 +333,7 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
               ) : (
                 <>
                   <Send className="w-3.5 h-3.5" />
-                  Send Email
+                  Send
                 </>
               )}
             </Button>
