@@ -124,6 +124,7 @@ export const useFieldService = () => {
         amc_title: (v as any).amc_contract_id ? amcMap.get((v as any).amc_contract_id) : undefined,
         assigned_by_name: (v as any).assigned_by ? userMap.get((v as any).assigned_by) : undefined,
         assigned_engineers: assignmentMap.get(v.id) || [],
+        location_name: (v as any).client_location_id ? locationMap.get((v as any).client_location_id) : undefined,
       })) as unknown as FieldServiceVisit[];
     },
     enabled: !!tenant,
