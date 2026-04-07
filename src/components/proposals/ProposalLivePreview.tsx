@@ -2,6 +2,8 @@ import React, { useMemo } from 'react';
 import { format } from 'date-fns';
 import type { ProposalLineItem } from './ProposalLineItemsEditor';
 import { calculateProposalLineItemTotals } from './ProposalLineItemsEditor';
+import type { TMResource } from './TMResourceEditor';
+import { calculateTMTotals } from './TMResourceEditor';
 
 interface ProposalLivePreviewProps {
   title: string;
@@ -17,6 +19,11 @@ interface ProposalLivePreviewProps {
   discountAmount: number;
   companyName: string;
   companyLogo?: string | null;
+  proposalType?: 'fixed_price' | 'time_material';
+  tmResources?: TMResource[];
+  billingType?: string;
+  paymentFrequency?: string;
+  taxRate?: number;
 }
 
 const getCurrencySymbol = (currency: string): string => {
