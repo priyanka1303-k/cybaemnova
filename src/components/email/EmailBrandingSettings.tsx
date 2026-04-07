@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Save, Building2, Eye, Palette, Monitor, Smartphone } from 'lucide-react';
+import { Loader2, Save, Building2, Eye, Palette } from 'lucide-react';
 import { EmailLayoutDropdown, PreviewModeToggle, type EmailLayoutStyle, type PreviewMode, EMAIL_LAYOUTS, DEFAULT_LAYOUT } from '@/components/email/EmailLayoutSelector';
 import {
   useEmailBranding,
