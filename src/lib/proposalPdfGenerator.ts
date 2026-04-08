@@ -660,35 +660,88 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
   // ── 4. Paginate: place sections on pages with header/footer ──
   const pxToMm = (px: number) => (px / scale) * (CONTENT_W / sectionWidth);
 
-  // Collect page assignments: each page is a list of { canvas, yMM }
-  interface PageItem { canvas: HTMLCanvasElement; yMM: number; hMM: number }
+  interface PageItem { canvas: HTMLCanvasElement; yMM: number; hMM: number; cropTop?: number; cropBottom?: number }
   const pages: PageItem[][] = [];
   let currentPage: PageItem[] = [];
-  let cursorY = CONTENT_TOP; // mm from top of page
+  let cursorY = CONTENT_TOP;
 
   for (let i = 0; i < sectionCanvases.length; i++) {
     const canvas = sectionCanvases[i];
     const hMM = pxToMm(canvas.height);
+    const remaining = CONTENT_BOTTOM - cursorY;
 
-    // If section won't fit on current page, start new page
-    if (currentPage.length > 0 && (cursorY + hMM) > CONTENT_BOTTOM) {
+    // 60% rule: if section uses >60% of page and we've already used some space, push to new page
+    if (currentPage.length > 0 && hMM > USABLE_H * PAGE_BREAK_THRESHOLD && cursorY > CONTENT_TOP + SECTION_GAP * 2) {
       pages.push(currentPage);
       currentPage = [];
       cursorY = CONTENT_TOP;
     }
 
-    // If section is taller than entire usable area, it still gets placed (will overflow but won't be hidden)
-    currentPage.push({ canvas, yMM: cursorY, hMM });
-    cursorY += hMM + SECTION_GAP;
+    const remainingAfterRule = CONTENT_BOTTOM - cursorY;
+
+    // Section fits on current page
+    if (hMM <= remainingAfterRule) {
+      currentPage.push({ canvas, yMM: cursorY, hMM });
+      cursorY += hMM + SECTION_GAP;
+    }
+    // Section is taller than usable area → split across multiple pages
+    else if (hMM > USABLE_H) {
+      // If current page has content, flush it first
+      if (currentPage.length > 0) {
+        pages.push(currentPage);
+        currentPage = [];
+        cursorY = CONTENT_TOP;
+      }
+
+      let remainingH = hMM;
+      let cropTopMM = 0;
+
+      while (remainingH > 0) {
+        const sliceH = Math.min(remainingH, USABLE_H);
+        currentPage.push({
+          canvas,
+          yMM: CONTENT_TOP,
+          hMM: sliceH,
+          cropTop: cropTopMM,
+          cropBottom: cropTopMM + sliceH,
+        });
+        cropTopMM += sliceH;
+        remainingH -= sliceH;
+
+        if (remainingH > 0) {
+          pages.push(currentPage);
+          currentPage = [];
+        }
+      }
+      cursorY = CONTENT_TOP + (currentPage.length > 0 ? currentPage[currentPage.length - 1].hMM + SECTION_GAP : 0);
+    }
+    // Section doesn't fit but is smaller than full page → new page
+    else {
+      if (currentPage.length > 0) {
+        pages.push(currentPage);
+      }
+      currentPage = [{ canvas, yMM: CONTENT_TOP, hMM }];
+      cursorY = CONTENT_TOP + hMM + SECTION_GAP;
+    }
   }
   if (currentPage.length > 0) pages.push(currentPage);
 
   const totalPages = pages.length + 1; // +1 for cover
 
-  // ── 5. Render each content page ──
+  // ── 5. Pre-render all footers (for accurate page numbers) ──
+  const footerCanvases: HTMLCanvasElement[] = [];
+  for (let p = 0; p < pages.length; p++) {
+    const footerHtml = buildFooterHtml(config, p + 2, totalPages);
+    const footerFrame = await renderInFrame(footerHtml, sectionWidth);
+    const footerEl = footerFrame.contentDocument!.body.firstElementChild as HTMLElement;
+    const fCanvas = footerEl ? await captureElement(footerEl, sectionWidth, scale) : null;
+    footerCanvases.push(fCanvas!);
+    document.body.removeChild(footerFrame);
+  }
+
+  // ── 6. Render each content page ──
   for (let p = 0; p < pages.length; p++) {
     pdf.addPage();
-    const pageNum = p + 2; // cover is page 1
 
     // Draw header
     if (headerCanvas) {
@@ -696,25 +749,41 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
       pdf.addImage(headerCanvas.toDataURL('image/png'), 'PNG', MARGIN_LR, MARGIN_TOP, CONTENT_W, hdrHMM);
     }
 
-    // Draw sections
+    // Draw sections (with optional cropping for oversized sections)
     for (const item of pages[p]) {
-      const imgData = item.canvas.toDataURL('image/jpeg', 0.92);
-      pdf.addImage(imgData, 'JPEG', MARGIN_LR, item.yMM, CONTENT_W, item.hMM);
+      if (item.cropTop !== undefined && item.cropBottom !== undefined) {
+        // Crop: extract a vertical slice of the canvas
+        const srcCanvas = item.canvas;
+        const srcH = srcCanvas.height;
+        const totalHMM = pxToMm(srcH);
+        const cropTopRatio = item.cropTop / totalHMM;
+        const cropBottomRatio = item.cropBottom / totalHMM;
+        const srcYPx = Math.round(cropTopRatio * srcH);
+        const srcHPx = Math.round((cropBottomRatio - cropTopRatio) * srcH);
+
+        const sliceCanvas = document.createElement('canvas');
+        sliceCanvas.width = srcCanvas.width;
+        sliceCanvas.height = srcHPx;
+        const ctx = sliceCanvas.getContext('2d')!;
+        ctx.drawImage(srcCanvas, 0, srcYPx, srcCanvas.width, srcHPx, 0, 0, srcCanvas.width, srcHPx);
+
+        const imgData = sliceCanvas.toDataURL('image/jpeg', 0.92);
+        pdf.addImage(imgData, 'JPEG', MARGIN_LR, item.yMM, CONTENT_W, item.hMM);
+      } else {
+        const imgData = item.canvas.toDataURL('image/jpeg', 0.92);
+        pdf.addImage(imgData, 'JPEG', MARGIN_LR, item.yMM, CONTENT_W, item.hMM);
+      }
     }
 
-    // Draw footer (render per-page for page numbers)
-    const footerHtml = buildFooterHtml(config, pageNum, totalPages);
-    const footerFrame = await renderInFrame(footerHtml, sectionWidth);
-    const footerEl = footerFrame.contentDocument!.body.firstElementChild as HTMLElement;
-    if (footerEl) {
-      const footerCanvas = await captureElement(footerEl, sectionWidth, scale);
-      const ftrHMM = pxToMm(footerCanvas.height);
-      pdf.addImage(footerCanvas.toDataURL('image/png'), 'PNG', MARGIN_LR, A4_H - MARGIN_BOTTOM - ftrHMM, CONTENT_W, ftrHMM);
+    // Draw footer
+    const ftrCanvas = footerCanvases[p];
+    if (ftrCanvas) {
+      const ftrHMM = pxToMm(ftrCanvas.height);
+      pdf.addImage(ftrCanvas.toDataURL('image/png'), 'PNG', MARGIN_LR, A4_H - MARGIN_BOTTOM - ftrHMM, CONTENT_W, ftrHMM);
     }
-    document.body.removeChild(footerFrame);
   }
 
-  // ── 6. Output ──
+  // ── 7. Output ──
   if (download) {
     pdf.save(`Proposal_${config.proposalNumber}_${config.proposalTitle.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 30)}.pdf`);
   } else {
