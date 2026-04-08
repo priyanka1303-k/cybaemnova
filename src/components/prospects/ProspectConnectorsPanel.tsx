@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
@@ -10,7 +10,7 @@ import {
   type ConnectorRun,
 } from '@/hooks/useProspectConnectors';
 import {
-  RefreshCw, Play, Settings, Clock, CheckCircle, XCircle,
+  RefreshCw, Play, Clock, CheckCircle, XCircle,
   AlertTriangle, Plug, Loader2, ArrowDownToLine,
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
