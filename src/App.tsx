@@ -92,6 +92,7 @@ const AIResearch = lazy(() => import("./pages/AIResearch"));
 const ProspectIntelligence = lazy(() => import("./pages/ProspectIntelligence"));
 const ProspectDetail = lazy(() => import("./pages/ProspectDetail"));
 const ProspectAnalytics = lazy(() => import("./pages/ProspectAnalytics"));
+const ProspectReport = lazy(() => import("./pages/ProspectReport"));
 const Tasks = lazy(() => import("./pages/Tasks"));
 const TaskDetail = lazy(() => import("./pages/TaskDetail"));
 const Projects = lazy(() => import("./pages/Projects"));
