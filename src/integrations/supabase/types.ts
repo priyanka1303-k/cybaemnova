@@ -20871,6 +20871,122 @@ export type Database = {
           },
         ]
       }
+      prospect_connector_runs: {
+        Row: {
+          completed_at: string | null
+          connector_id: string
+          error_message: string | null
+          id: string
+          records_created: number
+          records_fetched: number
+          records_skipped: number
+          started_at: string
+          status: Database["public"]["Enums"]["connector_run_status"]
+          tenant_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          connector_id: string
+          error_message?: string | null
+          id?: string
+          records_created?: number
+          records_fetched?: number
+          records_skipped?: number
+          started_at?: string
+          status?: Database["public"]["Enums"]["connector_run_status"]
+          tenant_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          connector_id?: string
+          error_message?: string | null
+          id?: string
+          records_created?: number
+          records_fetched?: number
+          records_skipped?: number
+          started_at?: string
+          status?: Database["public"]["Enums"]["connector_run_status"]
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_connector_runs_connector_id_fkey"
+            columns: ["connector_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_connectors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_connector_runs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prospect_connectors: {
+        Row: {
+          connector_type: Database["public"]["Enums"]["connector_type"]
+          created_at: string
+          credentials_configured: boolean
+          display_name: string
+          fetch_interval_minutes: number
+          id: string
+          is_enabled: boolean
+          keyword_filters: Json | null
+          last_error: string | null
+          last_fetched_at: string | null
+          service_mapping: Json | null
+          settings: Json | null
+          tenant_id: string
+          total_fetched: number
+          updated_at: string
+        }
+        Insert: {
+          connector_type: Database["public"]["Enums"]["connector_type"]
+          created_at?: string
+          credentials_configured?: boolean
+          display_name: string
+          fetch_interval_minutes?: number
+          id?: string
+          is_enabled?: boolean
+          keyword_filters?: Json | null
+          last_error?: string | null
+          last_fetched_at?: string | null
+          service_mapping?: Json | null
+          settings?: Json | null
+          tenant_id: string
+          total_fetched?: number
+          updated_at?: string
+        }
+        Update: {
+          connector_type?: Database["public"]["Enums"]["connector_type"]
+          created_at?: string
+          credentials_configured?: boolean
+          display_name?: string
+          fetch_interval_minutes?: number
+          id?: string
+          is_enabled?: boolean
+          keyword_filters?: Json | null
+          last_error?: string | null
+          last_fetched_at?: string | null
+          service_mapping?: Json | null
+          settings?: Json | null
+          tenant_id?: string
+          total_fetched?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_connectors_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       prospect_intelligence_logs: {
         Row: {
           created_at: string
@@ -21082,6 +21198,7 @@ export type Database = {
           prospect_number: number
           service_category: string | null
           source: Database["public"]["Enums"]["prospect_source"]
+          source_connector_id: string | null
           source_detail: string | null
           status: Database["public"]["Enums"]["prospect_status"]
           tags: string[] | null
@@ -21116,6 +21233,7 @@ export type Database = {
           prospect_number?: number
           service_category?: string | null
           source?: Database["public"]["Enums"]["prospect_source"]
+          source_connector_id?: string | null
           source_detail?: string | null
           status?: Database["public"]["Enums"]["prospect_status"]
           tags?: string[] | null
@@ -21150,6 +21268,7 @@ export type Database = {
           prospect_number?: number
           service_category?: string | null
           source?: Database["public"]["Enums"]["prospect_source"]
+          source_connector_id?: string | null
           source_detail?: string | null
           status?: Database["public"]["Enums"]["prospect_status"]
           tags?: string[] | null
@@ -21190,6 +21309,13 @@ export type Database = {
             columns: ["industry_id"]
             isOneToOne: false
             referencedRelation: "industries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospects_source_connector_id_fkey"
+            columns: ["source_connector_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_connectors"
             referencedColumns: ["id"]
           },
         ]
@@ -31545,6 +31671,13 @@ export type Database = {
         | "restaurant"
         | "coaching"
         | "manufacturer"
+      connector_run_status: "running" | "success" | "failed"
+      connector_type:
+        | "indiamart"
+        | "justdial"
+        | "sulekha"
+        | "linkedin"
+        | "job_portals"
       custom_field_type:
         | "text"
         | "number"
@@ -32068,6 +32201,14 @@ export const Constants = {
         "restaurant",
         "coaching",
         "manufacturer",
+      ],
+      connector_run_status: ["running", "success", "failed"],
+      connector_type: [
+        "indiamart",
+        "justdial",
+        "sulekha",
+        "linkedin",
+        "job_portals",
       ],
       custom_field_type: [
         "text",

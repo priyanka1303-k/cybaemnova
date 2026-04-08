@@ -29,6 +29,7 @@ import { usePermissions } from '@/hooks/usePermissions';
 import PermissionGate from '@/components/auth/PermissionGate';
 import ImportFromCRMDialog from '@/components/intelligence/ImportFromCRMDialog';
 import { useQueryClient } from '@tanstack/react-query';
+import ProspectConnectorsPanel from '@/components/prospects/ProspectConnectorsPanel';
 
 const ProspectIntelligence: React.FC = () => {
   const { role, user } = useAuth();
@@ -258,6 +259,12 @@ const ProspectIntelligence: React.FC = () => {
                 Auto Discovery
               </TabsTrigger>
             )}
+            {!isLeadGenerator && (
+              <TabsTrigger value="connectors">
+                <Globe className="w-4 h-4 mr-2" />
+                Connectors
+              </TabsTrigger>
+            )}
           </TabsList>
 
           {/* ── Prospect Lists ──────────────────────────────────── */}
@@ -412,6 +419,11 @@ const ProspectIntelligence: React.FC = () => {
           {/* ── Auto Discovery ────────────────────────────────────────────── */}
           <TabsContent value="discovery">
             <AutoDiscoveryPanel />
+          </TabsContent>
+
+          {/* ── Connectors ────────────────────────────────────────────────── */}
+          <TabsContent value="connectors">
+            <ProspectConnectorsPanel />
           </TabsContent>
         </Tabs>
       </div>
