@@ -26,7 +26,7 @@ import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { VoiceCommandButton } from '@/components/voice/VoiceCommandButton';
 import { DailyActionPlanner } from '@/components/planner/DailyActionPlanner';
-import { MobileQuickActionBar } from '@/components/mobile/MobileQuickActionBar';
+import { MobileBottomNav } from '@/components/mobile/MobileBottomNav';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Separator } from '@/components/ui/separator';
 
