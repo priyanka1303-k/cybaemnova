@@ -6849,6 +6849,7 @@ export type Database = {
           ai_confidence_score: number | null
           ai_version: string | null
           amount: number
+          amount_calc_mode: string
           approval_required: boolean | null
           archived_at: string | null
           archived_by: string | null
@@ -6909,6 +6910,7 @@ export type Database = {
           ai_confidence_score?: number | null
           ai_version?: string | null
           amount: number
+          amount_calc_mode?: string
           approval_required?: boolean | null
           archived_at?: string | null
           archived_by?: string | null
@@ -6969,6 +6971,7 @@ export type Database = {
           ai_confidence_score?: number | null
           ai_version?: string | null
           amount?: number
+          amount_calc_mode?: string
           approval_required?: boolean | null
           archived_at?: string | null
           archived_by?: string | null
@@ -25680,6 +25683,56 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_sprint_velocity"
             referencedColumns: ["sprint_id"]
+          },
+        ]
+      }
+      sub_deals: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          currency: string
+          description: string | null
+          id: string
+          name: string
+          parent_deal_id: string
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          id?: string
+          name: string
+          parent_deal_id: string
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          id?: string
+          name?: string
+          parent_deal_id?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sub_deals_parent_deal_id_fkey"
+            columns: ["parent_deal_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
+            referencedColumns: ["id"]
           },
         ]
       }

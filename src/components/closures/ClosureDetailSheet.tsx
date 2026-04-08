@@ -36,6 +36,7 @@ import PaymentDialog from '@/components/payments/PaymentDialog';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
 import EntityChatPanel from '@/components/chat/EntityChatPanel';
 import { PaymentMilestonesCard } from '@/components/payments/PaymentMilestonesCard';
+import SubDealsSection from './SubDealsSection';
 
 interface ClosureDetailSheetProps {
   closure: any;
@@ -211,6 +212,17 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                     )}
                   </CardContent>
                 </Card>
+              )}
+
+              {/* Sub-Deals */}
+              {!isDeliveryRole && (
+                <SubDealsSection
+                  dealId={closure.id}
+                  dealAmount={closure.amount}
+                  calcMode={closure.amount_calc_mode || 'manual'}
+                  currency={closure.currency}
+                  hideFinance={hideFinance}
+                />
               )}
 
               {/* Multi-user assignment */}
