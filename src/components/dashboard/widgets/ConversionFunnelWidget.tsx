@@ -13,7 +13,7 @@ const ConversionFunnelWidget: React.FC = () => {
       const [prospectsRes, leadsRes, dealsRes] = await Promise.all([
         supabase.from('prospects').select('id', { count: 'exact', head: true }),
         supabase.from('leads').select('id', { count: 'exact', head: true }),
-        supabase.from('deals').select('id', { count: 'exact', head: true }),
+        supabase.from('closures').select('id', { count: 'exact', head: true }),
       ]);
       return {
         prospects: prospectsRes.count || 0,

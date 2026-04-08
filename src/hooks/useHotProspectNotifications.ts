@@ -63,5 +63,5 @@ export const useHotProspectNotifications = () => {
         supabase.removeChannel(channelRef.current);
       }
     };
-  }, [user?.id]);
+  }, [user?.id, toast, queryClient]);
 };
