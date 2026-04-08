@@ -259,6 +259,12 @@ const ProspectIntelligence: React.FC = () => {
                 Auto Discovery
               </TabsTrigger>
             )}
+            {!isLeadGenerator && (
+              <TabsTrigger value="connectors">
+                <Globe className="w-4 h-4 mr-2" />
+                Connectors
+              </TabsTrigger>
+            )}
           </TabsList>
 
           {/* ── Prospect Lists ──────────────────────────────────── */}
