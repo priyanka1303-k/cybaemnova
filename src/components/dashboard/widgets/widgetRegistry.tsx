@@ -3,7 +3,7 @@ import { AppRole } from '@/types/crm';
 import {
   IndianRupee, Target, Users, Clock, AlertTriangle, TrendingUp,
   Briefcase, Zap, Activity, Shield, ListTodo, History, GitBranch,
-  Filter, FolderKanban, Send, Gift
+  Filter, FolderKanban, Send, Gift, UserSearch, Globe, Flame
 } from 'lucide-react';
 import { CardSkeleton } from '@/components/common/TableSkeleton';
 
@@ -288,6 +288,46 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     minSize: { w: 2, h: 2 },
     allowedRoles: ['admin', 'tenant_admin', 'founder', 'delivery'],
     category: 'delivery',
+  },
+  {
+    id: 'prospect_status',
+    title: 'Prospect Status',
+    icon: UserSearch,
+    component: ProspectStatusWidget2,
+    defaultSize: { w: 6, h: 5 },
+    minSize: { w: 4, h: 3 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager'],
+    category: 'prospecting',
+  },
+  {
+    id: 'prospect_score',
+    title: 'Hot / Warm / Cold',
+    icon: Flame,
+    component: ProspectScoreWidget,
+    defaultSize: { w: 6, h: 5 },
+    minSize: { w: 4, h: 3 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager'],
+    category: 'prospecting',
+  },
+  {
+    id: 'prospect_source',
+    title: 'Prospects by Source',
+    icon: Globe,
+    component: ProspectSourceWidget,
+    defaultSize: { w: 6, h: 5 },
+    minSize: { w: 4, h: 3 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager'],
+    category: 'prospecting',
+  },
+  {
+    id: 'prospect_funnel',
+    title: 'Prospect Conversion Funnel',
+    icon: GitBranch,
+    component: ProspectFunnelWidget,
+    defaultSize: { w: 12, h: 5 },
+    minSize: { w: 6, h: 3 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager'],
+    category: 'prospecting',
   },
 ];
 
