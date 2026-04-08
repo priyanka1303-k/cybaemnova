@@ -104,11 +104,11 @@ const getSectionIcon = (title: string): string => {
 const A4_W = 210;
 const A4_H = 297;
 const MARGIN_TOP = 22;    // ~60px at 96dpi
-const MARGIN_BOTTOM = 15; // ~40px
+const MARGIN_BOTTOM = 22; // ~60px – enough room for footer text
 const MARGIN_LR = 15;     // ~40px
 const CONTENT_W = A4_W - MARGIN_LR * 2;
 const HEADER_H = 14; // mm reserved for header
-const FOOTER_H = 10; // mm reserved for footer
+const FOOTER_H = 12; // mm reserved for footer
 const CONTENT_TOP = MARGIN_TOP + HEADER_H;
 const CONTENT_BOTTOM = A4_H - MARGIN_BOTTOM - FOOTER_H;
 const USABLE_H = CONTENT_BOTTOM - CONTENT_TOP;
