@@ -26,8 +26,8 @@ export interface ProspectDashboardData {
 
 export const useProspectDashboard = () => {
   const { user } = useAuth();
-  const { currentTenant } = useTenant();
-  const tenantId = currentTenant?.id;
+  const { tenant } = useTenant();
+  const tenantId = tenant?.id;
 
   return useQuery({
     queryKey: ['prospect-dashboard', tenantId],
