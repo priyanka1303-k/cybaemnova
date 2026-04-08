@@ -244,6 +244,14 @@ export const UnifiedDashboard: React.FC = () => {
       sections.push({ id: 'team_performance', title: 'Team Performance', icon: Users, component: TeamPerformanceWidget, span: 'half', module: 'leads' });
       sections.push({ id: 'target_progress', title: 'Target Progress', icon: Target, component: TargetProgressWidget, span: 'half', path: '/incentives', module: 'leads' });
     }
+    // Prospect widgets
+    if (hasLeads) {
+      sections.push({ id: 'prospect_status', title: 'Prospect Status', icon: UserSearch, component: ProspectStatusWidget2, span: 'half', path: '/prospects', module: 'leads' });
+      sections.push({ id: 'prospect_score', title: 'Hot / Warm / Cold', icon: UserSearch, component: ProspectScoreWidget, span: 'half', path: '/prospects', module: 'leads' });
+      sections.push({ id: 'prospect_source', title: 'Prospects by Source', icon: UserSearch, component: ProspectSourceWidget, span: 'half', path: '/prospects', module: 'leads' });
+      sections.push({ id: 'prospect_funnel', title: 'Prospect Conversion Funnel', icon: UserSearch, component: ProspectFunnelWidget, span: 'full', path: '/prospects', module: 'leads' });
+    }
+
     sections.push({ id: 'ai_insights', title: 'AI Insights', icon: Zap, component: AIInsightsWidgetWrapper, span: 'half', module: 'dashboard' });
     sections.push({ id: 'recent_activity', title: 'Recent Activity', icon: History, component: RecentActivityWidget, span: 'half', module: 'dashboard' });
 
