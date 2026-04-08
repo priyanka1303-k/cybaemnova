@@ -435,6 +435,11 @@ const ProspectIntelligence: React.FC = () => {
           <TabsContent value="connectors">
             <ProspectConnectorsPanel />
           </TabsContent>
+
+          {/* ── Admin Settings ─────────────────────────────────────────────── */}
+          <TabsContent value="settings">
+            <ProspectAdminSettingsPanel />
+          </TabsContent>
         </Tabs>
       </div>
 
