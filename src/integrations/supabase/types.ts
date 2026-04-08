@@ -16518,7 +16518,9 @@ export type Database = {
           sales_executive_id: string
           secondary_user_access: string | null
           secondary_user_id: string | null
+          service_type: string | null
           source_channel_detail: string | null
+          source_type: string | null
           status_reason: string | null
           tenant_id: string
           updated_at: string
@@ -16592,7 +16594,9 @@ export type Database = {
           sales_executive_id: string
           secondary_user_access?: string | null
           secondary_user_id?: string | null
+          service_type?: string | null
           source_channel_detail?: string | null
+          source_type?: string | null
           status_reason?: string | null
           tenant_id: string
           updated_at?: string
@@ -16666,7 +16670,9 @@ export type Database = {
           sales_executive_id?: string
           secondary_user_access?: string | null
           secondary_user_id?: string | null
+          service_type?: string | null
           source_channel_detail?: string | null
+          source_type?: string | null
           status_reason?: string | null
           tenant_id?: string
           updated_at?: string
@@ -21235,6 +21241,7 @@ export type Database = {
           next_callback_date: string | null
           notes: string | null
           prospect_number: number
+          raw_data: Json | null
           service_category: string | null
           source: Database["public"]["Enums"]["prospect_source"]
           source_connector_id: string | null
@@ -21270,6 +21277,7 @@ export type Database = {
           next_callback_date?: string | null
           notes?: string | null
           prospect_number?: number
+          raw_data?: Json | null
           service_category?: string | null
           source?: Database["public"]["Enums"]["prospect_source"]
           source_connector_id?: string | null
@@ -21305,6 +21313,7 @@ export type Database = {
           next_callback_date?: string | null
           notes?: string | null
           prospect_number?: number
+          raw_data?: Json | null
           service_category?: string | null
           source?: Database["public"]["Enums"]["prospect_source"]
           source_connector_id?: string | null
