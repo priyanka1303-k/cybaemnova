@@ -258,6 +258,8 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     border-radius: 4px;
     padding: 16px 20px;
     margin-bottom: 22px;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
 
   .client-section-title { font-size: 7pt; text-transform: uppercase; letter-spacing: 2px; color: var(--brand); font-weight: 700; margin-bottom: 10px; }
@@ -269,6 +271,7 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
   .section {
     margin-bottom: 20px;
     page-break-inside: avoid;
+    break-inside: avoid;
   }
 
   .section-heading {
@@ -279,6 +282,8 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     padding-bottom: 6px;
     border-bottom: 1.5px solid var(--border);
     position: relative;
+    page-break-after: avoid;
+    break-after: avoid;
   }
 
   .section-heading::after {
@@ -383,7 +388,7 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
   table.line-items tbody tr.item-row:nth-child(4n+3) { background: var(--bg-subtle); }
 
   /* ─── PRICING ─── */
-  .pricing-section { margin: 20px 0; page-break-inside: avoid; }
+  .pricing-section { margin: 20px 0; page-break-inside: avoid; break-inside: avoid; }
   .pricing-box {
     background: var(--brand);
     color: white;
@@ -393,6 +398,8 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     justify-content: space-between;
     align-items: center;
     margin-top: 10px;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
   .pricing-label { font-size: 10pt; font-weight: 500; opacity: 0.9; }
   .pricing-sublabel { font-size: 7pt; opacity: 0.6; text-transform: uppercase; letter-spacing: 1px; margin-top: 1px; }
@@ -407,8 +414,13 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     padding: 16px 20px;
     margin: 20px 0;
     page-break-inside: avoid;
+    break-inside: avoid;
   }
-  .terms-title { font-size: 10pt; font-weight: 700; color: var(--brand); margin-bottom: 8px; }
+  .terms-title {
+    font-size: 10pt; font-weight: 700; color: var(--brand); margin-bottom: 8px;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
 
   /* ─── SIGNATURE ─── */
   .signature-section {
@@ -417,8 +429,14 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     justify-content: space-between;
     gap: 40px;
     page-break-inside: avoid;
+    break-inside: avoid;
+    page-break-before: auto;
   }
-  .signature-block { flex: 1; border-top: 1.5px solid var(--border); padding-top: 12px; }
+  .signature-block {
+    flex: 1; border-top: 1.5px solid var(--border); padding-top: 12px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
   .signature-label { font-size: 7pt; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
   .signature-line { height: 40px; border-bottom: 1px dashed var(--border); margin-bottom: 6px; }
   .signature-name { font-size: 9pt; font-weight: 600; color: var(--text); }
@@ -458,8 +476,18 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     .page-footer { position: fixed; }
     body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     table.line-items { page-break-inside: auto; }
-    table.line-items tr { page-break-inside: avoid; }
-    .section { page-break-inside: avoid; }
+    table.line-items tr { page-break-inside: avoid; break-inside: avoid; }
+    table.line-items thead { display: table-header-group; }
+    .section { page-break-inside: avoid; break-inside: avoid; }
+    .section-heading { page-break-after: avoid; break-after: avoid; }
+    .client-section { page-break-inside: avoid; break-inside: avoid; }
+    .pricing-section { page-break-inside: avoid; break-inside: avoid; }
+    .pricing-box { page-break-inside: avoid; break-inside: avoid; }
+    .terms-section { page-break-inside: avoid; break-inside: avoid; }
+    .signature-section { page-break-inside: avoid; break-inside: avoid; }
+    .confidential { page-break-inside: avoid; break-inside: avoid; }
+    h1, h2, h3, h4 { page-break-after: avoid; break-after: avoid; }
+    p { orphans: 3; widows: 3; }
   }
 </style>
 </head>
