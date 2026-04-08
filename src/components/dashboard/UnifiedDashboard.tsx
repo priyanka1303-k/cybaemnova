@@ -44,6 +44,8 @@ const ProspectStatusWidget2 = lazy(() => import('./widgets/ProspectStatusWidget'
 const ProspectScoreWidget = lazy(() => import('./widgets/ProspectScoreWidget'));
 const ProspectSourceWidget = lazy(() => import('./widgets/ProspectSourceWidget'));
 const ProspectFunnelWidget = lazy(() => import('./widgets/ProspectFunnelWidget'));
+const ConversionFunnelWidget = lazy(() => import('./widgets/ConversionFunnelWidget'));
+const ServiceDistributionWidget = lazy(() => import('./widgets/ServiceDistributionWidget'));
 
 const WidgetFallback = () => <CardSkeleton count={1} />;
 
