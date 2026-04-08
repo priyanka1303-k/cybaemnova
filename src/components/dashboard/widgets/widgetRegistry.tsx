@@ -3,7 +3,7 @@ import { AppRole } from '@/types/crm';
 import {
   IndianRupee, Target, Users, Clock, AlertTriangle, TrendingUp,
   Briefcase, Zap, Activity, Shield, ListTodo, History, GitBranch,
-  Filter, FolderKanban, Send, Gift
+  Filter, FolderKanban, Send, Gift, UserSearch, Globe, Flame
 } from 'lucide-react';
 import { CardSkeleton } from '@/components/common/TableSkeleton';
 
@@ -32,6 +32,10 @@ const ProjectStatusWidget = lazy(() => import('./ProjectStatusWidget'));
 const MyRevenueWidget = lazy(() => import('./MyRevenueWidget'));
 const MyIncentiveWidget = lazy(() => import('./MyIncentiveWidget'));
 const ModuleSummaryWidget = lazy(() => import('./ModuleSummaryWidget'));
+const ProspectStatusWidget2 = lazy(() => import('./ProspectStatusWidget'));
+const ProspectScoreWidget = lazy(() => import('./ProspectScoreWidget'));
+const ProspectSourceWidget = lazy(() => import('./ProspectSourceWidget'));
+const ProspectFunnelWidget = lazy(() => import('./ProspectFunnelWidget'));
 
 export interface WidgetConfig {
   id: string;
@@ -41,7 +45,7 @@ export interface WidgetConfig {
   defaultSize: { w: number; h: number };
   minSize: { w: number; h: number };
   allowedRoles: AppRole[];
-  category: 'sales' | 'delivery' | 'finance' | 'productivity' | 'ai';
+  category: 'sales' | 'delivery' | 'finance' | 'productivity' | 'ai' | 'prospecting';
 }
 
 export const WIDGET_REGISTRY: WidgetConfig[] = [
@@ -285,6 +289,46 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     allowedRoles: ['admin', 'tenant_admin', 'founder', 'delivery'],
     category: 'delivery',
   },
+  {
+    id: 'prospect_status',
+    title: 'Prospect Status',
+    icon: UserSearch,
+    component: ProspectStatusWidget2,
+    defaultSize: { w: 6, h: 5 },
+    minSize: { w: 4, h: 3 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager'],
+    category: 'prospecting',
+  },
+  {
+    id: 'prospect_score',
+    title: 'Hot / Warm / Cold',
+    icon: Flame,
+    component: ProspectScoreWidget,
+    defaultSize: { w: 6, h: 5 },
+    minSize: { w: 4, h: 3 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager'],
+    category: 'prospecting',
+  },
+  {
+    id: 'prospect_source',
+    title: 'Prospects by Source',
+    icon: Globe,
+    component: ProspectSourceWidget,
+    defaultSize: { w: 6, h: 5 },
+    minSize: { w: 4, h: 3 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager'],
+    category: 'prospecting',
+  },
+  {
+    id: 'prospect_funnel',
+    title: 'Prospect Conversion Funnel',
+    icon: GitBranch,
+    component: ProspectFunnelWidget,
+    defaultSize: { w: 12, h: 5 },
+    minSize: { w: 6, h: 3 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager'],
+    category: 'prospecting',
+  },
 ];
 
 export function WidgetSuspense({ children }: { children: React.ReactNode }) {
@@ -315,26 +359,31 @@ const ROLE_DEFAULT_WIDGETS: Partial<Record<AppRole, string[]>> = {
   tenant_admin: [
     'module_summary', 'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
     'active_projects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
+    'prospect_status', 'prospect_score', 'prospect_source', 'prospect_funnel',
     'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
   ],
   admin: [
     'module_summary', 'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
     'active_projects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
+    'prospect_status', 'prospect_score', 'prospect_source', 'prospect_funnel',
     'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
   ],
   founder: [
     'module_summary', 'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
     'active_projects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
+    'prospect_status', 'prospect_score', 'prospect_source', 'prospect_funnel',
     'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
   ],
   sales_manager: [
     'module_summary', 'focus_today', 'total_leads', 'total_deals', 'active_deals',
     'hot_prospects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
+    'prospect_status', 'prospect_score', 'prospect_funnel',
     'team_performance', 'recent_activity',
   ],
   sales_executive: [
     'module_summary', 'focus_today', 'total_leads', 'total_deals', 'active_deals',
     'hot_prospects', 'overdue_tasks', 'target_progress', 'deal_funnel',
+    'prospect_status', 'prospect_score', 'prospect_funnel',
     'my_tasks', 'my_incentive', 'ai_insights', 'recent_activity',
   ],
   delivery: [
@@ -398,4 +447,4 @@ export function getDefaultLayout(role: AppRole | null): DashboardLayout {
 }
 
 // Version to detect stale layouts — increment to force reset
-export const LAYOUT_VERSION = 9;
+export const LAYOUT_VERSION = 10;

@@ -92,6 +92,7 @@ const AIResearch = lazy(() => import("./pages/AIResearch"));
 const ProspectIntelligence = lazy(() => import("./pages/ProspectIntelligence"));
 const ProspectDetail = lazy(() => import("./pages/ProspectDetail"));
 const ProspectAnalytics = lazy(() => import("./pages/ProspectAnalytics"));
+const ProspectReport = lazy(() => import("./pages/ProspectReport"));
 const Tasks = lazy(() => import("./pages/Tasks"));
 const TaskDetail = lazy(() => import("./pages/TaskDetail"));
 const Projects = lazy(() => import("./pages/Projects"));
@@ -252,6 +253,7 @@ const App = () => (
                     <Route path="/prospect-intelligence/:id" element={<ProtectedRoute path="/prospect-intelligence"><ProspectDetail /></ProtectedRoute>} />
                     <Route path="/prospects/:id" element={<ProtectedRoute path="/prospects"><ProspectDetailPage /></ProtectedRoute>} />
                     <Route path="/prospect-analytics" element={<ProtectedRoute path="/prospect-analytics"><ProspectAnalytics /></ProtectedRoute>} />
+                    <Route path="/prospect-report" element={<ProtectedRoute path="/prospect-report"><ProspectReport /></ProtectedRoute>} />
                     <Route path="/tasks" element={<ProtectedRoute path="/tasks"><Tasks /></ProtectedRoute>} />
                     <Route path="/sales/tasks" element={<ProtectedRoute path="/sales/tasks"><SalesTasks /></ProtectedRoute>} />
                     <Route path="/sales/quotation-workflow" element={<ProtectedRoute path="/sales/quotation-workflow"><QuotationWorkflowDashboard /></ProtectedRoute>} />
