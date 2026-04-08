@@ -32,6 +32,10 @@ const ProjectStatusWidget = lazy(() => import('./ProjectStatusWidget'));
 const MyRevenueWidget = lazy(() => import('./MyRevenueWidget'));
 const MyIncentiveWidget = lazy(() => import('./MyIncentiveWidget'));
 const ModuleSummaryWidget = lazy(() => import('./ModuleSummaryWidget'));
+const ProspectStatusWidget2 = lazy(() => import('./ProspectStatusWidget'));
+const ProspectScoreWidget = lazy(() => import('./ProspectScoreWidget'));
+const ProspectSourceWidget = lazy(() => import('./ProspectSourceWidget'));
+const ProspectFunnelWidget = lazy(() => import('./ProspectFunnelWidget'));
 
 export interface WidgetConfig {
   id: string;
@@ -41,7 +45,7 @@ export interface WidgetConfig {
   defaultSize: { w: number; h: number };
   minSize: { w: number; h: number };
   allowedRoles: AppRole[];
-  category: 'sales' | 'delivery' | 'finance' | 'productivity' | 'ai';
+  category: 'sales' | 'delivery' | 'finance' | 'productivity' | 'ai' | 'prospecting';
 }
 
 export const WIDGET_REGISTRY: WidgetConfig[] = [
