@@ -108,7 +108,7 @@ const MARGIN_BOTTOM = 22; // ~60px – enough room for footer text
 const MARGIN_LR = 15;     // ~40px
 const CONTENT_W = A4_W - MARGIN_LR * 2;
 const HEADER_H = 14; // mm reserved for header
-const FOOTER_H = 12; // mm reserved for footer
+const FOOTER_H = 18; // mm reserved for footer to avoid clipping on content pages
 const CONTENT_TOP = MARGIN_TOP + HEADER_H;
 const CONTENT_BOTTOM = A4_H - MARGIN_BOTTOM - FOOTER_H;
 const USABLE_H = CONTENT_BOTTOM - CONTENT_TOP;
@@ -353,14 +353,19 @@ const buildFooterHtml = (config: ProposalPdfConfig, pageNum: number, totalPages:
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Inter',-apple-system,sans-serif;width:680px;background:#fff;}
-.ftr{display:flex;justify-content:space-between;align-items:center;padding:8px 0 0;border-top:1px solid #f1f5f9;font-size:7pt;color:#8e8ea0;}
-.ftr-brand{font-weight:700;color:${color};}
-.ftr-conf{font-size:6.5pt;letter-spacing:1.5px;text-transform:uppercase;opacity:0.7;}
+.ftr-wrap{width:680px;padding:0 0 10px;background:#fff;}
+.ftr{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:10px 0 4px;border-top:1px solid #f1f5f9;font-size:7pt;line-height:1.35;color:#8e8ea0;min-height:30px;}
+.ftr span{display:block;flex:1 1 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ftr-brand{font-weight:700;color:${color};text-align:left;}
+.ftr-conf{font-size:6.5pt;letter-spacing:1.5px;text-transform:uppercase;opacity:0.7;text-align:center;}
+.ftr-page{text-align:right;}
 </style></head><body>
-<div class="ftr">
-  <span class="ftr-brand">${escapeHtml(config.companyName)}</span>
-  <span class="ftr-conf">Confidential</span>
-  <span>Page ${pageNum} of ${totalPages}</span>
+<div class="ftr-wrap">
+  <div class="ftr">
+    <span class="ftr-brand">${escapeHtml(config.companyName)}</span>
+    <span class="ftr-conf">Confidential</span>
+    <span class="ftr-page">Page ${pageNum} of ${totalPages}</span>
+  </div>
 </div>
 </body></html>`;
 };
