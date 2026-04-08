@@ -103,7 +103,7 @@ const getSectionIcon = (title: string): string => {
 /* ─── A4 constants (mm) ─── */
 const A4_W = 210;
 const A4_H = 297;
-const MARGIN_TOP = 22;    // ~60px
+const MARGIN_TOP = 22;    // ~60px at 96dpi
 const MARGIN_BOTTOM = 15; // ~40px
 const MARGIN_LR = 15;     // ~40px
 const CONTENT_W = A4_W - MARGIN_LR * 2;
@@ -112,7 +112,8 @@ const FOOTER_H = 10; // mm reserved for footer
 const CONTENT_TOP = MARGIN_TOP + HEADER_H;
 const CONTENT_BOTTOM = A4_H - MARGIN_BOTTOM - FOOTER_H;
 const USABLE_H = CONTENT_BOTTOM - CONTENT_TOP;
-const SECTION_GAP = 4;
+const SECTION_GAP = 5; // ~25px spacing between sections
+const PAGE_BREAK_THRESHOLD = 0.6; // If section > 60% of page, start on new page
 
 /* ─── Build the cover page HTML ─── */
 const buildCoverHtml = (config: ProposalPdfConfig): string => {
