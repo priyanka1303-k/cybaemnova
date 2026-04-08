@@ -44,6 +44,8 @@ const ProspectStatusWidget2 = lazy(() => import('./widgets/ProspectStatusWidget'
 const ProspectScoreWidget = lazy(() => import('./widgets/ProspectScoreWidget'));
 const ProspectSourceWidget = lazy(() => import('./widgets/ProspectSourceWidget'));
 const ProspectFunnelWidget = lazy(() => import('./widgets/ProspectFunnelWidget'));
+const ConversionFunnelWidget = lazy(() => import('./widgets/ConversionFunnelWidget'));
+const ServiceDistributionWidget = lazy(() => import('./widgets/ServiceDistributionWidget'));
 
 const WidgetFallback = () => <CardSkeleton count={1} />;
 
@@ -250,6 +252,8 @@ export const UnifiedDashboard: React.FC = () => {
       sections.push({ id: 'prospect_score', title: 'Hot / Warm / Cold', icon: UserSearch, component: ProspectScoreWidget, span: 'half', path: '/prospects', module: 'leads' });
       sections.push({ id: 'prospect_source', title: 'Prospects by Source', icon: UserSearch, component: ProspectSourceWidget, span: 'half', path: '/prospects', module: 'leads' });
       sections.push({ id: 'prospect_funnel', title: 'Prospect Conversion Funnel', icon: UserSearch, component: ProspectFunnelWidget, span: 'full', path: '/prospects', module: 'leads' });
+      sections.push({ id: 'conversion_funnel', title: 'Prospect → Lead → Deal', icon: UserSearch, component: ConversionFunnelWidget, span: 'half', path: '/prospects', module: 'leads' });
+      sections.push({ id: 'service_distribution', title: 'Service-wise Opportunities', icon: UserSearch, component: ServiceDistributionWidget, span: 'half', path: '/prospects', module: 'leads' });
     }
 
     sections.push({ id: 'ai_insights', title: 'AI Insights', icon: Zap, component: AIInsightsWidgetWrapper, span: 'half', module: 'dashboard' });

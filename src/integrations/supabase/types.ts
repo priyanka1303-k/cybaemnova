@@ -20648,6 +20648,45 @@ export type Database = {
           },
         ]
       }
+      prospect_admin_settings: {
+        Row: {
+          auto_conversion_enabled: boolean
+          auto_conversion_threshold: number
+          created_at: string
+          enabled_sources: string[]
+          id: string
+          intent_thresholds: Json
+          keyword_mappings: Json
+          scoring_rules: Json
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          auto_conversion_enabled?: boolean
+          auto_conversion_threshold?: number
+          created_at?: string
+          enabled_sources?: string[]
+          id?: string
+          intent_thresholds?: Json
+          keyword_mappings?: Json
+          scoring_rules?: Json
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          auto_conversion_enabled?: boolean
+          auto_conversion_threshold?: number
+          created_at?: string
+          enabled_sources?: string[]
+          id?: string
+          intent_thresholds?: Json
+          keyword_mappings?: Json
+          scoring_rules?: Json
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       prospect_assignments: {
         Row: {
           assigned_at: string

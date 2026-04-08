@@ -30,6 +30,9 @@ import PermissionGate from '@/components/auth/PermissionGate';
 import ImportFromCRMDialog from '@/components/intelligence/ImportFromCRMDialog';
 import { useQueryClient } from '@tanstack/react-query';
 import ProspectConnectorsPanel from '@/components/prospects/ProspectConnectorsPanel';
+import ProspectAdminSettingsPanel from '@/components/prospects/ProspectAdminSettingsPanel';
+import { useHotProspectNotifications } from '@/hooks/useHotProspectNotifications';
+import { Settings } from 'lucide-react';
 
 const ProspectIntelligence: React.FC = () => {
   const { role, user } = useAuth();
@@ -46,6 +49,7 @@ const ProspectIntelligence: React.FC = () => {
   const [showFilters, setShowFilters] = useState(false);
   const { stats, isLoading: intelligenceLoading } = useIntelligenceProspects(filters);
   const { isRunning, runDiscovery } = useIntelligenceDiscoveryEngine();
+  useHotProspectNotifications();
 
   const updateFilter = (key: keyof IntelligenceFilters, value: string) => {
     setFilters(prev => ({ ...prev, [key]: value === 'all' ? undefined : value }));
@@ -265,6 +269,12 @@ const ProspectIntelligence: React.FC = () => {
                 Connectors
               </TabsTrigger>
             )}
+            {isAdmin && (
+              <TabsTrigger value="settings">
+                <Settings className="w-4 h-4 mr-2" />
+                Admin Settings
+              </TabsTrigger>
+            )}
           </TabsList>
 
           {/* ── Prospect Lists ──────────────────────────────────── */}
@@ -424,6 +434,11 @@ const ProspectIntelligence: React.FC = () => {
           {/* ── Connectors ────────────────────────────────────────────────── */}
           <TabsContent value="connectors">
             <ProspectConnectorsPanel />
+          </TabsContent>
+
+          {/* ── Admin Settings ─────────────────────────────────────────────── */}
+          <TabsContent value="settings">
+            <ProspectAdminSettingsPanel />
           </TabsContent>
         </Tabs>
       </div>
