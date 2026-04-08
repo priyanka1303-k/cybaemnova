@@ -219,7 +219,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
         <GlobalSearchDialog />
         <KeyboardShortcutsHelp open={helpModalOpen} onOpenChange={setHelpModalOpen} />
         <DailyActionPlanner asSheet isOpen={plannerOpen} onOpenChange={setPlannerOpen} />
-        <MobileQuickActionBar />
+        <MobileBottomNav />
       </main>
     </div>
   );
