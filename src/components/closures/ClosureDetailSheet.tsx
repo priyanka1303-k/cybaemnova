@@ -214,6 +214,17 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 </Card>
               )}
 
+              {/* Sub-Deals */}
+              {!isDeliveryRole && (
+                <SubDealsSection
+                  dealId={closure.id}
+                  dealAmount={closure.amount}
+                  calcMode={closure.amount_calc_mode || 'manual'}
+                  currency={closure.currency}
+                  hideFinance={hideFinance}
+                />
+              )}
+
               {/* Multi-user assignment */}
               {!isDeliveryRole && (
                 <AssignedUsersSection entityType="closure" entityId={closure.id} />
