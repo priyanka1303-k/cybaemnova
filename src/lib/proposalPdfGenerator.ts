@@ -861,7 +861,7 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
       </div>
     `).join('')}
 
-    <!-- Pricing -->
+    <!-- Pricing (hidden for blank/freeform proposals with no pricing data) -->
     ${(() => {
       const hasTax = (config.taxRate || 0) > 0;
       const isInclusive = config.taxMode === 'inclusive';
@@ -869,6 +869,12 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
       const discountVal = config.discountAmount ?? 0;
       const taxAmountVal = config.taxAmount ?? 0;
       const totalVal = config.amount;
+      const hasLineItems = config.lineItems && config.lineItems.length > 0;
+      const hasAmount = totalVal > 0;
+      const hasPricingContent = !!pricingContent?.trim();
+
+      if (!hasLineItems && !hasAmount && !hasPricingContent) return '';
+
       const subtotalStr = formatAmount(subtotalVal, config.currency);
       const discountStr = discountVal > 0 ? formatAmount(discountVal, config.currency) : '';
       const taxStr = formatAmount(taxAmountVal, config.currency);
@@ -877,8 +883,8 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
 
       return `
     <div class="pricing-section">
-      <div class="section-heading">${pricingKey ? escapeHtml(pricingKey) : 'Investment Summary'}</div>
-      ${pricingContent ? `<div class="pricing-details section-body rich-content">${pricingContent.includes('<') ? pricingContent : formatSectionContent(pricingContent)}</div>` : ''}
+      <div class="section-heading">${pricingKey ? escapeHtml(pricingKey) : 'Pricing Summary'}</div>
+      ${hasPricingContent ? `<div class="pricing-details section-body rich-content">${pricingContent!.includes('<') ? pricingContent : formatSectionContent(pricingContent!)}</div>` : ''}
       ${hasTax || discountVal > 0 ? `
       <div style="margin-top:16px;border:1px solid var(--border);border-radius:8px;overflow:hidden;">
         <div style="display:flex;justify-content:space-between;padding:12px 24px;background:var(--bg-subtle);">
@@ -900,8 +906,8 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
       </div>` : `
       <div class="pricing-box">
         <div>
-          <div class="pricing-label">Total Investment</div>
-          <div class="pricing-sublabel">All inclusive</div>
+          <div class="pricing-label">Total Amount</div>
+          <div class="pricing-sublabel">${config.currency}</div>
         </div>
         <div class="pricing-amount">${amountStr}</div>
       </div>`}
