@@ -73,25 +73,25 @@ const formatSectionContent = (text: string): string => {
   return result;
 };
 
-/* ── SVG Icons (inline for PDF) ── */
+/* ── SVG Icons ── */
 const ICONS: Record<string, string> = {
-  user: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
-  pricing: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
-  deliverables: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
-  timeline: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
-  terms: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
-  warranty: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-  installation: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
-  signature: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`,
-  section: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>`,
-  checkCircle: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+  user: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  pricing: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+  deliverables: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
+  timeline: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  terms: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
+  warranty: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+  installation: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+  signature: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`,
+  section: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>`,
+  scope: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
 };
 
 const getSectionIcon = (title: string): string => {
   const lower = title.toLowerCase();
   if (lower.includes('client') || lower.includes('contact')) return ICONS.user;
   if (lower.includes('pric') || lower.includes('budget') || lower.includes('cost') || lower.includes('invest')) return ICONS.pricing;
-  if (lower.includes('deliver') || lower.includes('scope') || lower.includes('service')) return ICONS.deliverables;
+  if (lower.includes('deliver') || lower.includes('scope') || lower.includes('service')) return ICONS.scope;
   if (lower.includes('timeline') || lower.includes('schedule') || lower.includes('milestone')) return ICONS.timeline;
   if (lower.includes('term') || lower.includes('condition') || lower.includes('agreement')) return ICONS.terms;
   if (lower.includes('warrant') || lower.includes('guarantee') || lower.includes('support')) return ICONS.warranty;
@@ -120,12 +120,6 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
   const pricingContent = pricingKey ? config.sections[pricingKey] : '';
   const termsContent = termsKey ? config.sections[termsKey] : '';
 
-  // Derive lighter shades from brand color for backgrounds
-  const brandRgb = hexToRgb(color);
-  const brandBg = brandRgb ? `rgba(${brandRgb.r},${brandRgb.g},${brandRgb.b},0.04)` : '#f0f7ff';
-  const brandBgMedium = brandRgb ? `rgba(${brandRgb.r},${brandRgb.g},${brandRgb.b},0.08)` : '#e0efff';
-  const brandBgStrong = brandRgb ? `rgba(${brandRgb.r},${brandRgb.g},${brandRgb.b},0.12)` : '#d0e5ff';
-
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -136,32 +130,32 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
 
   :root {
     --brand: ${color};
-    --brand-bg: ${brandBg};
-    --brand-bg-med: ${brandBgMedium};
-    --brand-bg-strong: ${brandBgStrong};
-    --text: #111827;
-    --text-secondary: #4b5563;
-    --text-muted: #9ca3af;
-    --border: #e5e7eb;
-    --border-light: #f3f4f6;
-    --bg-subtle: #f8fafc;
-    --bg-card: #ffffff;
-    --radius: 8px;
-    --shadow-card: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --brand-light: ${color}12;
+    --brand-medium: ${color}1A;
+    --brand-strong: ${color}25;
+    --text-primary: #1a1a2e;
+    --text-secondary: #4a4a68;
+    --text-muted: #8e8ea0;
+    --border: #e2e8f0;
+    --border-light: #f1f5f9;
+    --bg-card: #f9fafc;
+    --bg-white: #ffffff;
+    --radius: 10px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.04), 0 2px 8px rgba(0,0,0,0.03);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
-    color: var(--text);
-    line-height: 1.5;
-    font-size: 9.5pt;
+    font-family: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif;
+    color: var(--text-primary);
+    line-height: 1.6;
+    font-size: 10pt;
     background: #fff;
     width: 794px;
   }
 
-  /* ─── COVER ─── */
+  /* ═══════════════ COVER PAGE ═══════════════ */
   .cover {
     width: 794px;
     height: 1123px;
@@ -172,26 +166,27 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     background: #fff;
   }
 
-  .cover-top-band {
-    height: 6px;
-    background: linear-gradient(90deg, var(--brand), var(--brand) 60%, transparent);
+  .cover-accent-bar {
+    height: 5px;
+    background: linear-gradient(90deg, var(--brand), var(--brand) 70%, ${color}40);
   }
 
   .cover-header {
-    padding: 32px 52px 24px;
+    padding: 36px 56px 28px;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    border-bottom: 2px solid var(--brand);
   }
 
-  .cover-logo img { max-height: 48px; max-width: 180px; object-fit: contain; }
-  .cover-logo-text { font-size: 20px; font-weight: 800; color: var(--brand); letter-spacing: -0.5px; }
+  .cover-logo img { max-height: 50px; max-width: 180px; object-fit: contain; }
+  .cover-logo-text { font-size: 22px; font-weight: 900; color: var(--brand); letter-spacing: -0.5px; }
 
   .cover-company-block {
     text-align: right;
-    font-size: 8pt;
+    font-size: 8.5pt;
     color: var(--text-secondary);
-    line-height: 1.7;
+    line-height: 1.8;
   }
 
   .cover-body {
@@ -199,7 +194,7 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 0 52px;
+    padding: 0 56px;
   }
 
   .cover-badge {
@@ -211,58 +206,70 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     letter-spacing: 3px;
     color: var(--brand);
     font-weight: 700;
-    margin-bottom: 16px;
-    padding: 6px 14px;
-    background: var(--brand-bg-med);
-    border-radius: 4px;
+    margin-bottom: 20px;
+    padding: 7px 16px;
+    background: var(--brand-medium);
+    border-radius: 6px;
     width: fit-content;
-    border: 1px solid var(--brand-bg-strong);
+    border: 1px solid var(--brand-strong);
   }
 
   .cover-title {
-    font-size: 34pt;
+    font-size: 36pt;
     font-weight: 900;
-    color: var(--text);
-    line-height: 1.08;
-    margin-bottom: 20px;
-    max-width: 520px;
+    color: var(--text-primary);
+    line-height: 1.1;
+    margin-bottom: 22px;
+    max-width: 540px;
     letter-spacing: -1.5px;
   }
 
+  .cover-subtitle {
+    font-size: 13pt;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+    font-weight: 400;
+  }
+
   .cover-divider {
-    width: 56px;
+    width: 60px;
     height: 4px;
     background: var(--brand);
     border-radius: 2px;
-    margin-bottom: 28px;
+    margin-bottom: 32px;
   }
 
-  .cover-meta-row {
+  .cover-meta-grid {
     display: flex;
-    gap: 40px;
+    gap: 0;
   }
 
-  .cover-meta-item {}
+  .cover-meta-item {
+    padding: 16px 28px;
+    border-left: 1px solid var(--border);
+  }
+  .cover-meta-item:first-child { padding-left: 0; border-left: none; }
+
   .cover-meta-label {
     font-size: 7pt;
     text-transform: uppercase;
     letter-spacing: 2px;
     color: var(--text-muted);
     font-weight: 600;
-    margin-bottom: 3px;
+    margin-bottom: 4px;
   }
   .cover-meta-value {
-    font-size: 12pt;
+    font-size: 13pt;
     font-weight: 700;
-    color: var(--text);
+    color: var(--text-primary);
   }
   .cover-meta-value.amount {
     color: var(--brand);
-    font-size: 14pt;
+    font-size: 15pt;
   }
 
   .cover-footer {
-    padding: 24px 52px;
+    padding: 24px 56px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -272,158 +279,161 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
   }
   .cover-footer strong { color: var(--brand); }
 
-  .cover-bg-circle {
+  .cover-bg-dot {
     position: absolute;
+    right: 40px;
+    top: 30%;
+    width: 200px;
+    height: 200px;
+    border: 2px solid var(--brand);
     border-radius: 50%;
-    background: var(--brand);
-    opacity: 0.03;
+    opacity: 0.04;
   }
-  .cover-bg-circle-1 { right: -80px; top: 25%; width: 240px; height: 240px; }
-  .cover-bg-circle-2 { right: -20px; top: 42%; width: 140px; height: 140px; opacity: 0.05; }
-  .cover-side-accent {
+  .cover-bg-dot-2 {
     position: absolute;
-    left: 0;
-    top: 28%;
-    bottom: 28%;
-    width: 4px;
-    background: linear-gradient(180deg, transparent, var(--brand), transparent);
-    opacity: 0.18;
+    right: 80px;
+    top: 38%;
+    width: 120px;
+    height: 120px;
+    border: 2px solid var(--brand);
+    border-radius: 50%;
+    opacity: 0.06;
   }
 
-  /* ─── CONTENT ─── */
+  /* ═══════════════ CONTENT PAGES ═══════════════ */
   .content-wrapper { padding: 0 48px; width: 794px; }
 
   .page-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 22px 0 12px;
+    padding: 24px 0 14px;
     border-bottom: 2px solid var(--brand);
-    margin-bottom: 20px;
+    margin-bottom: 24px;
   }
-  .page-header-logo img { max-height: 28px; }
-  .page-header-text { font-size: 13pt; font-weight: 800; color: var(--brand); letter-spacing: -0.3px; }
-  .page-header-ref { font-size: 7.5pt; color: var(--text-muted); letter-spacing: 1.2px; text-transform: uppercase; font-weight: 500; }
+  .page-header-logo img { max-height: 30px; }
+  .page-header-text { font-size: 14pt; font-weight: 800; color: var(--brand); letter-spacing: -0.3px; }
+  .page-header-ref { font-size: 8pt; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; font-weight: 500; }
 
-  /* ─── SECTION CARD ─── */
-  .section-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px 24px;
-    margin-bottom: 18px;
-    box-shadow: var(--shadow-card);
+  /* ═══════════════ SECTION BLOCKS ═══════════════ */
+  .section {
+    margin-bottom: 22px;
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  .section-card-header {
+  .section-heading {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 4px;
+    margin-bottom: 12px;
     padding-bottom: 10px;
-    border-bottom: 1.5px solid var(--border-light);
+    border-bottom: 1px solid var(--border);
   }
 
-  .section-icon {
+  .section-heading h3 {
+    font-size: 12pt;
+    font-weight: 700;
+    color: var(--brand);
+    border-left: 4px solid var(--brand);
+    padding-left: 12px;
+    margin: 0;
+  }
+
+  .section-icon-circle {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 8px;
-    background: var(--brand-bg-med);
+    background: var(--brand-medium);
     color: var(--brand);
     flex-shrink: 0;
   }
 
-  .section-card-title {
-    font-size: 11.5pt;
-    font-weight: 700;
-    color: var(--text);
-    letter-spacing: -0.2px;
-  }
-
-  .section-card-body {
-    margin-top: 12px;
+  /* Card */
+  .card {
+    background: var(--bg-card);
+    padding: 18px 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow);
     font-size: 9.5pt;
     color: var(--text-secondary);
-    line-height: 1.6;
+    line-height: 1.7;
   }
 
-  .section-card-body p { margin-bottom: 6px; }
-  .section-card-body ul { list-style: none; padding-left: 0; margin: 4px 0; }
-  .section-card-body li {
-    padding: 5px 0 5px 22px;
+  .card p { margin-bottom: 6px; }
+  .card ul { list-style: none; padding-left: 0; margin: 6px 0; }
+  .card li {
+    padding: 7px 0 7px 24px;
     position: relative;
     border-bottom: 1px solid var(--border-light);
-    font-size: 9pt;
-    color: var(--text);
+    font-size: 9.5pt;
+    color: var(--text-primary);
   }
-  .section-card-body li:last-child { border-bottom: none; }
-  .section-card-body li::before {
+  .card li:last-child { border-bottom: none; }
+  .card li::before {
     content: '';
     position: absolute;
-    left: 4px;
-    top: 11px;
-    width: 7px;
-    height: 7px;
+    left: 6px;
+    top: 14px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: var(--brand);
-    opacity: 0.3;
+    opacity: 0.25;
   }
 
-  .section-card-body h1, .section-card-body h2, .section-card-body h3 { color: var(--text); margin: 10px 0 5px; }
-  .section-card-body h1 { font-size: 12pt; font-weight: 700; }
-  .section-card-body h2 { font-size: 10.5pt; font-weight: 700; }
-  .section-card-body h3 { font-size: 9.5pt; font-weight: 600; }
-  .section-card-body ol { list-style: decimal; padding-left: 22px; margin: 4px 0; }
-  .section-card-body ol li { padding: 3px 0; border-bottom: none; font-size: 9pt; }
-  .section-card-body ol li::before { display: none; }
-  .section-card-body blockquote { border-left: 3px solid var(--brand); padding: 8px 14px; margin: 8px 0; background: var(--brand-bg); color: var(--text-secondary); font-style: italic; font-size: 9pt; border-radius: 0 4px 4px 0; }
-  .section-card-body table { width: 100%; border-collapse: collapse; margin: 8px 0; }
-  .section-card-body table th, .section-card-body table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; font-size: 8.5pt; }
-  .section-card-body table th { background: var(--bg-subtle); font-weight: 600; color: var(--text); }
+  .card ol { list-style: decimal; padding-left: 24px; margin: 6px 0; }
+  .card ol li { padding: 4px 0; border-bottom: none; }
+  .card ol li::before { display: none; }
+
+  .card h1, .card h2, .card h3 { color: var(--text-primary); margin: 10px 0 6px; }
+  .card h1 { font-size: 12pt; font-weight: 700; }
+  .card h2 { font-size: 11pt; font-weight: 700; }
+  .card h3 { font-size: 10pt; font-weight: 600; }
+
+  .card blockquote { border-left: 3px solid var(--brand); padding: 10px 16px; margin: 10px 0; background: var(--brand-light); color: var(--text-secondary); font-style: italic; font-size: 9pt; border-radius: 0 6px 6px 0; }
+  .card table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+  .card table th, .card table td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; font-size: 8.5pt; }
+  .card table th { background: var(--bg-card); font-weight: 600; color: var(--text-primary); }
 
   .rich-content u { text-decoration: underline; }
   .rich-content s { text-decoration: line-through; }
-  .rich-content h1, .rich-content h2, .rich-content h3 { margin-top: 8px; margin-bottom: 4px; color: var(--text); }
+  .rich-content h1, .rich-content h2, .rich-content h3 { margin-top: 8px; margin-bottom: 4px; color: var(--text-primary); }
   .rich-content h1 { font-size: 12pt; font-weight: 700; }
-  .rich-content h2 { font-size: 10.5pt; font-weight: 600; }
-  .rich-content h3 { font-size: 9.5pt; font-weight: 600; }
-  .rich-content p { margin-bottom: 5px; }
-  .rich-content ul, .rich-content ol { padding-left: 16px; margin-bottom: 5px; }
-  .rich-content li { margin-bottom: 2px; }
-  .rich-content table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 6px 0; }
-  .rich-content table th, .rich-content table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; word-wrap: break-word; font-size: 8.5pt; }
-  .rich-content table th { background: var(--bg-subtle); font-weight: 600; }
-  .rich-content blockquote { border-left: 3px solid var(--brand); padding-left: 12px; margin: 6px 0; color: var(--text-secondary); font-style: italic; }
+  .rich-content h2 { font-size: 11pt; font-weight: 600; }
+  .rich-content h3 { font-size: 10pt; font-weight: 600; }
+  .rich-content p { margin-bottom: 6px; }
+  .rich-content ul, .rich-content ol { padding-left: 18px; margin-bottom: 6px; }
+  .rich-content li { margin-bottom: 3px; }
+  .rich-content table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 8px 0; }
+  .rich-content table th, .rich-content table td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; word-wrap: break-word; font-size: 8.5pt; }
+  .rich-content table th { background: var(--bg-card); font-weight: 600; }
+  .rich-content blockquote { border-left: 3px solid var(--brand); padding-left: 14px; margin: 8px 0; color: var(--text-secondary); font-style: italic; }
   .rich-content img { max-width: 100%; height: auto; }
 
-  /* ─── CLIENT CARD ─── */
+  /* ═══════════════ CLIENT DETAILS ═══════════════ */
   .client-card {
-    background: var(--brand-bg);
-    border: 1px solid var(--brand-bg-strong);
+    background: var(--brand-light);
+    border: 1px solid var(--brand-strong);
     border-left: 4px solid var(--brand);
     border-radius: var(--radius);
-    padding: 18px 22px;
-    margin-bottom: 18px;
+    padding: 20px 24px;
+    margin-bottom: 22px;
     break-inside: avoid;
   }
   .client-card-header {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: 10px;
+    margin-bottom: 14px;
   }
-  .client-card-icon {
-    color: var(--brand);
-    display: flex;
-    align-items: center;
-  }
+  .client-card-icon { color: var(--brand); display: flex; align-items: center; }
   .client-card-title {
-    font-size: 8pt;
+    font-size: 8.5pt;
     text-transform: uppercase;
     letter-spacing: 2px;
     color: var(--brand);
@@ -432,36 +442,36 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
   .client-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px 32px;
+    gap: 12px 36px;
   }
   .client-field-label {
     font-size: 7pt;
     text-transform: uppercase;
-    letter-spacing: 1.2px;
+    letter-spacing: 1.5px;
     color: var(--text-muted);
     margin-bottom: 2px;
-    font-weight: 500;
+    font-weight: 600;
   }
   .client-field-value {
-    font-size: 9.5pt;
+    font-size: 10pt;
     font-weight: 600;
-    color: var(--text);
+    color: var(--text-primary);
   }
 
-  /* ─── LINE ITEMS TABLE ─── */
+  /* ═══════════════ LINE ITEMS TABLE ═══════════════ */
   table.line-items {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
     table-layout: fixed;
-    margin: 12px 0 4px;
-    font-size: 8.5pt;
-    border-radius: 6px;
+    margin: 14px 0 6px;
+    font-size: 9pt;
+    border-radius: 8px;
     overflow: hidden;
     border: 1px solid var(--border);
   }
   table.line-items th, table.line-items td {
-    padding: 8px 10px;
+    padding: 10px 12px;
     word-wrap: break-word;
     overflow-wrap: break-word;
     vertical-align: top;
@@ -472,7 +482,7 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     text-align: left;
     font-size: 7.5pt;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
+    letter-spacing: 1px;
   }
   table.line-items th.col-sr { width: 5%; }
   table.line-items th.col-item { width: 32%; }
@@ -482,70 +492,61 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
   table.line-items th.col-total { width: 25%; text-align: right; }
   table.line-items td.col-qty { text-align: center; }
   table.line-items td.col-rate, table.line-items td.col-tax, table.line-items td.col-total { text-align: right; }
-  table.line-items td.col-total { font-weight: 700; color: var(--text); }
-  table.line-items td.col-item { font-weight: 600; color: var(--text); }
+  table.line-items td.col-total { font-weight: 700; color: var(--text-primary); }
+  table.line-items td.col-item { font-weight: 600; color: var(--text-primary); }
   table.line-items tr.item-row { border-bottom: none; }
   table.line-items tr.desc-row { border-bottom: 1px solid var(--border-light); }
-  table.line-items tr.desc-row td { padding-top: 0; padding-bottom: 8px; }
+  table.line-items tr.desc-row td { padding-top: 0; padding-bottom: 10px; }
   table.line-items td.item-desc {
     color: var(--text-secondary);
     font-size: 7.5pt;
-    background: var(--bg-subtle);
+    background: var(--bg-card);
     border-radius: 4px;
-    padding: 4px 10px;
+    padding: 5px 12px;
     white-space: pre-wrap;
-    line-height: 1.4;
+    line-height: 1.5;
   }
   table.line-items tbody tr.item-row:nth-child(4n+1) { background: white; }
-  table.line-items tbody tr.item-row:nth-child(4n+3) { background: var(--bg-subtle); }
+  table.line-items tbody tr.item-row:nth-child(4n+3) { background: var(--bg-card); }
 
-  /* ─── PRICING HIGHLIGHT ─── */
-  .pricing-card {
-    background: var(--bg-card);
+  /* ═══════════════ PRICING SECTION ═══════════════ */
+  .pricing-box {
     border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
-    margin-bottom: 18px;
-    box-shadow: var(--shadow-card);
+    margin-top: 12px;
+    box-shadow: var(--shadow);
     break-inside: avoid;
   }
-  .pricing-card-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 16px 24px;
-    border-bottom: 1px solid var(--border-light);
-  }
-  .pricing-card-body { padding: 0; }
 
   .pricing-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 24px;
+    padding: 12px 20px;
     border-bottom: 1px solid var(--border-light);
-    font-size: 9.5pt;
+    font-size: 10pt;
   }
   .pricing-row:last-child { border-bottom: none; }
   .pricing-row-label { color: var(--text-secondary); font-weight: 500; }
-  .pricing-row-value { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+  .pricing-row-value { font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
   .pricing-row-discount .pricing-row-label,
   .pricing-row-discount .pricing-row-value { color: #059669; }
 
-  .pricing-total-row {
+  .pricing-total {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 16px 24px;
+    padding: 18px 24px;
     background: var(--brand);
-    color: white;
+    color: #fff;
   }
   .pricing-total-label {
-    font-size: 11pt;
+    font-size: 12pt;
     font-weight: 600;
   }
   .pricing-total-amount {
-    font-size: 22pt;
+    font-size: 24pt;
     font-weight: 900;
     letter-spacing: -0.5px;
   }
@@ -554,109 +555,140 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px 28px;
+    padding: 22px 28px;
     background: var(--brand);
     color: white;
     border-radius: var(--radius);
-    margin-top: 12px;
+    margin-top: 14px;
   }
-  .pricing-simple-label { font-size: 10pt; font-weight: 500; opacity: 0.9; }
-  .pricing-simple-currency { font-size: 7.5pt; opacity: 0.6; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 2px; }
-  .pricing-simple-amount { font-size: 24pt; font-weight: 900; letter-spacing: -0.5px; }
+  .pricing-simple-label { font-size: 11pt; font-weight: 500; opacity: 0.9; }
+  .pricing-simple-currency { font-size: 8pt; opacity: 0.6; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 3px; }
+  .pricing-simple-amount { font-size: 26pt; font-weight: 900; letter-spacing: -0.5px; }
 
-  /* ─── TERMS CARD ─── */
+  /* ═══════════════ DELIVERABLES GRID ═══════════════ */
+  .deliverables-grid {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .deliverable-item {
+    flex: 1 1 45%;
+    background: var(--bg-card);
+    padding: 14px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    font-size: 9.5pt;
+    color: var(--text-primary);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .deliverable-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand);
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+
+  /* ═══════════════ TERMS ═══════════════ */
   .terms-card {
-    background: var(--bg-subtle);
+    background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 18px 22px;
-    margin-bottom: 18px;
+    padding: 20px 24px;
+    margin-bottom: 22px;
     break-inside: avoid;
   }
   .terms-card-header {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-light);
   }
   .terms-card-title {
-    font-size: 10.5pt;
+    font-size: 11pt;
     font-weight: 700;
-    color: var(--text);
+    color: var(--brand);
+    border-left: 4px solid var(--brand);
+    padding-left: 12px;
   }
   .terms-card-icon { color: var(--brand); display: flex; align-items: center; }
 
-  /* ─── SIGNATURE ─── */
-  .signature-card {
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
-    margin-top: 24px;
-    margin-bottom: 18px;
+  /* ═══════════════ SIGNATURES ═══════════════ */
+  .signature-block {
+    margin-top: 30px;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    margin-bottom: 22px;
     break-inside: avoid;
-    box-shadow: var(--shadow-card);
   }
-  .signature-card-header {
+
+  .signature-title {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 20px;
-    padding-bottom: 12px;
-    border-bottom: 1.5px solid var(--border-light);
+    gap: 10px;
+    margin-bottom: 24px;
   }
-  .signature-card-title {
-    font-size: 10.5pt;
+  .signature-title h3 {
+    font-size: 12pt;
     font-weight: 700;
-    color: var(--text);
+    color: var(--brand);
+    border-left: 4px solid var(--brand);
+    padding-left: 12px;
   }
-  .signature-card-icon { color: var(--brand); display: flex; align-items: center; }
 
   .signature-grid {
     display: flex;
     justify-content: space-between;
-    gap: 48px;
+    gap: 60px;
   }
-  .sig-block { flex: 1; }
+  .sig-col { flex: 1; }
   .sig-role-label {
-    font-size: 7.5pt;
+    font-size: 8pt;
     text-transform: uppercase;
     letter-spacing: 2px;
     color: var(--brand);
     font-weight: 700;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
   .sig-line {
-    height: 48px;
+    height: 52px;
     border-bottom: 2px solid var(--border);
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     position: relative;
   }
   .sig-line::after {
     content: 'Sign here';
     position: absolute;
-    bottom: 8px;
+    bottom: 10px;
     left: 0;
     font-size: 7pt;
     color: var(--text-muted);
-    opacity: 0.5;
+    opacity: 0.4;
     font-style: italic;
   }
   .sig-name {
-    font-size: 10pt;
+    font-size: 10.5pt;
     font-weight: 700;
-    color: var(--text);
-    margin-bottom: 2px;
+    color: var(--text-primary);
+    margin-bottom: 3px;
   }
   .sig-designation {
-    font-size: 8pt;
+    font-size: 8.5pt;
     color: var(--text-secondary);
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
   .sig-date-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 10px;
+    gap: 10px;
+    margin-top: 12px;
   }
   .sig-date-label {
     font-size: 7.5pt;
@@ -665,21 +697,21 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     letter-spacing: 1px;
     font-weight: 600;
   }
-  .sig-date-field {
+  .sig-date-line {
     flex: 1;
     border-bottom: 1px solid var(--border);
     height: 18px;
-    max-width: 140px;
+    max-width: 150px;
   }
 
-  /* ─── FOOTER ─── */
+  /* ═══════════════ FOOTER ═══════════════ */
   .pdf-footer {
-    padding: 12px 0;
-    margin-top: 20px;
+    padding: 14px 0;
+    margin-top: 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 7pt;
+    font-size: 7.5pt;
     color: var(--text-muted);
     border-top: 1px solid var(--border-light);
   }
@@ -689,17 +721,17 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     text-align: center;
     font-size: 7pt;
     color: var(--text-muted);
-    margin-top: 16px;
-    padding: 8px 0;
+    margin-top: 18px;
+    padding: 10px 0;
     border-top: 1px solid var(--border-light);
     letter-spacing: 0.5px;
   }
 
-  /* ─── PRINT RULES ─── */
+  /* ═══════════════ PRINT ═══════════════ */
   @media print {
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .section-card, .pricing-card, .terms-card, .signature-card, .client-card { page-break-inside: avoid; break-inside: avoid; }
-    .section-card-header, .pricing-card-header, h1, h2, h3, h4 { page-break-after: avoid; break-after: avoid; }
+    .section, .pricing-box, .terms-card, .signature-block, .client-card { page-break-inside: avoid; break-inside: avoid; }
+    .section-heading, h1, h2, h3, h4 { page-break-after: avoid; break-after: avoid; }
     table.line-items thead { display: table-header-group; }
     p { orphans: 3; widows: 3; }
   }
@@ -707,9 +739,9 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
 </head>
 <body>
 
-  <!-- COVER -->
+  <!-- ═══ COVER PAGE ═══ -->
   <div data-pdf-section="cover" class="cover">
-    <div class="cover-top-band"></div>
+    <div class="cover-accent-bar"></div>
     <div class="cover-header">
       <div class="cover-logo">
         ${config.companyLogo
@@ -730,8 +762,9 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
         Business Proposal
       </div>
       <div class="cover-title">${escapeHtml(config.proposalTitle)}</div>
+      ${config.clientCompany || config.clientName ? `<div class="cover-subtitle">Prepared for ${escapeHtml(config.clientCompany || config.clientName || '')}</div>` : ''}
       <div class="cover-divider"></div>
-      <div class="cover-meta-row">
+      <div class="cover-meta-grid">
         <div class="cover-meta-item">
           <div class="cover-meta-label">Prepared For</div>
           <div class="cover-meta-value">${escapeHtml(config.clientCompany || config.clientName || 'Client')}</div>
@@ -753,14 +786,13 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     </div>
     <div class="cover-footer">
       <div><strong>${escapeHtml(config.companyName)}</strong>${config.companyWebsite ? ` · ${escapeHtml(config.companyWebsite)}` : ''}</div>
-      <div style="font-size:7pt;letter-spacing:1px;text-transform:uppercase;">Confidential & Proprietary</div>
+      <div style="font-size:7pt;letter-spacing:1.5px;text-transform:uppercase;">Confidential & Proprietary</div>
     </div>
-    <div class="cover-bg-circle cover-bg-circle-1"></div>
-    <div class="cover-bg-circle cover-bg-circle-2"></div>
-    <div class="cover-side-accent"></div>
+    <div class="cover-bg-dot"></div>
+    <div class="cover-bg-dot-2"></div>
   </div>
 
-  <!-- CONTENT -->
+  <!-- ═══ CONTENT PAGES ═══ -->
   <div class="content-wrapper">
 
     <div data-pdf-section="header" class="page-header">
@@ -789,10 +821,10 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     </div>` : ''}
 
     ${(config.lineItems && config.lineItems.length > 0) ? `
-    <div data-pdf-section="line-items" class="section-card">
-      <div class="section-card-header">
-        <div class="section-icon">${ICONS.pricing}</div>
-        <div class="section-card-title">Pricing Details</div>
+    <div data-pdf-section="line-items" class="section">
+      <div class="section-heading">
+        <div class="section-icon-circle">${ICONS.pricing}</div>
+        <h3>Pricing Details</h3>
       </div>
       <table class="line-items">
         <thead>
@@ -833,39 +865,39 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
     </div>` : ''}
 
     ${config.deliveryTimeline ? `
-    <div data-pdf-section="delivery" class="section-card">
-      <div class="section-card-header">
-        <div class="section-icon">${ICONS.timeline}</div>
-        <div class="section-card-title">Delivery Timeline</div>
+    <div data-pdf-section="delivery" class="section">
+      <div class="section-heading">
+        <div class="section-icon-circle">${ICONS.timeline}</div>
+        <h3>Delivery Timeline</h3>
       </div>
-      <div class="section-card-body rich-content">${config.deliveryTimeline.includes('<') ? config.deliveryTimeline : formatSectionContent(config.deliveryTimeline)}</div>
+      <div class="card rich-content">${config.deliveryTimeline.includes('<') ? config.deliveryTimeline : formatSectionContent(config.deliveryTimeline)}</div>
     </div>` : ''}
 
     ${config.warrantyDetails ? `
-    <div data-pdf-section="warranty" class="section-card">
-      <div class="section-card-header">
-        <div class="section-icon">${ICONS.warranty}</div>
-        <div class="section-card-title">Warranty Details</div>
+    <div data-pdf-section="warranty" class="section">
+      <div class="section-heading">
+        <div class="section-icon-circle">${ICONS.warranty}</div>
+        <h3>Warranty Details</h3>
       </div>
-      <div class="section-card-body rich-content">${config.warrantyDetails.includes('<') ? config.warrantyDetails : formatSectionContent(config.warrantyDetails)}</div>
+      <div class="card rich-content">${config.warrantyDetails.includes('<') ? config.warrantyDetails : formatSectionContent(config.warrantyDetails)}</div>
     </div>` : ''}
 
     ${config.installationScope ? `
-    <div data-pdf-section="installation" class="section-card">
-      <div class="section-card-header">
-        <div class="section-icon">${ICONS.installation}</div>
-        <div class="section-card-title">Installation Scope</div>
+    <div data-pdf-section="installation" class="section">
+      <div class="section-heading">
+        <div class="section-icon-circle">${ICONS.installation}</div>
+        <h3>Installation Scope</h3>
       </div>
-      <div class="section-card-body rich-content">${config.installationScope.includes('<') ? config.installationScope : formatSectionContent(config.installationScope)}</div>
+      <div class="card rich-content">${config.installationScope.includes('<') ? config.installationScope : formatSectionContent(config.installationScope)}</div>
     </div>` : ''}
 
     ${regularSections.map(([title, content], idx) => `
-      <div data-pdf-section="section-${idx}" class="section-card">
-        <div class="section-card-header">
-          <div class="section-icon">${getSectionIcon(title)}</div>
-          <div class="section-card-title">${escapeHtml(title)}</div>
+      <div data-pdf-section="section-${idx}" class="section">
+        <div class="section-heading">
+          <div class="section-icon-circle">${getSectionIcon(title)}</div>
+          <h3>${escapeHtml(title)}</h3>
         </div>
-        <div class="section-card-body rich-content">${content.includes('<') ? content : formatSectionContent(content)}</div>
+        <div class="card rich-content">${content.includes('<') ? content : formatSectionContent(content)}</div>
       </div>
     `).join('')}
 
@@ -889,13 +921,13 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
       const taxLabel = isInclusive ? `Tax Included (${config.taxRate || 0}%)` : `GST (${config.taxRate || 0}%)`;
 
       return `
-    <div data-pdf-section="pricing" class="pricing-card">
-      <div class="pricing-card-header">
-        <div class="section-icon">${ICONS.pricing}</div>
-        <div class="section-card-title">${pricingKey ? escapeHtml(pricingKey) : 'Pricing Summary'}</div>
+    <div data-pdf-section="pricing" class="section">
+      <div class="section-heading">
+        <div class="section-icon-circle">${ICONS.pricing}</div>
+        <h3>${pricingKey ? escapeHtml(pricingKey) : 'Pricing Summary'}</h3>
       </div>
-      <div class="pricing-card-body">
-        ${hasPricingContent ? `<div style="padding:14px 24px;" class="section-card-body rich-content">${pricingContent!.includes('<') ? pricingContent : formatSectionContent(pricingContent!)}</div>` : ''}
+      ${hasPricingContent ? `<div class="card rich-content" style="margin-bottom:14px;">${pricingContent!.includes('<') ? pricingContent : formatSectionContent(pricingContent!)}</div>` : ''}
+      <div class="pricing-box">
         ${hasTax || discountVal > 0 ? `
         <div class="pricing-row">
           <span class="pricing-row-label">Subtotal</span>
@@ -910,14 +942,14 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
           <span class="pricing-row-label">${taxLabel}</span>
           <span class="pricing-row-value">${taxStr}</span>
         </div>
-        <div class="pricing-total-row">
+        <div class="pricing-total">
           <span class="pricing-total-label">${isInclusive ? 'Total (Incl. Tax)' : 'Grand Total'}</span>
           <span class="pricing-total-amount">${totalStr}</span>
         </div>` : `
-        <div class="pricing-total-row">
+        <div class="pricing-total">
           <div>
             <div class="pricing-total-label">Total Investment</div>
-            <div style="font-size:7.5pt;opacity:0.6;text-transform:uppercase;letter-spacing:1.5px;margin-top:2px;">${config.currency}</div>
+            <div style="font-size:8pt;opacity:0.6;text-transform:uppercase;letter-spacing:1.5px;margin-top:3px;">${config.currency}</div>
           </div>
           <div class="pricing-total-amount">${amountStr}</div>
         </div>`}
@@ -931,33 +963,33 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
         <div class="terms-card-icon">${ICONS.terms}</div>
         <div class="terms-card-title">${escapeHtml(termsKey || 'Terms & Conditions')}</div>
       </div>
-      <div class="section-card-body rich-content" style="font-size:8.5pt;line-height:1.5;">${termsContent.includes('<') ? termsContent : formatSectionContent(termsContent)}</div>
+      <div class="card rich-content" style="background:transparent;border:none;box-shadow:none;padding:0;font-size:8.5pt;line-height:1.6;">${termsContent.includes('<') ? termsContent : formatSectionContent(termsContent)}</div>
     </div>` : ''}
 
-    <div data-pdf-section="signatures" class="signature-card">
-      <div class="signature-card-header">
-        <div class="signature-card-icon">${ICONS.signature}</div>
-        <div class="signature-card-title">Acceptance & Authorization</div>
+    <div data-pdf-section="signatures" class="signature-block">
+      <div class="signature-title">
+        <div class="section-icon-circle">${ICONS.signature}</div>
+        <h3>Acceptance & Authorization</h3>
       </div>
       <div class="signature-grid">
-        <div class="sig-block">
+        <div class="sig-col">
           <div class="sig-role-label">Authorized Signatory</div>
           <div class="sig-line"></div>
           <div class="sig-name">${escapeHtml(config.companyName)}</div>
           <div class="sig-designation">Authorized Representative</div>
           <div class="sig-date-row">
             <span class="sig-date-label">Date:</span>
-            <div class="sig-date-field"></div>
+            <div class="sig-date-line"></div>
           </div>
         </div>
-        <div class="sig-block">
+        <div class="sig-col">
           <div class="sig-role-label">Client Acceptance</div>
           <div class="sig-line"></div>
           <div class="sig-name">${escapeHtml(config.clientName || config.clientCompany || 'Client')}</div>
           <div class="sig-designation">Authorized Representative</div>
           <div class="sig-date-row">
             <span class="sig-date-label">Date:</span>
-            <div class="sig-date-field"></div>
+            <div class="sig-date-line"></div>
           </div>
         </div>
       </div>
