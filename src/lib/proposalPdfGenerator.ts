@@ -793,12 +793,12 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
       }
     }
 
-    // Draw footer – place at a fixed safe Y so it never gets clipped
+    // Draw footer – fixed position on every page, never clipped
     const ftrCanvas = footerCanvases[p];
     if (ftrCanvas) {
-      const ftrHMM = pxToMm(ftrCanvas.height);
-      const footerY = A4_H - MARGIN_BOTTOM; // anchor footer at the bottom margin line
-      pdf.addImage(ftrCanvas.toDataURL('image/png'), 'PNG', MARGIN_LR, footerY, CONTENT_W, ftrHMM);
+      const fixedFooterH = FOOTER_H; // use the constant height (12mm) for consistency
+      const footerY = A4_H - MARGIN_BOTTOM - fixedFooterH; // place above bottom margin
+      pdf.addImage(ftrCanvas.toDataURL('image/png'), 'PNG', MARGIN_LR, footerY, CONTENT_W, fixedFooterH);
     }
   }
 
