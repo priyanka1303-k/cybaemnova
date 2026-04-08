@@ -29,6 +29,7 @@ import { usePermissions } from '@/hooks/usePermissions';
 import PermissionGate from '@/components/auth/PermissionGate';
 import ImportFromCRMDialog from '@/components/intelligence/ImportFromCRMDialog';
 import { useQueryClient } from '@tanstack/react-query';
+import ProspectConnectorsPanel from '@/components/prospects/ProspectConnectorsPanel';
 
 const ProspectIntelligence: React.FC = () => {
   const { role, user } = useAuth();
