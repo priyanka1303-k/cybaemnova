@@ -359,26 +359,31 @@ const ROLE_DEFAULT_WIDGETS: Partial<Record<AppRole, string[]>> = {
   tenant_admin: [
     'module_summary', 'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
     'active_projects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
+    'prospect_status', 'prospect_score', 'prospect_source', 'prospect_funnel',
     'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
   ],
   admin: [
     'module_summary', 'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
     'active_projects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
+    'prospect_status', 'prospect_score', 'prospect_source', 'prospect_funnel',
     'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
   ],
   founder: [
     'module_summary', 'focus_today', 'total_leads', 'total_deals', 'revenue_summary', 'active_deals',
     'active_projects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
+    'prospect_status', 'prospect_score', 'prospect_source', 'prospect_funnel',
     'team_performance', 'ai_insights', 'recent_activity', 'revenue_risk',
   ],
   sales_manager: [
     'module_summary', 'focus_today', 'total_leads', 'total_deals', 'active_deals',
     'hot_prospects', 'overdue_tasks', 'target_progress', 'leads_pipeline', 'deal_funnel',
+    'prospect_status', 'prospect_score', 'prospect_funnel',
     'team_performance', 'recent_activity',
   ],
   sales_executive: [
     'module_summary', 'focus_today', 'total_leads', 'total_deals', 'active_deals',
     'hot_prospects', 'overdue_tasks', 'target_progress', 'deal_funnel',
+    'prospect_status', 'prospect_score', 'prospect_funnel',
     'my_tasks', 'my_incentive', 'ai_insights', 'recent_activity',
   ],
   delivery: [
