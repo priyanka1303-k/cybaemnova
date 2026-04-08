@@ -40,6 +40,10 @@ const FocusTodayWidgetWrapper = lazy(() => import('./widgets/FocusTodayWidgetWra
 const TargetProgressWidget = lazy(() => import('./widgets/TargetProgressWidget'));
 const RevenueRiskWidgetWrapper = lazy(() => import('./widgets/RevenueRiskWidgetWrapper'));
 const LeadsSubmittedWidget = lazy(() => import('./widgets/LeadsSubmittedWidget'));
+const ProspectStatusWidget2 = lazy(() => import('./widgets/ProspectStatusWidget'));
+const ProspectScoreWidget = lazy(() => import('./widgets/ProspectScoreWidget'));
+const ProspectSourceWidget = lazy(() => import('./widgets/ProspectSourceWidget'));
+const ProspectFunnelWidget = lazy(() => import('./widgets/ProspectFunnelWidget'));
 
 const WidgetFallback = () => <CardSkeleton count={1} />;
 
