@@ -475,3 +475,50 @@
 }
 
 .ProseMirror p { margin: 0.25em 0; }
+
+/* ── Mobile-first enhancements ── */
+@media (max-width: 767px) {
+  /* Safe area for bottom nav */
+  .safe-area-pb {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Prevent horizontal overflow */
+  body {
+    overflow-x: hidden;
+  }
+
+  /* Touch-friendly tap targets */
+  button, a, [role="button"] {
+    min-height: 36px;
+  }
+
+  /* Better scrolling */
+  .overflow-auto, .overflow-y-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Mobile table scroll hint */
+  .mobile-table-scroll {
+    position: relative;
+  }
+  .mobile-table-scroll::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 20px;
+    background: linear-gradient(to right, transparent, hsl(var(--background)));
+    pointer-events: none;
+  }
+
+  /* Reduce heading sizes */
+  h1 { font-size: 1.25rem !important; }
+  h2 { font-size: 1.1rem !important; }
+}
+
+/* PWA standalone mode tweaks */
+@media (display-mode: standalone) {
+  .pwa-hide { display: none !important; }
+}
