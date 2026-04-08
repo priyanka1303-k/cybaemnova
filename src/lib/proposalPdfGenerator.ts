@@ -311,12 +311,19 @@ const buildHeaderHtml = (config: ProposalPdfConfig): string => {
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Inter',-apple-system,sans-serif;width:680px;background:#fff;}
 .hdr{display:flex;justify-content:space-between;align-items:center;padding:0 0 10px;border-bottom:2px solid ${color};}
+.hdr-left{display:flex;align-items:center;gap:12px;}
 .hdr-logo img{max-height:28px;}
 .hdr-text{font-size:13pt;font-weight:800;color:${color};letter-spacing:-0.3px;}
+.hdr-sep{color:#ccc;font-size:11pt;font-weight:300;}
+.hdr-title{font-size:9pt;color:#4a4a68;font-weight:500;}
 .hdr-ref{font-size:7.5pt;color:#8e8ea0;letter-spacing:1px;text-transform:uppercase;font-weight:500;}
 </style></head><body>
 <div class="hdr">
-  <div>${config.companyLogo ? `<div class="hdr-logo"><img src="${config.companyLogo}"/></div>` : `<div class="hdr-text">${escapeHtml(config.companyName)}</div>`}</div>
+  <div class="hdr-left">
+    ${config.companyLogo ? `<div class="hdr-logo"><img src="${config.companyLogo}"/></div>` : `<div class="hdr-text">${escapeHtml(config.companyName)}</div>`}
+    <span class="hdr-sep">|</span>
+    <span class="hdr-title">${escapeHtml(config.proposalTitle)}</span>
+  </div>
   <div class="hdr-ref">#${config.proposalNumber} · ${dateStr}</div>
 </div>
 </body></html>`;
