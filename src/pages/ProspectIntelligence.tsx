@@ -420,6 +420,11 @@ const ProspectIntelligence: React.FC = () => {
           <TabsContent value="discovery">
             <AutoDiscoveryPanel />
           </TabsContent>
+
+          {/* ── Connectors ────────────────────────────────────────────────── */}
+          <TabsContent value="connectors">
+            <ProspectConnectorsPanel />
+          </TabsContent>
         </Tabs>
       </div>
 
