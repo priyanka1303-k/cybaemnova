@@ -139,13 +139,13 @@ const MIN_REMAINING_FOR_NEW_SECTION = 45; // mm — don't start a section if les
 const TABLE_HEADER_RESERVE = 20; // mm — minimum space to keep after a table header before page break
 
 /* ─── Decorative corner SVG ─── */
-const cornerSvg = (pos: 'tl' | 'tr' | 'bl' | 'br') => {
+const cornerSvg = (pos: 'tl' | 'tr' | 'bl' | 'br', accentColor = GOLD) => {
   const rotations: Record<string, string> = { tl: '0', tr: '90', br: '180', bl: '270' };
   const positions: Record<string, string> = {
     tl: 'top:0;left:0;', tr: 'top:0;right:0;', bl: 'bottom:0;left:0;', br: 'bottom:0;right:0;'
   };
   return `<div style="position:absolute;${positions[pos]}width:80px;height:80px;overflow:hidden;transform:rotate(${rotations[pos]}deg);opacity:0.25;">
-    <svg width="80" height="80" viewBox="0 0 80 80" fill="none"><path d="M0 0h80v4H4v76H0V0z" fill="${GOLD}"/><path d="M0 0h40v2H2v38H0V0z" fill="${GOLD}" opacity="0.5"/></svg>
+    <svg width="80" height="80" viewBox="0 0 80 80" fill="none"><path d="M0 0h80v4H4v76H0V0z" fill="${accentColor}"/><path d="M0 0h40v2H2v38H0V0z" fill="${accentColor}" opacity="0.5"/></svg>
   </div>`;
 };
 
