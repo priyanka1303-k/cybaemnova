@@ -803,8 +803,8 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
       pushPage();
     }
 
-    // Rule 2: If section is large (>55% of page) and we're not near the top, push to new page to avoid cramped layout
-    if (currentPage.length > 0 && hMM > USABLE_H * PAGE_BREAK_THRESHOLD && cursorY > CONTENT_TOP + 20) {
+    // Rule 2: If section is large (>50% of page) and we're not near the top, push to new page
+    if (currentPage.length > 0 && hMM > USABLE_H * PAGE_BREAK_THRESHOLD && cursorY > CONTENT_TOP + 15) {
       pushPage();
     }
 
@@ -815,11 +815,12 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
       currentPage.push({ canvas, yMM: cursorY, hMM });
       cursorY += hMM + SECTION_GAP;
     } else if (hMM > USABLE_H) {
-      // Oversized section: slice across multiple pages
+      // Oversized section: slice across multiple pages with overlap guard
       if (currentPage.length > 0) pushPage();
 
       let remainingH = hMM;
       let cropTopMM = 0;
+      const SLICE_OVERLAP = 1; // 1mm overlap to prevent hairline gaps
 
       while (remainingH > 0) {
         const sliceH = Math.min(remainingH, USABLE_H);
@@ -828,7 +829,7 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
           yMM: CONTENT_TOP,
           hMM: sliceH,
           cropTop: cropTopMM,
-          cropBottom: cropTopMM + sliceH,
+          cropBottom: Math.min(cropTopMM + sliceH + SLICE_OVERLAP, hMM),
         });
         cropTopMM += sliceH;
         remainingH -= sliceH;
