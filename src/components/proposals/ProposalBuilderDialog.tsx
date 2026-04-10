@@ -6,7 +6,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Loader2, FileText, Sparkles, Eye, Plus, LayoutList, PanelRightClose, PanelRight } from 'lucide-react';
+import { Loader2, FileText, Sparkles, Eye, Plus, LayoutList, PanelRightClose, PanelRight, Palette } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import RichTextEditor from '@/components/proposals/RichTextEditor';
 import ProposalSectionManager, { type ProposalSection } from '@/components/proposals/ProposalSectionManager';
 import ProposalColorTheme, { type ProposalThemeColors, PRESET_THEMES } from '@/components/proposals/ProposalColorTheme';
@@ -303,20 +304,6 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
                 <Label className="text-xs">Branding</Label>
               </div>
             </div>
-            <div className="rounded-lg border bg-background p-3 space-y-3">
-              <div>
-                <Label className="text-xs font-medium">Theme Settings</Label>
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  Pick the proposal colors for both the live preview and generated PDF.
-                </p>
-              </div>
-              <ProposalColorTheme
-                themeKey={themeKey}
-                colors={themeColors}
-                onThemeChange={setThemeKey}
-                onColorChange={setThemeColors}
-              />
-            </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1"><Label className="text-xs">Cover Title</Label><Input value={coverTitle} onChange={e => setCoverTitle(e.target.value)} className="h-8 text-sm" /></div>
               <div className="space-y-1"><Label className="text-xs">Client Name *</Label><Input value={clientName} onChange={e => setClientName(e.target.value)} className="h-8 text-sm" /></div>
@@ -496,6 +483,23 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
             {isFreeform && <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-medium">Freeform</span>}
           </div>
           <div className="flex items-center gap-2">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" size="xs" className="gap-1.5">
+                  <Palette className="h-3.5 w-3.5" />
+                  <div className="w-3 h-3 rounded-sm border border-border/50" style={{ backgroundColor: themeColors.primary }} />
+                  Theme
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-72 p-3" align="end">
+                <ProposalColorTheme
+                  themeKey={themeKey}
+                  colors={themeColors}
+                  onThemeChange={setThemeKey}
+                  onColorChange={setThemeColors}
+                />
+              </PopoverContent>
+            </Popover>
             <Button variant="ghost" size="xs" onClick={() => setShowPreview(!showPreview)} className="gap-1.5">
               {showPreview ? <PanelRightClose className="h-3.5 w-3.5" /> : <PanelRight className="h-3.5 w-3.5" />}
               {showPreview ? 'Hide' : 'Show'} Preview
@@ -534,14 +538,6 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
                   activeSection={activeSection}
                   onSelectSection={setActiveSection}
                 />
-                <div className="mt-3 px-1 pt-3 border-t border-border">
-                  <ProposalColorTheme
-                    themeKey={themeKey}
-                    colors={themeColors}
-                    onThemeChange={setThemeKey}
-                    onColorChange={setThemeColors}
-                  />
-                </div>
               </ScrollArea>
             </div>
           )}
