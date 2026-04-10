@@ -27,6 +27,8 @@ interface ProposalLivePreviewProps {
   billingType?: string;
   paymentFrequency?: string;
   taxRate?: number;
+  primaryColor?: string;
+  accentColor?: string;
 }
 
 const getCurrencySymbol = (currency: string): string => {
