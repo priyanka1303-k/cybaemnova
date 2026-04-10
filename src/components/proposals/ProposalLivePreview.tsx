@@ -94,7 +94,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
           <span className="text-[9px] text-white/40 border border-white/15 rounded-full px-2 py-0.5">{dateStr}</span>
         </div>
         <div className="flex items-center gap-2 mb-3 relative z-10">
-          <div className="h-[2px] w-6" style={{ background: GOLD }} />
+          <div className="h-[2px] w-6" style={{ background: G }} />
           <p className="text-[8px] uppercase tracking-[4px] font-bold" style={{ color: G }}>Business Proposal</p>
         </div>
         <h2 className="text-lg font-extrabold leading-tight text-white mb-3 relative z-10">{title || 'Untitled Proposal'}</h2>
@@ -103,7 +103,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
             Prepared for <strong style={{ color: G }}>{clientCompany || clientName || 'Client'}</strong>
           </p>
         </div>
-        <div className="h-[2px] w-8 my-4 rounded" style={{ background: GOLD }} />
+        <div className="h-[2px] w-8 my-4 rounded" style={{ background: G }} />
         <div className="flex rounded-lg overflow-hidden relative z-10" style={{ border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.03)' }}>
           <div className="flex-1 px-3 py-2" style={{ borderRight: '1px solid rgba(255,255,255,0.1)' }}>
             <p className="text-[7px] uppercase tracking-[2px] text-white/35 mb-0.5">Client</p>
@@ -136,7 +136,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
         <div className="mx-4 mt-4">
           <p className="text-[10px] font-bold mb-2 pb-1 border-b-2 border-gray-200 relative" style={{ color: N }}>
             Resource & Rate Card
-            <span className="absolute bottom-[-2px] left-0 w-8 h-[2px]" style={{ background: GOLD }}></span>
+            <span className="absolute bottom-[-2px] left-0 w-8 h-[2px]" style={{ background: G }}></span>
           </p>
           <table className="w-full text-[9px] border-collapse">
             <thead>
@@ -190,7 +190,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
         <div className="mx-4 mt-4">
           <p className="text-[10px] font-bold mb-2 pb-1 border-b-2 border-gray-200 relative" style={{ color: N }}>
             Pricing Details
-            <span className="absolute bottom-[-2px] left-0 w-8 h-[2px]" style={{ background: GOLD }}></span>
+            <span className="absolute bottom-[-2px] left-0 w-8 h-[2px]" style={{ background: G }}></span>
           </p>
           <table className="w-full text-[9px] border-collapse">
             <thead>
@@ -249,7 +249,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
             <div>
               <p className="text-[10px] font-bold mb-1 pb-1 border-b border-gray-200 relative" style={{ color: N }}>
                 {sectionTitle}
-                <span className="absolute bottom-[-1px] left-0 w-6 h-[2px]" style={{ background: GOLD }}></span>
+                <span className="absolute bottom-[-1px] left-0 w-6 h-[2px]" style={{ background: G }}></span>
               </p>
               <div
                 className="text-[9px] text-gray-600 leading-relaxed prose-headings:text-[10px] prose-headings:font-bold prose-headings:text-gray-800 prose-ul:list-disc prose-ul:pl-4 prose-ol:list-decimal prose-ol:pl-4"
@@ -277,7 +277,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
 
       {/* Closing Page */}
       <div className="mx-4 mb-4 p-4 rounded-lg text-center" style={{ background: `linear-gradient(180deg, ${N}04, ${N}0d)`, border: `1px solid ${N}12` }}>
-        <div className="mx-auto w-8 h-[2px] rounded mb-3" style={{ background: GOLD }} />
+        <div className="mx-auto w-8 h-[2px] rounded mb-3" style={{ background: G }} />
         <p className="text-[8px] uppercase tracking-[3px] text-gray-400 mb-2">Thank You</p>
         <p className="text-[10px] font-semibold" style={{ color: N }}>
           We look forward to working with you.
@@ -295,7 +295,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
 
       {/* Footer */}
       <div className="px-4 py-3 text-center text-[8px] text-gray-400 italic relative" style={{ borderTop: `2px solid ${N}` }}>
-        <div className="absolute top-[-2px] left-4 w-8 h-[2px]" style={{ background: GOLD }} />
+        <div className="absolute top-[-2px] left-4 w-8 h-[2px]" style={{ background: G }} />
         Confidential &amp; Proprietary &bull; © {new Date().getFullYear()} {companyName || 'Your Company'}
       </div>
     </div>
