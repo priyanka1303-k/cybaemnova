@@ -1,15 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { Loader2, FileText, Sparkles, Download, Send, Eye } from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+import { Loader2, FileText, Sparkles, Eye, Plus, LayoutList, PanelRightClose, PanelRight } from 'lucide-react';
 import RichTextEditor from '@/components/proposals/RichTextEditor';
-import { useProposals, useProposalTemplates, CreateProposalData, type ProposalLineItem } from '@/hooks/useProposals';
+import ProposalSectionManager, { type ProposalSection } from '@/components/proposals/ProposalSectionManager';
+import ProposalLivePreview from '@/components/proposals/ProposalLivePreview';
+import { useProposals, useProposalTemplates, type ProposalLineItem } from '@/hooks/useProposals';
 import { HardwareLineItemsEditor, calculateLineItemTotals } from '@/components/proposals/HardwareLineItemsEditor';
 import TMResourceEditor, { type TMResource, calculateTMTotals } from '@/components/proposals/TMResourceEditor';
 import { useAIRouter } from '@/hooks/useAIRouter';
@@ -36,21 +39,31 @@ interface ProposalBuilderDialogProps {
   };
 }
 
+const DEFAULT_SECTIONS: ProposalSection[] = [
+  { id: 'basics', title: 'Client & Basics', key: 'basics', visible: true, removable: false },
+  { id: 'executive_summary', title: 'Executive Summary', key: 'executive_summary', visible: true, removable: false },
+  { id: 'about_company', title: 'About Company', key: 'about_company', visible: true, removable: true },
+  { id: 'scope', title: 'Scope of Services', key: 'scope', visible: true, removable: false },
+  { id: 'deliverables', title: 'Deliverables', key: 'deliverables', visible: true, removable: true },
+  { id: 'timeline', title: 'Timeline', key: 'timeline', visible: true, removable: true },
+  { id: 'pricing', title: 'Pricing / Line Items', key: 'pricing', visible: true, removable: false },
+  { id: 'commercials', title: 'Commercials Summary', key: 'commercials', visible: true, removable: true },
+  { id: 'why_us', title: 'Why Choose Us', key: 'why_us', visible: true, removable: true },
+  { id: 'terms', title: 'Terms & Next Steps', key: 'terms', visible: true, removable: false },
+];
+
 const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
-  open,
-  onOpenChange,
-  leadId,
-  closureId,
-  quotationId,
-  clientId,
-  defaultData,
+  open, onOpenChange, leadId, closureId, quotationId, clientId, defaultData,
 }) => {
   const { createProposal } = useProposals();
   const { templates } = useProposalTemplates();
   const { askGeneral, isLoading: aiLoading } = useAIRouter();
 
-  const [activeTab, setActiveTab] = useState('basics');
-  const [selectedTemplate, setSelectedTemplate] = useState<string>('');
+  const [selectedTemplate, setSelectedTemplate] = useState('');
+  const [showPreview, setShowPreview] = useState(true);
+  const [sectionOrder, setSectionOrder] = useState<ProposalSection[]>(DEFAULT_SECTIONS);
+  const [activeSection, setActiveSection] = useState('basics');
+  const [customSections, setCustomSections] = useState<{ id: string; title: string; content: string }[]>([]);
 
   // Form state
   const [clientName, setClientName] = useState(defaultData?.client_name || '');
@@ -85,7 +98,7 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
   const [engagementNotes, setEngagementNotes] = useState('');
   const [assumptions, setAssumptions] = useState('');
 
-  // Apply template
+  // Template application
   React.useEffect(() => {
     if (selectedTemplate) {
       const template = templates.find(t => t.id === selectedTemplate);
@@ -100,7 +113,6 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
     }
   }, [selectedTemplate, templates, clientName, defaultData?.services, aboutCompany, coverTitle]);
 
-  // Update cover title when client name changes
   React.useEffect(() => {
     if (clientName && !coverTitle.includes(clientName)) {
       setCoverTitle(`Business Proposal for ${clientName}`);
@@ -116,55 +128,99 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
         amount: totalAmount,
         currency,
       };
-
       let prompt = '';
       switch (section) {
         case 'executive_summary':
-          prompt = `Write a professional executive summary for a business proposal to ${clientName} (${clientIndustry} industry). 
-Services offered: ${defaultData?.services?.join(', ') || 'IT Services'}.
-Keep it concise (3-4 paragraphs), professional, and focused on business value.`;
+          prompt = `Write a professional executive summary for a business proposal to ${clientName} (${clientIndustry} industry). Services offered: ${defaultData?.services?.join(', ') || 'IT Services'}. Keep it concise (3-4 paragraphs), professional, and focused on business value.`;
           break;
         case 'scope':
-          prompt = `Create a detailed scope of services section for: ${defaultData?.services?.join(', ') || 'IT Services'}.
-Include typical deliverables and timeline milestones. Format with bullet points.`;
+          prompt = `Create a detailed scope of services section for: ${defaultData?.services?.join(', ') || 'IT Services'}. Include typical deliverables and timeline milestones. Format with bullet points.`;
           break;
         case 'why_us':
-          prompt = `Write a compelling "Why Choose Us" section for Cybaem Nova, an IT services company.
-Highlight expertise, reliability, customer success, and value proposition. Keep it professional and persuasive.`;
+          prompt = `Write a compelling "Why Choose Us" section for Cybaem Nova, an IT services company. Highlight expertise, reliability, customer success, and value proposition.`;
           break;
       }
-
       const result = await askGeneral(prompt, context);
       if (result.success && typeof result.response === 'string') {
         switch (section) {
-          case 'executive_summary':
-            setExecutiveSummary(result.response);
-            break;
-          case 'scope':
-            setScopeOfServices(result.response);
-            break;
-          case 'why_us':
-            setWhyUs(result.response);
-            break;
+          case 'executive_summary': setExecutiveSummary(result.response); break;
+          case 'scope': setScopeOfServices(result.response); break;
+          case 'why_us': setWhyUs(result.response); break;
         }
         toast.success('AI content generated');
       }
-    } catch (error) {
+    } catch {
       toast.error('Failed to generate AI content');
     }
   };
 
-  const handleSubmit = async () => {
-    if (!clientName) {
-      toast.error('Client name is required');
-      return;
-    }
+  // Build ordered sections for preview
+  const previewSections = useMemo(() => {
+    const sectionsMap: Record<string, string> = {};
+    const visible = sectionOrder.filter(s => s.visible);
 
-    // Calculate totals based on proposal type
+    for (const s of visible) {
+      switch (s.key) {
+        case 'executive_summary':
+          if (executiveSummary) sectionsMap['Executive Summary'] = executiveSummary;
+          break;
+        case 'about_company':
+          if (aboutCompany) sectionsMap['About Our Company'] = aboutCompany;
+          break;
+        case 'scope':
+          if (scopeOfServices) sectionsMap['Scope of Services'] = scopeOfServices;
+          break;
+        case 'deliverables':
+          if (deliverables) sectionsMap['Deliverables'] = deliverables;
+          break;
+        case 'timeline':
+          if (timeline) sectionsMap['Timeline'] = timeline;
+          break;
+        case 'commercials':
+          if (commercialsSummary) sectionsMap['Commercials Summary'] = commercialsSummary;
+          break;
+        case 'why_us':
+          if (whyUs) sectionsMap['Why Choose Us'] = whyUs;
+          break;
+        case 'terms':
+          if (termsAndNextSteps) sectionsMap['Terms & Next Steps'] = termsAndNextSteps;
+          break;
+        default: {
+          const custom = customSections.find(c => c.id === s.id);
+          if (custom?.content) sectionsMap[custom.title] = custom.content;
+          break;
+        }
+      }
+    }
+    return sectionsMap;
+  }, [sectionOrder, executiveSummary, aboutCompany, scopeOfServices, deliverables, timeline, commercialsSummary, whyUs, termsAndNextSteps, customSections]);
+
+  const addCustomSection = () => {
+    const id = `custom_${Date.now()}`;
+    const newSection: ProposalSection = {
+      id, title: 'New Section', key: id, visible: true, removable: true,
+    };
+    setSectionOrder(prev => [...prev, newSection]);
+    setCustomSections(prev => [...prev, { id, title: 'New Section', content: '' }]);
+    setActiveSection(id);
+  };
+
+  const handleRemoveSection = (id: string) => {
+    setSectionOrder(prev => prev.filter(s => s.id !== id));
+    setCustomSections(prev => prev.filter(s => s.id !== id));
+    setActiveSection('basics');
+  };
+
+  const handleToggleVisibility = (id: string) => {
+    setSectionOrder(prev => prev.map(s => s.id === id ? { ...s, visible: !s.visible } : s));
+  };
+
+  const handleSubmit = async () => {
+    if (!clientName) { toast.error('Client name is required'); return; }
+
     const isTM = proposalType === 'time_material';
     const hasLineItems = lineItems.length > 0;
     const hasTMResources = tmResources.length > 0;
-
     let finalAmount = parseFloat(totalAmount) || 0;
     let calcSubtotal = 0;
     let calcTaxAmount = 0;
@@ -182,34 +238,17 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
     }
 
     await createProposal.mutateAsync({
-      lead_id: leadId,
-      closure_id: closureId,
-      quotation_id: quotationId,
-      client_id: clientId,
-      client_name: clientName,
-      client_industry: clientIndustry,
-      client_country: clientCountry,
-      contact_person: contactPerson,
-      contact_email: contactEmail,
-      cover_title: coverTitle,
-      executive_summary: executiveSummary,
-      about_company: aboutCompany,
-      scope_of_services: scopeOfServices,
-      deliverables,
-      timeline,
-      commercials_summary: commercialsSummary,
-      why_us: whyUs,
-      terms_and_next_steps: termsAndNextSteps,
-      total_amount: finalAmount,
-      currency,
-      valid_till: validTill || undefined,
-      use_company_branding: useCompanyBranding,
+      lead_id: leadId, closure_id: closureId, quotation_id: quotationId, client_id: clientId,
+      client_name: clientName, client_industry: clientIndustry, client_country: clientCountry,
+      contact_person: contactPerson, contact_email: contactEmail, cover_title: coverTitle,
+      executive_summary: executiveSummary, about_company: aboutCompany,
+      scope_of_services: scopeOfServices, deliverables, timeline,
+      commercials_summary: commercialsSummary, why_us: whyUs,
+      terms_and_next_steps: termsAndNextSteps, total_amount: finalAmount,
+      currency, valid_till: validTill || undefined, use_company_branding: useCompanyBranding,
       line_items: hasLineItems && !isTM ? lineItems : undefined,
-      subtotal: calcSubtotal,
-      tax_mode: taxMode,
-      tax_rate: taxRate,
-      tax_amount: calcTaxAmount,
-      discount_amount: discountAmount || undefined,
+      subtotal: calcSubtotal, tax_mode: taxMode, tax_rate: taxRate,
+      tax_amount: calcTaxAmount, discount_amount: discountAmount || undefined,
       delivery_timeline: deliveryTimeline || undefined,
       warranty_details: warrantyDetails || undefined,
       installation_scope: installationScope || undefined,
@@ -220,395 +259,275 @@ Highlight expertise, reliability, customer success, and value proposition. Keep 
       assumptions: isTM ? assumptions : undefined,
       tm_resources: isTM && hasTMResources ? tmResources : undefined,
     });
-
     onOpenChange(false);
+  };
+
+  const renderSectionEditor = () => {
+    const section = sectionOrder.find(s => s.id === activeSection);
+    if (!section) return null;
+
+    switch (section.key) {
+      case 'basics':
+        return (
+          <div className="space-y-4">
+            <div className="flex gap-2 mb-4">
+              <Button type="button" variant={proposalType === 'fixed_price' ? 'default' : 'outline'} size="sm" onClick={() => setProposalType('fixed_price')} className="flex-1">Fixed Price</Button>
+              <Button type="button" variant={proposalType === 'time_material' ? 'default' : 'outline'} size="sm" onClick={() => { setProposalType('time_material'); if (!coverTitle.includes('Time & Material')) setCoverTitle(`Time & Material Proposal for ${clientName || ''}`); }} className="flex-1">Time & Material</Button>
+            </div>
+            <div className="flex items-center gap-4 p-3 bg-muted rounded-lg">
+              <div className="flex-1 space-y-1">
+                <Label className="text-xs">Template</Label>
+                <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
+                  <SelectTrigger className="h-8"><SelectValue placeholder="Select template..." /></SelectTrigger>
+                  <SelectContent>{templates.map(t => <SelectItem key={t.id} value={t.id}>{t.template_name} {t.is_default && '(Default)'}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch checked={useCompanyBranding} onCheckedChange={setUseCompanyBranding} />
+                <Label className="text-xs">Branding</Label>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1"><Label className="text-xs">Cover Title</Label><Input value={coverTitle} onChange={e => setCoverTitle(e.target.value)} className="h-8 text-sm" /></div>
+              <div className="space-y-1"><Label className="text-xs">Client Name *</Label><Input value={clientName} onChange={e => setClientName(e.target.value)} className="h-8 text-sm" /></div>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <div className="space-y-1"><Label className="text-xs">Industry</Label><Input value={clientIndustry} onChange={e => setClientIndustry(e.target.value)} className="h-8 text-sm" /></div>
+              <div className="space-y-1"><Label className="text-xs">Country</Label><Input value={clientCountry} onChange={e => setClientCountry(e.target.value)} className="h-8 text-sm" /></div>
+              <div className="space-y-1"><Label className="text-xs">Valid Till</Label><Input type="date" value={validTill} onChange={e => setValidTill(e.target.value)} className="h-8 text-sm" /></div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1"><Label className="text-xs">Contact Person</Label><Input value={contactPerson} onChange={e => setContactPerson(e.target.value)} className="h-8 text-sm" /></div>
+              <div className="space-y-1"><Label className="text-xs">Contact Email</Label><Input type="email" value={contactEmail} onChange={e => setContactEmail(e.target.value)} className="h-8 text-sm" /></div>
+            </div>
+          </div>
+        );
+      case 'executive_summary':
+        return (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label className="text-xs font-medium">Executive Summary</Label>
+              <Button type="button" variant="outline" size="xs" onClick={() => generateAIContent('executive_summary')} disabled={aiLoading}>
+                {aiLoading ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Sparkles className="w-3 h-3 mr-1" />} AI Generate
+              </Button>
+            </div>
+            <RichTextEditor content={executiveSummary} onChange={setExecutiveSummary} placeholder="Brief overview of the proposal..." minHeight="180px" />
+          </div>
+        );
+      case 'about_company':
+        return (
+          <div className="space-y-2">
+            <Label className="text-xs font-medium">About Company</Label>
+            <RichTextEditor content={aboutCompany} onChange={setAboutCompany} placeholder="Company overview, expertise..." minHeight="180px" />
+          </div>
+        );
+      case 'scope':
+        return (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label className="text-xs font-medium">Scope of Services</Label>
+              <Button type="button" variant="outline" size="xs" onClick={() => generateAIContent('scope')} disabled={aiLoading}>
+                {aiLoading ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Sparkles className="w-3 h-3 mr-1" />} AI Generate
+              </Button>
+            </div>
+            <RichTextEditor content={scopeOfServices} onChange={setScopeOfServices} placeholder="Detailed services included..." minHeight="180px" />
+          </div>
+        );
+      case 'deliverables':
+        return (
+          <div className="space-y-2">
+            <Label className="text-xs font-medium">Deliverables</Label>
+            <RichTextEditor content={deliverables} onChange={setDeliverables} placeholder="List of deliverables and milestones..." minHeight="180px" />
+          </div>
+        );
+      case 'timeline':
+        return (
+          <div className="space-y-2">
+            <Label className="text-xs font-medium">Timeline</Label>
+            <RichTextEditor content={timeline} onChange={setTimeline} placeholder="Project timeline and phases..." minHeight="180px" />
+          </div>
+        );
+      case 'pricing':
+        return proposalType === 'time_material' ? (
+          <TMResourceEditor
+            resources={tmResources} onResourcesChange={setTmResources}
+            billingType={billingType} onBillingTypeChange={setBillingType}
+            paymentFrequency={paymentFrequency} onPaymentFrequencyChange={setPaymentFrequency}
+            engagementNotes={engagementNotes} onEngagementNotesChange={setEngagementNotes}
+            assumptions={assumptions} onAssumptionsChange={setAssumptions}
+            currency={currency} discountAmount={discountAmount} onDiscountAmountChange={setDiscountAmount}
+            taxRate={taxRate} onTaxRateChange={setTaxRate}
+          />
+        ) : (
+          <div className="space-y-4">
+            <HardwareLineItemsEditor
+              lineItems={lineItems} onLineItemsChange={setLineItems}
+              taxMode={taxMode} onTaxModeChange={setTaxMode}
+              taxRate={taxRate} onTaxRateChange={setTaxRate}
+              discountAmount={discountAmount} onDiscountAmountChange={setDiscountAmount}
+              currency={currency}
+              deliveryTimeline={deliveryTimeline} onDeliveryTimelineChange={setDeliveryTimeline}
+              warrantyDetails={warrantyDetails} onWarrantyDetailsChange={setWarrantyDetails}
+              installationScope={installationScope} onInstallationScopeChange={setInstallationScope}
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Total Amount</Label>
+                <Input type="number" value={totalAmount} onChange={e => setTotalAmount(e.target.value)} className="h-8 text-sm" />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Currency</Label>
+                <Select value={currency} onValueChange={setCurrency}>
+                  <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                  <SelectContent>{CURRENCY_OPTIONS.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+        );
+      case 'commercials':
+        return (
+          <div className="space-y-2">
+            <Label className="text-xs font-medium">Commercials Summary</Label>
+            <RichTextEditor content={commercialsSummary} onChange={setCommercialsSummary} placeholder="Payment terms, milestones..." minHeight="180px" />
+          </div>
+        );
+      case 'why_us':
+        return (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label className="text-xs font-medium">Why Choose Us</Label>
+              <Button type="button" variant="outline" size="xs" onClick={() => generateAIContent('why_us')} disabled={aiLoading}>
+                {aiLoading ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Sparkles className="w-3 h-3 mr-1" />} AI Generate
+              </Button>
+            </div>
+            <RichTextEditor content={whyUs} onChange={setWhyUs} placeholder="Differentiators, value proposition..." minHeight="180px" />
+          </div>
+        );
+      case 'terms':
+        return (
+          <div className="space-y-2">
+            <Label className="text-xs font-medium">Terms & Next Steps</Label>
+            <RichTextEditor content={termsAndNextSteps} onChange={setTermsAndNextSteps} placeholder="Acceptance terms, next steps..." minHeight="180px" />
+          </div>
+        );
+      default: {
+        const custom = customSections.find(c => c.id === section.id);
+        if (!custom) return null;
+        return (
+          <div className="space-y-2">
+            <div className="space-y-1">
+              <Label className="text-xs">Section Title</Label>
+              <Input
+                value={custom.title}
+                onChange={e => {
+                  const newTitle = e.target.value;
+                  setCustomSections(prev => prev.map(c => c.id === custom.id ? { ...c, title: newTitle } : c));
+                  setSectionOrder(prev => prev.map(s => s.id === custom.id ? { ...s, title: newTitle } : s));
+                }}
+                className="h-8 text-sm"
+              />
+            </div>
+            <RichTextEditor
+              content={custom.content}
+              onChange={val => setCustomSections(prev => prev.map(c => c.id === custom.id ? { ...c, content: val } : c))}
+              placeholder="Section content..."
+              minHeight="180px"
+            />
+          </div>
+        );
+      }
+    }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <FileText className="w-5 h-5" />
-            Create Sales Proposal
-          </DialogTitle>
-        </DialogHeader>
-
-        <div className="space-y-4">
-          {/* Proposal Type & Template Selection */}
-          <div className="space-y-3">
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant={proposalType === 'fixed_price' ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setProposalType('fixed_price')}
-                className="flex-1"
-              >
-                Fixed Price Proposal
-              </Button>
-              <Button
-                type="button"
-                variant={proposalType === 'time_material' ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => {
-                  setProposalType('time_material');
-                  if (!coverTitle.includes('Time & Material')) {
-                    setCoverTitle(`Time & Material Proposal for ${clientName || ''}`);
-                  }
-                }}
-                className="flex-1"
-              >
-                Time & Material (T&M)
-              </Button>
-            </div>
-            <div className="flex items-center gap-4 p-4 bg-muted rounded-lg">
-              <div className="flex-1 space-y-1">
-                <Label>Start from Template</Label>
-                <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a template..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {templates.map((t) => (
-                      <SelectItem key={t.id} value={t.id}>
-                        {t.template_name} {t.is_default && '(Default)'}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex items-center gap-2">
-                <Switch
-                  checked={useCompanyBranding}
-                  onCheckedChange={setUseCompanyBranding}
-                />
-                <Label className="text-sm">Use Company Branding</Label>
-              </div>
-            </div>
+      <DialogContent className="max-w-[95vw] w-[95vw] max-h-[92vh] h-[92vh] p-0 overflow-hidden flex flex-col">
+        {/* Header */}
+        <div className="flex items-center justify-between px-4 py-2.5 border-b bg-muted/30 shrink-0">
+          <div className="flex items-center gap-2">
+            <FileText className="w-4 h-4 text-primary" />
+            <span className="text-sm font-semibold">Proposal Builder</span>
+            <span className="text-xs text-muted-foreground">— {coverTitle || 'Untitled'}</span>
           </div>
-
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-6">
-              <TabsTrigger value="basics">Basics</TabsTrigger>
-              <TabsTrigger value="content">Content</TabsTrigger>
-              <TabsTrigger value="scope">Scope</TabsTrigger>
-              {proposalType === 'time_material' ? (
-                <TabsTrigger value="resources">Resources & Rates</TabsTrigger>
-              ) : (
-                <TabsTrigger value="hardware">Hardware Items</TabsTrigger>
-              )}
-              <TabsTrigger value="commercials">Commercials</TabsTrigger>
-              <TabsTrigger value="terms">Terms</TabsTrigger>
-            </TabsList>
-
-            {/* Basics Tab */}
-            <TabsContent value="basics" className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Cover Title</Label>
-                  <Input
-                    value={coverTitle}
-                    onChange={(e) => setCoverTitle(e.target.value)}
-                    placeholder="Proposal title"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Client Name *</Label>
-                  <Input
-                    value={clientName}
-                    onChange={(e) => setClientName(e.target.value)}
-                    placeholder="Client or company name"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <Label>Industry</Label>
-                  <Input
-                    value={clientIndustry}
-                    onChange={(e) => setClientIndustry(e.target.value)}
-                    placeholder="e.g., Healthcare, Finance"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Country</Label>
-                  <Input
-                    value={clientCountry}
-                    onChange={(e) => setClientCountry(e.target.value)}
-                    placeholder="Country"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Valid Till</Label>
-                  <Input
-                    type="date"
-                    value={validTill}
-                    onChange={(e) => setValidTill(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Contact Person</Label>
-                  <Input
-                    value={contactPerson}
-                    onChange={(e) => setContactPerson(e.target.value)}
-                    placeholder="Contact name"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Contact Email</Label>
-                  <Input
-                    type="email"
-                    value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
-                    placeholder="Email address"
-                  />
-                </div>
-              </div>
-            </TabsContent>
-
-            {/* Content Tab */}
-            <TabsContent value="content" className="space-y-4">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label>Executive Summary</Label>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => generateAIContent('executive_summary')}
-                    disabled={aiLoading}
-                  >
-                    {aiLoading ? (
-                      <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-                    ) : (
-                      <Sparkles className="w-4 h-4 mr-1" />
-                    )}
-                    AI Generate
-                  </Button>
-                </div>
-                <Textarea
-                  value={executiveSummary}
-                  onChange={(e) => setExecutiveSummary(e.target.value)}
-                  placeholder="Brief overview of the proposal and value proposition..."
-                  rows={5}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label>About Cybaem Nova</Label>
-                <Textarea
-                  value={aboutCompany}
-                  onChange={(e) => setAboutCompany(e.target.value)}
-                  placeholder="Company overview, expertise, and credentials..."
-                  rows={4}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label>Why Choose Us</Label>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => generateAIContent('why_us')}
-                    disabled={aiLoading}
-                  >
-                    {aiLoading ? (
-                      <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-                    ) : (
-                      <Sparkles className="w-4 h-4 mr-1" />
-                    )}
-                    AI Generate
-                  </Button>
-                </div>
-                <Textarea
-                  value={whyUs}
-                  onChange={(e) => setWhyUs(e.target.value)}
-                  placeholder="Differentiators, case highlights, value proposition..."
-                  rows={4}
-                />
-              </div>
-            </TabsContent>
-
-            {/* Scope Tab */}
-            <TabsContent value="scope" className="space-y-4">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label>Scope of Services</Label>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => generateAIContent('scope')}
-                    disabled={aiLoading}
-                  >
-                    {aiLoading ? (
-                      <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-                    ) : (
-                      <Sparkles className="w-4 h-4 mr-1" />
-                    )}
-                    AI Generate
-                  </Button>
-                </div>
-                <Textarea
-                  value={scopeOfServices}
-                  onChange={(e) => setScopeOfServices(e.target.value)}
-                  placeholder="Detailed services included in this proposal..."
-                  rows={6}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label>Deliverables</Label>
-                <Textarea
-                  value={deliverables}
-                  onChange={(e) => setDeliverables(e.target.value)}
-                  placeholder="List of deliverables and milestones..."
-                  rows={4}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label>Timeline</Label>
-                <Textarea
-                  value={timeline}
-                  onChange={(e) => setTimeline(e.target.value)}
-                  placeholder="Project timeline and phases..."
-                  rows={3}
-                />
-              </div>
-            </TabsContent>
-
-            {/* Hardware Items Tab */}
-            <TabsContent value="hardware" className="space-y-4">
-              <HardwareLineItemsEditor
-                lineItems={lineItems}
-                onLineItemsChange={setLineItems}
-                taxMode={taxMode}
-                onTaxModeChange={setTaxMode}
-                taxRate={taxRate}
-                onTaxRateChange={setTaxRate}
-                discountAmount={discountAmount}
-                onDiscountAmountChange={setDiscountAmount}
-                currency={currency}
-                deliveryTimeline={deliveryTimeline}
-                onDeliveryTimelineChange={setDeliveryTimeline}
-                warrantyDetails={warrantyDetails}
-                onWarrantyDetailsChange={setWarrantyDetails}
-                installationScope={installationScope}
-                onInstallationScopeChange={setInstallationScope}
-              />
-            </TabsContent>
-
-            {/* T&M Resources Tab */}
-            <TabsContent value="resources" className="space-y-4">
-              <TMResourceEditor
-                resources={tmResources}
-                onResourcesChange={setTmResources}
-                billingType={billingType}
-                onBillingTypeChange={setBillingType}
-                paymentFrequency={paymentFrequency}
-                onPaymentFrequencyChange={setPaymentFrequency}
-                engagementNotes={engagementNotes}
-                onEngagementNotesChange={setEngagementNotes}
-                assumptions={assumptions}
-                onAssumptionsChange={setAssumptions}
-                currency={currency}
-                discountAmount={discountAmount}
-                onDiscountAmountChange={setDiscountAmount}
-                taxRate={taxRate}
-                onTaxRateChange={setTaxRate}
-              />
-            </TabsContent>
-
-            <TabsContent value="commercials" className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Total Amount</Label>
-                  <Input
-                    type="number"
-                    value={totalAmount}
-                    onChange={(e) => setTotalAmount(e.target.value)}
-                    placeholder="0"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Currency</Label>
-                  <Select value={currency} onValueChange={setCurrency}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {CURRENCY_OPTIONS.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div className="p-4 bg-primary/10 rounded-lg">
-                <p className="text-lg font-semibold">
-                  Total: {formatCurrency(parseFloat(totalAmount) || 0)}
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label>Commercials Summary</Label>
-                <RichTextEditor
-                  content={commercialsSummary}
-                  onChange={setCommercialsSummary}
-                  placeholder="Payment terms, milestones, additional notes..."
-                  minHeight="100px"
-                />
-              </div>
-            </TabsContent>
-
-            {/* Terms Tab */}
-            <TabsContent value="terms" className="space-y-4">
-              <div className="space-y-2">
-                <Label>Terms & Next Steps</Label>
-                <RichTextEditor
-                  content={termsAndNextSteps}
-                  onChange={setTermsAndNextSteps}
-                  placeholder="Acceptance terms, next steps, contact details..."
-                  minHeight="150px"
-                />
-              </div>
-            </TabsContent>
-          </Tabs>
-
-          {/* Actions */}
-          <div className="flex justify-between items-center pt-4 border-t">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="xs" onClick={() => setShowPreview(!showPreview)} className="gap-1.5">
+              {showPreview ? <PanelRightClose className="h-3.5 w-3.5" /> : <PanelRight className="h-3.5 w-3.5" />}
+              {showPreview ? 'Hide' : 'Show'} Preview
             </Button>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={handleSubmit}
-                disabled={createProposal.isPending || !clientName}
-              >
-                <Eye className="w-4 h-4 mr-2" />
-                Save as Draft
-              </Button>
-              <Button
-                onClick={handleSubmit}
-                disabled={createProposal.isPending || !clientName}
-              >
-                {createProposal.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                Create Proposal
-              </Button>
-            </div>
+            <Button variant="outline" size="sm" onClick={handleSubmit} disabled={createProposal.isPending || !clientName}>
+              <Eye className="w-3.5 h-3.5 mr-1.5" /> Save Draft
+            </Button>
+            <Button size="sm" onClick={handleSubmit} disabled={createProposal.isPending || !clientName}>
+              {createProposal.isPending && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}
+              Create Proposal
+            </Button>
           </div>
+        </div>
+
+        {/* Main layout: Section Nav | Editor | Live Preview */}
+        <div className="flex flex-1 overflow-hidden">
+          {/* Left: Section Navigator */}
+          <div className="w-[200px] shrink-0 border-r bg-muted/20 flex flex-col overflow-hidden">
+            <div className="px-3 py-2 border-b">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                  <LayoutList className="h-3 w-3" /> Sections
+                </span>
+                <Button variant="ghost" size="xs" onClick={addCustomSection} className="h-5 w-5 p-0">
+                  <Plus className="h-3 w-3" />
+                </Button>
+              </div>
+            </div>
+            <ScrollArea className="flex-1 px-2 py-1">
+              <ProposalSectionManager
+                sections={sectionOrder}
+                onReorder={setSectionOrder}
+                onToggleVisibility={handleToggleVisibility}
+                onRemove={handleRemoveSection}
+                activeSection={activeSection}
+                onSelectSection={setActiveSection}
+              />
+            </ScrollArea>
+          </div>
+
+          {/* Center: Editor */}
+          <div className="flex-1 overflow-hidden flex flex-col min-w-0">
+            <ScrollArea className="flex-1 p-4">
+              {renderSectionEditor()}
+            </ScrollArea>
+          </div>
+
+          {/* Right: Live Preview */}
+          {showPreview && (
+            <div className="w-[360px] shrink-0 border-l bg-muted/10 flex flex-col overflow-hidden">
+              <div className="px-3 py-2 border-b">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Live Preview</span>
+              </div>
+              <ScrollArea className="flex-1">
+                <div className="p-2 transform scale-[0.48] origin-top-left" style={{ width: '740px' }}>
+                  <ProposalLivePreview
+                    title={coverTitle}
+                    clientName={contactPerson || clientName}
+                    clientCompany={clientName}
+                    clientEmail={contactEmail}
+                    clientPhone=""
+                    clientAddress=""
+                    sections={previewSections}
+                    currency={currency}
+                    amount={parseFloat(totalAmount) || 0}
+                    lineItems={lineItems}
+                    discountAmount={discountAmount}
+                    companyName="Cybaem Tech"
+                    proposalType={proposalType}
+                    tmResources={tmResources}
+                    billingType={billingType}
+                    taxRate={taxRate}
+                  />
+                </div>
+              </ScrollArea>
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>
