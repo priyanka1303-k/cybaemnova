@@ -832,9 +832,16 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
     document.body.removeChild(footerFrame);
   }
 
-  // ── 6. Render each content page ──
+  // ── 6. Render each content page with optional watermark ──
+  const watermarkText = config.showWatermark ? (config.watermarkText || 'DRAFT') : '';
+
   for (let p = 0; p < pages.length; p++) {
     pdf.addPage();
+
+    // Add watermark if enabled
+    if (watermarkText) {
+      try { addWatermark(pdf, watermarkText); } catch { /* watermark is non-critical */ }
+    }
 
     if (headerCanvas) {
       const hdrHMM = pxToMm(headerCanvas.height);
