@@ -60,7 +60,10 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
   title, clientName, clientCompany, clientEmail, clientPhone, clientAddress: _clientAddress,
   sections, currency, amount, lineItems, discountAmount, companyName, companyLogo, companyWebsite,
   proposalType = 'fixed_price', tmResources = [], billingType: _billingType = 'hourly', taxRate = 18,
+  primaryColor, accentColor,
 }) => {
+  const N = primaryColor || NAVY;
+  const G = accentColor || GOLD;
   const calc = useMemo(() => calculateProposalLineItemTotals(lineItems, discountAmount), [lineItems, discountAmount]);
   const tmCalc = useMemo(() => calculateTMTotals(tmResources, discountAmount, taxRate), [tmResources, discountAmount, taxRate]);
   const isTM = proposalType === 'time_material';
