@@ -688,6 +688,27 @@ const captureElement = async (el: HTMLElement, width: number, scale = 2): Promis
   });
 };
 
+/* ─── Add watermark to a PDF page ─── */
+const addWatermark = (pdf: jsPDF, text: string) => {
+  pdf.saveGraphicsState();
+  pdf.setGState(new (pdf as any).GState({ opacity: 0.06 }));
+  pdf.setFontSize(54);
+  pdf.setTextColor(150, 150, 150);
+  const centerX = A4_W / 2;
+  const centerY = A4_H / 2;
+  // Rotate text diagonally
+  const angle = -35;
+  const rad = (angle * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  (pdf as any).internal.write(
+    `q ${cos.toFixed(4)} ${sin.toFixed(4)} ${(-sin).toFixed(4)} ${cos.toFixed(4)} ${(centerX * 2.835).toFixed(2)} ${((A4_H - centerY) * 2.835).toFixed(2)} cm`
+  );
+  pdf.text(text, 0, 0, { align: 'center', baseline: 'middle' });
+  (pdf as any).internal.write('Q');
+  pdf.restoreGraphicsState();
+};
+
 /* ─── Multi-page PDF engine with repeating header/footer ─── */
 const generatePdfFromSections = async (config: ProposalPdfConfig, download: boolean): Promise<void> => {
   const scale = 1.5;
