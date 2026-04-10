@@ -598,6 +598,7 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
                       companyName="Cybaem Tech"
                       primaryColor={themeColors.primary}
                       accentColor={themeColors.accent}
+                      coverBg={themeColors.coverBg}
                     />
                   ) : (
                     <ProposalLivePreview
