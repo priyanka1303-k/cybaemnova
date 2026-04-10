@@ -242,16 +242,20 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
       calcTaxAmount = calc.taxAmount;
     }
 
-    await createProposal.mutateAsync({
+    const submitData: any = {
       lead_id: leadId, closure_id: closureId, quotation_id: quotationId, client_id: clientId,
       client_name: clientName, client_industry: clientIndustry, client_country: clientCountry,
       contact_person: contactPerson, contact_email: contactEmail, cover_title: coverTitle,
-      executive_summary: executiveSummary, about_company: aboutCompany,
-      scope_of_services: scopeOfServices, deliverables, timeline,
-      commercials_summary: commercialsSummary, why_us: whyUs,
-      terms_and_next_steps: termsAndNextSteps, total_amount: finalAmount,
+      executive_summary: isFreeform ? undefined : executiveSummary,
+      about_company: isFreeform ? undefined : aboutCompany,
+      scope_of_services: isFreeform ? freeformContent : scopeOfServices,
+      deliverables: isFreeform ? undefined : deliverables, timeline: isFreeform ? undefined : timeline,
+      commercials_summary: isFreeform ? undefined : commercialsSummary,
+      why_us: isFreeform ? undefined : whyUs,
+      terms_and_next_steps: isFreeform ? undefined : termsAndNextSteps,
+      total_amount: finalAmount,
       currency, valid_till: validTill || undefined, use_company_branding: useCompanyBranding,
-      line_items: hasLineItems && !isTM ? lineItems : undefined,
+      line_items: hasLineItems && !isTM && !isFreeform ? lineItems : undefined,
       subtotal: calcSubtotal, tax_mode: taxMode, tax_rate: taxRate,
       tax_amount: calcTaxAmount, discount_amount: discountAmount || undefined,
       delivery_timeline: deliveryTimeline || undefined,
@@ -263,7 +267,8 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
       engagement_notes: isTM ? engagementNotes : undefined,
       assumptions: isTM ? assumptions : undefined,
       tm_resources: isTM && hasTMResources ? tmResources : undefined,
-    });
+    };
+    await createProposal.mutateAsync(submitData);
     onOpenChange(false);
   };
 
