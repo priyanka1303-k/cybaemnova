@@ -238,9 +238,9 @@ body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:794p
 };
 
 /* ─── Content sections CSS (shared) ─── */
-const contentStyles = () => `
+const contentStyles = (primaryColor = NAVY, accentColor = GOLD) => `
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
-:root{--navy:${NAVY};--gold:${GOLD};--text-primary:#1a1a2e;--text-secondary:#4b5563;--text-muted:#9ca3af;--border:#e5e7eb;--border-light:#f3f4f6;--bg-card:${LIGHT_BG};--bg-white:#fff;--radius:10px;}
+:root{--navy:${primaryColor};--gold:${accentColor};--text-primary:#1a1a2e;--text-secondary:#4b5563;--text-muted:#9ca3af;--border:#e5e7eb;--border-light:#f3f4f6;--bg-card:${LIGHT_BG};--bg-white:#fff;--radius:10px;}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;color:var(--text-primary);line-height:1.65;font-size:12px;background:#fff;width:680px;}
 
