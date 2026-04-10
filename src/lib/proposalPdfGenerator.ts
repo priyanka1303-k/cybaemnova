@@ -168,48 +168,63 @@ const cornerSvg = (pos: 'tl' | 'tr' | 'bl' | 'br', accentColor = GOLD) => {
 const buildCoverHtml = (config: ProposalPdfConfig): string => {
   const dateStr = format(new Date(config.createdAt), 'dd MMMM yyyy');
   const websiteUrl = config.companyWebsite || 'www.cybaemtech.com';
-  const { gold: G, coverBg: CB } = resolveColors(config);
-  const darkBg1 = adjustBrightness(CB, -15);
-  const darkBg2 = adjustBrightness(CB, -25);
+  const { navy: N, gold: G, coverBg: CB } = resolveColors(config);
+  const isWhite = isWhiteBg(CB);
+  const darkBg1 = isWhite ? '#FFFFFF' : adjustBrightness(CB, -15);
+  const darkBg2 = isWhite ? '#FFFFFF' : adjustBrightness(CB, -25);
+
+  // Dynamic colors based on white vs dark cover
+  const textPrimary = isWhite ? '#1a1a1a' : '#ffffff';
+  const textSecondary = isWhite ? '#6b7280' : 'rgba(255,255,255,0.7)';
+  const textMuted = isWhite ? '#9ca3af' : 'rgba(255,255,255,0.4)';
+  const textMutedLight = isWhite ? '#9ca3af' : 'rgba(255,255,255,0.5)';
+  const borderColor = isWhite ? '#e5e7eb' : 'rgba(255,255,255,0.15)';
+  const metaBorder = isWhite ? '#e5e7eb' : 'rgba(255,255,255,0.12)';
+  const metaBg = isWhite ? '#f9fafb' : 'rgba(255,255,255,0.04)';
+  const metaInnerBorder = isWhite ? '#e5e7eb' : 'rgba(255,255,255,0.1)';
+  const footerBorder = isWhite ? '#e5e7eb' : 'rgba(255,255,255,0.08)';
+  const footerStrong = isWhite ? '#374151' : 'rgba(255,255,255,0.7)';
+  const logoFilter = isWhite ? 'none' : 'brightness(0) invert(1)';
+  const accentBadge = isWhite ? N : G;
+  const coverBgGradient = isWhite ? '#FFFFFF' : `linear-gradient(160deg, ${CB} 0%, ${darkBg1} 40%, ${darkBg2} 100%)`;
+  const accentBarColor = isWhite ? N : G;
 
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:794px;height:1123px;overflow:hidden;background:#fff;}
-.cover{width:794px;height:1123px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:linear-gradient(160deg, ${CB} 0%, ${darkBg1} 40%, ${darkBg2} 100%);}
-.cover-accent-bar{height:5px;background:linear-gradient(90deg,${G},${G}cc 60%,${G}40);flex-shrink:0;}
+.cover{width:794px;height:1123px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:${coverBgGradient};}
+.cover-accent-bar{height:5px;background:linear-gradient(90deg,${accentBarColor},${accentBarColor}cc 60%,${accentBarColor}40);flex-shrink:0;}
 .cover-header{padding:48px 56px 0;display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2;}
-.cover-logo img{max-height:48px;max-width:200px;object-fit:contain;filter:brightness(0) invert(1);}
-.cover-logo-text{font-size:26px;font-weight:800;color:#fff;letter-spacing:-0.5px;}
-.cover-date{font-size:10px;color:rgba(255,255,255,0.5);letter-spacing:1px;padding:6px 16px;border:1px solid rgba(255,255,255,0.15);border-radius:20px;}
+.cover-logo img{max-height:48px;max-width:200px;object-fit:contain;filter:${logoFilter};}
+.cover-logo-text{font-size:26px;font-weight:800;color:${isWhite ? N : '#fff'};letter-spacing:-0.5px;}
+.cover-date{font-size:10px;color:${textMutedLight};letter-spacing:1px;padding:6px 16px;border:1px solid ${borderColor};border-radius:20px;}
 .cover-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 56px;position:relative;z-index:2;}
-.cover-badge{display:inline-flex;align-items:center;gap:8px;font-size:9px;text-transform:uppercase;letter-spacing:5px;color:${G};font-weight:700;margin-bottom:32px;width:fit-content;}
-.cover-badge::before{content:'';display:block;width:40px;height:2px;background:${G};}
-.cover-title{font-size:42px;font-weight:900;color:#ffffff;line-height:1.1;margin-bottom:24px;max-width:520px;letter-spacing:-1.5px;}
-.cover-client{font-size:16px;color:rgba(255,255,255,0.7);margin-bottom:12px;font-weight:400;}
-.cover-client strong{color:${G};font-weight:700;}
-.cover-company-label{font-size:11px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;}
-.cover-divider{width:60px;height:3px;background:${G};border-radius:2px;margin:40px 0;}
-.cover-meta-grid{display:flex;gap:0;border:1px solid rgba(255,255,255,0.12);border-radius:12px;overflow:hidden;background:rgba(255,255,255,0.04);backdrop-filter:blur(10px);}
-.cover-meta-item{padding:20px 28px;border-right:1px solid rgba(255,255,255,0.1);flex:1;}
+.cover-badge{display:inline-flex;align-items:center;gap:8px;font-size:9px;text-transform:uppercase;letter-spacing:5px;color:${accentBadge};font-weight:700;margin-bottom:32px;width:fit-content;}
+.cover-badge::before{content:'';display:block;width:40px;height:2px;background:${accentBadge};}
+.cover-title{font-size:42px;font-weight:900;color:${textPrimary};line-height:1.1;margin-bottom:24px;max-width:520px;letter-spacing:-1.5px;}
+.cover-client{font-size:16px;color:${textSecondary};margin-bottom:12px;font-weight:400;}
+.cover-client strong{color:${isWhite ? N : G};font-weight:700;}
+.cover-company-label{font-size:11px;color:${textMuted};text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;}
+.cover-divider{width:60px;height:3px;background:${isWhite ? N : G};border-radius:2px;margin:40px 0;}
+.cover-meta-grid{display:flex;gap:0;border:1px solid ${metaBorder};border-radius:12px;overflow:hidden;background:${metaBg};}
+.cover-meta-item{padding:20px 28px;border-right:1px solid ${metaInnerBorder};flex:1;}
 .cover-meta-item:last-child{border-right:none;}
-.cover-meta-label{font-size:8px;text-transform:uppercase;letter-spacing:3px;color:rgba(255,255,255,0.4);font-weight:600;margin-bottom:8px;}
-.cover-meta-value{font-size:14px;font-weight:700;color:#fff;word-wrap:break-word;overflow-wrap:break-word;}
-.cover-meta-value.amount{color:${G};font-size:16px;}
-.cover-footer{padding:36px 56px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;border-top:1px solid rgba(255,255,255,0.08);}
-.cover-footer-info{font-size:9px;color:rgba(255,255,255,0.4);line-height:2;}
-.cover-footer-info strong{color:rgba(255,255,255,0.7);}
-.cover-footer-right{font-size:7px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.3);}
-.cover-glow{position:absolute;top:20%;right:-80px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,${G}08 0%,transparent 70%);pointer-events:none;}
+.cover-meta-label{font-size:8px;text-transform:uppercase;letter-spacing:3px;color:${textMuted};font-weight:600;margin-bottom:8px;}
+.cover-meta-value{font-size:14px;font-weight:700;color:${textPrimary};word-wrap:break-word;overflow-wrap:break-word;}
+.cover-meta-value.amount{color:${isWhite ? N : G};font-size:16px;}
+.cover-footer{padding:36px 56px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;border-top:1px solid ${footerBorder};}
+.cover-footer-info{font-size:9px;color:${textMuted};line-height:2;}
+.cover-footer-info strong{color:${footerStrong};}
+.cover-footer-right{font-size:7px;letter-spacing:3px;text-transform:uppercase;color:${isWhite ? '#9ca3af' : 'rgba(255,255,255,0.3)'};}
+${isWhite ? '' : `.cover-glow{position:absolute;top:20%;right:-80px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,${G}08 0%,transparent 70%);pointer-events:none;}
 .cover-glow2{position:absolute;bottom:-100px;left:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.02) 0%,transparent 70%);pointer-events:none;}
-.cover-line{position:absolute;right:56px;top:30%;width:1px;height:250px;background:linear-gradient(180deg,transparent,rgba(255,255,255,0.06),transparent);}
+.cover-line{position:absolute;right:56px;top:30%;width:1px;height:250px;background:linear-gradient(180deg,transparent,rgba(255,255,255,0.06),transparent);}`}
 </style></head><body>
 <div class="cover">
   <div class="cover-accent-bar"></div>
-  ${cornerSvg('tl', G)}${cornerSvg('tr', G)}${cornerSvg('bl', G)}${cornerSvg('br', G)}
-  <div class="cover-glow"></div>
-  <div class="cover-glow2"></div>
-  <div class="cover-line"></div>
+  ${isWhite ? '' : `${cornerSvg('tl', G)}${cornerSvg('tr', G)}${cornerSvg('bl', G)}${cornerSvg('br', G)}`}
+  ${isWhite ? '' : '<div class="cover-glow"></div><div class="cover-glow2"></div><div class="cover-line"></div>'}
   <div class="cover-header">
     <div class="cover-logo">
       ${config.companyLogo
@@ -240,7 +255,7 @@ body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:794p
     <div class="cover-footer-right">Confidential &amp; Proprietary</div>
   </div>
 </div>
-</body></html>`;
+</body></html>`
 };
 
 /* ─── Content sections CSS (shared) ─── */
