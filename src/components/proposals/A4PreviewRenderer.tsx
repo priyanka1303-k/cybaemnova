@@ -2,12 +2,6 @@ import React, { useMemo } from 'react';
 import { format } from 'date-fns';
 import { Scissors } from 'lucide-react';
 
-/**
- * A4 Preview Renderer
- * Uses identical HTML/CSS structure for both preview and PDF generation.
- * Width: 210mm, Height: 297mm per page, Padding: 30px
- */
-
 interface A4PreviewRendererProps {
   htmlContent: string;
   coverTitle: string;
@@ -17,10 +11,10 @@ interface A4PreviewRendererProps {
   companyLogo?: string | null;
   primaryColor: string;
   accentColor: string;
+  coverBg?: string;
   showCover?: boolean;
 }
 
-/** Shared CSS class string used by both preview and PDF renderer */
 export const A4_PAGE_STYLES = `
   .proposal-page {
     width: 210mm;
@@ -64,13 +58,15 @@ const A4PreviewRenderer: React.FC<A4PreviewRendererProps> = ({
   companyLogo,
   primaryColor,
   accentColor,
+  coverBg: coverBgProp,
   showCover = true,
 }) => {
   const N = primaryColor || '#0A66C2';
   const G = accentColor || '#DCEEFF';
+  const coverBg = coverBgProp || '#FFFFFF';
+  const isWhiteCover = coverBg.toLowerCase() === '#ffffff' || coverBg.toLowerCase() === '#fff';
   const dateStr = format(new Date(), 'dd MMMM yyyy');
 
-  // Inject dynamic color CSS variables
   const dynamicStyles = useMemo(() => `
     ${A4_PAGE_STYLES}
     .proposal-content h1, .proposal-content h2, .proposal-content h3 { color: ${N}; }
@@ -82,13 +78,12 @@ const A4PreviewRenderer: React.FC<A4PreviewRendererProps> = ({
     <div className="proposal-renderer">
       <style>{dynamicStyles}</style>
 
-      {/* Cover Page */}
       {showCover && (
         <>
           <div
             className="proposal-page"
             style={{
-              background: `linear-gradient(160deg, ${N} 0%, ${N}dd 40%, ${N}bb 100%)`,
+              background: isWhiteCover ? '#FFFFFF' : `linear-gradient(160deg, ${coverBg} 0%, ${coverBg}dd 40%, ${coverBg}bb 100%)`,
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
@@ -96,29 +91,29 @@ const A4PreviewRenderer: React.FC<A4PreviewRendererProps> = ({
             }}
           >
             {/* Top accent bar */}
-            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: `linear-gradient(90deg, ${G}, ${G}cc 60%, ${G}40)` }} />
+            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, background: `linear-gradient(90deg, ${N}, ${N}cc 60%, ${N}40)` }} />
 
             {/* Logo / Company */}
             <div style={{ position: 'absolute', top: 24, left: 40, right: 40, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               {companyLogo ? (
-                <img src={companyLogo} alt={companyName} style={{ height: 32, objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
+                <img src={companyLogo} alt={companyName} style={{ height: 32, objectFit: 'contain', filter: isWhiteCover ? 'none' : 'brightness(0) invert(1)' }} />
               ) : (
-                <span style={{ fontSize: 14, fontWeight: 700, color: 'white', letterSpacing: '-0.5px' }}>{companyName || 'Your Company'}</span>
+                <span style={{ fontSize: 14, fontWeight: 700, color: isWhiteCover ? N : 'white', letterSpacing: '-0.5px' }}>{companyName || 'Your Company'}</span>
               )}
-              <span style={{ fontSize: 9, color: 'rgba(255,255,255,0.4)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 20, padding: '2px 10px' }}>{dateStr}</span>
+              <span style={{ fontSize: 9, color: isWhiteCover ? '#9ca3af' : 'rgba(255,255,255,0.4)', border: `1px solid ${isWhiteCover ? '#e5e7eb' : 'rgba(255,255,255,0.15)'}`, borderRadius: 20, padding: '2px 10px' }}>{dateStr}</span>
             </div>
 
             {/* Main content */}
             <div style={{ marginTop: 60 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                <div style={{ height: 2, width: 24, background: G }} />
-                <span style={{ fontSize: 8, textTransform: 'uppercase', letterSpacing: 4, fontWeight: 700, color: G }}>Business Proposal</span>
+                <div style={{ height: 2, width: 24, background: N }} />
+                <span style={{ fontSize: 8, textTransform: 'uppercase', letterSpacing: 4, fontWeight: 700, color: N }}>Business Proposal</span>
               </div>
-              <h1 style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.2, color: 'white', margin: '0 0 16px' }}>
+              <h1 style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.2, color: isWhiteCover ? '#1a1a1a' : 'white', margin: '0 0 16px' }}>
                 {coverTitle || 'Untitled Proposal'}
               </h1>
-              <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)' }}>
-                Prepared for <strong style={{ color: G }}>{clientCompany || clientName || 'Client'}</strong>
+              <p style={{ fontSize: 11, color: isWhiteCover ? '#6b7280' : 'rgba(255,255,255,0.6)' }}>
+                Prepared for <strong style={{ color: N }}>{clientCompany || clientName || 'Client'}</strong>
               </p>
             </div>
 
@@ -128,24 +123,24 @@ const A4PreviewRenderer: React.FC<A4PreviewRendererProps> = ({
               display: 'flex',
               borderRadius: 8,
               overflow: 'hidden',
-              border: '1px solid rgba(255,255,255,0.1)',
-              background: 'rgba(255,255,255,0.03)',
+              border: `1px solid ${isWhiteCover ? '#e5e7eb' : 'rgba(255,255,255,0.1)'}`,
+              background: isWhiteCover ? '#f9fafb' : 'rgba(255,255,255,0.03)',
             }}>
-              <div style={{ flex: 1, padding: '10px 16px', borderRight: '1px solid rgba(255,255,255,0.1)' }}>
-                <p style={{ fontSize: 7, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(255,255,255,0.35)', marginBottom: 2 }}>Client</p>
-                <p style={{ fontSize: 12, fontWeight: 700, color: 'white' }}>{clientCompany || clientName || 'Client'}</p>
+              <div style={{ flex: 1, padding: '10px 16px', borderRight: `1px solid ${isWhiteCover ? '#e5e7eb' : 'rgba(255,255,255,0.1)'}` }}>
+                <p style={{ fontSize: 7, textTransform: 'uppercase', letterSpacing: 2, color: isWhiteCover ? '#9ca3af' : 'rgba(255,255,255,0.35)', marginBottom: 2 }}>Client</p>
+                <p style={{ fontSize: 12, fontWeight: 700, color: isWhiteCover ? '#1a1a1a' : 'white' }}>{clientCompany || clientName || 'Client'}</p>
               </div>
               <div style={{ flex: 1, padding: '10px 16px' }}>
-                <p style={{ fontSize: 7, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(255,255,255,0.35)', marginBottom: 2 }}>Date</p>
-                <p style={{ fontSize: 12, fontWeight: 700, color: 'white' }}>{dateStr}</p>
+                <p style={{ fontSize: 7, textTransform: 'uppercase', letterSpacing: 2, color: isWhiteCover ? '#9ca3af' : 'rgba(255,255,255,0.35)', marginBottom: 2 }}>Date</p>
+                <p style={{ fontSize: 12, fontWeight: 700, color: isWhiteCover ? '#1a1a1a' : 'white' }}>{dateStr}</p>
               </div>
             </div>
 
             {/* Bottom accent */}
-            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 3, background: `linear-gradient(90deg, ${G}40, ${G}, ${G}40)` }} />
+            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 4, background: `linear-gradient(90deg, ${N}40, ${N}, ${N}40)` }} />
           </div>
 
-          {/* Page break indicator (visible only in preview, hidden in print) */}
+          {/* Page break indicator */}
           <div className="page-break-indicator relative my-3">
             <div className="border-t-2 border-dashed" style={{ borderColor: `${N}30` }} />
             <div className="absolute left-1/2 -translate-x-1/2 -top-3 flex items-center gap-1 bg-white px-2 py-0.5 rounded-full shadow-sm" style={{ border: `1px solid ${N}20` }}>
