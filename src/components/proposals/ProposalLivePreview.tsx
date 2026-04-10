@@ -5,6 +5,7 @@ import { calculateProposalLineItemTotals } from './ProposalLineItemsEditor';
 import type { TMResource } from './TMResourceEditor';
 import { calculateTMTotals } from './TMResourceEditor';
 import { Scissors } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 
 interface ProposalLivePreviewProps {
   title: string;
