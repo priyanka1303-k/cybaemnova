@@ -278,6 +278,7 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
             <div className="flex gap-2 mb-4">
               <Button type="button" variant={proposalType === 'fixed_price' ? 'default' : 'outline'} size="sm" onClick={() => setProposalType('fixed_price')} className="flex-1">Fixed Price</Button>
               <Button type="button" variant={proposalType === 'time_material' ? 'default' : 'outline'} size="sm" onClick={() => { setProposalType('time_material'); if (!coverTitle.includes('Time & Material')) setCoverTitle(`Time & Material Proposal for ${clientName || ''}`); }} className="flex-1">Time & Material</Button>
+              <Button type="button" variant={proposalType === 'freeform' ? 'default' : 'outline'} size="sm" onClick={() => { setProposalType('freeform'); setActiveSection('basics'); }} className="flex-1">Freeform</Button>
             </div>
             <div className="flex items-center gap-4 p-3 bg-muted rounded-lg">
               <div className="flex-1 space-y-1">
