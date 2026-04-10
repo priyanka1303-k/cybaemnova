@@ -87,8 +87,14 @@ const LIGHT_BG = '#f8f9fb';
 const resolveColors = (config: ProposalPdfConfig) => ({
   navy: config.primaryColor || NAVY,
   gold: config.accentColor || GOLD,
-  coverBg: config.coverBgColor || config.primaryColor || NAVY,
+  coverBg: config.coverBgColor || '#FFFFFF',
 });
+
+/** Check if a color is white or near-white */
+const isWhiteBg = (color: string): boolean => {
+  const c = color.toLowerCase().replace(/\s/g, '');
+  return c === '#ffffff' || c === '#fff' || c === 'white';
+};
 
 /** Darken/lighten a hex color by a percentage (-100 to +100) */
 const adjustBrightness = (hex: string, percent: number): string => {
