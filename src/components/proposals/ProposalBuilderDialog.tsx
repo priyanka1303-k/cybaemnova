@@ -12,7 +12,7 @@ import ProposalSectionManager, { type ProposalSection } from '@/components/propo
 import ProposalLivePreview from '@/components/proposals/ProposalLivePreview';
 import { useProposals, useProposalTemplates } from '@/hooks/useProposals';
 import { HardwareLineItemsEditor, calculateLineItemTotals } from '@/components/proposals/HardwareLineItemsEditor';
-import { type ProposalLineItem as EditorLineItem } from '@/components/proposals/ProposalLineItemsEditor';
+import { type ProposalLineItem } from '@/components/proposals/ProposalLineItemsEditor';
 import TMResourceEditor, { type TMResource, calculateTMTotals } from '@/components/proposals/TMResourceEditor';
 import { useAIRouter } from '@/hooks/useAIRouter';
 import { CURRENCY_OPTIONS } from '@/types/crm';
