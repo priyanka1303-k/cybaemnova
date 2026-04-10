@@ -29,6 +29,7 @@ interface ProposalLivePreviewProps {
   taxRate?: number;
   primaryColor?: string;
   accentColor?: string;
+  coverBg?: string;
 }
 
 const getCurrencySymbol = (currency: string): string => {
@@ -60,10 +61,12 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
   title, clientName, clientCompany, clientEmail, clientPhone, clientAddress: _clientAddress,
   sections, currency, amount, lineItems, discountAmount, companyName, companyLogo, companyWebsite,
   proposalType = 'fixed_price', tmResources = [], billingType: _billingType = 'hourly', taxRate = 18,
-  primaryColor, accentColor,
+  primaryColor, accentColor, coverBg: coverBgProp,
 }) => {
   const N = primaryColor || NAVY;
   const G = accentColor || GOLD;
+  const coverBg = coverBgProp || '#FFFFFF';
+  const isWhiteCover = coverBg.toLowerCase() === '#ffffff' || coverBg.toLowerCase() === '#fff';
   const calc = useMemo(() => calculateProposalLineItemTotals(lineItems, discountAmount), [lineItems, discountAmount]);
   const tmCalc = useMemo(() => calculateTMTotals(tmResources, discountAmount, taxRate), [tmResources, discountAmount, taxRate]);
   const isTM = proposalType === 'time_material';
