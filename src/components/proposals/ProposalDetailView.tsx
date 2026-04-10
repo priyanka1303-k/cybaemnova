@@ -131,6 +131,18 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
       {/* Content */}
       <ScrollArea className="flex-1">
         <div className="max-w-4xl mx-auto p-6 space-y-6">
+          {/* Proposal Validation */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <FileText className="h-4 w-4 text-primary" />
+                Proposal Validation
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ProposalValidationPanel config={buildPdfConfig()} />
+            </CardContent>
+          </Card>
           {/* Meta Info */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Card>
