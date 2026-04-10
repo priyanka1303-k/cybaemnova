@@ -9,6 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Loader2, FileText, Sparkles, Eye, Plus, LayoutList, PanelRightClose, PanelRight } from 'lucide-react';
 import RichTextEditor from '@/components/proposals/RichTextEditor';
 import ProposalSectionManager, { type ProposalSection } from '@/components/proposals/ProposalSectionManager';
+import ProposalColorTheme, { type ProposalThemeColors, PRESET_THEMES } from '@/components/proposals/ProposalColorTheme';
 import ProposalLivePreview from '@/components/proposals/ProposalLivePreview';
 import { useProposals, useProposalTemplates } from '@/hooks/useProposals';
 import { HardwareLineItemsEditor, calculateLineItemTotals } from '@/components/proposals/HardwareLineItemsEditor';
