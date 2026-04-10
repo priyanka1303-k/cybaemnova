@@ -79,8 +79,8 @@ const formatSectionContent = (text: string): string => {
 };
 
 /* ── Brand colors (module defaults, overridden via config) ── */
-const NAVY = '#1a1a5e';
-const GOLD = '#f0c040';
+const NAVY = '#0A66C2';
+const GOLD = '#DCEEFF';
 const LIGHT_BG = '#f8f9fb';
 
 /** Resolve actual brand colors from config, falling back to defaults */
