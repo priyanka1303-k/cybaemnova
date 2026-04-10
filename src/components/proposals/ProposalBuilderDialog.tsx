@@ -497,6 +497,23 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
             {isFreeform && <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-medium">Freeform</span>}
           </div>
           <div className="flex items-center gap-2">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" size="xs" className="gap-1.5">
+                  <Palette className="h-3.5 w-3.5" />
+                  <div className="w-3 h-3 rounded-sm border border-border/50" style={{ backgroundColor: themeColors.primary }} />
+                  Theme
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-72 p-3" align="end">
+                <ProposalColorTheme
+                  themeKey={themeKey}
+                  colors={themeColors}
+                  onThemeChange={setThemeKey}
+                  onColorChange={setThemeColors}
+                />
+              </PopoverContent>
+            </Popover>
             <Button variant="ghost" size="xs" onClick={() => setShowPreview(!showPreview)} className="gap-1.5">
               {showPreview ? <PanelRightClose className="h-3.5 w-3.5" /> : <PanelRight className="h-3.5 w-3.5" />}
               {showPreview ? 'Hide' : 'Show'} Preview
