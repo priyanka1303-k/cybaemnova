@@ -13,6 +13,9 @@ import ProposalColorTheme, { type ProposalThemeColors, PRESET_THEMES } from '@/c
 import ProposalLivePreview from '@/components/proposals/ProposalLivePreview';
 import FreeformProposalEditor from '@/components/proposals/FreeformProposalEditor';
 import FreeformProposalPreview from '@/components/proposals/FreeformProposalPreview';
+import ProposalBlockEditor, { type ProposalBlock, blocksToHtml } from '@/components/proposals/ProposalBlockEditor';
+import A4PreviewRenderer from '@/components/proposals/A4PreviewRenderer';
+import { resolveMergeFields } from '@/components/proposals/FreeformProposalEditor';
 import { useProposals, useProposalTemplates } from '@/hooks/useProposals';
 import { HardwareLineItemsEditor, calculateLineItemTotals } from '@/components/proposals/HardwareLineItemsEditor';
 
@@ -103,6 +106,8 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
   const [engagementNotes, setEngagementNotes] = useState('');
   const [assumptions, setAssumptions] = useState('');
   const [freeformContent, setFreeformContent] = useState('');
+  const [freeformMode, setFreeformMode] = useState<'richtext' | 'blocks'>('blocks');
+  const [proposalBlocks, setProposalBlocks] = useState<ProposalBlock[]>([]);
   // Template application
   React.useEffect(() => {
     if (selectedTemplate) {
@@ -248,7 +253,7 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
       contact_person: contactPerson, contact_email: contactEmail, cover_title: coverTitle,
       executive_summary: isFreeform ? undefined : executiveSummary,
       about_company: isFreeform ? undefined : aboutCompany,
-      scope_of_services: isFreeform ? freeformContent : scopeOfServices,
+      scope_of_services: isFreeform ? (freeformMode === 'blocks' ? blocksToHtml(proposalBlocks, mergeFields) : freeformContent) : scopeOfServices,
       deliverables: isFreeform ? undefined : deliverables, timeline: isFreeform ? undefined : timeline,
       commercials_summary: isFreeform ? undefined : commercialsSummary,
       why_us: isFreeform ? undefined : whyUs,
@@ -544,11 +549,33 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
           {/* Center: Editor */}
           <div className="flex-1 overflow-hidden flex flex-col min-w-0">
             {isFreeform ? (
-              <FreeformProposalEditor
-                content={freeformContent}
-                onChange={setFreeformContent}
-                mergeFields={mergeFields}
-              />
+              <div className="flex flex-col h-full overflow-hidden">
+                {/* Freeform mode toggle */}
+                <div className="flex items-center gap-1 px-3 py-1.5 border-b bg-muted/20 shrink-0">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mr-2">Editor:</span>
+                  <Button type="button" variant={freeformMode === 'blocks' ? 'default' : 'outline'} size="sm" className="h-6 px-2 text-[10px]" onClick={() => setFreeformMode('blocks')}>
+                    Block Editor
+                  </Button>
+                  <Button type="button" variant={freeformMode === 'richtext' ? 'default' : 'outline'} size="sm" className="h-6 px-2 text-[10px]" onClick={() => setFreeformMode('richtext')}>
+                    Rich Text
+                  </Button>
+                </div>
+                <div className="flex-1 overflow-hidden">
+                  {freeformMode === 'blocks' ? (
+                    <ProposalBlockEditor
+                      blocks={proposalBlocks}
+                      onChange={setProposalBlocks}
+                      mergeFields={mergeFields}
+                    />
+                  ) : (
+                    <FreeformProposalEditor
+                      content={freeformContent}
+                      onChange={setFreeformContent}
+                      mergeFields={mergeFields}
+                    />
+                  )}
+                </div>
+              </div>
             ) : (
               <ScrollArea className="flex-1 p-4">
                 {renderSectionEditor()}
@@ -565,15 +592,16 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
               <ScrollArea className="flex-1">
                 <div className="p-2 transform scale-[0.48] origin-top-left" style={{ width: '740px' }}>
                   {isFreeform ? (
-                    <FreeformProposalPreview
-                      htmlContent={freeformContent}
+                    <A4PreviewRenderer
+                      htmlContent={freeformMode === 'blocks'
+                        ? resolveMergeFields(blocksToHtml(proposalBlocks, mergeFields), mergeFields)
+                        : resolveMergeFields(freeformContent, mergeFields)}
                       coverTitle={coverTitle}
                       clientName={contactPerson || clientName}
                       clientCompany={clientName}
                       companyName="Cybaem Tech"
                       primaryColor={themeColors.primary}
                       accentColor={themeColors.accent}
-                      mergeFields={mergeFields}
                     />
                   ) : (
                     <ProposalLivePreview
