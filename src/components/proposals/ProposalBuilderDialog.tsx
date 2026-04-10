@@ -64,6 +64,8 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
   const [sectionOrder, setSectionOrder] = useState<ProposalSection[]>(DEFAULT_SECTIONS);
   const [activeSection, setActiveSection] = useState('basics');
   const [customSections, setCustomSections] = useState<{ id: string; title: string; content: string }[]>([]);
+  const [themeKey, setThemeKey] = useState('navy_gold');
+  const [themeColors, setThemeColors] = useState<ProposalThemeColors>(PRESET_THEMES.navy_gold.colors);
 
   // Form state
   const [clientName, setClientName] = useState(defaultData?.client_name || '');
