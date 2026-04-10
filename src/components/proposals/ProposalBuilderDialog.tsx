@@ -13,6 +13,9 @@ import ProposalColorTheme, { type ProposalThemeColors, PRESET_THEMES } from '@/c
 import ProposalLivePreview from '@/components/proposals/ProposalLivePreview';
 import FreeformProposalEditor from '@/components/proposals/FreeformProposalEditor';
 import FreeformProposalPreview from '@/components/proposals/FreeformProposalPreview';
+import ProposalBlockEditor, { type ProposalBlock, blocksToHtml } from '@/components/proposals/ProposalBlockEditor';
+import A4PreviewRenderer from '@/components/proposals/A4PreviewRenderer';
+import { resolveMergeFields } from '@/components/proposals/FreeformProposalEditor';
 import { useProposals, useProposalTemplates } from '@/hooks/useProposals';
 import { HardwareLineItemsEditor, calculateLineItemTotals } from '@/components/proposals/HardwareLineItemsEditor';
 
