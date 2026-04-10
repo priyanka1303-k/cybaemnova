@@ -424,18 +424,19 @@ body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:680p
 };
 
 const buildFooterHtml = (config: ProposalPdfConfig, pageNum: number, totalPages: number): string => {
+  const { navy: N, gold: G } = resolveColors(config);
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:680px;background:#fff;}
 .ftr-wrap{width:680px;padding:0 0 6px;background:#fff;}
-.ftr{display:flex;justify-content:space-between;align-items:center;padding:8px 0 4px;border-top:2px solid ${NAVY};font-size:7pt;line-height:1.35;color:#9ca3af;position:relative;}
-.ftr::before{content:'';position:absolute;top:0;left:0;width:60px;height:2px;background:${GOLD};}
+.ftr{display:flex;justify-content:space-between;align-items:center;padding:8px 0 4px;border-top:2px solid ${N};font-size:7pt;line-height:1.35;color:#9ca3af;position:relative;}
+.ftr::before{content:'';position:absolute;top:0;left:0;width:60px;height:2px;background:${G};}
 .ftr-left{display:flex;align-items:center;gap:6px;}
-.ftr-brand{font-weight:700;color:${NAVY};}
+.ftr-brand{font-weight:700;color:${N};}
 .ftr-sep{color:#e5e7eb;}
 .ftr-contact{font-size:6.5pt;color:#9ca3af;}
-.ftr-page{font-weight:600;color:${NAVY};background:rgba(26,26,94,0.06);padding:3px 10px;border-radius:10px;font-size:7pt;}
+.ftr-page{font-weight:600;color:${N};background:rgba(26,26,94,0.06);padding:3px 10px;border-radius:10px;font-size:7pt;}
 </style></head><body>
 <div class="ftr-wrap">
   <div class="ftr">
