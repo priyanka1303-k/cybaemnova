@@ -825,10 +825,10 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
         const ctx = sliceCanvas.getContext('2d')!;
         ctx.drawImage(srcCanvas, 0, srcYPx, srcCanvas.width, srcHPx, 0, 0, srcCanvas.width, srcHPx);
 
-        const imgData = sliceCanvas.toDataURL('image/jpeg', 0.92);
+        const imgData = sliceCanvas.toDataURL('image/jpeg', 0.75);
         pdf.addImage(imgData, 'JPEG', MARGIN_LR, item.yMM, CONTENT_W, item.hMM);
       } else {
-        const imgData = item.canvas.toDataURL('image/jpeg', 0.92);
+        const imgData = item.canvas.toDataURL('image/jpeg', 0.75);
         pdf.addImage(imgData, 'JPEG', MARGIN_LR, item.yMM, CONTENT_W, item.hMM);
       }
     }
