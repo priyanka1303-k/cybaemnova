@@ -748,35 +748,47 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
     document.body.removeChild(frame);
   }
 
-  // ── 4. Paginate ──
+  // ── 4. Paginate with improved logic ──
   const pxToMm = (px: number) => (px / scale) * (CONTENT_W / sectionWidth);
+  const MIN_REMAINING_FOR_NEW_SECTION = 35; // Don't start a section if < 35mm left
 
   interface PageItem { canvas: HTMLCanvasElement; yMM: number; hMM: number; cropTop?: number; cropBottom?: number }
   const pages: PageItem[][] = [];
   let currentPage: PageItem[] = [];
   let cursorY = CONTENT_TOP;
 
-  for (let i = 0; i < sectionCanvases.length; i++) {
-    const canvas = sectionCanvases[i];
-    const hMM = pxToMm(canvas.height);
-
-    if (currentPage.length > 0 && hMM > USABLE_H * PAGE_BREAK_THRESHOLD && cursorY > CONTENT_TOP + SECTION_GAP * 2) {
+  const pushPage = () => {
+    if (currentPage.length > 0) {
       pages.push(currentPage);
       currentPage = [];
       cursorY = CONTENT_TOP;
     }
+  };
 
-    const remainingAfterRule = CONTENT_BOTTOM - cursorY;
+  for (let i = 0; i < sectionCanvases.length; i++) {
+    const canvas = sectionCanvases[i];
+    const hMM = pxToMm(canvas.height);
+    const remaining = CONTENT_BOTTOM - cursorY;
 
-    if (hMM <= remainingAfterRule) {
+    // Rule 1: If remaining space is too small for any meaningful content, start new page
+    if (currentPage.length > 0 && remaining < MIN_REMAINING_FOR_NEW_SECTION) {
+      pushPage();
+    }
+
+    // Rule 2: If a large section (>60% of page) and we're not at the top, push to new page
+    if (currentPage.length > 0 && hMM > USABLE_H * PAGE_BREAK_THRESHOLD && cursorY > CONTENT_TOP + SECTION_GAP * 2) {
+      pushPage();
+    }
+
+    const spaceAvailable = CONTENT_BOTTOM - cursorY;
+
+    if (hMM <= spaceAvailable) {
+      // Fits on current page
       currentPage.push({ canvas, yMM: cursorY, hMM });
       cursorY += hMM + SECTION_GAP;
     } else if (hMM > USABLE_H) {
-      if (currentPage.length > 0) {
-        pages.push(currentPage);
-        currentPage = [];
-        cursorY = CONTENT_TOP;
-      }
+      // Oversized section: slice across multiple pages
+      pushPage();
 
       let remainingH = hMM;
       let cropTopMM = 0;
@@ -794,15 +806,13 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
         remainingH -= sliceH;
 
         if (remainingH > 0) {
-          pages.push(currentPage);
-          currentPage = [];
+          pushPage();
         }
       }
       cursorY = CONTENT_TOP + (currentPage.length > 0 ? currentPage[currentPage.length - 1].hMM + SECTION_GAP : 0);
     } else {
-      if (currentPage.length > 0) {
-        pages.push(currentPage);
-      }
+      // Section fits on a full page but not remaining space - move to next page
+      pushPage();
       currentPage = [{ canvas, yMM: CONTENT_TOP, hMM }];
       cursorY = CONTENT_TOP + hMM + SECTION_GAP;
     }
