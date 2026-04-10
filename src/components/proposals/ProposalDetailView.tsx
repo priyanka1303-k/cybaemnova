@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { format, addDays } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { openProposalPdf, printProposalPdf, type ProposalPdfConfig } from '@/lib/proposalPdfGenerator';
 import type { Proposal } from '@/hooks/useInvoices';
+import ProposalShareDialog from './ProposalShareDialog';
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
   draft: { label: 'Draft', className: 'bg-muted text-muted-foreground' },
@@ -39,6 +40,7 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
   const statusCfg = STATUS_CONFIG[proposal.status] || STATUS_CONFIG.draft;
   const sym = CURRENCY_SYMBOLS[proposal.currency] || '';
   const validTill = addDays(new Date(proposal.created_at), 30);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const buildPdfConfig = (): ProposalPdfConfig => ({
     companyName: companyInfo?.name || 'Company',
