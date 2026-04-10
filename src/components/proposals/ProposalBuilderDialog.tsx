@@ -533,6 +533,8 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
                     tmResources={tmResources}
                     billingType={billingType}
                     taxRate={taxRate}
+                    primaryColor={themeColors.primary}
+                    accentColor={themeColors.accent}
                   />
                 </div>
               </ScrollArea>
