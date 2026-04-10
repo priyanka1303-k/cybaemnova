@@ -6,11 +6,13 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Loader2, FileText, Sparkles, Eye, Plus, LayoutList, PanelRightClose, PanelRight } from 'lucide-react';
+import { Loader2, FileText, Sparkles, Eye, Plus, LayoutList, PanelRightClose, PanelRight, FileEdit } from 'lucide-react';
 import RichTextEditor from '@/components/proposals/RichTextEditor';
 import ProposalSectionManager, { type ProposalSection } from '@/components/proposals/ProposalSectionManager';
 import ProposalColorTheme, { type ProposalThemeColors, PRESET_THEMES } from '@/components/proposals/ProposalColorTheme';
 import ProposalLivePreview from '@/components/proposals/ProposalLivePreview';
+import FreeformProposalEditor from '@/components/proposals/FreeformProposalEditor';
+import FreeformProposalPreview from '@/components/proposals/FreeformProposalPreview';
 import { useProposals, useProposalTemplates } from '@/hooks/useProposals';
 import { HardwareLineItemsEditor, calculateLineItemTotals } from '@/components/proposals/HardwareLineItemsEditor';
 
@@ -19,6 +21,7 @@ import TMResourceEditor, { type TMResource, calculateTMTotals } from '@/componen
 import { useAIRouter } from '@/hooks/useAIRouter';
 import { CURRENCY_OPTIONS } from '@/types/crm';
 import { toast } from 'sonner';
+import { format } from 'date-fns';
 
 interface ProposalBuilderDialogProps {
   open: boolean;
