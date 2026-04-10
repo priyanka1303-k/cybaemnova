@@ -32,6 +32,9 @@ export interface ProposalPdfConfig {
   deliveryTimeline?: string;
   warrantyDetails?: string;
   installationScope?: string;
+  showWatermark?: boolean;
+  watermarkText?: string;
+  showQrCode?: boolean;
 }
 
 const getCurrencySymbol = (currency: string): string => {
@@ -340,6 +343,9 @@ table.line-items tbody tr.item-row:nth-child(4n+3){background:#fafbfc;}
 .closing-contact-item strong{color:var(--text-primary);font-weight:600;}
 .closing-divider{width:40px;height:2px;background:var(--gold);margin:28px auto;}
 .closing-brand{font-size:10px;color:var(--navy);letter-spacing:2px;text-transform:uppercase;font-weight:700;}
+.closing-qr{margin:24px auto 0;text-align:center;}
+.closing-qr canvas,.closing-qr svg{margin:0 auto;}
+.qr-label{font-size:8px;color:var(--text-muted);margin-top:6px;letter-spacing:0.5px;}
 
 /* ═══ CONFIDENTIAL ═══ */
 .confidential-badge{text-align:center;font-size:8px;color:var(--text-muted);margin-top:20px;padding:12px 0;border-top:1px solid var(--border-light);letter-spacing:0.5px;}
@@ -556,7 +562,8 @@ const buildContentSections = (config: ProposalPdfConfig): string[] => {
     </div>
   </div>`);
 
-  // Closing / Thank You page
+  // Closing / Thank You page with QR code
+  const qrUrl = config.companyWebsite || '';
   sections.push(`<div class="closing-page">
     <div class="closing-thank">Thank You</div>
     <div class="closing-subtitle">We look forward to the opportunity of working with you. Should you have any questions or require further clarification, please don't hesitate to reach out.</div>
@@ -565,6 +572,7 @@ const buildContentSections = (config: ProposalPdfConfig): string[] => {
       ${config.companyEmail ? `<div class="closing-contact-item">${ICONS.mail}<div><strong>Email</strong><br/>${escapeHtml(config.companyEmail)}</div></div>` : ''}
       ${config.companyPhone ? `<div class="closing-contact-item">${ICONS.phone}<div><strong>Phone</strong><br/>${escapeHtml(config.companyPhone)}</div></div>` : ''}
     </div>
+    ${config.showQrCode !== false && qrUrl ? `<div class="closing-qr" id="qr-placeholder" data-url="${escapeHtml(qrUrl)}"><div class="qr-label">Scan to visit our website</div></div>` : ''}
     <div class="closing-divider"></div>
     <div class="closing-brand">${escapeHtml(config.companyName)}</div>
   </div>`);
@@ -680,6 +688,27 @@ const captureElement = async (el: HTMLElement, width: number, scale = 2): Promis
   });
 };
 
+/* ─── Add watermark to a PDF page ─── */
+const addWatermark = (pdf: jsPDF, text: string) => {
+  pdf.saveGraphicsState();
+  pdf.setGState(new (pdf as any).GState({ opacity: 0.06 }));
+  pdf.setFontSize(54);
+  pdf.setTextColor(150, 150, 150);
+  const centerX = A4_W / 2;
+  const centerY = A4_H / 2;
+  // Rotate text diagonally
+  const angle = -35;
+  const rad = (angle * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  (pdf as any).internal.write(
+    `q ${cos.toFixed(4)} ${sin.toFixed(4)} ${(-sin).toFixed(4)} ${cos.toFixed(4)} ${(centerX * 2.835).toFixed(2)} ${((A4_H - centerY) * 2.835).toFixed(2)} cm`
+  );
+  pdf.text(text, 0, 0, { align: 'center', baseline: 'middle' });
+  (pdf as any).internal.write('Q');
+  pdf.restoreGraphicsState();
+};
+
 /* ─── Multi-page PDF engine with repeating header/footer ─── */
 const generatePdfFromSections = async (config: ProposalPdfConfig, download: boolean): Promise<void> => {
   const scale = 1.5;
@@ -719,35 +748,47 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
     document.body.removeChild(frame);
   }
 
-  // ── 4. Paginate ──
+  // ── 4. Paginate with improved logic ──
   const pxToMm = (px: number) => (px / scale) * (CONTENT_W / sectionWidth);
+  const MIN_REMAINING_FOR_NEW_SECTION = 35; // Don't start a section if < 35mm left
 
   interface PageItem { canvas: HTMLCanvasElement; yMM: number; hMM: number; cropTop?: number; cropBottom?: number }
   const pages: PageItem[][] = [];
   let currentPage: PageItem[] = [];
   let cursorY = CONTENT_TOP;
 
-  for (let i = 0; i < sectionCanvases.length; i++) {
-    const canvas = sectionCanvases[i];
-    const hMM = pxToMm(canvas.height);
-
-    if (currentPage.length > 0 && hMM > USABLE_H * PAGE_BREAK_THRESHOLD && cursorY > CONTENT_TOP + SECTION_GAP * 2) {
+  const pushPage = () => {
+    if (currentPage.length > 0) {
       pages.push(currentPage);
       currentPage = [];
       cursorY = CONTENT_TOP;
     }
+  };
 
-    const remainingAfterRule = CONTENT_BOTTOM - cursorY;
+  for (let i = 0; i < sectionCanvases.length; i++) {
+    const canvas = sectionCanvases[i];
+    const hMM = pxToMm(canvas.height);
+    const remaining = CONTENT_BOTTOM - cursorY;
 
-    if (hMM <= remainingAfterRule) {
+    // Rule 1: If remaining space is too small for any meaningful content, start new page
+    if (currentPage.length > 0 && remaining < MIN_REMAINING_FOR_NEW_SECTION) {
+      pushPage();
+    }
+
+    // Rule 2: If a large section (>60% of page) and we're not at the top, push to new page
+    if (currentPage.length > 0 && hMM > USABLE_H * PAGE_BREAK_THRESHOLD && cursorY > CONTENT_TOP + SECTION_GAP * 2) {
+      pushPage();
+    }
+
+    const spaceAvailable = CONTENT_BOTTOM - cursorY;
+
+    if (hMM <= spaceAvailable) {
+      // Fits on current page
       currentPage.push({ canvas, yMM: cursorY, hMM });
       cursorY += hMM + SECTION_GAP;
     } else if (hMM > USABLE_H) {
-      if (currentPage.length > 0) {
-        pages.push(currentPage);
-        currentPage = [];
-        cursorY = CONTENT_TOP;
-      }
+      // Oversized section: slice across multiple pages
+      pushPage();
 
       let remainingH = hMM;
       let cropTopMM = 0;
@@ -765,15 +806,13 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
         remainingH -= sliceH;
 
         if (remainingH > 0) {
-          pages.push(currentPage);
-          currentPage = [];
+          pushPage();
         }
       }
       cursorY = CONTENT_TOP + (currentPage.length > 0 ? currentPage[currentPage.length - 1].hMM + SECTION_GAP : 0);
     } else {
-      if (currentPage.length > 0) {
-        pages.push(currentPage);
-      }
+      // Section fits on a full page but not remaining space - move to next page
+      pushPage();
       currentPage = [{ canvas, yMM: CONTENT_TOP, hMM }];
       cursorY = CONTENT_TOP + hMM + SECTION_GAP;
     }
@@ -793,9 +832,16 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
     document.body.removeChild(footerFrame);
   }
 
-  // ── 6. Render each content page ──
+  // ── 6. Render each content page with optional watermark ──
+  const watermarkText = config.showWatermark ? (config.watermarkText || 'DRAFT') : '';
+
   for (let p = 0; p < pages.length; p++) {
     pdf.addPage();
+
+    // Add watermark if enabled
+    if (watermarkText) {
+      try { addWatermark(pdf, watermarkText); } catch { /* watermark is non-critical */ }
+    }
 
     if (headerCanvas) {
       const hdrHMM = pxToMm(headerCanvas.height);

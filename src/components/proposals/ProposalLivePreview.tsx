@@ -5,6 +5,7 @@ import { calculateProposalLineItemTotals } from './ProposalLineItemsEditor';
 import type { TMResource } from './TMResourceEditor';
 import { calculateTMTotals } from './TMResourceEditor';
 import { Scissors } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 
 interface ProposalLivePreviewProps {
   title: string;
@@ -20,6 +21,7 @@ interface ProposalLivePreviewProps {
   discountAmount: number;
   companyName: string;
   companyLogo?: string | null;
+  companyWebsite?: string;
   proposalType?: 'fixed_price' | 'time_material';
   tmResources?: TMResource[];
   billingType?: string;
@@ -54,7 +56,7 @@ const PageBreak = ({ pageNum }: { pageNum: number }) => (
 
 const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
   title, clientName, clientCompany, clientEmail, clientPhone, clientAddress: _clientAddress,
-  sections, currency, amount, lineItems, discountAmount, companyName, companyLogo,
+  sections, currency, amount, lineItems, discountAmount, companyName, companyLogo, companyWebsite,
   proposalType = 'fixed_price', tmResources = [], billingType: _billingType = 'hourly', taxRate = 18,
 }) => {
   const calc = useMemo(() => calculateProposalLineItemTotals(lineItems, discountAmount), [lineItems, discountAmount]);
@@ -275,6 +277,12 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
         <p className="text-[10px] font-semibold" style={{ color: NAVY }}>
           We look forward to working with you.
         </p>
+        {companyWebsite && (
+          <div className="mt-3 flex flex-col items-center">
+            <QRCodeSVG value={companyWebsite.startsWith('http') ? companyWebsite : `https://${companyWebsite}`} size={64} level="M" fgColor={NAVY} />
+            <p className="text-[7px] text-gray-400 mt-1">Scan to visit our website</p>
+          </div>
+        )}
         <div className="mt-3 text-[8px] text-gray-500">
           {companyName || 'Your Company'} &bull; Contact us to get started
         </div>

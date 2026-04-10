@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { format, addDays } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,11 +6,12 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import {
-  ArrowLeft, Download, Pencil, Send, Eye, Share2, MessageCircle,
+  ArrowLeft, Download, Pencil, Send, Eye, Share2,
   User, Building2, Mail, Phone, MapPin, Calendar, Hash, FileText
 } from 'lucide-react';
 import { openProposalPdf, printProposalPdf, type ProposalPdfConfig } from '@/lib/proposalPdfGenerator';
 import type { Proposal } from '@/hooks/useInvoices';
+import ProposalShareDialog from './ProposalShareDialog';
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
   draft: { label: 'Draft', className: 'bg-muted text-muted-foreground' },
@@ -39,6 +40,7 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
   const statusCfg = STATUS_CONFIG[proposal.status] || STATUS_CONFIG.draft;
   const sym = CURRENCY_SYMBOLS[proposal.currency] || '';
   const validTill = addDays(new Date(proposal.created_at), 30);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const buildPdfConfig = (): ProposalPdfConfig => ({
     companyName: companyInfo?.name || 'Company',
@@ -69,15 +71,8 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
     primaryColor: companyInfo?.brand_color || '#1e3a5f',
   });
 
-  const handleShare = (channel: 'email' | 'whatsapp') => {
-    const subject = encodeURIComponent(`Proposal: ${proposal.title}`);
-    const body = encodeURIComponent(`Hi,\n\nPlease find the proposal "${proposal.title}" for ${sym}${Number(proposal.amount).toLocaleString()}.\n\nBest regards`);
-    if (channel === 'email') {
-      window.open(`mailto:${client.email || ''}?subject=${subject}&body=${body}`);
-    } else {
-      const phone = (client.phone || '').replace(/\D/g, '');
-      window.open(`https://wa.me/${phone}?text=${body}`);
-    }
+  const handleShare = () => {
+    setShareOpen(true);
   };
 
   return (
@@ -111,14 +106,25 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
               <Send className="h-4 w-4 mr-1" /> Mark as Sent
             </Button>
           )}
-          <Button variant="ghost" size="sm" onClick={() => handleShare('email')}>
-            <Share2 className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => handleShare('whatsapp')}>
-            <MessageCircle className="h-4 w-4" />
+          <Button variant="outline" size="sm" onClick={handleShare} className="gap-1.5">
+            <Share2 className="h-4 w-4" /> Share
           </Button>
         </div>
       </div>
+
+      {/* Share Dialog */}
+      <ProposalShareDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        proposalTitle={proposal.title}
+        proposalNumber={proposal.proposal_number}
+        clientName={client.name || ''}
+        clientEmail={client.email || ''}
+        clientPhone={client.phone || ''}
+        amount={Number(proposal.amount)}
+        currency={proposal.currency || 'INR'}
+        companyName={companyInfo?.name || 'Company'}
+      />
 
       {/* Content */}
       <ScrollArea className="flex-1">
