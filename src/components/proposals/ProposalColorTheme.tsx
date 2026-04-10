@@ -12,7 +12,7 @@ export interface ProposalThemeColors {
 export const PRESET_THEMES: Record<string, { label: string; colors: ProposalThemeColors }> = {
   navy_gold: {
     label: 'Blue & White',
-    colors: { primary: '#0A66C2', accent: '#DCEEFF', coverBg: '#0A66C2' },
+    colors: { primary: '#0A66C2', accent: '#DCEEFF', coverBg: '#FFFFFF' },
   },
   emerald: {
     label: 'Green',
