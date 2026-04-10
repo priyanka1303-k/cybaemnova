@@ -125,8 +125,9 @@ const CONTENT_TOP = MARGIN_TOP + HEADER_H;
 const CONTENT_BOTTOM = A4_H - MARGIN_BOTTOM - FOOTER_H;
 const USABLE_H = CONTENT_BOTTOM - CONTENT_TOP;
 const SECTION_GAP = 4;
-const PAGE_BREAK_THRESHOLD = 0.55;
-const MIN_REMAINING_FOR_NEW_SECTION = 40; // mm — don't start a section if less than this remains
+const PAGE_BREAK_THRESHOLD = 0.50; // Start new page if section > 50% of page and we're past initial area
+const MIN_REMAINING_FOR_NEW_SECTION = 45; // mm — don't start a section if less than this remains
+const TABLE_HEADER_RESERVE = 20; // mm — minimum space to keep after a table header before page break
 
 /* ─── Decorative corner SVG ─── */
 const cornerSvg = (pos: 'tl' | 'tr' | 'bl' | 'br') => {
