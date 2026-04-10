@@ -104,9 +104,7 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
           <Button variant="outline" size="sm" onClick={() => openProposalPdf(buildPdfConfig())}>
             <Eye className="h-4 w-4 mr-1" /> Preview PDF
           </Button>
-          <Button variant="outline" size="sm" onClick={() => printProposalPdf(buildPdfConfig())}>
-            <Download className="h-4 w-4 mr-1" /> Download
-          </Button>
+          <ProposalExportMenu config={buildPdfConfig()} />
           {proposal.status === 'draft' && (
             <Button size="sm" onClick={() => onStatusChange(proposal.id, 'sent')}>
               <Send className="h-4 w-4 mr-1" /> Mark as Sent
