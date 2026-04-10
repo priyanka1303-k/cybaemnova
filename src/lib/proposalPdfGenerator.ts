@@ -32,6 +32,9 @@ export interface ProposalPdfConfig {
   deliveryTimeline?: string;
   warrantyDetails?: string;
   installationScope?: string;
+  showWatermark?: boolean;
+  watermarkText?: string;
+  showQrCode?: boolean;
 }
 
 const getCurrencySymbol = (currency: string): string => {
@@ -556,7 +559,8 @@ const buildContentSections = (config: ProposalPdfConfig): string[] => {
     </div>
   </div>`);
 
-  // Closing / Thank You page
+  // Closing / Thank You page with QR code
+  const qrUrl = config.companyWebsite || '';
   sections.push(`<div class="closing-page">
     <div class="closing-thank">Thank You</div>
     <div class="closing-subtitle">We look forward to the opportunity of working with you. Should you have any questions or require further clarification, please don't hesitate to reach out.</div>
@@ -565,6 +569,7 @@ const buildContentSections = (config: ProposalPdfConfig): string[] => {
       ${config.companyEmail ? `<div class="closing-contact-item">${ICONS.mail}<div><strong>Email</strong><br/>${escapeHtml(config.companyEmail)}</div></div>` : ''}
       ${config.companyPhone ? `<div class="closing-contact-item">${ICONS.phone}<div><strong>Phone</strong><br/>${escapeHtml(config.companyPhone)}</div></div>` : ''}
     </div>
+    ${config.showQrCode !== false && qrUrl ? `<div class="closing-qr" id="qr-placeholder" data-url="${escapeHtml(qrUrl)}"><div class="qr-label">Scan to visit our website</div></div>` : ''}
     <div class="closing-divider"></div>
     <div class="closing-brand">${escapeHtml(config.companyName)}</div>
   </div>`);
