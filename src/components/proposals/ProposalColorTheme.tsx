@@ -11,8 +11,8 @@ export interface ProposalThemeColors {
 
 export const PRESET_THEMES: Record<string, { label: string; colors: ProposalThemeColors }> = {
   navy_gold: {
-    label: 'Navy & Gold (Default)',
-    colors: { primary: '#1a1a5e', accent: '#f0c040', coverBg: '#1a1a5e' },
+    label: 'Blue & White (Default)',
+    colors: { primary: '#0A66C2', accent: '#DCEEFF', coverBg: '#0A66C2' },
   },
   ocean_blue: {
     label: 'Ocean Blue',
@@ -40,7 +40,7 @@ export const PRESET_THEMES: Record<string, { label: string; colors: ProposalThem
   },
   custom: {
     label: 'Custom Colors',
-    colors: { primary: '#1a1a5e', accent: '#f0c040', coverBg: '#1a1a5e' },
+    colors: { primary: '#0A66C2', accent: '#DCEEFF', coverBg: '#0A66C2' },
   },
 };
 

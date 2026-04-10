@@ -41,8 +41,8 @@ const formatAmt = (amount: number, currency: string) => {
   return `${symbol}${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(amount)}`;
 };
 
-const NAVY = '#1a1a5e';
-const GOLD = '#f0c040';
+const NAVY = '#0A66C2';
+const GOLD = '#DCEEFF';
 
 const PageBreak = ({ pageNum, color = NAVY }: { pageNum: number; color?: string }) => (
   <div className="relative my-4">
