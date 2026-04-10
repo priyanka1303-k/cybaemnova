@@ -253,7 +253,7 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
       contact_person: contactPerson, contact_email: contactEmail, cover_title: coverTitle,
       executive_summary: isFreeform ? undefined : executiveSummary,
       about_company: isFreeform ? undefined : aboutCompany,
-      scope_of_services: isFreeform ? freeformContent : scopeOfServices,
+      scope_of_services: isFreeform ? (freeformMode === 'blocks' ? blocksToHtml(proposalBlocks, mergeFields) : freeformContent) : scopeOfServices,
       deliverables: isFreeform ? undefined : deliverables, timeline: isFreeform ? undefined : timeline,
       commercials_summary: isFreeform ? undefined : commercialsSummary,
       why_us: isFreeform ? undefined : whyUs,
