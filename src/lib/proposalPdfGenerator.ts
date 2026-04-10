@@ -662,42 +662,19 @@ const buildContentSections = (config: ProposalPdfConfig): string[] => {
 export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
   const sectionHtmls = buildContentSections(config);
   const dateStr = format(new Date(config.createdAt), 'dd MMM yyyy');
-  const { navy: N, gold: G, coverBg: CB } = resolveColors(config);
-  const darkBg1 = adjustBrightness(CB, -15);
-  const darkBg2 = adjustBrightness(CB, -25);
+  const { navy: N, gold: G } = resolveColors(config);
 
+  // Build cover using shared function (already handles white vs dark)
   const coverHtml = buildCoverHtml(config);
+  const coverStyleMatch = coverHtml.match(/<style>([\s\S]*?)<\/style>/);
+  const coverStyles = coverStyleMatch ? coverStyleMatch[1] : '';
   const coverBodyMatch = coverHtml.match(/<body>([\s\S]*)<\/body>/);
   const coverBody = coverBodyMatch ? coverBodyMatch[1] : '';
 
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <title>${escapeHtml(config.proposalTitle)} – #${config.proposalNumber}</title>
 <style>${contentStyles(N, G)}
-.cover{width:794px;height:1123px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:linear-gradient(160deg, ${CB} 0%, ${darkBg1} 40%, ${darkBg2} 100%);}
-.cover-accent-bar{height:5px;background:linear-gradient(90deg,${G},${G}cc 60%,${G}40);}
-.cover-header{padding:48px 56px 0;display:flex;justify-content:space-between;align-items:flex-start;}
-.cover-logo img{max-height:48px;max-width:200px;object-fit:contain;filter:brightness(0) invert(1);}
-.cover-logo-text{font-size:26px;font-weight:800;color:#fff;letter-spacing:-0.5px;}
-.cover-date{font-size:10px;color:rgba(255,255,255,0.5);letter-spacing:1px;padding:6px 16px;border:1px solid rgba(255,255,255,0.15);border-radius:20px;}
-.cover-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 56px;}
-.cover-badge{display:inline-flex;align-items:center;gap:8px;font-size:9px;text-transform:uppercase;letter-spacing:5px;color:${G};font-weight:700;margin-bottom:32px;width:fit-content;}
-.cover-badge::before{content:'';display:block;width:40px;height:2px;background:${G};}
-.cover-title{font-size:42px;font-weight:900;color:#ffffff;line-height:1.1;margin-bottom:24px;max-width:520px;letter-spacing:-1.5px;}
-.cover-client{font-size:16px;color:rgba(255,255,255,0.7);margin-bottom:12px;}
-.cover-client strong{color:${G};font-weight:700;}
-.cover-divider{width:60px;height:3px;background:${G};border-radius:2px;margin:40px 0;}
-.cover-meta-grid{display:flex;gap:0;border:1px solid rgba(255,255,255,0.12);border-radius:12px;overflow:hidden;background:rgba(255,255,255,0.04);}
-.cover-meta-item{padding:20px 28px;border-right:1px solid rgba(255,255,255,0.1);flex:1;}
-.cover-meta-item:last-child{border-right:none;}
-.cover-meta-label{font-size:8px;text-transform:uppercase;letter-spacing:3px;color:rgba(255,255,255,0.4);font-weight:600;margin-bottom:8px;}
-.cover-meta-value{font-size:14px;font-weight:700;color:#fff;word-wrap:break-word;overflow-wrap:break-word;}
-.cover-meta-value.amount{color:${G};font-size:16px;}
-.cover-footer{padding:36px 56px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.08);}
-.cover-footer-info{font-size:9px;color:rgba(255,255,255,0.4);line-height:2;}
-.cover-footer-info strong{color:rgba(255,255,255,0.7);}
-.cover-footer-right{font-size:7px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.3);}
-.cover-glow{position:absolute;top:20%;right:-80px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,${G}08 0%,transparent 70%);pointer-events:none;}
-.cover-line{position:absolute;right:56px;top:30%;width:1px;height:250px;background:linear-gradient(180deg,transparent,rgba(255,255,255,0.06),transparent);}
+${coverStyles}
 .content-wrapper{padding:24px 48px;width:794px;}
 .page-header{display:flex;justify-content:space-between;align-items:center;padding:24px 0 14px;border-bottom:2px solid ${N};margin-bottom:24px;position:relative;}
 .page-header::after{content:'';position:absolute;bottom:-2px;left:0;width:80px;height:2px;background:${G};}
