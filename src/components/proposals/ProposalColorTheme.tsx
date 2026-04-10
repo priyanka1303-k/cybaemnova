@@ -11,28 +11,32 @@ export interface ProposalThemeColors {
 
 export const PRESET_THEMES: Record<string, { label: string; colors: ProposalThemeColors }> = {
   navy_gold: {
-    label: 'Blue & White (Default)',
+    label: 'Blue & White',
     colors: { primary: '#0A66C2', accent: '#DCEEFF', coverBg: '#0A66C2' },
+  },
+  emerald: {
+    label: 'Green',
+    colors: { primary: '#065f46', accent: '#d1fae5', coverBg: '#064e3b' },
+  },
+  royal_purple: {
+    label: 'Purple',
+    colors: { primary: '#4c1d95', accent: '#ede9fe', coverBg: '#3b0764' },
+  },
+  sunset_orange: {
+    label: 'Orange',
+    colors: { primary: '#c2410c', accent: '#ffedd5', coverBg: '#9a3412' },
+  },
+  dark_premium: {
+    label: 'Dark Premium',
+    colors: { primary: '#1e293b', accent: '#f59e0b', coverBg: '#0f172a' },
   },
   ocean_blue: {
     label: 'Ocean Blue',
-    colors: { primary: '#0A66C2', accent: '#4da6ff', coverBg: '#0a3d6b' },
-  },
-  emerald: {
-    label: 'Emerald Green',
-    colors: { primary: '#065f46', accent: '#34d399', coverBg: '#064e3b' },
-  },
-  royal_purple: {
-    label: 'Royal Purple',
-    colors: { primary: '#4c1d95', accent: '#a78bfa', coverBg: '#3b0764' },
-  },
-  charcoal: {
-    label: 'Charcoal Dark',
-    colors: { primary: '#1e293b', accent: '#f59e0b', coverBg: '#0f172a' },
+    colors: { primary: '#0a3d6b', accent: '#bae6fd', coverBg: '#0a3d6b' },
   },
   crimson: {
     label: 'Crimson Red',
-    colors: { primary: '#991b1b', accent: '#fbbf24', coverBg: '#7f1d1d' },
+    colors: { primary: '#991b1b', accent: '#fee2e2', coverBg: '#7f1d1d' },
   },
   teal_coral: {
     label: 'Teal & Coral',
