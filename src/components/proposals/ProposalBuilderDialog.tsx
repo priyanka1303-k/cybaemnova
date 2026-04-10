@@ -592,15 +592,16 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
               <ScrollArea className="flex-1">
                 <div className="p-2 transform scale-[0.48] origin-top-left" style={{ width: '740px' }}>
                   {isFreeform ? (
-                    <FreeformProposalPreview
-                      htmlContent={freeformContent}
+                    <A4PreviewRenderer
+                      htmlContent={freeformMode === 'blocks'
+                        ? resolveMergeFields(blocksToHtml(proposalBlocks, mergeFields), mergeFields)
+                        : resolveMergeFields(freeformContent, mergeFields)}
                       coverTitle={coverTitle}
                       clientName={contactPerson || clientName}
                       clientCompany={clientName}
                       companyName="Cybaem Tech"
                       primaryColor={themeColors.primary}
                       accentColor={themeColors.accent}
-                      mergeFields={mergeFields}
                     />
                   ) : (
                     <ProposalLivePreview
