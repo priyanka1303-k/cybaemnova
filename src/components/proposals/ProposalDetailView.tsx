@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { format, addDays } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,10 +6,10 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import {
-  ArrowLeft, Download, Pencil, Send, Eye, Share2,
+  ArrowLeft, Pencil, Send, Eye, Share2,
   User, Building2, Mail, Phone, MapPin, Calendar, Hash, FileText
 } from 'lucide-react';
-import { openProposalPdf, printProposalPdf, type ProposalPdfConfig } from '@/lib/proposalPdfGenerator';
+import { openProposalPdf, type ProposalPdfConfig } from '@/lib/proposalPdfGenerator';
 import type { Proposal } from '@/hooks/useInvoices';
 import ProposalShareDialog from './ProposalShareDialog';
 import ProposalValidationPanel from './ProposalValidationPanel';
