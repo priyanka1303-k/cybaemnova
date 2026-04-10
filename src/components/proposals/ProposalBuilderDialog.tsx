@@ -460,6 +460,20 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
     }
   };
 
+  const isFreeform = proposalType === 'freeform';
+
+  const mergeFields = useMemo(() => ({
+    '{{client_name}}': contactPerson || clientName || 'Client',
+    '{{client_company}}': clientName || 'Company',
+    '{{contact_email}}': contactEmail || '',
+    '{{deal_amount}}': totalAmount || '0',
+    '{{currency}}': currency,
+    '{{services}}': defaultData?.services?.join(', ') || '',
+    '{{date}}': format(new Date(), 'dd MMMM yyyy'),
+    '{{proposal_number}}': '',
+    '{{valid_till}}': validTill || '',
+  }), [contactPerson, clientName, contactEmail, totalAmount, currency, defaultData?.services, validTill]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[95vw] w-[95vw] max-h-[92vh] h-[92vh] p-0 overflow-hidden flex flex-col">
@@ -469,6 +483,7 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
             <FileText className="w-4 h-4 text-primary" />
             <span className="text-sm font-semibold">Proposal Builder</span>
             <span className="text-xs text-muted-foreground">— {coverTitle || 'Untitled'}</span>
+            {isFreeform && <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-medium">Freeform</span>}
           </div>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="xs" onClick={() => setShowPreview(!showPreview)} className="gap-1.5">
@@ -485,45 +500,55 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
           </div>
         </div>
 
-        {/* Main layout: Section Nav | Editor | Live Preview */}
+        {/* Main layout */}
         <div className="flex flex-1 overflow-hidden">
-          {/* Left: Section Navigator */}
-          <div className="w-[200px] shrink-0 border-r bg-muted/20 flex flex-col overflow-hidden">
-            <div className="px-3 py-2 border-b">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                  <LayoutList className="h-3 w-3" /> Sections
-                </span>
-                <Button variant="ghost" size="xs" onClick={addCustomSection} className="h-5 w-5 p-0">
-                  <Plus className="h-3 w-3" />
-                </Button>
+          {/* Left: Section Navigator (hidden in freeform mode) */}
+          {!isFreeform && (
+            <div className="w-[200px] shrink-0 border-r bg-muted/20 flex flex-col overflow-hidden">
+              <div className="px-3 py-2 border-b">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                    <LayoutList className="h-3 w-3" /> Sections
+                  </span>
+                  <Button variant="ghost" size="xs" onClick={addCustomSection} className="h-5 w-5 p-0">
+                    <Plus className="h-3 w-3" />
+                  </Button>
+                </div>
               </div>
-            </div>
-            <ScrollArea className="flex-1 px-2 py-1">
-              <ProposalSectionManager
-                sections={sectionOrder}
-                onReorder={setSectionOrder}
-                onToggleVisibility={handleToggleVisibility}
-                onRemove={handleRemoveSection}
-                activeSection={activeSection}
-                onSelectSection={setActiveSection}
-              />
-              <div className="mt-3 px-1 pt-3 border-t border-border">
-                <ProposalColorTheme
-                  themeKey={themeKey}
-                  colors={themeColors}
-                  onThemeChange={setThemeKey}
-                  onColorChange={setThemeColors}
+              <ScrollArea className="flex-1 px-2 py-1">
+                <ProposalSectionManager
+                  sections={sectionOrder}
+                  onReorder={setSectionOrder}
+                  onToggleVisibility={handleToggleVisibility}
+                  onRemove={handleRemoveSection}
+                  activeSection={activeSection}
+                  onSelectSection={setActiveSection}
                 />
-              </div>
-            </ScrollArea>
-          </div>
+                <div className="mt-3 px-1 pt-3 border-t border-border">
+                  <ProposalColorTheme
+                    themeKey={themeKey}
+                    colors={themeColors}
+                    onThemeChange={setThemeKey}
+                    onColorChange={setThemeColors}
+                  />
+                </div>
+              </ScrollArea>
+            </div>
+          )}
 
           {/* Center: Editor */}
           <div className="flex-1 overflow-hidden flex flex-col min-w-0">
-            <ScrollArea className="flex-1 p-4">
-              {renderSectionEditor()}
-            </ScrollArea>
+            {isFreeform ? (
+              <FreeformProposalEditor
+                content={freeformContent}
+                onChange={setFreeformContent}
+                mergeFields={mergeFields}
+              />
+            ) : (
+              <ScrollArea className="flex-1 p-4">
+                {renderSectionEditor()}
+              </ScrollArea>
+            )}
           </div>
 
           {/* Right: Live Preview */}
@@ -534,26 +559,39 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
               </div>
               <ScrollArea className="flex-1">
                 <div className="p-2 transform scale-[0.48] origin-top-left" style={{ width: '740px' }}>
-                  <ProposalLivePreview
-                    title={coverTitle}
-                    clientName={contactPerson || clientName}
-                    clientCompany={clientName}
-                    clientEmail={contactEmail}
-                    clientPhone=""
-                    clientAddress=""
-                    sections={previewSections}
-                    currency={currency}
-                    amount={parseFloat(totalAmount) || 0}
-                    lineItems={lineItems as any}
-                    discountAmount={discountAmount}
-                    companyName="Cybaem Tech"
-                    proposalType={proposalType}
-                    tmResources={tmResources}
-                    billingType={billingType}
-                    taxRate={taxRate}
-                    primaryColor={themeColors.primary}
-                    accentColor={themeColors.accent}
-                  />
+                  {isFreeform ? (
+                    <FreeformProposalPreview
+                      htmlContent={freeformContent}
+                      coverTitle={coverTitle}
+                      clientName={contactPerson || clientName}
+                      clientCompany={clientName}
+                      companyName="Cybaem Tech"
+                      primaryColor={themeColors.primary}
+                      accentColor={themeColors.accent}
+                      mergeFields={mergeFields}
+                    />
+                  ) : (
+                    <ProposalLivePreview
+                      title={coverTitle}
+                      clientName={contactPerson || clientName}
+                      clientCompany={clientName}
+                      clientEmail={contactEmail}
+                      clientPhone=""
+                      clientAddress=""
+                      sections={previewSections}
+                      currency={currency}
+                      amount={parseFloat(totalAmount) || 0}
+                      lineItems={lineItems as any}
+                      discountAmount={discountAmount}
+                      companyName="Cybaem Tech"
+                      proposalType={proposalType as 'fixed_price' | 'time_material'}
+                      tmResources={tmResources}
+                      billingType={billingType}
+                      taxRate={taxRate}
+                      primaryColor={themeColors.primary}
+                      accentColor={themeColors.accent}
+                    />
+                  )}
                 </div>
               </ScrollArea>
             </div>
