@@ -549,11 +549,33 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
           {/* Center: Editor */}
           <div className="flex-1 overflow-hidden flex flex-col min-w-0">
             {isFreeform ? (
-              <FreeformProposalEditor
-                content={freeformContent}
-                onChange={setFreeformContent}
-                mergeFields={mergeFields}
-              />
+              <div className="flex flex-col h-full overflow-hidden">
+                {/* Freeform mode toggle */}
+                <div className="flex items-center gap-1 px-3 py-1.5 border-b bg-muted/20 shrink-0">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mr-2">Editor:</span>
+                  <Button type="button" variant={freeformMode === 'blocks' ? 'default' : 'outline'} size="sm" className="h-6 px-2 text-[10px]" onClick={() => setFreeformMode('blocks')}>
+                    Block Editor
+                  </Button>
+                  <Button type="button" variant={freeformMode === 'richtext' ? 'default' : 'outline'} size="sm" className="h-6 px-2 text-[10px]" onClick={() => setFreeformMode('richtext')}>
+                    Rich Text
+                  </Button>
+                </div>
+                <div className="flex-1 overflow-hidden">
+                  {freeformMode === 'blocks' ? (
+                    <ProposalBlockEditor
+                      blocks={proposalBlocks}
+                      onChange={setProposalBlocks}
+                      mergeFields={mergeFields}
+                    />
+                  ) : (
+                    <FreeformProposalEditor
+                      content={freeformContent}
+                      onChange={setFreeformContent}
+                      mergeFields={mergeFields}
+                    />
+                  )}
+                </div>
+              </div>
             ) : (
               <ScrollArea className="flex-1 p-4">
                 {renderSectionEditor()}
