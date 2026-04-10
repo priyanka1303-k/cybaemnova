@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback } from 'react';
+import React, { useCallback } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
@@ -65,7 +65,7 @@ const ToolbarBtn: React.FC<{
 const FreeformProposalEditor: React.FC<FreeformProposalEditorProps> = ({
   content,
   onChange,
-  mergeFields,
+  mergeFields: _mergeFields,
   className,
 }) => {
   const editor = useEditor({
