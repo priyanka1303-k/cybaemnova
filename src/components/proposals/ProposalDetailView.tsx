@@ -6,12 +6,14 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import {
-  ArrowLeft, Download, Pencil, Send, Eye, Share2,
+  ArrowLeft, Pencil, Send, Eye, Share2,
   User, Building2, Mail, Phone, MapPin, Calendar, Hash, FileText
 } from 'lucide-react';
-import { openProposalPdf, printProposalPdf, type ProposalPdfConfig } from '@/lib/proposalPdfGenerator';
+import { openProposalPdf, type ProposalPdfConfig } from '@/lib/proposalPdfGenerator';
 import type { Proposal } from '@/hooks/useInvoices';
 import ProposalShareDialog from './ProposalShareDialog';
+import ProposalValidationPanel from './ProposalValidationPanel';
+import ProposalExportMenu from './ProposalExportMenu';
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
   draft: { label: 'Draft', className: 'bg-muted text-muted-foreground' },
@@ -100,9 +102,7 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
           <Button variant="outline" size="sm" onClick={() => openProposalPdf(buildPdfConfig())}>
             <Eye className="h-4 w-4 mr-1" /> Preview PDF
           </Button>
-          <Button variant="outline" size="sm" onClick={() => printProposalPdf(buildPdfConfig())}>
-            <Download className="h-4 w-4 mr-1" /> Download
-          </Button>
+          <ProposalExportMenu config={buildPdfConfig()} />
           {proposal.status === 'draft' && (
             <Button size="sm" onClick={() => onStatusChange(proposal.id, 'sent')}>
               <Send className="h-4 w-4 mr-1" /> Mark as Sent
@@ -131,6 +131,18 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
       {/* Content */}
       <ScrollArea className="flex-1">
         <div className="max-w-4xl mx-auto p-6 space-y-6">
+          {/* Proposal Validation */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <FileText className="h-4 w-4 text-primary" />
+                Proposal Validation
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ProposalValidationPanel config={buildPdfConfig()} />
+            </CardContent>
+          </Card>
           {/* Meta Info */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Card>
