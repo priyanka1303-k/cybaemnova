@@ -15,7 +15,7 @@ import type { Proposal } from '@/hooks/useInvoices';
 import ProposalShareDialog from './ProposalShareDialog';
 import ProposalValidationPanel from './ProposalValidationPanel';
 import ProposalExportMenu from './ProposalExportMenu';
-import ProposalColorTheme, { type ProposalThemeColors, PRESET_THEMES } from './ProposalColorTheme';
+import ProposalColorTheme, { type ProposalThemeColors } from './ProposalColorTheme';
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
   draft: { label: 'Draft', className: 'bg-muted text-muted-foreground' },
