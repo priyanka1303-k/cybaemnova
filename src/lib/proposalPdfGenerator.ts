@@ -162,7 +162,7 @@ const cornerSvg = (pos: 'tl' | 'tr' | 'bl' | 'br', accentColor = GOLD) => {
 const buildCoverHtml = (config: ProposalPdfConfig): string => {
   const dateStr = format(new Date(config.createdAt), 'dd MMMM yyyy');
   const websiteUrl = config.companyWebsite || 'www.cybaemtech.com';
-  const { navy: N, gold: G, coverBg: CB } = resolveColors(config);
+  const { gold: G, coverBg: CB } = resolveColors(config);
   const darkBg1 = adjustBrightness(CB, -15);
   const darkBg2 = adjustBrightness(CB, -25);
 
