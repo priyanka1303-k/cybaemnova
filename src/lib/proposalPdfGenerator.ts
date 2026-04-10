@@ -85,6 +85,10 @@ const ICONS: Record<string, string> = {
   signature: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`,
   section: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>`,
   scope: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
+  globe: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+  mail: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
+  phone: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+  heart: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
 };
 
 const getSectionIcon = (title: string): string => {
@@ -103,49 +107,60 @@ const getSectionIcon = (title: string): string => {
 /* ─── A4 constants (mm) ─── */
 const A4_W = 210;
 const A4_H = 297;
-const MARGIN_TOP = 22;    // ~60px at 96dpi
-const MARGIN_BOTTOM = 22; // ~60px – enough room for footer text
-const MARGIN_LR = 15;     // ~40px
+const MARGIN_TOP = 22;
+const MARGIN_BOTTOM = 22;
+const MARGIN_LR = 15;
 const CONTENT_W = A4_W - MARGIN_LR * 2;
-const HEADER_H = 14; // mm reserved for header
-const FOOTER_H = 18; // mm reserved for footer to avoid clipping on content pages
+const HEADER_H = 14;
+const FOOTER_H = 18;
 const CONTENT_TOP = MARGIN_TOP + HEADER_H;
 const CONTENT_BOTTOM = A4_H - MARGIN_BOTTOM - FOOTER_H;
 const USABLE_H = CONTENT_BOTTOM - CONTENT_TOP;
-const SECTION_GAP = 5; // ~25px spacing between sections
-const PAGE_BREAK_THRESHOLD = 0.6; // If section > 60% of page, start on new page
+const SECTION_GAP = 5;
+const PAGE_BREAK_THRESHOLD = 0.6;
 
 /* ─── Build the cover page HTML ─── */
 const buildCoverHtml = (config: ProposalPdfConfig): string => {
   const color = config.primaryColor || '#0A66C2';
-  const dateStr = format(new Date(config.createdAt), 'dd MMM yyyy');
+  const dateStr = format(new Date(config.createdAt), 'dd MMMM yyyy');
   const amountStr = formatAmount(config.amount, config.currency);
+  const websiteUrl = config.companyWebsite || 'cybaemnova.com';
+
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-:root{--brand:${color};--brand-light:${color}12;--brand-medium:${color}1A;--brand-strong:${color}25;--text-primary:#1a1a2e;--text-secondary:#4a4a68;--text-muted:#8e8ea0;--border:#e2e8f0;--border-light:#f1f5f9;}
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'Inter',-apple-system,'Segoe UI',Arial,sans-serif;width:794px;height:1123px;overflow:hidden;background:#fff;}
-.cover{width:794px;height:1123px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:#fff;}
-.cover-accent-bar{height:5px;background:linear-gradient(90deg,var(--brand),var(--brand) 70%,${color}40);}
-.cover-header{padding:36px 56px 28px;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--brand);}
-.cover-logo img{max-height:50px;max-width:180px;object-fit:contain;}
-.cover-logo-text{font-size:22px;font-weight:900;color:var(--brand);letter-spacing:-0.5px;}
-.cover-company-block{text-align:right;font-size:8.5pt;color:var(--text-secondary);line-height:1.8;}
-.cover-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 56px;}
-.cover-badge{display:inline-flex;align-items:center;gap:6px;font-size:8pt;text-transform:uppercase;letter-spacing:3px;color:var(--brand);font-weight:700;margin-bottom:20px;padding:7px 16px;background:var(--brand-medium);border-radius:6px;width:fit-content;border:1px solid var(--brand-strong);}
-.cover-title{font-size:36pt;font-weight:900;color:var(--text-primary);line-height:1.1;margin-bottom:22px;max-width:540px;letter-spacing:-1.5px;}
-.cover-subtitle{font-size:13pt;color:var(--text-secondary);margin-bottom:32px;font-weight:400;}
-.cover-divider{width:60px;height:4px;background:var(--brand);border-radius:2px;margin-bottom:32px;}
-.cover-meta-grid{display:flex;gap:0;}
-.cover-meta-item{padding:16px 28px;border-left:1px solid var(--border);}
-.cover-meta-item:first-child{padding-left:0;border-left:none;}
-.cover-meta-label{font-size:7pt;text-transform:uppercase;letter-spacing:2px;color:var(--text-muted);font-weight:600;margin-bottom:4px;}
-.cover-meta-value{font-size:13pt;font-weight:700;color:var(--text-primary);}
-.cover-meta-value.amount{color:var(--brand);font-size:15pt;}
-.cover-footer{padding:24px 56px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border-light);font-size:8pt;color:var(--text-muted);}
-.cover-footer strong{color:var(--brand);}
-.cover-bg-dot{position:absolute;right:40px;top:30%;width:200px;height:200px;border:2px solid var(--brand);border-radius:50%;opacity:0.04;}
-.cover-bg-dot-2{position:absolute;right:80px;top:38%;width:120px;height:120px;border:2px solid var(--brand);border-radius:50%;opacity:0.06;}
+body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:794px;height:1123px;overflow:hidden;background:#fff;}
+.cover{width:794px;height:1123px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:linear-gradient(160deg,#0c1222 0%,#111d35 40%,#0d1929 100%);}
+/* Decorative elements */
+.cover::before{content:'';position:absolute;top:-120px;right:-120px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,${color}18 0%,transparent 70%);pointer-events:none;}
+.cover::after{content:'';position:absolute;bottom:-80px;left:-80px;width:350px;height:350px;border-radius:50%;background:radial-gradient(circle,${color}10 0%,transparent 70%);pointer-events:none;}
+.cover-accent-bar{height:4px;background:linear-gradient(90deg,${color},${color}cc 50%,${color}40);flex-shrink:0;}
+.cover-header{padding:40px 56px 0;display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1;}
+.cover-logo img{max-height:44px;max-width:180px;object-fit:contain;filter:brightness(0) invert(1);}
+.cover-logo-text{font-size:24px;font-weight:800;color:#fff;letter-spacing:-0.5px;}
+.cover-header-right{text-align:right;font-size:9px;color:rgba(255,255,255,0.45);line-height:1.9;letter-spacing:0.3px;}
+.cover-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 56px;position:relative;z-index:1;}
+.cover-badge{display:inline-flex;align-items:center;gap:8px;font-size:9px;text-transform:uppercase;letter-spacing:4px;color:${color};font-weight:700;margin-bottom:28px;padding:8px 18px;background:${color}15;border-radius:40px;width:fit-content;border:1px solid ${color}30;backdrop-filter:blur(8px);}
+.cover-badge svg{opacity:0.8;}
+.cover-title{font-size:42px;font-weight:900;color:#fff;line-height:1.08;margin-bottom:18px;max-width:560px;letter-spacing:-1.8px;}
+.cover-subtitle{font-size:15px;color:rgba(255,255,255,0.55);margin-bottom:40px;font-weight:400;max-width:460px;line-height:1.6;}
+.cover-divider{width:56px;height:3px;background:linear-gradient(90deg,${color},${color}60);border-radius:2px;margin-bottom:36px;}
+.cover-meta-grid{display:flex;gap:0;background:rgba(255,255,255,0.04);border-radius:12px;border:1px solid rgba(255,255,255,0.06);overflow:hidden;backdrop-filter:blur(12px);}
+.cover-meta-item{padding:20px 28px;border-right:1px solid rgba(255,255,255,0.06);flex:1;}
+.cover-meta-item:last-child{border-right:none;}
+.cover-meta-label{font-size:8px;text-transform:uppercase;letter-spacing:2.5px;color:rgba(255,255,255,0.35);font-weight:600;margin-bottom:6px;}
+.cover-meta-value{font-size:14px;font-weight:700;color:rgba(255,255,255,0.9);}
+.cover-meta-value.amount{color:${color};font-size:16px;}
+.cover-footer{padding:32px 56px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;border-top:1px solid rgba(255,255,255,0.06);}
+.cover-footer-left{display:flex;align-items:center;gap:20px;}
+.cover-footer-qr{width:64px;height:64px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px;}
+.cover-footer-info{font-size:9px;color:rgba(255,255,255,0.45);line-height:1.8;}
+.cover-footer-info strong{color:rgba(255,255,255,0.7);font-weight:600;}
+.cover-footer-right{font-size:7.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.3);font-weight:600;}
+/* Geometric accents */
+.geo-line{position:absolute;right:56px;top:50%;width:1px;height:200px;background:linear-gradient(180deg,transparent,${color}20,transparent);transform:translateY(-50%);}
+.geo-dots{position:absolute;right:80px;top:42%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.geo-dot{width:4px;height:4px;border-radius:50%;background:${color};opacity:0.08;}
 </style></head><body>
 <div class="cover">
   <div class="cover-accent-bar"></div>
@@ -155,11 +170,10 @@ body{font-family:'Inter',-apple-system,'Segoe UI',Arial,sans-serif;width:794px;h
         ? `<img src="${config.companyLogo}" alt="${escapeHtml(config.companyName)}" />`
         : `<div class="cover-logo-text">${escapeHtml(config.companyName)}</div>`}
     </div>
-    <div class="cover-company-block">
+    <div class="cover-header-right">
       ${config.companyAddress ? `${escapeHtml(config.companyAddress)}<br/>` : ''}
       ${config.companyPhone ? `${escapeHtml(config.companyPhone)}<br/>` : ''}
-      ${config.companyEmail ? `${escapeHtml(config.companyEmail)}<br/>` : ''}
-      ${config.companyGst ? `GST: ${escapeHtml(config.companyGst)}` : ''}
+      ${config.companyEmail ? `${escapeHtml(config.companyEmail)}` : ''}
     </div>
   </div>
   <div class="cover-body">
@@ -168,92 +182,100 @@ body{font-family:'Inter',-apple-system,'Segoe UI',Arial,sans-serif;width:794px;h
       Business Proposal
     </div>
     <div class="cover-title">${escapeHtml(config.proposalTitle)}</div>
-    ${config.clientCompany || config.clientName ? `<div class="cover-subtitle">Prepared for ${escapeHtml(config.clientCompany || config.clientName || '')}</div>` : ''}
+    ${config.clientCompany || config.clientName
+      ? `<div class="cover-subtitle">Prepared exclusively for <strong style="color:rgba(255,255,255,0.85)">${escapeHtml(config.clientCompany || config.clientName || '')}</strong></div>`
+      : ''}
     <div class="cover-divider"></div>
     <div class="cover-meta-grid">
-      <div class="cover-meta-item"><div class="cover-meta-label">Prepared For</div><div class="cover-meta-value">${escapeHtml(config.clientCompany || config.clientName || 'Client')}</div></div>
+      <div class="cover-meta-item"><div class="cover-meta-label">Client</div><div class="cover-meta-value">${escapeHtml(config.clientCompany || config.clientName || 'Client')}</div></div>
       <div class="cover-meta-item"><div class="cover-meta-label">Date</div><div class="cover-meta-value">${dateStr}</div></div>
       <div class="cover-meta-item"><div class="cover-meta-label">Reference</div><div class="cover-meta-value">#${config.proposalNumber}</div></div>
       ${config.amount > 0 ? `<div class="cover-meta-item"><div class="cover-meta-label">Investment</div><div class="cover-meta-value amount">${amountStr}</div></div>` : ''}
     </div>
   </div>
   <div class="cover-footer">
-    <div><strong>${escapeHtml(config.companyName)}</strong>${config.companyWebsite ? ` · ${escapeHtml(config.companyWebsite)}` : ''}</div>
-    <div style="font-size:7pt;letter-spacing:1.5px;text-transform:uppercase;">Confidential & Proprietary</div>
+    <div class="cover-footer-left">
+      <div class="cover-footer-info">
+        <strong>${escapeHtml(config.companyName)}</strong><br/>
+        ${config.companyWebsite ? `${escapeHtml(config.companyWebsite)}<br/>` : ''}
+        ${config.companyEmail ? `${escapeHtml(config.companyEmail)}` : ''}
+      </div>
+    </div>
+    <div class="cover-footer-right">Confidential & Proprietary</div>
   </div>
-  <div class="cover-bg-dot"></div>
-  <div class="cover-bg-dot-2"></div>
+  <div class="geo-line"></div>
+  <div class="geo-dots">${Array(9).fill('<div class="geo-dot"></div>').join('')}</div>
 </div>
 </body></html>`;
 };
 
 /* ─── Content sections CSS (shared) ─── */
 const contentStyles = (color: string) => `
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-:root{--brand:${color};--brand-light:${color}12;--brand-medium:${color}1A;--brand-strong:${color}25;--text-primary:#1f2937;--text-secondary:#4b5563;--text-muted:#9ca3af;--border:#e5e7eb;--border-light:#f0f0f0;--bg-card:#f8fafc;--bg-white:#fff;--radius:8px;--shadow:0 1px 3px rgba(0,0,0,0.04),0 1px 6px rgba(0,0,0,0.03);}
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
+:root{--brand:${color};--brand-light:${color}08;--brand-medium:${color}12;--brand-strong:${color}20;--text-primary:#111827;--text-secondary:#4b5563;--text-muted:#9ca3af;--border:#e5e7eb;--border-light:#f3f4f6;--bg-card:#f9fafb;--bg-white:#fff;--radius:10px;--shadow:0 1px 3px rgba(0,0,0,0.04),0 1px 2px rgba(0,0,0,0.02);}
 *{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'Inter',-apple-system,'Segoe UI',Arial,sans-serif;color:var(--text-primary);line-height:1.6;font-size:12px;background:#fff;width:680px;}
+body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;color:var(--text-primary);line-height:1.65;font-size:12px;background:#fff;width:680px;}
 
 /* ═══ SECTION SPACING ═══ */
-.section{margin-bottom:32px;padding-bottom:10px;border-bottom:1px solid var(--border-light);}
-.section:last-child{border-bottom:none;}
-.section-heading{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);}
-.section-heading h3{font-size:18px;font-weight:600;color:var(--brand);border-left:4px solid var(--brand);padding-left:12px;margin:0;}
-.section-icon-circle{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:var(--brand-medium);color:var(--brand);flex-shrink:0;}
+.section{margin-bottom:28px;padding-bottom:8px;}
+.section-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--border-light);}
+.section-heading h3{font-size:16px;font-weight:700;color:var(--text-primary);margin:0;letter-spacing:-0.3px;}
+.section-icon-circle{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--brand);color:#fff;flex-shrink:0;box-shadow:0 2px 8px ${color}30;}
 
 /* ═══ CARD / VISUAL BLOCK ═══ */
-.card{background:var(--bg-card);padding:15px 18px;border-radius:var(--radius);border:1px solid var(--border-light);box-shadow:var(--shadow);font-size:12px;color:var(--text-secondary);line-height:1.7;}
+.card{background:var(--bg-card);padding:18px 22px;border-radius:var(--radius);border:1px solid var(--border-light);font-size:12px;color:var(--text-secondary);line-height:1.75;}
 .card p{margin-bottom:10px;text-align:justify;}
 .card ul{list-style:none;padding-left:0;margin:10px 0;}
-.card li{padding:7px 0 7px 24px;position:relative;border-bottom:1px solid var(--border-light);font-size:12px;color:var(--text-primary);margin-bottom:6px;}
+.card li{padding:8px 0 8px 26px;position:relative;border-bottom:1px solid var(--border-light);font-size:12px;color:var(--text-primary);margin-bottom:4px;}
 .card li:last-child{border-bottom:none;margin-bottom:0;}
-.card li::before{content:'';position:absolute;left:6px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--brand);opacity:0.25;}
+.card li::before{content:'';position:absolute;left:6px;top:14px;width:8px;height:8px;border-radius:3px;background:var(--brand);opacity:0.35;transform:rotate(45deg);}
 .card ol{list-style:decimal;padding-left:24px;margin:10px 0;}
 .card ol li{padding:4px 0;border-bottom:none;}
 .card ol li::before{display:none;}
-.card h1,.card h2,.card h3{color:var(--text-primary);margin:12px 0 8px;}
-.card h1{font-size:18px;font-weight:700;}
-.card h2{font-size:16px;font-weight:600;color:var(--brand);}
-.card h3{font-size:14px;font-weight:600;}
-.card blockquote{border-left:3px solid var(--brand);padding:10px 16px;margin:10px 0;background:var(--brand-light);color:var(--text-secondary);font-style:italic;font-size:11px;border-radius:0 6px 6px 0;}
+.card h1,.card h2,.card h3{color:var(--text-primary);margin:14px 0 8px;}
+.card h1{font-size:17px;font-weight:800;}
+.card h2{font-size:15px;font-weight:700;color:var(--brand);}
+.card h3{font-size:13px;font-weight:700;}
+.card blockquote{border-left:3px solid var(--brand);padding:12px 18px;margin:12px 0;background:var(--brand-light);color:var(--text-secondary);font-style:italic;font-size:11px;border-radius:0 8px 8px 0;}
 
 /* ═══ TABLES (PREMIUM LOOK) ═══ */
-.card table{width:100%;border-collapse:collapse;margin:12px 0;font-size:11.5px;}
-.card table th{background:var(--brand);color:white;padding:10px 12px;text-align:left;font-weight:600;font-size:11px;}
-.card table td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;word-wrap:break-word;}
+.card table{width:100%;border-collapse:collapse;margin:12px 0;font-size:11px;border-radius:8px;overflow:hidden;}
+.card table th{background:var(--brand);color:white;padding:10px 14px;text-align:left;font-weight:600;font-size:10px;letter-spacing:0.3px;}
+.card table td{padding:10px 14px;border-bottom:1px solid var(--border-light);text-align:left;word-wrap:break-word;}
 .card table tr:nth-child(even){background:#f9fafb;}
+.card table tr:hover{background:var(--brand-light);}
 
 /* ═══ RICH CONTENT ═══ */
 .rich-content u{text-decoration:underline;}
 .rich-content s{text-decoration:line-through;}
 .rich-content h1,.rich-content h2,.rich-content h3{margin-top:12px;margin-bottom:6px;color:var(--text-primary);}
-.rich-content h1{font-size:18px;font-weight:700;}
-.rich-content h2{font-size:16px;font-weight:600;color:var(--brand);}
-.rich-content h3{font-size:14px;font-weight:600;}
+.rich-content h1{font-size:17px;font-weight:800;}
+.rich-content h2{font-size:15px;font-weight:700;color:var(--brand);}
+.rich-content h3{font-size:13px;font-weight:700;}
 .rich-content p{margin-bottom:10px;text-align:justify;}
 .rich-content ul,.rich-content ol{padding-left:18px;margin:10px 0;}
 .rich-content li{margin-bottom:6px;}
-.rich-content table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0;font-size:11.5px;}
-.rich-content table th{background:var(--brand);color:white;padding:10px 12px;text-align:left;word-wrap:break-word;font-weight:600;font-size:11px;}
-.rich-content table td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;word-wrap:break-word;}
+.rich-content table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0;font-size:11px;border-radius:8px;overflow:hidden;}
+.rich-content table th{background:var(--brand);color:white;padding:10px 14px;text-align:left;word-wrap:break-word;font-weight:600;font-size:10px;}
+.rich-content table td{padding:10px 14px;border-bottom:1px solid var(--border-light);text-align:left;word-wrap:break-word;}
 .rich-content table tr:nth-child(even){background:#f9fafb;}
 .rich-content blockquote{border-left:3px solid var(--brand);padding-left:14px;margin:10px 0;color:var(--text-secondary);font-style:italic;}
 .rich-content img{max-width:100%;height:auto;}
 
 /* ═══ CLIENT DETAILS ═══ */
-.client-card{background:var(--brand-light);border:1px solid var(--brand-strong);border-left:4px solid var(--brand);border-radius:var(--radius);padding:20px 24px;margin-bottom:0;}
-.client-card-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.client-card{background:linear-gradient(135deg,var(--brand-light),var(--brand-medium));border:1px solid var(--brand-strong);border-left:4px solid var(--brand);border-radius:var(--radius);padding:22px 26px;margin-bottom:0;}
+.client-card-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
 .client-card-icon{color:var(--brand);display:flex;align-items:center;}
-.client-card-title{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--brand);font-weight:700;}
-.client-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 36px;}
-.client-field-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-bottom:2px;font-weight:600;}
+.client-card-title{font-size:11px;text-transform:uppercase;letter-spacing:2.5px;color:var(--brand);font-weight:700;}
+.client-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 40px;}
+.client-field-label{font-size:8px;text-transform:uppercase;letter-spacing:2px;color:var(--text-muted);margin-bottom:3px;font-weight:600;}
 .client-field-value{font-size:13px;font-weight:600;color:var(--text-primary);}
 
 /* ═══ LINE ITEMS TABLE ═══ */
-table.line-items{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:14px 0 6px;font-size:11.5px;border-radius:8px;overflow:hidden;border:1px solid var(--border);}
-table.line-items th,table.line-items td{padding:10px 12px;word-wrap:break-word;overflow-wrap:break-word;vertical-align:top;}
-table.line-items thead tr{background:var(--brand);color:white;}
-table.line-items th{font-weight:600;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;}
+table.line-items{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:14px 0 6px;font-size:11px;border-radius:10px;overflow:hidden;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,0.03);}
+table.line-items th,table.line-items td{padding:11px 14px;word-wrap:break-word;overflow-wrap:break-word;vertical-align:top;}
+table.line-items thead tr{background:linear-gradient(135deg,var(--brand),${color}dd);color:white;}
+table.line-items th{font-weight:600;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:0.8px;}
 table.line-items th.col-sr{width:5%;}
 table.line-items th.col-item{width:32%;}
 table.line-items th.col-qty{width:8%;text-align:center;}
@@ -269,50 +291,54 @@ table.line-items tr.desc-row{border-bottom:1px solid var(--border-light);}
 table.line-items tr.desc-row td{padding-top:0;padding-bottom:10px;}
 table.line-items td.item-desc{color:var(--text-secondary);font-size:10px;background:var(--bg-card);border-radius:4px;padding:5px 12px;white-space:pre-wrap;line-height:1.5;}
 table.line-items tbody tr.item-row:nth-child(4n+1){background:white;}
-table.line-items tbody tr.item-row:nth-child(4n+3){background:#f9fafb;}
+table.line-items tbody tr.item-row:nth-child(4n+3){background:#fafbfc;}
 
 /* ═══ PRICING SECTION ═══ */
-.pricing-box{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-top:12px;box-shadow:var(--shadow);}
-.pricing-row{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--border-light);font-size:13px;}
+.pricing-box{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-top:12px;box-shadow:0 2px 8px rgba(0,0,0,0.04);}
+.pricing-row{display:flex;justify-content:space-between;align-items:center;padding:13px 22px;border-bottom:1px solid var(--border-light);font-size:13px;}
 .pricing-row:last-child{border-bottom:none;}
 .pricing-row-label{color:var(--text-secondary);font-weight:500;}
 .pricing-row-value{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;}
 .pricing-row-discount .pricing-row-label,.pricing-row-discount .pricing-row-value{color:#059669;}
-.pricing-total{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;background:var(--brand);color:#fff;}
+.pricing-total{display:flex;justify-content:space-between;align-items:center;padding:20px 26px;background:linear-gradient(135deg,var(--brand),${color}dd);color:#fff;}
 .pricing-total-label{font-size:14px;font-weight:700;}
-.pricing-total-amount{font-size:26px;font-weight:900;letter-spacing:-0.5px;}
-
-/* ═══ DELIVERABLES GRID ═══ */
-.deliverables-grid{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
-.deliverable-item{flex:1 1 45%;background:var(--bg-card);padding:14px 16px;border-radius:8px;border:1px solid var(--border-light);font-size:12px;color:var(--text-primary);font-weight:500;display:flex;align-items:center;gap:10px;}
-.deliverable-dot{width:8px;height:8px;border-radius:50%;background:var(--brand);flex-shrink:0;opacity:0.6;}
+.pricing-total-amount{font-size:28px;font-weight:900;letter-spacing:-0.5px;}
 
 /* ═══ TERMS ═══ */
-.terms-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:0;}
-.terms-card-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border-light);}
+.terms-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 26px;margin-bottom:0;}
+.terms-card-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border-light);}
 .terms-card-title{font-size:14px;font-weight:700;color:var(--brand);border-left:4px solid var(--brand);padding-left:12px;}
 .terms-card-icon{color:var(--brand);display:flex;align-items:center;}
 
 /* ═══ SIGNATURES ═══ */
-.signature-block{margin-top:0;border-top:1px solid var(--border);padding-top:24px;}
-.signature-title{display:flex;align-items:center;gap:10px;margin-bottom:24px;}
-.signature-title h3{font-size:16px;font-weight:700;color:var(--brand);border-left:4px solid var(--brand);padding-left:12px;}
+.signature-block{margin-top:0;border-top:2px solid var(--border);padding-top:28px;}
+.signature-title{display:flex;align-items:center;gap:12px;margin-bottom:28px;}
+.signature-title h3{font-size:16px;font-weight:700;color:var(--text-primary);letter-spacing:-0.3px;}
 .signature-grid{display:flex;justify-content:space-between;gap:60px;}
 .sig-col{flex:1;}
-.sig-role-label{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--brand);font-weight:700;margin-bottom:18px;}
-.sig-line{height:52px;border-bottom:2px solid var(--border);margin-bottom:10px;position:relative;}
-.sig-line::after{content:'Sign here';position:absolute;bottom:10px;left:0;font-size:9px;color:var(--text-muted);opacity:0.4;font-style:italic;}
+.sig-role-label{font-size:9px;text-transform:uppercase;letter-spacing:2.5px;color:var(--brand);font-weight:700;margin-bottom:20px;}
+.sig-line{height:56px;border-bottom:2px solid var(--border);margin-bottom:10px;position:relative;}
+.sig-line::after{content:'Sign here';position:absolute;bottom:10px;left:0;font-size:8px;color:var(--text-muted);opacity:0.35;font-style:italic;}
 .sig-name{font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:3px;}
 .sig-designation{font-size:11px;color:var(--text-secondary);margin-bottom:14px;}
-.sig-date-row{display:flex;align-items:center;gap:10px;margin-top:12px;}
-.sig-date-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;}
+.sig-date-row{display:flex;align-items:center;gap:10px;margin-top:14px;}
+.sig-date-label{font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;}
 .sig-date-line{flex:1;border-bottom:1px solid var(--border);height:18px;max-width:150px;}
 
-/* ═══ TOTAL HIGHLIGHT ═══ */
-.total-highlight{margin-top:10px;font-weight:700;font-size:14px;color:#111827;}
+/* ═══ CLOSING PAGE ═══ */
+.closing-page{text-align:center;padding:48px 0;position:relative;}
+.closing-page::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:60px;height:3px;background:linear-gradient(90deg,var(--brand),${color}60);border-radius:2px;}
+.closing-thank{font-size:28px;font-weight:800;color:var(--text-primary);margin:32px 0 12px;letter-spacing:-0.8px;}
+.closing-subtitle{font-size:13px;color:var(--text-secondary);margin-bottom:36px;line-height:1.7;max-width:420px;margin-left:auto;margin-right:auto;}
+.closing-contact-grid{display:flex;justify-content:center;gap:40px;margin-bottom:32px;flex-wrap:wrap;}
+.closing-contact-item{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text-secondary);}
+.closing-contact-item svg{color:var(--brand);flex-shrink:0;}
+.closing-contact-item strong{color:var(--text-primary);font-weight:600;}
+.closing-divider{width:40px;height:2px;background:var(--border);margin:28px auto;}
+.closing-brand{font-size:10px;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;font-weight:600;}
 
 /* ═══ CONFIDENTIAL ═══ */
-.confidential-badge{text-align:center;font-size:9px;color:var(--text-muted);margin-top:18px;padding:10px 0;border-top:1px solid var(--border-light);letter-spacing:0.5px;}
+.confidential-badge{text-align:center;font-size:8px;color:var(--text-muted);margin-top:20px;padding:12px 0;border-top:1px solid var(--border-light);letter-spacing:0.5px;}
 `;
 
 /* ─── Build a single content section as standalone HTML ─── */
@@ -325,16 +351,16 @@ const buildHeaderHtml = (config: ProposalPdfConfig): string => {
   const color = config.primaryColor || '#0A66C2';
   const dateStr = format(new Date(config.createdAt), 'dd MMM yyyy');
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'Inter',-apple-system,sans-serif;width:680px;background:#fff;}
+body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:680px;background:#fff;}
 .hdr{display:flex;justify-content:space-between;align-items:center;padding:0 0 10px;border-bottom:2px solid ${color};}
 .hdr-left{display:flex;align-items:center;gap:12px;}
-.hdr-logo img{max-height:28px;}
+.hdr-logo img{max-height:26px;}
 .hdr-text{font-size:13pt;font-weight:800;color:${color};letter-spacing:-0.3px;}
-.hdr-sep{color:#ccc;font-size:11pt;font-weight:300;}
-.hdr-title{font-size:9pt;color:#4a4a68;font-weight:500;}
-.hdr-ref{font-size:7.5pt;color:#8e8ea0;letter-spacing:1px;text-transform:uppercase;font-weight:500;}
+.hdr-sep{color:#ddd;font-size:10pt;font-weight:300;}
+.hdr-title{font-size:9pt;color:#6b7280;font-weight:500;}
+.hdr-ref{font-size:7.5pt;color:#9ca3af;letter-spacing:1px;text-transform:uppercase;font-weight:500;}
 </style></head><body>
 <div class="hdr">
   <div class="hdr-left">
@@ -350,20 +376,26 @@ body{font-family:'Inter',-apple-system,sans-serif;width:680px;background:#fff;}
 const buildFooterHtml = (config: ProposalPdfConfig, pageNum: number, totalPages: number): string => {
   const color = config.primaryColor || '#0A66C2';
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'Inter',-apple-system,sans-serif;width:680px;background:#fff;}
-.ftr-wrap{width:680px;padding:0 0 10px;background:#fff;}
-.ftr{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:10px 0 4px;border-top:1px solid #f1f5f9;font-size:7pt;line-height:1.35;color:#8e8ea0;min-height:30px;}
-.ftr span{display:block;flex:1 1 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.ftr-brand{font-weight:700;color:${color};text-align:left;}
-.ftr-conf{font-size:6.5pt;letter-spacing:1.5px;text-transform:uppercase;opacity:0.7;text-align:center;}
-.ftr-page{text-align:right;}
+body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:680px;background:#fff;}
+.ftr-wrap{width:680px;padding:0 0 8px;background:#fff;}
+.ftr{display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px;border-top:1px solid #f3f4f6;font-size:7pt;line-height:1.35;color:#9ca3af;}
+.ftr-left{display:flex;align-items:center;gap:6px;}
+.ftr-brand{font-weight:700;color:${color};}
+.ftr-sep{color:#e5e7eb;}
+.ftr-contact{font-size:6.5pt;color:#9ca3af;}
+.ftr-center{font-size:6.5pt;letter-spacing:1.5px;text-transform:uppercase;opacity:0.6;}
+.ftr-page{font-weight:600;color:#6b7280;}
 </style></head><body>
 <div class="ftr-wrap">
   <div class="ftr">
-    <span class="ftr-brand">${escapeHtml(config.companyName)}</span>
-    <span class="ftr-conf">Confidential</span>
+    <div class="ftr-left">
+      <span class="ftr-brand">${escapeHtml(config.companyName)}</span>
+      ${config.companyWebsite ? `<span class="ftr-sep">·</span><span class="ftr-contact">${escapeHtml(config.companyWebsite)}</span>` : ''}
+      ${config.companyEmail ? `<span class="ftr-sep">·</span><span class="ftr-contact">${escapeHtml(config.companyEmail)}</span>` : ''}
+      ${config.companyPhone ? `<span class="ftr-sep">·</span><span class="ftr-contact">${escapeHtml(config.companyPhone)}</span>` : ''}
+    </div>
     <span class="ftr-page">Page ${pageNum} of ${totalPages}</span>
   </div>
 </div>
@@ -484,7 +516,7 @@ const buildContentSections = (config: ProposalPdfConfig): string[] => {
         <div class="pricing-row"><span class="pricing-row-label">${taxLabel}</span><span class="pricing-row-value">${taxStr}</span></div>
         <div class="pricing-total"><span class="pricing-total-label">${isInclusive ? 'Total (Incl. Tax)' : 'Grand Total'}</span><span class="pricing-total-amount">${totalStr}</span></div>` : `
         <div class="pricing-total">
-          <div><div class="pricing-total-label">Total Investment</div><div style="font-size:8pt;opacity:0.6;text-transform:uppercase;letter-spacing:1.5px;margin-top:3px;">${config.currency}</div></div>
+          <div><div class="pricing-total-label">Total Investment</div><div style="font-size:8pt;opacity:0.65;text-transform:uppercase;letter-spacing:1.5px;margin-top:3px;">${config.currency}</div></div>
           <div class="pricing-total-amount">${amountStr}</div>
         </div>`}
       </div>
@@ -495,7 +527,7 @@ const buildContentSections = (config: ProposalPdfConfig): string[] => {
   if (termsContent) {
     sections.push(`<div class="terms-card">
       <div class="terms-card-header"><div class="terms-card-icon">${ICONS.terms}</div><div class="terms-card-title">${escapeHtml(termsKey || 'Terms & Conditions')}</div></div>
-      <div class="card rich-content" style="background:transparent;border:none;box-shadow:none;padding:0;font-size:8.5pt;line-height:1.6;">${termsContent.includes('<') ? termsContent : formatSectionContent(termsContent)}</div>
+      <div class="card rich-content" style="background:transparent;border:none;box-shadow:none;padding:0;font-size:8.5pt;line-height:1.65;">${termsContent.includes('<') ? termsContent : formatSectionContent(termsContent)}</div>
     </div>`);
   }
 
@@ -520,6 +552,19 @@ const buildContentSections = (config: ProposalPdfConfig): string[] => {
     </div>
   </div>`);
 
+  // Closing / Thank You page
+  sections.push(`<div class="closing-page">
+    <div class="closing-thank">Thank You</div>
+    <div class="closing-subtitle">We look forward to the opportunity of working with you. Should you have any questions or require further clarification, please don't hesitate to reach out.</div>
+    <div class="closing-contact-grid">
+      ${config.companyWebsite ? `<div class="closing-contact-item">${ICONS.globe}<div><strong>Website</strong><br/>${escapeHtml(config.companyWebsite)}</div></div>` : ''}
+      ${config.companyEmail ? `<div class="closing-contact-item">${ICONS.mail}<div><strong>Email</strong><br/>${escapeHtml(config.companyEmail)}</div></div>` : ''}
+      ${config.companyPhone ? `<div class="closing-contact-item">${ICONS.phone}<div><strong>Phone</strong><br/>${escapeHtml(config.companyPhone)}</div></div>` : ''}
+    </div>
+    <div class="closing-divider"></div>
+    <div class="closing-brand">${escapeHtml(config.companyName)}</div>
+  </div>`);
+
   // Confidential
   sections.push(`<div class="confidential-badge">
     Confidential – Prepared exclusively for ${escapeHtml(config.clientCompany || config.clientName || 'the recipient')} · © ${year} ${escapeHtml(config.companyName)}. All rights reserved.
@@ -533,48 +578,50 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
   const color = config.primaryColor || '#0A66C2';
   const sectionHtmls = buildContentSections(config);
   const dateStr = format(new Date(config.createdAt), 'dd MMM yyyy');
-  const year = new Date().getFullYear();
 
-  // Build a single combined HTML for fallback/preview
   const coverHtml = buildCoverHtml(config);
-  // Extract cover body content
   const coverBodyMatch = coverHtml.match(/<body>([\s\S]*)<\/body>/);
   const coverBody = coverBodyMatch ? coverBodyMatch[1] : '';
 
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <title>${escapeHtml(config.proposalTitle)} – #${config.proposalNumber}</title>
 <style>${contentStyles(color)}
-.cover{width:794px;height:1123px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:#fff;}
-.cover-accent-bar{height:5px;background:linear-gradient(90deg,${color},${color} 70%,${color}40);}
-.cover-header{padding:36px 56px 28px;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid ${color};}
-.cover-logo img{max-height:50px;max-width:180px;object-fit:contain;}
-.cover-logo-text{font-size:22px;font-weight:900;color:${color};letter-spacing:-0.5px;}
-.cover-company-block{text-align:right;font-size:8.5pt;color:#4a4a68;line-height:1.8;}
+.cover{width:794px;height:1123px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:linear-gradient(160deg,#0c1222 0%,#111d35 40%,#0d1929 100%);}
+.cover::before{content:'';position:absolute;top:-120px;right:-120px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,${color}18 0%,transparent 70%);pointer-events:none;}
+.cover-accent-bar{height:4px;background:linear-gradient(90deg,${color},${color}cc 50%,${color}40);}
+.cover-header{padding:40px 56px 0;display:flex;justify-content:space-between;align-items:flex-start;}
+.cover-logo img{max-height:44px;max-width:180px;object-fit:contain;filter:brightness(0) invert(1);}
+.cover-logo-text{font-size:24px;font-weight:800;color:#fff;letter-spacing:-0.5px;}
+.cover-header-right{text-align:right;font-size:9px;color:rgba(255,255,255,0.45);line-height:1.9;}
 .cover-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 56px;}
-.cover-badge{display:inline-flex;align-items:center;gap:6px;font-size:8pt;text-transform:uppercase;letter-spacing:3px;color:${color};font-weight:700;margin-bottom:20px;padding:7px 16px;background:${color}1A;border-radius:6px;width:fit-content;border:1px solid ${color}25;}
-.cover-title{font-size:36pt;font-weight:900;color:#1a1a2e;line-height:1.1;margin-bottom:22px;max-width:540px;letter-spacing:-1.5px;}
-.cover-subtitle{font-size:13pt;color:#4a4a68;margin-bottom:32px;font-weight:400;}
-.cover-divider{width:60px;height:4px;background:${color};border-radius:2px;margin-bottom:32px;}
-.cover-meta-grid{display:flex;gap:0;}
-.cover-meta-item{padding:16px 28px;border-left:1px solid #e2e8f0;}
-.cover-meta-item:first-child{padding-left:0;border-left:none;}
-.cover-meta-label{font-size:7pt;text-transform:uppercase;letter-spacing:2px;color:#8e8ea0;font-weight:600;margin-bottom:4px;}
-.cover-meta-value{font-size:13pt;font-weight:700;color:#1a1a2e;}
-.cover-meta-value.amount{color:${color};font-size:15pt;}
-.cover-footer{padding:24px 56px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f1f5f9;font-size:8pt;color:#8e8ea0;}
-.cover-footer strong{color:${color};}
-.cover-bg-dot{position:absolute;right:40px;top:30%;width:200px;height:200px;border:2px solid ${color};border-radius:50%;opacity:0.04;}
-.cover-bg-dot-2{position:absolute;right:80px;top:38%;width:120px;height:120px;border:2px solid ${color};border-radius:50%;opacity:0.06;}
+.cover-badge{display:inline-flex;align-items:center;gap:8px;font-size:9px;text-transform:uppercase;letter-spacing:4px;color:${color};font-weight:700;margin-bottom:28px;padding:8px 18px;background:${color}15;border-radius:40px;width:fit-content;border:1px solid ${color}30;}
+.cover-title{font-size:42px;font-weight:900;color:#fff;line-height:1.08;margin-bottom:18px;max-width:560px;letter-spacing:-1.8px;}
+.cover-subtitle{font-size:15px;color:rgba(255,255,255,0.55);margin-bottom:40px;}
+.cover-divider{width:56px;height:3px;background:linear-gradient(90deg,${color},${color}60);border-radius:2px;margin-bottom:36px;}
+.cover-meta-grid{display:flex;gap:0;background:rgba(255,255,255,0.04);border-radius:12px;border:1px solid rgba(255,255,255,0.06);overflow:hidden;}
+.cover-meta-item{padding:20px 28px;border-right:1px solid rgba(255,255,255,0.06);flex:1;}
+.cover-meta-item:last-child{border-right:none;}
+.cover-meta-label{font-size:8px;text-transform:uppercase;letter-spacing:2.5px;color:rgba(255,255,255,0.35);font-weight:600;margin-bottom:6px;}
+.cover-meta-value{font-size:14px;font-weight:700;color:rgba(255,255,255,0.9);}
+.cover-meta-value.amount{color:${color};font-size:16px;}
+.cover-footer{padding:32px 56px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.06);}
+.cover-footer-left{display:flex;align-items:center;gap:20px;}
+.cover-footer-info{font-size:9px;color:rgba(255,255,255,0.45);line-height:1.8;}
+.cover-footer-info strong{color:rgba(255,255,255,0.7);}
+.cover-footer-right{font-size:7.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.3);}
+.geo-line{position:absolute;right:56px;top:50%;width:1px;height:200px;background:linear-gradient(180deg,transparent,${color}20,transparent);transform:translateY(-50%);}
+.geo-dots{position:absolute;right:80px;top:42%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.geo-dot{width:4px;height:4px;border-radius:50%;background:${color};opacity:0.08;}
 .content-wrapper{padding:24px 48px;width:794px;}
 .page-header{display:flex;justify-content:space-between;align-items:center;padding:24px 0 14px;border-bottom:2px solid ${color};margin-bottom:24px;}
-.page-header-logo img{max-height:30px;}
-.page-header-text{font-size:14pt;font-weight:800;color:${color};letter-spacing:-0.3px;}
-.page-header-ref{font-size:8pt;color:#8e8ea0;letter-spacing:1px;text-transform:uppercase;font-weight:500;}
-.pdf-footer{padding:14px 0;margin-top:24px;display:flex;justify-content:space-between;align-items:center;font-size:7.5pt;color:#8e8ea0;border-top:1px solid #f1f5f9;}
+.page-header-logo img{max-height:28px;}
+.page-header-text{font-size:13pt;font-weight:800;color:${color};letter-spacing:-0.3px;}
+.page-header-ref{font-size:8pt;color:#9ca3af;letter-spacing:1px;text-transform:uppercase;font-weight:500;}
+.pdf-footer{padding:14px 0;margin-top:24px;display:flex;justify-content:space-between;align-items:center;font-size:7.5pt;color:#9ca3af;border-top:1px solid #f3f4f6;}
 .pdf-footer-brand{font-weight:700;color:${color};}
 @media print{
   body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-  .section,.pricing-box,.terms-card,.signature-block,.client-card{page-break-inside:avoid;break-inside:avoid;}
+  .section,.pricing-box,.terms-card,.signature-block,.client-card,.closing-page{page-break-inside:avoid;break-inside:avoid;}
   .section-heading,h1,h2,h3,h4{page-break-after:avoid;break-after:avoid;}
   table.line-items thead{display:table-header-group;}
   p{orphans:3;widows:3;}
@@ -643,7 +690,7 @@ const captureElement = async (el: HTMLElement, width: number, scale = 2): Promis
 const generatePdfFromSections = async (config: ProposalPdfConfig, download: boolean): Promise<void> => {
   const color = config.primaryColor || '#0A66C2';
   const scale = 2;
-  const sectionWidth = 680; // px width for content sections
+  const sectionWidth = 680;
   const coverWidth = 794;
 
   const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
@@ -653,7 +700,7 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
   const coverFrame = await renderInFrame(coverHtml, coverWidth);
   const coverEl = coverFrame.contentDocument!.body.firstElementChild as HTMLElement;
   if (coverEl) {
-    const coverCanvas = await html2canvas(coverEl, { scale, useCORS: true, backgroundColor: '#ffffff', width: coverWidth, height: 1123 });
+    const coverCanvas = await html2canvas(coverEl, { scale, useCORS: true, backgroundColor: '#0c1222', width: coverWidth, height: 1123 });
     pdf.addImage(coverCanvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, A4_W, A4_H);
   }
   document.body.removeChild(coverFrame);
@@ -673,14 +720,13 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
     const wrappedHtml = wrapSectionHtml(sHtml, color);
     const frame = await renderInFrame(wrappedHtml, sectionWidth);
     const bodyEl = frame.contentDocument!.body;
-    // Capture the first child element (the section itself)
     const targetEl = (bodyEl.firstElementChild as HTMLElement) || bodyEl;
     const canvas = await captureElement(targetEl, sectionWidth, scale);
     sectionCanvases.push(canvas);
     document.body.removeChild(frame);
   }
 
-  // ── 4. Paginate: place sections on pages with header/footer ──
+  // ── 4. Paginate ──
   const pxToMm = (px: number) => (px / scale) * (CONTENT_W / sectionWidth);
 
   interface PageItem { canvas: HTMLCanvasElement; yMM: number; hMM: number; cropTop?: number; cropBottom?: number }
@@ -693,7 +739,6 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
     const hMM = pxToMm(canvas.height);
     const remaining = CONTENT_BOTTOM - cursorY;
 
-    // 60% rule: if section uses >60% of page and we've already used some space, push to new page
     if (currentPage.length > 0 && hMM > USABLE_H * PAGE_BREAK_THRESHOLD && cursorY > CONTENT_TOP + SECTION_GAP * 2) {
       pages.push(currentPage);
       currentPage = [];
@@ -702,14 +747,10 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
 
     const remainingAfterRule = CONTENT_BOTTOM - cursorY;
 
-    // Section fits on current page
     if (hMM <= remainingAfterRule) {
       currentPage.push({ canvas, yMM: cursorY, hMM });
       cursorY += hMM + SECTION_GAP;
-    }
-    // Section is taller than usable area → split across multiple pages
-    else if (hMM > USABLE_H) {
-      // If current page has content, flush it first
+    } else if (hMM > USABLE_H) {
       if (currentPage.length > 0) {
         pages.push(currentPage);
         currentPage = [];
@@ -737,9 +778,7 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
         }
       }
       cursorY = CONTENT_TOP + (currentPage.length > 0 ? currentPage[currentPage.length - 1].hMM + SECTION_GAP : 0);
-    }
-    // Section doesn't fit but is smaller than full page → new page
-    else {
+    } else {
       if (currentPage.length > 0) {
         pages.push(currentPage);
       }
@@ -749,9 +788,9 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
   }
   if (currentPage.length > 0) pages.push(currentPage);
 
-  const totalPages = pages.length + 1; // +1 for cover
+  const totalPages = pages.length + 1;
 
-  // ── 5. Pre-render all footers (for accurate page numbers) ──
+  // ── 5. Pre-render all footers ──
   const footerCanvases: HTMLCanvasElement[] = [];
   for (let p = 0; p < pages.length; p++) {
     const footerHtml = buildFooterHtml(config, p + 2, totalPages);
@@ -766,16 +805,13 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
   for (let p = 0; p < pages.length; p++) {
     pdf.addPage();
 
-    // Draw header
     if (headerCanvas) {
       const hdrHMM = pxToMm(headerCanvas.height);
       pdf.addImage(headerCanvas.toDataURL('image/png'), 'PNG', MARGIN_LR, MARGIN_TOP, CONTENT_W, hdrHMM);
     }
 
-    // Draw sections (with optional cropping for oversized sections)
     for (const item of pages[p]) {
       if (item.cropTop !== undefined && item.cropBottom !== undefined) {
-        // Crop: extract a vertical slice of the canvas
         const srcCanvas = item.canvas;
         const srcH = srcCanvas.height;
         const totalHMM = pxToMm(srcH);
@@ -798,7 +834,6 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
       }
     }
 
-    // Draw footer – use actual measured height to avoid stretching/distortion
     const ftrCanvas = footerCanvases[p];
     if (ftrCanvas) {
       const ftrHMM = pxToMm(ftrCanvas.height);
