@@ -791,7 +791,8 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
   const sectionCanvases: HTMLCanvasElement[] = [];
 
   for (const sHtml of sectionHtmls) {
-    const wrappedHtml = wrapSectionHtml(sHtml);
+    const { navy: N, gold: G } = resolveColors(config);
+    const wrappedHtml = wrapSectionHtml(sHtml, N, G);
     const frame = await renderInFrame(wrappedHtml, sectionWidth);
     const bodyEl = frame.contentDocument!.body;
     const targetEl = (bodyEl.firstElementChild as HTMLElement) || bodyEl;
