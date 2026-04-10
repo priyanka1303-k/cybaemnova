@@ -44,8 +44,6 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
   const validTill = addDays(new Date(proposal.created_at), 30);
   const [shareOpen, setShareOpen] = useState(false);
 
-  const pdfConfig = useMemo(() => buildPdfConfig(), [proposal, companyInfo]);
-
   const buildPdfConfig = (): ProposalPdfConfig => ({
     companyName: companyInfo?.name || 'Company',
     companyLogo: companyInfo?.logo_url || undefined,
