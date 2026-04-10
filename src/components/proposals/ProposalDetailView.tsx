@@ -68,7 +68,9 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
     clientAddress: client.address || '',
     sections: sections,
     lineItems: lineItems || [],
-    primaryColor: companyInfo?.brand_color || '#1e3a5f',
+    primaryColor: content.theme_colors?.primary || companyInfo?.brand_color || '#1e3a5f',
+    accentColor: content.theme_colors?.accent || undefined,
+    coverBgColor: content.theme_colors?.coverBg || undefined,
   });
 
   const handleShare = () => {

@@ -9,6 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Loader2, FileText, Sparkles, Eye, Plus, LayoutList, PanelRightClose, PanelRight } from 'lucide-react';
 import RichTextEditor from '@/components/proposals/RichTextEditor';
 import ProposalSectionManager, { type ProposalSection } from '@/components/proposals/ProposalSectionManager';
+import ProposalColorTheme, { type ProposalThemeColors, PRESET_THEMES } from '@/components/proposals/ProposalColorTheme';
 import ProposalLivePreview from '@/components/proposals/ProposalLivePreview';
 import { useProposals, useProposalTemplates } from '@/hooks/useProposals';
 import { HardwareLineItemsEditor, calculateLineItemTotals } from '@/components/proposals/HardwareLineItemsEditor';
@@ -63,6 +64,8 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
   const [sectionOrder, setSectionOrder] = useState<ProposalSection[]>(DEFAULT_SECTIONS);
   const [activeSection, setActiveSection] = useState('basics');
   const [customSections, setCustomSections] = useState<{ id: string; title: string; content: string }[]>([]);
+  const [themeKey, setThemeKey] = useState('navy_gold');
+  const [themeColors, setThemeColors] = useState<ProposalThemeColors>(PRESET_THEMES.navy_gold.colors);
 
   // Form state
   const [clientName, setClientName] = useState(defaultData?.client_name || '');
@@ -487,6 +490,14 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
                 activeSection={activeSection}
                 onSelectSection={setActiveSection}
               />
+              <div className="mt-3 px-1 pt-3 border-t border-border">
+                <ProposalColorTheme
+                  themeKey={themeKey}
+                  colors={themeColors}
+                  onThemeChange={setThemeKey}
+                  onColorChange={setThemeColors}
+                />
+              </div>
             </ScrollArea>
           </div>
 
@@ -522,6 +533,8 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
                     tmResources={tmResources}
                     billingType={billingType}
                     taxRate={taxRate}
+                    primaryColor={themeColors.primary}
+                    accentColor={themeColors.accent}
                   />
                 </div>
               </ScrollArea>

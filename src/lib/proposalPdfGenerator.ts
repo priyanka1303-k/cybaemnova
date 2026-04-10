@@ -28,6 +28,8 @@ export interface ProposalPdfConfig {
   clientAddress?: string;
   sections: Record<string, string>;
   primaryColor?: string;
+  accentColor?: string;
+  coverBgColor?: string;
   lineItems?: Array<{ sr_no: number; item_name: string; description: string; quantity: number; unit_price?: number; rate?: number; total_price?: number; total?: number; tax_percent?: number }>;
   deliveryTimeline?: string;
   warrantyDetails?: string;
@@ -76,10 +78,26 @@ const formatSectionContent = (text: string): string => {
   return result;
 };
 
-/* ── Brand colors ── */
+/* ── Brand colors (module defaults, overridden via config) ── */
 const NAVY = '#1a1a5e';
 const GOLD = '#f0c040';
 const LIGHT_BG = '#f8f9fb';
+
+/** Resolve actual brand colors from config, falling back to defaults */
+const resolveColors = (config: ProposalPdfConfig) => ({
+  navy: config.primaryColor || NAVY,
+  gold: config.accentColor || GOLD,
+  coverBg: config.coverBgColor || config.primaryColor || NAVY,
+});
+
+/** Darken/lighten a hex color by a percentage (-100 to +100) */
+const adjustBrightness = (hex: string, percent: number): string => {
+  const num = parseInt(hex.replace('#', ''), 16);
+  const r = Math.min(255, Math.max(0, ((num >> 16) & 0xff) + Math.round(2.55 * percent)));
+  const g = Math.min(255, Math.max(0, ((num >> 8) & 0xff) + Math.round(2.55 * percent)));
+  const b = Math.min(255, Math.max(0, (num & 0xff) + Math.round(2.55 * percent)));
+  return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+};
 
 /* ── SVG Icons ── */
 const ICONS: Record<string, string> = {
@@ -130,13 +148,13 @@ const MIN_REMAINING_FOR_NEW_SECTION = 45; // mm — don't start a section if les
 const TABLE_HEADER_RESERVE = 20; // mm — minimum space to keep after a table header before page break
 
 /* ─── Decorative corner SVG ─── */
-const cornerSvg = (pos: 'tl' | 'tr' | 'bl' | 'br') => {
+const cornerSvg = (pos: 'tl' | 'tr' | 'bl' | 'br', accentColor = GOLD) => {
   const rotations: Record<string, string> = { tl: '0', tr: '90', br: '180', bl: '270' };
   const positions: Record<string, string> = {
     tl: 'top:0;left:0;', tr: 'top:0;right:0;', bl: 'bottom:0;left:0;', br: 'bottom:0;right:0;'
   };
   return `<div style="position:absolute;${positions[pos]}width:80px;height:80px;overflow:hidden;transform:rotate(${rotations[pos]}deg);opacity:0.25;">
-    <svg width="80" height="80" viewBox="0 0 80 80" fill="none"><path d="M0 0h80v4H4v76H0V0z" fill="${GOLD}"/><path d="M0 0h40v2H2v38H0V0z" fill="${GOLD}" opacity="0.5"/></svg>
+    <svg width="80" height="80" viewBox="0 0 80 80" fill="none"><path d="M0 0h80v4H4v76H0V0z" fill="${accentColor}"/><path d="M0 0h40v2H2v38H0V0z" fill="${accentColor}" opacity="0.5"/></svg>
   </div>`;
 };
 
@@ -144,42 +162,45 @@ const cornerSvg = (pos: 'tl' | 'tr' | 'bl' | 'br') => {
 const buildCoverHtml = (config: ProposalPdfConfig): string => {
   const dateStr = format(new Date(config.createdAt), 'dd MMMM yyyy');
   const websiteUrl = config.companyWebsite || 'www.cybaemtech.com';
+  const { gold: G, coverBg: CB } = resolveColors(config);
+  const darkBg1 = adjustBrightness(CB, -15);
+  const darkBg2 = adjustBrightness(CB, -25);
 
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:794px;height:1123px;overflow:hidden;background:#fff;}
-.cover{width:794px;height:1123px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:linear-gradient(160deg, ${NAVY} 0%, #12124a 40%, #0d0d3d 100%);}
-.cover-accent-bar{height:5px;background:linear-gradient(90deg,${GOLD},${GOLD}cc 60%,${GOLD}40);flex-shrink:0;}
+.cover{width:794px;height:1123px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:linear-gradient(160deg, ${CB} 0%, ${darkBg1} 40%, ${darkBg2} 100%);}
+.cover-accent-bar{height:5px;background:linear-gradient(90deg,${G},${G}cc 60%,${G}40);flex-shrink:0;}
 .cover-header{padding:48px 56px 0;display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2;}
 .cover-logo img{max-height:48px;max-width:200px;object-fit:contain;filter:brightness(0) invert(1);}
 .cover-logo-text{font-size:26px;font-weight:800;color:#fff;letter-spacing:-0.5px;}
 .cover-date{font-size:10px;color:rgba(255,255,255,0.5);letter-spacing:1px;padding:6px 16px;border:1px solid rgba(255,255,255,0.15);border-radius:20px;}
 .cover-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 56px;position:relative;z-index:2;}
-.cover-badge{display:inline-flex;align-items:center;gap:8px;font-size:9px;text-transform:uppercase;letter-spacing:5px;color:${GOLD};font-weight:700;margin-bottom:32px;width:fit-content;}
-.cover-badge::before{content:'';display:block;width:40px;height:2px;background:${GOLD};}
+.cover-badge{display:inline-flex;align-items:center;gap:8px;font-size:9px;text-transform:uppercase;letter-spacing:5px;color:${G};font-weight:700;margin-bottom:32px;width:fit-content;}
+.cover-badge::before{content:'';display:block;width:40px;height:2px;background:${G};}
 .cover-title{font-size:42px;font-weight:900;color:#ffffff;line-height:1.1;margin-bottom:24px;max-width:520px;letter-spacing:-1.5px;}
 .cover-client{font-size:16px;color:rgba(255,255,255,0.7);margin-bottom:12px;font-weight:400;}
-.cover-client strong{color:${GOLD};font-weight:700;}
+.cover-client strong{color:${G};font-weight:700;}
 .cover-company-label{font-size:11px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;}
-.cover-divider{width:60px;height:3px;background:${GOLD};border-radius:2px;margin:40px 0;}
+.cover-divider{width:60px;height:3px;background:${G};border-radius:2px;margin:40px 0;}
 .cover-meta-grid{display:flex;gap:0;border:1px solid rgba(255,255,255,0.12);border-radius:12px;overflow:hidden;background:rgba(255,255,255,0.04);backdrop-filter:blur(10px);}
 .cover-meta-item{padding:20px 28px;border-right:1px solid rgba(255,255,255,0.1);flex:1;}
 .cover-meta-item:last-child{border-right:none;}
 .cover-meta-label{font-size:8px;text-transform:uppercase;letter-spacing:3px;color:rgba(255,255,255,0.4);font-weight:600;margin-bottom:8px;}
 .cover-meta-value{font-size:14px;font-weight:700;color:#fff;word-wrap:break-word;overflow-wrap:break-word;}
-.cover-meta-value.amount{color:${GOLD};font-size:16px;}
+.cover-meta-value.amount{color:${G};font-size:16px;}
 .cover-footer{padding:36px 56px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;border-top:1px solid rgba(255,255,255,0.08);}
 .cover-footer-info{font-size:9px;color:rgba(255,255,255,0.4);line-height:2;}
 .cover-footer-info strong{color:rgba(255,255,255,0.7);}
 .cover-footer-right{font-size:7px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.3);}
-.cover-glow{position:absolute;top:20%;right:-80px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,${GOLD}08 0%,transparent 70%);pointer-events:none;}
+.cover-glow{position:absolute;top:20%;right:-80px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,${G}08 0%,transparent 70%);pointer-events:none;}
 .cover-glow2{position:absolute;bottom:-100px;left:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.02) 0%,transparent 70%);pointer-events:none;}
 .cover-line{position:absolute;right:56px;top:30%;width:1px;height:250px;background:linear-gradient(180deg,transparent,rgba(255,255,255,0.06),transparent);}
 </style></head><body>
 <div class="cover">
   <div class="cover-accent-bar"></div>
-  ${cornerSvg('tl')}${cornerSvg('tr')}${cornerSvg('bl')}${cornerSvg('br')}
+  ${cornerSvg('tl', G)}${cornerSvg('tr', G)}${cornerSvg('bl', G)}${cornerSvg('br', G)}
   <div class="cover-glow"></div>
   <div class="cover-glow2"></div>
   <div class="cover-line"></div>
@@ -217,9 +238,9 @@ body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:794p
 };
 
 /* ─── Content sections CSS (shared) ─── */
-const contentStyles = () => `
+const contentStyles = (primaryColor = NAVY, accentColor = GOLD) => `
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
-:root{--navy:${NAVY};--gold:${GOLD};--text-primary:#1a1a2e;--text-secondary:#4b5563;--text-muted:#9ca3af;--border:#e5e7eb;--border-light:#f3f4f6;--bg-card:${LIGHT_BG};--bg-white:#fff;--radius:10px;}
+:root{--navy:${primaryColor};--gold:${accentColor};--text-primary:#1a1a2e;--text-secondary:#4b5563;--text-muted:#9ca3af;--border:#e5e7eb;--border-light:#f3f4f6;--bg-card:${LIGHT_BG};--bg-white:#fff;--radius:10px;}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;color:var(--text-primary);line-height:1.65;font-size:12px;background:#fff;width:680px;}
 
@@ -285,7 +306,7 @@ body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;color:var(
 table.line-items{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:14px 0 6px;font-size:11px;border-radius:10px;overflow:hidden;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,0.03);}
 table.line-items th,table.line-items td{padding:11px 14px;word-wrap:break-word;overflow-wrap:break-word;vertical-align:top;}
 table.line-items thead{display:table-header-group;}
-table.line-items thead tr{background:linear-gradient(135deg,${NAVY},#252580);}
+table.line-items thead tr{background:linear-gradient(135deg,${primaryColor},${adjustBrightness(primaryColor, 20)});}
 table.line-items thead tr th{color:white;}
 table.line-items th{font-weight:600;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:0.8px;}
 table.line-items th.col-sr{width:5%;}
@@ -312,9 +333,9 @@ table.line-items tbody tr.item-row:nth-child(4n+3){background:#fafbfc;}
 .pricing-row-label{color:var(--text-secondary);font-weight:500;}
 .pricing-row-value{font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;}
 .pricing-row-discount .pricing-row-label,.pricing-row-discount .pricing-row-value{color:#059669;}
-.pricing-total{display:flex;justify-content:space-between;align-items:center;padding:20px 26px;background:linear-gradient(135deg,${NAVY},#252580);color:#fff;}
+.pricing-total{display:flex;justify-content:space-between;align-items:center;padding:20px 26px;background:linear-gradient(135deg,${primaryColor},${adjustBrightness(primaryColor, 20)});color:#fff;}
 .pricing-total-label{font-size:14px;font-weight:700;}
-.pricing-total-amount{font-size:28px;font-weight:900;letter-spacing:-0.5px;color:${GOLD};}
+.pricing-total-amount{font-size:28px;font-weight:900;letter-spacing:-0.5px;color:${accentColor};}
 
 /* ═══ TERMS ═══ */
 .terms-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 26px;margin-bottom:0;}
@@ -369,23 +390,24 @@ table.line-items tbody tr.item-row:nth-child(4n+3){background:#fafbfc;}
 `;
 
 /* ─── Build a single content section as standalone HTML ─── */
-const wrapSectionHtml = (innerHtml: string): string => {
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${contentStyles()}</style></head><body>${innerHtml}</body></html>`;
+const wrapSectionHtml = (innerHtml: string, primaryColor = NAVY, accentColor = GOLD): string => {
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${contentStyles(primaryColor, accentColor)}</style></head><body>${innerHtml}</body></html>`;
 };
 
 /* ─── Build header/footer HTML ─── */
 const buildHeaderHtml = (config: ProposalPdfConfig): string => {
   const dateStr = format(new Date(config.createdAt), 'dd MMM yyyy');
+  const { navy: N, gold: G } = resolveColors(config);
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:680px;background:#fff;}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:0 0 10px;border-bottom:2px solid ${NAVY};}
-.hdr::after{content:'';position:absolute;bottom:0;left:0;width:80px;height:2px;background:${GOLD};}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:0 0 10px;border-bottom:2px solid ${N};}
+.hdr::after{content:'';position:absolute;bottom:0;left:0;width:80px;height:2px;background:${G};}
 .hdr{position:relative;}
 .hdr-left{display:flex;align-items:center;gap:12px;}
 .hdr-logo img{max-height:26px;}
-.hdr-text{font-size:13pt;font-weight:800;color:${NAVY};letter-spacing:-0.3px;}
+.hdr-text{font-size:13pt;font-weight:800;color:${N};letter-spacing:-0.3px;}
 .hdr-sep{color:#ddd;font-size:10pt;font-weight:300;}
 .hdr-title{font-size:9pt;color:#6b7280;font-weight:500;}
 .hdr-ref{font-size:7.5pt;color:#9ca3af;letter-spacing:1px;text-transform:uppercase;font-weight:500;}
@@ -402,18 +424,19 @@ body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:680p
 };
 
 const buildFooterHtml = (config: ProposalPdfConfig, pageNum: number, totalPages: number): string => {
+  const { navy: N, gold: G } = resolveColors(config);
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:680px;background:#fff;}
 .ftr-wrap{width:680px;padding:0 0 6px;background:#fff;}
-.ftr{display:flex;justify-content:space-between;align-items:center;padding:8px 0 4px;border-top:2px solid ${NAVY};font-size:7pt;line-height:1.35;color:#9ca3af;position:relative;}
-.ftr::before{content:'';position:absolute;top:0;left:0;width:60px;height:2px;background:${GOLD};}
+.ftr{display:flex;justify-content:space-between;align-items:center;padding:8px 0 4px;border-top:2px solid ${N};font-size:7pt;line-height:1.35;color:#9ca3af;position:relative;}
+.ftr::before{content:'';position:absolute;top:0;left:0;width:60px;height:2px;background:${G};}
 .ftr-left{display:flex;align-items:center;gap:6px;}
-.ftr-brand{font-weight:700;color:${NAVY};}
+.ftr-brand{font-weight:700;color:${N};}
 .ftr-sep{color:#e5e7eb;}
 .ftr-contact{font-size:6.5pt;color:#9ca3af;}
-.ftr-page{font-weight:600;color:${NAVY};background:rgba(26,26,94,0.06);padding:3px 10px;border-radius:10px;font-size:7pt;}
+.ftr-page{font-weight:600;color:${N};background:rgba(26,26,94,0.06);padding:3px 10px;border-radius:10px;font-size:7pt;}
 </style></head><body>
 <div class="ftr-wrap">
   <div class="ftr">
@@ -618,6 +641,9 @@ const buildContentSections = (config: ProposalPdfConfig): string[] => {
 export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
   const sectionHtmls = buildContentSections(config);
   const dateStr = format(new Date(config.createdAt), 'dd MMM yyyy');
+  const { navy: N, gold: G, coverBg: CB } = resolveColors(config);
+  const darkBg1 = adjustBrightness(CB, -15);
+  const darkBg2 = adjustBrightness(CB, -25);
 
   const coverHtml = buildCoverHtml(config);
   const coverBodyMatch = coverHtml.match(/<body>([\s\S]*)<\/body>/);
@@ -625,41 +651,41 @@ export const generateProposalPdfHtml = (config: ProposalPdfConfig): string => {
 
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <title>${escapeHtml(config.proposalTitle)} – #${config.proposalNumber}</title>
-<style>${contentStyles()}
-.cover{width:794px;height:1123px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:linear-gradient(160deg, ${NAVY} 0%, #12124a 40%, #0d0d3d 100%);}
-.cover-accent-bar{height:5px;background:linear-gradient(90deg,${GOLD},${GOLD}cc 60%,${GOLD}40);}
+<style>${contentStyles(N, G)}
+.cover{width:794px;height:1123px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:linear-gradient(160deg, ${CB} 0%, ${darkBg1} 40%, ${darkBg2} 100%);}
+.cover-accent-bar{height:5px;background:linear-gradient(90deg,${G},${G}cc 60%,${G}40);}
 .cover-header{padding:48px 56px 0;display:flex;justify-content:space-between;align-items:flex-start;}
 .cover-logo img{max-height:48px;max-width:200px;object-fit:contain;filter:brightness(0) invert(1);}
 .cover-logo-text{font-size:26px;font-weight:800;color:#fff;letter-spacing:-0.5px;}
 .cover-date{font-size:10px;color:rgba(255,255,255,0.5);letter-spacing:1px;padding:6px 16px;border:1px solid rgba(255,255,255,0.15);border-radius:20px;}
 .cover-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 56px;}
-.cover-badge{display:inline-flex;align-items:center;gap:8px;font-size:9px;text-transform:uppercase;letter-spacing:5px;color:${GOLD};font-weight:700;margin-bottom:32px;width:fit-content;}
-.cover-badge::before{content:'';display:block;width:40px;height:2px;background:${GOLD};}
+.cover-badge{display:inline-flex;align-items:center;gap:8px;font-size:9px;text-transform:uppercase;letter-spacing:5px;color:${G};font-weight:700;margin-bottom:32px;width:fit-content;}
+.cover-badge::before{content:'';display:block;width:40px;height:2px;background:${G};}
 .cover-title{font-size:42px;font-weight:900;color:#ffffff;line-height:1.1;margin-bottom:24px;max-width:520px;letter-spacing:-1.5px;}
 .cover-client{font-size:16px;color:rgba(255,255,255,0.7);margin-bottom:12px;}
-.cover-client strong{color:${GOLD};font-weight:700;}
-.cover-divider{width:60px;height:3px;background:${GOLD};border-radius:2px;margin:40px 0;}
+.cover-client strong{color:${G};font-weight:700;}
+.cover-divider{width:60px;height:3px;background:${G};border-radius:2px;margin:40px 0;}
 .cover-meta-grid{display:flex;gap:0;border:1px solid rgba(255,255,255,0.12);border-radius:12px;overflow:hidden;background:rgba(255,255,255,0.04);}
 .cover-meta-item{padding:20px 28px;border-right:1px solid rgba(255,255,255,0.1);flex:1;}
 .cover-meta-item:last-child{border-right:none;}
 .cover-meta-label{font-size:8px;text-transform:uppercase;letter-spacing:3px;color:rgba(255,255,255,0.4);font-weight:600;margin-bottom:8px;}
 .cover-meta-value{font-size:14px;font-weight:700;color:#fff;word-wrap:break-word;overflow-wrap:break-word;}
-.cover-meta-value.amount{color:${GOLD};font-size:16px;}
+.cover-meta-value.amount{color:${G};font-size:16px;}
 .cover-footer{padding:36px 56px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.08);}
 .cover-footer-info{font-size:9px;color:rgba(255,255,255,0.4);line-height:2;}
 .cover-footer-info strong{color:rgba(255,255,255,0.7);}
 .cover-footer-right{font-size:7px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.3);}
-.cover-glow{position:absolute;top:20%;right:-80px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,${GOLD}08 0%,transparent 70%);pointer-events:none;}
+.cover-glow{position:absolute;top:20%;right:-80px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,${G}08 0%,transparent 70%);pointer-events:none;}
 .cover-line{position:absolute;right:56px;top:30%;width:1px;height:250px;background:linear-gradient(180deg,transparent,rgba(255,255,255,0.06),transparent);}
 .content-wrapper{padding:24px 48px;width:794px;}
-.page-header{display:flex;justify-content:space-between;align-items:center;padding:24px 0 14px;border-bottom:2px solid ${NAVY};margin-bottom:24px;position:relative;}
-.page-header::after{content:'';position:absolute;bottom:-2px;left:0;width:80px;height:2px;background:${GOLD};}
+.page-header{display:flex;justify-content:space-between;align-items:center;padding:24px 0 14px;border-bottom:2px solid ${N};margin-bottom:24px;position:relative;}
+.page-header::after{content:'';position:absolute;bottom:-2px;left:0;width:80px;height:2px;background:${G};}
 .page-header-logo img{max-height:28px;}
-.page-header-text{font-size:13pt;font-weight:800;color:${NAVY};letter-spacing:-0.3px;}
+.page-header-text{font-size:13pt;font-weight:800;color:${N};letter-spacing:-0.3px;}
 .page-header-ref{font-size:8pt;color:#9ca3af;letter-spacing:1px;text-transform:uppercase;font-weight:500;}
-.pdf-footer{padding:14px 0;margin-top:24px;display:flex;justify-content:space-between;align-items:center;font-size:7.5pt;color:#9ca3af;border-top:2px solid ${NAVY};position:relative;}
-.pdf-footer::before{content:'';position:absolute;top:-2px;left:0;width:60px;height:2px;background:${GOLD};}
-.pdf-footer-brand{font-weight:700;color:${NAVY};}
+.pdf-footer{padding:14px 0;margin-top:24px;display:flex;justify-content:space-between;align-items:center;font-size:7.5pt;color:#9ca3af;border-top:2px solid ${N};position:relative;}
+.pdf-footer::before{content:'';position:absolute;top:-2px;left:0;width:60px;height:2px;background:${G};}
+.pdf-footer-brand{font-weight:700;color:${N};}
 @media print{
   body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .section,.pricing-box,.terms-card,.signature-block,.client-card,.closing-page{page-break-inside:avoid;break-inside:avoid;}
@@ -768,7 +794,8 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
   const sectionCanvases: HTMLCanvasElement[] = [];
 
   for (const sHtml of sectionHtmls) {
-    const wrappedHtml = wrapSectionHtml(sHtml);
+    const { navy: N, gold: G } = resolveColors(config);
+    const wrappedHtml = wrapSectionHtml(sHtml, N, G);
     const frame = await renderInFrame(wrappedHtml, sectionWidth);
     const bodyEl = frame.contentDocument!.body;
     const targetEl = (bodyEl.firstElementChild as HTMLElement) || bodyEl;
