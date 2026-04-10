@@ -78,15 +78,16 @@ const formatSectionContent = (text: string): string => {
   return result;
 };
 
-/* ── Brand colors (defaults, overridden per-config) ── */
-const DEFAULT_NAVY = '#1a1a5e';
-const DEFAULT_GOLD = '#f0c040';
+/* ── Brand colors (module defaults, overridden via config) ── */
+const NAVY = '#1a1a5e';
+const GOLD = '#f0c040';
 const LIGHT_BG = '#f8f9fb';
 
-const getColors = (config: ProposalPdfConfig) => ({
-  NAVY: config.primaryColor || DEFAULT_NAVY,
-  GOLD: config.accentColor || DEFAULT_GOLD,
-  COVER_BG: config.coverBgColor || config.primaryColor || DEFAULT_NAVY,
+/** Resolve actual brand colors from config, falling back to defaults */
+const resolveColors = (config: ProposalPdfConfig) => ({
+  navy: config.primaryColor || NAVY,
+  gold: config.accentColor || GOLD,
+  coverBg: config.coverBgColor || config.primaryColor || NAVY,
 });
 
 /* ── SVG Icons ── */
