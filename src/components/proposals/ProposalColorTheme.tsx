@@ -16,15 +16,15 @@ export const PRESET_THEMES: Record<string, { label: string; colors: ProposalThem
   },
   emerald: {
     label: 'Green',
-    colors: { primary: '#065f46', accent: '#d1fae5', coverBg: '#064e3b' },
+    colors: { primary: '#065f46', accent: '#d1fae5', coverBg: '#FFFFFF' },
   },
   royal_purple: {
     label: 'Purple',
-    colors: { primary: '#4c1d95', accent: '#ede9fe', coverBg: '#3b0764' },
+    colors: { primary: '#4c1d95', accent: '#ede9fe', coverBg: '#FFFFFF' },
   },
   sunset_orange: {
     label: 'Orange',
-    colors: { primary: '#c2410c', accent: '#ffedd5', coverBg: '#9a3412' },
+    colors: { primary: '#c2410c', accent: '#ffedd5', coverBg: '#FFFFFF' },
   },
   dark_premium: {
     label: 'Dark Premium',
@@ -32,19 +32,19 @@ export const PRESET_THEMES: Record<string, { label: string; colors: ProposalThem
   },
   ocean_blue: {
     label: 'Ocean Blue',
-    colors: { primary: '#0a3d6b', accent: '#bae6fd', coverBg: '#0a3d6b' },
+    colors: { primary: '#0a3d6b', accent: '#bae6fd', coverBg: '#FFFFFF' },
   },
   crimson: {
     label: 'Crimson Red',
-    colors: { primary: '#991b1b', accent: '#fee2e2', coverBg: '#7f1d1d' },
+    colors: { primary: '#991b1b', accent: '#fee2e2', coverBg: '#FFFFFF' },
   },
   teal_coral: {
     label: 'Teal & Coral',
-    colors: { primary: '#115e59', accent: '#fb923c', coverBg: '#134e4a' },
+    colors: { primary: '#115e59', accent: '#fb923c', coverBg: '#FFFFFF' },
   },
   custom: {
     label: 'Custom Colors',
-    colors: { primary: '#0A66C2', accent: '#DCEEFF', coverBg: '#0A66C2' },
+    colors: { primary: '#0A66C2', accent: '#DCEEFF', coverBg: '#FFFFFF' },
   },
 };
 
