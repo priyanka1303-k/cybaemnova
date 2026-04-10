@@ -620,6 +620,7 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
                       taxRate={taxRate}
                       primaryColor={themeColors.primary}
                       accentColor={themeColors.accent}
+                      coverBg={themeColors.coverBg}
                     />
                   )}
                 </div>
