@@ -490,6 +490,14 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
                 activeSection={activeSection}
                 onSelectSection={setActiveSection}
               />
+              <div className="mt-3 px-1 pt-3 border-t border-border">
+                <ProposalColorTheme
+                  themeKey={themeKey}
+                  colors={themeColors}
+                  onThemeChange={setThemeKey}
+                  onColorChange={setThemeColors}
+                />
+              </div>
             </ScrollArea>
           </div>
 
