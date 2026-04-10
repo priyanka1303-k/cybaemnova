@@ -5,8 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
-  ArrowLeft, Pencil, Send, Eye, Share2,
+  ArrowLeft, Pencil, Send, Eye, Share2, Palette,
   User, Building2, Mail, Phone, MapPin, Calendar, Hash, FileText
 } from 'lucide-react';
 import { openProposalPdf, type ProposalPdfConfig } from '@/lib/proposalPdfGenerator';
@@ -14,6 +15,7 @@ import type { Proposal } from '@/hooks/useInvoices';
 import ProposalShareDialog from './ProposalShareDialog';
 import ProposalValidationPanel from './ProposalValidationPanel';
 import ProposalExportMenu from './ProposalExportMenu';
+import ProposalColorTheme, { type ProposalThemeColors } from './ProposalColorTheme';
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
   draft: { label: 'Draft', className: 'bg-muted text-muted-foreground' },
@@ -43,6 +45,12 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
   const sym = CURRENCY_SYMBOLS[proposal.currency] || '';
   const validTill = addDays(new Date(proposal.created_at), 30);
   const [shareOpen, setShareOpen] = useState(false);
+  const [themeColors, setThemeColors] = useState<ProposalThemeColors>({
+    primary: content.theme_colors?.primary || companyInfo?.brand_color || '#0A66C2',
+    accent: content.theme_colors?.accent || '#DCEEFF',
+    coverBg: content.theme_colors?.coverBg || '#FFFFFF',
+  });
+  const [themeKey, setThemeKey] = useState('navy_gold');
 
   const buildPdfConfig = (): ProposalPdfConfig => ({
     companyName: companyInfo?.name || 'Company',
@@ -70,9 +78,9 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
     clientAddress: client.address || '',
     sections: sections,
     lineItems: lineItems || [],
-    primaryColor: content.theme_colors?.primary || companyInfo?.brand_color || '#0A66C2',
-    accentColor: content.theme_colors?.accent || '#DCEEFF',
-    coverBgColor: content.theme_colors?.coverBg || '#FFFFFF',
+    primaryColor: themeColors.primary,
+    accentColor: themeColors.accent,
+    coverBgColor: themeColors.coverBg,
   });
 
   const handleShare = () => {
@@ -102,6 +110,23 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
           <Button variant="outline" size="sm" onClick={() => openProposalPdf(buildPdfConfig())}>
             <Eye className="h-4 w-4 mr-1" /> Preview PDF
           </Button>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" className="gap-1.5">
+                <Palette className="h-4 w-4" />
+                <div className="w-3.5 h-3.5 rounded-sm border border-border/50" style={{ backgroundColor: themeColors.primary }} />
+                Change Theme
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-72 p-3" align="end">
+              <ProposalColorTheme
+                themeKey={themeKey}
+                colors={themeColors}
+                onThemeChange={setThemeKey}
+                onColorChange={setThemeColors}
+              />
+            </PopoverContent>
+          </Popover>
           <ProposalExportMenu config={buildPdfConfig()} />
           {proposal.status === 'draft' && (
             <Button size="sm" onClick={() => onStatusChange(proposal.id, 'sent')}>
