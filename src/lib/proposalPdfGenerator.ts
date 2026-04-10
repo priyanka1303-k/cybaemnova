@@ -115,17 +115,18 @@ const getSectionIcon = (title: string): string => {
 /* ─── A4 constants (mm) ─── */
 const A4_W = 210;
 const A4_H = 297;
-const MARGIN_TOP = 22;
-const MARGIN_BOTTOM = 22;
+const MARGIN_TOP = 20;
+const MARGIN_BOTTOM = 20;
 const MARGIN_LR = 15;
 const CONTENT_W = A4_W - MARGIN_LR * 2;
 const HEADER_H = 14;
-const FOOTER_H = 18;
+const FOOTER_H = 16;
 const CONTENT_TOP = MARGIN_TOP + HEADER_H;
 const CONTENT_BOTTOM = A4_H - MARGIN_BOTTOM - FOOTER_H;
 const USABLE_H = CONTENT_BOTTOM - CONTENT_TOP;
-const SECTION_GAP = 5;
-const PAGE_BREAK_THRESHOLD = 0.6;
+const SECTION_GAP = 4;
+const PAGE_BREAK_THRESHOLD = 0.55;
+const MIN_REMAINING_FOR_NEW_SECTION = 40; // mm — don't start a section if less than this remains
 
 /* ─── Decorative corner SVG ─── */
 const cornerSvg = (pos: 'tl' | 'tr' | 'bl' | 'br') => {
@@ -171,7 +172,6 @@ body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:794p
 .cover-footer-info{font-size:9px;color:rgba(255,255,255,0.4);line-height:2;}
 .cover-footer-info strong{color:rgba(255,255,255,0.7);}
 .cover-footer-right{font-size:7px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.3);}
-/* Decorative elements */
 .cover-glow{position:absolute;top:20%;right:-80px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,${GOLD}08 0%,transparent 70%);pointer-events:none;}
 .cover-glow2{position:absolute;bottom:-100px;left:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.02) 0%,transparent 70%);pointer-events:none;}
 .cover-line{position:absolute;right:56px;top:30%;width:1px;height:250px;background:linear-gradient(180deg,transparent,rgba(255,255,255,0.06),transparent);}
@@ -223,8 +223,8 @@ const contentStyles = () => `
 body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;color:var(--text-primary);line-height:1.65;font-size:12px;background:#fff;width:680px;}
 
 /* ═══ SECTION SPACING ═══ */
-.section{margin-bottom:28px;padding-bottom:8px;}
-.section-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--border-light);position:relative;}
+.section{margin-bottom:24px;padding-bottom:6px;page-break-inside:avoid;break-inside:avoid;}
+.section-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--border-light);position:relative;page-break-after:avoid;break-after:avoid;}
 .section-heading::after{content:'';position:absolute;bottom:-2px;left:0;width:60px;height:2px;background:var(--gold);}
 .section-heading h3{font-size:16px;font-weight:700;color:var(--navy);margin:0;letter-spacing:-0.3px;}
 .section-icon-circle{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--navy);color:#fff;flex-shrink:0;box-shadow:0 2px 8px rgba(26,26,94,0.2);}
@@ -233,7 +233,7 @@ body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;color:var(
 .card{background:var(--bg-card);padding:18px 22px;border-radius:var(--radius);border:1px solid var(--border-light);font-size:12px;color:var(--text-secondary);line-height:1.75;}
 .card p{margin-bottom:10px;text-align:justify;}
 .card ul{list-style:none;padding-left:0;margin:10px 0;}
-.card li{padding:8px 0 8px 26px;position:relative;border-bottom:1px solid var(--border-light);font-size:12px;color:var(--text-primary);margin-bottom:4px;}
+.card li{padding:8px 0 8px 26px;position:relative;border-bottom:1px solid var(--border-light);font-size:12px;color:var(--text-primary);margin-bottom:4px;page-break-inside:avoid;break-inside:avoid;}
 .card li:last-child{border-bottom:none;margin-bottom:0;}
 .card li::before{content:'';position:absolute;left:6px;top:14px;width:8px;height:8px;border-radius:2px;background:var(--gold);opacity:0.7;transform:rotate(45deg);}
 .card ol{list-style:decimal;padding-left:24px;margin:10px 0;}
@@ -250,6 +250,7 @@ body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;color:var(
 .card table th{background:var(--navy);color:white;padding:10px 14px;text-align:left;font-weight:600;font-size:10px;letter-spacing:0.3px;}
 .card table td{padding:10px 14px;border-bottom:1px solid var(--border-light);text-align:left;word-wrap:break-word;}
 .card table tr:nth-child(even){background:#f9fafb;}
+.card table tr{page-break-inside:avoid;break-inside:avoid;}
 
 /* ═══ RICH CONTENT ═══ */
 .rich-content u{text-decoration:underline;}
@@ -260,16 +261,18 @@ body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;color:var(
 .rich-content h3{font-size:13px;font-weight:700;}
 .rich-content p{margin-bottom:10px;text-align:justify;}
 .rich-content ul,.rich-content ol{padding-left:18px;margin:10px 0;}
-.rich-content li{margin-bottom:6px;}
+.rich-content li{margin-bottom:6px;page-break-inside:avoid;break-inside:avoid;}
 .rich-content table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0;font-size:11px;border-radius:8px;overflow:hidden;}
 .rich-content table th{background:var(--navy);color:white;padding:10px 14px;text-align:left;word-wrap:break-word;font-weight:600;font-size:10px;}
 .rich-content table td{padding:10px 14px;border-bottom:1px solid var(--border-light);text-align:left;word-wrap:break-word;}
 .rich-content table tr:nth-child(even){background:#f9fafb;}
+.rich-content table thead{display:table-header-group;}
+.rich-content table tr{page-break-inside:avoid;break-inside:avoid;}
 .rich-content blockquote{border-left:3px solid var(--gold);padding-left:14px;margin:10px 0;color:var(--text-secondary);font-style:italic;}
 .rich-content img{max-width:100%;height:auto;}
 
 /* ═══ CLIENT DETAILS ═══ */
-.client-card{background:linear-gradient(135deg,rgba(26,26,94,0.03),rgba(26,26,94,0.07));border:1px solid rgba(26,26,94,0.12);border-left:4px solid var(--navy);border-radius:var(--radius);padding:22px 26px;margin-bottom:0;}
+.client-card{background:linear-gradient(135deg,rgba(26,26,94,0.03),rgba(26,26,94,0.07));border:1px solid rgba(26,26,94,0.12);border-left:4px solid var(--navy);border-radius:var(--radius);padding:22px 26px;margin-bottom:0;page-break-inside:avoid;break-inside:avoid;}
 .client-card-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
 .client-card-icon{color:var(--navy);display:flex;align-items:center;}
 .client-card-title{font-size:11px;text-transform:uppercase;letter-spacing:2.5px;color:var(--navy);font-weight:700;}
@@ -280,6 +283,7 @@ body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;color:var(
 /* ═══ LINE ITEMS TABLE ═══ */
 table.line-items{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:14px 0 6px;font-size:11px;border-radius:10px;overflow:hidden;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,0.03);}
 table.line-items th,table.line-items td{padding:11px 14px;word-wrap:break-word;overflow-wrap:break-word;vertical-align:top;}
+table.line-items thead{display:table-header-group;}
 table.line-items thead tr{background:linear-gradient(135deg,${NAVY},#252580);}
 table.line-items thead tr th{color:white;}
 table.line-items th{font-weight:600;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:0.8px;}
@@ -293,15 +297,15 @@ table.line-items td.col-qty{text-align:center;}
 table.line-items td.col-rate,table.line-items td.col-tax,table.line-items td.col-total{text-align:right;}
 table.line-items td.col-total{font-weight:700;color:var(--text-primary);}
 table.line-items td.col-item{font-weight:600;color:var(--text-primary);}
-table.line-items tr.item-row{border-bottom:none;}
-table.line-items tr.desc-row{border-bottom:1px solid var(--border-light);}
+table.line-items tr.item-row{border-bottom:none;page-break-inside:avoid;break-inside:avoid;}
+table.line-items tr.desc-row{border-bottom:1px solid var(--border-light);page-break-inside:avoid;break-inside:avoid;}
 table.line-items tr.desc-row td{padding-top:0;padding-bottom:10px;}
 table.line-items td.item-desc{color:var(--text-secondary);font-size:10px;background:var(--bg-card);border-radius:4px;padding:5px 12px;white-space:pre-wrap;line-height:1.5;}
 table.line-items tbody tr.item-row:nth-child(4n+1){background:white;}
 table.line-items tbody tr.item-row:nth-child(4n+3){background:#fafbfc;}
 
 /* ═══ PRICING SECTION ═══ */
-.pricing-box{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-top:12px;box-shadow:0 2px 8px rgba(0,0,0,0.04);}
+.pricing-box{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-top:12px;box-shadow:0 2px 8px rgba(0,0,0,0.04);page-break-inside:avoid;break-inside:avoid;}
 .pricing-row{display:flex;justify-content:space-between;align-items:center;padding:13px 22px;border-bottom:1px solid var(--border-light);font-size:13px;}
 .pricing-row:last-child{border-bottom:none;}
 .pricing-row-label{color:var(--text-secondary);font-weight:500;}
@@ -318,7 +322,7 @@ table.line-items tbody tr.item-row:nth-child(4n+3){background:#fafbfc;}
 .terms-card-icon{color:var(--navy);display:flex;align-items:center;}
 
 /* ═══ SIGNATURES ═══ */
-.signature-block{margin-top:0;border-top:2px solid var(--border);padding-top:28px;}
+.signature-block{margin-top:0;border-top:2px solid var(--border);padding-top:28px;page-break-inside:avoid;break-inside:avoid;}
 .signature-title{display:flex;align-items:center;gap:12px;margin-bottom:28px;}
 .signature-title h3{font-size:16px;font-weight:700;color:var(--text-primary);letter-spacing:-0.3px;}
 .signature-grid{display:flex;justify-content:space-between;gap:60px;}
@@ -333,7 +337,7 @@ table.line-items tbody tr.item-row:nth-child(4n+3){background:#fafbfc;}
 .sig-date-line{flex:1;border-bottom:1px solid var(--border);height:18px;max-width:150px;}
 
 /* ═══ CLOSING PAGE ═══ */
-.closing-page{text-align:center;padding:48px 0;position:relative;background:linear-gradient(180deg,rgba(26,26,94,0.02),rgba(26,26,94,0.06));border-radius:var(--radius);border:1px solid rgba(26,26,94,0.08);}
+.closing-page{text-align:center;padding:48px 0;position:relative;background:linear-gradient(180deg,rgba(26,26,94,0.02),rgba(26,26,94,0.06));border-radius:var(--radius);border:1px solid rgba(26,26,94,0.08);page-break-inside:avoid;break-inside:avoid;}
 .closing-page::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:60px;height:3px;background:var(--gold);border-radius:2px;}
 .closing-thank{font-size:28px;font-weight:800;color:var(--navy);margin:32px 0 12px;letter-spacing:-0.8px;}
 .closing-subtitle{font-size:13px;color:var(--text-secondary);margin-bottom:36px;line-height:1.7;max-width:420px;margin-left:auto;margin-right:auto;}
@@ -349,6 +353,18 @@ table.line-items tbody tr.item-row:nth-child(4n+3){background:#fafbfc;}
 
 /* ═══ CONFIDENTIAL ═══ */
 .confidential-badge{text-align:center;font-size:8px;color:var(--text-muted);margin-top:20px;padding:12px 0;border-top:1px solid var(--border-light);letter-spacing:0.5px;}
+
+/* ═══ PRINT OPTIMIZATION ═══ */
+@media print{
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .section,.pricing-box,.terms-card,.signature-block,.client-card,.closing-page{page-break-inside:avoid;break-inside:avoid;}
+  .section-heading,h1,h2,h3,h4{page-break-after:avoid;break-after:avoid;}
+  table.line-items thead{display:table-header-group;}
+  .card table thead{display:table-header-group;}
+  .rich-content table thead{display:table-header-group;}
+  p{orphans:3;widows:3;}
+  tr{page-break-inside:avoid;break-inside:avoid;}
+}
 `;
 
 /* ─── Build a single content section as standalone HTML ─── */
@@ -389,8 +405,8 @@ const buildFooterHtml = (config: ProposalPdfConfig, pageNum: number, totalPages:
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:680px;background:#fff;}
-.ftr-wrap{width:680px;padding:0 0 8px;background:#fff;}
-.ftr{display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px;border-top:2px solid ${NAVY};font-size:7pt;line-height:1.35;color:#9ca3af;position:relative;}
+.ftr-wrap{width:680px;padding:0 0 6px;background:#fff;}
+.ftr{display:flex;justify-content:space-between;align-items:center;padding:8px 0 4px;border-top:2px solid ${NAVY};font-size:7pt;line-height:1.35;color:#9ca3af;position:relative;}
 .ftr::before{content:'';position:absolute;top:0;left:0;width:60px;height:2px;background:${GOLD};}
 .ftr-left{display:flex;align-items:center;gap:6px;}
 .ftr-brand{font-weight:700;color:${NAVY};}
@@ -437,32 +453,44 @@ const buildContentSections = (config: ProposalPdfConfig): string[] => {
     </div>`);
   }
 
-  // Line items table
+  // Line items table — split into chunks of 8 rows for page-break safety
   if (config.lineItems && config.lineItems.length > 0) {
-    sections.push(`<div class="section">
-      <div class="section-heading"><div class="section-icon-circle">${ICONS.pricing}</div><h3>Pricing Details</h3></div>
-      <table class="line-items">
-        <thead><tr>
-          <th class="col-sr">#</th><th class="col-item">Service</th><th class="col-qty">Qty</th>
-          <th class="col-rate">Cost</th><th class="col-tax">Tax</th><th class="col-total">Total</th>
-        </tr></thead>
-        <tbody>
-          ${config.lineItems.map((item) => {
-            const rate = item.rate ?? item.unit_price ?? 0;
-            const taxPct = item.tax_percent ?? 0;
-            const lineSubtotal = item.quantity * rate;
-            const lineTax = lineSubtotal * (taxPct / 100);
-            const lineTotal = item.total ?? item.total_price ?? (lineSubtotal + lineTax);
-            const descText = (item.description || '').trim();
-            return `<tr class="item-row">
-              <td class="col-sr">${item.sr_no}</td><td class="col-item">${escapeHtml(item.item_name)}</td>
-              <td class="col-qty">${item.quantity}</td><td class="col-rate">${formatAmount(rate, config.currency)}</td>
-              <td class="col-tax">${taxPct}%</td><td class="col-total">${formatAmount(lineTotal, config.currency)}</td>
-            </tr>${descText ? `<tr class="desc-row"><td></td><td colspan="5" class="item-desc">${escapeHtml(descText)}</td></tr>` : `<tr class="desc-row"><td colspan="6" style="padding:0;border-bottom:1px solid var(--border-light);"></td></tr>`}`;
-          }).join('')}
-        </tbody>
-      </table>
-    </div>`);
+    const ROWS_PER_CHUNK = 8;
+    const items = config.lineItems;
+    const totalChunks = Math.ceil(items.length / ROWS_PER_CHUNK);
+
+    for (let chunk = 0; chunk < totalChunks; chunk++) {
+      const start = chunk * ROWS_PER_CHUNK;
+      const chunkItems = items.slice(start, start + ROWS_PER_CHUNK);
+      const isFirst = chunk === 0;
+      const isLast = chunk === totalChunks - 1;
+
+      sections.push(`<div class="section">
+        ${isFirst ? `<div class="section-heading"><div class="section-icon-circle">${ICONS.pricing}</div><h3>Pricing Details</h3></div>` : `<div style="font-size:9px;color:var(--text-muted);margin-bottom:8px;font-style:italic;">Pricing Details (continued)</div>`}
+        <table class="line-items">
+          <thead><tr>
+            <th class="col-sr">#</th><th class="col-item">Service</th><th class="col-qty">Qty</th>
+            <th class="col-rate">Cost</th><th class="col-tax">Tax</th><th class="col-total">Total</th>
+          </tr></thead>
+          <tbody>
+            ${chunkItems.map((item) => {
+              const rate = item.rate ?? item.unit_price ?? 0;
+              const taxPct = item.tax_percent ?? 0;
+              const lineSubtotal = item.quantity * rate;
+              const lineTax = lineSubtotal * (taxPct / 100);
+              const lineTotal = item.total ?? item.total_price ?? (lineSubtotal + lineTax);
+              const descText = (item.description || '').trim();
+              return `<tr class="item-row">
+                <td class="col-sr">${item.sr_no}</td><td class="col-item">${escapeHtml(item.item_name)}</td>
+                <td class="col-qty">${item.quantity}</td><td class="col-rate">${formatAmount(rate, config.currency)}</td>
+                <td class="col-tax">${taxPct}%</td><td class="col-total">${formatAmount(lineTotal, config.currency)}</td>
+              </tr>${descText ? `<tr class="desc-row"><td></td><td colspan="5" class="item-desc">${escapeHtml(descText)}</td></tr>` : `<tr class="desc-row"><td colspan="6" style="padding:0;border-bottom:1px solid var(--border-light);"></td></tr>`}`;
+            }).join('')}
+          </tbody>
+        </table>
+        ${isLast ? '' : '<div style="font-size:8px;text-align:right;color:var(--text-muted);margin-top:4px;">Continued on next page →</div>'}
+      </div>`);
+    }
   }
 
   // Delivery timeline
@@ -672,19 +700,20 @@ const renderInFrame = (html: string, width = 680): Promise<HTMLIFrameElement> =>
     doc.write(html);
     doc.close();
 
-    iframe.onload = () => setTimeout(() => resolve(iframe), 300);
-    setTimeout(() => resolve(iframe), 2000);
+    iframe.onload = () => setTimeout(() => resolve(iframe), 250);
+    setTimeout(() => resolve(iframe), 1500);
   });
 };
 
 /* ── Capture an element as a canvas ── */
-const captureElement = async (el: HTMLElement, width: number, scale = 2): Promise<HTMLCanvasElement> => {
+const captureElement = async (el: HTMLElement, width: number, scale = 1.5): Promise<HTMLCanvasElement> => {
   return html2canvas(el, {
     scale,
     useCORS: true,
     backgroundColor: '#ffffff',
     width,
     windowWidth: width,
+    logging: false,
   });
 };
 
@@ -696,7 +725,6 @@ const addWatermark = (pdf: jsPDF, text: string) => {
   pdf.setTextColor(150, 150, 150);
   const centerX = A4_W / 2;
   const centerY = A4_H / 2;
-  // Rotate text diagonally
   const angle = -35;
   const rad = (angle * Math.PI) / 180;
   const cos = Math.cos(rad);
@@ -711,7 +739,7 @@ const addWatermark = (pdf: jsPDF, text: string) => {
 
 /* ─── Multi-page PDF engine with repeating header/footer ─── */
 const generatePdfFromSections = async (config: ProposalPdfConfig, download: boolean): Promise<void> => {
-  const scale = 1.5;
+  const scale = 1.5; // Reduced from 2x for lighter file size
   const sectionWidth = 680;
   const coverWidth = 794;
 
@@ -722,8 +750,8 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
   const coverFrame = await renderInFrame(coverHtml, coverWidth);
   const coverEl = coverFrame.contentDocument!.body.firstElementChild as HTMLElement;
   if (coverEl) {
-    const coverCanvas = await html2canvas(coverEl, { scale, useCORS: true, backgroundColor: NAVY, width: coverWidth, height: 1123 });
-    pdf.addImage(coverCanvas.toDataURL('image/jpeg', 0.78), 'JPEG', 0, 0, A4_W, A4_H);
+    const coverCanvas = await html2canvas(coverEl, { scale, useCORS: true, backgroundColor: NAVY, width: coverWidth, height: 1123, logging: false });
+    pdf.addImage(coverCanvas.toDataURL('image/jpeg', 0.72), 'JPEG', 0, 0, A4_W, A4_H);
   }
   document.body.removeChild(coverFrame);
 
@@ -750,7 +778,6 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
 
   // ── 4. Paginate with improved logic ──
   const pxToMm = (px: number) => (px / scale) * (CONTENT_W / sectionWidth);
-  const MIN_REMAINING_FOR_NEW_SECTION = 35; // Don't start a section if < 35mm left
 
   interface PageItem { canvas: HTMLCanvasElement; yMM: number; hMM: number; cropTop?: number; cropBottom?: number }
   const pages: PageItem[][] = [];
@@ -775,8 +802,8 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
       pushPage();
     }
 
-    // Rule 2: If a large section (>60% of page) and we're not at the top, push to new page
-    if (currentPage.length > 0 && hMM > USABLE_H * PAGE_BREAK_THRESHOLD && cursorY > CONTENT_TOP + SECTION_GAP * 2) {
+    // Rule 2: If section is large (>55% of page) and we're not near the top, push to new page to avoid cramped layout
+    if (currentPage.length > 0 && hMM > USABLE_H * PAGE_BREAK_THRESHOLD && cursorY > CONTENT_TOP + 20) {
       pushPage();
     }
 
@@ -788,7 +815,7 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
       cursorY += hMM + SECTION_GAP;
     } else if (hMM > USABLE_H) {
       // Oversized section: slice across multiple pages
-      pushPage();
+      if (currentPage.length > 0) pushPage();
 
       let remainingH = hMM;
       let cropTopMM = 0;
@@ -809,7 +836,9 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
           pushPage();
         }
       }
-      cursorY = CONTENT_TOP + (currentPage.length > 0 ? currentPage[currentPage.length - 1].hMM + SECTION_GAP : 0);
+      // Update cursorY to end of last slice
+      const lastItem = currentPage[currentPage.length - 1];
+      cursorY = lastItem ? lastItem.yMM + lastItem.hMM + SECTION_GAP : CONTENT_TOP;
     } else {
       // Section fits on a full page but not remaining space - move to next page
       pushPage();
@@ -832,7 +861,7 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
     document.body.removeChild(footerFrame);
   }
 
-  // ── 6. Render each content page with optional watermark ──
+  // ── 6. Render each content page ──
   const watermarkText = config.showWatermark ? (config.watermarkText || 'DRAFT') : '';
 
   for (let p = 0; p < pages.length; p++) {
@@ -864,10 +893,10 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
         const ctx = sliceCanvas.getContext('2d')!;
         ctx.drawImage(srcCanvas, 0, srcYPx, srcCanvas.width, srcHPx, 0, 0, srcCanvas.width, srcHPx);
 
-        const imgData = sliceCanvas.toDataURL('image/jpeg', 0.75);
+        const imgData = sliceCanvas.toDataURL('image/jpeg', 0.7);
         pdf.addImage(imgData, 'JPEG', MARGIN_LR, item.yMM, CONTENT_W, item.hMM);
       } else {
-        const imgData = item.canvas.toDataURL('image/jpeg', 0.75);
+        const imgData = item.canvas.toDataURL('image/jpeg', 0.7);
         pdf.addImage(imgData, 'JPEG', MARGIN_LR, item.yMM, CONTENT_W, item.hMM);
       }
     }
