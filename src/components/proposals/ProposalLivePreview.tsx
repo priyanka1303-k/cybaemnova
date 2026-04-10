@@ -22,7 +22,7 @@ interface ProposalLivePreviewProps {
   companyName: string;
   companyLogo?: string | null;
   companyWebsite?: string;
-  proposalType?: 'fixed_price' | 'time_material';
+  proposalType?: 'fixed_price' | 'time_material' | 'freeform';
   tmResources?: TMResource[];
   billingType?: string;
   paymentFrequency?: string;

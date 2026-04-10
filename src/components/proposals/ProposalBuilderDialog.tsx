@@ -11,6 +11,8 @@ import RichTextEditor from '@/components/proposals/RichTextEditor';
 import ProposalSectionManager, { type ProposalSection } from '@/components/proposals/ProposalSectionManager';
 import ProposalColorTheme, { type ProposalThemeColors, PRESET_THEMES } from '@/components/proposals/ProposalColorTheme';
 import ProposalLivePreview from '@/components/proposals/ProposalLivePreview';
+import FreeformProposalEditor from '@/components/proposals/FreeformProposalEditor';
+import FreeformProposalPreview from '@/components/proposals/FreeformProposalPreview';
 import { useProposals, useProposalTemplates } from '@/hooks/useProposals';
 import { HardwareLineItemsEditor, calculateLineItemTotals } from '@/components/proposals/HardwareLineItemsEditor';
 
@@ -19,6 +21,7 @@ import TMResourceEditor, { type TMResource, calculateTMTotals } from '@/componen
 import { useAIRouter } from '@/hooks/useAIRouter';
 import { CURRENCY_OPTIONS } from '@/types/crm';
 import { toast } from 'sonner';
+import { format } from 'date-fns';
 
 interface ProposalBuilderDialogProps {
   open: boolean;
@@ -93,13 +96,13 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
   const [deliveryTimeline, setDeliveryTimeline] = useState('');
   const [warrantyDetails, setWarrantyDetails] = useState('');
   const [installationScope, setInstallationScope] = useState('');
-  const [proposalType, setProposalType] = useState<'fixed_price' | 'time_material'>('fixed_price');
+  const [proposalType, setProposalType] = useState<'fixed_price' | 'time_material' | 'freeform'>('fixed_price');
   const [tmResources, setTmResources] = useState<TMResource[]>([]);
   const [billingType, setBillingType] = useState('hourly');
   const [paymentFrequency, setPaymentFrequency] = useState('monthly');
   const [engagementNotes, setEngagementNotes] = useState('');
   const [assumptions, setAssumptions] = useState('');
-
+  const [freeformContent, setFreeformContent] = useState('');
   // Template application
   React.useEffect(() => {
     if (selectedTemplate) {
@@ -239,16 +242,20 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
       calcTaxAmount = calc.taxAmount;
     }
 
-    await createProposal.mutateAsync({
+    const submitData: any = {
       lead_id: leadId, closure_id: closureId, quotation_id: quotationId, client_id: clientId,
       client_name: clientName, client_industry: clientIndustry, client_country: clientCountry,
       contact_person: contactPerson, contact_email: contactEmail, cover_title: coverTitle,
-      executive_summary: executiveSummary, about_company: aboutCompany,
-      scope_of_services: scopeOfServices, deliverables, timeline,
-      commercials_summary: commercialsSummary, why_us: whyUs,
-      terms_and_next_steps: termsAndNextSteps, total_amount: finalAmount,
+      executive_summary: isFreeform ? undefined : executiveSummary,
+      about_company: isFreeform ? undefined : aboutCompany,
+      scope_of_services: isFreeform ? freeformContent : scopeOfServices,
+      deliverables: isFreeform ? undefined : deliverables, timeline: isFreeform ? undefined : timeline,
+      commercials_summary: isFreeform ? undefined : commercialsSummary,
+      why_us: isFreeform ? undefined : whyUs,
+      terms_and_next_steps: isFreeform ? undefined : termsAndNextSteps,
+      total_amount: finalAmount,
       currency, valid_till: validTill || undefined, use_company_branding: useCompanyBranding,
-      line_items: hasLineItems && !isTM ? lineItems : undefined,
+      line_items: hasLineItems && !isTM && !isFreeform ? lineItems : undefined,
       subtotal: calcSubtotal, tax_mode: taxMode, tax_rate: taxRate,
       tax_amount: calcTaxAmount, discount_amount: discountAmount || undefined,
       delivery_timeline: deliveryTimeline || undefined,
@@ -260,7 +267,8 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
       engagement_notes: isTM ? engagementNotes : undefined,
       assumptions: isTM ? assumptions : undefined,
       tm_resources: isTM && hasTMResources ? tmResources : undefined,
-    });
+    };
+    await createProposal.mutateAsync(submitData);
     onOpenChange(false);
   };
 
@@ -275,6 +283,7 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
             <div className="flex gap-2 mb-4">
               <Button type="button" variant={proposalType === 'fixed_price' ? 'default' : 'outline'} size="sm" onClick={() => setProposalType('fixed_price')} className="flex-1">Fixed Price</Button>
               <Button type="button" variant={proposalType === 'time_material' ? 'default' : 'outline'} size="sm" onClick={() => { setProposalType('time_material'); if (!coverTitle.includes('Time & Material')) setCoverTitle(`Time & Material Proposal for ${clientName || ''}`); }} className="flex-1">Time & Material</Button>
+              <Button type="button" variant={proposalType === 'freeform' ? 'default' : 'outline'} size="sm" onClick={() => { setProposalType('freeform'); setActiveSection('basics'); }} className="flex-1">Freeform</Button>
             </div>
             <div className="flex items-center gap-4 p-3 bg-muted rounded-lg">
               <div className="flex-1 space-y-1">
@@ -456,6 +465,20 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
     }
   };
 
+  const isFreeform = proposalType === 'freeform';
+
+  const mergeFields = useMemo(() => ({
+    '{{client_name}}': contactPerson || clientName || 'Client',
+    '{{client_company}}': clientName || 'Company',
+    '{{contact_email}}': contactEmail || '',
+    '{{deal_amount}}': totalAmount || '0',
+    '{{currency}}': currency,
+    '{{services}}': defaultData?.services?.join(', ') || '',
+    '{{date}}': format(new Date(), 'dd MMMM yyyy'),
+    '{{proposal_number}}': '',
+    '{{valid_till}}': validTill || '',
+  }), [contactPerson, clientName, contactEmail, totalAmount, currency, defaultData?.services, validTill]);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[95vw] w-[95vw] max-h-[92vh] h-[92vh] p-0 overflow-hidden flex flex-col">
@@ -465,6 +488,7 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
             <FileText className="w-4 h-4 text-primary" />
             <span className="text-sm font-semibold">Proposal Builder</span>
             <span className="text-xs text-muted-foreground">— {coverTitle || 'Untitled'}</span>
+            {isFreeform && <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-medium">Freeform</span>}
           </div>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="xs" onClick={() => setShowPreview(!showPreview)} className="gap-1.5">
@@ -481,45 +505,55 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
           </div>
         </div>
 
-        {/* Main layout: Section Nav | Editor | Live Preview */}
+        {/* Main layout */}
         <div className="flex flex-1 overflow-hidden">
-          {/* Left: Section Navigator */}
-          <div className="w-[200px] shrink-0 border-r bg-muted/20 flex flex-col overflow-hidden">
-            <div className="px-3 py-2 border-b">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                  <LayoutList className="h-3 w-3" /> Sections
-                </span>
-                <Button variant="ghost" size="xs" onClick={addCustomSection} className="h-5 w-5 p-0">
-                  <Plus className="h-3 w-3" />
-                </Button>
+          {/* Left: Section Navigator (hidden in freeform mode) */}
+          {!isFreeform && (
+            <div className="w-[200px] shrink-0 border-r bg-muted/20 flex flex-col overflow-hidden">
+              <div className="px-3 py-2 border-b">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                    <LayoutList className="h-3 w-3" /> Sections
+                  </span>
+                  <Button variant="ghost" size="xs" onClick={addCustomSection} className="h-5 w-5 p-0">
+                    <Plus className="h-3 w-3" />
+                  </Button>
+                </div>
               </div>
-            </div>
-            <ScrollArea className="flex-1 px-2 py-1">
-              <ProposalSectionManager
-                sections={sectionOrder}
-                onReorder={setSectionOrder}
-                onToggleVisibility={handleToggleVisibility}
-                onRemove={handleRemoveSection}
-                activeSection={activeSection}
-                onSelectSection={setActiveSection}
-              />
-              <div className="mt-3 px-1 pt-3 border-t border-border">
-                <ProposalColorTheme
-                  themeKey={themeKey}
-                  colors={themeColors}
-                  onThemeChange={setThemeKey}
-                  onColorChange={setThemeColors}
+              <ScrollArea className="flex-1 px-2 py-1">
+                <ProposalSectionManager
+                  sections={sectionOrder}
+                  onReorder={setSectionOrder}
+                  onToggleVisibility={handleToggleVisibility}
+                  onRemove={handleRemoveSection}
+                  activeSection={activeSection}
+                  onSelectSection={setActiveSection}
                 />
-              </div>
-            </ScrollArea>
-          </div>
+                <div className="mt-3 px-1 pt-3 border-t border-border">
+                  <ProposalColorTheme
+                    themeKey={themeKey}
+                    colors={themeColors}
+                    onThemeChange={setThemeKey}
+                    onColorChange={setThemeColors}
+                  />
+                </div>
+              </ScrollArea>
+            </div>
+          )}
 
           {/* Center: Editor */}
           <div className="flex-1 overflow-hidden flex flex-col min-w-0">
-            <ScrollArea className="flex-1 p-4">
-              {renderSectionEditor()}
-            </ScrollArea>
+            {isFreeform ? (
+              <FreeformProposalEditor
+                content={freeformContent}
+                onChange={setFreeformContent}
+                mergeFields={mergeFields}
+              />
+            ) : (
+              <ScrollArea className="flex-1 p-4">
+                {renderSectionEditor()}
+              </ScrollArea>
+            )}
           </div>
 
           {/* Right: Live Preview */}
@@ -530,26 +564,39 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
               </div>
               <ScrollArea className="flex-1">
                 <div className="p-2 transform scale-[0.48] origin-top-left" style={{ width: '740px' }}>
-                  <ProposalLivePreview
-                    title={coverTitle}
-                    clientName={contactPerson || clientName}
-                    clientCompany={clientName}
-                    clientEmail={contactEmail}
-                    clientPhone=""
-                    clientAddress=""
-                    sections={previewSections}
-                    currency={currency}
-                    amount={parseFloat(totalAmount) || 0}
-                    lineItems={lineItems as any}
-                    discountAmount={discountAmount}
-                    companyName="Cybaem Tech"
-                    proposalType={proposalType}
-                    tmResources={tmResources}
-                    billingType={billingType}
-                    taxRate={taxRate}
-                    primaryColor={themeColors.primary}
-                    accentColor={themeColors.accent}
-                  />
+                  {isFreeform ? (
+                    <FreeformProposalPreview
+                      htmlContent={freeformContent}
+                      coverTitle={coverTitle}
+                      clientName={contactPerson || clientName}
+                      clientCompany={clientName}
+                      companyName="Cybaem Tech"
+                      primaryColor={themeColors.primary}
+                      accentColor={themeColors.accent}
+                      mergeFields={mergeFields}
+                    />
+                  ) : (
+                    <ProposalLivePreview
+                      title={coverTitle}
+                      clientName={contactPerson || clientName}
+                      clientCompany={clientName}
+                      clientEmail={contactEmail}
+                      clientPhone=""
+                      clientAddress=""
+                      sections={previewSections}
+                      currency={currency}
+                      amount={parseFloat(totalAmount) || 0}
+                      lineItems={lineItems as any}
+                      discountAmount={discountAmount}
+                      companyName="Cybaem Tech"
+                      proposalType={proposalType as 'fixed_price' | 'time_material'}
+                      tmResources={tmResources}
+                      billingType={billingType}
+                      taxRate={taxRate}
+                      primaryColor={themeColors.primary}
+                      accentColor={themeColors.accent}
+                    />
+                  )}
                 </div>
               </ScrollArea>
             </div>
