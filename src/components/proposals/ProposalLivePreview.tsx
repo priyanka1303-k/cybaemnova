@@ -29,6 +29,7 @@ interface ProposalLivePreviewProps {
   taxRate?: number;
   primaryColor?: string;
   accentColor?: string;
+  coverBg?: string;
 }
 
 const getCurrencySymbol = (currency: string): string => {
@@ -60,10 +61,12 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
   title, clientName, clientCompany, clientEmail, clientPhone, clientAddress: _clientAddress,
   sections, currency, amount, lineItems, discountAmount, companyName, companyLogo, companyWebsite,
   proposalType = 'fixed_price', tmResources = [], billingType: _billingType = 'hourly', taxRate = 18,
-  primaryColor, accentColor,
+  primaryColor, accentColor, coverBg: coverBgProp,
 }) => {
   const N = primaryColor || NAVY;
   const G = accentColor || GOLD;
+  const coverBg = coverBgProp || '#FFFFFF';
+  const isWhiteCover = coverBg.toLowerCase() === '#ffffff' || coverBg.toLowerCase() === '#fff';
   const calc = useMemo(() => calculateProposalLineItemTotals(lineItems, discountAmount), [lineItems, discountAmount]);
   const tmCalc = useMemo(() => calculateTMTotals(tmResources, discountAmount, taxRate), [tmResources, discountAmount, taxRate]);
   const isTM = proposalType === 'time_material';
@@ -75,43 +78,54 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
 
   return (
     <div className="bg-white text-gray-900 shadow-lg rounded-lg overflow-hidden text-[11px] leading-relaxed">
-      {/* Page 1: Cover - Navy/Gold theme */}
-      <div className="p-6 relative overflow-hidden" style={{ background: `linear-gradient(160deg, ${N} 0%, #12124a 40%, #0d0d3d 100%)` }}>
-        {/* Gold accent bar */}
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: `linear-gradient(90deg, ${G}, ${G}cc 60%, ${G}40)` }} />
-        {/* Corner decorations */}
-        <div className="absolute top-0 left-0 w-10 h-10 opacity-20" style={{ borderTop: `2px solid ${G}`, borderLeft: `2px solid ${G}` }} />
-        <div className="absolute top-0 right-0 w-10 h-10 opacity-20" style={{ borderTop: `2px solid ${G}`, borderRight: `2px solid ${G}` }} />
-        <div className="absolute bottom-0 left-0 w-10 h-10 opacity-20" style={{ borderBottom: `2px solid ${G}`, borderLeft: `2px solid ${G}` }} />
-        <div className="absolute bottom-0 right-0 w-10 h-10 opacity-20" style={{ borderBottom: `2px solid ${G}`, borderRight: `2px solid ${G}` }} />
+      {/* Page 1: Cover */}
+      <div className="p-6 relative overflow-hidden" style={{
+        background: isWhiteCover ? '#FFFFFF' : `linear-gradient(160deg, ${coverBg} 0%, ${coverBg}dd 40%, ${coverBg}bb 100%)`
+      }}>
+        {/* Accent bar */}
+        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: `linear-gradient(90deg, ${N}, ${N}cc 60%, ${N}40)` }} />
+        {!isWhiteCover && (
+          <>
+            <div className="absolute top-0 left-0 w-10 h-10 opacity-20" style={{ borderTop: `2px solid ${G}`, borderLeft: `2px solid ${G}` }} />
+            <div className="absolute top-0 right-0 w-10 h-10 opacity-20" style={{ borderTop: `2px solid ${G}`, borderRight: `2px solid ${G}` }} />
+            <div className="absolute bottom-0 left-0 w-10 h-10 opacity-20" style={{ borderBottom: `2px solid ${G}`, borderLeft: `2px solid ${G}` }} />
+            <div className="absolute bottom-0 right-0 w-10 h-10 opacity-20" style={{ borderBottom: `2px solid ${G}`, borderRight: `2px solid ${G}` }} />
+          </>
+        )}
         
         <div className="flex justify-between items-start mb-6 relative z-10">
           {companyLogo ? (
-            <img src={companyLogo} alt={companyName} className="h-8 object-contain brightness-0 invert" />
+            <img src={companyLogo} alt={companyName} className="h-8 object-contain" style={{ filter: isWhiteCover ? 'none' : 'brightness(0) invert(1)' }} />
           ) : (
-            <span className="text-sm font-bold tracking-tight text-white">{companyName || 'Your Company'}</span>
+            <span className="text-sm font-bold tracking-tight" style={{ color: isWhiteCover ? N : 'white' }}>{companyName || 'Your Company'}</span>
           )}
-          <span className="text-[9px] text-white/40 border border-white/15 rounded-full px-2 py-0.5">{dateStr}</span>
+          <span className="text-[9px] rounded-full px-2 py-0.5" style={{
+            color: isWhiteCover ? '#9ca3af' : 'rgba(255,255,255,0.4)',
+            border: `1px solid ${isWhiteCover ? '#e5e7eb' : 'rgba(255,255,255,0.15)'}`
+          }}>{dateStr}</span>
         </div>
         <div className="flex items-center gap-2 mb-3 relative z-10">
-          <div className="h-[2px] w-6" style={{ background: G }} />
-          <p className="text-[8px] uppercase tracking-[4px] font-bold" style={{ color: G }}>Business Proposal</p>
+          <div className="h-[2px] w-6" style={{ background: N }} />
+          <p className="text-[8px] uppercase tracking-[4px] font-bold" style={{ color: N }}>Business Proposal</p>
         </div>
-        <h2 className="text-lg font-extrabold leading-tight text-white mb-3 relative z-10">{title || 'Untitled Proposal'}</h2>
+        <h2 className="text-lg font-extrabold leading-tight mb-3 relative z-10" style={{ color: isWhiteCover ? '#1a1a1a' : 'white' }}>{title || 'Untitled Proposal'}</h2>
         <div className="relative z-10">
-          <p className="text-[9px] text-white/60">
-            Prepared for <strong style={{ color: G }}>{clientCompany || clientName || 'Client'}</strong>
+          <p className="text-[9px]" style={{ color: isWhiteCover ? '#6b7280' : 'rgba(255,255,255,0.6)' }}>
+            Prepared for <strong style={{ color: N }}>{clientCompany || clientName || 'Client'}</strong>
           </p>
         </div>
-        <div className="h-[2px] w-8 my-4 rounded" style={{ background: G }} />
-        <div className="flex rounded-lg overflow-hidden relative z-10" style={{ border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.03)' }}>
-          <div className="flex-1 px-3 py-2" style={{ borderRight: '1px solid rgba(255,255,255,0.1)' }}>
-            <p className="text-[7px] uppercase tracking-[2px] text-white/35 mb-0.5">Client</p>
-            <p className="text-[10px] font-bold text-white">{clientCompany || clientName || 'Client'}</p>
+        <div className="h-[2px] w-8 my-4 rounded" style={{ background: N }} />
+        <div className="flex rounded-lg overflow-hidden relative z-10" style={{
+          border: `1px solid ${isWhiteCover ? '#e5e7eb' : 'rgba(255,255,255,0.1)'}`,
+          background: isWhiteCover ? '#f9fafb' : 'rgba(255,255,255,0.03)'
+        }}>
+          <div className="flex-1 px-3 py-2" style={{ borderRight: `1px solid ${isWhiteCover ? '#e5e7eb' : 'rgba(255,255,255,0.1)'}` }}>
+            <p className="text-[7px] uppercase tracking-[2px] mb-0.5" style={{ color: isWhiteCover ? '#9ca3af' : 'rgba(255,255,255,0.35)' }}>Client</p>
+            <p className="text-[10px] font-bold" style={{ color: isWhiteCover ? '#1a1a1a' : 'white' }}>{clientCompany || clientName || 'Client'}</p>
           </div>
           <div className="flex-1 px-3 py-2">
-            <p className="text-[7px] uppercase tracking-[2px] text-white/35 mb-0.5">Date</p>
-            <p className="text-[10px] font-bold text-white">{dateStr}</p>
+            <p className="text-[7px] uppercase tracking-[2px] mb-0.5" style={{ color: isWhiteCover ? '#9ca3af' : 'rgba(255,255,255,0.35)' }}>Date</p>
+            <p className="text-[10px] font-bold" style={{ color: isWhiteCover ? '#1a1a1a' : 'white' }}>{dateStr}</p>
           </div>
         </div>
       </div>
