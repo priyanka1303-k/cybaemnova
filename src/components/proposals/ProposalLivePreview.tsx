@@ -21,6 +21,7 @@ interface ProposalLivePreviewProps {
   discountAmount: number;
   companyName: string;
   companyLogo?: string | null;
+  companyWebsite?: string;
   proposalType?: 'fixed_price' | 'time_material';
   tmResources?: TMResource[];
   billingType?: string;
@@ -55,7 +56,7 @@ const PageBreak = ({ pageNum }: { pageNum: number }) => (
 
 const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
   title, clientName, clientCompany, clientEmail, clientPhone, clientAddress: _clientAddress,
-  sections, currency, amount, lineItems, discountAmount, companyName, companyLogo,
+  sections, currency, amount, lineItems, discountAmount, companyName, companyLogo, companyWebsite,
   proposalType = 'fixed_price', tmResources = [], billingType: _billingType = 'hourly', taxRate = 18,
 }) => {
   const calc = useMemo(() => calculateProposalLineItemTotals(lineItems, discountAmount), [lineItems, discountAmount]);
