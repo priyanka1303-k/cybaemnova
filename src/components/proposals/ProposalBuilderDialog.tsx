@@ -10,12 +10,11 @@ import { Loader2, FileText, Sparkles, Eye, Plus, LayoutList, PanelRightClose, Pa
 import RichTextEditor from '@/components/proposals/RichTextEditor';
 import ProposalSectionManager, { type ProposalSection } from '@/components/proposals/ProposalSectionManager';
 import ProposalLivePreview from '@/components/proposals/ProposalLivePreview';
-import { useProposals, useProposalTemplates, type ProposalLineItem } from '@/hooks/useProposals';
-import { HardwareLineItemsEditor, calculateLineItemTotals } from '@/components/proposals/HardwareLineItemsEditor';
+import { useProposals, useProposalTemplates } from '@/hooks/useProposals';
+import { HardwareLineItemsEditor, calculateLineItemTotals, type ProposalLineItem } from '@/components/proposals/HardwareLineItemsEditor';
 import TMResourceEditor, { type TMResource, calculateTMTotals } from '@/components/proposals/TMResourceEditor';
 import { useAIRouter } from '@/hooks/useAIRouter';
 import { CURRENCY_OPTIONS } from '@/types/crm';
-import { formatCurrency } from '@/lib/formatters';
 import { toast } from 'sonner';
 
 interface ProposalBuilderDialogProps {
