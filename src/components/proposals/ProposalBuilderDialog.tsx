@@ -304,20 +304,6 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
                 <Label className="text-xs">Branding</Label>
               </div>
             </div>
-            <div className="rounded-lg border bg-background p-3 space-y-3">
-              <div>
-                <Label className="text-xs font-medium">Theme Settings</Label>
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  Pick the proposal colors for both the live preview and generated PDF.
-                </p>
-              </div>
-              <ProposalColorTheme
-                themeKey={themeKey}
-                colors={themeColors}
-                onThemeChange={setThemeKey}
-                onColorChange={setThemeColors}
-              />
-            </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1"><Label className="text-xs">Cover Title</Label><Input value={coverTitle} onChange={e => setCoverTitle(e.target.value)} className="h-8 text-sm" /></div>
               <div className="space-y-1"><Label className="text-xs">Client Name *</Label><Input value={clientName} onChange={e => setClientName(e.target.value)} className="h-8 text-sm" /></div>
@@ -552,14 +538,6 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
                   activeSection={activeSection}
                   onSelectSection={setActiveSection}
                 />
-                <div className="mt-3 px-1 pt-3 border-t border-border">
-                  <ProposalColorTheme
-                    themeKey={themeKey}
-                    colors={themeColors}
-                    onThemeChange={setThemeKey}
-                    onColorChange={setThemeColors}
-                  />
-                </div>
               </ScrollArea>
             </div>
           )}
