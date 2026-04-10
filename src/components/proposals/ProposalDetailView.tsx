@@ -110,6 +110,23 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
           <Button variant="outline" size="sm" onClick={() => openProposalPdf(buildPdfConfig())}>
             <Eye className="h-4 w-4 mr-1" /> Preview PDF
           </Button>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" className="gap-1.5">
+                <Palette className="h-4 w-4" />
+                <div className="w-3.5 h-3.5 rounded-sm border border-border/50" style={{ backgroundColor: themeColors.primary }} />
+                Change Theme
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-72 p-3" align="end">
+              <ProposalColorTheme
+                themeKey={themeKey}
+                colors={themeColors}
+                onThemeChange={setThemeKey}
+                onColorChange={setThemeColors}
+              />
+            </PopoverContent>
+          </Popover>
           <ProposalExportMenu config={buildPdfConfig()} />
           {proposal.status === 'draft' && (
             <Button size="sm" onClick={() => onStatusChange(proposal.id, 'sent')}>
