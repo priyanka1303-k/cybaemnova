@@ -12,7 +12,7 @@ import ProposalSectionManager, { type ProposalSection } from '@/components/propo
 import ProposalLivePreview from '@/components/proposals/ProposalLivePreview';
 import { useProposals, useProposalTemplates } from '@/hooks/useProposals';
 import { HardwareLineItemsEditor, calculateLineItemTotals } from '@/components/proposals/HardwareLineItemsEditor';
-import { type ProposalLineItem as EditorLineItem } from '@/components/proposals/ProposalLineItemsEditor';
+import { type ProposalLineItem as EditorLineItem, calculateProposalLineItemTotals } from '@/components/proposals/ProposalLineItemsEditor';
 import { type ProposalLineItem } from '@/hooks/useProposals';
 import TMResourceEditor, { type TMResource, calculateTMTotals } from '@/components/proposals/TMResourceEditor';
 import { useAIRouter } from '@/hooks/useAIRouter';
@@ -515,7 +515,7 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
                     sections={previewSections}
                     currency={currency}
                     amount={parseFloat(totalAmount) || 0}
-                    lineItems={lineItems}
+                    lineItems={lineItems as any}
                     discountAmount={discountAmount}
                     companyName="Cybaem Tech"
                     proposalType={proposalType}
