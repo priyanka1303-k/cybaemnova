@@ -116,7 +116,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
         </div>
       </div>
 
-      <PageBreak pageNum={pageCounter++} />
+      <PageBreak pageNum={pageCounter++} color={N} />
 
       {/* Page 2: Client Details */}
       {(clientName || clientCompany) && (
@@ -240,7 +240,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
       )}
 
       {/* Pricing page break */}
-      {(hasLineItems || (isTM && hasTMResources)) && <PageBreak pageNum={pageCounter++} />}
+      {(hasLineItems || (isTM && hasTMResources)) && <PageBreak pageNum={pageCounter++} color={N} />}
 
       {/* Sections with page breaks between major ones */}
       <div className="p-4 space-y-3">
@@ -257,7 +257,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
               />
             </div>
             {(idx + 1) % 2 === 0 && idx < arr.length - 1 && (
-              <PageBreak pageNum={pageCounter++} />
+              <PageBreak pageNum={pageCounter++} color={N} />
             )}
           </React.Fragment>
         ))}
@@ -273,7 +273,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
         </div>
       )}
 
-      <PageBreak pageNum={pageCounter++} />
+      <PageBreak pageNum={pageCounter++} color={N} />
 
       {/* Closing Page */}
       <div className="mx-4 mb-4 p-4 rounded-lg text-center" style={{ background: `linear-gradient(180deg, ${N}04, ${N}0d)`, border: `1px solid ${N}12` }}>
