@@ -5,8 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
-  ArrowLeft, Pencil, Send, Eye, Share2,
+  ArrowLeft, Pencil, Send, Eye, Share2, Palette,
   User, Building2, Mail, Phone, MapPin, Calendar, Hash, FileText
 } from 'lucide-react';
 import { openProposalPdf, type ProposalPdfConfig } from '@/lib/proposalPdfGenerator';
@@ -14,6 +15,7 @@ import type { Proposal } from '@/hooks/useInvoices';
 import ProposalShareDialog from './ProposalShareDialog';
 import ProposalValidationPanel from './ProposalValidationPanel';
 import ProposalExportMenu from './ProposalExportMenu';
+import ProposalColorTheme, { type ProposalThemeColors, PRESET_THEMES } from './ProposalColorTheme';
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
   draft: { label: 'Draft', className: 'bg-muted text-muted-foreground' },
