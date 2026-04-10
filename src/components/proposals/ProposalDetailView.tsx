@@ -45,6 +45,12 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
   const sym = CURRENCY_SYMBOLS[proposal.currency] || '';
   const validTill = addDays(new Date(proposal.created_at), 30);
   const [shareOpen, setShareOpen] = useState(false);
+  const [themeColors, setThemeColors] = useState<ProposalThemeColors>({
+    primary: content.theme_colors?.primary || companyInfo?.brand_color || '#0A66C2',
+    accent: content.theme_colors?.accent || '#DCEEFF',
+    coverBg: content.theme_colors?.coverBg || '#FFFFFF',
+  });
+  const [themeKey, setThemeKey] = useState('navy_gold');
 
   const buildPdfConfig = (): ProposalPdfConfig => ({
     companyName: companyInfo?.name || 'Company',
