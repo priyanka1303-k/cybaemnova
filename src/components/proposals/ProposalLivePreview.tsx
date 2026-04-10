@@ -46,10 +46,10 @@ const GOLD = '#f0c040';
 
 const PageBreak = ({ pageNum }: { pageNum: number }) => (
   <div className="relative my-4">
-    <div className="border-t-2 border-dashed" style={{ borderColor: `${NAVY}30` }} />
+    <div className="border-t-2 border-dashed" style={{ borderColor: `${N}30` }} />
     <div className="absolute left-1/2 -translate-x-1/2 -top-3 flex items-center gap-1 bg-white px-2 py-0.5 rounded-full shadow-sm" style={{ border: `1px solid ${NAVY}20` }}>
-      <Scissors className="h-3 w-3 rotate-180" style={{ color: NAVY }} />
-      <span className="text-[8px] font-medium uppercase tracking-wider" style={{ color: NAVY }}>
+      <Scissors className="h-3 w-3 rotate-180" style={{ color: N }} />
+      <span className="text-[8px] font-medium uppercase tracking-wider" style={{ color: N }}>
         Page {pageNum} ends
       </span>
     </div>
@@ -76,7 +76,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
   return (
     <div className="bg-white text-gray-900 shadow-lg rounded-lg overflow-hidden text-[11px] leading-relaxed">
       {/* Page 1: Cover - Navy/Gold theme */}
-      <div className="p-6 relative overflow-hidden" style={{ background: `linear-gradient(160deg, ${NAVY} 0%, #12124a 40%, #0d0d3d 100%)` }}>
+      <div className="p-6 relative overflow-hidden" style={{ background: `linear-gradient(160deg, ${N} 0%, #12124a 40%, #0d0d3d 100%)` }}>
         {/* Gold accent bar */}
         <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: `linear-gradient(90deg, ${GOLD}, ${GOLD}cc 60%, ${GOLD}40)` }} />
         {/* Corner decorations */}
@@ -121,7 +121,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
       {/* Page 2: Client Details */}
       {(clientName || clientCompany) && (
         <div className="mx-4 mt-2 p-3 rounded" style={{ background: `linear-gradient(135deg, ${NAVY}06, ${NAVY}0d)`, border: `1px solid ${NAVY}18`, borderLeft: `3px solid ${NAVY}` }}>
-          <p className="text-[8px] uppercase tracking-[2px] font-semibold mb-2" style={{ color: NAVY }}>Client Details</p>
+          <p className="text-[8px] uppercase tracking-[2px] font-semibold mb-2" style={{ color: N }}>Client Details</p>
           <div className="grid grid-cols-2 gap-2">
             {clientName && <div><p className="text-[8px] text-gray-500 uppercase">Contact</p><p className="font-medium">{clientName}</p></div>}
             {clientCompany && <div><p className="text-[8px] text-gray-500 uppercase">Company</p><p className="font-medium">{clientCompany}</p></div>}
@@ -134,7 +134,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
       {/* T&M Resource Table */}
       {isTM && hasTMResources && (
         <div className="mx-4 mt-4">
-          <p className="text-[10px] font-bold mb-2 pb-1 border-b-2 border-gray-200 relative" style={{ color: NAVY }}>
+          <p className="text-[10px] font-bold mb-2 pb-1 border-b-2 border-gray-200 relative" style={{ color: N }}>
             Resource & Rate Card
             <span className="absolute bottom-[-2px] left-0 w-8 h-[2px]" style={{ background: GOLD }}></span>
           </p>
@@ -188,7 +188,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
       {/* Line Items Table (Fixed Price) */}
       {!isTM && hasLineItems && (
         <div className="mx-4 mt-4">
-          <p className="text-[10px] font-bold mb-2 pb-1 border-b-2 border-gray-200 relative" style={{ color: NAVY }}>
+          <p className="text-[10px] font-bold mb-2 pb-1 border-b-2 border-gray-200 relative" style={{ color: N }}>
             Pricing Details
             <span className="absolute bottom-[-2px] left-0 w-8 h-[2px]" style={{ background: GOLD }}></span>
           </p>
@@ -247,7 +247,7 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
         {Object.entries(sections).filter(([, v]) => v?.trim()).map(([sectionTitle, content], idx, arr) => (
           <React.Fragment key={sectionTitle}>
             <div>
-              <p className="text-[10px] font-bold mb-1 pb-1 border-b border-gray-200 relative" style={{ color: NAVY }}>
+              <p className="text-[10px] font-bold mb-1 pb-1 border-b border-gray-200 relative" style={{ color: N }}>
                 {sectionTitle}
                 <span className="absolute bottom-[-1px] left-0 w-6 h-[2px]" style={{ background: GOLD }}></span>
               </p>
@@ -279,12 +279,12 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
       <div className="mx-4 mb-4 p-4 rounded-lg text-center" style={{ background: `linear-gradient(180deg, ${NAVY}04, ${NAVY}0d)`, border: `1px solid ${NAVY}12` }}>
         <div className="mx-auto w-8 h-[2px] rounded mb-3" style={{ background: GOLD }} />
         <p className="text-[8px] uppercase tracking-[3px] text-gray-400 mb-2">Thank You</p>
-        <p className="text-[10px] font-semibold" style={{ color: NAVY }}>
+        <p className="text-[10px] font-semibold" style={{ color: N }}>
           We look forward to working with you.
         </p>
         {companyWebsite && (
           <div className="mt-3 flex flex-col items-center">
-            <QRCodeSVG value={companyWebsite.startsWith('http') ? companyWebsite : `https://${companyWebsite}`} size={64} level="M" fgColor={NAVY} />
+            <QRCodeSVG value={companyWebsite.startsWith('http') ? companyWebsite : `https://${companyWebsite}`} size={64} level="M" fgColor={N} />
             <p className="text-[7px] text-gray-400 mt-1">Scan to visit our website</p>
           </div>
         )}
