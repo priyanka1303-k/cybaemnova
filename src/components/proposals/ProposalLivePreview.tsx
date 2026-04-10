@@ -4,6 +4,7 @@ import type { ProposalLineItem } from './ProposalLineItemsEditor';
 import { calculateProposalLineItemTotals } from './ProposalLineItemsEditor';
 import type { TMResource } from './TMResourceEditor';
 import { calculateTMTotals } from './TMResourceEditor';
+import { Scissors } from 'lucide-react';
 
 interface ProposalLivePreviewProps {
   title: string;
@@ -36,6 +37,18 @@ const formatAmt = (amount: number, currency: string) => {
   return `${symbol}${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(amount)}`;
 };
 
+const PageBreak = ({ pageNum }: { pageNum: number }) => (
+  <div className="relative my-4">
+    <div className="border-t-2 border-dashed border-red-300/70" />
+    <div className="absolute left-1/2 -translate-x-1/2 -top-3 flex items-center gap-1 bg-white px-2 py-0.5 rounded-full border border-red-200 shadow-sm">
+      <Scissors className="h-3 w-3 text-red-400 rotate-180" />
+      <span className="text-[8px] font-medium text-red-400 uppercase tracking-wider">
+        Page {pageNum} ends
+      </span>
+    </div>
+  </div>
+);
+
 const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
   title, clientName, clientCompany, clientEmail, clientPhone, clientAddress: _clientAddress,
   sections, currency, amount, lineItems, discountAmount, companyName, companyLogo,
@@ -48,9 +61,11 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
   const hasTMResources = tmResources.length > 0;
   const dateStr = format(new Date(), 'dd MMMM yyyy');
 
+  let pageCounter = 1;
+
   return (
     <div className="bg-white text-gray-900 shadow-lg rounded-lg overflow-hidden text-[11px] leading-relaxed">
-      {/* Mini Cover */}
+      {/* Page 1: Cover */}
       <div className="bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--primary)/0.8)] text-white p-6">
         <div className="flex justify-between items-start mb-6">
           {companyLogo ? (
@@ -70,17 +85,21 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
         </div>
       </div>
 
-      {/* Client Details */}
+      <PageBreak pageNum={pageCounter++} />
+
+      {/* Page 2: Client Details */}
       {(clientName || clientCompany) && (
-        <div className="mx-4 mt-4 p-3 bg-gray-50 rounded border border-gray-200">
-          <p className="text-[8px] uppercase tracking-[2px] text-blue-700 font-semibold mb-2">Client Details</p>
-          <div className="grid grid-cols-2 gap-2">
-            {clientName && <div><p className="text-[8px] text-gray-500 uppercase">Contact</p><p className="font-medium">{clientName}</p></div>}
-            {clientCompany && <div><p className="text-[8px] text-gray-500 uppercase">Company</p><p className="font-medium">{clientCompany}</p></div>}
-            {clientEmail && <div><p className="text-[8px] text-gray-500 uppercase">Email</p><p className="font-medium">{clientEmail}</p></div>}
-            {clientPhone && <div><p className="text-[8px] text-gray-500 uppercase">Phone</p><p className="font-medium">{clientPhone}</p></div>}
+        <>
+          <div className="mx-4 mt-2 p-3 bg-gray-50 rounded border border-gray-200">
+            <p className="text-[8px] uppercase tracking-[2px] text-blue-700 font-semibold mb-2">Client Details</p>
+            <div className="grid grid-cols-2 gap-2">
+              {clientName && <div><p className="text-[8px] text-gray-500 uppercase">Contact</p><p className="font-medium">{clientName}</p></div>}
+              {clientCompany && <div><p className="text-[8px] text-gray-500 uppercase">Company</p><p className="font-medium">{clientCompany}</p></div>}
+              {clientEmail && <div><p className="text-[8px] text-gray-500 uppercase">Email</p><p className="font-medium">{clientEmail}</p></div>}
+              {clientPhone && <div><p className="text-[8px] text-gray-500 uppercase">Phone</p><p className="font-medium">{clientPhone}</p></div>}
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       {/* T&M Resource Table */}
@@ -191,19 +210,28 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
         </div>
       )}
 
-      {/* Sections */}
+      {/* Pricing page break */}
+      {(hasLineItems || (isTM && hasTMResources)) && <PageBreak pageNum={pageCounter++} />}
+
+      {/* Sections with page breaks between major ones */}
       <div className="p-4 space-y-3">
-        {Object.entries(sections).filter(([, v]) => v?.trim()).map(([title, content]) => (
-          <div key={title}>
-            <p className="text-[10px] font-bold text-blue-800 mb-1 pb-1 border-b border-gray-200 relative">
-              {title}
-              <span className="absolute bottom-[-1px] left-0 w-6 h-[2px] bg-blue-700"></span>
-            </p>
-            <div
-              className="text-[9px] text-gray-600 leading-relaxed prose-headings:text-[10px] prose-headings:font-bold prose-headings:text-gray-800 prose-ul:list-disc prose-ul:pl-4 prose-ol:list-decimal prose-ol:pl-4"
-              dangerouslySetInnerHTML={{ __html: content }}
-            />
-          </div>
+        {Object.entries(sections).filter(([, v]) => v?.trim()).map(([sectionTitle, content], idx, arr) => (
+          <React.Fragment key={sectionTitle}>
+            <div>
+              <p className="text-[10px] font-bold text-blue-800 mb-1 pb-1 border-b border-gray-200 relative">
+                {sectionTitle}
+                <span className="absolute bottom-[-1px] left-0 w-6 h-[2px] bg-blue-700"></span>
+              </p>
+              <div
+                className="text-[9px] text-gray-600 leading-relaxed prose-headings:text-[10px] prose-headings:font-bold prose-headings:text-gray-800 prose-ul:list-disc prose-ul:pl-4 prose-ol:list-decimal prose-ol:pl-4"
+                dangerouslySetInnerHTML={{ __html: content }}
+              />
+            </div>
+            {/* Add page break after every 2 sections */}
+            {(idx + 1) % 2 === 0 && idx < arr.length - 1 && (
+              <PageBreak pageNum={pageCounter++} />
+            )}
+          </React.Fragment>
         ))}
       </div>
 
@@ -216,6 +244,19 @@ const ProposalLivePreview: React.FC<ProposalLivePreviewProps> = ({
           <p className="text-lg font-extrabold">{formatAmt(amount, currency)}</p>
         </div>
       )}
+
+      <PageBreak pageNum={pageCounter++} />
+
+      {/* Closing Page */}
+      <div className="mx-4 mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200 text-center">
+        <p className="text-[8px] uppercase tracking-[3px] text-gray-400 mb-2">Thank You</p>
+        <p className="text-[10px] font-semibold text-gray-700">
+          We look forward to working with you.
+        </p>
+        <div className="mt-3 text-[8px] text-gray-500">
+          {companyName || 'Your Company'} &bull; Contact us to get started
+        </div>
+      </div>
 
       {/* Footer */}
       <div className="border-t px-4 py-3 text-center text-[8px] text-gray-400 italic">
