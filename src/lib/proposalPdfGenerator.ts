@@ -28,6 +28,8 @@ export interface ProposalPdfConfig {
   clientAddress?: string;
   sections: Record<string, string>;
   primaryColor?: string;
+  accentColor?: string;
+  coverBgColor?: string;
   lineItems?: Array<{ sr_no: number; item_name: string; description: string; quantity: number; unit_price?: number; rate?: number; total_price?: number; total?: number; tax_percent?: number }>;
   deliveryTimeline?: string;
   warrantyDetails?: string;
