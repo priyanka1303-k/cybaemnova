@@ -390,8 +390,8 @@ table.line-items tbody tr.item-row:nth-child(4n+3){background:#fafbfc;}
 `;
 
 /* ─── Build a single content section as standalone HTML ─── */
-const wrapSectionHtml = (innerHtml: string): string => {
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${contentStyles()}</style></head><body>${innerHtml}</body></html>`;
+const wrapSectionHtml = (innerHtml: string, primaryColor = NAVY, accentColor = GOLD): string => {
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${contentStyles(primaryColor, accentColor)}</style></head><body>${innerHtml}</body></html>`;
 };
 
 /* ─── Build header/footer HTML ─── */
