@@ -44,12 +44,12 @@ const formatAmt = (amount: number, currency: string) => {
 const NAVY = '#1a1a5e';
 const GOLD = '#f0c040';
 
-const PageBreak = ({ pageNum }: { pageNum: number }) => (
+const PageBreak = ({ pageNum, color = NAVY }: { pageNum: number; color?: string }) => (
   <div className="relative my-4">
-    <div className="border-t-2 border-dashed" style={{ borderColor: `${N}30` }} />
-    <div className="absolute left-1/2 -translate-x-1/2 -top-3 flex items-center gap-1 bg-white px-2 py-0.5 rounded-full shadow-sm" style={{ border: `1px solid ${N}20` }}>
-      <Scissors className="h-3 w-3 rotate-180" style={{ color: N }} />
-      <span className="text-[8px] font-medium uppercase tracking-wider" style={{ color: N }}>
+    <div className="border-t-2 border-dashed" style={{ borderColor: `${color}30` }} />
+    <div className="absolute left-1/2 -translate-x-1/2 -top-3 flex items-center gap-1 bg-white px-2 py-0.5 rounded-full shadow-sm" style={{ border: `1px solid ${color}20` }}>
+      <Scissors className="h-3 w-3 rotate-180" style={{ color }} />
+      <span className="text-[8px] font-medium uppercase tracking-wider" style={{ color }}>
         Page {pageNum} ends
       </span>
     </div>
