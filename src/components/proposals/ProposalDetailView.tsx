@@ -71,15 +71,8 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
     primaryColor: companyInfo?.brand_color || '#1e3a5f',
   });
 
-  const handleShare = (channel: 'email' | 'whatsapp') => {
-    const subject = encodeURIComponent(`Proposal: ${proposal.title}`);
-    const body = encodeURIComponent(`Hi,\n\nPlease find the proposal "${proposal.title}" for ${sym}${Number(proposal.amount).toLocaleString()}.\n\nBest regards`);
-    if (channel === 'email') {
-      window.open(`mailto:${client.email || ''}?subject=${subject}&body=${body}`);
-    } else {
-      const phone = (client.phone || '').replace(/\D/g, '');
-      window.open(`https://wa.me/${phone}?text=${body}`);
-    }
+  const handleShare = () => {
+    setShareOpen(true);
   };
 
   return (
@@ -113,14 +106,25 @@ const ProposalDetailView: React.FC<ProposalDetailViewProps> = ({
               <Send className="h-4 w-4 mr-1" /> Mark as Sent
             </Button>
           )}
-          <Button variant="ghost" size="sm" onClick={() => handleShare('email')}>
-            <Share2 className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => handleShare('whatsapp')}>
-            <MessageCircle className="h-4 w-4" />
+          <Button variant="outline" size="sm" onClick={handleShare} className="gap-1.5">
+            <Share2 className="h-4 w-4" /> Share
           </Button>
         </div>
       </div>
+
+      {/* Share Dialog */}
+      <ProposalShareDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        proposalTitle={proposal.title}
+        proposalNumber={proposal.proposal_number}
+        clientName={client.name || ''}
+        clientEmail={client.email || ''}
+        clientPhone={client.phone || ''}
+        amount={Number(proposal.amount)}
+        currency={proposal.currency || 'INR'}
+        companyName={companyInfo?.name || 'Company'}
+      />
 
       {/* Content */}
       <ScrollArea className="flex-1">
