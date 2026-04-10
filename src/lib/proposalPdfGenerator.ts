@@ -397,16 +397,17 @@ const wrapSectionHtml = (innerHtml: string, primaryColor = NAVY, accentColor = G
 /* ─── Build header/footer HTML ─── */
 const buildHeaderHtml = (config: ProposalPdfConfig): string => {
   const dateStr = format(new Date(config.createdAt), 'dd MMM yyyy');
+  const { navy: N, gold: G } = resolveColors(config);
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;width:680px;background:#fff;}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:0 0 10px;border-bottom:2px solid ${NAVY};}
-.hdr::after{content:'';position:absolute;bottom:0;left:0;width:80px;height:2px;background:${GOLD};}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:0 0 10px;border-bottom:2px solid ${N};}
+.hdr::after{content:'';position:absolute;bottom:0;left:0;width:80px;height:2px;background:${G};}
 .hdr{position:relative;}
 .hdr-left{display:flex;align-items:center;gap:12px;}
 .hdr-logo img{max-height:26px;}
-.hdr-text{font-size:13pt;font-weight:800;color:${NAVY};letter-spacing:-0.3px;}
+.hdr-text{font-size:13pt;font-weight:800;color:${N};letter-spacing:-0.3px;}
 .hdr-sep{color:#ddd;font-size:10pt;font-weight:300;}
 .hdr-title{font-size:9pt;color:#6b7280;font-weight:500;}
 .hdr-ref{font-size:7.5pt;color:#9ca3af;letter-spacing:1px;text-transform:uppercase;font-weight:500;}
