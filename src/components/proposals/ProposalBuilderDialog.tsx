@@ -106,6 +106,8 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
   const [engagementNotes, setEngagementNotes] = useState('');
   const [assumptions, setAssumptions] = useState('');
   const [freeformContent, setFreeformContent] = useState('');
+  const [freeformMode, setFreeformMode] = useState<'richtext' | 'blocks'>('blocks');
+  const [proposalBlocks, setProposalBlocks] = useState<ProposalBlock[]>([]);
   // Template application
   React.useEffect(() => {
     if (selectedTemplate) {
