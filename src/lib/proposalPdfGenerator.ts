@@ -343,6 +343,9 @@ table.line-items tbody tr.item-row:nth-child(4n+3){background:#fafbfc;}
 .closing-contact-item strong{color:var(--text-primary);font-weight:600;}
 .closing-divider{width:40px;height:2px;background:var(--gold);margin:28px auto;}
 .closing-brand{font-size:10px;color:var(--navy);letter-spacing:2px;text-transform:uppercase;font-weight:700;}
+.closing-qr{margin:24px auto 0;text-align:center;}
+.closing-qr canvas,.closing-qr svg{margin:0 auto;}
+.qr-label{font-size:8px;color:var(--text-muted);margin-top:6px;letter-spacing:0.5px;}
 
 /* ═══ CONFIDENTIAL ═══ */
 .confidential-badge{text-align:center;font-size:8px;color:var(--text-muted);margin-top:20px;padding:12px 0;border-top:1px solid var(--border-light);letter-spacing:0.5px;}
