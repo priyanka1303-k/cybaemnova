@@ -96,13 +96,13 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
   const [deliveryTimeline, setDeliveryTimeline] = useState('');
   const [warrantyDetails, setWarrantyDetails] = useState('');
   const [installationScope, setInstallationScope] = useState('');
-  const [proposalType, setProposalType] = useState<'fixed_price' | 'time_material'>('fixed_price');
+  const [proposalType, setProposalType] = useState<'fixed_price' | 'time_material' | 'freeform'>('fixed_price');
   const [tmResources, setTmResources] = useState<TMResource[]>([]);
   const [billingType, setBillingType] = useState('hourly');
   const [paymentFrequency, setPaymentFrequency] = useState('monthly');
   const [engagementNotes, setEngagementNotes] = useState('');
   const [assumptions, setAssumptions] = useState('');
-
+  const [freeformContent, setFreeformContent] = useState('');
   // Template application
   React.useEffect(() => {
     if (selectedTemplate) {
