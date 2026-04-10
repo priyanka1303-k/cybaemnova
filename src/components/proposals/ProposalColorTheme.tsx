@@ -102,7 +102,7 @@ const ProposalColorTheme: React.FC<ProposalColorThemeProps> = ({
       </div>
 
       {/* Preset theme swatches */}
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className="grid grid-cols-4 gap-1.5 max-h-[180px] overflow-y-auto">
         {Object.entries(PRESET_THEMES).filter(([k]) => k !== 'custom').map(([key, theme]) => (
           <button
             key={key}
