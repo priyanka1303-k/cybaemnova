@@ -150,6 +150,7 @@ const ConnectorCard: React.FC<{
 };
 
 const ProspectConnectorsPanel: React.FC = () => {
+  const [configConnector, setConfigConnector] = useState<ProspectConnector | null>(null);
   const {
     connectors,
     recentRuns,
