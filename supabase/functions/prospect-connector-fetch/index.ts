@@ -340,10 +340,18 @@ serve(async (req) => {
       completed_at: new Date().toISOString(),
     }).eq("id", run.id);
 
-    // Update connector stats
+    // Update connector stats - increment total_fetched
+    const { data: currentConnector } = await supabase
+      .from("prospect_connectors")
+      .select("total_fetched")
+      .eq("id", connectorId)
+      .single();
+
+    const currentTotal = currentConnector?.total_fetched || 0;
+
     await supabase.from("prospect_connectors").update({
       last_fetched_at: new Date().toISOString(),
-      total_fetched: created,
+      total_fetched: currentTotal + created,
       last_error: null,
     }).eq("id", connectorId);
 

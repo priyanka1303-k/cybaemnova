@@ -11,17 +11,19 @@ import {
 } from '@/hooks/useProspectConnectors';
 import {
   RefreshCw, Play, Clock, CheckCircle, XCircle,
-  AlertTriangle, Plug, Loader2, ArrowDownToLine,
+  AlertTriangle, Plug, Loader2, ArrowDownToLine, Settings,
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import ConnectorConfigDialog from './ConnectorConfigDialog';
 
 const ConnectorCard: React.FC<{
   connector: ProspectConnector;
   runs: ConnectorRun[];
   onToggle: (id: string, enabled: boolean) => void;
   onFetch: (connectorId: string, connectorType: string) => void;
+  onConfigure: (connector: ProspectConnector) => void;
   isFetching: boolean;
-}> = ({ connector, runs, onToggle, onFetch, isFetching }) => {
+}> = ({ connector, runs, onToggle, onFetch, onConfigure, isFetching }) => {
   const label = CONNECTOR_LABELS[connector.connector_type];
   const connectorRuns = runs.filter(r => r.connector_id === connector.id).slice(0, 5);
   const [showRuns, setShowRuns] = useState(false);
@@ -81,6 +83,14 @@ const ConnectorCard: React.FC<{
           </p>
         )}
 
+        {/* Credentials status */}
+        {!connector.credentials_configured && (
+          <div className="flex items-center gap-1.5 text-xs text-amber-600 bg-amber-50 dark:bg-amber-500/10 rounded-md px-2 py-1.5">
+            <AlertTriangle className="w-3 h-3 flex-shrink-0" />
+            <span>No API key configured — using demo data</span>
+          </div>
+        )}
+
         {/* Actions */}
         <div className="flex gap-2">
           <Button
@@ -95,6 +105,14 @@ const ConnectorCard: React.FC<{
             ) : (
               <><Play className="w-3 h-3 mr-1" />Fetch Now</>
             )}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => onConfigure(connector)}
+            title="Configure"
+          >
+            <Settings className="w-3 h-3" />
           </Button>
           <Button
             size="sm"
@@ -132,6 +150,7 @@ const ConnectorCard: React.FC<{
 };
 
 const ProspectConnectorsPanel: React.FC = () => {
+  const [configConnector, setConfigConnector] = useState<ProspectConnector | null>(null);
   const {
     connectors,
     recentRuns,
@@ -236,10 +255,18 @@ const ProspectConnectorsPanel: React.FC = () => {
             runs={recentRuns}
             onToggle={(id, enabled) => toggleConnector({ id, enabled })}
             onFetch={(connectorId, connectorType) => fetchConnector({ connectorId, connectorType })}
+            onConfigure={(c) => setConfigConnector(c)}
             isFetching={isFetching}
           />
         ))}
       </div>
+
+      {/* Config Dialog */}
+      <ConnectorConfigDialog
+        connector={configConnector}
+        open={!!configConnector}
+        onOpenChange={(open) => { if (!open) setConfigConnector(null); }}
+      />
     </div>
   );
 };
