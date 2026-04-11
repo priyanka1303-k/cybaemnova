@@ -11,9 +11,10 @@ import {
 } from '@/hooks/useProspectConnectors';
 import {
   RefreshCw, Play, Clock, CheckCircle, XCircle,
-  AlertTriangle, Plug, Loader2, ArrowDownToLine,
+  AlertTriangle, Plug, Loader2, ArrowDownToLine, Settings,
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import ConnectorConfigDialog from './ConnectorConfigDialog';
 
 const ConnectorCard: React.FC<{
   connector: ProspectConnector;
