@@ -255,10 +255,18 @@ const ProspectConnectorsPanel: React.FC = () => {
             runs={recentRuns}
             onToggle={(id, enabled) => toggleConnector({ id, enabled })}
             onFetch={(connectorId, connectorType) => fetchConnector({ connectorId, connectorType })}
+            onConfigure={(c) => setConfigConnector(c)}
             isFetching={isFetching}
           />
         ))}
       </div>
+
+      {/* Config Dialog */}
+      <ConnectorConfigDialog
+        connector={configConnector}
+        open={!!configConnector}
+        onOpenChange={(open) => { if (!open) setConfigConnector(null); }}
+      />
     </div>
   );
 };
