@@ -65,6 +65,7 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
+  Tag,
 } from 'lucide-react';
 import { 
   type Prospect, 
@@ -480,19 +481,8 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                         {format(new Date(prospect.updated_at), 'dd MMM')}
                       </TableCell>
                       <TableCell>
-                        <div className="flex gap-1 flex-wrap max-w-[120px]">
-                          {prospect.tags && prospect.tags.length > 0 ? (
-                            prospect.tags.slice(0, 2).map((tag, i) => (
-                              <Badge key={i} variant="outline" className="text-[10px] px-1.5 py-0">
-                                {tag}
-                              </Badge>
-                            ))
-                          ) : (
-                            <span className="text-xs text-muted-foreground">-</span>
-                          )}
-                          {prospect.tags && prospect.tags.length > 2 && (
-                            <span className="text-[10px] text-muted-foreground">+{prospect.tags.length - 2}</span>
-                          )}
+                        <div className="flex gap-1 flex-wrap max-w-[160px]">
+                          <ProspectTagList tags={prospect.tags} max={2} />
                         </div>
                       </TableCell>
                       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
