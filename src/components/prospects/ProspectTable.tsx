@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { format } from 'date-fns';
+import { ProspectTagList, ProspectTagPicker, mergeAutoTags } from './ProspectTagSystem';
 import ProspectDetailSheet from './ProspectDetailSheet';
 import { Card, CardContent } from '@/components/ui/card';
 import { TablePagination } from '@/components/common/TablePagination';
