@@ -493,6 +493,17 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                               Call
                             </Button>
                           )}
+                          {!prospect.is_locked && (
+                            <ProspectTagPicker
+                              prospectId={prospect.id}
+                              currentTags={prospect.tags}
+                              trigger={
+                                <Button variant="ghost" size="icon" className="h-7 w-7">
+                                  <Tag className="h-3.5 w-3.5" />
+                                </Button>
+                              }
+                            />
+                          )}
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="icon" className="h-7 w-7">
