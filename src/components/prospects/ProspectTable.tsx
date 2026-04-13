@@ -261,6 +261,9 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
 
   const confirmEdit = async () => {
     if (selectedProspect) {
+      const newTags = editForm.status !== selectedProspect.status
+        ? mergeAutoTags(selectedProspect.tags, editForm.status)
+        : undefined;
       await updateProspect.mutateAsync({
         id: selectedProspect.id,
         business_name: editForm.business_name,
@@ -270,6 +273,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
         city: editForm.city || null,
         notes: editForm.notes || null,
         status: editForm.status,
+        ...(newTags ? { tags: newTags } : {}),
       });
       setShowEditDialog(false);
       setSelectedProspect(null);
