@@ -295,6 +295,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
     await updateProspect.mutateAsync({
       id: prospect.id,
       status: 'do_not_call',
+      tags: mergeAutoTags(prospect.tags, 'do_not_call'),
     });
   };
 
