@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { format } from 'date-fns';
+import { ProspectTagList, ProspectTagPicker, mergeAutoTags } from './ProspectTagSystem';
 import ProspectDetailSheet from './ProspectDetailSheet';
 import { Card, CardContent } from '@/components/ui/card';
 import { TablePagination } from '@/components/common/TablePagination';
@@ -64,6 +65,7 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
+  Tag,
 } from 'lucide-react';
 import { 
   type Prospect, 
@@ -259,6 +261,9 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
 
   const confirmEdit = async () => {
     if (selectedProspect) {
+      const newTags = editForm.status !== selectedProspect.status
+        ? mergeAutoTags(selectedProspect.tags, editForm.status)
+        : undefined;
       await updateProspect.mutateAsync({
         id: selectedProspect.id,
         business_name: editForm.business_name,
@@ -268,6 +273,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
         city: editForm.city || null,
         notes: editForm.notes || null,
         status: editForm.status,
+        ...(newTags ? { tags: newTags } : {}),
       });
       setShowEditDialog(false);
       setSelectedProspect(null);
@@ -289,6 +295,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
     await updateProspect.mutateAsync({
       id: prospect.id,
       status: 'do_not_call',
+      tags: mergeAutoTags(prospect.tags, 'do_not_call'),
     });
   };
 
@@ -479,19 +486,8 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                         {format(new Date(prospect.updated_at), 'dd MMM')}
                       </TableCell>
                       <TableCell>
-                        <div className="flex gap-1 flex-wrap max-w-[120px]">
-                          {prospect.tags && prospect.tags.length > 0 ? (
-                            prospect.tags.slice(0, 2).map((tag, i) => (
-                              <Badge key={i} variant="outline" className="text-[10px] px-1.5 py-0">
-                                {tag}
-                              </Badge>
-                            ))
-                          ) : (
-                            <span className="text-xs text-muted-foreground">-</span>
-                          )}
-                          {prospect.tags && prospect.tags.length > 2 && (
-                            <span className="text-[10px] text-muted-foreground">+{prospect.tags.length - 2}</span>
-                          )}
+                        <div className="flex gap-1 flex-wrap max-w-[160px]">
+                          <ProspectTagList tags={prospect.tags} max={2} />
                         </div>
                       </TableCell>
                       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
@@ -501,6 +497,17 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                               <Phone className="w-3 h-3 mr-1" />
                               Call
                             </Button>
+                          )}
+                          {!prospect.is_locked && (
+                            <ProspectTagPicker
+                              prospectId={prospect.id}
+                              currentTags={prospect.tags}
+                              trigger={
+                                <Button variant="ghost" size="icon" className="h-7 w-7">
+                                  <Tag className="h-3.5 w-3.5" />
+                                </Button>
+                              }
+                            />
                           )}
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>

@@ -16,6 +16,7 @@ export interface ProspectServerFilters {
   enrichment: string;
   assignees: string[];
   serviceCategory: string;
+  tag: string;
 }
 
 export const DEFAULT_FILTERS: ProspectServerFilters = {
@@ -26,6 +27,7 @@ export const DEFAULT_FILTERS: ProspectServerFilters = {
   enrichment: 'all',
   assignees: [],
   serviceCategory: 'all',
+  tag: 'all',
 };
 
 type SortField = 'prospect_number' | 'created_at' | 'business_name' | 'status' | 'ai_score' | 'updated_at';
@@ -167,6 +169,10 @@ export const useServerPaginatedProspects = (dataScope: ProspectDataScope = 'all'
             q = q.is('assigned_sales_executive_id', null);
           }
         }
+        // Tag filter
+        if (filters.tag !== 'all') {
+          q = q.contains('tags', [filters.tag]);
+        }
 
         return q;
       };
@@ -243,7 +249,7 @@ export const useServerPaginatedProspects = (dataScope: ProspectDataScope = 'all'
     filters.statusTab !== 'active' || filters.source !== 'all' ||
     filters.priority !== 'all' || filters.enrichment !== 'all' ||
     filters.assignees.length > 0 || filters.serviceCategory !== 'all' ||
-    filters.search !== '',
+    filters.tag !== 'all' || filters.search !== '',
   [filters]);
 
   return {

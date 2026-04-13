@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { UserSearch, Flame, Globe, GitBranch, TrendingUp, Phone, Users } from 'lucide-react';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, FunnelChart, Funnel, LabelList } from 'recharts';
+import ProspectTagWidget from '@/components/dashboard/widgets/ProspectTagWidget';
 
 const CHART_COLORS = [
   'hsl(var(--primary))',
@@ -253,6 +254,8 @@ const ProspectReport: React.FC = () => {
             )}
           </CardContent>
         </Card>
+        {/* Tag Distribution */}
+        <ProspectTagWidget />
       </div>
     </MainLayout>
   );
