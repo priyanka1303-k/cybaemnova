@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { PROSPECT_PRESET_TAGS } from '@/components/prospects/ProspectTagSystem';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -257,6 +258,17 @@ const ProspectList: React.FC = () => {
                   <SelectItem value="enriched">Enriched</SelectItem>
                   <SelectItem value="partial">Partial</SelectItem>
                   <SelectItem value="pending">Pending</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={filters.tag} onValueChange={(v) => updateFilter('tag', v)}>
+                <SelectTrigger className="w-[160px]">
+                  <SelectValue placeholder="All Tags" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Tags</SelectItem>
+                  {PROSPECT_PRESET_TAGS.map(t => (
+                    <SelectItem key={t.label} value={t.label}>{t.emoji} {t.label}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
               <div className="min-w-[180px] max-w-[220px]">
