@@ -249,7 +249,7 @@ export const useServerPaginatedProspects = (dataScope: ProspectDataScope = 'all'
     filters.statusTab !== 'active' || filters.source !== 'all' ||
     filters.priority !== 'all' || filters.enrichment !== 'all' ||
     filters.assignees.length > 0 || filters.serviceCategory !== 'all' ||
-    filters.search !== '',
+    filters.tag !== 'all' || filters.search !== '',
   [filters]);
 
   return {
