@@ -169,6 +169,10 @@ export const useServerPaginatedProspects = (dataScope: ProspectDataScope = 'all'
             q = q.is('assigned_sales_executive_id', null);
           }
         }
+        // Tag filter
+        if (filters.tag !== 'all') {
+          q = q.contains('tags', [filters.tag]);
+        }
 
         return q;
       };
