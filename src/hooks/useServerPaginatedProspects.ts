@@ -16,6 +16,7 @@ export interface ProspectServerFilters {
   enrichment: string;
   assignees: string[];
   serviceCategory: string;
+  tag: string;
 }
 
 export const DEFAULT_FILTERS: ProspectServerFilters = {
@@ -26,6 +27,7 @@ export const DEFAULT_FILTERS: ProspectServerFilters = {
   enrichment: 'all',
   assignees: [],
   serviceCategory: 'all',
+  tag: 'all',
 };
 
 type SortField = 'prospect_number' | 'created_at' | 'business_name' | 'status' | 'ai_score' | 'updated_at';
