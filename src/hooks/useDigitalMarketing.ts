@@ -87,7 +87,8 @@ export function useOptimizeSeo() {
 
 // ── Social Posts CRUD ──────────────────────────────────────────────────────
 export function useSocialPosts() {
-  const { tenantId } = useTenant();
+  const { tenant } = useTenant();
+  const tenantId = tenant?.id;
   const queryClient = useQueryClient();
 
   const { data: posts = [], isLoading } = useQuery({
@@ -179,7 +180,8 @@ export function useSocialPosts() {
 
 // ── Campaigns CRUD ─────────────────────────────────────────────────────────
 export function useDMCampaigns() {
-  const { tenantId } = useTenant();
+  const { tenant } = useTenant();
+  const tenantId = tenant?.id;
   const queryClient = useQueryClient();
 
   const { data: campaigns = [], isLoading } = useQuery({
@@ -235,7 +237,8 @@ export function useDMCampaigns() {
 
 // ── Social Accounts ────────────────────────────────────────────────────────
 export function useSocialAccounts() {
-  const { tenantId } = useTenant();
+  const { tenant } = useTenant();
+  const tenantId = tenant?.id;
   const queryClient = useQueryClient();
 
   const { data: accounts = [], isLoading } = useQuery({
