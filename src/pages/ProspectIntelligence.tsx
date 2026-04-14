@@ -12,8 +12,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import {
   Bot, Search, Filter, TrendingUp, Users, Flame, Snowflake,
   Zap, Target, RefreshCw, BarChart3, Globe, X,
-  Plus, Upload, UserPlus, CheckCircle, PhoneCall, Brain, ArrowDownToLine,
+  Plus, Upload, UserPlus, CheckCircle, PhoneCall, Brain, ArrowDownToLine, Linkedin,
 } from 'lucide-react';
+import LinkedInPostAnalyzer from '@/components/prospects/LinkedInPostAnalyzer';
 import { useIntelligenceProspects, type IntelligenceFilters } from '@/hooks/useIntelligenceProspects';
 import ProspectIntelligenceTable from '@/components/intelligence/ProspectIntelligenceTable';
 import AutoDiscoveryPanel from '@/components/intelligence/AutoDiscoveryPanel';
@@ -278,6 +279,12 @@ const ProspectIntelligence: React.FC = () => {
                 Connectors
               </TabsTrigger>
             )}
+            {!isLeadGenerator && (
+              <TabsTrigger value="linkedin">
+                <Linkedin className="w-4 h-4 mr-2" />
+                LinkedIn Intel
+              </TabsTrigger>
+            )}
             {isAdmin && (
               <TabsTrigger value="settings">
                 <Settings className="w-4 h-4 mr-2" />
@@ -453,6 +460,11 @@ const ProspectIntelligence: React.FC = () => {
           {/* ── Connectors ────────────────────────────────────────────────── */}
           <TabsContent value="connectors">
             <ProspectConnectorsPanel />
+          </TabsContent>
+
+          {/* ── LinkedIn Intel ─────────────────────────────────────────────── */}
+          <TabsContent value="linkedin">
+            <LinkedInPostAnalyzer />
           </TabsContent>
 
           {/* ── Admin Settings ─────────────────────────────────────────────── */}
