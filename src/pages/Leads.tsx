@@ -506,6 +506,7 @@ const Leads: React.FC = () => {
                 {showAIView && <TableHead>AI Score</TableHead>}
                 {showAIView && <TableHead>Enrichment</TableHead>}
                 {canViewAllData && <TableHead>Added By</TableHead>}
+                {canViewAllData && <TableHead>Prospect Creator</TableHead>}
                 <TableHead>Updated</TableHead>
                 <TableHead>Aging</TableHead>
                 <TableHead>Tags</TableHead>
@@ -591,6 +592,13 @@ const Leads: React.FC = () => {
                     <TableCell>
                       <span className="text-[13px] text-muted-foreground truncate max-w-[100px] block">
                         {profileMap[lead.created_by_user_id] || '—'}
+                      </span>
+                    </TableCell>
+                  )}
+                  {canViewAllData && (
+                    <TableCell>
+                      <span className="text-[13px] text-muted-foreground truncate max-w-[100px] block">
+                        {lead.source_created_by ? (profileMap[lead.source_created_by] || '—') : '—'}
                       </span>
                     </TableCell>
                   )}
