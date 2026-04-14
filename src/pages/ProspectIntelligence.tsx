@@ -34,6 +34,7 @@ import ProspectAdminSettingsPanel from '@/components/prospects/ProspectAdminSett
 import ProspectHubDashboard from '@/components/prospects/ProspectHubDashboard';
 import { useHotProspectNotifications } from '@/hooks/useHotProspectNotifications';
 import { Settings, LayoutDashboard } from 'lucide-react';
+import ProspectAutomationToggle from '@/components/prospects/ProspectAutomationToggle';
 
 const ProspectIntelligence: React.FC = () => {
   const { role, user } = useAuth();
@@ -125,7 +126,9 @@ const ProspectIntelligence: React.FC = () => {
               Prospect Lists · Intelligence Engine · AI Auto Discovery
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-4">
+            {isAdmin && <ProspectAutomationToggle />}
+            <div className="flex gap-2">
             {!isLeadGenerator && (
               <Button variant="outline" size="sm" onClick={() => navigate('/prospect-analytics')}>
                 <BarChart3 className="w-4 h-4 mr-2" />
@@ -184,8 +187,8 @@ const ProspectIntelligence: React.FC = () => {
                 )}
               </>
             )}
+            </div>
           </div>
-        </div>
 
         {/* Stats Row — Intelligence */}
         {activeTab === 'intelligence' && (
