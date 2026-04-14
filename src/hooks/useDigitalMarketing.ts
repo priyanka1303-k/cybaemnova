@@ -3,7 +3,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
 import { toast } from 'sonner';
-import { toast } from 'sonner';
 
 // ── AI Content Generation ──────────────────────────────────────────────────
 export interface ContentGenerationParams {
