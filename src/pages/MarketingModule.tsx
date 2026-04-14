@@ -68,7 +68,7 @@ const MarketingModule: React.FC = () => {
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <SheetContent side="left" className="w-56 p-0">
             <div className="w-full h-full">
-              <MarketingModuleSidebar />
+              <MarketingModuleSidebar className="block border-r-0" />
             </div>
           </SheetContent>
         </Sheet>
