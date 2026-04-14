@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import MarketingModuleSidebar from '@/components/marketing/MarketingModuleSidebar';
 import MarketingModuleHeader from '@/components/marketing/MarketingModuleHeader';
@@ -68,7 +68,7 @@ const MarketingModule: React.FC = () => {
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <SheetContent side="left" className="w-56 p-0">
             <div className="w-full h-full">
-              <MarketingModuleSidebar isMobile />
+              <MarketingModuleSidebar />
             </div>
           </SheetContent>
         </Sheet>
