@@ -77,7 +77,11 @@ const sections: NavSection[] = [
   },
 ];
 
-const MarketingModuleSidebar: React.FC = () => {
+interface MarketingModuleSidebarProps {
+  className?: string;
+}
+
+const MarketingModuleSidebar: React.FC<MarketingModuleSidebarProps> = ({ className }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const isActive = (path: string) => location.pathname === path;
@@ -102,7 +106,7 @@ const MarketingModuleSidebar: React.FC = () => {
   };
 
   return (
-    <div className="w-56 flex-shrink-0 border-r border-border bg-card/50 hidden lg:block">
+    <div className={cn("w-56 flex-shrink-0 border-r border-border bg-card/50", className ?? "hidden lg:block")}>
       <ScrollArea className="h-full">
         <div className="py-4 px-3 space-y-1">
           <div className="px-3 mb-3">
