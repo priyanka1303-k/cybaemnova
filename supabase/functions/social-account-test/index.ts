@@ -134,6 +134,76 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const body = await req.json();
+
+    // ─── CRON: Validate all accounts ─────────────────────────
+    if (body.validate_all) {
+      const adminClient = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      );
+
+      const { data: allAccounts, error: fetchErr } = await adminClient
+        .from("social_accounts")
+        .select("*")
+        .is("deleted_at", null);
+
+      if (fetchErr) throw fetchErr;
+
+      let validated = 0;
+      let errors = 0;
+
+      for (const account of (allAccounts || [])) {
+        if (!account.access_token) continue;
+
+        let testResult: TestResult;
+        switch (account.platform) {
+          case "facebook": testResult = await testFacebook(account.access_token); break;
+          case "instagram": testResult = await testInstagram(account.access_token); break;
+          case "linkedin": testResult = await testLinkedIn(account.access_token); break;
+          case "twitter": testResult = await testTwitter(account.access_token); break;
+          case "youtube": testResult = await testYouTube(account.access_token); break;
+          default: continue;
+        }
+
+        let newStatus = "not_connected";
+        let requiresReconnect = false;
+        if (testResult.connected) {
+          if (account.token_expires_at && new Date(account.token_expires_at) < new Date()) {
+            newStatus = "expired";
+            requiresReconnect = true;
+          } else {
+            newStatus = "connected";
+          }
+        } else {
+          if (testResult.error?.toLowerCase().includes("expired") || testResult.error?.toLowerCase().includes("session")) {
+            newStatus = "expired";
+            requiresReconnect = true;
+          } else {
+            newStatus = "error";
+          }
+          errors++;
+        }
+
+        await adminClient.from("social_accounts").update({
+          connection_status: newStatus,
+          can_post: testResult.can_post,
+          can_run_ads: testResult.can_run_ads,
+          permissions: testResult.permissions,
+          requires_reconnect: requiresReconnect,
+          error_message: testResult.error || null,
+          last_token_check: new Date().toISOString(),
+        }).eq("id", account.id);
+
+        validated++;
+      }
+
+      return new Response(JSON.stringify({ success: true, validated, errors }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ─── SINGLE ACCOUNT TEST (authenticated) ─────────────────
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -157,7 +227,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    const body = await req.json();
     const { account_id } = body;
 
     if (!account_id) {

@@ -64,7 +64,7 @@ const STATUS_MAP: Record<string, {
 const SocialAccountsManager: React.FC = () => {
   const {
     accounts, isLoading, addAccount, updateAccount,
-    softDeleteAccount, testConnection, reconnectAccount, reconnectRequired,
+    softDeleteAccount, testConnection, reconnectAccount, initiateOAuth, reconnectRequired,
   } = useSocialAccounts();
 
   // Dialogs
@@ -144,6 +144,16 @@ const SocialAccountsManager: React.FC = () => {
       setReconnectToken('');
     } catch (err: any) {
       toast.error(err.message || 'Reconnect failed');
+    }
+  };
+
+  const handleOAuthReconnect = async (account: any) => {
+    try {
+      toast.info(`Opening ${account.platform} login...`);
+      await initiateOAuth(account.id, account.platform);
+      toast.success('Account reconnected via OAuth!');
+    } catch (err: any) {
+      toast.error(err.message || 'OAuth reconnect failed');
     }
   };
 
@@ -424,8 +434,31 @@ const SocialAccountsManager: React.FC = () => {
                   )}
                 </AlertDescription>
               </Alert>
+
+              {/* OAuth Reconnect (for supported platforms) */}
+              {['facebook', 'instagram', 'linkedin'].includes(reconnectOpen.platform) && (
+                <div className="space-y-2">
+                  <Button
+                    className="w-full gap-2"
+                    onClick={() => {
+                      handleOAuthReconnect(reconnectOpen);
+                      setReconnectOpen(null);
+                    }}
+                  >
+                    <Globe className="w-4 h-4" /> Reconnect via OAuth (Recommended)
+                  </Button>
+                  <p className="text-[10px] text-muted-foreground text-center">
+                    Opens {reconnectOpen.platform} login to securely refresh your token
+                  </p>
+                  <div className="relative my-2">
+                    <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div>
+                    <div className="relative flex justify-center text-[10px] uppercase text-muted-foreground"><span className="bg-background px-2">or paste token manually</span></div>
+                  </div>
+                </div>
+              )}
+
               <div>
-                <Label>New Access Token</Label>
+                <Label>Access Token</Label>
                 <Input
                   type="password"
                   value={reconnectToken}
@@ -433,7 +466,7 @@ const SocialAccountsManager: React.FC = () => {
                   placeholder="Paste your new platform API token"
                 />
                 <p className="text-[10px] text-muted-foreground mt-1">
-                  Generate a new token from your platform's developer settings and paste it here.
+                  Generate a new token from your platform's developer settings.
                 </p>
               </div>
             </div>
