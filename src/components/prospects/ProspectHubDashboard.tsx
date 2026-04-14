@@ -188,7 +188,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
         return {
           label: format(day, 'dd MMM'),
           total: dayProspects.length,
-          qualified: dayProspects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).length,
+          qualified: dayProspects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified').length,
           converted: dayProspects.filter(p => p.status === 'converted_to_lead').length,
         };
       });
@@ -199,7 +199,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
         return {
           label: format(month, 'MMM yyyy'),
           total: monthProspects.length,
-          qualified: monthProspects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).length,
+          qualified: monthProspects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified').length,
           converted: monthProspects.filter(p => p.status === 'converted_to_lead').length,
         };
       });
@@ -223,7 +223,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
       quarters.push({
         label: `Q${qNum} ${format(qStart, 'yy')}`,
         total: qProspects.length,
-        qualified: qProspects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).length,
+        qualified: qProspects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified').length,
         converted: qProspects.filter(p => p.status === 'converted_to_lead').length,
       });
     }
@@ -231,7 +231,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
   }, [prospects]);
 
   const qualifiedProspects = useMemo(() =>
-    prospects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).slice(0, 10),
+    prospects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified').slice(0, 10),
     [prospects]
   );
 
