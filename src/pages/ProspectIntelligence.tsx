@@ -31,8 +31,9 @@ import ImportFromCRMDialog from '@/components/intelligence/ImportFromCRMDialog';
 import { useQueryClient } from '@tanstack/react-query';
 import ProspectConnectorsPanel from '@/components/prospects/ProspectConnectorsPanel';
 import ProspectAdminSettingsPanel from '@/components/prospects/ProspectAdminSettingsPanel';
+import ProspectHubDashboard from '@/components/prospects/ProspectHubDashboard';
 import { useHotProspectNotifications } from '@/hooks/useHotProspectNotifications';
-import { Settings } from 'lucide-react';
+import { Settings, LayoutDashboard } from 'lucide-react';
 
 const ProspectIntelligence: React.FC = () => {
   const { role, user } = useAuth();
@@ -44,7 +45,7 @@ const ProspectIntelligence: React.FC = () => {
   const isLeadGenerator = role === 'lead_partner';
 
   // ── Intelligence Engine state
-  const [activeTab, setActiveTab] = useState('calling');
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [filters, setFilters] = useState<IntelligenceFilters>({});
   const [showFilters, setShowFilters] = useState(false);
   const { stats, isLoading: intelligenceLoading } = useIntelligenceProspects(filters);
@@ -241,6 +242,10 @@ const ProspectIntelligence: React.FC = () => {
         {/* Main Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList>
+            <TabsTrigger value="dashboard">
+              <LayoutDashboard className="w-4 h-4 mr-2" />
+              Dashboard
+            </TabsTrigger>
             <TabsTrigger value="calling">
               <PhoneCall className="w-4 h-4 mr-2" />
               Prospect Lists
@@ -276,6 +281,16 @@ const ProspectIntelligence: React.FC = () => {
               </TabsTrigger>
             )}
           </TabsList>
+
+          {/* ── Dashboard ──────────────────────────────────────── */}
+          <TabsContent value="dashboard" className="space-y-4">
+            <ProspectHubDashboard
+              onFilterClick={(tab) => {
+                setActiveTab('calling');
+                setProspectFilters(prev => ({ ...prev, statusTab: tab }));
+              }}
+            />
+          </TabsContent>
 
           {/* ── Prospect Lists ──────────────────────────────────── */}
           <TabsContent value="calling" className="space-y-4">

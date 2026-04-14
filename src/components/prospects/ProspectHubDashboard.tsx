@@ -1,0 +1,482 @@
+import React, { useState, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { useTenantFilter } from '@/hooks/useTenantFilter';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
+import {
+  Users, CheckCircle, RefreshCw, XCircle, ArrowRightLeft,
+  Flame, PhoneCall, TrendingUp, BarChart3, User,
+} from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import {
+  PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip,
+} from 'recharts';
+import { PROSPECT_STATUS_LABELS, type ProspectStatus } from '@/hooks/useProspects';
+import { PROSPECT_PRESET_TAGS } from '@/components/prospects/ProspectTagSystem';
+import { startOfDay, endOfDay, startOfMonth, endOfMonth, subMonths, startOfWeek } from 'date-fns';
+
+const CHART_COLORS = [
+  'hsl(var(--primary))',
+  'hsl(142, 71%, 45%)',
+  'hsl(25, 95%, 53%)',
+  'hsl(0, 84%, 60%)',
+  'hsl(217, 91%, 60%)',
+  'hsl(270, 70%, 60%)',
+  'hsl(180, 70%, 45%)',
+  'hsl(340, 80%, 55%)',
+];
+
+type DateFilter = 'today' | 'this_week' | 'this_month' | 'last_month' | 'all';
+
+const QUALIFIED_STATUSES: ProspectStatus[] = ['interested', 'requirement_received', 'meeting_scheduled', 'proposal_sent'];
+const FOLLOWUP_STATUSES: ProspectStatus[] = ['follow_up_required', 'callback_scheduled'];
+const INVALID_STATUSES: ProspectStatus[] = ['not_interested', 'do_not_call'];
+const CONTACTED_STATUSES: ProspectStatus[] = ['call_attempted', 'connected', 'contacted', 'not_reachable', 'mail_sent'];
+
+function getDateRange(filter: DateFilter) {
+  const now = new Date();
+  switch (filter) {
+    case 'today': return { from: startOfDay(now), to: endOfDay(now) };
+    case 'this_week': return { from: startOfWeek(now, { weekStartsOn: 1 }), to: endOfDay(now) };
+    case 'this_month': return { from: startOfMonth(now), to: endOfDay(now) };
+    case 'last_month': {
+      const prev = subMonths(now, 1);
+      return { from: startOfMonth(prev), to: endOfMonth(prev) };
+    }
+    default: return null;
+  }
+}
+
+interface ProspectHubDashboardProps {
+  onFilterClick?: (statusTab: string) => void;
+}
+
+const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterClick }) => {
+  const { user, role } = useAuth();
+  const { tenantId } = useTenantFilter();
+  const navigate = useNavigate();
+  const [dateFilter, setDateFilter] = useState<DateFilter>('this_month');
+  const [scopeFilter, setScopeFilter] = useState<'my' | 'all'>('my');
+
+  const isManager = ['admin', 'tenant_admin', 'founder', 'branch_manager', 'sales_manager', 'super_admin'].includes(role || '');
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['prospect-hub-dashboard', tenantId, user?.id, dateFilter, scopeFilter],
+    enabled: !!tenantId && !!user,
+    queryFn: async () => {
+      let q = supabase
+        .from('prospects')
+        .select('id, status, ai_score, tags, business_name, contact_person, mobile, service_category, assigned_sales_executive_id, updated_at, created_at')
+        .eq('tenant_id', tenantId!)
+        .is('deleted_at', null);
+
+      // Date filter
+      const range = getDateRange(dateFilter);
+      if (range) {
+        q = q.gte('created_at', range.from.toISOString()).lte('created_at', range.to.toISOString());
+      }
+
+      // Scope filter
+      if (scopeFilter === 'my' && user?.id) {
+        q = q.or(`assigned_sales_executive_id.eq.${user.id},created_by_user_id.eq.${user.id}`);
+      }
+
+      const { data: prospects, error } = await q.order('updated_at', { ascending: false });
+      if (error) throw error;
+
+      // Fetch assigned user names
+      const userIds = [...new Set((prospects || []).map(p => p.assigned_sales_executive_id).filter(Boolean))] as string[];
+      let profileMap = new Map<string, string>();
+      if (userIds.length > 0) {
+        const { data: profiles } = await supabase.from('profiles').select('id, full_name').in('id', userIds);
+        (profiles || []).forEach(p => profileMap.set(p.id, p.full_name || 'Unknown'));
+      }
+
+      // User-wise stats (for team view)
+      const userStats = new Map<string, { name: string; total: number; qualified: number; converted: number; followup: number }>();
+      (prospects || []).forEach(p => {
+        const uid = p.assigned_sales_executive_id;
+        if (!uid) return;
+        const existing = userStats.get(uid) || { name: profileMap.get(uid) || 'Unknown', total: 0, qualified: 0, converted: 0, followup: 0 };
+        existing.total++;
+        if (QUALIFIED_STATUSES.includes(p.status as ProspectStatus)) existing.qualified++;
+        if (p.status === 'converted_to_lead') existing.converted++;
+        if (FOLLOWUP_STATUSES.includes(p.status as ProspectStatus)) existing.followup++;
+        userStats.set(uid, existing);
+      });
+
+      return { prospects: prospects || [], profileMap, userStats };
+    },
+    refetchInterval: 30000,
+  });
+
+  const prospects = useMemo(() => data?.prospects || [], [data?.prospects]);
+  const profileMap = data?.profileMap || new Map<string, string>();
+
+  // Summary counts
+  const total = prospects.length;
+  const qualified = prospects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).length;
+  const followup = prospects.filter(p => FOLLOWUP_STATUSES.includes(p.status as ProspectStatus)).length;
+  const invalid = prospects.filter(p => INVALID_STATUSES.includes(p.status as ProspectStatus)).length;
+  const converted = prospects.filter(p => p.status === 'converted_to_lead').length;
+  const contacted = prospects.filter(p => CONTACTED_STATUSES.includes(p.status as ProspectStatus)).length;
+
+  // Status distribution for chart
+  const statusDistribution = useMemo(() => {
+    const map: Record<string, number> = {};
+    prospects.forEach(p => {
+      const label = PROSPECT_STATUS_LABELS[p.status as ProspectStatus] || p.status;
+      map[label] = (map[label] || 0) + 1;
+    });
+    return Object.entries(map)
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
+  }, [prospects]);
+
+  // Qualified leads list
+  const qualifiedProspects = useMemo(() =>
+    prospects
+      .filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus))
+      .slice(0, 10),
+    [prospects]
+  );
+
+  // Tag distribution
+  const tagDistribution = useMemo(() => {
+    const map: Record<string, number> = {};
+    prospects.forEach(p => {
+      const tags = (p.tags as string[]) || [];
+      tags.forEach(t => { map[t] = (map[t] || 0) + 1; });
+    });
+    return Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  }, [prospects]);
+
+  const summaryCards = [
+    { label: 'Total Prospects', value: total, icon: Users, variant: 'primary' as const, tab: 'all' },
+    { label: 'Qualified Leads', value: qualified, icon: CheckCircle, variant: 'success' as const, tab: 'interested' },
+    { label: 'Contacted', value: contacted, icon: PhoneCall, variant: 'default' as const, tab: 'call_attempted' },
+    { label: 'Follow-up Required', value: followup, icon: RefreshCw, variant: 'warning' as const, tab: 'follow_up' },
+    { label: 'Invalid / Rejected', value: invalid, icon: XCircle, variant: 'destructive' as const, tab: 'not_interested' },
+    { label: 'Converted', value: converted, icon: ArrowRightLeft, variant: 'success' as const, tab: 'converted_to_lead' },
+  ];
+
+  const variantStyles: Record<string, string> = {
+    default: 'bg-card border-border/60',
+    primary: 'bg-primary/5 border-primary/20',
+    success: 'bg-success/5 border-success/20',
+    warning: 'bg-warning/5 border-warning/20',
+    destructive: 'bg-destructive/5 border-destructive/20',
+  };
+  const iconVarStyles: Record<string, string> = {
+    default: 'bg-muted text-muted-foreground',
+    primary: 'bg-primary/10 text-primary',
+    success: 'bg-success/10 text-success',
+    warning: 'bg-warning/10 text-warning',
+    destructive: 'bg-destructive/10 text-destructive',
+  };
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-20 rounded-xl" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <Skeleton className="h-72 rounded-xl" />
+          <Skeleton className="h-72 rounded-xl" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-3">
+        <Select value={dateFilter} onValueChange={v => setDateFilter(v as DateFilter)}>
+          <SelectTrigger className="w-[150px] h-8 text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="today">Today</SelectItem>
+            <SelectItem value="this_week">This Week</SelectItem>
+            <SelectItem value="this_month">This Month</SelectItem>
+            <SelectItem value="last_month">Last Month</SelectItem>
+            <SelectItem value="all">All Time</SelectItem>
+          </SelectContent>
+        </Select>
+        {isManager && (
+          <Select value={scopeFilter} onValueChange={v => setScopeFilter(v as 'my' | 'all')}>
+            <SelectTrigger className="w-[150px] h-8 text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="my">My Prospects</SelectItem>
+              <SelectItem value="all">All Prospects</SelectItem>
+            </SelectContent>
+          </Select>
+        )}
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        {summaryCards.map(card => (
+          <Card
+            key={card.label}
+            className={cn(
+              'cursor-pointer transition-all hover:scale-[1.02] hover:shadow-md border',
+              variantStyles[card.variant],
+              card.label === 'Qualified Leads' && 'ring-2 ring-success/30'
+            )}
+            onClick={() => onFilterClick?.(card.tab)}
+          >
+            <CardContent className="p-3">
+              <div className="flex items-center gap-2">
+                <div className={cn('p-1.5 rounded-lg shrink-0', iconVarStyles[card.variant])}>
+                  <card.icon className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] text-muted-foreground truncate">{card.label}</p>
+                  <p className="text-xl font-bold">{card.value}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Main Content Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Qualified Leads Table */}
+        <Card className="border-border/60 lg:col-span-1">
+          <CardHeader className="py-3 px-4 pb-2">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <Flame className="h-4 w-4 text-orange-500" />
+              🔥 Qualified Leads
+              <Badge variant="secondary" className="ml-auto text-xs">{qualified}</Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-4 pb-3">
+            {qualifiedProspects.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-6">No qualified leads in this period</p>
+            ) : (
+              <div className="space-y-2 max-h-[280px] overflow-y-auto">
+                {qualifiedProspects.map(p => {
+                  const tags = (p.tags as string[]) || [];
+                  
+                  return (
+                    <div
+                      key={p.id}
+                      className="flex items-center gap-3 p-2 rounded-lg border border-border/40 bg-card hover:bg-muted/50 cursor-pointer transition-colors"
+                      onClick={() => navigate(`/prospect/${p.id}`)}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium truncate">{p.business_name || 'Unnamed'}</p>
+                        <p className="text-[10px] text-muted-foreground truncate">
+                          {p.contact_person} · {p.service_category || 'N/A'}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {p.ai_score != null && (
+                          <Badge variant="outline" className="text-[10px] h-5">{p.ai_score}</Badge>
+                        )}
+                        {tags.slice(0, 2).map(t => {
+                          const tp = PROSPECT_PRESET_TAGS.find(pt => pt.label === t);
+                          return tp ? (
+                            <span key={t} className={cn('text-[9px] px-1.5 py-0.5 rounded-full border', tp.color, tp.textColor, tp.borderColor)}>
+                              {tp.emoji} {tp.label}
+                            </span>
+                          ) : null;
+                        })}
+                        {p.assigned_sales_executive_id && (
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center">
+                                <User className="w-3 h-3 text-muted-foreground" />
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              {profileMap.get(p.assigned_sales_executive_id) || 'Unknown'}
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+                {qualified > 10 && (
+                  <Button variant="ghost" size="sm" className="w-full text-xs" onClick={() => onFilterClick?.('interested')}>
+                    View all {qualified} qualified leads →
+                  </Button>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Status Distribution Chart */}
+        <Card className="border-border/60">
+          <CardHeader className="py-3 px-4 pb-2">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <BarChart3 className="h-4 w-4 text-primary" />
+              Status Distribution
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-4 pb-3">
+            {statusDistribution.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-6">No data</p>
+            ) : (
+              <ResponsiveContainer width="100%" height={260}>
+                <PieChart>
+                  <Pie
+                    data={statusDistribution}
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={90}
+                    innerRadius={50}
+                    paddingAngle={2}
+                    dataKey="value"
+                    label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
+                    labelLine={false}
+                  >
+                    {statusDistribution.map((_, idx) => (
+                      <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <RechartsTooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Bottom Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Tag Distribution */}
+        <Card className="border-border/60">
+          <CardHeader className="py-3 px-4 pb-2">
+            <CardTitle className="text-sm font-semibold">Tag Distribution</CardTitle>
+          </CardHeader>
+          <CardContent className="px-4 pb-3">
+            {tagDistribution.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">No tags assigned</p>
+            ) : (
+              <div className="space-y-2">
+                {tagDistribution.map(([tag, count]) => {
+                  const preset = PROSPECT_PRESET_TAGS.find(t => t.label === tag);
+                  const maxCount = tagDistribution[0]?.[1] || 1;
+                  const pct = Math.round((count / maxCount) * 100);
+                  return (
+                    <div key={tag} className="flex items-center gap-2">
+                      <span className="text-xs w-28 truncate text-right text-muted-foreground">
+                        {preset?.emoji} {tag}
+                      </span>
+                      <div className="flex-1 h-5 rounded bg-muted/30 relative overflow-hidden">
+                        <div
+                          className={cn('h-full rounded transition-all', preset?.color || 'bg-primary/20')}
+                          style={{ width: `${Math.max(pct, 5)}%` }}
+                        />
+                        <span className="absolute inset-0 flex items-center justify-center text-[10px] font-semibold">
+                          {count}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* User-wise Performance */}
+        <Card className="border-border/60">
+          <CardHeader className="py-3 px-4 pb-2">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-primary" />
+              {scopeFilter === 'my' ? 'My Performance' : 'Team Performance'}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-4 pb-3">
+            {scopeFilter === 'my' ? (
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { label: 'My Total', value: total, icon: Users },
+                  { label: 'My Qualified', value: qualified, icon: CheckCircle },
+                  { label: 'My Converted', value: converted, icon: ArrowRightLeft },
+                  { label: 'My Follow-ups', value: followup, icon: RefreshCw },
+                ].map(s => (
+                  <div key={s.label} className="flex items-center gap-2 p-2 rounded-lg bg-muted/30">
+                    <s.icon className="w-4 h-4 text-muted-foreground" />
+                    <div>
+                      <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                      <p className="text-lg font-bold">{s.value}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-1.5 max-h-[200px] overflow-y-auto">
+                {data?.userStats && data.userStats.size > 0 ? (
+                  [...data.userStats.entries()]
+                    .sort((a, b) => b[1].qualified - a[1].qualified)
+                    .map(([uid, stats]) => (
+                      <div key={uid} className="flex items-center gap-2 text-xs p-1.5 rounded hover:bg-muted/30">
+                        <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                          <User className="w-3 h-3 text-primary" />
+                        </div>
+                        <span className="flex-1 truncate font-medium">{stats.name}</span>
+                        <span className="text-muted-foreground">{stats.total}</span>
+                        <Badge variant="outline" className="text-[10px] h-4 bg-success/10 text-success border-success/30">
+                          {stats.qualified} qual
+                        </Badge>
+                        <Badge variant="outline" className="text-[10px] h-4 bg-primary/10 text-primary border-primary/30">
+                          {stats.converted} conv
+                        </Badge>
+                      </div>
+                    ))
+                ) : (
+                  <p className="text-sm text-muted-foreground text-center py-4">No team data</p>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Conversion Rate Banner */}
+      {total > 0 && (
+        <Card className="border-border/60 bg-gradient-to-r from-primary/5 to-success/5">
+          <CardContent className="py-3 px-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <TrendingUp className="w-5 h-5 text-primary" />
+              <div>
+                <p className="text-sm font-semibold">Pipeline Conversion</p>
+                <p className="text-[10px] text-muted-foreground">
+                  {total} prospects → {qualified} qualified → {converted} converted
+                </p>
+              </div>
+            </div>
+            <div className="text-right">
+              <p className="text-2xl font-bold text-primary">
+                {total > 0 ? Math.round((converted / total) * 100) : 0}%
+              </p>
+              <p className="text-[10px] text-muted-foreground">Overall Rate</p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+};
+
+export default ProspectHubDashboard;
