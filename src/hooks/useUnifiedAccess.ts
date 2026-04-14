@@ -184,13 +184,15 @@ export const useUnifiedAccess = () => {
     assigned_to?: string | null;
     sales_executive_id?: string | null;
     assigned_sales_executive_id?: string | null;
+    source_created_by?: string | null;
   }): boolean => {
     if (!user?.id) return false;
     return (
       record.created_by_user_id === user.id ||
       record.assigned_to === user.id ||
       record.sales_executive_id === user.id ||
-      record.assigned_sales_executive_id === user.id
+      record.assigned_sales_executive_id === user.id ||
+      record.source_created_by === user.id
     );
   }, [user?.id]);
 
