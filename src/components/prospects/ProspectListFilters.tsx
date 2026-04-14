@@ -32,10 +32,12 @@ import {
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { PROSPECT_STATUS_LABELS, type Prospect, type ProspectStatus } from '@/hooks/useProspects';
+import { PIPELINE_STAGES, STATUS_TO_PIPELINE, getStatusesForPipelineStage, type PipelineStage } from '@/components/prospects/ProspectTagSystem';
 import { SavedViewsManager } from '@/components/search/SavedViewsManager';
 
 export interface ProspectFilterState {
   search: string;
+  pipelineStage: string;
   status: string;
   source: string;
   assignedUser: string;
@@ -47,10 +49,12 @@ export interface ProspectFilterState {
   scope: 'my' | 'team' | 'all';
   showClosed: boolean;
   lastActivityDays: string;
+  statusTab?: string;
 }
 
 const DEFAULT_FILTERS: ProspectFilterState = {
   search: '',
+  pipelineStage: 'all',
   status: 'all',
   source: 'all',
   assignedUser: 'all',
