@@ -12,15 +12,15 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils';
 import {
   Users, CheckCircle, RefreshCw, XCircle, ArrowRightLeft,
-  Flame, PhoneCall, TrendingUp, BarChart3, User, Eye,
+  Flame, PhoneCall, TrendingUp, BarChart3, User,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
-  PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, Legend,
+  PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip,
 } from 'recharts';
 import { PROSPECT_STATUS_LABELS, type ProspectStatus } from '@/hooks/useProspects';
-import { ProspectTagBadge, PROSPECT_PRESET_TAGS } from '@/components/prospects/ProspectTagSystem';
-import { format, startOfDay, endOfDay, startOfMonth, endOfMonth, subMonths, startOfWeek, endOfWeek } from 'date-fns';
+import { PROSPECT_PRESET_TAGS } from '@/components/prospects/ProspectTagSystem';
+import { startOfDay, endOfDay, startOfMonth, endOfMonth, subMonths, startOfWeek } from 'date-fns';
 
 const CHART_COLORS = [
   'hsl(var(--primary))',
@@ -117,7 +117,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
     refetchInterval: 30000,
   });
 
-  const prospects = data?.prospects || [];
+  const prospects = useMemo(() => data?.prospects || [], [data?.prospects]);
   const profileMap = data?.profileMap || new Map<string, string>();
 
   // Summary counts
@@ -272,7 +272,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
               <div className="space-y-2 max-h-[280px] overflow-y-auto">
                 {qualifiedProspects.map(p => {
                   const tags = (p.tags as string[]) || [];
-                  const preset = PROSPECT_PRESET_TAGS.find(t => tags.includes(t.label));
+                  
                   return (
                     <div
                       key={p.id}
