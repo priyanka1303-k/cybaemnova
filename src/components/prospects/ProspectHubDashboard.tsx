@@ -9,18 +9,26 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import {
   Users, CheckCircle, RefreshCw, XCircle, ArrowRightLeft,
-  Flame, PhoneCall, TrendingUp, BarChart3, User,
+  Flame, PhoneCall, TrendingUp, BarChart3, User, CalendarIcon,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line,
 } from 'recharts';
 import { PROSPECT_STATUS_LABELS, type ProspectStatus } from '@/hooks/useProspects';
 import { PROSPECT_PRESET_TAGS } from '@/components/prospects/ProspectTagSystem';
-import { startOfDay, endOfDay, startOfMonth, endOfMonth, subMonths, startOfWeek } from 'date-fns';
+import {
+  startOfDay, endOfDay, startOfMonth, endOfMonth, subMonths,
+  startOfWeek, startOfQuarter, endOfQuarter, subQuarters,
+  startOfYear, format, eachMonthOfInterval, eachDayOfInterval,
+  isSameMonth, isSameDay,
+} from 'date-fns';
 
 const CHART_COLORS = [
   'hsl(var(--primary))',
@@ -33,14 +41,26 @@ const CHART_COLORS = [
   'hsl(340, 80%, 55%)',
 ];
 
-type DateFilter = 'today' | 'this_week' | 'this_month' | 'last_month' | 'all';
+type DateFilter = 'today' | 'this_week' | 'this_month' | 'last_month' | 'this_quarter' | 'last_quarter' | 'this_year' | 'all' | 'custom';
+
+const DATE_FILTER_LABELS: Record<DateFilter, string> = {
+  today: 'Today',
+  this_week: 'This Week',
+  this_month: 'This Month',
+  last_month: 'Last Month',
+  this_quarter: 'This Quarter',
+  last_quarter: 'Last Quarter',
+  this_year: 'This Year',
+  all: 'All Time',
+  custom: 'Custom Range',
+};
 
 const QUALIFIED_STATUSES: ProspectStatus[] = ['interested', 'requirement_received', 'meeting_scheduled', 'proposal_sent'];
 const FOLLOWUP_STATUSES: ProspectStatus[] = ['follow_up_required', 'callback_scheduled'];
 const INVALID_STATUSES: ProspectStatus[] = ['not_interested', 'do_not_call'];
 const CONTACTED_STATUSES: ProspectStatus[] = ['call_attempted', 'connected', 'contacted', 'not_reachable', 'mail_sent'];
 
-function getDateRange(filter: DateFilter) {
+function getDateRange(filter: DateFilter, customFrom?: Date, customTo?: Date): { from: Date; to: Date } | null {
   const now = new Date();
   switch (filter) {
     case 'today': return { from: startOfDay(now), to: endOfDay(now) };
@@ -50,8 +70,22 @@ function getDateRange(filter: DateFilter) {
       const prev = subMonths(now, 1);
       return { from: startOfMonth(prev), to: endOfMonth(prev) };
     }
+    case 'this_quarter': return { from: startOfQuarter(now), to: endOfDay(now) };
+    case 'last_quarter': {
+      const prev = subQuarters(now, 1);
+      return { from: startOfQuarter(prev), to: endOfQuarter(prev) };
+    }
+    case 'this_year': return { from: startOfYear(now), to: endOfDay(now) };
+    case 'custom':
+      if (customFrom && customTo) return { from: startOfDay(customFrom), to: endOfDay(customTo) };
+      return null;
     default: return null;
   }
+}
+
+function getCurrentQuarterLabel(): string {
+  const q = Math.ceil((new Date().getMonth() + 1) / 3);
+  return `Q${q} ${new Date().getFullYear()}`;
 }
 
 interface ProspectHubDashboardProps {
@@ -64,12 +98,17 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
   const navigate = useNavigate();
   const [dateFilter, setDateFilter] = useState<DateFilter>('this_month');
   const [scopeFilter, setScopeFilter] = useState<'my' | 'all'>('my');
+  const [customFrom, setCustomFrom] = useState<Date | undefined>();
+  const [customTo, setCustomTo] = useState<Date | undefined>();
+  const [calOpen, setCalOpen] = useState(false);
 
   const isManager = ['admin', 'tenant_admin', 'founder', 'branch_manager', 'sales_manager', 'super_admin'].includes(role || '');
 
+  const effectiveRange = useMemo(() => getDateRange(dateFilter, customFrom, customTo), [dateFilter, customFrom, customTo]);
+
   const { data, isLoading } = useQuery({
-    queryKey: ['prospect-hub-dashboard', tenantId, user?.id, dateFilter, scopeFilter],
-    enabled: !!tenantId && !!user,
+    queryKey: ['prospect-hub-dashboard', tenantId, user?.id, dateFilter, scopeFilter, customFrom?.toISOString(), customTo?.toISOString()],
+    enabled: !!tenantId && !!user && (dateFilter !== 'custom' || (!!customFrom && !!customTo)),
     queryFn: async () => {
       let q = supabase
         .from('prospects')
@@ -77,13 +116,10 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
         .eq('tenant_id', tenantId!)
         .is('deleted_at', null);
 
-      // Date filter
-      const range = getDateRange(dateFilter);
-      if (range) {
-        q = q.gte('created_at', range.from.toISOString()).lte('created_at', range.to.toISOString());
+      if (effectiveRange) {
+        q = q.gte('created_at', effectiveRange.from.toISOString()).lte('created_at', effectiveRange.to.toISOString());
       }
 
-      // Scope filter
       if (scopeFilter === 'my' && user?.id) {
         q = q.or(`assigned_sales_executive_id.eq.${user.id},created_by_user_id.eq.${user.id}`);
       }
@@ -91,7 +127,6 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
       const { data: prospects, error } = await q.order('updated_at', { ascending: false });
       if (error) throw error;
 
-      // Fetch assigned user names
       const userIds = [...new Set((prospects || []).map(p => p.assigned_sales_executive_id).filter(Boolean))] as string[];
       let profileMap = new Map<string, string>();
       if (userIds.length > 0) {
@@ -99,7 +134,6 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
         (profiles || []).forEach(p => profileMap.set(p.id, p.full_name || 'Unknown'));
       }
 
-      // User-wise stats (for team view)
       const userStats = new Map<string, { name: string; total: number; qualified: number; converted: number; followup: number }>();
       (prospects || []).forEach(p => {
         const uid = p.assigned_sales_executive_id;
@@ -120,7 +154,6 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
   const prospects = useMemo(() => data?.prospects || [], [data?.prospects]);
   const profileMap = data?.profileMap || new Map<string, string>();
 
-  // Summary counts
   const total = prospects.length;
   const qualified = prospects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).length;
   const followup = prospects.filter(p => FOLLOWUP_STATUSES.includes(p.status as ProspectStatus)).length;
@@ -128,27 +161,78 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
   const converted = prospects.filter(p => p.status === 'converted_to_lead').length;
   const contacted = prospects.filter(p => CONTACTED_STATUSES.includes(p.status as ProspectStatus)).length;
 
-  // Status distribution for chart
+  // Status distribution for pie chart
   const statusDistribution = useMemo(() => {
     const map: Record<string, number> = {};
     prospects.forEach(p => {
       const label = PROSPECT_STATUS_LABELS[p.status as ProspectStatus] || p.status;
       map[label] = (map[label] || 0) + 1;
     });
-    return Object.entries(map)
-      .map(([name, value]) => ({ name, value }))
-      .sort((a, b) => b.value - a.value);
+    return Object.entries(map).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
   }, [prospects]);
 
-  // Qualified leads list
+  // Trend data for line/bar chart
+  const trendData = useMemo(() => {
+    if (!effectiveRange || prospects.length === 0) return [];
+
+    const { from, to } = effectiveRange;
+    const diffDays = Math.ceil((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24));
+
+    // Use daily for <= 31 days, monthly otherwise
+    if (diffDays <= 31) {
+      const days = eachDayOfInterval({ start: from, end: to });
+      return days.map(day => {
+        const dayProspects = prospects.filter(p => isSameDay(new Date(p.created_at), day));
+        return {
+          label: format(day, 'dd MMM'),
+          total: dayProspects.length,
+          qualified: dayProspects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).length,
+          converted: dayProspects.filter(p => p.status === 'converted_to_lead').length,
+        };
+      });
+    } else {
+      const months = eachMonthOfInterval({ start: from, end: to });
+      return months.map(month => {
+        const monthProspects = prospects.filter(p => isSameMonth(new Date(p.created_at), month));
+        return {
+          label: format(month, 'MMM yyyy'),
+          total: monthProspects.length,
+          qualified: monthProspects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).length,
+          converted: monthProspects.filter(p => p.status === 'converted_to_lead').length,
+        };
+      });
+    }
+  }, [prospects, effectiveRange]);
+
+  // Quarterly comparison data
+  const quarterlyData = useMemo(() => {
+    if (prospects.length === 0) return [];
+    const now = new Date();
+    const quarters = [];
+    for (let i = 3; i >= 0; i--) {
+      const qDate = subQuarters(now, i);
+      const qStart = startOfQuarter(qDate);
+      const qEnd = endOfQuarter(qDate);
+      const qNum = Math.ceil((qStart.getMonth() + 1) / 3);
+      const qProspects = prospects.filter(p => {
+        const d = new Date(p.created_at);
+        return d >= qStart && d <= qEnd;
+      });
+      quarters.push({
+        label: `Q${qNum} ${format(qStart, 'yy')}`,
+        total: qProspects.length,
+        qualified: qProspects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).length,
+        converted: qProspects.filter(p => p.status === 'converted_to_lead').length,
+      });
+    }
+    return quarters;
+  }, [prospects]);
+
   const qualifiedProspects = useMemo(() =>
-    prospects
-      .filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus))
-      .slice(0, 10),
+    prospects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).slice(0, 10),
     [prospects]
   );
 
-  // Tag distribution
   const tagDistribution = useMemo(() => {
     const map: Record<string, number> = {};
     prospects.forEach(p => {
@@ -182,6 +266,24 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
     destructive: 'bg-destructive/10 text-destructive',
   };
 
+  const handleDateFilterChange = (v: string) => {
+    const val = v as DateFilter;
+    setDateFilter(val);
+    if (val === 'custom') {
+      setCalOpen(true);
+    }
+  };
+
+  const applyCustomRange = () => {
+    if (customFrom && customTo) {
+      setDateFilter('custom');
+      setCalOpen(false);
+    }
+  };
+
+  // Show quarterly chart only for quarter/year/all views
+  const showQuarterlyChart = ['this_quarter', 'last_quarter', 'this_year', 'all'].includes(dateFilter);
+
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -202,8 +304,8 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
     <div className="space-y-5">
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
-        <Select value={dateFilter} onValueChange={v => setDateFilter(v as DateFilter)}>
-          <SelectTrigger className="w-[150px] h-8 text-xs">
+        <Select value={dateFilter} onValueChange={handleDateFilterChange}>
+          <SelectTrigger className="w-[160px] h-8 text-xs">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -211,9 +313,65 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
             <SelectItem value="this_week">This Week</SelectItem>
             <SelectItem value="this_month">This Month</SelectItem>
             <SelectItem value="last_month">Last Month</SelectItem>
+            <SelectItem value="this_quarter">This Quarter</SelectItem>
+            <SelectItem value="last_quarter">Last Quarter</SelectItem>
+            <SelectItem value="this_year">This Year</SelectItem>
             <SelectItem value="all">All Time</SelectItem>
+            <SelectItem value="custom">Custom Range</SelectItem>
           </SelectContent>
         </Select>
+
+        {/* Custom date picker */}
+        {dateFilter === 'custom' && (
+          <Popover open={calOpen} onOpenChange={setCalOpen}>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" className="h-8 text-xs gap-1.5">
+                <CalendarIcon className="h-3 w-3" />
+                {customFrom && customTo
+                  ? `${format(customFrom, 'dd MMM')} – ${format(customTo, 'dd MMM yyyy')}`
+                  : 'Pick dates'}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0 border-border/60" align="start" sideOffset={8}>
+              <div className="p-4 space-y-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-medium">Select date range</p>
+                  {customFrom && customTo && (
+                    <p className="text-[10px] text-muted-foreground">
+                      {format(customFrom, 'dd MMM yyyy')} – {format(customTo, 'dd MMM yyyy')}
+                    </p>
+                  )}
+                </div>
+                <div className="flex gap-3">
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-medium text-muted-foreground">Start date</p>
+                    <Calendar
+                      mode="single"
+                      selected={customFrom}
+                      onSelect={(d) => d && setCustomFrom(d)}
+                      className={cn("p-2 pointer-events-auto rounded-md border border-border/40")}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-medium text-muted-foreground">End date</p>
+                    <Calendar
+                      mode="single"
+                      selected={customTo}
+                      onSelect={(d) => d && setCustomTo(d)}
+                      disabled={(d) => customFrom ? d < customFrom : false}
+                      className={cn("p-2 pointer-events-auto rounded-md border border-border/40")}
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2 pt-1 border-t border-border/40">
+                  <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setCalOpen(false)}>Cancel</Button>
+                  <Button size="sm" className="h-7 text-xs" onClick={applyCustomRange} disabled={!customFrom || !customTo}>Apply</Button>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
+        )}
+
         {isManager && (
           <Select value={scopeFilter} onValueChange={v => setScopeFilter(v as 'my' | 'all')}>
             <SelectTrigger className="w-[150px] h-8 text-xs">
@@ -224,6 +382,13 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
               <SelectItem value="all">All Prospects</SelectItem>
             </SelectContent>
           </Select>
+        )}
+
+        {/* Active range label */}
+        {effectiveRange && dateFilter !== 'custom' && (
+          <span className="text-[10px] text-muted-foreground bg-muted/50 px-2 py-1 rounded">
+            {format(effectiveRange.from, 'dd MMM')} – {format(effectiveRange.to, 'dd MMM yyyy')}
+          </span>
         )}
       </div>
 
@@ -254,10 +419,105 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
         ))}
       </div>
 
-      {/* Main Content Grid */}
+      {/* Trend Chart + Status Distribution */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Trend Chart */}
+        <Card className="border-border/60">
+          <CardHeader className="py-3 px-4 pb-2">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-primary" />
+              {showQuarterlyChart ? 'Quarterly Comparison' : 'Prospect Trend'}
+              <Badge variant="outline" className="ml-auto text-[10px]">
+                {DATE_FILTER_LABELS[dateFilter]}
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-4 pb-3">
+            {(showQuarterlyChart ? quarterlyData : trendData).length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-6">No trend data</p>
+            ) : showQuarterlyChart ? (
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart data={quarterlyData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
+                  <RechartsTooltip
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--card))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Bar dataKey="total" fill="hsl(var(--primary))" name="Total" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="qualified" fill="hsl(142, 71%, 45%)" name="Qualified" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="converted" fill="hsl(270, 70%, 60%)" name="Converted" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <ResponsiveContainer width="100%" height={260}>
+                <LineChart data={trendData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                  <XAxis dataKey="label" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" interval="preserveStartEnd" />
+                  <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" allowDecimals={false} />
+                  <RechartsTooltip
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--card))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Line type="monotone" dataKey="total" stroke="hsl(var(--primary))" name="Total" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="qualified" stroke="hsl(142, 71%, 45%)" name="Qualified" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="converted" stroke="hsl(270, 70%, 60%)" name="Converted" strokeWidth={2} dot={{ r: 3 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Status Distribution Pie */}
+        <Card className="border-border/60">
+          <CardHeader className="py-3 px-4 pb-2">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <BarChart3 className="h-4 w-4 text-primary" />
+              Status Distribution
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-4 pb-3">
+            {statusDistribution.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-6">No data</p>
+            ) : (
+              <ResponsiveContainer width="100%" height={260}>
+                <PieChart>
+                  <Pie
+                    data={statusDistribution}
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={90}
+                    innerRadius={50}
+                    paddingAngle={2}
+                    dataKey="value"
+                    label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
+                    labelLine={false}
+                  >
+                    {statusDistribution.map((_, idx) => (
+                      <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <RechartsTooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Qualified Leads + Tag Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Qualified Leads Table */}
-        <Card className="border-border/60 lg:col-span-1">
+        <Card className="border-border/60">
           <CardHeader className="py-3 px-4 pb-2">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <Flame className="h-4 w-4 text-orange-500" />
@@ -272,7 +532,6 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
               <div className="space-y-2 max-h-[280px] overflow-y-auto">
                 {qualifiedProspects.map(p => {
                   const tags = (p.tags as string[]) || [];
-                  
                   return (
                     <div
                       key={p.id}
@@ -323,45 +582,6 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
           </CardContent>
         </Card>
 
-        {/* Status Distribution Chart */}
-        <Card className="border-border/60">
-          <CardHeader className="py-3 px-4 pb-2">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-primary" />
-              Status Distribution
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="px-4 pb-3">
-            {statusDistribution.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-6">No data</p>
-            ) : (
-              <ResponsiveContainer width="100%" height={260}>
-                <PieChart>
-                  <Pie
-                    data={statusDistribution}
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={90}
-                    innerRadius={50}
-                    paddingAngle={2}
-                    dataKey="value"
-                    label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
-                    labelLine={false}
-                  >
-                    {statusDistribution.map((_, idx) => (
-                      <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <RechartsTooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Bottom Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Tag Distribution */}
         <Card className="border-border/60">
           <CardHeader className="py-3 px-4 pb-2">
@@ -397,61 +617,61 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
             )}
           </CardContent>
         </Card>
-
-        {/* User-wise Performance */}
-        <Card className="border-border/60">
-          <CardHeader className="py-3 px-4 pb-2">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-primary" />
-              {scopeFilter === 'my' ? 'My Performance' : 'Team Performance'}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="px-4 pb-3">
-            {scopeFilter === 'my' ? (
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  { label: 'My Total', value: total, icon: Users },
-                  { label: 'My Qualified', value: qualified, icon: CheckCircle },
-                  { label: 'My Converted', value: converted, icon: ArrowRightLeft },
-                  { label: 'My Follow-ups', value: followup, icon: RefreshCw },
-                ].map(s => (
-                  <div key={s.label} className="flex items-center gap-2 p-2 rounded-lg bg-muted/30">
-                    <s.icon className="w-4 h-4 text-muted-foreground" />
-                    <div>
-                      <p className="text-[10px] text-muted-foreground">{s.label}</p>
-                      <p className="text-lg font-bold">{s.value}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="space-y-1.5 max-h-[200px] overflow-y-auto">
-                {data?.userStats && data.userStats.size > 0 ? (
-                  [...data.userStats.entries()]
-                    .sort((a, b) => b[1].qualified - a[1].qualified)
-                    .map(([uid, stats]) => (
-                      <div key={uid} className="flex items-center gap-2 text-xs p-1.5 rounded hover:bg-muted/30">
-                        <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                          <User className="w-3 h-3 text-primary" />
-                        </div>
-                        <span className="flex-1 truncate font-medium">{stats.name}</span>
-                        <span className="text-muted-foreground">{stats.total}</span>
-                        <Badge variant="outline" className="text-[10px] h-4 bg-success/10 text-success border-success/30">
-                          {stats.qualified} qual
-                        </Badge>
-                        <Badge variant="outline" className="text-[10px] h-4 bg-primary/10 text-primary border-primary/30">
-                          {stats.converted} conv
-                        </Badge>
-                      </div>
-                    ))
-                ) : (
-                  <p className="text-sm text-muted-foreground text-center py-4">No team data</p>
-                )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
       </div>
+
+      {/* User Performance */}
+      <Card className="border-border/60">
+        <CardHeader className="py-3 px-4 pb-2">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+            <TrendingUp className="h-4 w-4 text-primary" />
+            {scopeFilter === 'my' ? 'My Performance' : 'Team Performance'}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="px-4 pb-3">
+          {scopeFilter === 'my' ? (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {[
+                { label: 'My Total', value: total, icon: Users },
+                { label: 'My Qualified', value: qualified, icon: CheckCircle },
+                { label: 'My Converted', value: converted, icon: ArrowRightLeft },
+                { label: 'My Follow-ups', value: followup, icon: RefreshCw },
+              ].map(s => (
+                <div key={s.label} className="flex items-center gap-2 p-2 rounded-lg bg-muted/30">
+                  <s.icon className="w-4 h-4 text-muted-foreground" />
+                  <div>
+                    <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                    <p className="text-lg font-bold">{s.value}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-1.5 max-h-[200px] overflow-y-auto">
+              {data?.userStats && data.userStats.size > 0 ? (
+                [...data.userStats.entries()]
+                  .sort((a, b) => b[1].qualified - a[1].qualified)
+                  .map(([uid, stats]) => (
+                    <div key={uid} className="flex items-center gap-2 text-xs p-1.5 rounded hover:bg-muted/30">
+                      <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                        <User className="w-3 h-3 text-primary" />
+                      </div>
+                      <span className="flex-1 truncate font-medium">{stats.name}</span>
+                      <span className="text-muted-foreground">{stats.total}</span>
+                      <Badge variant="outline" className="text-[10px] h-4 bg-success/10 text-success border-success/30">
+                        {stats.qualified} qual
+                      </Badge>
+                      <Badge variant="outline" className="text-[10px] h-4 bg-primary/10 text-primary border-primary/30">
+                        {stats.converted} conv
+                      </Badge>
+                    </div>
+                  ))
+              ) : (
+                <p className="text-sm text-muted-foreground text-center py-4">No team data</p>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Conversion Rate Banner */}
       {total > 0 && (
