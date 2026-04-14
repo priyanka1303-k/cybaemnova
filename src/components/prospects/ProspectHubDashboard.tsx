@@ -22,7 +22,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line,
 } from 'recharts';
 import { PROSPECT_STATUS_LABELS, type ProspectStatus } from '@/hooks/useProspects';
-import { PROSPECT_PRESET_TAGS, PIPELINE_STAGES, STATUS_TO_PIPELINE, type PipelineStage } from '@/components/prospects/ProspectTagSystem';
+import { PROSPECT_PRESET_TAGS, STATUS_TO_PIPELINE, getPipelineStage, type PipelineStage } from '@/components/prospects/ProspectTagSystem';
 import {
   startOfDay, endOfDay, startOfMonth, endOfMonth, subMonths,
   startOfWeek, startOfQuarter, endOfQuarter, subQuarters,
@@ -82,12 +82,6 @@ function getDateRange(filter: DateFilter, customFrom?: Date, customTo?: Date): {
     default: return null;
   }
 }
-
-function getCurrentQuarterLabel(): string {
-  const q = Math.ceil((new Date().getMonth() + 1) / 3);
-  return `Q${q} ${new Date().getFullYear()}`;
-}
-
 interface ProspectHubDashboardProps {
   onFilterClick?: (statusTab: string) => void;
 }
@@ -155,7 +149,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
   const profileMap = data?.profileMap || new Map<string, string>();
 
   const total = prospects.length;
-  const newCount = countByStage(prospects, 'new');
+  const newCount = countByStage(prospects, 'new'); // used in status distribution
   const qualified = countByStage(prospects, 'qualified');
   const followup = countByStage(prospects, 'follow_up');
   const invalid = countByStage(prospects, 'invalid');
