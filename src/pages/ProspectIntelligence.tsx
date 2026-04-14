@@ -31,8 +31,9 @@ import ImportFromCRMDialog from '@/components/intelligence/ImportFromCRMDialog';
 import { useQueryClient } from '@tanstack/react-query';
 import ProspectConnectorsPanel from '@/components/prospects/ProspectConnectorsPanel';
 import ProspectAdminSettingsPanel from '@/components/prospects/ProspectAdminSettingsPanel';
+import ProspectHubDashboard from '@/components/prospects/ProspectHubDashboard';
 import { useHotProspectNotifications } from '@/hooks/useHotProspectNotifications';
-import { Settings } from 'lucide-react';
+import { Settings, LayoutDashboard } from 'lucide-react';
 
 const ProspectIntelligence: React.FC = () => {
   const { role, user } = useAuth();
