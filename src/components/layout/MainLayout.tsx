@@ -29,6 +29,7 @@ import { DailyActionPlanner } from '@/components/planner/DailyActionPlanner';
 import { MobileBottomNav } from '@/components/mobile/MobileBottomNav';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Separator } from '@/components/ui/separator';
+import SocialReconnectBanner from '@/components/layout/SocialReconnectBanner';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -111,6 +112,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
       <Sidebar />
       <main className={`flex flex-col min-h-screen transition-all duration-300 ${isMobile ? 'ml-0' : 'ml-[260px]'}`}>
         <SubscriptionStatusBanner />
+        <SocialReconnectBanner />
         
         {/* Modern Top Bar */}
         <header className={cn(

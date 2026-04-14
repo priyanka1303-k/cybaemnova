@@ -144,5 +144,8 @@ verify_jwt = false
 [functions.social-post-publisher]
 verify_jwt = false
 
+[functions.social-oauth]
+verify_jwt = false
+
 [functions.lead-form-submit]
 verify_jwt = false
