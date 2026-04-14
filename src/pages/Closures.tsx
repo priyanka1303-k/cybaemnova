@@ -243,6 +243,10 @@ const Closures: React.FC = () => {
 
       {isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
+      ) : viewMode === 'dashboard' ? (
+        <Suspense fallback={<div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
+          <DealsDashboard />
+        </Suspense>
       ) : viewMode === 'pipeline' ? (
         <DealPipelineKanban onDealClick={(dealId) => setSelectedClosureId(dealId)} />
       ) : (
