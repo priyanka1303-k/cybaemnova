@@ -493,6 +493,20 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                       <TableCell>
                         <ProspectTagList tags={prospect.tags} max={3} />
                       </TableCell>
+                      <TableCell className="text-center">
+                        {prospect.intro_email_sent ? (
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <CheckCircle className="w-4 h-4 text-green-500 mx-auto" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              Sent {prospect.intro_email_sent_at ? format(new Date(prospect.intro_email_sent_at), 'MMM d, yyyy') : ''}
+                            </TooltipContent>
+                          </Tooltip>
+                        ) : (
+                          <span className="text-muted-foreground text-xs">—</span>
+                        )}
+                      </TableCell>
                       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1">
                           {!prospect.is_locked && prospect.status !== 'converted_to_lead' && (
