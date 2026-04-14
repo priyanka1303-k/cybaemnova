@@ -261,13 +261,20 @@ const ProspectList: React.FC = () => {
                 </SelectContent>
               </Select>
               <Select value={filters.tag} onValueChange={(v) => updateFilter('tag', v)}>
-                <SelectTrigger className="w-[160px]">
+                <SelectTrigger className="w-[180px]">
                   <SelectValue placeholder="All Tags" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Tags</SelectItem>
-                  {PROSPECT_PRESET_TAGS.map(t => (
-                    <SelectItem key={t.label} value={t.label}>{t.emoji} {t.label}</SelectItem>
+                  {TAG_CATEGORIES.map(cat => (
+                    <React.Fragment key={cat.key}>
+                      <SelectItem value={`__header_${cat.key}`} disabled className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        {cat.icon} {cat.label}
+                      </SelectItem>
+                      {PROSPECT_PRESET_TAGS.filter(t => t.category === cat.key).map(t => (
+                        <SelectItem key={t.label} value={t.label} className="pl-6">{t.emoji} {t.label}</SelectItem>
+                      ))}
+                    </React.Fragment>
                   ))}
                 </SelectContent>
               </Select>
