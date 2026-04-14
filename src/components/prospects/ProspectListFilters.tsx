@@ -455,12 +455,13 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
                 Search: "{filters.search}"
                 <X className="w-3 h-3 cursor-pointer" onClick={() => update('search', '')} />
               </Badge>
-             )}
+            )}
             {filters.pipelineStage !== 'all' && (
               <Badge variant="secondary" className="text-xs gap-1">
                 Stage: {PIPELINE_STAGES.find(s => s.key === filters.pipelineStage)?.label || filters.pipelineStage}
                 <X className="w-3 h-3 cursor-pointer" onClick={() => update('pipelineStage', 'all')} />
               </Badge>
+            )}
             {filters.status !== 'all' && (
               <Badge variant="secondary" className="text-xs gap-1">
                 Status: {PROSPECT_STATUS_LABELS[filters.status as ProspectStatus] || filters.status}
