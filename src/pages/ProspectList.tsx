@@ -116,7 +116,16 @@ const ProspectList: React.FC = () => {
                 </TabsList>
               </Tabs>
             )}
-            {(isAdmin || isLeadGenerator) && (
+            <Button
+              variant={viewMode === 'linkedin' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setViewMode(viewMode === 'linkedin' ? 'prospects' : 'linkedin')}
+              className="gap-1.5"
+            >
+              <Linkedin className="w-4 h-4" />
+              {viewMode === 'linkedin' ? 'Prospect List' : 'LinkedIn Intel'}
+            </Button>
+            {viewMode === 'prospects' && (isAdmin || isLeadGenerator) && (
               <>
                 {isAdmin && (
                   <Button variant="outline" onClick={() => setShowImport(true)}>
