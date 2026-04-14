@@ -9,17 +9,95 @@ import {
 } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { useProspects } from '@/hooks/useProspects';
+import { useProspects, type ProspectStatus } from '@/hooks/useProspects';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
+
+// ─── Pipeline Stage System ─────────────────────────────────────────
+// 7 high-level stages that group granular prospect statuses
+
+export type PipelineStage = 'new' | 'contacted' | 'qualified' | 'follow_up' | 'not_interested' | 'invalid' | 'converted';
+
+export interface PipelineStageMeta {
+  key: PipelineStage;
+  label: string;
+  emoji: string;
+  color: string;       // bg class
+  textColor: string;
+  borderColor: string;
+}
+
+export const PIPELINE_STAGES: PipelineStageMeta[] = [
+  { key: 'new', label: 'NEW', emoji: '🆕', color: 'bg-slate-500/15', textColor: 'text-slate-700 dark:text-slate-300', borderColor: 'border-slate-300 dark:border-slate-600' },
+  { key: 'contacted', label: 'CONTACTED', emoji: '📞', color: 'bg-blue-500/15', textColor: 'text-blue-700 dark:text-blue-400', borderColor: 'border-blue-300 dark:border-blue-700' },
+  { key: 'qualified', label: 'QUALIFIED', emoji: '✅', color: 'bg-emerald-500/15', textColor: 'text-emerald-700 dark:text-emerald-400', borderColor: 'border-emerald-300 dark:border-emerald-700' },
+  { key: 'follow_up', label: 'FOLLOW UP', emoji: '🔁', color: 'bg-amber-500/15', textColor: 'text-amber-700 dark:text-amber-400', borderColor: 'border-amber-300 dark:border-amber-700' },
+  { key: 'not_interested', label: 'NOT INTERESTED', emoji: '❌', color: 'bg-red-500/15', textColor: 'text-red-700 dark:text-red-400', borderColor: 'border-red-300 dark:border-red-700' },
+  { key: 'invalid', label: 'INVALID', emoji: '🚫', color: 'bg-rose-500/15', textColor: 'text-rose-700 dark:text-rose-400', borderColor: 'border-rose-300 dark:border-rose-700' },
+  { key: 'converted', label: 'CONVERTED', emoji: '🔄', color: 'bg-purple-500/15', textColor: 'text-purple-700 dark:text-purple-400', borderColor: 'border-purple-300 dark:border-purple-700' },
+];
+
+/** Map granular DB status → pipeline stage */
+export const STATUS_TO_PIPELINE: Record<ProspectStatus, PipelineStage> = {
+  not_called: 'new',
+  call_attempted: 'contacted',
+  connected: 'contacted',
+  contacted: 'contacted',
+  not_reachable: 'contacted',
+  mail_sent: 'contacted',
+  interested: 'qualified',
+  requirement_received: 'qualified',
+  meeting_scheduled: 'qualified',
+  proposal_sent: 'qualified',
+  follow_up_required: 'follow_up',
+  callback_scheduled: 'follow_up',
+  nurturing: 'follow_up',
+  not_interested: 'not_interested',
+  do_not_call: 'invalid',
+  converted_to_lead: 'converted',
+};
+
+/** Get pipeline stage metadata from a granular status */
+export const getPipelineStage = (status: ProspectStatus): PipelineStageMeta => {
+  const stageKey = STATUS_TO_PIPELINE[status] || 'new';
+  return PIPELINE_STAGES.find(s => s.key === stageKey) || PIPELINE_STAGES[0];
+};
+
+/** Get all granular statuses that belong to a pipeline stage */
+export const getStatusesForPipelineStage = (stage: PipelineStage): ProspectStatus[] => {
+  return (Object.entries(STATUS_TO_PIPELINE) as [ProspectStatus, PipelineStage][])
+    .filter(([_, s]) => s === stage)
+    .map(([status]) => status);
+};
+
+/** Pipeline Stage Badge component */
+export const PipelineStageBadge: React.FC<{
+  status: ProspectStatus;
+  size?: 'sm' | 'md';
+}> = ({ status, size = 'sm' }) => {
+  const stage = getPipelineStage(status);
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 rounded-md font-semibold border uppercase tracking-wide',
+        stage.color, stage.textColor, stage.borderColor,
+        size === 'sm' ? 'px-2 py-0.5 text-[10px]' : 'px-3 py-1 text-xs',
+      )}
+    >
+      {stage.emoji} {stage.label}
+    </span>
+  );
+};
+
+// ─── Tag System ─────────────────────────────────────────────────────
 
 export interface ProspectTag {
   label: string;
   emoji: string;
   category: 'communication' | 'qualification' | 'followup' | 'rejection' | 'conversion';
-  color: string;       // tailwind bg class
-  textColor: string;   // tailwind text class
-  borderColor: string; // tailwind border class
+  color: string;
+  textColor: string;
+  borderColor: string;
 }
 
 export const TAG_CATEGORIES = [
@@ -213,24 +291,32 @@ export const ProspectTagPicker: React.FC<{
   );
 };
 
-/** Auto-tagging helper: returns tags that should be applied based on status */
+/** Auto-tagging: returns tags that should be applied based on status change */
 export const getAutoTagsForStatus = (status: string): string[] => {
   const mapping: Record<string, string[]> = {
-    interested: ['Qualified Lead', 'Interested'],
-    contacted: ['Contacted'],
+    // NEW → no auto tags
+    not_called: [],
+    // CONTACTED statuses
+    call_attempted: ['Contacted'],
     connected: ['Contacted'],
-    not_interested: ['Not Interested'],
-    do_not_call: ['Not Interested', 'Invalid Lead'],
+    contacted: ['Contacted'],
+    not_reachable: ['Not Reachable'],
+    mail_sent: ['Contacted'],
+    // QUALIFIED statuses
+    interested: ['Qualified Lead', 'Interested'],
+    requirement_received: ['Qualified Lead'],
+    meeting_scheduled: ['Qualified Lead', 'Meeting Booked'],
+    proposal_sent: ['Qualified Lead', 'Proposal Sent'],
+    // FOLLOW-UP statuses
     follow_up_required: ['Follow-up Required'],
     callback_scheduled: ['Callback Scheduled'],
-    converted_to_lead: ['Converted'],
-    meeting_scheduled: ['Meeting Booked'],
-    proposal_sent: ['Proposal Sent'],
-    not_reachable: ['Not Reachable'],
-    call_attempted: ['Contacted'],
     nurturing: ['Follow-up Required'],
-    requirement_received: ['Qualified Lead'],
-    mail_sent: ['Contacted'],
+    // NOT INTERESTED
+    not_interested: ['Not Interested'],
+    // INVALID
+    do_not_call: ['Not Interested', 'Invalid Lead'],
+    // CONVERTED
+    converted_to_lead: ['Converted'],
   };
   return mapping[status] || [];
 };
