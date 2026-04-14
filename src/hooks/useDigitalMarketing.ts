@@ -345,6 +345,59 @@ export function useSocialAccounts() {
     return testConnection(accountId);
   };
 
+  // OAuth-based reconnect: opens popup to platform OAuth
+  const initiateOAuth = async (accountId: string, platform: string) => {
+    const redirectUri = `${window.location.origin}/oauth/callback`;
+
+    const { data, error } = await supabase.functions.invoke('social-oauth', {
+      body: { platform, account_id: accountId, redirect_uri: redirectUri },
+    });
+    if (error) throw error;
+    if (!data?.url) throw new Error('No OAuth URL returned');
+
+    // Open popup
+    const popup = window.open(data.url, 'social_oauth', 'width=600,height=700,scrollbars=yes');
+
+    // Listen for callback message
+    return new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        window.removeEventListener('message', handler);
+        reject(new Error('OAuth timed out'));
+      }, 120000);
+
+      const handler = (event: MessageEvent) => {
+        if (event.data?.type === 'social_oauth_callback') {
+          clearTimeout(timeout);
+          window.removeEventListener('message', handler);
+          queryClient.invalidateQueries({ queryKey: ['social_accounts'] });
+
+          if (event.data.success || event.data.code) {
+            // If we got a code, exchange it
+            if (event.data.code && !event.data.success) {
+              supabase.functions.invoke('social-oauth', {
+                body: {
+                  code: event.data.code,
+                  platform: event.data.provider,
+                  account_id: event.data.account_id,
+                  redirect_uri: redirectUri,
+                },
+              }).then(() => {
+                queryClient.invalidateQueries({ queryKey: ['social_accounts'] });
+                resolve();
+              }).catch(reject);
+            } else {
+              resolve();
+            }
+          } else {
+            reject(new Error('OAuth failed'));
+          }
+        }
+      };
+
+      window.addEventListener('message', handler);
+    });
+  };
+
   // Derived: accounts that need reconnection
   const reconnectRequired = accounts.filter(
     (a: any) => a.requires_reconnect || a.connection_status === 'expired'
@@ -358,6 +411,7 @@ export function useSocialAccounts() {
     softDeleteAccount,
     testConnection,
     reconnectAccount,
+    initiateOAuth,
     reconnectRequired,
   };
 }
