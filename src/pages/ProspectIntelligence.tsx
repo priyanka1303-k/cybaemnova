@@ -282,6 +282,16 @@ const ProspectIntelligence: React.FC = () => {
             )}
           </TabsList>
 
+          {/* ── Dashboard ──────────────────────────────────────── */}
+          <TabsContent value="dashboard" className="space-y-4">
+            <ProspectHubDashboard
+              onFilterClick={(tab) => {
+                setActiveTab('calling');
+                setProspectFilters(prev => ({ ...prev, statusTab: tab }));
+              }}
+            />
+          </TabsContent>
+
           {/* ── Prospect Lists ──────────────────────────────────── */}
           <TabsContent value="calling" className="space-y-4">
             <ProspectListFilters
