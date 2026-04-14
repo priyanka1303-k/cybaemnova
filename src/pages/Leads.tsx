@@ -207,6 +207,12 @@ const Leads: React.FC = () => {
       ],
     },
     {
+      field: 'source_created_by',
+      label: 'Prospect Creator',
+      type: 'select',
+      options: profiles.map((p: any) => ({ value: p.id, label: p.full_name || p.id })),
+    },
+    {
       field: 'city',
       label: 'City',
       type: 'text',
