@@ -191,6 +191,21 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
             />
           </div>
 
+          <Select value={filters.pipelineStage} onValueChange={v => {
+            update('pipelineStage', v);
+            if (v !== 'all') update('status', 'all'); // reset granular when stage selected
+          }}>
+            <SelectTrigger className="w-[160px]">
+              <SelectValue placeholder="All Stages" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Stages</SelectItem>
+              {PIPELINE_STAGES.map(s => (
+                <SelectItem key={s.key} value={s.key}>{s.emoji} {s.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
           <Select value={filters.status} onValueChange={v => update('status', v)}>
             <SelectTrigger className="w-[160px]">
               <SelectValue placeholder="All Statuses" />
@@ -198,7 +213,13 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
             <SelectContent>
               <SelectItem value="all">All Statuses</SelectItem>
               {Object.entries(PROSPECT_STATUS_LABELS)
-                .filter(([key]) => filters.showClosed || !CLOSED_STATUSES.includes(key as ProspectStatus))
+                .filter(([key]) => {
+                  if (!filters.showClosed && CLOSED_STATUSES.includes(key as ProspectStatus)) return false;
+                  if (filters.pipelineStage !== 'all') {
+                    return STATUS_TO_PIPELINE[key as ProspectStatus] === filters.pipelineStage;
+                  }
+                  return true;
+                })
                 .map(([v, l]) => (
                   <SelectItem key={v} value={v}>{l}</SelectItem>
                 ))}
