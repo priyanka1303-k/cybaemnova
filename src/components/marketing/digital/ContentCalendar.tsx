@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { Calendar as BigCalendar, dateFnsLocalizer, Views } from 'react-big-calendar';
 import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop';
-import { format, parse, startOfWeek, getDay, parseISO, set as setDate } from 'date-fns';
+import { format, parse, startOfWeek, getDay, parseISO } from 'date-fns';
 import { enUS } from 'date-fns/locale/en-US';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useSocialPosts, useDMCampaigns } from '@/hooks/useDigitalMarketing';
 import { toast } from 'sonner';
 import {
-  Calendar, Plus, Clock, Trash2, Edit, Eye, Send,
+  Plus, Clock, Trash2, Edit, Send,
   Facebook, Instagram, Linkedin, Twitter, Youtube,
   Filter, X, FileText, CheckCircle, XCircle, LayoutGrid
 } from 'lucide-react';
@@ -62,7 +62,7 @@ const emptyPost = { title: '', content: '', platform: 'linkedin', scheduled_at: 
 
 // ── Component ─────────────────────────────────────────────────────
 const ContentCalendar: React.FC = () => {
-  const { posts, isLoading, createPost, updatePost, deletePost } = useSocialPosts();
+  const { posts, createPost, updatePost, deletePost } = useSocialPosts();
   const { campaigns } = useDMCampaigns();
 
   // Filters
