@@ -373,6 +373,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                     <span className="flex items-center">Updated <SortIcon field="updated_at" /></span>
                   </TableHead>
                   <TableHead className="whitespace-nowrap">Tags</TableHead>
+                  <TableHead className="whitespace-nowrap text-center">Email</TableHead>
                   <TableHead className="text-right whitespace-nowrap">Actions</TableHead>
                 </TableRow>
               </TableHeader>
