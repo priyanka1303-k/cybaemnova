@@ -85,6 +85,18 @@ const MarketingModule: React.FC = () => {
             <TabsTrigger value="trends" className="gap-1.5">
               <TrendingUp className="w-4 h-4" /> Trends & SEO
             </TabsTrigger>
+            <TabsTrigger value="post-publisher" className="gap-1.5">
+              <Send className="w-4 h-4" /> Post & Publish
+            </TabsTrigger>
+            <TabsTrigger value="social-accounts" className="gap-1.5">
+              <Share2 className="w-4 h-4" /> Social Accounts
+            </TabsTrigger>
+            <TabsTrigger value="lead-forms" className="gap-1.5">
+              <FileText className="w-4 h-4" /> Lead Forms
+            </TabsTrigger>
+            <TabsTrigger value="dm-dashboard" className="gap-1.5">
+              <LayoutDashboard className="w-4 h-4" /> DM Dashboard
+            </TabsTrigger>
             <TabsTrigger value="campaigns" className="gap-1.5">
               <FolderKanban className="w-4 h-4" /> Campaigns
             </TabsTrigger>
@@ -152,6 +164,18 @@ const MarketingModule: React.FC = () => {
           </TabsContent>
           <TabsContent value="reports">
             <React.Suspense fallback={<Loading />}><MarketingReports /></React.Suspense>
+          </TabsContent>
+          <TabsContent value="post-publisher">
+            <React.Suspense fallback={<Loading />}><PostPublisher /></React.Suspense>
+          </TabsContent>
+          <TabsContent value="social-accounts">
+            <React.Suspense fallback={<Loading />}><SocialAccountsManager /></React.Suspense>
+          </TabsContent>
+          <TabsContent value="lead-forms">
+            <React.Suspense fallback={<Loading />}><LeadFormBuilder /></React.Suspense>
+          </TabsContent>
+          <TabsContent value="dm-dashboard">
+            <React.Suspense fallback={<Loading />}><CampaignDashboard /></React.Suspense>
           </TabsContent>
         </Tabs>
       </div>
