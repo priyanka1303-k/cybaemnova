@@ -27,6 +27,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Loader2,
+  Linkedin,
 } from 'lucide-react';
 import { StatusFilterBar } from '@/components/common/StatusFilterBar';
 import { SERVICE_CATEGORY_OPTIONS, type ProspectDataScope } from '@/hooks/useProspects';
@@ -42,6 +43,7 @@ const ProspectList: React.FC = () => {
   const [dataScope, setDataScope] = useState<ProspectDataScope>('all');
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [viewMode, setViewMode] = useState<'prospects' | 'linkedin'>('prospects');
 
   const {
     prospects,
