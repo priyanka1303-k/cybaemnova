@@ -498,7 +498,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                         {prospect.intro_email_sent ? (
                           <Tooltip>
                             <TooltipTrigger>
-                              <CheckCircle className="w-4 h-4 text-green-500 mx-auto" />
+                              <CheckCircle className="w-4 h-4 text-success mx-auto" />
                             </TooltipTrigger>
                             <TooltipContent>
                               Sent {prospect.intro_email_sent_at ? format(new Date(prospect.intro_email_sent_at), 'MMM d, yyyy') : ''}
