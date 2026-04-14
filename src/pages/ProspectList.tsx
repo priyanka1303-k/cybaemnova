@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { PROSPECT_PRESET_TAGS } from '@/components/prospects/ProspectTagSystem';
+import { PROSPECT_PRESET_TAGS, TAG_CATEGORIES } from '@/components/prospects/ProspectTagSystem';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';

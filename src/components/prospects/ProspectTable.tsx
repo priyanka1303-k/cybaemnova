@@ -486,9 +486,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                         {format(new Date(prospect.updated_at), 'dd MMM')}
                       </TableCell>
                       <TableCell>
-                        <div className="flex gap-1 flex-wrap max-w-[160px]">
-                          <ProspectTagList tags={prospect.tags} max={2} />
-                        </div>
+                        <ProspectTagList tags={prospect.tags} max={3} />
                       </TableCell>
                       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1">
