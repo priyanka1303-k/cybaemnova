@@ -202,7 +202,7 @@ const ProspectAutomationSettings: React.FC = () => {
                     placeholder="Introduction – {{company_name}}"
                   />
                   <p className="text-xs text-muted-foreground">
-                    Variables: {'{{name}}'}, {'{{company}}'}, {'{{company_name}}'}, {'{{service_type}}'}
+                    Variables: {'{{contact_name}}'}, {'{{company}}'}, {'{{company_name}}'}, {'{{service_type}}'}, {'{{sender_name}}'}
                   </p>
                 </div>
 
@@ -215,7 +215,7 @@ const ProspectAutomationSettings: React.FC = () => {
                     placeholder="Enter email template..."
                   />
                   <p className="text-xs text-muted-foreground">
-                    Variables: {'{{name}}'}, {'{{company}}'}, {'{{company_name}}'}, {'{{service_type}}'}
+                    Variables: {'{{contact_name}}'}, {'{{company}}'}, {'{{company_name}}'}, {'{{service_type}}'}, {'{{sender_name}}'}
                   </p>
                 </div>
               </CardContent>
