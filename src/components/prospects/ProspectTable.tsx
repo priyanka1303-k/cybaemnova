@@ -66,6 +66,7 @@ import {
   ArrowUp,
   ArrowDown,
   Tag,
+  CheckCircle,
 } from 'lucide-react';
 import { 
   type Prospect, 
