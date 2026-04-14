@@ -189,6 +189,7 @@ const ProspectIntelligence: React.FC = () => {
             )}
             </div>
           </div>
+        </div>
 
         {/* Stats Row — Intelligence */}
         {activeTab === 'intelligence' && (
