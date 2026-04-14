@@ -246,11 +246,11 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
 
   const summaryCards = [
     { label: 'Total Prospects', value: total, icon: Users, variant: 'primary' as const, tab: 'all' },
-    { label: 'Qualified Leads', value: qualified, icon: CheckCircle, variant: 'success' as const, tab: 'interested' },
-    { label: 'Contacted', value: contacted, icon: PhoneCall, variant: 'default' as const, tab: 'call_attempted' },
-    { label: 'Follow-up Required', value: followup, icon: RefreshCw, variant: 'warning' as const, tab: 'follow_up' },
-    { label: 'Invalid / Rejected', value: invalid, icon: XCircle, variant: 'destructive' as const, tab: 'not_interested' },
-    { label: 'Converted', value: converted, icon: ArrowRightLeft, variant: 'success' as const, tab: 'converted_to_lead' },
+    { label: '✅ Qualified', value: qualified, icon: CheckCircle, variant: 'success' as const, tab: 'interested' },
+    { label: '📞 Contacted', value: contacted, icon: PhoneCall, variant: 'default' as const, tab: 'call_attempted' },
+    { label: '🔁 Follow-up', value: followup, icon: RefreshCw, variant: 'warning' as const, tab: 'follow_up' },
+    { label: '❌ Invalid / Rejected', value: invalid + notInterested, icon: XCircle, variant: 'destructive' as const, tab: 'not_interested' },
+    { label: '🔄 Converted', value: converted, icon: ArrowRightLeft, variant: 'success' as const, tab: 'converted_to_lead' },
   ];
 
   const variantStyles: Record<string, string> = {
