@@ -530,6 +530,12 @@ export function applyProspectFilters(prospects: Prospect[], filters: ProspectFil
       return false;
     }
 
+    // Pipeline Stage
+    if (filters.pipelineStage !== 'all') {
+      const stageStatuses = getStatusesForPipelineStage(filters.pipelineStage as PipelineStage);
+      if (!stageStatuses.includes(p.status)) return false;
+    }
+
     // Status
     if (filters.status !== 'all' && p.status !== filters.status) return false;
 
