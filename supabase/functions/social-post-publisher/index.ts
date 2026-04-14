@@ -176,7 +176,7 @@ Deno.serve(async (req) => {
           .update({
             status: publishResult.success ? "published" : "failed",
             published_at: publishResult.success ? new Date().toISOString() : null,
-            platform_post_id: publishResult.platform_post_id || null,
+            external_post_id: publishResult.platform_post_id || null,
             error_message: publishResult.error || null,
           })
           .eq("id", post_id);
