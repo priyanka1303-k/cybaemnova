@@ -61,6 +61,7 @@ const Leads: React.FC = () => {
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
   const [showAIView, setShowAIView] = useState(true);
   const [statusTabFilter, setStatusTabFilter] = useState<string>('all');
+  const [activeView, setActiveView] = useState<'list' | 'dashboard'>('list');
   const isAdminUser = ['admin', 'tenant_admin', 'founder', 'super_admin'].includes(role ?? '');
 
   const leadExportColumns: ColumnDef[] = useMemo(() => [
