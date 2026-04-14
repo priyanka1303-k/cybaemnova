@@ -289,9 +289,9 @@ body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;color:var(
 .card blockquote{border-left:3px solid var(--gold);padding:12px 18px;margin:12px 0;background:rgba(240,192,64,0.06);color:var(--text-secondary);font-style:italic;font-size:11px;border-radius:0 8px 8px 0;}
 
 /* ═══ TABLES ═══ */
-.card table{width:100%;border-collapse:collapse;margin:12px 0;font-size:11px;border-radius:8px;overflow:hidden;}
-.card table th{background:var(--navy);color:white;padding:10px 14px;text-align:left;font-weight:600;font-size:10px;letter-spacing:0.3px;}
-.card table td{padding:10px 14px;border-bottom:1px solid var(--border-light);text-align:left;word-wrap:break-word;}
+.card table{width:100%;border-collapse:collapse;margin:6px 0;font-size:10px;border-radius:6px;overflow:hidden;table-layout:fixed;}
+.card table th{background:var(--navy);color:white;padding:5px 8px;text-align:left;font-weight:600;font-size:9px;letter-spacing:0.3px;}
+.card table td{padding:4px 8px;border-bottom:1px solid var(--border-light);text-align:left;word-wrap:break-word;line-height:1.35;}
 .card table tr:nth-child(even){background:#f9fafb;}
 .card table tr{page-break-inside:avoid;break-inside:avoid;}
 
@@ -305,9 +305,9 @@ body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;color:var(
 .rich-content p{margin-bottom:10px;text-align:justify;}
 .rich-content ul,.rich-content ol{padding-left:18px;margin:10px 0;}
 .rich-content li{margin-bottom:6px;page-break-inside:avoid;break-inside:avoid;}
-.rich-content table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0;font-size:11px;border-radius:8px;overflow:hidden;}
-.rich-content table th{background:var(--navy);color:white;padding:10px 14px;text-align:left;word-wrap:break-word;font-weight:600;font-size:10px;}
-.rich-content table td{padding:10px 14px;border-bottom:1px solid var(--border-light);text-align:left;word-wrap:break-word;}
+.rich-content table{width:100%;border-collapse:collapse;table-layout:fixed;margin:6px 0;font-size:10px;border-radius:6px;overflow:hidden;}
+.rich-content table th{background:var(--navy);color:white;padding:5px 8px;text-align:left;word-wrap:break-word;font-weight:600;font-size:9px;}
+.rich-content table td{padding:4px 8px;border-bottom:1px solid var(--border-light);text-align:left;word-wrap:break-word;line-height:1.35;}
 .rich-content table tr:nth-child(even){background:#f9fafb;}
 .rich-content table thead{display:table-header-group;}
 .rich-content table tr{page-break-inside:avoid;break-inside:avoid;}
@@ -324,12 +324,12 @@ body{font-family:'Plus Jakarta Sans','Inter',-apple-system,sans-serif;color:var(
 .client-field-value{font-size:13px;font-weight:600;color:var(--text-primary);}
 
 /* ═══ LINE ITEMS TABLE ═══ */
-table.line-items{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:14px 0 6px;font-size:11px;border-radius:10px;overflow:hidden;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,0.03);}
-table.line-items th,table.line-items td{padding:11px 14px;word-wrap:break-word;overflow-wrap:break-word;vertical-align:top;}
+table.line-items{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:8px 0 4px;font-size:10px;border-radius:8px;overflow:hidden;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,0.03);}
+table.line-items th,table.line-items td{padding:6px 10px;word-wrap:break-word;overflow-wrap:break-word;vertical-align:top;line-height:1.35;}
 table.line-items thead{display:table-header-group;}
 table.line-items thead tr{background:linear-gradient(135deg,${primaryColor},${adjustBrightness(primaryColor, 20)});}
 table.line-items thead tr th{color:white;}
-table.line-items th{font-weight:600;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:0.8px;}
+table.line-items th{font-weight:600;text-align:left;font-size:8.5px;text-transform:uppercase;letter-spacing:0.8px;}
 table.line-items th.col-sr{width:5%;}
 table.line-items th.col-item{width:32%;}
 table.line-items th.col-qty{width:8%;text-align:center;}
@@ -342,8 +342,8 @@ table.line-items td.col-total{font-weight:700;color:var(--text-primary);}
 table.line-items td.col-item{font-weight:600;color:var(--text-primary);}
 table.line-items tr.item-row{border-bottom:none;page-break-inside:avoid;break-inside:avoid;}
 table.line-items tr.desc-row{border-bottom:1px solid var(--border-light);page-break-inside:avoid;break-inside:avoid;}
-table.line-items tr.desc-row td{padding-top:0;padding-bottom:10px;}
-table.line-items td.item-desc{color:var(--text-secondary);font-size:10px;background:var(--bg-card);border-radius:4px;padding:5px 12px;white-space:pre-wrap;line-height:1.5;}
+table.line-items tr.desc-row td{padding-top:0;padding-bottom:6px;}
+table.line-items td.item-desc{color:var(--text-secondary);font-size:9px;background:var(--bg-card);border-radius:4px;padding:3px 10px;white-space:pre-wrap;line-height:1.4;}
 table.line-items tbody tr.item-row:nth-child(4n+1){background:white;}
 table.line-items tbody tr.item-row:nth-child(4n+3){background:#fafbfc;}
 
@@ -731,7 +731,7 @@ const renderInFrame = (html: string, width = 680): Promise<HTMLIFrameElement> =>
 };
 
 /* ── Capture an element as a canvas ── */
-const captureElement = async (el: HTMLElement, width: number, scale = 1.5): Promise<HTMLCanvasElement> => {
+const captureElement = async (el: HTMLElement, width: number, scale = 2.5): Promise<HTMLCanvasElement> => {
   return html2canvas(el, {
     scale,
     useCORS: true,
@@ -739,6 +739,8 @@ const captureElement = async (el: HTMLElement, width: number, scale = 1.5): Prom
     width,
     windowWidth: width,
     logging: false,
+    imageTimeout: 15000,
+    allowTaint: false,
   });
 };
 
@@ -764,7 +766,7 @@ const addWatermark = (pdf: jsPDF, text: string) => {
 
 /* ─── Multi-page PDF engine with repeating header/footer ─── */
 const generatePdfFromSections = async (config: ProposalPdfConfig, download: boolean): Promise<void> => {
-  const scale = 1.5; // Reduced from 2x for lighter file size
+  const scale = 2.5; // Higher scale for crisp text and images
   const sectionWidth = 680;
   const coverWidth = 794;
 
@@ -922,11 +924,11 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
         const ctx = sliceCanvas.getContext('2d')!;
         ctx.drawImage(srcCanvas, 0, srcYPx, srcCanvas.width, srcHPx, 0, 0, srcCanvas.width, srcHPx);
 
-        const imgData = sliceCanvas.toDataURL('image/jpeg', 0.7);
-        pdf.addImage(imgData, 'JPEG', MARGIN_LR, item.yMM, CONTENT_W, item.hMM);
+        const imgData = sliceCanvas.toDataURL('image/png');
+        pdf.addImage(imgData, 'PNG', MARGIN_LR, item.yMM, CONTENT_W, item.hMM);
       } else {
-        const imgData = item.canvas.toDataURL('image/jpeg', 0.7);
-        pdf.addImage(imgData, 'JPEG', MARGIN_LR, item.yMM, CONTENT_W, item.hMM);
+        const imgData = item.canvas.toDataURL('image/png');
+        pdf.addImage(imgData, 'PNG', MARGIN_LR, item.yMM, CONTENT_W, item.hMM);
       }
     }
 
