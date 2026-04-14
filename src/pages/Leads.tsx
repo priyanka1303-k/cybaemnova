@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, lazy, Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { DataImportExportMenu, type ColumnDef } from '@/components/common/DataImportExportMenu';
@@ -22,7 +22,7 @@ import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatPhone, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS, CLIENT_CATEGORY_LABELS } from '@/types/crm';
-import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2, Brain, Sparkles, UserPlus, Clock } from 'lucide-react';
+import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2, Brain, UserPlus, BarChart3, List } from 'lucide-react';
 import { LeadAgingBadge } from '@/components/leads/LeadAgingBadge';
 import { StatusFilterBar } from '@/components/common/StatusFilterBar';
 import AddLeadDialog from '@/components/leads/AddLeadDialog';
@@ -34,6 +34,8 @@ import { useBulkDelete } from '@/hooks/useBulkDelete';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+
+const LeadsDashboard = lazy(() => import('@/components/leads/LeadsDashboard'));
 
 const Leads: React.FC = () => {
   const { leads, isLoading, updateLead } = useLeads();
@@ -57,6 +59,7 @@ const Leads: React.FC = () => {
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
   const [showAIView, setShowAIView] = useState(true);
   const [statusTabFilter, setStatusTabFilter] = useState<string>('all');
+  const [activeView, setActiveView] = useState<'list' | 'dashboard'>('list');
   const isAdminUser = ['admin', 'tenant_admin', 'founder', 'super_admin'].includes(role ?? '');
 
   const leadExportColumns: ColumnDef[] = useMemo(() => [
@@ -420,25 +423,36 @@ const Leads: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant={showAIView ? "default" : "outline"}
-                  size="sm"
-                  className="h-8 text-xs"
-                  onClick={() => setShowAIView(!showAIView)}
-                >
-                  <Brain className="w-3.5 h-3.5 mr-1" />
-                  AI View
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Toggle AI Score & Intent columns</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <div className="flex items-center border rounded-md overflow-hidden">
+            <Button variant={activeView === 'list' ? 'default' : 'ghost'} size="sm" onClick={() => setActiveView('list')} className="rounded-none h-8 px-3 text-xs">
+              <List className="h-3.5 w-3.5 mr-1" /> List
+            </Button>
+            <Button variant={activeView === 'dashboard' ? 'default' : 'ghost'} size="sm" onClick={() => setActiveView('dashboard')} className="rounded-none h-8 px-3 text-xs">
+              <BarChart3 className="h-3.5 w-3.5 mr-1" /> Dashboard
+            </Button>
+          </div>
+          {activeView === 'list' && (
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant={showAIView ? "default" : "outline"} size="sm" className="h-8 text-xs" onClick={() => setShowAIView(!showAIView)}>
+                    <Brain className="w-3.5 h-3.5 mr-1" /> AI View
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Toggle AI Score & Intent columns</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )}
           {!isPartner && <AddLeadDialog />}
         </div>
       </div>
+
+      {activeView === 'dashboard' ? (
+        <Suspense fallback={<div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
+          <LeadsDashboard onFilterClick={(tab) => { setActiveView('list'); setStatusTabFilter(tab); }} />
+        </Suspense>
+      ) : (
+      <>
 
       {/* Status Tab Filter Bar */}
       <div className="mb-2">
@@ -774,6 +788,8 @@ const Leads: React.FC = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      </>
+      )}
     </MainLayout>
   );
 };

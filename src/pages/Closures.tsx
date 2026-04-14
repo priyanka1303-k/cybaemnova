@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, lazy, Suspense } from 'react';
 import DealPipelineKanban from '@/components/deals/DealPipelineKanban';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -21,7 +21,8 @@ import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatCurrency, formatPhone } from '@/lib/formatters';
 import { PAYMENT_STATUS_LABELS } from '@/types/crm';
-import { Loader2, Pencil, CreditCard, Mail, FileText, Eye, ArrowRightCircle, Trash2, LayoutGrid, List } from 'lucide-react';
+import { Loader2, Pencil, CreditCard, Mail, FileText, Eye, ArrowRightCircle, Trash2, LayoutGrid, List, BarChart3 } from 'lucide-react';
+const DealsDashboard = lazy(() => import('@/components/closures/DealsDashboard'));
 import AddClosureDialog from '@/components/closures/AddClosureDialog';
 import EditClosureDialog from '@/components/closures/EditClosureDialog';
 import AssignDeliveryDialog from '@/components/closures/AssignDeliveryDialog';
@@ -46,7 +47,7 @@ const Closures: React.FC = () => {
   const [deletingClosure, setDeletingClosure] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<'table' | 'pipeline'>('table');
+  const [viewMode, setViewMode] = useState<'table' | 'pipeline' | 'dashboard'>('table');
   const isAdminUser = ['admin', 'tenant_admin', 'founder', 'super_admin'].includes(role ?? '');
 
   const isDeliveryRole = role === 'delivery';
@@ -203,21 +204,14 @@ const Closures: React.FC = () => {
         </div>
         <div className="flex items-center gap-2">
           <div className="flex items-center border rounded-md overflow-hidden">
-            <Button
-              variant={viewMode === 'table' ? 'default' : 'ghost'}
-              size="sm"
-              onClick={() => setViewMode('table')}
-              className="rounded-none h-8 px-3"
-            >
+            <Button variant={viewMode === 'table' ? 'default' : 'ghost'} size="sm" onClick={() => setViewMode('table')} className="rounded-none h-8 px-3">
               <List className="h-4 w-4 mr-1" /> Table
             </Button>
-            <Button
-              variant={viewMode === 'pipeline' ? 'default' : 'ghost'}
-              size="sm"
-              onClick={() => setViewMode('pipeline')}
-              className="rounded-none h-8 px-3"
-            >
+            <Button variant={viewMode === 'pipeline' ? 'default' : 'ghost'} size="sm" onClick={() => setViewMode('pipeline')} className="rounded-none h-8 px-3">
               <LayoutGrid className="h-4 w-4 mr-1" /> Pipeline
+            </Button>
+            <Button variant={viewMode === 'dashboard' ? 'default' : 'ghost'} size="sm" onClick={() => setViewMode('dashboard')} className="rounded-none h-8 px-3">
+              <BarChart3 className="h-4 w-4 mr-1" /> Dashboard
             </Button>
           </div>
           {!isDeliveryRole && <AddClosureDialog />}
