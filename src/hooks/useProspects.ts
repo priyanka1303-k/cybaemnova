@@ -488,6 +488,17 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
         data.created_by_user_id,
         data.assigned_sales_executive_id,
       );
+
+      // Trigger prospect automation (async, non-blocking)
+      supabase.functions.invoke('prospect-automation', {
+        body: { prospect_id: data.id },
+      }).then((result) => {
+        if (result.data?.auto_assigned || result.data?.email_sent) {
+          queryClient.invalidateQueries({ queryKey: ['prospects'] });
+        }
+      }).catch((err) => {
+        console.error('Prospect automation failed (non-blocking):', err);
+      });
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to add prospect', description: error.message, variant: 'destructive' });
