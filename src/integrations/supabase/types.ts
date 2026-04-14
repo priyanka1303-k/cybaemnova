@@ -20810,6 +20810,45 @@ export type Database = {
           },
         ]
       }
+      prospect_automation_settings: {
+        Row: {
+          auto_assign_enabled: boolean | null
+          auto_email_enabled: boolean | null
+          created_at: string | null
+          default_assignee_id: string | null
+          email_body: string | null
+          email_subject: string | null
+          id: string
+          is_enabled: boolean | null
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          auto_assign_enabled?: boolean | null
+          auto_email_enabled?: boolean | null
+          created_at?: string | null
+          default_assignee_id?: string | null
+          email_body?: string | null
+          email_subject?: string | null
+          id?: string
+          is_enabled?: boolean | null
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          auto_assign_enabled?: boolean | null
+          auto_email_enabled?: boolean | null
+          created_at?: string | null
+          default_assignee_id?: string | null
+          email_body?: string | null
+          email_subject?: string | null
+          id?: string
+          is_enabled?: boolean | null
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       prospect_call_history: {
         Row: {
           call_date: string
@@ -21237,6 +21276,8 @@ export type Database = {
           id: string
           industry_id: string | null
           intent_signal: string | null
+          intro_email_sent: boolean | null
+          intro_email_sent_at: string | null
           is_converted: boolean | null
           is_locked: boolean
           last_call_date: string | null
@@ -21273,6 +21314,8 @@ export type Database = {
           id?: string
           industry_id?: string | null
           intent_signal?: string | null
+          intro_email_sent?: boolean | null
+          intro_email_sent_at?: string | null
           is_converted?: boolean | null
           is_locked?: boolean
           last_call_date?: string | null
@@ -21309,6 +21352,8 @@ export type Database = {
           id?: string
           industry_id?: string | null
           intent_signal?: string | null
+          intro_email_sent?: boolean | null
+          intro_email_sent_at?: string | null
           is_converted?: boolean | null
           is_locked?: boolean
           last_call_date?: string | null

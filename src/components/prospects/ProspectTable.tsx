@@ -66,6 +66,7 @@ import {
   ArrowUp,
   ArrowDown,
   Tag,
+  CheckCircle,
 } from 'lucide-react';
 import { 
   type Prospect, 
@@ -373,6 +374,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                     <span className="flex items-center">Updated <SortIcon field="updated_at" /></span>
                   </TableHead>
                   <TableHead className="whitespace-nowrap">Tags</TableHead>
+                  <TableHead className="whitespace-nowrap text-center">Email</TableHead>
                   <TableHead className="text-right whitespace-nowrap">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -491,6 +493,20 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                       </TableCell>
                       <TableCell>
                         <ProspectTagList tags={prospect.tags} max={3} />
+                      </TableCell>
+                      <TableCell className="text-center">
+                        {prospect.intro_email_sent ? (
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <CheckCircle className="w-4 h-4 text-success mx-auto" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              Sent {prospect.intro_email_sent_at ? format(new Date(prospect.intro_email_sent_at), 'MMM d, yyyy') : ''}
+                            </TooltipContent>
+                          </Tooltip>
+                        ) : (
+                          <span className="text-muted-foreground text-xs">—</span>
+                        )}
                       </TableCell>
                       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1">
