@@ -2,12 +2,12 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+    return new Response('ok', { headers: corsHeaders });
   }
 
   try {
@@ -23,7 +23,6 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabaseAnon = Deno.env.get('SUPABASE_ANON_KEY')!;
 
-    // Use service role for automation operations
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Verify user
@@ -54,6 +53,7 @@ serve(async (req) => {
       .single();
 
     if (prospectErr || !prospect) {
+      console.error('Prospect fetch error:', prospectErr?.message);
       return new Response(JSON.stringify({ error: 'Prospect not found' }), {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -63,13 +63,14 @@ serve(async (req) => {
     const tenantId = prospect.tenant_id;
 
     // Get automation settings
-    const { data: settings } = await supabase
+    const { data: settings, error: settingsErr } = await supabase
       .from('prospect_automation_settings')
       .select('*')
       .eq('tenant_id', tenantId)
       .single();
 
-    if (!settings || !settings.is_enabled) {
+    if (settingsErr || !settings || !settings.is_enabled) {
+      console.log('Automation disabled or no settings found for tenant:', tenantId);
       return new Response(JSON.stringify({ message: 'Automation disabled', skipped: true }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -77,22 +78,29 @@ serve(async (req) => {
 
     const results: Record<string, any> = { auto_assigned: false, email_sent: false };
 
-    // Auto-assign prospect
+    // ── Auto-assign prospect ──
     if (settings.auto_assign_enabled && settings.default_assignee_id && !prospect.assigned_sales_executive_id) {
-      const { error: assignErr } = await supabase
-        .from('prospects')
-        .update({ assigned_sales_executive_id: settings.default_assignee_id })
-        .eq('id', prospect_id);
+      try {
+        const { error: assignErr } = await supabase
+          .from('prospects')
+          .update({ assigned_sales_executive_id: settings.default_assignee_id })
+          .eq('id', prospect_id);
 
-      if (!assignErr) {
-        results.auto_assigned = true;
-        results.assigned_to = settings.default_assignee_id;
-      } else {
-        console.error('Auto-assign failed:', assignErr.message);
+        if (!assignErr) {
+          results.auto_assigned = true;
+          results.assigned_to = settings.default_assignee_id;
+          console.log('Auto-assigned prospect', prospect_id, 'to', settings.default_assignee_id);
+        } else {
+          console.error('Auto-assign failed:', assignErr.message);
+          results.assign_error = assignErr.message;
+        }
+      } catch (assignCatch) {
+        console.error('Auto-assign exception:', assignCatch);
+        results.assign_error = assignCatch instanceof Error ? assignCatch.message : 'Unknown assign error';
       }
     }
 
-    // Send introduction email
+    // ── Send introduction email ──
     if (settings.auto_email_enabled && prospect.email && !prospect.intro_email_sent) {
       try {
         // Get company name from org settings
@@ -105,32 +113,60 @@ serve(async (req) => {
 
         const companyName = orgSetting?.setting_value || 'Our Company';
 
-        // Replace template variables
+        // Get user profile for sender info
+        const { data: senderProfile } = await supabase
+          .from('profiles')
+          .select('full_name, email')
+          .eq('id', userData.user.id)
+          .single();
+
+        // Build template variables matching Email & Notifications format
         const templateVars: Record<string, string> = {
           '{{name}}': prospect.contact_person || prospect.business_name || 'there',
           '{{contact_name}}': prospect.contact_person || prospect.business_name || 'Sir/Madam',
           '{{company}}': prospect.business_name || '',
           '{{company_name}}': companyName,
           '{{service_type}}': prospect.service_category || '',
-          '{{sender_name}}': companyName,
+          '{{sender_name}}': senderProfile?.full_name || companyName,
+          '{{user_name}}': senderProfile?.full_name || companyName,
+          '{{user_email}}': senderProfile?.email || userData.user.email || '',
+          '{{designation}}': 'Sales Executive',
+          '{{email}}': prospect.email || '',
         };
 
-        let subject = settings.email_subject || 'Introduction';
+        let subject = settings.email_subject || 'Introduction – ' + companyName;
         let body = settings.email_body || '';
 
+        // Replace all template variables
         for (const [key, value] of Object.entries(templateVars)) {
-          subject = subject.replace(new RegExp(key.replace(/[{}]/g, '\\$&'), 'g'), value);
-          body = body.replace(new RegExp(key.replace(/[{}]/g, '\\$&'), 'g'), value);
+          const escapedKey = key.replace(/[{}]/g, '\\$&');
+          subject = subject.replace(new RegExp(escapedKey, 'g'), value);
+          body = body.replace(new RegExp(escapedKey, 'g'), value);
         }
 
-        // Convert plain text body to HTML
-        const htmlBody = `
-          <div style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #333;">
-            ${body.split('\n').map((line: string) => line.trim() ? `<p style="margin: 0 0 10px;">${line}</p>` : '<br/>').join('')}
-          </div>
-        `;
+        // Detect if body is already HTML or plain text
+        const isHtml = /<[a-z][\s\S]*>/i.test(body);
+        let htmlBody: string;
 
-        // Call the existing send-email edge function internally
+        if (isHtml) {
+          // Body is already HTML from email template - wrap in container for consistent styling
+          htmlBody = `
+            <div style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #333;">
+              ${body}
+            </div>
+          `;
+        } else {
+          // Plain text - convert to HTML paragraphs
+          htmlBody = `
+            <div style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #333;">
+              ${body.split('\n').map((line: string) => line.trim() ? `<p style="margin: 0 0 10px;">${line}</p>` : '<br/>').join('')}
+            </div>
+          `;
+        }
+
+        console.log('Sending email to:', prospect.email, 'Subject:', subject);
+
+        // Call the existing send-email edge function
         const emailResponse = await fetch(`${supabaseUrl}/functions/v1/send-email`, {
           method: 'POST',
           headers: {
@@ -144,24 +180,31 @@ serve(async (req) => {
             prospect_id: prospect_id,
             email_type: 'prospect_introduction',
             module_source: 'prospect_automation',
+            sender_name: senderProfile?.full_name || companyName,
           }),
         });
 
+        const emailResponseText = await emailResponse.text();
+
         if (emailResponse.ok) {
           // Mark email as sent
-          await supabase
-            .from('prospects')
-            .update({
-              intro_email_sent: true,
-              intro_email_sent_at: new Date().toISOString(),
-            })
-            .eq('id', prospect_id);
+          try {
+            await supabase
+              .from('prospects')
+              .update({
+                intro_email_sent: true,
+                intro_email_sent_at: new Date().toISOString(),
+              })
+              .eq('id', prospect_id);
+          } catch (updateErr) {
+            console.error('Failed to update intro_email_sent flag:', updateErr);
+          }
 
           results.email_sent = true;
+          console.log('Email sent successfully to', prospect.email);
         } else {
-          const errBody = await emailResponse.text();
-          console.error('Email send failed:', errBody);
-          results.email_error = 'Failed to send email';
+          console.error('Email send failed:', emailResponse.status, emailResponseText);
+          results.email_error = `Failed to send email: ${emailResponse.status}`;
         }
       } catch (emailErr) {
         console.error('Email automation error:', emailErr);
@@ -169,7 +212,7 @@ serve(async (req) => {
       }
     }
 
-    // Log activity
+    // Log activity (non-blocking, wrapped in try-catch)
     try {
       await supabase.from('activity_logs').insert({
         action_type: 'prospect_automation_triggered',
@@ -180,7 +223,7 @@ serve(async (req) => {
         new_data: results,
       });
     } catch (logErr) {
-      console.error('Activity log failed:', logErr);
+      console.error('Activity log failed (non-blocking):', logErr);
     }
 
     return new Response(JSON.stringify({ success: true, ...results }), {
@@ -194,7 +237,3 @@ serve(async (req) => {
     );
   }
 });
-
-function serve(handler: (req: Request) => Promise<Response>) {
-  Deno.serve(handler);
-}
