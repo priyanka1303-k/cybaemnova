@@ -22,7 +22,7 @@ import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatPhone, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS, CLIENT_CATEGORY_LABELS } from '@/types/crm';
-import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2, Brain, UserPlus } from 'lucide-react';
+import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2, Brain, UserPlus, BarChart3, List } from 'lucide-react';
 import { LeadAgingBadge } from '@/components/leads/LeadAgingBadge';
 import { StatusFilterBar } from '@/components/common/StatusFilterBar';
 import AddLeadDialog from '@/components/leads/AddLeadDialog';
@@ -34,8 +34,6 @@ import { useBulkDelete } from '@/hooks/useBulkDelete';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BarChart3 } from 'lucide-react';
 
 const LeadsDashboard = lazy(() => import('@/components/leads/LeadsDashboard'));
 
