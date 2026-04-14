@@ -45,7 +45,7 @@ const ProspectIntelligence: React.FC = () => {
   const isLeadGenerator = role === 'lead_partner';
 
   // ── Intelligence Engine state
-  const [activeTab, setActiveTab] = useState('calling');
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [filters, setFilters] = useState<IntelligenceFilters>({});
   const [showFilters, setShowFilters] = useState(false);
   const { stats, isLoading: intelligenceLoading } = useIntelligenceProspects(filters);
