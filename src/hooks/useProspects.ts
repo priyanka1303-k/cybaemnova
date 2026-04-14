@@ -97,6 +97,8 @@ export interface Prospect {
   created_by_user_id: string | null;
   tags: string[] | null;
   is_converted: boolean;
+  intro_email_sent: boolean;
+  intro_email_sent_at: string | null;
   call_list?: CallList;
   assigned_user?: { full_name: string };
   industry?: { name: string };
