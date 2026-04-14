@@ -779,8 +779,8 @@ const generatePdfFromSections = async (config: ProposalPdfConfig, download: bool
   if (coverEl) {
     const { coverBg: CB } = resolveColors(config);
     const bgColor = isWhiteBg(CB) ? '#ffffff' : CB;
-    const coverCanvas = await html2canvas(coverEl, { scale, useCORS: true, backgroundColor: bgColor, width: coverWidth, height: 1123, logging: false });
-    pdf.addImage(coverCanvas.toDataURL('image/jpeg', 0.72), 'JPEG', 0, 0, A4_W, A4_H);
+    const coverCanvas = await html2canvas(coverEl, { scale: 2.5, useCORS: true, backgroundColor: bgColor, width: coverWidth, height: 1123, logging: false, imageTimeout: 15000 });
+    pdf.addImage(coverCanvas.toDataURL('image/png'), 'PNG', 0, 0, A4_W, A4_H);
   }
   document.body.removeChild(coverFrame);
 
