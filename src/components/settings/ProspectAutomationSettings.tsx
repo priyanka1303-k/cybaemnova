@@ -24,6 +24,21 @@ const ProspectAutomationSettings: React.FC = () => {
   const [autoEmailEnabled, setAutoEmailEnabled] = useState(true);
   const [emailSubject, setEmailSubject] = useState('');
   const [emailBody, setEmailBody] = useState('');
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('custom');
+
+  const { data: emailTemplates = [] } = useQuery({
+    queryKey: ['email_templates_for_automation'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('message_templates')
+        .select('id, template_name, email_subject, email_body')
+        .eq('is_email_template', true)
+        .eq('is_active', true)
+        .order('template_name');
+      if (error) throw error;
+      return data || [];
+    },
+  });
 
   useEffect(() => {
     if (settings) {
@@ -35,6 +50,16 @@ const ProspectAutomationSettings: React.FC = () => {
       setEmailBody(settings.email_body || '');
     }
   }, [settings]);
+
+  const handleTemplateSelect = (templateId: string) => {
+    setSelectedTemplateId(templateId);
+    if (templateId === 'custom') return;
+    const template = emailTemplates.find((t) => t.id === templateId);
+    if (template) {
+      if (template.email_subject) setEmailSubject(template.email_subject);
+      if (template.email_body) setEmailBody(template.email_body);
+    }
+  };
 
   const handleSave = () => {
     upsertSettings({
@@ -88,7 +113,7 @@ const ProspectAutomationSettings: React.FC = () => {
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <UserPlus className="h-4 w-4 text-blue-500" />
+                  <UserPlus className="h-4 w-4 text-primary" />
                   <CardTitle className="text-base">Auto-Assignment</CardTitle>
                 </div>
                 <Switch checked={autoAssignEnabled} onCheckedChange={setAutoAssignEnabled} />
@@ -121,7 +146,7 @@ const ProspectAutomationSettings: React.FC = () => {
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Mail className="h-4 w-4 text-green-500" />
+                  <Mail className="h-4 w-4 text-primary" />
                   <CardTitle className="text-base">Auto Introduction Email</CardTitle>
                 </div>
                 <Switch checked={autoEmailEnabled} onCheckedChange={setAutoEmailEnabled} />
@@ -130,6 +155,30 @@ const ProspectAutomationSettings: React.FC = () => {
             </CardHeader>
             {autoEmailEnabled && (
               <CardContent className="pt-0 space-y-4">
+                {/* Template Selector */}
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-muted-foreground" />
+                    Load from Email Template
+                  </Label>
+                  <Select value={selectedTemplateId} onValueChange={handleTemplateSelect}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a template or write custom" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="custom">✏️ Write Custom</SelectItem>
+                      {emailTemplates.map((t) => (
+                        <SelectItem key={t.id} value={t.id}>
+                          {t.template_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Select a template from Email &amp; Notifications to auto-fill subject and body, or write your own.
+                  </p>
+                </div>
+
                 <div className="space-y-2">
                   <Label>Email Subject</Label>
                   <Input
