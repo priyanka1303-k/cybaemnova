@@ -385,6 +385,8 @@ const ProspectList: React.FC = () => {
             </div>
           </div>
         )}
+        </>
+        )}
       </div>
 
       {/* Dialogs */}
