@@ -17637,6 +17637,7 @@ export type Database = {
           id: string
           is_active: boolean | null
           is_email_template: boolean | null
+          layout_style: string | null
           message_content: string
           template_name: string
           template_type: Database["public"]["Enums"]["template_type"]
@@ -17650,6 +17651,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_email_template?: boolean | null
+          layout_style?: string | null
           message_content: string
           template_name: string
           template_type: Database["public"]["Enums"]["template_type"]
@@ -17663,6 +17665,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_email_template?: boolean | null
+          layout_style?: string | null
           message_content?: string
           template_name?: string
           template_type?: Database["public"]["Enums"]["template_type"]
