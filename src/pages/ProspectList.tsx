@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import LinkedInPostAnalyzer from '@/components/prospects/LinkedInPostAnalyzer';
 import { PROSPECT_PRESET_TAGS, TAG_CATEGORIES } from '@/components/prospects/ProspectTagSystem';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -26,6 +27,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Loader2,
+  Linkedin,
 } from 'lucide-react';
 import { StatusFilterBar } from '@/components/common/StatusFilterBar';
 import { SERVICE_CATEGORY_OPTIONS, type ProspectDataScope } from '@/hooks/useProspects';
@@ -41,6 +43,7 @@ const ProspectList: React.FC = () => {
   const [dataScope, setDataScope] = useState<ProspectDataScope>('all');
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [viewMode, setViewMode] = useState<'prospects' | 'linkedin'>('prospects');
 
   const {
     prospects,
@@ -113,7 +116,16 @@ const ProspectList: React.FC = () => {
                 </TabsList>
               </Tabs>
             )}
-            {(isAdmin || isLeadGenerator) && (
+            <Button
+              variant={viewMode === 'linkedin' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setViewMode(viewMode === 'linkedin' ? 'prospects' : 'linkedin')}
+              className="gap-1.5"
+            >
+              <Linkedin className="w-4 h-4" />
+              {viewMode === 'linkedin' ? 'Prospect List' : 'LinkedIn Intel'}
+            </Button>
+            {viewMode === 'prospects' && (isAdmin || isLeadGenerator) && (
               <>
                 {isAdmin && (
                   <Button variant="outline" onClick={() => setShowImport(true)}>
@@ -130,6 +142,10 @@ const ProspectList: React.FC = () => {
           </div>
         </div>
 
+        {viewMode === 'linkedin' ? (
+          <LinkedInPostAnalyzer />
+        ) : (
+        <>
         {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Card>
@@ -368,6 +384,8 @@ const ProspectList: React.FC = () => {
               {isLoading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
             </div>
           </div>
+        )}
+        </>
         )}
       </div>
 

@@ -15,9 +15,65 @@
     } else if (request.action === 'extractLinkedInPeople') {
       const people = extractLinkedInPeople();
       sendResponse({ people });
+    } else if (request.action === 'extractLinkedInPost') {
+      const post = extractLinkedInPost();
+      sendResponse({ post });
     }
     return true;
   });
+
+  // Extract LinkedIn post data from feed or post page
+  function extractLinkedInPost() {
+    const url = window.location.href;
+    const result = { post_content: '', author_name: '', author_headline: '', post_url: url };
+
+    // Single post page (linkedin.com/feed/update/ or linkedin.com/posts/)
+    if (url.includes('/feed/update/') || url.includes('/posts/')) {
+      const postContainer = document.querySelector('.feed-shared-update-v2') ||
+                            document.querySelector('[data-urn]') ||
+                            document.querySelector('.scaffold-finite-scroll__content');
+
+      if (postContainer) {
+        result.post_content = (postContainer.querySelector('.feed-shared-update-v2__description') ||
+                               postContainer.querySelector('.feed-shared-text') ||
+                               postContainer.querySelector('[data-ad-preview="message"]') ||
+                               postContainer.querySelector('.break-words'))?.innerText?.trim() || '';
+
+        result.author_name = (postContainer.querySelector('.feed-shared-actor__name') ||
+                              postContainer.querySelector('.update-components-actor__name') ||
+                              postContainer.querySelector('[data-ad-preview="author-name"]'))?.innerText?.trim() || '';
+
+        result.author_headline = (postContainer.querySelector('.feed-shared-actor__description') ||
+                                  postContainer.querySelector('.update-components-actor__description'))?.innerText?.trim() || '';
+      }
+    }
+
+    // If selectors failed, try broader selectors
+    if (!result.post_content) {
+      const allPosts = document.querySelectorAll('.feed-shared-update-v2, .occludable-update');
+      if (allPosts.length > 0) {
+        const firstPost = allPosts[0];
+        result.post_content = (firstPost.querySelector('.break-words') ||
+                               firstPost.querySelector('[dir="ltr"]'))?.innerText?.trim() || '';
+        result.author_name = (firstPost.querySelector('.update-components-actor__name span[aria-hidden="true"]') ||
+                              firstPost.querySelector('.feed-shared-actor__name'))?.innerText?.trim() || '';
+        result.author_headline = (firstPost.querySelector('.update-components-actor__description span[aria-hidden="true"]') ||
+                                  firstPost.querySelector('.feed-shared-actor__description'))?.innerText?.trim() || '';
+      }
+    }
+
+    // Fallback: get from page title / meta
+    if (!result.author_name) {
+      const metaTitle = document.querySelector('meta[property="og:title"]')?.getAttribute('content');
+      if (metaTitle) result.author_name = metaTitle.split(' on LinkedIn')[0] || metaTitle;
+    }
+    if (!result.post_content) {
+      const metaDesc = document.querySelector('meta[property="og:description"]')?.getAttribute('content');
+      if (metaDesc) result.post_content = metaDesc;
+    }
+
+    return result;
+  }
 
   // Add floating capture button
   function addFloatingButton() {
