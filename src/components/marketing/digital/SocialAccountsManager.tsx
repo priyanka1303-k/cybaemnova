@@ -64,7 +64,7 @@ const STATUS_MAP: Record<string, {
 const SocialAccountsManager: React.FC = () => {
   const {
     accounts, isLoading, addAccount, updateAccount,
-    softDeleteAccount, testConnection, reconnectAccount, reconnectRequired,
+    softDeleteAccount, testConnection, reconnectAccount, initiateOAuth, reconnectRequired,
   } = useSocialAccounts();
 
   // Dialogs
@@ -144,6 +144,16 @@ const SocialAccountsManager: React.FC = () => {
       setReconnectToken('');
     } catch (err: any) {
       toast.error(err.message || 'Reconnect failed');
+    }
+  };
+
+  const handleOAuthReconnect = async (account: any) => {
+    try {
+      toast.info(`Opening ${account.platform} login...`);
+      await initiateOAuth(account.id, account.platform);
+      toast.success('Account reconnected via OAuth!');
+    } catch (err: any) {
+      toast.error(err.message || 'OAuth reconnect failed');
     }
   };
 
