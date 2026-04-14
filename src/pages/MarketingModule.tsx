@@ -2,7 +2,7 @@ import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Megaphone, BarChart3, FolderKanban, CheckSquare, Clock, Users, PieChart, Zap, Workflow, Globe, Sparkles, Calendar, TrendingUp } from 'lucide-react';
+import { Megaphone, BarChart3, FolderKanban, CheckSquare, Clock, Users, PieChart, Zap, Workflow, Globe, Sparkles, Calendar, TrendingUp, Send, FileText, Share2, LayoutDashboard } from 'lucide-react';
 import CampaignList from '@/components/marketing/CampaignList';
 
 const MarketingDashboardContent = React.lazy(() => import('@/components/marketing/MarketingDashboardContent'));
@@ -17,6 +17,10 @@ const MarketingReports = React.lazy(() => import('@/components/marketing/Marketi
 const ContentCreator = React.lazy(() => import('@/components/marketing/digital/ContentCreator'));
 const ContentCalendar = React.lazy(() => import('@/components/marketing/digital/ContentCalendar'));
 const TrendAnalyzer = React.lazy(() => import('@/components/marketing/digital/TrendAnalyzer'));
+const PostPublisher = React.lazy(() => import('@/components/marketing/digital/PostPublisher'));
+const SocialAccountsManager = React.lazy(() => import('@/components/marketing/digital/SocialAccountsManager'));
+const LeadFormBuilder = React.lazy(() => import('@/components/marketing/digital/LeadFormBuilder'));
+const CampaignDashboard = React.lazy(() => import('@/components/marketing/digital/CampaignDashboard'));
 
 const Loading = () => <div className="py-8 text-center text-muted-foreground">Loading...</div>;
 
@@ -34,6 +38,10 @@ const tabFromPath: Record<string, string> = {
   '/marketing/content-creator': 'content-creator',
   '/marketing/content-calendar': 'content-calendar',
   '/marketing/trends': 'trends',
+  '/marketing/post-publisher': 'post-publisher',
+  '/marketing/social-accounts': 'social-accounts',
+  '/marketing/lead-forms': 'lead-forms',
+  '/marketing/dm-dashboard': 'dm-dashboard',
 };
 
 const pathFromTab: Record<string, string> = Object.fromEntries(
@@ -76,6 +84,18 @@ const MarketingModule: React.FC = () => {
             </TabsTrigger>
             <TabsTrigger value="trends" className="gap-1.5">
               <TrendingUp className="w-4 h-4" /> Trends & SEO
+            </TabsTrigger>
+            <TabsTrigger value="post-publisher" className="gap-1.5">
+              <Send className="w-4 h-4" /> Post & Publish
+            </TabsTrigger>
+            <TabsTrigger value="social-accounts" className="gap-1.5">
+              <Share2 className="w-4 h-4" /> Social Accounts
+            </TabsTrigger>
+            <TabsTrigger value="lead-forms" className="gap-1.5">
+              <FileText className="w-4 h-4" /> Lead Forms
+            </TabsTrigger>
+            <TabsTrigger value="dm-dashboard" className="gap-1.5">
+              <LayoutDashboard className="w-4 h-4" /> DM Dashboard
             </TabsTrigger>
             <TabsTrigger value="campaigns" className="gap-1.5">
               <FolderKanban className="w-4 h-4" /> Campaigns
@@ -144,6 +164,18 @@ const MarketingModule: React.FC = () => {
           </TabsContent>
           <TabsContent value="reports">
             <React.Suspense fallback={<Loading />}><MarketingReports /></React.Suspense>
+          </TabsContent>
+          <TabsContent value="post-publisher">
+            <React.Suspense fallback={<Loading />}><PostPublisher /></React.Suspense>
+          </TabsContent>
+          <TabsContent value="social-accounts">
+            <React.Suspense fallback={<Loading />}><SocialAccountsManager /></React.Suspense>
+          </TabsContent>
+          <TabsContent value="lead-forms">
+            <React.Suspense fallback={<Loading />}><LeadFormBuilder /></React.Suspense>
+          </TabsContent>
+          <TabsContent value="dm-dashboard">
+            <React.Suspense fallback={<Loading />}><CampaignDashboard /></React.Suspense>
           </TabsContent>
         </Tabs>
       </div>
