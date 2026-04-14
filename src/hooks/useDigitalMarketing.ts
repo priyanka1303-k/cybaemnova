@@ -260,6 +260,7 @@ export function useSocialAccounts() {
       platform: string;
       account_name: string;
       account_id?: string;
+      access_token?: string;
     }) => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
@@ -269,7 +270,7 @@ export function useSocialAccounts() {
           ...account,
           tenant_id: tenantId!,
           connected_by: userData.user.id,
-          connection_status: 'connected',
+          connection_status: 'not_connected',
         })
         .select()
         .single();
@@ -278,10 +279,85 @@ export function useSocialAccounts() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['social_accounts'] });
-      toast.success('Account connected');
+      toast.success('Account added – run a connection test to activate');
     },
-    onError: (err: any) => toast.error(err.message || 'Failed to connect account'),
+    onError: (err: any) => toast.error(err.message || 'Failed to add account'),
   });
 
-  return { accounts, isLoading, addAccount };
+  const updateAccount = useMutation({
+    mutationFn: async ({ id, ...updates }: { id: string; [key: string]: any }) => {
+      const { data, error } = await supabase
+        .from('social_accounts')
+        .update(updates)
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['social_accounts'] });
+      toast.success('Account updated');
+    },
+    onError: (err: any) => toast.error(err.message || 'Failed to update account'),
+  });
+
+  const softDeleteAccount = useMutation({
+    mutationFn: async (id: string) => {
+      const { data: userData } = await supabase.auth.getUser();
+      const { error } = await supabase
+        .from('social_accounts')
+        .update({ deleted_at: new Date().toISOString(), deleted_by: userData.user?.id })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['social_accounts'] });
+      toast.success('Account removed');
+    },
+    onError: (err: any) => toast.error(err.message || 'Failed to delete account'),
+  });
+
+  const testConnection = async (accountId: string) => {
+    const { data, error } = await supabase.functions.invoke('social-account-test', {
+      body: { account_id: accountId },
+    });
+    if (error) throw error;
+    queryClient.invalidateQueries({ queryKey: ['social_accounts'] });
+    return data;
+  };
+
+  const reconnectAccount = async (accountId: string, newToken: string) => {
+    const { data, error } = await supabase
+      .from('social_accounts')
+      .update({
+        access_token: newToken,
+        connection_status: 'not_connected',
+        requires_reconnect: false,
+        error_message: null,
+      })
+      .eq('id', accountId)
+      .select()
+      .single();
+    if (error) throw error;
+    queryClient.invalidateQueries({ queryKey: ['social_accounts'] });
+    // Auto-test after reconnect
+    return testConnection(accountId);
+  };
+
+  // Derived: accounts that need reconnection
+  const reconnectRequired = accounts.filter(
+    (a: any) => a.requires_reconnect || a.connection_status === 'expired'
+  );
+
+  return {
+    accounts,
+    isLoading,
+    addAccount,
+    updateAccount,
+    softDeleteAccount,
+    testConnection,
+    reconnectAccount,
+    reconnectRequired,
+  };
 }

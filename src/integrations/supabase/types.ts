@@ -25975,12 +25975,20 @@ export type Database = {
           account_id: string | null
           account_metadata: Json | null
           account_name: string
+          can_post: boolean
+          can_run_ads: boolean
           connected_by: string | null
           connection_status: string
           created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
+          error_message: string | null
           id: string
+          last_token_check: string | null
+          permissions: Json | null
           platform: string
           refresh_token: string | null
+          requires_reconnect: boolean
           tenant_id: string
           token_expires_at: string | null
           updated_at: string
@@ -25990,12 +25998,20 @@ export type Database = {
           account_id?: string | null
           account_metadata?: Json | null
           account_name: string
+          can_post?: boolean
+          can_run_ads?: boolean
           connected_by?: string | null
           connection_status?: string
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          error_message?: string | null
           id?: string
+          last_token_check?: string | null
+          permissions?: Json | null
           platform: string
           refresh_token?: string | null
+          requires_reconnect?: boolean
           tenant_id: string
           token_expires_at?: string | null
           updated_at?: string
@@ -26005,12 +26021,20 @@ export type Database = {
           account_id?: string | null
           account_metadata?: Json | null
           account_name?: string
+          can_post?: boolean
+          can_run_ads?: boolean
           connected_by?: string | null
           connection_status?: string
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          error_message?: string | null
           id?: string
+          last_token_check?: string | null
+          permissions?: Json | null
           platform?: string
           refresh_token?: string | null
+          requires_reconnect?: boolean
           tenant_id?: string
           token_expires_at?: string | null
           updated_at?: string
