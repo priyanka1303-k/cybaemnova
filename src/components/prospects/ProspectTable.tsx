@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { format } from 'date-fns';
-import { ProspectTagList, ProspectTagPicker, mergeAutoTags } from './ProspectTagSystem';
+import { ProspectTagList, ProspectTagPicker, mergeAutoTags, PipelineStageBadge } from './ProspectTagSystem';
 import ProspectDetailSheet from './ProspectDetailSheet';
 import { Card, CardContent } from '@/components/ui/card';
 import { TablePagination } from '@/components/common/TablePagination';
@@ -359,8 +359,9 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                     <span className="flex items-center">Source <SortIcon field="source" /></span>
                   </TableHead>
                   <TableHead className="cursor-pointer whitespace-nowrap" onClick={() => toggleSort('status')}>
-                    <span className="flex items-center">Status <SortIcon field="status" /></span>
+                    <span className="flex items-center">Stage <SortIcon field="status" /></span>
                   </TableHead>
+                  <TableHead className="whitespace-nowrap">Status</TableHead>
                   <TableHead className="whitespace-nowrap">Priority</TableHead>
                   <TableHead className="whitespace-nowrap">Assignee</TableHead>
                   <TableHead className="cursor-pointer whitespace-nowrap" onClick={() => toggleSort('ai_score')}>
@@ -415,7 +416,10 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={statusVariants[prospect.status] || 'secondary'} className="text-xs whitespace-nowrap">
+                        <PipelineStageBadge status={prospect.status} />
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={statusVariants[prospect.status] || 'secondary'} className="text-[10px] whitespace-nowrap">
                           {PROSPECT_STATUS_LABELS[prospect.status]}
                         </Badge>
                       </TableCell>
