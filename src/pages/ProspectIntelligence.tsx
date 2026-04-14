@@ -242,6 +242,10 @@ const ProspectIntelligence: React.FC = () => {
         {/* Main Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList>
+            <TabsTrigger value="dashboard">
+              <LayoutDashboard className="w-4 h-4 mr-2" />
+              Dashboard
+            </TabsTrigger>
             <TabsTrigger value="calling">
               <PhoneCall className="w-4 h-4 mr-2" />
               Prospect Lists
