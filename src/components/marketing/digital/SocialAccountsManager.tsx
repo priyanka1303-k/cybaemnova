@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,14 +7,14 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Separator } from '@/components/ui/separator';
+
 import { useSocialAccounts } from '@/hooks/useDigitalMarketing';
 import { toast } from 'sonner';
 import {
   Facebook, Instagram, Linkedin, Twitter, Youtube,
-  Plus, Wifi, WifiOff, Globe, AlertTriangle, CheckCircle,
-  XCircle, Loader2, Trash2, Edit, RefreshCw, Shield,
-  Megaphone, BarChart3, Clock, TestTube
+  Plus, Wifi, Globe, AlertTriangle, CheckCircle,
+  XCircle, Loader2, Trash2, Edit, RefreshCw,
+  Megaphone, Clock, TestTube
 } from 'lucide-react';
 
 // ── Platform config ───────────────────────────────────────────────

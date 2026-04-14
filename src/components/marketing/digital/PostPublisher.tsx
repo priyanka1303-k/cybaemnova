@@ -57,9 +57,19 @@ const PostPublisher: React.FC = () => {
   };
 
   const handlePublish = async (postId: string, postPlatform: string, postContent: string) => {
+    // ── Check account validity before publishing ──
+    const account = accounts.find((a: any) => a.platform === postPlatform);
+    if (account && !account.can_post) {
+      toast.error(`Posting permission not available for this ${postPlatform} account. Test the connection first.`);
+      return;
+    }
+    if (account && (account.connection_status !== 'connected' || account.requires_reconnect)) {
+      toast.error(`${postPlatform} account is not connected. Please reconnect or test the account first.`);
+      return;
+    }
+
     setPublishing(postId);
     try {
-      const account = accounts.find((a: any) => a.platform === postPlatform);
       const { data, error } = await supabase.functions.invoke('social-post-publisher', {
         body: {
           action: 'publish',
