@@ -788,6 +788,8 @@ const Leads: React.FC = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      </>
+      )}
     </MainLayout>
   );
 };
