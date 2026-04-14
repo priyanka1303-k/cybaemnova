@@ -140,9 +140,9 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
         if (!uid) return;
         const existing = userStats.get(uid) || { name: profileMap.get(uid) || 'Unknown', total: 0, qualified: 0, converted: 0, followup: 0 };
         existing.total++;
-        if (QUALIFIED_STATUSES.includes(p.status as ProspectStatus)) existing.qualified++;
-        if (p.status === 'converted_to_lead') existing.converted++;
-        if (FOLLOWUP_STATUSES.includes(p.status as ProspectStatus)) existing.followup++;
+        if (STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified') existing.qualified++;
+        if (STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'converted') existing.converted++;
+        if (STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'follow_up') existing.followup++;
         userStats.set(uid, existing);
       });
 
@@ -155,11 +155,13 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
   const profileMap = data?.profileMap || new Map<string, string>();
 
   const total = prospects.length;
-  const qualified = prospects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).length;
-  const followup = prospects.filter(p => FOLLOWUP_STATUSES.includes(p.status as ProspectStatus)).length;
-  const invalid = prospects.filter(p => INVALID_STATUSES.includes(p.status as ProspectStatus)).length;
-  const converted = prospects.filter(p => p.status === 'converted_to_lead').length;
-  const contacted = prospects.filter(p => CONTACTED_STATUSES.includes(p.status as ProspectStatus)).length;
+  const newCount = countByStage(prospects, 'new');
+  const qualified = countByStage(prospects, 'qualified');
+  const followup = countByStage(prospects, 'follow_up');
+  const invalid = countByStage(prospects, 'invalid');
+  const notInterested = countByStage(prospects, 'not_interested');
+  const converted = countByStage(prospects, 'converted');
+  const contacted = countByStage(prospects, 'contacted');
 
   // Status distribution for pie chart
   const statusDistribution = useMemo(() => {
