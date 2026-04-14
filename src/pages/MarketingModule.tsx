@@ -67,7 +67,9 @@ const MarketingModule: React.FC = () => {
         {/* Mobile sidebar sheet */}
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <SheetContent side="left" className="w-56 p-0">
-            <MarketingModuleSidebar />
+            <div className="w-full h-full">
+              <MarketingModuleSidebar isMobile />
+            </div>
           </SheetContent>
         </Sheet>
 
