@@ -22,7 +22,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line,
 } from 'recharts';
 import { PROSPECT_STATUS_LABELS, type ProspectStatus } from '@/hooks/useProspects';
-import { PROSPECT_PRESET_TAGS, STATUS_TO_PIPELINE, getPipelineStage, type PipelineStage } from '@/components/prospects/ProspectTagSystem';
+import { PROSPECT_PRESET_TAGS, STATUS_TO_PIPELINE, PIPELINE_STAGES, type PipelineStage } from '@/components/prospects/ProspectTagSystem';
 import {
   startOfDay, endOfDay, startOfMonth, endOfMonth, subMonths,
   startOfWeek, startOfQuarter, endOfQuarter, subQuarters,
@@ -149,7 +149,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
   const profileMap = data?.profileMap || new Map<string, string>();
 
   const total = prospects.length;
-  const newCount = countByStage(prospects, 'new'); // used in status distribution
+  const _newCount = countByStage(prospects, 'new');
   const qualified = countByStage(prospects, 'qualified');
   const followup = countByStage(prospects, 'follow_up');
   const invalid = countByStage(prospects, 'invalid');
@@ -157,11 +157,13 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
   const converted = countByStage(prospects, 'converted');
   const contacted = countByStage(prospects, 'contacted');
 
-  // Status distribution for pie chart
+  // Pipeline stage distribution for pie chart
   const statusDistribution = useMemo(() => {
     const map: Record<string, number> = {};
     prospects.forEach(p => {
-      const label = PROSPECT_STATUS_LABELS[p.status as ProspectStatus] || p.status;
+      const stage = STATUS_TO_PIPELINE[p.status as ProspectStatus] || 'new';
+      const meta = PIPELINE_STAGES.find(s => s.key === stage);
+      const label = meta ? `${meta.emoji} ${meta.label}` : stage;
       map[label] = (map[label] || 0) + 1;
     });
     return Object.entries(map).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
