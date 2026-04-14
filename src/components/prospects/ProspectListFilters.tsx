@@ -118,6 +118,7 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
   const activeCount = useMemo(() => {
     let count = 0;
     if (filters.search) count++;
+    if (filters.pipelineStage !== 'all') count++;
     if (filters.status !== 'all') count++;
     if (filters.source !== 'all') count++;
     if (filters.assignedUser !== 'all') count++;
