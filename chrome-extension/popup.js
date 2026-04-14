@@ -594,3 +594,96 @@ async function addToHotLeads() {
 async function detectJobChanges() {
   handleAIQuery('job_change_detection');
 }
+
+// Analyze LinkedIn Post for lead intent
+async function analyzeLinkedInPost() {
+  const btn = document.getElementById('analyze-post-btn');
+  const resultSection = document.getElementById('post-analysis-result');
+  const resultContent = document.getElementById('post-analysis-content');
+
+  if (!authToken) {
+    showStatus('Please sign in first', 'error');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Analyzing...';
+
+  try {
+    // Extract post data from the current page via content script
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const response = await chrome.tabs.sendMessage(tab.id, { action: 'extractLinkedInPost' });
+
+    if (!response?.post?.post_content) {
+      showStatus('Could not extract post content. Make sure you are on a LinkedIn post.', 'error');
+      btn.disabled = false;
+      btn.textContent = '🎯 Analyze Post';
+      return;
+    }
+
+    const postData = response.post;
+
+    // Call the analyze-linkedin-post edge function
+    const apiResponse = await fetch(`${API_BASE_URL}/analyze-linkedin-post`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`,
+      },
+      body: JSON.stringify({
+        action: 'analyze',
+        post_content: postData.post_content,
+        author_name: postData.author_name,
+        author_headline: postData.author_headline,
+        post_url: postData.post_url,
+      }),
+    });
+
+    const data = await apiResponse.json();
+
+    if (!apiResponse.ok || data.error) {
+      throw new Error(data.error || 'Analysis failed');
+    }
+
+    const a = data.analysis;
+
+    // Display results
+    resultContent.innerHTML = `
+      <div style="margin-bottom: 6px;">
+        <strong>${a.is_lead ? '🎯 LEAD DETECTED' : '❌ No Lead Intent'}</strong>
+        ${a.is_lead ? ` <span style="color: #059669; font-weight: bold;">Score: ${a.lead_score}/10</span>` : ''}
+      </div>
+      ${a.requirement_type ? `<div style="margin-bottom: 4px;"><strong>Type:</strong> ${a.requirement_type}</div>` : ''}
+      ${a.intent_summary ? `<div style="margin-bottom: 4px;"><strong>Intent:</strong> ${a.intent_summary}</div>` : ''}
+      ${a.urgency ? `<div style="margin-bottom: 4px;"><strong>Urgency:</strong> ${a.urgency}</div>` : ''}
+      ${a.suggested_action ? `<div style="margin-bottom: 4px;"><strong>Action:</strong> ${a.suggested_action}</div>` : ''}
+      ${a.ai_comment ? `
+        <div style="margin-top: 8px; padding: 6px; background: #e0f2fe; border-radius: 4px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <strong>💬 Comment:</strong>
+            <button onclick="navigator.clipboard.writeText(\`${a.ai_comment.replace(/`/g, '\\`').replace(/\\/g, '\\\\')}\`); this.textContent='✓ Copied'" style="font-size: 10px; cursor: pointer; border: 1px solid #93c5fd; border-radius: 3px; padding: 1px 6px; background: white;">📋 Copy</button>
+          </div>
+          <div style="font-size: 11px;">${a.ai_comment}</div>
+        </div>
+      ` : ''}
+      ${a.ai_dm_message ? `
+        <div style="margin-top: 6px; padding: 6px; background: #f0fdf4; border-radius: 4px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <strong>✉️ DM:</strong>
+            <button onclick="navigator.clipboard.writeText(\`${a.ai_dm_message.replace(/`/g, '\\`').replace(/\\/g, '\\\\')}\`); this.textContent='✓ Copied'" style="font-size: 10px; cursor: pointer; border: 1px solid #86efac; border-radius: 3px; padding: 1px 6px; background: white;">📋 Copy</button>
+          </div>
+          <div style="font-size: 11px; white-space: pre-wrap;">${a.ai_dm_message}</div>
+        </div>
+      ` : ''}
+    `;
+    resultSection.classList.remove('hidden');
+    showStatus('Post analyzed successfully!', 'success');
+
+  } catch (error) {
+    console.error('Post analysis error:', error);
+    showStatus(`Analysis failed: ${error.message}`, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🎯 Analyze Post';
+  }
+}
