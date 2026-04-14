@@ -31325,6 +31325,10 @@ export type Database = {
         }
         Returns: Json
       }
+      convert_crm_prospect_to_lead: {
+        Args: { p_prospect_id: string; p_user_id: string }
+        Returns: string
+      }
       convert_prospect_to_lead: {
         Args: { p_prospect_id: string; p_user_id: string }
         Returns: string

@@ -569,7 +569,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
 
-      const { data, error } = await supabase.rpc('convert_prospect_to_lead', {
+      const { data, error } = await supabase.rpc('convert_crm_prospect_to_lead' as any, {
         p_prospect_id: prospectId,
         p_user_id: userData.user.id,
       });
