@@ -21,7 +21,7 @@ import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line,
 } from 'recharts';
-import { PROSPECT_STATUS_LABELS, type ProspectStatus } from '@/hooks/useProspects';
+import { type ProspectStatus } from '@/hooks/useProspects';
 import { PROSPECT_PRESET_TAGS, STATUS_TO_PIPELINE, PIPELINE_STAGES, type PipelineStage } from '@/components/prospects/ProspectTagSystem';
 import {
   startOfDay, endOfDay, startOfMonth, endOfMonth, subMonths,
