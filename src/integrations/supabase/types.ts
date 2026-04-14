@@ -9251,6 +9251,270 @@ export type Database = {
           },
         ]
       }
+      dm_campaign_leads: {
+        Row: {
+          attribution_data: Json | null
+          campaign_id: string
+          conversion_status: string | null
+          created_at: string
+          id: string
+          lead_id: string | null
+          prospect_id: string | null
+          source_platform: string | null
+          source_type: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          attribution_data?: Json | null
+          campaign_id: string
+          conversion_status?: string | null
+          created_at?: string
+          id?: string
+          lead_id?: string | null
+          prospect_id?: string | null
+          source_platform?: string | null
+          source_type?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          attribution_data?: Json | null
+          campaign_id?: string
+          conversion_status?: string | null
+          created_at?: string
+          id?: string
+          lead_id?: string | null
+          prospect_id?: string | null
+          source_platform?: string | null
+          source_type?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dm_campaign_leads_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "dm_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dm_campaign_leads_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dm_campaigns: {
+        Row: {
+          budget: number | null
+          campaign_name: string
+          campaign_type: string
+          created_at: string
+          created_by: string | null
+          currency: string | null
+          description: string | null
+          end_date: string | null
+          goals: Json | null
+          id: string
+          platform: string | null
+          start_date: string | null
+          status: string
+          tags: string[] | null
+          target_audience: Json | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          budget?: number | null
+          campaign_name: string
+          campaign_type?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          description?: string | null
+          end_date?: string | null
+          goals?: Json | null
+          id?: string
+          platform?: string | null
+          start_date?: string | null
+          status?: string
+          tags?: string[] | null
+          target_audience?: Json | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          budget?: number | null
+          campaign_name?: string
+          campaign_type?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          description?: string | null
+          end_date?: string | null
+          goals?: Json | null
+          id?: string
+          platform?: string | null
+          start_date?: string | null
+          status?: string
+          tags?: string[] | null
+          target_audience?: Json | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dm_campaigns_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dm_lead_form_submissions: {
+        Row: {
+          campaign_id: string | null
+          conversion_error: string | null
+          converted_to_prospect: boolean | null
+          created_at: string
+          form_data: Json
+          form_id: string
+          id: string
+          ip_address: string | null
+          prospect_id: string | null
+          source_platform: string | null
+          source_url: string | null
+          tenant_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          campaign_id?: string | null
+          conversion_error?: string | null
+          converted_to_prospect?: boolean | null
+          created_at?: string
+          form_data?: Json
+          form_id: string
+          id?: string
+          ip_address?: string | null
+          prospect_id?: string | null
+          source_platform?: string | null
+          source_url?: string | null
+          tenant_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          campaign_id?: string | null
+          conversion_error?: string | null
+          converted_to_prospect?: boolean | null
+          created_at?: string
+          form_data?: Json
+          form_id?: string
+          id?: string
+          ip_address?: string | null
+          prospect_id?: string | null
+          source_platform?: string | null
+          source_url?: string | null
+          tenant_id?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dm_lead_form_submissions_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "dm_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dm_lead_form_submissions_form_id_fkey"
+            columns: ["form_id"]
+            isOneToOne: false
+            referencedRelation: "dm_lead_forms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dm_lead_form_submissions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dm_lead_forms: {
+        Row: {
+          campaign_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          fields_config: Json
+          form_name: string
+          form_type: string
+          id: string
+          is_active: boolean | null
+          redirect_url: string | null
+          styling: Json | null
+          submission_count: number | null
+          tenant_id: string
+          thank_you_message: string | null
+          updated_at: string
+        }
+        Insert: {
+          campaign_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          fields_config?: Json
+          form_name: string
+          form_type?: string
+          id?: string
+          is_active?: boolean | null
+          redirect_url?: string | null
+          styling?: Json | null
+          submission_count?: number | null
+          tenant_id: string
+          thank_you_message?: string | null
+          updated_at?: string
+        }
+        Update: {
+          campaign_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          fields_config?: Json
+          form_name?: string
+          form_type?: string
+          id?: string
+          is_active?: boolean | null
+          redirect_url?: string | null
+          styling?: Json | null
+          submission_count?: number | null
+          tenant_id?: string
+          thank_you_message?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dm_lead_forms_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "dm_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dm_lead_forms_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_access_logs: {
         Row: {
           action: string
@@ -25698,6 +25962,165 @@ export type Database = {
           },
           {
             foreignKeyName: "sla_definitions_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_accounts: {
+        Row: {
+          access_token: string | null
+          account_id: string | null
+          account_metadata: Json | null
+          account_name: string
+          connected_by: string | null
+          connection_status: string
+          created_at: string
+          id: string
+          platform: string
+          refresh_token: string | null
+          tenant_id: string
+          token_expires_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          access_token?: string | null
+          account_id?: string | null
+          account_metadata?: Json | null
+          account_name: string
+          connected_by?: string | null
+          connection_status?: string
+          created_at?: string
+          id?: string
+          platform: string
+          refresh_token?: string | null
+          tenant_id: string
+          token_expires_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_token?: string | null
+          account_id?: string | null
+          account_metadata?: Json | null
+          account_name?: string
+          connected_by?: string | null
+          connection_status?: string
+          created_at?: string
+          id?: string
+          platform?: string
+          refresh_token?: string | null
+          tenant_id?: string
+          token_expires_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_accounts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_posts: {
+        Row: {
+          ai_generated: boolean | null
+          ai_metadata: Json | null
+          campaign_id: string | null
+          content: string
+          created_at: string
+          created_by: string | null
+          cta_text: string | null
+          cta_url: string | null
+          engagement_data: Json | null
+          error_message: string | null
+          external_post_id: string | null
+          hashtags: string[] | null
+          id: string
+          media_type: string | null
+          media_urls: string[] | null
+          platform: string
+          published_at: string | null
+          scheduled_at: string | null
+          seo_keywords: string[] | null
+          social_account_id: string | null
+          status: string
+          tenant_id: string
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          ai_generated?: boolean | null
+          ai_metadata?: Json | null
+          campaign_id?: string | null
+          content: string
+          created_at?: string
+          created_by?: string | null
+          cta_text?: string | null
+          cta_url?: string | null
+          engagement_data?: Json | null
+          error_message?: string | null
+          external_post_id?: string | null
+          hashtags?: string[] | null
+          id?: string
+          media_type?: string | null
+          media_urls?: string[] | null
+          platform: string
+          published_at?: string | null
+          scheduled_at?: string | null
+          seo_keywords?: string[] | null
+          social_account_id?: string | null
+          status?: string
+          tenant_id: string
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ai_generated?: boolean | null
+          ai_metadata?: Json | null
+          campaign_id?: string | null
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          cta_text?: string | null
+          cta_url?: string | null
+          engagement_data?: Json | null
+          error_message?: string | null
+          external_post_id?: string | null
+          hashtags?: string[] | null
+          id?: string
+          media_type?: string | null
+          media_urls?: string[] | null
+          platform?: string
+          published_at?: string | null
+          scheduled_at?: string | null
+          seo_keywords?: string[] | null
+          social_account_id?: string | null
+          status?: string
+          tenant_id?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_posts_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "dm_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "social_posts_social_account_id_fkey"
+            columns: ["social_account_id"]
+            isOneToOne: false
+            referencedRelation: "social_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "social_posts_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
