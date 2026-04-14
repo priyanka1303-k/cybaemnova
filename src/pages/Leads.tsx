@@ -207,6 +207,12 @@ const Leads: React.FC = () => {
       ],
     },
     {
+      field: 'source_created_by',
+      label: 'Prospect Creator',
+      type: 'select',
+      options: profiles.map((p: any) => ({ value: p.id, label: p.full_name || p.id })),
+    },
+    {
       field: 'city',
       label: 'City',
       type: 'text',
@@ -506,6 +512,7 @@ const Leads: React.FC = () => {
                 {showAIView && <TableHead>AI Score</TableHead>}
                 {showAIView && <TableHead>Enrichment</TableHead>}
                 {canViewAllData && <TableHead>Added By</TableHead>}
+                {canViewAllData && <TableHead>Prospect Creator</TableHead>}
                 <TableHead>Updated</TableHead>
                 <TableHead>Aging</TableHead>
                 <TableHead>Tags</TableHead>
@@ -594,6 +601,13 @@ const Leads: React.FC = () => {
                       </span>
                     </TableCell>
                   )}
+                  {canViewAllData && (
+                    <TableCell>
+                      <span className="text-[13px] text-muted-foreground truncate max-w-[100px] block">
+                        {lead.source_created_by ? (profileMap[lead.source_created_by] || '—') : '—'}
+                      </span>
+                    </TableCell>
+                  )}
                   <TableCell>
                     <div className="text-[11px] text-muted-foreground whitespace-nowrap">
                       {formatDateTime(lead.updated_at)}
@@ -665,7 +679,7 @@ const Leads: React.FC = () => {
               ))}
               {filteredLeads.length === 0 && !isLoading && (
                 <TableRow>
-                  <TableCell colSpan={canViewAllData ? 16 : 15} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={canViewAllData ? 17 : 15} className="text-center py-8 text-muted-foreground">
                     {filters.hasActiveFilters || smartFilterType
                       ? 'No matching leads found. Try adjusting your filters.'
                       : 'No leads yet. Add your first lead!'}

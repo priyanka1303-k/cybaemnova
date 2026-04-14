@@ -44,10 +44,10 @@ export const useLeads = () => {
 
         if (assignedLeadIds.length > 0) {
           query = query.or(
-            `created_by_user_id.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
+            `created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
           );
         } else {
-          query = query.eq('created_by_user_id', userData.user.id);
+          query = query.or(`created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id}`);
         }
 
         const { data, error } = await query;
@@ -74,11 +74,11 @@ export const useLeads = () => {
 
         if (assignedLeadIds.length > 0) {
           query = query.or(
-            `sales_executive_id.eq.${userData.user.id},created_by_user_id.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
+            `sales_executive_id.eq.${userData.user.id},created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
           );
         } else {
           query = query.or(
-            `sales_executive_id.eq.${userData.user.id},created_by_user_id.eq.${userData.user.id}`
+            `sales_executive_id.eq.${userData.user.id},created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id}`
           );
         }
 
@@ -105,10 +105,10 @@ export const useLeads = () => {
 
         if (assignedLeadIds.length > 0) {
           query = query.or(
-            `created_by_user_id.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
+            `created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
           );
         } else {
-          query = query.eq('created_by_user_id', userData.user.id);
+          query = query.or(`created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id}`);
         }
 
         const { data, error } = await query;
@@ -147,11 +147,11 @@ export const useLeads = () => {
 
       if (assignedLeadIds.length > 0) {
         fallbackQuery = fallbackQuery.or(
-          `created_by_user_id.eq.${userData.user.id},sales_executive_id.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
+          `created_by_user_id.eq.${userData.user.id},sales_executive_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
         );
       } else {
         fallbackQuery = fallbackQuery.or(
-          `created_by_user_id.eq.${userData.user.id},sales_executive_id.eq.${userData.user.id}`
+          `created_by_user_id.eq.${userData.user.id},sales_executive_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id}`
         );
       }
 
