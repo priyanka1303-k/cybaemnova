@@ -21,16 +21,7 @@ const DEFAULT_SETTINGS: Partial<ProspectAutomationSettings> = {
   default_assignee_id: null,
   auto_email_enabled: true,
   email_subject: 'Introduction – {{company_name}}',
-  email_body: `Hi {{name}},
-
-Thank you for connecting with us.
-
-We are {{company_name}}, providing IT services including digital marketing, cloud, cybersecurity, and more.
-
-Looking forward to working with you.
-
-Regards,
-{{company_name}} Team`,
+  email_body: `<p>Hi {{contact_name}},</p><p>Thank you for connecting with us.</p><p>We are <strong>{{company_name}}</strong>, providing IT services including digital marketing, cloud, cybersecurity, and more.</p><p>Looking forward to working with you.</p><p>Regards,<br/>{{company_name}} Team</p>`,
 };
 
 export const useProspectAutomation = () => {
