@@ -7,37 +7,76 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { useProspects } from '@/hooks/useProspects';
 import { useToast } from '@/hooks/use-toast';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export interface ProspectTag {
   label: string;
   emoji: string;
+  category: 'communication' | 'qualification' | 'followup' | 'rejection' | 'conversion';
   color: string;       // tailwind bg class
   textColor: string;   // tailwind text class
   borderColor: string; // tailwind border class
 }
 
+export const TAG_CATEGORIES = [
+  { key: 'communication', label: 'Communication', icon: '📞' },
+  { key: 'qualification', label: 'Qualification', icon: '✅' },
+  { key: 'followup', label: 'Follow-up', icon: '🔁' },
+  { key: 'rejection', label: 'Rejection', icon: '❌' },
+  { key: 'conversion', label: 'Conversion', icon: '🔄' },
+] as const;
+
 export const PROSPECT_PRESET_TAGS: ProspectTag[] = [
-  { label: 'Qualified Lead', emoji: '✅', color: 'bg-emerald-500/15', textColor: 'text-emerald-700 dark:text-emerald-400', borderColor: 'border-emerald-300 dark:border-emerald-700' },
-  { label: 'Contacted', emoji: '📞', color: 'bg-blue-500/15', textColor: 'text-blue-700 dark:text-blue-400', borderColor: 'border-blue-300 dark:border-blue-700' },
-  { label: 'Not Interested', emoji: '❌', color: 'bg-red-500/15', textColor: 'text-red-700 dark:text-red-400', borderColor: 'border-red-300 dark:border-red-700' },
-  { label: 'Follow-up', emoji: '🔁', color: 'bg-amber-500/15', textColor: 'text-amber-700 dark:text-amber-400', borderColor: 'border-amber-300 dark:border-amber-700' },
-  { label: 'Converted', emoji: '🔄', color: 'bg-purple-500/15', textColor: 'text-purple-700 dark:text-purple-400', borderColor: 'border-purple-300 dark:border-purple-700' },
-  { label: 'Hot Lead', emoji: '🔥', color: 'bg-orange-500/15', textColor: 'text-orange-700 dark:text-orange-400', borderColor: 'border-orange-300 dark:border-orange-700' },
-  { label: 'Meeting Set', emoji: '📅', color: 'bg-indigo-500/15', textColor: 'text-indigo-700 dark:text-indigo-400', borderColor: 'border-indigo-300 dark:border-indigo-700' },
-  { label: 'Proposal Sent', emoji: '📄', color: 'bg-cyan-500/15', textColor: 'text-cyan-700 dark:text-cyan-400', borderColor: 'border-cyan-300 dark:border-cyan-700' },
+  // Communication
+  { label: 'Contacted', emoji: '📞', category: 'communication', color: 'bg-blue-500/15', textColor: 'text-blue-700 dark:text-blue-400', borderColor: 'border-blue-300 dark:border-blue-700' },
+  { label: 'Not Reachable', emoji: '📵', category: 'communication', color: 'bg-slate-500/15', textColor: 'text-slate-700 dark:text-slate-400', borderColor: 'border-slate-300 dark:border-slate-700' },
+  { label: 'Wrong Number', emoji: '❌', category: 'communication', color: 'bg-red-500/15', textColor: 'text-red-700 dark:text-red-400', borderColor: 'border-red-300 dark:border-red-700' },
+  { label: 'Switched Off', emoji: '📵', category: 'communication', color: 'bg-gray-500/15', textColor: 'text-gray-700 dark:text-gray-400', borderColor: 'border-gray-300 dark:border-gray-700' },
+  { label: 'No Response', emoji: '⏳', category: 'communication', color: 'bg-amber-500/15', textColor: 'text-amber-700 dark:text-amber-400', borderColor: 'border-amber-300 dark:border-amber-700' },
+
+  // Qualification
+  { label: 'Qualified Lead', emoji: '✅', category: 'qualification', color: 'bg-emerald-500/15', textColor: 'text-emerald-700 dark:text-emerald-400', borderColor: 'border-emerald-300 dark:border-emerald-700' },
+  { label: 'High Potential', emoji: '🔥', category: 'qualification', color: 'bg-orange-500/15', textColor: 'text-orange-700 dark:text-orange-400', borderColor: 'border-orange-300 dark:border-orange-700' },
+  { label: 'Budget Issue', emoji: '💰', category: 'qualification', color: 'bg-yellow-500/15', textColor: 'text-yellow-700 dark:text-yellow-400', borderColor: 'border-yellow-300 dark:border-yellow-700' },
+  { label: 'Decision Pending', emoji: '🧠', category: 'qualification', color: 'bg-violet-500/15', textColor: 'text-violet-700 dark:text-violet-400', borderColor: 'border-violet-300 dark:border-violet-700' },
+  { label: 'Interested', emoji: '👍', category: 'qualification', color: 'bg-green-500/15', textColor: 'text-green-700 dark:text-green-400', borderColor: 'border-green-300 dark:border-green-700' },
+
+  // Follow-up
+  { label: 'Follow-up Required', emoji: '🔁', category: 'followup', color: 'bg-amber-500/15', textColor: 'text-amber-700 dark:text-amber-400', borderColor: 'border-amber-300 dark:border-amber-700' },
+  { label: 'Callback Scheduled', emoji: '📅', category: 'followup', color: 'bg-indigo-500/15', textColor: 'text-indigo-700 dark:text-indigo-400', borderColor: 'border-indigo-300 dark:border-indigo-700' },
+  { label: 'Meeting Booked', emoji: '📆', category: 'followup', color: 'bg-teal-500/15', textColor: 'text-teal-700 dark:text-teal-400', borderColor: 'border-teal-300 dark:border-teal-700' },
+
+  // Rejection
+  { label: 'Not Interested', emoji: '❌', category: 'rejection', color: 'bg-red-500/15', textColor: 'text-red-700 dark:text-red-400', borderColor: 'border-red-300 dark:border-red-700' },
+  { label: 'Competitor Selected', emoji: '⚠️', category: 'rejection', color: 'bg-orange-500/15', textColor: 'text-orange-700 dark:text-orange-400', borderColor: 'border-orange-300 dark:border-orange-700' },
+  { label: 'Invalid Lead', emoji: '🚫', category: 'rejection', color: 'bg-rose-500/15', textColor: 'text-rose-700 dark:text-rose-400', borderColor: 'border-rose-300 dark:border-rose-700' },
+
+  // Conversion
+  { label: 'Converted', emoji: '🔄', category: 'conversion', color: 'bg-purple-500/15', textColor: 'text-purple-700 dark:text-purple-400', borderColor: 'border-purple-300 dark:border-purple-700' },
+  { label: 'Proposal Sent', emoji: '📄', category: 'conversion', color: 'bg-cyan-500/15', textColor: 'text-cyan-700 dark:text-cyan-400', borderColor: 'border-cyan-300 dark:border-cyan-700' },
 ];
 
 const getTagMeta = (tagLabel: string): ProspectTag => {
   return PROSPECT_PRESET_TAGS.find(t => t.label === tagLabel) || {
     label: tagLabel,
     emoji: '🏷️',
+    category: 'communication',
     color: 'bg-muted',
     textColor: 'text-muted-foreground',
     borderColor: 'border-border',
   };
+};
+
+/** Get tags grouped by category */
+export const getTagsByCategory = () => {
+  return TAG_CATEGORIES.map(cat => ({
+    ...cat,
+    tags: PROSPECT_PRESET_TAGS.filter(t => t.category === cat.key),
+  }));
 };
 
 /** Color-coded tag badge */
@@ -66,25 +105,40 @@ export const ProspectTagBadge: React.FC<{
   );
 };
 
-/** Inline tag list shown in table rows */
+/** Inline tag list shown in table rows — shows max tags with expandable tooltip */
 export const ProspectTagList: React.FC<{
   tags: string[] | null;
   max?: number;
-}> = ({ tags, max = 2 }) => {
-  if (!tags || tags.length === 0) return <span className="text-xs text-muted-foreground">-</span>;
+}> = ({ tags, max = 3 }) => {
+  if (!tags || tags.length === 0) return <span className="text-xs text-muted-foreground">—</span>;
+
+  const visible = tags.slice(0, max);
+  const overflow = tags.slice(max);
+
   return (
-    <div className="flex gap-1 flex-wrap max-w-[160px]">
-      {tags.slice(0, max).map((tag) => (
+    <div className="flex gap-1 flex-wrap max-w-[220px]">
+      {visible.map((tag) => (
         <ProspectTagBadge key={tag} tag={tag} />
       ))}
-      {tags.length > max && (
-        <span className="text-[10px] text-muted-foreground">+{tags.length - max}</span>
+      {overflow.length > 0 && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex items-center px-1.5 py-0 text-[10px] rounded-full bg-muted text-muted-foreground border border-border cursor-default font-medium">
+              +{overflow.length} more
+            </span>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="max-w-[240px]">
+            <div className="flex flex-wrap gap-1">
+              {overflow.map(t => <ProspectTagBadge key={t} tag={t} size="sm" />)}
+            </div>
+          </TooltipContent>
+        </Tooltip>
       )}
     </div>
   );
 };
 
-/** Quick-tag popover for adding/removing tags */
+/** Quick-tag popover for adding/removing tags — categorized */
 export const ProspectTagPicker: React.FC<{
   prospectId: string;
   currentTags: string[] | null;
@@ -94,6 +148,7 @@ export const ProspectTagPicker: React.FC<{
   const { updateProspect } = useProspects();
   const { toast } = useToast();
   const tags = currentTags || [];
+  const categorized = getTagsByCategory();
 
   const toggleTag = async (tagLabel: string) => {
     const newTags = tags.includes(tagLabel)
@@ -118,27 +173,41 @@ export const ProspectTagPicker: React.FC<{
           </Button>
         )}
       </PopoverTrigger>
-      <PopoverContent className="w-56 p-2" align="end">
-        <p className="text-xs font-medium text-muted-foreground mb-2 px-1">Select Tags</p>
-        <div className="space-y-0.5">
-          {PROSPECT_PRESET_TAGS.map((preset) => {
-            const isActive = tags.includes(preset.label);
-            return (
-              <button
-                key={preset.label}
-                onClick={() => toggleTag(preset.label)}
-                className={cn(
-                  'w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition-colors text-left',
-                  isActive ? 'bg-accent' : 'hover:bg-accent/50',
-                )}
-              >
-                <span>{preset.emoji}</span>
-                <span className="flex-1">{preset.label}</span>
-                {isActive && <Check className="h-3.5 w-3.5 text-primary" />}
-              </button>
-            );
-          })}
+      <PopoverContent className="w-64 p-0" align="end">
+        <div className="px-3 pt-3 pb-1.5">
+          <p className="text-xs font-semibold text-foreground">Manage Tags</p>
+          <p className="text-[10px] text-muted-foreground">{tags.length} tag{tags.length !== 1 ? 's' : ''} assigned</p>
         </div>
+        <ScrollArea className="max-h-[320px]">
+          <div className="px-2 pb-2">
+            {categorized.map((cat) => (
+              <div key={cat.key} className="mb-1">
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-1 py-1.5 flex items-center gap-1">
+                  <span>{cat.icon}</span> {cat.label}
+                </p>
+                <div className="space-y-0.5">
+                  {cat.tags.map((preset) => {
+                    const isActive = tags.includes(preset.label);
+                    return (
+                      <button
+                        key={preset.label}
+                        onClick={() => toggleTag(preset.label)}
+                        className={cn(
+                          'w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition-colors text-left',
+                          isActive ? 'bg-accent' : 'hover:bg-accent/50',
+                        )}
+                      >
+                        <span>{preset.emoji}</span>
+                        <span className="flex-1">{preset.label}</span>
+                        {isActive && <Check className="h-3.5 w-3.5 text-primary" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </ScrollArea>
       </PopoverContent>
     </Popover>
   );
@@ -147,16 +216,21 @@ export const ProspectTagPicker: React.FC<{
 /** Auto-tagging helper: returns tags that should be applied based on status */
 export const getAutoTagsForStatus = (status: string): string[] => {
   const mapping: Record<string, string[]> = {
-    interested: ['Qualified Lead'],
+    interested: ['Qualified Lead', 'Interested'],
     contacted: ['Contacted'],
     connected: ['Contacted'],
     not_interested: ['Not Interested'],
-    do_not_call: ['Not Interested'],
-    follow_up_required: ['Follow-up'],
-    callback_scheduled: ['Follow-up'],
+    do_not_call: ['Not Interested', 'Invalid Lead'],
+    follow_up_required: ['Follow-up Required'],
+    callback_scheduled: ['Callback Scheduled'],
     converted_to_lead: ['Converted'],
-    meeting_scheduled: ['Meeting Set'],
+    meeting_scheduled: ['Meeting Booked'],
     proposal_sent: ['Proposal Sent'],
+    not_reachable: ['Not Reachable'],
+    call_attempted: ['Contacted'],
+    nurturing: ['Follow-up Required'],
+    requirement_received: ['Qualified Lead'],
+    mail_sent: ['Contacted'],
   };
   return mapping[status] || [];
 };
