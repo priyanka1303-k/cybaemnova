@@ -423,25 +423,36 @@ const Leads: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant={showAIView ? "default" : "outline"}
-                  size="sm"
-                  className="h-8 text-xs"
-                  onClick={() => setShowAIView(!showAIView)}
-                >
-                  <Brain className="w-3.5 h-3.5 mr-1" />
-                  AI View
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Toggle AI Score & Intent columns</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <div className="flex items-center border rounded-md overflow-hidden">
+            <Button variant={activeView === 'list' ? 'default' : 'ghost'} size="sm" onClick={() => setActiveView('list')} className="rounded-none h-8 px-3 text-xs">
+              <List className="h-3.5 w-3.5 mr-1" /> List
+            </Button>
+            <Button variant={activeView === 'dashboard' ? 'default' : 'ghost'} size="sm" onClick={() => setActiveView('dashboard')} className="rounded-none h-8 px-3 text-xs">
+              <BarChart3 className="h-3.5 w-3.5 mr-1" /> Dashboard
+            </Button>
+          </div>
+          {activeView === 'list' && (
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant={showAIView ? "default" : "outline"} size="sm" className="h-8 text-xs" onClick={() => setShowAIView(!showAIView)}>
+                    <Brain className="w-3.5 h-3.5 mr-1" /> AI View
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Toggle AI Score & Intent columns</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )}
           {!isPartner && <AddLeadDialog />}
         </div>
       </div>
+
+      {activeView === 'dashboard' ? (
+        <Suspense fallback={<div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
+          <LeadsDashboard onFilterClick={(tab) => { setActiveView('list'); setStatusTabFilter(tab); }} />
+        </Suspense>
+      ) : (
+      <>
 
       {/* Status Tab Filter Bar */}
       <div className="mb-2">
