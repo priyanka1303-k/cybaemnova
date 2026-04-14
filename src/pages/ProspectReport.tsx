@@ -28,7 +28,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenant } from '@/contexts/TenantContext';
 import { PROSPECT_STATUS_LABELS, type ProspectStatus } from '@/hooks/useProspects';
-import { ProspectTagBadge, ProspectTagList, TAG_CATEGORIES, PROSPECT_PRESET_TAGS } from '@/components/prospects/ProspectTagSystem';
+import { ProspectTagList, TAG_CATEGORIES, PROSPECT_PRESET_TAGS } from '@/components/prospects/ProspectTagSystem';
 import ProspectTagWidget from '@/components/dashboard/widgets/ProspectTagWidget';
 import { useToast } from '@/hooks/use-toast';
 import { DateRange } from 'react-day-picker';
