@@ -40,6 +40,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (captureDmBtn) captureDmBtn.addEventListener('click', captureDecisionMaker);
   if (enrichLinkedInBtn) enrichLinkedInBtn.addEventListener('click', enrichFromLinkedIn);
 
+  // LinkedIn Post Analysis button
+  const analyzePostBtn = document.getElementById('analyze-post-btn');
+  if (analyzePostBtn) analyzePostBtn.addEventListener('click', analyzeLinkedInPost);
+
   // AI Quick Actions
   document.querySelectorAll('.ai-chip').forEach(chip => {
     chip.addEventListener('click', () => handleAIQuery(chip.dataset.query));
