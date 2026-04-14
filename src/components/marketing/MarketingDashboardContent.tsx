@@ -15,9 +15,9 @@ import {
   PieChart, Pie, Cell, LineChart, Line, Legend,
 } from 'recharts';
 import {
-  Target, TrendingUp, Users, BarChart3, ArrowUpRight,
+  Users, ArrowUpRight,
   ArrowDownRight, Loader2, Zap, IndianRupee, FolderKanban,
-  Calendar, Eye, Pause, ChevronRight
+  ChevronRight
 } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 
