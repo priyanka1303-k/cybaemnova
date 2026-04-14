@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import LinkedInPostAnalyzer from '@/components/prospects/LinkedInPostAnalyzer';
 import { PROSPECT_PRESET_TAGS, TAG_CATEGORIES } from '@/components/prospects/ProspectTagSystem';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
