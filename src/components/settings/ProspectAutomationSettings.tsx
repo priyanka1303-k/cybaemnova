@@ -8,9 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 
-import { Zap, Mail, UserPlus, Save, Loader2 } from 'lucide-react';
+import { Zap, Mail, UserPlus, Save, Loader2, FileText } from 'lucide-react';
 import { useProspectAutomation } from '@/hooks/useProspectAutomation';
 import { useUsers } from '@/hooks/useUsers';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 const ProspectAutomationSettings: React.FC = () => {
   const { settings, isLoading, upsertSettings, isSaving } = useProspectAutomation();
