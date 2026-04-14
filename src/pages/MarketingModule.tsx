@@ -2,7 +2,7 @@ import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Megaphone, BarChart3, FolderKanban, CheckSquare, Clock, Users, PieChart, Zap, Workflow, Globe } from 'lucide-react';
+import { Megaphone, BarChart3, FolderKanban, CheckSquare, Clock, Users, PieChart, Zap, Workflow, Globe, Sparkles, Calendar, TrendingUp } from 'lucide-react';
 import CampaignList from '@/components/marketing/CampaignList';
 
 const MarketingDashboardContent = React.lazy(() => import('@/components/marketing/MarketingDashboardContent'));
@@ -14,6 +14,9 @@ const MarketingTasksPlaceholder = React.lazy(() => import('@/components/marketin
 const MarketingTimeTracking = React.lazy(() => import('@/components/marketing/MarketingTimeTracking'));
 const MarketingCampaignAnalytics = React.lazy(() => import('@/components/marketing/MarketingCampaignAnalytics'));
 const MarketingReports = React.lazy(() => import('@/components/marketing/MarketingReports'));
+const ContentCreator = React.lazy(() => import('@/components/marketing/digital/ContentCreator'));
+const ContentCalendar = React.lazy(() => import('@/components/marketing/digital/ContentCalendar'));
+const TrendAnalyzer = React.lazy(() => import('@/components/marketing/digital/TrendAnalyzer'));
 
 const Loading = () => <div className="py-8 text-center text-muted-foreground">Loading...</div>;
 
@@ -28,6 +31,9 @@ const tabFromPath: Record<string, string> = {
   '/marketing/time-tracking': 'time-tracking',
   '/marketing/analytics': 'analytics',
   '/marketing/reports': 'reports',
+  '/marketing/content-creator': 'content-creator',
+  '/marketing/content-calendar': 'content-calendar',
+  '/marketing/trends': 'trends',
 };
 
 const pathFromTab: Record<string, string> = Object.fromEntries(
@@ -54,13 +60,22 @@ const MarketingModule: React.FC = () => {
             <Megaphone className="w-6 h-6 text-primary" />
             Marketing
           </h1>
-          <p className="text-muted-foreground text-sm">Campaign management, lead generation, scoring & analytics</p>
+          <p className="text-muted-foreground text-sm">Campaign management, lead generation, content creation & analytics</p>
         </div>
 
         <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
           <TabsList className="flex-wrap h-auto gap-1">
             <TabsTrigger value="dashboard" className="gap-1.5">
               <BarChart3 className="w-4 h-4" /> Dashboard
+            </TabsTrigger>
+            <TabsTrigger value="content-creator" className="gap-1.5">
+              <Sparkles className="w-4 h-4" /> AI Content
+            </TabsTrigger>
+            <TabsTrigger value="content-calendar" className="gap-1.5">
+              <Calendar className="w-4 h-4" /> Calendar
+            </TabsTrigger>
+            <TabsTrigger value="trends" className="gap-1.5">
+              <TrendingUp className="w-4 h-4" /> Trends & SEO
             </TabsTrigger>
             <TabsTrigger value="campaigns" className="gap-1.5">
               <FolderKanban className="w-4 h-4" /> Campaigns
@@ -93,6 +108,15 @@ const MarketingModule: React.FC = () => {
 
           <TabsContent value="dashboard">
             <React.Suspense fallback={<Loading />}><MarketingDashboardContent /></React.Suspense>
+          </TabsContent>
+          <TabsContent value="content-creator">
+            <React.Suspense fallback={<Loading />}><ContentCreator /></React.Suspense>
+          </TabsContent>
+          <TabsContent value="content-calendar">
+            <React.Suspense fallback={<Loading />}><ContentCalendar /></React.Suspense>
+          </TabsContent>
+          <TabsContent value="trends">
+            <React.Suspense fallback={<Loading />}><TrendAnalyzer /></React.Suspense>
           </TabsContent>
           <TabsContent value="campaigns">
             <CampaignList />
