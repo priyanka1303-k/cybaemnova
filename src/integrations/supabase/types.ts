@@ -16520,6 +16520,7 @@ export type Database = {
           secondary_user_id: string | null
           service_type: string | null
           source_channel_detail: string | null
+          source_created_by: string | null
           source_type: string | null
           status_reason: string | null
           tenant_id: string
@@ -16596,6 +16597,7 @@ export type Database = {
           secondary_user_id?: string | null
           service_type?: string | null
           source_channel_detail?: string | null
+          source_created_by?: string | null
           source_type?: string | null
           status_reason?: string | null
           tenant_id: string
@@ -16672,6 +16674,7 @@ export type Database = {
           secondary_user_id?: string | null
           service_type?: string | null
           source_channel_detail?: string | null
+          source_created_by?: string | null
           source_type?: string | null
           status_reason?: string | null
           tenant_id?: string
