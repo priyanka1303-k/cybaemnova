@@ -108,9 +108,11 @@ serve(async (req) => {
         // Replace template variables
         const templateVars: Record<string, string> = {
           '{{name}}': prospect.contact_person || prospect.business_name || 'there',
+          '{{contact_name}}': prospect.contact_person || prospect.business_name || 'Sir/Madam',
           '{{company}}': prospect.business_name || '',
           '{{company_name}}': companyName,
           '{{service_type}}': prospect.service_category || '',
+          '{{sender_name}}': companyName,
         };
 
         let subject = settings.email_subject || 'Introduction';

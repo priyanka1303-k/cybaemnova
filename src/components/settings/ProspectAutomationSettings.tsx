@@ -40,6 +40,7 @@ const ProspectAutomationSettings: React.FC = () => {
     },
   });
 
+  // Auto-select introduction template on first load if no custom content set
   useEffect(() => {
     if (settings) {
       setIsEnabled(settings.is_enabled ?? false);
@@ -50,6 +51,20 @@ const ProspectAutomationSettings: React.FC = () => {
       setEmailBody(settings.email_body || '');
     }
   }, [settings]);
+
+  // Auto-load default introduction template when templates load and no content is set yet
+  useEffect(() => {
+    if (emailTemplates.length > 0 && !emailSubject && !emailBody) {
+      const introTemplate = emailTemplates.find(
+        (t) => t.template_name?.toLowerCase().includes('introduction') || t.template_name?.toLowerCase().includes('prospect introduction')
+      );
+      if (introTemplate) {
+        setSelectedTemplateId(introTemplate.id);
+        if (introTemplate.email_subject) setEmailSubject(introTemplate.email_subject);
+        if (introTemplate.email_body) setEmailBody(introTemplate.email_body);
+      }
+    }
+  }, [emailTemplates]);
 
   const handleTemplateSelect = (templateId: string) => {
     setSelectedTemplateId(templateId);
@@ -187,7 +202,7 @@ const ProspectAutomationSettings: React.FC = () => {
                     placeholder="Introduction – {{company_name}}"
                   />
                   <p className="text-xs text-muted-foreground">
-                    Variables: {'{{name}}'}, {'{{company}}'}, {'{{company_name}}'}, {'{{service_type}}'}
+                    Variables: {'{{contact_name}}'}, {'{{company}}'}, {'{{company_name}}'}, {'{{service_type}}'}, {'{{sender_name}}'}
                   </p>
                 </div>
 
@@ -200,7 +215,7 @@ const ProspectAutomationSettings: React.FC = () => {
                     placeholder="Enter email template..."
                   />
                   <p className="text-xs text-muted-foreground">
-                    Variables: {'{{name}}'}, {'{{company}}'}, {'{{company_name}}'}, {'{{service_type}}'}
+                    Variables: {'{{contact_name}}'}, {'{{company}}'}, {'{{company_name}}'}, {'{{service_type}}'}, {'{{sender_name}}'}
                   </p>
                 </div>
               </CardContent>
