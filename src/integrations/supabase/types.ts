@@ -17152,6 +17152,93 @@ export type Database = {
           },
         ]
       }
+      linkedin_post_analyses: {
+        Row: {
+          ai_comment: string | null
+          ai_dm_message: string | null
+          analyzed_by: string | null
+          author_headline: string | null
+          author_name: string | null
+          created_at: string
+          id: string
+          intent_summary: string | null
+          is_lead: boolean | null
+          lead_score: number | null
+          post_content: string
+          post_timestamp: string | null
+          post_url: string | null
+          prospect_id: string | null
+          prospect_name: string | null
+          requirement_type: string | null
+          status: string | null
+          suggested_action: string | null
+          tenant_id: string
+          updated_at: string
+          urgency: string | null
+        }
+        Insert: {
+          ai_comment?: string | null
+          ai_dm_message?: string | null
+          analyzed_by?: string | null
+          author_headline?: string | null
+          author_name?: string | null
+          created_at?: string
+          id?: string
+          intent_summary?: string | null
+          is_lead?: boolean | null
+          lead_score?: number | null
+          post_content: string
+          post_timestamp?: string | null
+          post_url?: string | null
+          prospect_id?: string | null
+          prospect_name?: string | null
+          requirement_type?: string | null
+          status?: string | null
+          suggested_action?: string | null
+          tenant_id: string
+          updated_at?: string
+          urgency?: string | null
+        }
+        Update: {
+          ai_comment?: string | null
+          ai_dm_message?: string | null
+          analyzed_by?: string | null
+          author_headline?: string | null
+          author_name?: string | null
+          created_at?: string
+          id?: string
+          intent_summary?: string | null
+          is_lead?: boolean | null
+          lead_score?: number | null
+          post_content?: string
+          post_timestamp?: string | null
+          post_url?: string | null
+          prospect_id?: string | null
+          prospect_name?: string | null
+          requirement_type?: string | null
+          status?: string | null
+          suggested_action?: string | null
+          tenant_id?: string
+          updated_at?: string
+          urgency?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "linkedin_post_analyses_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "ai_prospects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "linkedin_post_analyses_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       linkedin_usage_logs: {
         Row: {
           action_type: string
