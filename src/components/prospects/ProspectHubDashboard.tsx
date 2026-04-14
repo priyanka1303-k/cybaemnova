@@ -22,7 +22,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line,
 } from 'recharts';
 import { PROSPECT_STATUS_LABELS, type ProspectStatus } from '@/hooks/useProspects';
-import { PROSPECT_PRESET_TAGS } from '@/components/prospects/ProspectTagSystem';
+import { PROSPECT_PRESET_TAGS, PIPELINE_STAGES, STATUS_TO_PIPELINE, type PipelineStage } from '@/components/prospects/ProspectTagSystem';
 import {
   startOfDay, endOfDay, startOfMonth, endOfMonth, subMonths,
   startOfWeek, startOfQuarter, endOfQuarter, subQuarters,
@@ -55,10 +55,10 @@ const DATE_FILTER_LABELS: Record<DateFilter, string> = {
   custom: 'Custom Range',
 };
 
-const QUALIFIED_STATUSES: ProspectStatus[] = ['interested', 'requirement_received', 'meeting_scheduled', 'proposal_sent'];
-const FOLLOWUP_STATUSES: ProspectStatus[] = ['follow_up_required', 'callback_scheduled'];
-const INVALID_STATUSES: ProspectStatus[] = ['not_interested', 'do_not_call'];
-const CONTACTED_STATUSES: ProspectStatus[] = ['call_attempted', 'connected', 'contacted', 'not_reachable', 'mail_sent'];
+/** Count prospects by pipeline stage */
+function countByStage(prospects: any[], stage: PipelineStage): number {
+  return prospects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === stage).length;
+}
 
 function getDateRange(filter: DateFilter, customFrom?: Date, customTo?: Date): { from: Date; to: Date } | null {
   const now = new Date();
