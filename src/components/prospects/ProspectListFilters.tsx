@@ -32,10 +32,12 @@ import {
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { PROSPECT_STATUS_LABELS, type Prospect, type ProspectStatus } from '@/hooks/useProspects';
+import { PIPELINE_STAGES, STATUS_TO_PIPELINE, getStatusesForPipelineStage, type PipelineStage } from '@/components/prospects/ProspectTagSystem';
 import { SavedViewsManager } from '@/components/search/SavedViewsManager';
 
 export interface ProspectFilterState {
   search: string;
+  pipelineStage: string;
   status: string;
   source: string;
   assignedUser: string;
@@ -47,10 +49,12 @@ export interface ProspectFilterState {
   scope: 'my' | 'team' | 'all';
   showClosed: boolean;
   lastActivityDays: string;
+  statusTab?: string;
 }
 
 const DEFAULT_FILTERS: ProspectFilterState = {
   search: '',
+  pipelineStage: 'all',
   status: 'all',
   source: 'all',
   assignedUser: 'all',
@@ -114,6 +118,7 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
   const activeCount = useMemo(() => {
     let count = 0;
     if (filters.search) count++;
+    if (filters.pipelineStage !== 'all') count++;
     if (filters.status !== 'all') count++;
     if (filters.source !== 'all') count++;
     if (filters.assignedUser !== 'all') count++;
@@ -186,6 +191,21 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
             />
           </div>
 
+          <Select value={filters.pipelineStage} onValueChange={v => {
+            update('pipelineStage', v);
+            if (v !== 'all') update('status', 'all'); // reset granular when stage selected
+          }}>
+            <SelectTrigger className="w-[160px]">
+              <SelectValue placeholder="All Stages" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Stages</SelectItem>
+              {PIPELINE_STAGES.map(s => (
+                <SelectItem key={s.key} value={s.key}>{s.emoji} {s.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
           <Select value={filters.status} onValueChange={v => update('status', v)}>
             <SelectTrigger className="w-[160px]">
               <SelectValue placeholder="All Statuses" />
@@ -193,7 +213,13 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
             <SelectContent>
               <SelectItem value="all">All Statuses</SelectItem>
               {Object.entries(PROSPECT_STATUS_LABELS)
-                .filter(([key]) => filters.showClosed || !CLOSED_STATUSES.includes(key as ProspectStatus))
+                .filter(([key]) => {
+                  if (!filters.showClosed && CLOSED_STATUSES.includes(key as ProspectStatus)) return false;
+                  if (filters.pipelineStage !== 'all') {
+                    return STATUS_TO_PIPELINE[key as ProspectStatus] === filters.pipelineStage;
+                  }
+                  return true;
+                })
                 .map(([v, l]) => (
                   <SelectItem key={v} value={v}>{l}</SelectItem>
                 ))}
@@ -430,6 +456,12 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
                 <X className="w-3 h-3 cursor-pointer" onClick={() => update('search', '')} />
               </Badge>
             )}
+            {filters.pipelineStage !== 'all' && (
+              <Badge variant="secondary" className="text-xs gap-1">
+                Stage: {PIPELINE_STAGES.find(s => s.key === filters.pipelineStage)?.label || filters.pipelineStage}
+                <X className="w-3 h-3 cursor-pointer" onClick={() => update('pipelineStage', 'all')} />
+              </Badge>
+            )}
             {filters.status !== 'all' && (
               <Badge variant="secondary" className="text-xs gap-1">
                 Status: {PROSPECT_STATUS_LABELS[filters.status as ProspectStatus] || filters.status}
@@ -502,6 +534,12 @@ export function applyProspectFilters(prospects: Prospect[], filters: ProspectFil
     // Hide closed statuses unless toggled
     if (!filters.showClosed && CLOSED_STATUSES.includes(p.status)) {
       return false;
+    }
+
+    // Pipeline Stage
+    if (filters.pipelineStage !== 'all') {
+      const stageStatuses = getStatusesForPipelineStage(filters.pipelineStage as PipelineStage);
+      if (!stageStatuses.includes(p.status)) return false;
     }
 
     // Status

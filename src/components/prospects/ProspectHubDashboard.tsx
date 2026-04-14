@@ -21,8 +21,8 @@ import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line,
 } from 'recharts';
-import { PROSPECT_STATUS_LABELS, type ProspectStatus } from '@/hooks/useProspects';
-import { PROSPECT_PRESET_TAGS } from '@/components/prospects/ProspectTagSystem';
+import { type ProspectStatus } from '@/hooks/useProspects';
+import { PROSPECT_PRESET_TAGS, STATUS_TO_PIPELINE, PIPELINE_STAGES, type PipelineStage } from '@/components/prospects/ProspectTagSystem';
 import {
   startOfDay, endOfDay, startOfMonth, endOfMonth, subMonths,
   startOfWeek, startOfQuarter, endOfQuarter, subQuarters,
@@ -55,10 +55,10 @@ const DATE_FILTER_LABELS: Record<DateFilter, string> = {
   custom: 'Custom Range',
 };
 
-const QUALIFIED_STATUSES: ProspectStatus[] = ['interested', 'requirement_received', 'meeting_scheduled', 'proposal_sent'];
-const FOLLOWUP_STATUSES: ProspectStatus[] = ['follow_up_required', 'callback_scheduled'];
-const INVALID_STATUSES: ProspectStatus[] = ['not_interested', 'do_not_call'];
-const CONTACTED_STATUSES: ProspectStatus[] = ['call_attempted', 'connected', 'contacted', 'not_reachable', 'mail_sent'];
+/** Count prospects by pipeline stage */
+function countByStage(prospects: any[], stage: PipelineStage): number {
+  return prospects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === stage).length;
+}
 
 function getDateRange(filter: DateFilter, customFrom?: Date, customTo?: Date): { from: Date; to: Date } | null {
   const now = new Date();
@@ -82,12 +82,6 @@ function getDateRange(filter: DateFilter, customFrom?: Date, customTo?: Date): {
     default: return null;
   }
 }
-
-function getCurrentQuarterLabel(): string {
-  const q = Math.ceil((new Date().getMonth() + 1) / 3);
-  return `Q${q} ${new Date().getFullYear()}`;
-}
-
 interface ProspectHubDashboardProps {
   onFilterClick?: (statusTab: string) => void;
 }
@@ -140,9 +134,9 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
         if (!uid) return;
         const existing = userStats.get(uid) || { name: profileMap.get(uid) || 'Unknown', total: 0, qualified: 0, converted: 0, followup: 0 };
         existing.total++;
-        if (QUALIFIED_STATUSES.includes(p.status as ProspectStatus)) existing.qualified++;
-        if (p.status === 'converted_to_lead') existing.converted++;
-        if (FOLLOWUP_STATUSES.includes(p.status as ProspectStatus)) existing.followup++;
+        if (STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified') existing.qualified++;
+        if (STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'converted') existing.converted++;
+        if (STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'follow_up') existing.followup++;
         userStats.set(uid, existing);
       });
 
@@ -155,17 +149,21 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
   const profileMap = data?.profileMap || new Map<string, string>();
 
   const total = prospects.length;
-  const qualified = prospects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).length;
-  const followup = prospects.filter(p => FOLLOWUP_STATUSES.includes(p.status as ProspectStatus)).length;
-  const invalid = prospects.filter(p => INVALID_STATUSES.includes(p.status as ProspectStatus)).length;
-  const converted = prospects.filter(p => p.status === 'converted_to_lead').length;
-  const contacted = prospects.filter(p => CONTACTED_STATUSES.includes(p.status as ProspectStatus)).length;
+  const _newCount = countByStage(prospects, 'new');
+  const qualified = countByStage(prospects, 'qualified');
+  const followup = countByStage(prospects, 'follow_up');
+  const invalid = countByStage(prospects, 'invalid');
+  const notInterested = countByStage(prospects, 'not_interested');
+  const converted = countByStage(prospects, 'converted');
+  const contacted = countByStage(prospects, 'contacted');
 
-  // Status distribution for pie chart
+  // Pipeline stage distribution for pie chart
   const statusDistribution = useMemo(() => {
     const map: Record<string, number> = {};
     prospects.forEach(p => {
-      const label = PROSPECT_STATUS_LABELS[p.status as ProspectStatus] || p.status;
+      const stage = STATUS_TO_PIPELINE[p.status as ProspectStatus] || 'new';
+      const meta = PIPELINE_STAGES.find(s => s.key === stage);
+      const label = meta ? `${meta.emoji} ${meta.label}` : stage;
       map[label] = (map[label] || 0) + 1;
     });
     return Object.entries(map).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
@@ -186,7 +184,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
         return {
           label: format(day, 'dd MMM'),
           total: dayProspects.length,
-          qualified: dayProspects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).length,
+          qualified: dayProspects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified').length,
           converted: dayProspects.filter(p => p.status === 'converted_to_lead').length,
         };
       });
@@ -197,7 +195,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
         return {
           label: format(month, 'MMM yyyy'),
           total: monthProspects.length,
-          qualified: monthProspects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).length,
+          qualified: monthProspects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified').length,
           converted: monthProspects.filter(p => p.status === 'converted_to_lead').length,
         };
       });
@@ -221,7 +219,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
       quarters.push({
         label: `Q${qNum} ${format(qStart, 'yy')}`,
         total: qProspects.length,
-        qualified: qProspects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).length,
+        qualified: qProspects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified').length,
         converted: qProspects.filter(p => p.status === 'converted_to_lead').length,
       });
     }
@@ -229,7 +227,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
   }, [prospects]);
 
   const qualifiedProspects = useMemo(() =>
-    prospects.filter(p => QUALIFIED_STATUSES.includes(p.status as ProspectStatus)).slice(0, 10),
+    prospects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified').slice(0, 10),
     [prospects]
   );
 
@@ -244,11 +242,11 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
 
   const summaryCards = [
     { label: 'Total Prospects', value: total, icon: Users, variant: 'primary' as const, tab: 'all' },
-    { label: 'Qualified Leads', value: qualified, icon: CheckCircle, variant: 'success' as const, tab: 'interested' },
-    { label: 'Contacted', value: contacted, icon: PhoneCall, variant: 'default' as const, tab: 'call_attempted' },
-    { label: 'Follow-up Required', value: followup, icon: RefreshCw, variant: 'warning' as const, tab: 'follow_up' },
-    { label: 'Invalid / Rejected', value: invalid, icon: XCircle, variant: 'destructive' as const, tab: 'not_interested' },
-    { label: 'Converted', value: converted, icon: ArrowRightLeft, variant: 'success' as const, tab: 'converted_to_lead' },
+    { label: '✅ Qualified', value: qualified, icon: CheckCircle, variant: 'success' as const, tab: 'interested' },
+    { label: '📞 Contacted', value: contacted, icon: PhoneCall, variant: 'default' as const, tab: 'call_attempted' },
+    { label: '🔁 Follow-up', value: followup, icon: RefreshCw, variant: 'warning' as const, tab: 'follow_up' },
+    { label: '❌ Invalid / Rejected', value: invalid + notInterested, icon: XCircle, variant: 'destructive' as const, tab: 'not_interested' },
+    { label: '🔄 Converted', value: converted, icon: ArrowRightLeft, variant: 'success' as const, tab: 'converted_to_lead' },
   ];
 
   const variantStyles: Record<string, string> = {
