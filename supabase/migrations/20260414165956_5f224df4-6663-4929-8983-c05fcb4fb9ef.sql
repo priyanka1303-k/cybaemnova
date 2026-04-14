@@ -1,0 +1,1 @@
+ALTER TABLE public.message_templates ADD COLUMN layout_style text DEFAULT 'modern';
