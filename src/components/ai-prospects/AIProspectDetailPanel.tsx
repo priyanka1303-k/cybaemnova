@@ -38,6 +38,8 @@ import ServiceRecommendationCard from './ServiceRecommendationCard';
 import UnifiedIntentScoreCard from './UnifiedIntentScoreCard';
 import LinkedInOutreachGenerator from './LinkedInOutreachGenerator';
 import { useAIProspectDetails } from '@/hooks/useAIProspectDetails';
+import EmailComposer from '@/components/email/EmailComposer';
+import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
 
 interface AIProspectDetailPanelProps {
   prospect: AIProspect;
@@ -57,6 +59,8 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
   isConverting = false,
 }) => {
   const { analyzeITNeeds, isAnalyzing } = useAIProspectDetails(prospect.id);
+  const { companyInfo } = useOrganizationSettings();
+  const companyEmail = companyInfo?.email || '';
   const getScoreColor = (score: number) => {
     if (score >= 70) return 'text-green-600';
     if (score >= 40) return 'text-amber-600';
