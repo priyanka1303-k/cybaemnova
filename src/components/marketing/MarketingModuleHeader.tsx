@@ -2,9 +2,6 @@ import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Plus, Send, Megaphone } from 'lucide-react';
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '@/components/ui/select';
 
 const PAGE_TITLES: Record<string, string> = {
   '/marketing': 'Marketing Dashboard',
@@ -45,17 +42,18 @@ const MarketingModuleHeader: React.FC<Props> = ({ onMobileMenuToggle }) => {
   const action = PRIMARY_ACTIONS[location.pathname];
 
   return (
-    <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-card/30">
+    <div className="flex items-center justify-between border-b border-border bg-card/30 px-4 py-4 lg:px-6">
       <div className="flex items-center gap-3">
-        {/* Mobile menu toggle */}
-        <button
-          onClick={onMobileMenuToggle}
-          className="lg:hidden p-1.5 rounded-lg text-muted-foreground hover:bg-muted/50"
-        >
-          <Megaphone className="w-5 h-5" />
-        </button>
+        {onMobileMenuToggle && (
+          <button
+            onClick={onMobileMenuToggle}
+            className="lg:hidden rounded-lg p-1.5 text-muted-foreground hover:bg-muted/50"
+          >
+            <Megaphone className="h-5 w-5" />
+          </button>
+        )}
         <div>
-          <h1 className="text-lg font-semibold text-foreground leading-tight">{title}</h1>
+          <h1 className="text-lg font-semibold leading-tight text-foreground">{title}</h1>
         </div>
       </div>
       <div className="flex items-center gap-3">
@@ -65,7 +63,7 @@ const MarketingModuleHeader: React.FC<Props> = ({ onMobileMenuToggle }) => {
             onClick={() => action.path ? navigate(action.path) : undefined}
             className="gap-1.5"
           >
-            <action.icon className="w-4 h-4" />
+            <action.icon className="h-4 w-4" />
             <span className="hidden sm:inline">{action.label}</span>
           </Button>
         )}
