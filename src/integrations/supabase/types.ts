@@ -14699,6 +14699,45 @@ export type Database = {
         }
         Relationships: []
       }
+      industry_content_templates: {
+        Row: {
+          created_at: string
+          cta_text: string
+          id: string
+          industry_key: string
+          industry_label: string
+          intro_text: string
+          is_active: boolean
+          services_text: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          cta_text?: string
+          id?: string
+          industry_key: string
+          industry_label: string
+          intro_text?: string
+          is_active?: boolean
+          services_text?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          cta_text?: string
+          id?: string
+          industry_key?: string
+          industry_label?: string
+          intro_text?: string
+          is_active?: boolean
+          services_text?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       integration_logs: {
         Row: {
           created_at: string | null
@@ -21166,43 +21205,52 @@ export type Database = {
       }
       prospect_automation_settings: {
         Row: {
+          ai_enhancement_enabled: boolean | null
           auto_assign_enabled: boolean | null
           auto_email_enabled: boolean | null
           created_at: string | null
           default_assignee_id: string | null
           default_bcc: string | null
           default_cc: string | null
+          default_signature_id: string | null
           email_body: string | null
           email_subject: string | null
           id: string
+          industry_personalization_enabled: boolean | null
           is_enabled: boolean | null
           tenant_id: string
           updated_at: string | null
         }
         Insert: {
+          ai_enhancement_enabled?: boolean | null
           auto_assign_enabled?: boolean | null
           auto_email_enabled?: boolean | null
           created_at?: string | null
           default_assignee_id?: string | null
           default_bcc?: string | null
           default_cc?: string | null
+          default_signature_id?: string | null
           email_body?: string | null
           email_subject?: string | null
           id?: string
+          industry_personalization_enabled?: boolean | null
           is_enabled?: boolean | null
           tenant_id: string
           updated_at?: string | null
         }
         Update: {
+          ai_enhancement_enabled?: boolean | null
           auto_assign_enabled?: boolean | null
           auto_email_enabled?: boolean | null
           created_at?: string | null
           default_assignee_id?: string | null
           default_bcc?: string | null
           default_cc?: string | null
+          default_signature_id?: string | null
           email_body?: string | null
           email_subject?: string | null
           id?: string
+          industry_personalization_enabled?: boolean | null
           is_enabled?: boolean | null
           tenant_id?: string
           updated_at?: string | null
