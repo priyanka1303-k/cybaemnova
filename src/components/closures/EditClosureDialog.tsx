@@ -14,6 +14,7 @@ import { useIndustries } from '@/hooks/useIndustries';
 import { PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS } from '@/types/crm';
 import { Loader2 } from 'lucide-react';
 import { ReferenceDetailsSection } from '@/components/leads/ReferenceDetailsSection';
+import PaymentTypeFields from './PaymentTypeFields';
 
 const closureSchema = z.object({
   business_name: z.string().min(1, 'Business name is required').max(200),
@@ -21,6 +22,10 @@ const closureSchema = z.object({
   client_email: z.string().email().optional().or(z.literal('')),
   industry_id: z.string().optional(),
   amount: z.coerce.number().min(1, 'Amount is required'),
+  payment_type: z.string().optional(),
+  start_date: z.string().optional(),
+  end_date: z.string().optional(),
+  custom_cycle_count: z.coerce.number().optional(),
   payment_status: z.enum(['pending', 'partial', 'paid']),
   payment_mode: z.enum(['upi', 'bank', 'cash']).optional(),
   wrong_commitment: z.boolean(),
@@ -57,6 +62,10 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
       client_email: closure?.client_email || '',
       industry_id: closure?.industry_id || '',
       amount: closure?.amount || 0,
+      payment_type: closure?.payment_type || '',
+      start_date: closure?.start_date || '',
+      end_date: closure?.end_date || '',
+      custom_cycle_count: closure?.custom_cycle_count || 1,
       payment_status: closure?.payment_status || 'pending',
       payment_mode: closure?.payment_mode || undefined,
       wrong_commitment: closure?.wrong_commitment || false,
@@ -80,6 +89,10 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
         client_email: closure.client_email || '',
         industry_id: closure.industry_id || '',
         amount: closure.amount || 0,
+        payment_type: closure.payment_type || '',
+        start_date: closure.start_date || '',
+        end_date: closure.end_date || '',
+        custom_cycle_count: closure.custom_cycle_count || 1,
         payment_status: closure.payment_status || 'pending',
         payment_mode: closure.payment_mode || undefined,
         wrong_commitment: closure.wrong_commitment || false,
@@ -102,6 +115,10 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
       ...data,
       client_email: data.client_email || null,
       industry_id: data.industry_id || null,
+      payment_type: data.payment_type || null,
+      start_date: data.start_date || null,
+      end_date: data.end_date || null,
+      custom_cycle_count: data.custom_cycle_count || 1,
       payment_mode: data.payment_mode || null,
       remarks: data.remarks || null,
       website_url: data.website_url || null,
@@ -205,7 +222,7 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
                 name="amount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Amount (₹) *</FormLabel>
+                    <FormLabel>Amount (per cycle) *</FormLabel>
                     <FormControl>
                       <Input type="number" placeholder="Enter amount" {...field} />
                     </FormControl>
@@ -258,6 +275,9 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
                 )}
               />
               </div>
+
+              {/* Payment Type Section */}
+              <PaymentTypeFields form={form} currency={closure?.currency || 'INR'} />
             </div>
 
             {/* Section: Additional Details */}

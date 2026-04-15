@@ -6853,6 +6853,8 @@ export type Database = {
           approval_required: boolean | null
           archived_at: string | null
           archived_by: string | null
+          arr: number | null
+          billing_cycle: number | null
           branch_id: string | null
           business_name: string
           client_email: string | null
@@ -6861,6 +6863,7 @@ export type Database = {
           created_by: string | null
           currency: string | null
           current_stage_id: string | null
+          custom_cycle_count: number | null
           deal_lost_reason: string | null
           deal_margin: number | null
           deal_number: number
@@ -6868,6 +6871,7 @@ export type Database = {
           deleted_at: string | null
           deleted_by: string | null
           delivery_owner_id: string | null
+          end_date: string | null
           has_partial_payment: boolean | null
           id: string
           industry_id: string | null
@@ -6882,9 +6886,11 @@ export type Database = {
           locked_reason: string | null
           manually_reviewed: boolean | null
           mobile: string
+          mrr: number | null
           negotiation_notes: string | null
           payment_mode: Database["public"]["Enums"]["payment_mode"] | null
           payment_status: Database["public"]["Enums"]["payment_status"]
+          payment_type: Database["public"]["Enums"]["payment_type_enum"] | null
           reference_company: string | null
           reference_email: string | null
           reference_mobile: string | null
@@ -6899,9 +6905,11 @@ export type Database = {
           secondary_user_id: string | null
           selected_services: string[] | null
           source_channel_detail: string | null
+          start_date: string | null
           status_reason: string | null
           sync_status: string | null
           tenant_id: string
+          total_value: number | null
           updated_at: string
           website_url: string | null
           wrong_commitment: boolean | null
@@ -6914,6 +6922,8 @@ export type Database = {
           approval_required?: boolean | null
           archived_at?: string | null
           archived_by?: string | null
+          arr?: number | null
+          billing_cycle?: number | null
           branch_id?: string | null
           business_name: string
           client_email?: string | null
@@ -6922,6 +6932,7 @@ export type Database = {
           created_by?: string | null
           currency?: string | null
           current_stage_id?: string | null
+          custom_cycle_count?: number | null
           deal_lost_reason?: string | null
           deal_margin?: number | null
           deal_number?: number
@@ -6929,6 +6940,7 @@ export type Database = {
           deleted_at?: string | null
           deleted_by?: string | null
           delivery_owner_id?: string | null
+          end_date?: string | null
           has_partial_payment?: boolean | null
           id?: string
           industry_id?: string | null
@@ -6943,9 +6955,11 @@ export type Database = {
           locked_reason?: string | null
           manually_reviewed?: boolean | null
           mobile: string
+          mrr?: number | null
           negotiation_notes?: string | null
           payment_mode?: Database["public"]["Enums"]["payment_mode"] | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
+          payment_type?: Database["public"]["Enums"]["payment_type_enum"] | null
           reference_company?: string | null
           reference_email?: string | null
           reference_mobile?: string | null
@@ -6960,9 +6974,11 @@ export type Database = {
           secondary_user_id?: string | null
           selected_services?: string[] | null
           source_channel_detail?: string | null
+          start_date?: string | null
           status_reason?: string | null
           sync_status?: string | null
           tenant_id?: string
+          total_value?: number | null
           updated_at?: string
           website_url?: string | null
           wrong_commitment?: boolean | null
@@ -6975,6 +6991,8 @@ export type Database = {
           approval_required?: boolean | null
           archived_at?: string | null
           archived_by?: string | null
+          arr?: number | null
+          billing_cycle?: number | null
           branch_id?: string | null
           business_name?: string
           client_email?: string | null
@@ -6983,6 +7001,7 @@ export type Database = {
           created_by?: string | null
           currency?: string | null
           current_stage_id?: string | null
+          custom_cycle_count?: number | null
           deal_lost_reason?: string | null
           deal_margin?: number | null
           deal_number?: number
@@ -6990,6 +7009,7 @@ export type Database = {
           deleted_at?: string | null
           deleted_by?: string | null
           delivery_owner_id?: string | null
+          end_date?: string | null
           has_partial_payment?: boolean | null
           id?: string
           industry_id?: string | null
@@ -7004,9 +7024,11 @@ export type Database = {
           locked_reason?: string | null
           manually_reviewed?: boolean | null
           mobile?: string
+          mrr?: number | null
           negotiation_notes?: string | null
           payment_mode?: Database["public"]["Enums"]["payment_mode"] | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
+          payment_type?: Database["public"]["Enums"]["payment_type_enum"] | null
           reference_company?: string | null
           reference_email?: string | null
           reference_mobile?: string | null
@@ -7021,9 +7043,11 @@ export type Database = {
           secondary_user_id?: string | null
           selected_services?: string[] | null
           source_channel_detail?: string | null
+          start_date?: string | null
           status_reason?: string | null
           sync_status?: string | null
           tenant_id?: string
+          total_value?: number | null
           updated_at?: string
           website_url?: string | null
           wrong_commitment?: boolean | null
@@ -16778,6 +16802,8 @@ export type Database = {
           disqualification_reason: string | null
           duplicate_of: string | null
           email: string | null
+          end_date: string | null
+          estimated_amount: number | null
           expected_amount: number | null
           expected_close_date: string | null
           expected_currency: string | null
@@ -16802,6 +16828,7 @@ export type Database = {
           next_followup_date: string | null
           non_relevant_reason: string | null
           partner_id: string | null
+          payment_type: Database["public"]["Enums"]["payment_type_enum"] | null
           probability: number | null
           prospect_id: string | null
           quotation_owner_id: string | null
@@ -16825,6 +16852,7 @@ export type Database = {
           source_channel_detail: string | null
           source_created_by: string | null
           source_type: string | null
+          start_date: string | null
           status_reason: string | null
           tenant_id: string
           updated_at: string
@@ -16855,6 +16883,8 @@ export type Database = {
           disqualification_reason?: string | null
           duplicate_of?: string | null
           email?: string | null
+          end_date?: string | null
+          estimated_amount?: number | null
           expected_amount?: number | null
           expected_close_date?: string | null
           expected_currency?: string | null
@@ -16879,6 +16909,7 @@ export type Database = {
           next_followup_date?: string | null
           non_relevant_reason?: string | null
           partner_id?: string | null
+          payment_type?: Database["public"]["Enums"]["payment_type_enum"] | null
           probability?: number | null
           prospect_id?: string | null
           quotation_owner_id?: string | null
@@ -16902,6 +16933,7 @@ export type Database = {
           source_channel_detail?: string | null
           source_created_by?: string | null
           source_type?: string | null
+          start_date?: string | null
           status_reason?: string | null
           tenant_id: string
           updated_at?: string
@@ -16932,6 +16964,8 @@ export type Database = {
           disqualification_reason?: string | null
           duplicate_of?: string | null
           email?: string | null
+          end_date?: string | null
+          estimated_amount?: number | null
           expected_amount?: number | null
           expected_close_date?: string | null
           expected_currency?: string | null
@@ -16956,6 +16990,7 @@ export type Database = {
           next_followup_date?: string | null
           non_relevant_reason?: string | null
           partner_id?: string | null
+          payment_type?: Database["public"]["Enums"]["payment_type_enum"] | null
           probability?: number | null
           prospect_id?: string | null
           quotation_owner_id?: string | null
@@ -16979,6 +17014,7 @@ export type Database = {
           source_channel_detail?: string | null
           source_created_by?: string | null
           source_type?: string | null
+          start_date?: string | null
           status_reason?: string | null
           tenant_id?: string
           updated_at?: string
@@ -26502,41 +26538,65 @@ export type Database = {
       sub_deals: {
         Row: {
           amount: number
+          arr: number | null
+          billing_cycle: number | null
           created_at: string
           created_by: string | null
           currency: string
+          custom_cycle_count: number | null
           description: string | null
+          end_date: string | null
           id: string
+          mrr: number | null
           name: string
           parent_deal_id: string
+          payment_type: Database["public"]["Enums"]["payment_type_enum"] | null
+          start_date: string | null
           status: string
           tenant_id: string
+          total_value: number | null
           updated_at: string
         }
         Insert: {
           amount?: number
+          arr?: number | null
+          billing_cycle?: number | null
           created_at?: string
           created_by?: string | null
           currency?: string
+          custom_cycle_count?: number | null
           description?: string | null
+          end_date?: string | null
           id?: string
+          mrr?: number | null
           name: string
           parent_deal_id: string
+          payment_type?: Database["public"]["Enums"]["payment_type_enum"] | null
+          start_date?: string | null
           status?: string
           tenant_id: string
+          total_value?: number | null
           updated_at?: string
         }
         Update: {
           amount?: number
+          arr?: number | null
+          billing_cycle?: number | null
           created_at?: string
           created_by?: string | null
           currency?: string
+          custom_cycle_count?: number | null
           description?: string | null
+          end_date?: string | null
           id?: string
+          mrr?: number | null
           name?: string
           parent_deal_id?: string
+          payment_type?: Database["public"]["Enums"]["payment_type_enum"] | null
+          start_date?: string | null
           status?: string
           tenant_id?: string
+          total_value?: number | null
           updated_at?: string
         }
         Relationships: [
@@ -32468,6 +32528,12 @@ export type Database = {
         | "general"
       payment_mode: "upi" | "bank" | "cash"
       payment_status: "pending" | "received" | "partial" | "paid"
+      payment_type_enum:
+        | "one_time"
+        | "monthly"
+        | "quarterly"
+        | "yearly"
+        | "custom"
       performance_status: "green" | "amber" | "red"
       pip_status: "active" | "completed" | "extended" | "exit_approved"
       project_access_level: "view" | "edit" | "manage"
@@ -33009,6 +33075,13 @@ export const Constants = {
       ],
       payment_mode: ["upi", "bank", "cash"],
       payment_status: ["pending", "received", "partial", "paid"],
+      payment_type_enum: [
+        "one_time",
+        "monthly",
+        "quarterly",
+        "yearly",
+        "custom",
+      ],
       performance_status: ["green", "amber", "red"],
       pip_status: ["active", "completed", "extended", "exit_approved"],
       project_access_level: ["view", "edit", "manage"],
