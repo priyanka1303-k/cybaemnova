@@ -191,9 +191,37 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                       </div>
                       {!hideFinance && (
                         <div>
-                          <span className="text-muted-foreground">Amount</span>
+                          <span className="text-muted-foreground">Amount (per cycle)</span>
                           <p className="font-medium text-lg">{formatCurrency(closure.amount)}</p>
                         </div>
+                      )}
+                      {!hideFinance && closure.payment_type && (
+                        <div>
+                          <span className="text-muted-foreground">Payment Type</span>
+                          <p className="font-medium capitalize">{(closure.payment_type || 'one_time').replace(/_/g, ' ')}</p>
+                        </div>
+                      )}
+                      {!hideFinance && closure.payment_type && closure.payment_type !== 'one_time' && (
+                        <>
+                          <div>
+                            <span className="text-muted-foreground">Total Value</span>
+                            <p className="font-medium text-lg text-primary">{formatCurrency(closure.total_value || closure.amount)}</p>
+                          </div>
+                          <div>
+                            <span className="text-muted-foreground">MRR</span>
+                            <p className="font-medium text-success">{formatCurrency(closure.mrr || 0)}</p>
+                          </div>
+                          <div>
+                            <span className="text-muted-foreground">ARR</span>
+                            <p className="font-medium text-primary">{formatCurrency(closure.arr || 0)}</p>
+                          </div>
+                          {closure.start_date && (
+                            <div>
+                              <span className="text-muted-foreground">Billing Period</span>
+                              <p className="font-medium">{formatDate(closure.start_date)} — {closure.end_date ? formatDate(closure.end_date) : 'Ongoing'}</p>
+                            </div>
+                          )}
+                        </>
                       )}
                       {!hideFinance && (
                         <div>

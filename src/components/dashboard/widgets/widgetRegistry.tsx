@@ -38,6 +38,7 @@ const ProspectSourceWidget = lazy(() => import('./ProspectSourceWidget'));
 const ProspectFunnelWidget = lazy(() => import('./ProspectFunnelWidget'));
 const ConversionFunnelWidget = lazy(() => import('./ConversionFunnelWidget'));
 const ServiceDistributionWidget = lazy(() => import('./ServiceDistributionWidget'));
+const RevenueBreakdownWidget = lazy(() => import('./RevenueBreakdownWidget'));
 
 export interface WidgetConfig {
   id: string;
@@ -109,6 +110,16 @@ export const WIDGET_REGISTRY: WidgetConfig[] = [
     defaultSize: { w: 3, h: 2 },
     minSize: { w: 2, h: 2 },
     allowedRoles: ['admin', 'tenant_admin', 'founder', 'accounts'],
+    category: 'finance',
+  },
+  {
+    id: 'revenue_breakdown',
+    title: 'Revenue Breakdown',
+    icon: TrendingUp,
+    component: RevenueBreakdownWidget,
+    defaultSize: { w: 4, h: 4 },
+    minSize: { w: 3, h: 3 },
+    allowedRoles: ['admin', 'tenant_admin', 'founder', 'accounts', 'sales_manager'],
     category: 'finance',
   },
   {
