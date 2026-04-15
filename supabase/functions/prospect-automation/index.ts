@@ -242,7 +242,7 @@ Deno.serve(async (req) => {
 
         const [orgResult, brandingResult, senderResult, sigResult, industryResult] = await Promise.all(fetchPromises);
 
-        const companyName = orgResult.data?.setting_value || 'Our Company';
+        const companyName = orgResult.data?.setting_value || 'Cybaem Tech Private Limited';
         const branding = brandingResult.data || null;
         const senderProfile = senderResult.data || null;
         let sigForEmail = sigResult?.data || null;
