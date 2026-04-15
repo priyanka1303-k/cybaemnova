@@ -30,8 +30,10 @@ interface EmailComposerProps {
 const EmailComposer: React.FC<EmailComposerProps> = ({
   defaultTo = '',
   defaultSubject = '',
+  defaultCc = '',
   closureId,
   leadId,
+  prospectId,
   emailType = 'manual',
   trigger,
   onSent,
@@ -44,8 +46,8 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
   const [isSending, setIsSending] = useState(false);
   const [selectedAccountId, setSelectedAccountId] = useState('');
   const [selectedAccount, setSelectedAccount] = useState<EmailAccount | null>(null);
-  const [showCc, setShowCc] = useState(false);
-  const [cc, setCc] = useState('');
+  const [showCc, setShowCc] = useState(!!defaultCc);
+  const [cc, setCc] = useState(defaultCc);
   const { toast } = useToast();
   const { defaultAccount } = useAllEmailAccounts();
 
@@ -106,6 +108,7 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
         from: selectedAccount?.email || variables.user_email,
         closure_id: closureId,
         lead_id: leadId,
+        prospect_id: prospectId,
         email_type: emailType,
         sender_name: selectedAccount?.displayName || variables.user_name,
         user_email_config_id: resolvedConfigId,
