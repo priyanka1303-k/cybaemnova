@@ -15,6 +15,7 @@ import { PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS, CURRENCY_OPTIONS } from '@/
 import { Plus, Loader2 } from 'lucide-react';
 import { ReferenceDetailsSection } from '@/components/leads/ReferenceDetailsSection';
 import { GlobalClientSelector } from '@/components/clients/GlobalClientSelector';
+import PaymentTypeFields from './PaymentTypeFields';
 
 const closureSchema = z.object({
   client_id: z.string().optional(),
@@ -24,6 +25,10 @@ const closureSchema = z.object({
   industry_id: z.string().optional(),
   amount: z.coerce.number().min(1, 'Amount must be greater than 0'),
   currency: z.string().min(1, 'Currency is required'),
+  payment_type: z.string().optional(),
+  start_date: z.string().optional(),
+  end_date: z.string().optional(),
+  custom_cycle_count: z.coerce.number().optional(),
   payment_status: z.enum(['pending', 'partial', 'paid']),
   payment_mode: z.enum(['upi', 'bank', 'cash']).optional(),
   wrong_commitment: z.boolean(),
@@ -69,6 +74,10 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
       industry_id: leadData?.industry_id || '',
       amount: leadData?.expected_amount || undefined,
       currency: leadData?.expected_currency || 'INR',
+      payment_type: '',
+      start_date: '',
+      end_date: '',
+      custom_cycle_count: 1,
       payment_status: 'pending',
       payment_mode: undefined,
       wrong_commitment: false,
@@ -125,6 +134,10 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
       lead_id: leadData?.lead_id || null,
       client_email: data.client_email || null,
       industry_id: data.industry_id || null,
+      payment_type: data.payment_type || null,
+      start_date: data.start_date || null,
+      end_date: data.end_date || null,
+      custom_cycle_count: data.custom_cycle_count || 1,
       payment_mode: data.payment_mode || null,
       remarks: data.remarks || null,
       reference_type: data.reference_type || null,
@@ -251,7 +264,7 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
                   name="amount"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Deal Amount *</FormLabel>
+                      <FormLabel>Deal Amount (per cycle) *</FormLabel>
                       <FormControl>
                         <Input 
                           type="number" 
@@ -286,6 +299,12 @@ const AddClosureDialog: React.FC<AddClosureDialogProps> = ({ trigger, leadData }
                     </FormItem>
                   )}
                 />
+              </div>
+
+              {/* Payment Type Section */}
+              <PaymentTypeFields form={form} currency={form.watch('currency')} />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="payment_status"
