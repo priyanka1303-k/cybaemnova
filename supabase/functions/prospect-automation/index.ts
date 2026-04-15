@@ -5,7 +5,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
-/* ── Signature HTML generator (mirrors client-side logic) ── */
+/* ── Signature HTML generator ── */
 function buildSignatureHtml(sig: any, branding: any): string {
   const color = sig.brand_color || branding?.primary_color || '#0A66C2';
   const font = sig.font_family || branding?.font_family || 'Inter';
@@ -17,8 +17,22 @@ function buildSignatureHtml(sig: any, branding: any): string {
   const website = sig.website || '';
   const logoUrl = sig.logo_url || branding?.logo_url || '';
 
+  // Social links support
+  let socialHtml = '';
+  if (sig.social_links) {
+    try {
+      const links = typeof sig.social_links === 'string' ? JSON.parse(sig.social_links) : sig.social_links;
+      const socialItems: string[] = [];
+      if (links.linkedin) socialItems.push(`<a href="${links.linkedin}" style="color:${color};text-decoration:none;font-size:12px">LinkedIn</a>`);
+      if (links.twitter) socialItems.push(`<a href="${links.twitter}" style="color:${color};text-decoration:none;font-size:12px">Twitter</a>`);
+      if (links.facebook) socialItems.push(`<a href="${links.facebook}" style="color:${color};text-decoration:none;font-size:12px">Facebook</a>`);
+      if (links.instagram) socialItems.push(`<a href="${links.instagram}" style="color:${color};text-decoration:none;font-size:12px">Instagram</a>`);
+      if (socialItems.length > 0) socialHtml = `<div style="margin-top:6px">${socialItems.join(' · ')}</div>`;
+    } catch (_) { /* ignore */ }
+  }
+
   if (layout === 'compact') {
-    return `<div style="font-family:${font},Arial,sans-serif;font-size:12px;color:#555;margin-top:20px;border-top:1px solid #e5e7eb;padding-top:10px"><strong style="color:${color}">${name}</strong>${designation ? ` · ${designation}` : ''}${phone ? ` · 📞 ${phone}` : ''}${email ? ` · ${email}` : ''}${website ? ` · ${website}` : ''}</div>`;
+    return `<div style="font-family:${font},Arial,sans-serif;font-size:12px;color:#555;margin-top:20px;border-top:1px solid #e5e7eb;padding-top:10px"><strong style="color:${color}">${name}</strong>${designation ? ` · ${designation}` : ''}${phone ? ` · 📞 ${phone}` : ''}${email ? ` · ${email}` : ''}${website ? ` · ${website}` : ''}${socialHtml}</div>`;
   }
 
   if (layout === 'classic') {
@@ -29,11 +43,10 @@ function buildSignatureHtml(sig: any, branding: any): string {
     if (phone) lines.push(`📞 ${phone}`);
     if (email) lines.push(`✉ ${email}`);
     if (website) lines.push(`🌐 ${website}`);
-    return `<div style="font-family:${font},Arial,sans-serif;font-size:13px;color:#555;margin-top:24px">${lines.join('<br/>')}</div>`;
+    return `<div style="font-family:${font},Arial,sans-serif;font-size:13px;color:#555;margin-top:24px">${lines.join('<br/>')}${socialHtml}</div>`;
   }
 
-  // Modern layout
-  return `<table style="font-family:${font},Arial,sans-serif;font-size:13px;color:#555;margin-top:28px;border-top:2px solid ${color};padding-top:14px" cellpadding="0" cellspacing="0"><tr>${logoUrl ? `<td style="padding-right:14px;vertical-align:top"><img src="${logoUrl}" alt="" style="width:52px;height:52px;border-radius:10px;object-fit:contain" /></td>` : ''}<td style="vertical-align:top"><div style="font-weight:700;font-size:15px;color:${color}">${name}</div>${designation ? `<div style="font-size:12px;color:#888;margin-top:3px">${designation}</div>` : ''}${phone ? `<div style="font-size:12px;margin-top:5px">📞 ${phone}</div>` : ''}${email ? `<div style="font-size:12px">✉ ${email}</div>` : ''}${website ? `<div style="font-size:12px">🌐 ${website}</div>` : ''}</td></tr></table>`;
+  return `<table style="font-family:${font},Arial,sans-serif;font-size:13px;color:#555;margin-top:28px;border-top:2px solid ${color};padding-top:14px" cellpadding="0" cellspacing="0"><tr>${logoUrl ? `<td style="padding-right:14px;vertical-align:top"><img src="${logoUrl}" alt="" style="width:52px;height:52px;border-radius:10px;object-fit:contain" /></td>` : ''}<td style="vertical-align:top"><div style="font-weight:700;font-size:15px;color:${color}">${name}</div>${designation ? `<div style="font-size:12px;color:#888;margin-top:3px">${designation}</div>` : ''}${phone ? `<div style="font-size:12px;margin-top:5px">📞 ${phone}</div>` : ''}${email ? `<div style="font-size:12px">✉ ${email}</div>` : ''}${website ? `<div style="font-size:12px">🌐 ${website}</div>` : ''}${socialHtml}</td></tr></table>`;
 }
 
 /* ── Branded header ── */
@@ -66,7 +79,7 @@ function buildBrandingFooter(branding: any, companyName: string): string {
   return `<div style="font-family:${font},Arial,sans-serif;font-size:11px;color:#999;text-align:center;padding:18px 24px;border-top:1px solid #f0f0f0;margin-top:28px">${branding.company_name || companyName}${text ? ` · ${text}` : ''}</div>`;
 }
 
-/* ── Wrap email in premium layout ── */
+/* ── Premium email wrapper ── */
 function wrapPremiumEmail(bodyHtml: string, headerHtml: string, signatureHtml: string, footerHtml: string, branding: any): string {
   const font = branding?.font_family || 'Inter';
   const maxWidth = branding?.email_width ? `${branding.email_width}px` : '640px';
@@ -89,6 +102,23 @@ function wrapPremiumEmail(bodyHtml: string, headerHtml: string, signatureHtml: s
 </html>`;
 }
 
+/* ── Industry content mapper ── */
+function mapServiceCategoryToIndustryKey(serviceCategory: string | null): string {
+  if (!serviceCategory) return '';
+  const mapping: Record<string, string> = {
+    hardware: 'it_services',
+    network: 'it_services',
+    software: 'it_services',
+    cloud: 'it_services',
+    itsm: 'it_services',
+    website_development: 'it_services',
+    digital_marketing: 'retail',
+    erp_crm: 'manufacturing',
+    infrastructure_setup: 'it_services',
+  };
+  return mapping[serviceCategory] || serviceCategory;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -109,7 +139,6 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Verify user
     const userClient = createClient(supabaseUrl, supabaseAnon, {
       global: { headers: { Authorization: authHeader } },
     });
@@ -129,7 +158,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Get prospect data
+    // Get prospect
     const { data: prospect, error: prospectErr } = await supabase
       .from('prospects')
       .select('*')
@@ -137,7 +166,6 @@ Deno.serve(async (req) => {
       .single();
 
     if (prospectErr || !prospect) {
-      console.error('Prospect fetch error:', prospectErr?.message);
       return new Response(JSON.stringify({ error: 'Prospect not found' }), {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -154,7 +182,6 @@ Deno.serve(async (req) => {
       .single();
 
     if (settingsErr || !settings || !settings.is_enabled) {
-      console.log('Automation disabled or no settings found for tenant:', tenantId);
       return new Response(JSON.stringify({ message: 'Automation disabled', skipped: true }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -169,49 +196,71 @@ Deno.serve(async (req) => {
           .from('prospects')
           .update({ assigned_sales_executive_id: settings.default_assignee_id })
           .eq('id', prospect_id);
-
         if (!assignErr) {
           results.auto_assigned = true;
           results.assigned_to = settings.default_assignee_id;
-          console.log('Auto-assigned prospect', prospect_id, 'to', settings.default_assignee_id);
         } else {
-          console.error('Auto-assign failed:', assignErr.message);
           results.assign_error = assignErr.message;
         }
-      } catch (assignCatch) {
-        console.error('Auto-assign exception:', assignCatch);
-        results.assign_error = assignCatch instanceof Error ? assignCatch.message : 'Unknown assign error';
+      } catch (e) {
+        results.assign_error = e instanceof Error ? e.message : 'Unknown assign error';
       }
     }
 
     // ── Send introduction email ──
     if (settings.auto_email_enabled && prospect.email && !prospect.intro_email_sent) {
       try {
-        // Fetch company name, branding, and signature in parallel
-        const [orgResult, brandingResult, signatureResult, senderResult] = await Promise.all([
+        // Parallel fetches: org, branding, signature, sender profile, industry content
+        const sigUserId = settings.default_assignee_id || userData.user.id;
+        const specificSigId = settings.default_signature_id;
+
+        const fetchPromises: Promise<any>[] = [
           supabase.from('organization_settings').select('setting_value').eq('setting_key', 'company_name').eq('tenant_id', tenantId).single(),
           supabase.from('email_branding').select('*').eq('tenant_id', tenantId).limit(1).maybeSingle(),
-          supabase.from('email_signatures').select('*').eq('user_id', userData.user.id).eq('is_default', true).limit(1).maybeSingle(),
-          supabase.from('profiles').select('full_name, email, employee_title, mobile').eq('id', userData.user.id).single(),
-        ]);
+          supabase.from('profiles').select('full_name, email, employee_title, mobile').eq('id', sigUserId).single(),
+        ];
+
+        // Fetch specific signature or default
+        if (specificSigId && specificSigId !== 'auto') {
+          fetchPromises.push(
+            supabase.from('email_signatures').select('*').eq('id', specificSigId).single()
+          );
+        } else {
+          fetchPromises.push(
+            supabase.from('email_signatures').select('*').eq('user_id', sigUserId).eq('is_default', true).limit(1).maybeSingle()
+          );
+        }
+
+        // Fetch industry content if enabled
+        const industryEnabled = settings.industry_personalization_enabled ?? false;
+        if (industryEnabled && prospect.service_category) {
+          const industryKey = mapServiceCategoryToIndustryKey(prospect.service_category);
+          fetchPromises.push(
+            supabase.from('industry_content_templates').select('*').eq('tenant_id', tenantId).eq('industry_key', industryKey).eq('is_active', true).limit(1).maybeSingle()
+          );
+        }
+
+        const [orgResult, brandingResult, senderResult, sigResult, industryResult] = await Promise.all(fetchPromises);
 
         const companyName = orgResult.data?.setting_value || 'Our Company';
         const branding = brandingResult.data || null;
-        const signature = signatureResult.data || null;
         const senderProfile = senderResult.data || null;
+        let sigForEmail = sigResult?.data || null;
 
-        // If no default signature found, try any signature for this user
-        let sigForEmail = signature;
+        // Fallback to any active signature
         if (!sigForEmail) {
           const { data: anySig } = await supabase
             .from('email_signatures')
             .select('*')
-            .eq('user_id', userData.user.id)
+            .eq('user_id', sigUserId)
             .eq('is_active', true)
             .limit(1)
             .maybeSingle();
           sigForEmail = anySig;
         }
+
+        // Industry content
+        const industryContent = industryResult?.data || null;
 
         // Resolve template
         const savedSubject = settings.email_subject || '';
@@ -226,13 +275,9 @@ Deno.serve(async (req) => {
             .select('email_subject, email_body, message_content')
             .eq('id', savedSubject)
             .single();
-
           if (template) {
             subject = template.email_subject || subject;
             body = template.email_body || template.message_content || '';
-            console.log('Resolved template:', savedSubject);
-          } else {
-            console.warn('Template not found for ID:', savedSubject);
           }
         } else {
           subject = savedSubject || subject;
@@ -257,7 +302,29 @@ Deno.serve(async (req) => {
           '{{website}}': sigForEmail?.website || '',
           '{{company_email}}': senderEmail,
           '{{company_phone}}': sigForEmail?.phone || '',
+          // Industry variables
+          '{{industry_intro}}': industryContent?.intro_text || '',
+          '{{industry_services}}': industryContent?.services_text || '',
+          '{{industry_cta}}': industryContent?.cta_text || '',
+          '{{industry}}': prospect.service_category || '',
         };
+
+        // Build signature HTML for {{signature}} variable
+        let signatureHtmlForVar = '';
+        if (sigForEmail) {
+          const sigWithLogo = { ...sigForEmail };
+          if (!sigWithLogo.logo_url && branding?.logo_url) sigWithLogo.logo_url = branding.logo_url;
+          signatureHtmlForVar = buildSignatureHtml(sigWithLogo, branding);
+        } else {
+          const lines: string[] = [];
+          lines.push(`<strong>${senderName}</strong>`);
+          if (senderProfile?.employee_title) lines.push(senderProfile.employee_title);
+          lines.push(companyName);
+          if (senderProfile?.mobile) lines.push(`📞 ${senderProfile.mobile}`);
+          if (senderEmail) lines.push(`✉ ${senderEmail}`);
+          signatureHtmlForVar = `<div style="margin-top:24px;border-top:2px solid ${branding?.primary_color || '#0A66C2'};padding-top:14px;font-size:13px;color:#555;line-height:1.5">Best Regards,<br/>${lines.join('<br/>')}</div>`;
+        }
+        templateVars['{{signature}}'] = signatureHtmlForVar;
 
         // Replace all variables
         for (const [key, value] of Object.entries(templateVars)) {
@@ -266,7 +333,10 @@ Deno.serve(async (req) => {
           body = body.replace(new RegExp(escapedKey, 'g'), value);
         }
 
-        // Build body HTML (handle plain text)
+        // Check if body already contains signature via {{signature}} variable
+        const hasInlineSignature = body.includes(signatureHtmlForVar) || body.includes('Regards,');
+
+        // Build body HTML
         const isHtml = /<[a-z][\s\S]*>/i.test(body);
         let bodyContent: string;
         if (isHtml) {
@@ -275,39 +345,37 @@ Deno.serve(async (req) => {
           bodyContent = body.split('\n').map((line: string) => line.trim() ? `<p style="margin:0 0 12px">${line}</p>` : '<br/>').join('');
         }
 
-        // Build premium branded email
+        // Build premium email
         const headerHtml = buildBrandingHeader(branding);
 
-        // Build signature
+        // Only add signature if not already in body
         let signatureHtml = '';
-        if (sigForEmail) {
-          // Inject branding logo into signature if sig has no logo
-          const sigWithLogo = { ...sigForEmail };
-          if (!sigWithLogo.logo_url && branding?.logo_url) {
-            sigWithLogo.logo_url = branding.logo_url;
+        if (!hasInlineSignature) {
+          if (sigForEmail) {
+            const sigWithLogo = { ...sigForEmail };
+            if (!sigWithLogo.logo_url && branding?.logo_url) sigWithLogo.logo_url = branding.logo_url;
+            signatureHtml = buildSignatureHtml(sigWithLogo, branding);
+          } else {
+            const lines: string[] = [];
+            lines.push(`<strong>${senderName}</strong>`);
+            if (senderProfile?.employee_title) lines.push(senderProfile.employee_title);
+            lines.push(companyName);
+            if (senderProfile?.mobile) lines.push(`📞 ${senderProfile.mobile}`);
+            if (senderEmail) lines.push(`✉ ${senderEmail}`);
+            signatureHtml = `<div style="margin-top:24px;border-top:2px solid ${branding?.primary_color || '#0A66C2'};padding-top:14px;font-size:13px;color:#555;line-height:1.5">Best Regards,<br/>${lines.join('<br/>')}</div>`;
           }
-          signatureHtml = buildSignatureHtml(sigWithLogo, branding);
-        } else {
-          // Fallback signature from profile data
-          const lines: string[] = [];
-          lines.push(`<strong>${senderName}</strong>`);
-          if (senderProfile?.employee_title) lines.push(senderProfile.employee_title);
-          lines.push(companyName);
-          if (senderProfile?.mobile) lines.push(`📞 ${senderProfile.mobile}`);
-          if (senderEmail) lines.push(`✉ ${senderEmail}`);
-          signatureHtml = `<div style="margin-top:24px;border-top:2px solid ${branding?.primary_color || '#0A66C2'};padding-top:14px;font-size:13px;color:#555;line-height:1.5">Best Regards,<br/>${lines.join('<br/>')}</div>`;
         }
 
         const footerHtml = buildBrandingFooter(branding, companyName);
         const htmlBody = wrapPremiumEmail(bodyContent, headerHtml, signatureHtml, footerHtml, branding);
 
-        // Parse CC and BCC
+        // Parse CC/BCC
         const ccList = (settings.default_cc || '')
           .split(',').map((e: string) => e.trim()).filter((e: string) => e && e.includes('@'));
         const bccList = (settings.default_bcc || '')
           .split(',').map((e: string) => e.trim()).filter((e: string) => e && e.includes('@'));
 
-        console.log('Sending premium email to:', prospect.email, 'CC:', ccList, 'BCC:', bccList);
+        console.log('Sending email to:', prospect.email, 'Industry:', prospect.service_category, 'Personalized:', !!industryContent);
 
         const emailPayload: Record<string, any> = {
           to: prospect.email,
@@ -349,10 +417,10 @@ Deno.serve(async (req) => {
           results.email_sent = true;
           results.cc_count = ccList.length;
           results.bcc_count = bccList.length;
-          console.log('Premium email sent successfully to', prospect.email);
+          results.industry_personalized = !!industryContent;
         } else {
           console.error('Email send failed:', emailResponse.status, emailResponseText);
-          results.email_error = `Failed to send email: ${emailResponse.status}`;
+          results.email_error = `Failed: ${emailResponse.status}`;
         }
       } catch (emailErr) {
         console.error('Email automation error:', emailErr);
@@ -360,7 +428,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Log activity
+    // Activity log
     try {
       await supabase.from('activity_logs').insert({
         action_type: 'prospect_automation_triggered',
@@ -370,9 +438,7 @@ Deno.serve(async (req) => {
         tenant_id: tenantId,
         new_data: results,
       });
-    } catch (logErr) {
-      console.error('Activity log failed (non-blocking):', logErr);
-    }
+    } catch (_) { /* non-blocking */ }
 
     return new Response(JSON.stringify({ success: true, ...results }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
