@@ -21170,6 +21170,8 @@ export type Database = {
           auto_email_enabled: boolean | null
           created_at: string | null
           default_assignee_id: string | null
+          default_bcc: string | null
+          default_cc: string | null
           email_body: string | null
           email_subject: string | null
           id: string
@@ -21182,6 +21184,8 @@ export type Database = {
           auto_email_enabled?: boolean | null
           created_at?: string | null
           default_assignee_id?: string | null
+          default_bcc?: string | null
+          default_cc?: string | null
           email_body?: string | null
           email_subject?: string | null
           id?: string
@@ -21194,6 +21198,8 @@ export type Database = {
           auto_email_enabled?: boolean | null
           created_at?: string | null
           default_assignee_id?: string | null
+          default_bcc?: string | null
+          default_cc?: string | null
           email_body?: string | null
           email_subject?: string | null
           id?: string
