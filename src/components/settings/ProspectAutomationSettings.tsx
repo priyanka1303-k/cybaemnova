@@ -61,15 +61,14 @@ const ProspectAutomationSettings: React.FC = () => {
   }, [emailTemplates, selectedTemplateId]);
 
   const handleSave = () => {
-    const selectedTemplate = emailTemplates.find(t => t.id === selectedTemplateId);
     upsertSettings({
       is_enabled: isEnabled,
       auto_assign_enabled: autoAssignEnabled,
       default_assignee_id: defaultAssigneeId || null,
       auto_email_enabled: autoEmailEnabled,
-      // Store template reference - subject/body come from the linked template at send time
+      // Store only the template ID reference - edge function resolves content at send time
       email_subject: selectedTemplateId,
-      email_body: selectedTemplate ? `__template_ref__:${selectedTemplateId}` : '',
+      email_body: selectedTemplateId,
     });
   };
 

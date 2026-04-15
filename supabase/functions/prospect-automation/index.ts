@@ -120,6 +120,28 @@ Deno.serve(async (req) => {
           .eq('id', userData.user.id)
           .single();
 
+        // Resolve template content from message_templates table
+        // email_subject stores the template ID reference
+        const templateId = settings.email_subject;
+        let subject = 'Introduction – ' + companyName;
+        let body = '';
+
+        if (templateId) {
+          const { data: template } = await supabase
+            .from('message_templates')
+            .select('email_subject, email_body, message_content')
+            .eq('id', templateId)
+            .single();
+
+          if (template) {
+            subject = template.email_subject || subject;
+            body = template.email_body || template.message_content || '';
+            console.log('Resolved template:', templateId, 'Subject:', subject);
+          } else {
+            console.warn('Template not found for ID:', templateId, '- using defaults');
+          }
+        }
+
         // Build template variables matching Email & Notifications format
         const templateVars: Record<string, string> = {
           '{{name}}': prospect.contact_person || prospect.business_name || 'there',
@@ -133,9 +155,6 @@ Deno.serve(async (req) => {
           '{{designation}}': 'Sales Executive',
           '{{email}}': prospect.email || '',
         };
-
-        let subject = settings.email_subject || 'Introduction – ' + companyName;
-        let body = settings.email_body || '';
 
         // Replace all template variables
         for (const [key, value] of Object.entries(templateVars)) {
