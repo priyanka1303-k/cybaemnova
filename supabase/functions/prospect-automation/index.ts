@@ -5,6 +5,90 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
+/* ── Signature HTML generator (mirrors client-side logic) ── */
+function buildSignatureHtml(sig: any, branding: any): string {
+  const color = sig.brand_color || branding?.primary_color || '#0A66C2';
+  const font = sig.font_family || branding?.font_family || 'Inter';
+  const layout = sig.layout_style || 'modern';
+  const name = sig.display_name || '';
+  const designation = sig.designation || '';
+  const phone = sig.phone || '';
+  const email = sig.email || '';
+  const website = sig.website || '';
+  const logoUrl = sig.logo_url || branding?.logo_url || '';
+
+  if (layout === 'compact') {
+    return `<div style="font-family:${font},Arial,sans-serif;font-size:12px;color:#555;margin-top:20px;border-top:1px solid #e5e7eb;padding-top:10px"><strong style="color:${color}">${name}</strong>${designation ? ` · ${designation}` : ''}${phone ? ` · 📞 ${phone}` : ''}${email ? ` · ${email}` : ''}${website ? ` · ${website}` : ''}</div>`;
+  }
+
+  if (layout === 'classic') {
+    const lines: string[] = [];
+    lines.push('Best Regards,');
+    if (name) lines.push(`<strong>${name}</strong>`);
+    if (designation) lines.push(designation);
+    if (phone) lines.push(`📞 ${phone}`);
+    if (email) lines.push(`✉ ${email}`);
+    if (website) lines.push(`🌐 ${website}`);
+    return `<div style="font-family:${font},Arial,sans-serif;font-size:13px;color:#555;margin-top:24px">${lines.join('<br/>')}</div>`;
+  }
+
+  // Modern layout
+  return `<table style="font-family:${font},Arial,sans-serif;font-size:13px;color:#555;margin-top:28px;border-top:2px solid ${color};padding-top:14px" cellpadding="0" cellspacing="0"><tr>${logoUrl ? `<td style="padding-right:14px;vertical-align:top"><img src="${logoUrl}" alt="" style="width:52px;height:52px;border-radius:10px;object-fit:contain" /></td>` : ''}<td style="vertical-align:top"><div style="font-weight:700;font-size:15px;color:${color}">${name}</div>${designation ? `<div style="font-size:12px;color:#888;margin-top:3px">${designation}</div>` : ''}${phone ? `<div style="font-size:12px;margin-top:5px">📞 ${phone}</div>` : ''}${email ? `<div style="font-size:12px">✉ ${email}</div>` : ''}${website ? `<div style="font-size:12px">🌐 ${website}</div>` : ''}</td></tr></table>`;
+}
+
+/* ── Branded header ── */
+function buildBrandingHeader(branding: any): string {
+  if (!branding?.is_active) return '';
+  const color = branding.primary_color || '#0A66C2';
+  const bg = branding.secondary_color || '#F8FAFC';
+  const font = branding.font_family || 'Inter';
+  const style = branding.header_style || 'logo_name';
+
+  let inner = '';
+  if (style === 'logo_only' && branding.logo_url) {
+    inner = `<img src="${branding.logo_url}" alt="${branding.company_name || ''}" style="max-height:44px" />`;
+  } else if (style === 'name_only') {
+    inner = `<span style="font-size:20px;font-weight:700;color:${color};letter-spacing:-0.3px">${branding.company_name || ''}</span>`;
+  } else {
+    inner = `${branding.logo_url ? `<img src="${branding.logo_url}" alt="" style="max-height:36px;margin-right:12px;vertical-align:middle" />` : ''}<span style="font-size:20px;font-weight:700;color:${color};vertical-align:middle;letter-spacing:-0.3px">${branding.company_name || ''}</span>`;
+  }
+
+  return `<div style="font-family:${font},Arial,sans-serif;background:${bg};padding:20px 28px;text-align:center;border-radius:8px 8px 0 0">${inner}</div>`;
+}
+
+/* ── Branded footer ── */
+function buildBrandingFooter(branding: any, companyName: string): string {
+  if (!branding?.is_active) {
+    return `<div style="font-size:11px;color:#aaa;text-align:center;padding:16px 24px;border-top:1px solid #f0f0f0;margin-top:28px">${companyName}</div>`;
+  }
+  const font = branding.font_family || 'Inter';
+  const text = branding.footer_text || '';
+  return `<div style="font-family:${font},Arial,sans-serif;font-size:11px;color:#999;text-align:center;padding:18px 24px;border-top:1px solid #f0f0f0;margin-top:28px">${branding.company_name || companyName}${text ? ` · ${text}` : ''}</div>`;
+}
+
+/* ── Wrap email in premium layout ── */
+function wrapPremiumEmail(bodyHtml: string, headerHtml: string, signatureHtml: string, footerHtml: string, branding: any): string {
+  const font = branding?.font_family || 'Inter';
+  const maxWidth = branding?.email_width ? `${branding.email_width}px` : '640px';
+
+  return `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background-color:#f4f5f7;-webkit-font-smoothing:antialiased">
+<div style="width:100%;background-color:#f4f5f7;padding:32px 16px">
+  <div style="max-width:${maxWidth};margin:0 auto;background-color:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08),0 4px 12px rgba(0,0,0,0.04)">
+    ${headerHtml}
+    <div style="padding:28px 32px;font-family:${font},Arial,sans-serif;font-size:15px;line-height:1.7;color:#1a1a2e">
+      ${bodyHtml}
+      ${signatureHtml}
+    </div>
+    ${footerHtml}
+  </div>
+</div>
+</body>
+</html>`;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -103,24 +187,33 @@ Deno.serve(async (req) => {
     // ── Send introduction email ──
     if (settings.auto_email_enabled && prospect.email && !prospect.intro_email_sent) {
       try {
-        // Get company name from org settings
-        const { data: orgSetting } = await supabase
-          .from('organization_settings')
-          .select('setting_value')
-          .eq('setting_key', 'company_name')
-          .eq('tenant_id', tenantId)
-          .single();
+        // Fetch company name, branding, and signature in parallel
+        const [orgResult, brandingResult, signatureResult, senderResult] = await Promise.all([
+          supabase.from('organization_settings').select('setting_value').eq('setting_key', 'company_name').eq('tenant_id', tenantId).single(),
+          supabase.from('email_branding').select('*').eq('tenant_id', tenantId).limit(1).maybeSingle(),
+          supabase.from('email_signatures').select('*').eq('user_id', userData.user.id).eq('is_default', true).limit(1).maybeSingle(),
+          supabase.from('profiles').select('full_name, email, employee_title, mobile').eq('id', userData.user.id).single(),
+        ]);
 
-        const companyName = orgSetting?.setting_value || 'Our Company';
+        const companyName = orgResult.data?.setting_value || 'Our Company';
+        const branding = brandingResult.data || null;
+        const signature = signatureResult.data || null;
+        const senderProfile = senderResult.data || null;
 
-        // Get user profile for sender info
-        const { data: senderProfile } = await supabase
-          .from('profiles')
-          .select('full_name, email')
-          .eq('id', userData.user.id)
-          .single();
+        // If no default signature found, try any signature for this user
+        let sigForEmail = signature;
+        if (!sigForEmail) {
+          const { data: anySig } = await supabase
+            .from('email_signatures')
+            .select('*')
+            .eq('user_id', userData.user.id)
+            .eq('is_active', true)
+            .limit(1)
+            .maybeSingle();
+          sigForEmail = anySig;
+        }
 
-        // Resolve template: email_subject may be a UUID (template ref) or actual subject text
+        // Resolve template
         const savedSubject = settings.email_subject || '';
         const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(savedSubject);
 
@@ -128,7 +221,6 @@ Deno.serve(async (req) => {
         let body = '';
 
         if (isUuid) {
-          // Template ID mode - fetch from message_templates
           const { data: template } = await supabase
             .from('message_templates')
             .select('email_subject, email_body, message_content')
@@ -138,68 +230,85 @@ Deno.serve(async (req) => {
           if (template) {
             subject = template.email_subject || subject;
             body = template.email_body || template.message_content || '';
-            console.log('Resolved template:', savedSubject, 'Subject:', subject);
+            console.log('Resolved template:', savedSubject);
           } else {
-            console.warn('Template not found for ID:', savedSubject, '- using defaults');
+            console.warn('Template not found for ID:', savedSubject);
           }
         } else {
-          // Custom mode - use stored subject/body directly
           subject = savedSubject || subject;
           body = settings.email_body || '';
         }
 
         // Build template variables
+        const senderName = senderProfile?.full_name || companyName;
+        const senderEmail = senderProfile?.email || userData.user.email || '';
         const templateVars: Record<string, string> = {
           '{{name}}': prospect.contact_person || prospect.business_name || 'there',
           '{{contact_name}}': prospect.contact_person || prospect.business_name || 'Sir/Madam',
           '{{company}}': prospect.business_name || '',
           '{{company_name}}': companyName,
           '{{service_type}}': prospect.service_category || '',
-          '{{sender_name}}': senderProfile?.full_name || companyName,
-          '{{user_name}}': senderProfile?.full_name || companyName,
-          '{{user_email}}': senderProfile?.email || userData.user.email || '',
-          '{{designation}}': 'Sales Executive',
+          '{{sender_name}}': senderName,
+          '{{user_name}}': senderName,
+          '{{user_email}}': senderEmail,
+          '{{designation}}': sigForEmail?.designation || senderProfile?.employee_title || 'Sales Executive',
+          '{{phone}}': sigForEmail?.phone || senderProfile?.mobile || '',
           '{{email}}': prospect.email || '',
+          '{{website}}': sigForEmail?.website || '',
+          '{{company_email}}': senderEmail,
+          '{{company_phone}}': sigForEmail?.phone || '',
         };
 
-        // Replace all template variables
+        // Replace all variables
         for (const [key, value] of Object.entries(templateVars)) {
           const escapedKey = key.replace(/[{}]/g, '\\$&');
           subject = subject.replace(new RegExp(escapedKey, 'g'), value);
           body = body.replace(new RegExp(escapedKey, 'g'), value);
         }
 
-        // Detect if body is already HTML or plain text
+        // Build body HTML (handle plain text)
         const isHtml = /<[a-z][\s\S]*>/i.test(body);
-        let htmlBody: string;
-
+        let bodyContent: string;
         if (isHtml) {
-          htmlBody = `
-            <div style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #333;">
-              ${body}
-            </div>
-          `;
+          bodyContent = body;
         } else {
-          htmlBody = `
-            <div style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #333;">
-              ${body.split('\n').map((line: string) => line.trim() ? `<p style="margin: 0 0 10px;">${line}</p>` : '<br/>').join('')}
-            </div>
-          `;
+          bodyContent = body.split('\n').map((line: string) => line.trim() ? `<p style="margin:0 0 12px">${line}</p>` : '<br/>').join('');
         }
 
-        // Parse CC and BCC from settings
+        // Build premium branded email
+        const headerHtml = buildBrandingHeader(branding);
+
+        // Build signature
+        let signatureHtml = '';
+        if (sigForEmail) {
+          // Inject branding logo into signature if sig has no logo
+          const sigWithLogo = { ...sigForEmail };
+          if (!sigWithLogo.logo_url && branding?.logo_url) {
+            sigWithLogo.logo_url = branding.logo_url;
+          }
+          signatureHtml = buildSignatureHtml(sigWithLogo, branding);
+        } else {
+          // Fallback signature from profile data
+          const lines: string[] = [];
+          lines.push(`<strong>${senderName}</strong>`);
+          if (senderProfile?.employee_title) lines.push(senderProfile.employee_title);
+          lines.push(companyName);
+          if (senderProfile?.mobile) lines.push(`📞 ${senderProfile.mobile}`);
+          if (senderEmail) lines.push(`✉ ${senderEmail}`);
+          signatureHtml = `<div style="margin-top:24px;border-top:2px solid ${branding?.primary_color || '#0A66C2'};padding-top:14px;font-size:13px;color:#555;line-height:1.5">Best Regards,<br/>${lines.join('<br/>')}</div>`;
+        }
+
+        const footerHtml = buildBrandingFooter(branding, companyName);
+        const htmlBody = wrapPremiumEmail(bodyContent, headerHtml, signatureHtml, footerHtml, branding);
+
+        // Parse CC and BCC
         const ccList = (settings.default_cc || '')
-          .split(',')
-          .map((e: string) => e.trim())
-          .filter((e: string) => e && e.includes('@'));
+          .split(',').map((e: string) => e.trim()).filter((e: string) => e && e.includes('@'));
         const bccList = (settings.default_bcc || '')
-          .split(',')
-          .map((e: string) => e.trim())
-          .filter((e: string) => e && e.includes('@'));
+          .split(',').map((e: string) => e.trim()).filter((e: string) => e && e.includes('@'));
 
-        console.log('Sending email to:', prospect.email, 'CC:', ccList, 'BCC:', bccList, 'Subject:', subject);
+        console.log('Sending premium email to:', prospect.email, 'CC:', ccList, 'BCC:', bccList);
 
-        // Build email payload
         const emailPayload: Record<string, any> = {
           to: prospect.email,
           subject,
@@ -207,17 +316,12 @@ Deno.serve(async (req) => {
           prospect_id: prospect_id,
           email_type: 'prospect_introduction',
           module_source: 'prospect_automation',
-          sender_name: senderProfile?.full_name || companyName,
+          sender_name: senderName,
         };
 
-        if (ccList.length > 0) {
-          emailPayload.cc = ccList;
-        }
-        if (bccList.length > 0) {
-          emailPayload.bcc = bccList;
-        }
+        if (ccList.length > 0) emailPayload.cc = ccList;
+        if (bccList.length > 0) emailPayload.bcc = bccList;
 
-        // Call the existing send-email edge function
         const emailResponse = await fetch(`${supabaseUrl}/functions/v1/send-email`, {
           method: 'POST',
           headers: {
@@ -230,7 +334,6 @@ Deno.serve(async (req) => {
         const emailResponseText = await emailResponse.text();
 
         if (emailResponse.ok) {
-          // Mark email as sent
           try {
             await supabase
               .from('prospects')
@@ -246,7 +349,7 @@ Deno.serve(async (req) => {
           results.email_sent = true;
           results.cc_count = ccList.length;
           results.bcc_count = bccList.length;
-          console.log('Email sent successfully to', prospect.email);
+          console.log('Premium email sent successfully to', prospect.email);
         } else {
           console.error('Email send failed:', emailResponse.status, emailResponseText);
           results.email_error = `Failed to send email: ${emailResponse.status}`;
@@ -257,7 +360,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Log activity (non-blocking)
+    // Log activity
     try {
       await supabase.from('activity_logs').insert({
         action_type: 'prospect_automation_triggered',
