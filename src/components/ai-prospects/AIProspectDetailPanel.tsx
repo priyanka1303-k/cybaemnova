@@ -38,6 +38,8 @@ import ServiceRecommendationCard from './ServiceRecommendationCard';
 import UnifiedIntentScoreCard from './UnifiedIntentScoreCard';
 import LinkedInOutreachGenerator from './LinkedInOutreachGenerator';
 import { useAIProspectDetails } from '@/hooks/useAIProspectDetails';
+import EmailComposer from '@/components/email/EmailComposer';
+import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
 
 interface AIProspectDetailPanelProps {
   prospect: AIProspect;
@@ -57,6 +59,8 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
   isConverting = false,
 }) => {
   const { analyzeITNeeds, isAnalyzing } = useAIProspectDetails(prospect.id);
+  const { companyInfo } = useOrganizationSettings();
+  const companyEmail = companyInfo?.email || '';
   const getScoreColor = (score: number) => {
     if (score >= 70) return 'text-green-600';
     if (score >= 40) return 'text-amber-600';
@@ -214,12 +218,19 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
                 )}
                 <div className="flex flex-wrap gap-2 mt-2">
                   {prospect.primary_contact_email && (
-                    <Button variant="outline" size="sm" asChild>
-                      <a href={`mailto:${prospect.primary_contact_email}`}>
-                        <Mail className="w-3 h-3 mr-1" />
-                        Email
-                      </a>
-                    </Button>
+                    <EmailComposer
+                      defaultTo={prospect.primary_contact_email}
+                      defaultCc={companyEmail}
+                      prospectId={prospect.id}
+                      contactName={prospect.primary_contact_name || prospect.company_name}
+                      emailType="prospect_outreach"
+                      trigger={
+                        <Button variant="outline" size="sm">
+                          <Mail className="w-3 h-3 mr-1" />
+                          Email
+                        </Button>
+                      }
+                    />
                   )}
                   {prospect.primary_contact_phone && (
                     <Button variant="outline" size="sm" asChild>
