@@ -1,10 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useLocation } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
-import MarketingModuleSidebar from '@/components/marketing/MarketingModuleSidebar';
 import MarketingModuleHeader from '@/components/marketing/MarketingModuleHeader';
-import { Sheet, SheetContent } from '@/components/ui/sheet';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import CampaignList from '@/components/marketing/CampaignList';
 
 const MarketingDashboardContent = React.lazy(() => import('@/components/marketing/MarketingDashboardContent'));
@@ -55,32 +52,14 @@ const contentMap: Record<string, React.ReactNode> = {
 
 const MarketingModule: React.FC = () => {
   const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const content = contentMap[location.pathname] || contentMap['/marketing'];
 
   return (
     <MainLayout>
-      <div className="flex h-[calc(100vh-4rem)] -mx-6 -mt-6">
-        {/* Desktop sidebar */}
-        <MarketingModuleSidebar />
-
-        {/* Mobile sidebar sheet */}
-        <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-          <SheetContent side="left" className="w-56 p-0">
-            <div className="w-full h-full">
-              <MarketingModuleSidebar className="block border-r-0" />
-            </div>
-          </SheetContent>
-        </Sheet>
-
-        {/* Main content area */}
-        <div className="flex-1 flex flex-col min-w-0">
-          <MarketingModuleHeader onMobileMenuToggle={() => setMobileMenuOpen(true)} />
-          <ScrollArea className="flex-1">
-            <div className="p-6">
-              {content}
-            </div>
-          </ScrollArea>
+      <div className="-mx-3 -mt-3 lg:-mx-6 lg:-mt-6">
+        <MarketingModuleHeader />
+        <div className="p-4 lg:p-6">
+          {content}
         </div>
       </div>
     </MainLayout>

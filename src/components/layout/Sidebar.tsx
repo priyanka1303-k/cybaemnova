@@ -69,11 +69,22 @@ const navGroups: NavGroup[] = [
     section: 'core',
     items: [
       { path: '/marketing', label: 'Dashboard', icon: BarChart3, moduleKey: 'marketing' },
+      { path: '/marketing/dm-dashboard', label: 'Digital Dashboard', icon: LayoutDashboard, moduleKey: 'marketing' },
       { path: '/marketing/campaigns', label: 'Campaigns', icon: FolderKanban, moduleKey: 'marketing' },
+      { path: '/marketing/content-creator', label: 'AI Content', icon: Brain, moduleKey: 'marketing' },
+      { path: '/marketing/content-calendar', label: 'Calendar', icon: CalendarIcon, moduleKey: 'marketing' },
+      { path: '/marketing/post-publisher', label: 'Post & Publish', icon: MessageSquare, moduleKey: 'marketing' },
       { path: '/marketing/leads', label: 'Marketing Leads', icon: Users, moduleKey: 'marketing' },
-      { path: '/marketing/content-creator', label: 'Content', icon: BarChart3, moduleKey: 'marketing' },
+      { path: '/marketing/lead-forms', label: 'Lead Forms', icon: ClipboardList, moduleKey: 'marketing' },
+      { path: '/marketing/lead-scoring', label: 'Lead Scoring', icon: Zap, moduleKey: 'marketing' },
+      { path: '/marketing/lead-nurturing', label: 'Lead Nurturing', icon: Workflow, moduleKey: 'marketing' },
       { path: '/marketing/analytics', label: 'Analytics', icon: PieChart, moduleKey: 'marketing' },
-      { path: '/marketing/social-accounts', label: 'Social Accounts', icon: Globe, moduleKey: 'marketing' },
+      { path: '/marketing/reports', label: 'Reports', icon: BarChart3, moduleKey: 'marketing' },
+      { path: '/marketing/trends', label: 'Trends & SEO', icon: TrendingUp, moduleKey: 'marketing' },
+      { path: '/marketing/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'marketing' },
+      { path: '/marketing/time-tracking', label: 'Time Tracking', icon: Clock, moduleKey: 'marketing' },
+      { path: '/marketing/lead-sources', label: 'Lead Sources', icon: Globe, moduleKey: 'marketing' },
+      { path: '/marketing/social-accounts', label: 'Social Accounts', icon: Link2, moduleKey: 'marketing' },
     ],
   },
   {
@@ -279,7 +290,9 @@ const Sidebar: React.FC = () => {
     return map[label] || label;
   };
 
-  const isActive = (path: string) => location.pathname === path || (path !== '/hr' && location.pathname.startsWith(path + '/')) || (path.startsWith('/hr') && location.pathname === path);
+  const isActive = (path: string) => path === '/marketing'
+    ? location.pathname === path
+    : location.pathname === path || (path !== '/hr' && location.pathname.startsWith(path + '/')) || (path.startsWith('/hr') && location.pathname === path);
 
   const hasAnyRole = (...checkRoles: string[]) => {
     const allUserRoles = authRoles.length > 0 ? authRoles : (role ? [role] : []);
