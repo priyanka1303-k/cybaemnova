@@ -120,29 +120,35 @@ Deno.serve(async (req) => {
           .eq('id', userData.user.id)
           .single();
 
-        // Resolve template content from message_templates table
-        // email_subject stores the template ID reference
-        const templateId = settings.email_subject;
+        // Resolve template: email_subject may be a UUID (template ref) or actual subject text
+        const savedSubject = settings.email_subject || '';
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(savedSubject);
+
         let subject = 'Introduction – ' + companyName;
         let body = '';
 
-        if (templateId) {
+        if (isUuid) {
+          // Template ID mode - fetch from message_templates
           const { data: template } = await supabase
             .from('message_templates')
             .select('email_subject, email_body, message_content')
-            .eq('id', templateId)
+            .eq('id', savedSubject)
             .single();
 
           if (template) {
             subject = template.email_subject || subject;
             body = template.email_body || template.message_content || '';
-            console.log('Resolved template:', templateId, 'Subject:', subject);
+            console.log('Resolved template:', savedSubject, 'Subject:', subject);
           } else {
-            console.warn('Template not found for ID:', templateId, '- using defaults');
+            console.warn('Template not found for ID:', savedSubject, '- using defaults');
           }
+        } else {
+          // Custom mode - use stored subject/body directly
+          subject = savedSubject || subject;
+          body = settings.email_body || '';
         }
 
-        // Build template variables matching Email & Notifications format
+        // Build template variables
         const templateVars: Record<string, string> = {
           '{{name}}': prospect.contact_person || prospect.business_name || 'there',
           '{{contact_name}}': prospect.contact_person || prospect.business_name || 'Sir/Madam',
@@ -168,14 +174,12 @@ Deno.serve(async (req) => {
         let htmlBody: string;
 
         if (isHtml) {
-          // Body is already HTML from email template - wrap in container for consistent styling
           htmlBody = `
             <div style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #333;">
               ${body}
             </div>
           `;
         } else {
-          // Plain text - convert to HTML paragraphs
           htmlBody = `
             <div style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #333;">
               ${body.split('\n').map((line: string) => line.trim() ? `<p style="margin: 0 0 10px;">${line}</p>` : '<br/>').join('')}
@@ -183,7 +187,35 @@ Deno.serve(async (req) => {
           `;
         }
 
-        console.log('Sending email to:', prospect.email, 'Subject:', subject);
+        // Parse CC and BCC from settings
+        const ccList = (settings.default_cc || '')
+          .split(',')
+          .map((e: string) => e.trim())
+          .filter((e: string) => e && e.includes('@'));
+        const bccList = (settings.default_bcc || '')
+          .split(',')
+          .map((e: string) => e.trim())
+          .filter((e: string) => e && e.includes('@'));
+
+        console.log('Sending email to:', prospect.email, 'CC:', ccList, 'BCC:', bccList, 'Subject:', subject);
+
+        // Build email payload
+        const emailPayload: Record<string, any> = {
+          to: prospect.email,
+          subject,
+          html: htmlBody,
+          prospect_id: prospect_id,
+          email_type: 'prospect_introduction',
+          module_source: 'prospect_automation',
+          sender_name: senderProfile?.full_name || companyName,
+        };
+
+        if (ccList.length > 0) {
+          emailPayload.cc = ccList;
+        }
+        if (bccList.length > 0) {
+          emailPayload.bcc = bccList;
+        }
 
         // Call the existing send-email edge function
         const emailResponse = await fetch(`${supabaseUrl}/functions/v1/send-email`, {
@@ -192,15 +224,7 @@ Deno.serve(async (req) => {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${supabaseServiceKey}`,
           },
-          body: JSON.stringify({
-            to: prospect.email,
-            subject,
-            html: htmlBody,
-            prospect_id: prospect_id,
-            email_type: 'prospect_introduction',
-            module_source: 'prospect_automation',
-            sender_name: senderProfile?.full_name || companyName,
-          }),
+          body: JSON.stringify(emailPayload),
         });
 
         const emailResponseText = await emailResponse.text();
@@ -220,6 +244,8 @@ Deno.serve(async (req) => {
           }
 
           results.email_sent = true;
+          results.cc_count = ccList.length;
+          results.bcc_count = bccList.length;
           console.log('Email sent successfully to', prospect.email);
         } else {
           console.error('Email send failed:', emailResponse.status, emailResponseText);
@@ -231,7 +257,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Log activity (non-blocking, wrapped in try-catch)
+    // Log activity (non-blocking)
     try {
       await supabase.from('activity_logs').insert({
         action_type: 'prospect_automation_triggered',
