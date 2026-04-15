@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -8,23 +8,50 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Separator } from '@/components/ui/separator';
 
-import { Zap, Mail, UserPlus, Save, Loader2, FileText, Info, Import, Eye, EyeOff, Users } from 'lucide-react';
+import {
+  Zap, Mail, UserPlus, Save, Loader2, FileText, Info, Import, Eye, EyeOff,
+  Users, Pen, Building2, Sparkles, Send, Signature,
+} from 'lucide-react';
 import { useProspectAutomation } from '@/hooks/useProspectAutomation';
 import { useUsers } from '@/hooks/useUsers';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useEmailSignatures } from '@/hooks/useEmailBranding';
+import { useToast } from '@/hooks/use-toast';
+
+const IndustryContentManager = lazy(() => import('@/components/settings/IndustryContentManager'));
+const ProspectEmailPreview = lazy(() => import('@/components/settings/ProspectEmailPreview'));
+
+const TEMPLATE_VARIABLES = [
+  { key: '{{contact_name}}', label: 'Contact Name' },
+  { key: '{{company}}', label: 'Company' },
+  { key: '{{company_name}}', label: 'Your Company' },
+  { key: '{{sender_name}}', label: 'Sender Name' },
+  { key: '{{user_email}}', label: 'Your Email' },
+  { key: '{{designation}}', label: 'Designation' },
+  { key: '{{phone}}', label: 'Phone' },
+  { key: '{{website}}', label: 'Website' },
+  { key: '{{email}}', label: 'Prospect Email' },
+  { key: '{{industry_intro}}', label: 'Industry Intro', isIndustry: true },
+  { key: '{{industry_services}}', label: 'Industry Services', isIndustry: true },
+  { key: '{{industry_cta}}', label: 'Industry CTA', isIndustry: true },
+  { key: '{{signature}}', label: 'Signature' },
+];
 
 const ProspectAutomationSettings: React.FC = () => {
   const { settings, isLoading, upsertSettings, isSaving } = useProspectAutomation();
   const { users = [] } = useUsers();
+  const { signatures } = useEmailSignatures();
+  const { toast } = useToast();
 
   const [isEnabled, setIsEnabled] = useState(false);
   const [autoAssignEnabled, setAutoAssignEnabled] = useState(true);
-  const [defaultAssigneeId, setDefaultAssigneeId] = useState<string>('');
+  const [defaultAssigneeId, setDefaultAssigneeId] = useState('');
   const [autoEmailEnabled, setAutoEmailEnabled] = useState(true);
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
+  const [selectedTemplateId, setSelectedTemplateId] = useState('');
   const [emailSubject, setEmailSubject] = useState('');
   const [emailBody, setEmailBody] = useState('');
   const [defaultCc, setDefaultCc] = useState('');
@@ -32,8 +59,13 @@ const ProspectAutomationSettings: React.FC = () => {
   const [showPreview, setShowPreview] = useState(false);
   const [templateMode, setTemplateMode] = useState<'import' | 'custom'>('import');
   const [importDialogOpen, setImportDialogOpen] = useState(false);
+  const [industryEnabled, setIndustryEnabled] = useState(false);
+  const [aiEnhanceEnabled, setAiEnhanceEnabled] = useState(false);
+  const [defaultSignatureId, setDefaultSignatureId] = useState('');
+  const [activeTab, setActiveTab] = useState('template');
+  const [testSending, setTestSending] = useState(false);
 
-  // Fetch all templates (email + notification)
+  // Fetch templates
   const { data: emailTemplates = [] } = useQuery({
     queryKey: ['email_templates_for_automation'],
     queryFn: async () => {
@@ -58,15 +90,16 @@ const ProspectAutomationSettings: React.FC = () => {
       setAutoEmailEnabled(settings.auto_email_enabled ?? true);
       setDefaultCc((settings as any).default_cc || '');
       setDefaultBcc((settings as any).default_bcc || '');
+      setIndustryEnabled((settings as any).industry_personalization_enabled ?? false);
+      setAiEnhanceEnabled((settings as any).ai_enhancement_enabled ?? false);
+      setDefaultSignatureId((settings as any).default_signature_id || '');
 
-      // Determine mode: if email_subject is a UUID (template ID), it's import mode
       const savedSubject = settings.email_subject || '';
       const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(savedSubject);
-      
+
       if (isUuid) {
         setTemplateMode('import');
         setSelectedTemplateId(savedSubject);
-        // Load the template content for preview
         const tmpl = emailTemplates.find(t => t.id === savedSubject);
         if (tmpl) {
           setEmailSubject(tmpl.email_subject || '');
@@ -80,11 +113,10 @@ const ProspectAutomationSettings: React.FC = () => {
     }
   }, [settings, emailTemplates]);
 
-  // Auto-select introduction template if nothing is set
   useEffect(() => {
     if (emailOnlyTemplates.length > 0 && !selectedTemplateId && templateMode === 'import') {
       const introTemplate = emailOnlyTemplates.find(
-        (t) => t.template_name?.toLowerCase().includes('introduction') || t.template_name?.toLowerCase().includes('prospect')
+        t => t.template_name?.toLowerCase().includes('introduction') || t.template_name?.toLowerCase().includes('prospect')
       );
       if (introTemplate) {
         setSelectedTemplateId(introTemplate.id);
@@ -106,32 +138,57 @@ const ProspectAutomationSettings: React.FC = () => {
   };
 
   const handleSave = () => {
+    const payload: any = {
+      is_enabled: isEnabled,
+      auto_assign_enabled: autoAssignEnabled,
+      default_assignee_id: defaultAssigneeId || null,
+      auto_email_enabled: autoEmailEnabled,
+      industry_personalization_enabled: industryEnabled,
+      ai_enhancement_enabled: aiEnhanceEnabled,
+      default_signature_id: defaultSignatureId || null,
+    };
+
     if (templateMode === 'import' && selectedTemplateId) {
-      upsertSettings({
-        is_enabled: isEnabled,
-        auto_assign_enabled: autoAssignEnabled,
-        default_assignee_id: defaultAssigneeId || null,
-        auto_email_enabled: autoEmailEnabled,
-        email_subject: selectedTemplateId,
-        email_body: selectedTemplateId,
-      } as any);
+      payload.email_subject = selectedTemplateId;
+      payload.email_body = selectedTemplateId;
     } else {
-      upsertSettings({
-        is_enabled: isEnabled,
-        auto_assign_enabled: autoAssignEnabled,
-        default_assignee_id: defaultAssigneeId || null,
-        auto_email_enabled: autoEmailEnabled,
-        email_subject: emailSubject,
-        email_body: emailBody,
-      } as any);
+      payload.email_subject = emailSubject;
+      payload.email_body = emailBody;
     }
 
-    // Save CC/BCC via separate update (new columns)
+    upsertSettings(payload);
+
     if (settings?.id) {
       (supabase.from('prospect_automation_settings' as any) as any)
         .update({ default_cc: defaultCc, default_bcc: defaultBcc })
         .eq('id', settings.id)
         .then(() => {});
+    }
+  };
+
+  const handleTestEmail = async () => {
+    setTestSending(true);
+    try {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user?.email) throw new Error('No user email');
+
+      const { data, error } = await supabase.functions.invoke('send-email', {
+        body: {
+          to: userData.user.email,
+          subject: `[TEST] ${emailSubject || 'Prospect Introduction'}`,
+          html: emailBody || '<p>This is a test email from Prospect Automation</p>',
+          email_type: 'prospect_test',
+          module_source: 'prospect_automation_test',
+          test_mode: true,
+        },
+      });
+
+      if (error) throw error;
+      toast({ title: 'Test email sent!', description: `Sent to ${userData.user.email}` });
+    } catch (err: any) {
+      toast({ title: 'Test email failed', description: err.message, variant: 'destructive' });
+    } finally {
+      setTestSending(false);
     }
   };
 
@@ -157,13 +214,11 @@ const ProspectAutomationSettings: React.FC = () => {
               </div>
               <div>
                 <CardTitle className="text-lg">Prospect Automation</CardTitle>
-                <CardDescription>Auto-assign and send introduction emails when new prospects are added</CardDescription>
+                <CardDescription>Auto-assign, send branded emails, and personalize by industry</CardDescription>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <Badge variant={isEnabled ? 'default' : 'secondary'}>
-                {isEnabled ? 'Active' : 'Disabled'}
-              </Badge>
+              <Badge variant={isEnabled ? 'default' : 'secondary'}>{isEnabled ? 'Active' : 'Disabled'}</Badge>
               <Switch checked={isEnabled} onCheckedChange={setIsEnabled} />
             </div>
           </div>
@@ -182,21 +237,16 @@ const ProspectAutomationSettings: React.FC = () => {
                 </div>
                 <Switch checked={autoAssignEnabled} onCheckedChange={setAutoAssignEnabled} />
               </div>
-              <CardDescription>Automatically assign new prospects to a default sales user</CardDescription>
             </CardHeader>
             {autoAssignEnabled && (
               <CardContent className="pt-0">
                 <div className="space-y-2">
                   <Label>Default Assignee</Label>
                   <Select value={defaultAssigneeId} onValueChange={setDefaultAssigneeId}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select default user" />
-                    </SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder="Select default user" /></SelectTrigger>
                     <SelectContent>
-                      {users.map((user) => (
-                        <SelectItem key={user.id} value={user.id}>
-                          {user.full_name || user.email}
-                        </SelectItem>
+                      {users.map(user => (
+                        <SelectItem key={user.id} value={user.id}>{user.full_name || user.email}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -205,7 +255,7 @@ const ProspectAutomationSettings: React.FC = () => {
             )}
           </Card>
 
-          {/* Auto Email */}
+          {/* Email System - Tabbed */}
           <Card>
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
@@ -215,189 +265,245 @@ const ProspectAutomationSettings: React.FC = () => {
                 </div>
                 <Switch checked={autoEmailEnabled} onCheckedChange={setAutoEmailEnabled} />
               </div>
-              <CardDescription>Automatically send an email when a prospect is created</CardDescription>
+              <CardDescription>Premium branded email with signature, industry personalization & preview</CardDescription>
             </CardHeader>
             {autoEmailEnabled && (
               <CardContent className="pt-0 space-y-4">
-                {/* CC / BCC Fields */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="flex items-center gap-2">
-                      <Users className="h-3.5 w-3.5 text-muted-foreground" />
-                      Default CC
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
-                        </TooltipTrigger>
-                        <TooltipContent side="top" className="max-w-xs">
-                          <p>Comma-separated email addresses to CC on every automated prospect email.</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </Label>
-                    <Input
-                      placeholder="e.g. nova@company.com, sales@company.com"
-                      value={defaultCc}
-                      onChange={(e) => setDefaultCc(e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="flex items-center gap-2">
-                      <Users className="h-3.5 w-3.5 text-muted-foreground" />
-                      Default BCC
-                    </Label>
-                    <Input
-                      placeholder="e.g. tracking@company.com"
-                      value={defaultBcc}
-                      onChange={(e) => setDefaultBcc(e.target.value)}
-                    />
-                  </div>
-                </div>
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+                  <TabsList className="bg-muted/50 border">
+                    <TabsTrigger value="template" className="gap-1.5 text-xs"><FileText className="h-3.5 w-3.5" />Template</TabsTrigger>
+                    <TabsTrigger value="signature" className="gap-1.5 text-xs"><Signature className="h-3.5 w-3.5" />Signature</TabsTrigger>
+                    <TabsTrigger value="industry" className="gap-1.5 text-xs"><Building2 className="h-3.5 w-3.5" />Industry</TabsTrigger>
+                    <TabsTrigger value="recipients" className="gap-1.5 text-xs"><Users className="h-3.5 w-3.5" />CC/BCC</TabsTrigger>
+                    <TabsTrigger value="preview" className="gap-1.5 text-xs"><Eye className="h-3.5 w-3.5" />Preview</TabsTrigger>
+                  </TabsList>
 
-                {/* Template Source */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label className="flex items-center gap-2">
-                      <FileText className="h-4 w-4 text-muted-foreground" />
-                      Email Template
-                    </Label>
-                    <div className="flex items-center gap-2">
-                      {/* Import from Templates Dialog */}
-                      <Dialog open={importDialogOpen} onOpenChange={setImportDialogOpen}>
-                        <DialogTrigger asChild>
-                          <Button variant="outline" size="sm" className="gap-1.5">
-                            <Import className="h-3.5 w-3.5" />
-                            Import Template
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-lg max-h-[70vh]">
-                          <DialogHeader>
-                            <DialogTitle>Import from Email & Notification Templates</DialogTitle>
-                          </DialogHeader>
-                          <Tabs defaultValue="email" className="mt-2">
-                            <TabsList className="grid w-full grid-cols-2">
-                              <TabsTrigger value="email">Email Templates</TabsTrigger>
-                              <TabsTrigger value="notification">Notification Templates</TabsTrigger>
-                            </TabsList>
-                            <TabsContent value="email" className="max-h-[45vh] overflow-y-auto space-y-2 mt-3">
-                              {emailOnlyTemplates.length === 0 ? (
-                                <p className="text-sm text-muted-foreground text-center py-4">No email templates found.</p>
-                              ) : (
-                                emailOnlyTemplates.map((t) => (
-                                  <div
-                                    key={t.id}
-                                    className="rounded-lg border p-3 hover:bg-accent/50 cursor-pointer transition-colors"
-                                    onClick={() => handleImportTemplate(t.id)}
-                                  >
+                  {/* Template Tab */}
+                  <TabsContent value="template" className="space-y-4 mt-0">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-sm font-medium">Email Template</Label>
+                      <div className="flex gap-2">
+                        <Dialog open={importDialogOpen} onOpenChange={setImportDialogOpen}>
+                          <DialogTrigger asChild>
+                            <Button variant="outline" size="sm" className="gap-1.5">
+                              <Import className="h-3.5 w-3.5" />Import Template
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-lg max-h-[70vh]">
+                            <DialogHeader>
+                              <DialogTitle>Import from Email & Notification Templates</DialogTitle>
+                            </DialogHeader>
+                            <Tabs defaultValue="email" className="mt-2">
+                              <TabsList className="grid w-full grid-cols-2">
+                                <TabsTrigger value="email">Email Templates</TabsTrigger>
+                                <TabsTrigger value="notification">Notification</TabsTrigger>
+                              </TabsList>
+                              <TabsContent value="email" className="max-h-[45vh] overflow-y-auto space-y-2 mt-3">
+                                {emailOnlyTemplates.length === 0 ? (
+                                  <p className="text-sm text-muted-foreground text-center py-4">No email templates found.</p>
+                                ) : emailOnlyTemplates.map(t => (
+                                  <div key={t.id} className="rounded-lg border p-3 hover:bg-accent/50 cursor-pointer transition-colors" onClick={() => handleImportTemplate(t.id)}>
                                     <p className="text-sm font-medium">{t.template_name}</p>
-                                    <p className="text-xs text-muted-foreground mt-1">
-                                      Subject: {t.email_subject || '—'}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
-                                      {(t.email_body || t.message_content || '').replace(/<[^>]*>/g, '').slice(0, 120)}
-                                    </p>
+                                    <p className="text-xs text-muted-foreground mt-1">Subject: {t.email_subject || '—'}</p>
+                                    <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{(t.email_body || t.message_content || '').replace(/<[^>]*>/g, '').slice(0, 120)}</p>
                                   </div>
-                                ))
-                              )}
-                            </TabsContent>
-                            <TabsContent value="notification" className="max-h-[45vh] overflow-y-auto space-y-2 mt-3">
-                              {notificationTemplates.length === 0 ? (
-                                <p className="text-sm text-muted-foreground text-center py-4">No notification templates found.</p>
-                              ) : (
-                                notificationTemplates.map((t) => (
-                                  <div
-                                    key={t.id}
-                                    className="rounded-lg border p-3 hover:bg-accent/50 cursor-pointer transition-colors"
-                                    onClick={() => handleImportTemplate(t.id)}
-                                  >
+                                ))}
+                              </TabsContent>
+                              <TabsContent value="notification" className="max-h-[45vh] overflow-y-auto space-y-2 mt-3">
+                                {notificationTemplates.length === 0 ? (
+                                  <p className="text-sm text-muted-foreground text-center py-4">No notification templates found.</p>
+                                ) : notificationTemplates.map(t => (
+                                  <div key={t.id} className="rounded-lg border p-3 hover:bg-accent/50 cursor-pointer transition-colors" onClick={() => handleImportTemplate(t.id)}>
                                     <p className="text-sm font-medium">{t.template_name}</p>
-                                    <p className="text-xs text-muted-foreground mt-1">
-                                      Type: {t.template_type || 'General'}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
-                                      {(t.email_body || t.message_content || '').replace(/<[^>]*>/g, '').slice(0, 120)}
-                                    </p>
+                                    <p className="text-xs text-muted-foreground mt-1">Type: {t.template_type || 'General'}</p>
+                                    <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{(t.email_body || t.message_content || '').replace(/<[^>]*>/g, '').slice(0, 120)}</p>
                                   </div>
-                                ))
-                              )}
-                            </TabsContent>
-                          </Tabs>
-                        </DialogContent>
-                      </Dialog>
+                                ))}
+                              </TabsContent>
+                            </Tabs>
+                          </DialogContent>
+                        </Dialog>
+                        <Button variant="ghost" size="sm" onClick={() => setShowPreview(!showPreview)} className="gap-1.5">
+                          {showPreview ? <Pen className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                          {showPreview ? 'Edit' : 'HTML Preview'}
+                        </Button>
+                      </div>
+                    </div>
 
-                      {/* Preview Toggle */}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setShowPreview(!showPreview)}
-                        className="gap-1.5"
-                      >
-                        {showPreview ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                        {showPreview ? 'Edit' : 'Preview'}
+                    {/* Subject */}
+                    <div className="space-y-1.5">
+                      <Label className="text-xs text-muted-foreground">Subject</Label>
+                      <Input
+                        placeholder="e.g. Introduction – {{company_name}}"
+                        value={emailSubject}
+                        onChange={e => { setEmailSubject(e.target.value); setTemplateMode('custom'); }}
+                      />
+                    </div>
+
+                    {/* Body */}
+                    <div className="space-y-1.5">
+                      <Label className="text-xs text-muted-foreground">Body (HTML supported)</Label>
+                      {showPreview ? (
+                        <div className="rounded-lg border bg-background p-4 min-h-[200px] max-h-[400px] overflow-y-auto">
+                          <div dangerouslySetInnerHTML={{ __html: emailBody || '<p class="text-muted-foreground">No content</p>' }} />
+                        </div>
+                      ) : (
+                        <textarea
+                          className="w-full min-h-[200px] rounded-lg border border-input bg-background px-3 py-2 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-ring"
+                          placeholder={`<p>Hi {{contact_name}},</p>\n<p>{{industry_intro}}</p>\n<p>{{industry_services}}</p>\n<p>{{industry_cta}}</p>\n<p>{{signature}}</p>`}
+                          value={emailBody}
+                          onChange={e => { setEmailBody(e.target.value); setTemplateMode('custom'); }}
+                        />
+                      )}
+                    </div>
+
+                    {/* Variables */}
+                    <div>
+                      <Label className="text-xs text-muted-foreground mb-2 block">Click to insert variable</Label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {TEMPLATE_VARIABLES.map(v => (
+                          <Badge
+                            key={v.key}
+                            variant={v.isIndustry ? 'default' : 'outline'}
+                            className={`text-xs font-mono cursor-pointer hover:bg-accent transition-colors ${v.isIndustry ? 'bg-primary/10 text-primary border-primary/20' : ''}`}
+                            onClick={() => { setEmailBody(prev => prev + v.key); setTemplateMode('custom'); }}
+                          >
+                            {v.key}
+                            <span className="ml-1 text-[9px] opacity-60">{v.label}</span>
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+
+                    {templateMode === 'import' && selectedTemplateId && (
+                      <p className="text-xs text-muted-foreground">📎 Linked to template. Edit fields to switch to custom mode.</p>
+                    )}
+                  </TabsContent>
+
+                  {/* Signature Tab */}
+                  <TabsContent value="signature" className="space-y-4 mt-0">
+                    <div>
+                      <Label className="text-sm font-medium flex items-center gap-2">
+                        <Signature className="h-4 w-4 text-primary" />
+                        Default Signature for Automation
+                      </Label>
+                      <p className="text-xs text-muted-foreground mt-1">Select which signature to auto-attach to prospect emails. Manage signatures in Settings → Email & Communication.</p>
+                    </div>
+
+                    <Select value={defaultSignatureId} onValueChange={setDefaultSignatureId}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Use sender's default signature" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="auto">Auto (Sender's Default)</SelectItem>
+                        {signatures.map(sig => (
+                          <SelectItem key={sig.id} value={sig.id}>
+                            {sig.signature_name || sig.display_name || 'Unnamed'} ({sig.layout_style})
+                            {sig.is_default && ' ⭐'}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+
+                    {signatures.length === 0 && (
+                      <div className="rounded-lg border border-dashed p-4 text-center">
+                        <Signature className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                        <p className="text-sm text-muted-foreground">No signatures created yet.</p>
+                        <p className="text-xs text-muted-foreground">Create signatures in Settings → Email & Communication → Signature Manager.</p>
+                      </div>
+                    )}
+
+                    {defaultSignatureId && defaultSignatureId !== 'auto' && (() => {
+                      const sig = signatures.find(s => s.id === defaultSignatureId);
+                      if (!sig) return null;
+                      return (
+                        <Card className="bg-muted/30">
+                          <CardContent className="py-3 space-y-1">
+                            <p className="text-sm font-medium">{sig.display_name}</p>
+                            {sig.designation && <p className="text-xs text-muted-foreground">{sig.designation}</p>}
+                            {sig.email && <p className="text-xs text-muted-foreground">✉ {sig.email}</p>}
+                            {sig.phone && <p className="text-xs text-muted-foreground">📞 {sig.phone}</p>}
+                            <Badge variant="outline" className="text-[10px] mt-1">{sig.layout_style} layout</Badge>
+                          </CardContent>
+                        </Card>
+                      );
+                    })()}
+                  </TabsContent>
+
+                  {/* Industry Tab */}
+                  <TabsContent value="industry" className="space-y-4 mt-0">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <Label className="text-sm font-medium flex items-center gap-2">
+                          <Building2 className="h-4 w-4 text-primary" />
+                          Industry Personalization
+                        </Label>
+                        <p className="text-xs text-muted-foreground mt-1">Auto-inject industry-specific content based on prospect's service category</p>
+                      </div>
+                      <Switch checked={industryEnabled} onCheckedChange={setIndustryEnabled} />
+                    </div>
+
+                    {industryEnabled && (
+                      <>
+                        <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/30 border">
+                          <div className="flex items-center gap-2">
+                            <Sparkles className="h-4 w-4 text-primary" />
+                            <div>
+                              <p className="text-xs font-medium">AI Enhancement</p>
+                              <p className="text-[10px] text-muted-foreground">Auto-generate industry content with AI when no match is found</p>
+                            </div>
+                          </div>
+                          <Switch checked={aiEnhanceEnabled} onCheckedChange={setAiEnhanceEnabled} />
+                        </div>
+
+                        <Separator />
+
+                        <Suspense fallback={<div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin" /></div>}>
+                          <IndustryContentManager />
+                        </Suspense>
+                      </>
+                    )}
+                  </TabsContent>
+
+                  {/* CC/BCC Tab */}
+                  <TabsContent value="recipients" className="space-y-4 mt-0">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="flex items-center gap-2">
+                          <Users className="h-3.5 w-3.5 text-muted-foreground" />Default CC
+                          <Tooltip>
+                            <TooltipTrigger asChild><Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" /></TooltipTrigger>
+                            <TooltipContent side="top" className="max-w-xs"><p>Comma-separated emails to CC on every automated prospect email.</p></TooltipContent>
+                          </Tooltip>
+                        </Label>
+                        <Input placeholder="e.g. nova@company.com, sales@company.com" value={defaultCc} onChange={e => setDefaultCc(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="flex items-center gap-2">
+                          <Users className="h-3.5 w-3.5 text-muted-foreground" />Default BCC
+                        </Label>
+                        <Input placeholder="e.g. tracking@company.com" value={defaultBcc} onChange={e => setDefaultBcc(e.target.value)} />
+                      </div>
+                    </div>
+                  </TabsContent>
+
+                  {/* Preview Tab */}
+                  <TabsContent value="preview" className="space-y-4 mt-0">
+                    <Suspense fallback={<div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin" /></div>}>
+                      <ProspectEmailPreview
+                        subject={emailSubject}
+                        body={emailBody}
+                      />
+                    </Suspense>
+
+                    <div className="flex justify-end">
+                      <Button variant="outline" size="sm" onClick={handleTestEmail} disabled={testSending} className="gap-1.5">
+                        {testSending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                        Send Test Email
                       </Button>
                     </div>
-                  </div>
-
-                  {/* Subject */}
-                  <div className="space-y-2">
-                    <Label className="text-xs text-muted-foreground">Subject</Label>
-                    <Input
-                      placeholder="e.g. Introduction – {{company_name}}"
-                      value={emailSubject}
-                      onChange={(e) => {
-                        setEmailSubject(e.target.value);
-                        setTemplateMode('custom');
-                      }}
-                    />
-                  </div>
-
-                  {/* Body - HTML Editor or Preview */}
-                  <div className="space-y-2">
-                    <Label className="text-xs text-muted-foreground">Body (HTML supported)</Label>
-                    {showPreview ? (
-                      <div className="rounded-lg border bg-background p-4 min-h-[200px] max-h-[400px] overflow-y-auto">
-                        <div dangerouslySetInnerHTML={{ __html: emailBody || '<p class="text-muted-foreground">No content</p>' }} />
-                      </div>
-                    ) : (
-                      <textarea
-                        className="w-full min-h-[200px] rounded-lg border border-input bg-background px-3 py-2 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-ring"
-                        placeholder={`<p>Hi {{contact_name}},</p>\n<p>Thank you for connecting with us.</p>\n<p>Regards,<br/>{{company_name}} Team</p>`}
-                        value={emailBody}
-                        onChange={(e) => {
-                          setEmailBody(e.target.value);
-                          setTemplateMode('custom');
-                        }}
-                      />
-                    )}
-                  </div>
-
-                  {/* Variable hints */}
-                  <div className="flex flex-wrap gap-1.5">
-                    {['{{contact_name}}', '{{company_name}}', '{{sender_name}}', '{{user_email}}', '{{company}}', '{{email}}'].map((v) => (
-                      <Badge key={v} variant="outline" className="text-xs font-mono cursor-pointer hover:bg-accent"
-                        onClick={() => {
-                          setEmailBody(prev => prev + v);
-                          setTemplateMode('custom');
-                        }}
-                      >
-                        {v}
-                      </Badge>
-                    ))}
-                  </div>
-
-                  {templateMode === 'import' && selectedTemplateId && (
-                    <p className="text-xs text-muted-foreground">
-                      📎 Linked to template. Edit the fields above to switch to custom mode.
-                    </p>
-                  )}
-
-                  {emailTemplates.length === 0 && (
-                    <div className="rounded-lg border border-dashed p-4 text-center">
-                      <Mail className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                      <p className="text-sm text-muted-foreground">No templates available to import.</p>
-                      <p className="text-xs text-muted-foreground">Create templates in Settings → Email & Notifications, or write custom HTML above.</p>
-                    </div>
-                  )}
-                </div>
+                  </TabsContent>
+                </Tabs>
               </CardContent>
             )}
           </Card>
