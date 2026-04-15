@@ -2,17 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 
-import { Zap, Mail, UserPlus, Save, Loader2, FileText } from 'lucide-react';
+import { Zap, Mail, UserPlus, Save, Loader2, FileText, Info } from 'lucide-react';
 import { useProspectAutomation } from '@/hooks/useProspectAutomation';
 import { useUsers } from '@/hooks/useUsers';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const ProspectAutomationSettings: React.FC = () => {
   const { settings, isLoading, upsertSettings, isSaving } = useProspectAutomation();
@@ -22,9 +21,7 @@ const ProspectAutomationSettings: React.FC = () => {
   const [autoAssignEnabled, setAutoAssignEnabled] = useState(true);
   const [defaultAssigneeId, setDefaultAssigneeId] = useState<string>('');
   const [autoEmailEnabled, setAutoEmailEnabled] = useState(true);
-  const [emailSubject, setEmailSubject] = useState('');
-  const [emailBody, setEmailBody] = useState('');
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('custom');
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
 
   const { data: emailTemplates = [] } = useQuery({
     queryKey: ['email_templates_for_automation'],
@@ -40,50 +37,39 @@ const ProspectAutomationSettings: React.FC = () => {
     },
   });
 
-  // Auto-select introduction template on first load if no custom content set
   useEffect(() => {
     if (settings) {
       setIsEnabled(settings.is_enabled ?? false);
       setAutoAssignEnabled(settings.auto_assign_enabled ?? true);
       setDefaultAssigneeId(settings.default_assignee_id || '');
       setAutoEmailEnabled(settings.auto_email_enabled ?? true);
-      setEmailSubject(settings.email_subject || '');
-      setEmailBody(settings.email_body || '');
+      // Load saved template ID from email_subject field (repurposed to store template ID)
+      setSelectedTemplateId((settings as any).email_template_id || settings.email_subject || '');
     }
   }, [settings]);
 
-  // Auto-load default introduction template when templates load and no content is set yet
+  // Auto-select introduction template if nothing is set
   useEffect(() => {
-    if (emailTemplates.length > 0 && !emailSubject && !emailBody) {
+    if (emailTemplates.length > 0 && !selectedTemplateId) {
       const introTemplate = emailTemplates.find(
-        (t) => t.template_name?.toLowerCase().includes('introduction') || t.template_name?.toLowerCase().includes('prospect introduction')
+        (t) => t.template_name?.toLowerCase().includes('introduction') || t.template_name?.toLowerCase().includes('prospect')
       );
       if (introTemplate) {
         setSelectedTemplateId(introTemplate.id);
-        if (introTemplate.email_subject) setEmailSubject(introTemplate.email_subject);
-        if (introTemplate.email_body) setEmailBody(introTemplate.email_body);
       }
     }
-  }, [emailTemplates]);
-
-  const handleTemplateSelect = (templateId: string) => {
-    setSelectedTemplateId(templateId);
-    if (templateId === 'custom') return;
-    const template = emailTemplates.find((t) => t.id === templateId);
-    if (template) {
-      if (template.email_subject) setEmailSubject(template.email_subject);
-      if (template.email_body) setEmailBody(template.email_body);
-    }
-  };
+  }, [emailTemplates, selectedTemplateId]);
 
   const handleSave = () => {
+    const selectedTemplate = emailTemplates.find(t => t.id === selectedTemplateId);
     upsertSettings({
       is_enabled: isEnabled,
       auto_assign_enabled: autoAssignEnabled,
       default_assignee_id: defaultAssigneeId || null,
       auto_email_enabled: autoEmailEnabled,
-      email_subject: emailSubject,
-      email_body: emailBody,
+      // Store template reference - subject/body come from the linked template at send time
+      email_subject: selectedTemplateId,
+      email_body: selectedTemplate ? `__template_ref__:${selectedTemplateId}` : '',
     });
   };
 
@@ -96,6 +82,8 @@ const ProspectAutomationSettings: React.FC = () => {
       </Card>
     );
   }
+
+  const selectedTemplate = emailTemplates.find(t => t.id === selectedTemplateId);
 
   return (
     <div className="space-y-4">
@@ -156,7 +144,7 @@ const ProspectAutomationSettings: React.FC = () => {
             )}
           </Card>
 
-          {/* Auto Email */}
+          {/* Auto Email - Linked to Email & Notification Templates */}
           <Card>
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
@@ -166,22 +154,28 @@ const ProspectAutomationSettings: React.FC = () => {
                 </div>
                 <Switch checked={autoEmailEnabled} onCheckedChange={setAutoEmailEnabled} />
               </div>
-              <CardDescription>Send an introduction email via SMTP when a prospect is created</CardDescription>
+              <CardDescription>Automatically send an email using a linked template when a prospect is created</CardDescription>
             </CardHeader>
             {autoEmailEnabled && (
               <CardContent className="pt-0 space-y-4">
-                {/* Template Selector */}
                 <div className="space-y-2">
                   <Label className="flex items-center gap-2">
                     <FileText className="h-4 w-4 text-muted-foreground" />
-                    Load from Email Template
+                    Email Template
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-xs">
+                        <p>Select a template from Email & Notifications. The subject and body from that template will be used automatically when a prospect is created. Manage templates in Settings → Email & Notifications.</p>
+                      </TooltipContent>
+                    </Tooltip>
                   </Label>
-                  <Select value={selectedTemplateId} onValueChange={handleTemplateSelect}>
+                  <Select value={selectedTemplateId} onValueChange={setSelectedTemplateId}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select a template or write custom" />
+                      <SelectValue placeholder="Select an email template" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="custom">✏️ Write Custom</SelectItem>
                       {emailTemplates.map((t) => (
                         <SelectItem key={t.id} value={t.id}>
                           {t.template_name}
@@ -190,34 +184,38 @@ const ProspectAutomationSettings: React.FC = () => {
                     </SelectContent>
                   </Select>
                   <p className="text-xs text-muted-foreground">
-                    Select a template from Email &amp; Notifications to auto-fill subject and body, or write your own.
+                    The selected template's subject &amp; body will be auto-triggered. Manage templates in <span className="font-medium">Settings → Email &amp; Notifications</span>.
                   </p>
                 </div>
 
-                <div className="space-y-2">
-                  <Label>Email Subject</Label>
-                  <Input
-                    value={emailSubject}
-                    onChange={(e) => setEmailSubject(e.target.value)}
-                    placeholder="Introduction – {{company_name}}"
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Variables: {'{{contact_name}}'}, {'{{company}}'}, {'{{company_name}}'}, {'{{service_type}}'}, {'{{sender_name}}'}
-                  </p>
-                </div>
+                {/* Preview of selected template */}
+                {selectedTemplate && (
+                  <div className="rounded-lg border bg-muted/30 p-4 space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Template Preview</p>
+                    <div className="space-y-1">
+                      <p className="text-sm">
+                        <span className="font-medium text-foreground">Subject:</span>{' '}
+                        <span className="text-muted-foreground">{selectedTemplate.email_subject || '—'}</span>
+                      </p>
+                      <p className="text-sm">
+                        <span className="font-medium text-foreground">Body:</span>{' '}
+                        <span className="text-muted-foreground line-clamp-3">
+                          {selectedTemplate.email_body
+                            ? selectedTemplate.email_body.replace(/<[^>]*>/g, '').slice(0, 200)
+                            : '—'}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                )}
 
-                <div className="space-y-2">
-                  <Label>Email Body</Label>
-                  <Textarea
-                    value={emailBody}
-                    onChange={(e) => setEmailBody(e.target.value)}
-                    rows={10}
-                    placeholder="Enter email template..."
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Variables: {'{{contact_name}}'}, {'{{company}}'}, {'{{company_name}}'}, {'{{service_type}}'}, {'{{sender_name}}'}
-                  </p>
-                </div>
+                {emailTemplates.length === 0 && (
+                  <div className="rounded-lg border border-dashed p-4 text-center">
+                    <Mail className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm text-muted-foreground">No email templates found.</p>
+                    <p className="text-xs text-muted-foreground">Create templates in Settings → Email & Notifications first.</p>
+                  </div>
+                )}
               </CardContent>
             )}
           </Card>
@@ -225,7 +223,7 @@ const ProspectAutomationSettings: React.FC = () => {
       )}
 
       <div className="flex justify-end">
-        <Button onClick={handleSave} disabled={isSaving}>
+        <Button onClick={handleSave} disabled={isSaving || (autoEmailEnabled && isEnabled && !selectedTemplateId)}>
           {isSaving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
           Save Settings
         </Button>
