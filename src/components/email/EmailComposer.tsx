@@ -122,8 +122,8 @@ const EmailComposer: React.FC<EmailComposerProps> = ({
         });
         setOpen(false);
         setBody('');
-        setCc('');
-        setShowCc(false);
+        setCc(defaultCc);
+        setShowCc(!!defaultCc);
         onSent?.();
       } else {
         throw new Error(data.error || 'Failed to send email');
