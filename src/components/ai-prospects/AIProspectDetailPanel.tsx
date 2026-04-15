@@ -214,12 +214,19 @@ const AIProspectDetailPanel: React.FC<AIProspectDetailPanelProps> = ({
                 )}
                 <div className="flex flex-wrap gap-2 mt-2">
                   {prospect.primary_contact_email && (
-                    <Button variant="outline" size="sm" asChild>
-                      <a href={`mailto:${prospect.primary_contact_email}`}>
-                        <Mail className="w-3 h-3 mr-1" />
-                        Email
-                      </a>
-                    </Button>
+                    <EmailComposer
+                      defaultTo={prospect.primary_contact_email}
+                      defaultCc={companyEmail}
+                      prospectId={prospect.id}
+                      contactName={prospect.primary_contact_name || prospect.company_name}
+                      emailType="prospect_outreach"
+                      trigger={
+                        <Button variant="outline" size="sm">
+                          <Mail className="w-3 h-3 mr-1" />
+                          Email
+                        </Button>
+                      }
+                    />
                   )}
                   {prospect.primary_contact_phone && (
                     <Button variant="outline" size="sm" asChild>

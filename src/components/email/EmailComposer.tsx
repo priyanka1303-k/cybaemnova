@@ -17,8 +17,10 @@ import { useAllEmailAccounts, EmailAccount } from '@/hooks/useAllEmailAccounts';
 interface EmailComposerProps {
   defaultTo?: string;
   defaultSubject?: string;
+  defaultCc?: string;
   closureId?: string;
   leadId?: string;
+  prospectId?: string;
   emailType?: string;
   trigger?: React.ReactNode;
   onSent?: () => void;
