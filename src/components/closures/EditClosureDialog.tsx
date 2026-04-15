@@ -222,7 +222,7 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
                 name="amount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Amount (₹) *</FormLabel>
+                    <FormLabel>Amount (per cycle) *</FormLabel>
                     <FormControl>
                       <Input type="number" placeholder="Enter amount" {...field} />
                     </FormControl>
@@ -275,6 +275,9 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
                 )}
               />
               </div>
+
+              {/* Payment Type Section */}
+              <PaymentTypeFields form={form} currency={form.watch('currency') || closure?.currency} />
             </div>
 
             {/* Section: Additional Details */}
