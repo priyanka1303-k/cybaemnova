@@ -277,7 +277,7 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
               </div>
 
               {/* Payment Type Section */}
-              <PaymentTypeFields form={form} currency={form.watch('currency') || closure?.currency} />
+              <PaymentTypeFields form={form} currency={closure?.currency || 'INR'} />
             </div>
 
             {/* Section: Additional Details */}
