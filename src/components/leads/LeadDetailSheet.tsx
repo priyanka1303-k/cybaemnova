@@ -199,6 +199,19 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                       <span>{lead.email}</span>
                     </div>
                   )}
+                  {lead.website && (
+                    <div className="flex items-center gap-3">
+                      <Globe className="w-4 h-4 text-muted-foreground" />
+                      <a 
+                        href={lead.website.startsWith('http') ? lead.website : `https://${lead.website}`} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="text-primary hover:underline truncate"
+                      >
+                        {lead.website}
+                      </a>
+                    </div>
+                  )}
                   <div className="flex items-center gap-3">
                     <MapPin className="w-4 h-4 text-muted-foreground" />
                     <span>{lead.city}</span>
