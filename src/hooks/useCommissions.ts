@@ -122,7 +122,7 @@ export const useCommissions = () => {
   // Calculate commission summary per user
   const getCommissionSummary = (userId: string, month?: string) => {
     const userRecords = commissionRecords.filter(r => 
-      r.assigned_to === userId && 
+      r.sales_executive_id === userId && 
       (!month || r.month === month)
     );
     
