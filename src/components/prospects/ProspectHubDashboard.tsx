@@ -90,29 +90,27 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
   const { user, role } = useAuth();
   const { tenantId } = useTenantFilter();
   const navigate = useNavigate();
+
+  const isManager = ['admin', 'tenant_admin', 'founder', 'branch_manager', 'sales_manager', 'super_admin'].includes(role || '');
+
   const [dateFilter, setDateFilter] = useState<DateFilter>('this_month');
-  const [scopeFilter, setScopeFilter] = useState<'my' | 'all'>('my');
+  const [scopeFilter, setScopeFilter] = useState<'my' | 'all'>(isManager ? 'all' : 'my');
   const [customFrom, setCustomFrom] = useState<Date | undefined>();
   const [customTo, setCustomTo] = useState<Date | undefined>();
   const [calOpen, setCalOpen] = useState(false);
 
-  const isManager = ['admin', 'tenant_admin', 'founder', 'branch_manager', 'sales_manager', 'super_admin'].includes(role || '');
-
   const effectiveRange = useMemo(() => getDateRange(dateFilter, customFrom, customTo), [dateFilter, customFrom, customTo]);
 
+  // Main dashboard query — fetches ALL prospects (no date filter) to ensure quarterly/trend charts work correctly
   const { data, isLoading } = useQuery({
-    queryKey: ['prospect-hub-dashboard', tenantId, user?.id, dateFilter, scopeFilter, customFrom?.toISOString(), customTo?.toISOString()],
-    enabled: !!tenantId && !!user && (dateFilter !== 'custom' || (!!customFrom && !!customTo)),
+    queryKey: ['prospect-hub-dashboard', tenantId, user?.id, scopeFilter],
+    enabled: !!tenantId && !!user,
     queryFn: async () => {
       let q = supabase
         .from('prospects')
         .select('id, status, ai_score, tags, business_name, contact_person, mobile, service_category, assigned_to, updated_at, created_at')
         .eq('tenant_id', tenantId!)
         .is('deleted_at', null);
-
-      if (effectiveRange) {
-        q = q.gte('created_at', effectiveRange.from.toISOString()).lte('created_at', effectiveRange.to.toISOString());
-      }
 
       if (scopeFilter === 'my' && user?.id) {
         q = q.or(`assigned_to.eq.${user.id},created_by_user_id.eq.${user.id}`);
@@ -145,8 +143,17 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
     refetchInterval: 30000,
   });
 
-  const prospects = useMemo(() => data?.prospects || [], [data?.prospects]);
+  const allProspects = useMemo(() => data?.prospects || [], [data?.prospects]);
   const profileMap = data?.profileMap || new Map<string, string>();
+
+  // Apply date filter client-side so quarterly chart can still use full data
+  const prospects = useMemo(() => {
+    if (!effectiveRange) return allProspects;
+    return allProspects.filter(p => {
+      const d = new Date(p.created_at);
+      return d >= effectiveRange.from && d <= effectiveRange.to;
+    });
+  }, [allProspects, effectiveRange]);
 
   const total = prospects.length;
   const _newCount = countByStage(prospects, 'new');
@@ -202,9 +209,9 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
     }
   }, [prospects, effectiveRange]);
 
-  // Quarterly comparison data
+  // Quarterly comparison uses ALL data (not date-filtered) for accurate cross-quarter comparison
   const quarterlyData = useMemo(() => {
-    if (prospects.length === 0) return [];
+    if (allProspects.length === 0) return [];
     const now = new Date();
     const quarters = [];
     for (let i = 3; i >= 0; i--) {
@@ -212,7 +219,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
       const qStart = startOfQuarter(qDate);
       const qEnd = endOfQuarter(qDate);
       const qNum = Math.ceil((qStart.getMonth() + 1) / 3);
-      const qProspects = prospects.filter(p => {
+      const qProspects = allProspects.filter(p => {
         const d = new Date(p.created_at);
         return d >= qStart && d <= qEnd;
       });
@@ -224,7 +231,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
       });
     }
     return quarters;
-  }, [prospects]);
+  }, [allProspects]);
 
   const qualifiedProspects = useMemo(() =>
     prospects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified').slice(0, 10),
