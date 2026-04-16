@@ -6854,6 +6854,7 @@ export type Database = {
           archived_at: string | null
           archived_by: string | null
           arr: number | null
+          assigned_to: string
           billing_cycle: number | null
           branch_id: string | null
           business_name: string
@@ -6900,9 +6901,6 @@ export type Database = {
           referral_source_id: string | null
           referral_type: string | null
           remarks: string | null
-          sales_executive_id: string
-          secondary_user_access: string | null
-          secondary_user_id: string | null
           selected_services: string[] | null
           source_channel_detail: string | null
           start_date: string | null
@@ -6923,6 +6921,7 @@ export type Database = {
           archived_at?: string | null
           archived_by?: string | null
           arr?: number | null
+          assigned_to: string
           billing_cycle?: number | null
           branch_id?: string | null
           business_name: string
@@ -6969,9 +6968,6 @@ export type Database = {
           referral_source_id?: string | null
           referral_type?: string | null
           remarks?: string | null
-          sales_executive_id: string
-          secondary_user_access?: string | null
-          secondary_user_id?: string | null
           selected_services?: string[] | null
           source_channel_detail?: string | null
           start_date?: string | null
@@ -6992,6 +6988,7 @@ export type Database = {
           archived_at?: string | null
           archived_by?: string | null
           arr?: number | null
+          assigned_to?: string
           billing_cycle?: number | null
           branch_id?: string | null
           business_name?: string
@@ -7038,9 +7035,6 @@ export type Database = {
           referral_source_id?: string | null
           referral_type?: string | null
           remarks?: string | null
-          sales_executive_id?: string
-          secondary_user_access?: string | null
-          secondary_user_id?: string | null
           selected_services?: string[] | null
           source_channel_detail?: string | null
           start_date?: string | null
@@ -16783,6 +16777,7 @@ export type Database = {
           ai_version: string | null
           archived_at: string | null
           archived_by: string | null
+          assigned_to: string
           branch_id: string | null
           business_name: string
           call_status: Database["public"]["Enums"]["call_status"]
@@ -16845,9 +16840,6 @@ export type Database = {
           reference_notes: string | null
           reference_type: string | null
           remarks: string | null
-          sales_executive_id: string
-          secondary_user_access: string | null
-          secondary_user_id: string | null
           service_type: string | null
           source_channel_detail: string | null
           source_created_by: string | null
@@ -16856,6 +16848,7 @@ export type Database = {
           status_reason: string | null
           tenant_id: string
           updated_at: string
+          website: string | null
         }
         Insert: {
           ad_name?: string | null
@@ -16864,6 +16857,7 @@ export type Database = {
           ai_version?: string | null
           archived_at?: string | null
           archived_by?: string | null
+          assigned_to: string
           branch_id?: string | null
           business_name: string
           call_status?: Database["public"]["Enums"]["call_status"]
@@ -16926,9 +16920,6 @@ export type Database = {
           reference_notes?: string | null
           reference_type?: string | null
           remarks?: string | null
-          sales_executive_id: string
-          secondary_user_access?: string | null
-          secondary_user_id?: string | null
           service_type?: string | null
           source_channel_detail?: string | null
           source_created_by?: string | null
@@ -16937,6 +16928,7 @@ export type Database = {
           status_reason?: string | null
           tenant_id: string
           updated_at?: string
+          website?: string | null
         }
         Update: {
           ad_name?: string | null
@@ -16945,6 +16937,7 @@ export type Database = {
           ai_version?: string | null
           archived_at?: string | null
           archived_by?: string | null
+          assigned_to?: string
           branch_id?: string | null
           business_name?: string
           call_status?: Database["public"]["Enums"]["call_status"]
@@ -17007,9 +17000,6 @@ export type Database = {
           reference_notes?: string | null
           reference_type?: string | null
           remarks?: string | null
-          sales_executive_id?: string
-          secondary_user_access?: string | null
-          secondary_user_id?: string | null
           service_type?: string | null
           source_channel_detail?: string | null
           source_created_by?: string | null
@@ -17018,6 +17008,7 @@ export type Database = {
           status_reason?: string | null
           tenant_id?: string
           updated_at?: string
+          website?: string | null
         }
         Relationships: [
           {
@@ -21703,7 +21694,7 @@ export type Database = {
       prospects: {
         Row: {
           ai_score: number | null
-          assigned_sales_executive_id: string | null
+          assigned_to: string | null
           business_name: string
           call_attempt_count: number
           call_list_id: string | null
@@ -21741,7 +21732,7 @@ export type Database = {
         }
         Insert: {
           ai_score?: number | null
-          assigned_sales_executive_id?: string | null
+          assigned_to?: string | null
           business_name: string
           call_attempt_count?: number
           call_list_id?: string | null
@@ -21779,7 +21770,7 @@ export type Database = {
         }
         Update: {
           ai_score?: number | null
-          assigned_sales_executive_id?: string | null
+          assigned_to?: string | null
           business_name?: string
           call_attempt_count?: number
           call_list_id?: string | null
@@ -21818,14 +21809,14 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "prospects_assigned_sales_executive_id_fkey"
-            columns: ["assigned_sales_executive_id"]
+            columns: ["assigned_to"]
             isOneToOne: false
             referencedRelation: "performance_leaderboard"
             referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "prospects_assigned_sales_executive_id_fkey"
-            columns: ["assigned_sales_executive_id"]
+            columns: ["assigned_to"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -31894,14 +31885,19 @@ export type Database = {
         }
         Returns: boolean
       }
-      can_access_lead: {
-        Args: {
-          p_lead_sales_exec_id: string
-          p_lead_secondary_user_id?: string
-          p_user_id: string
-        }
-        Returns: boolean
-      }
+      can_access_lead:
+        | {
+            Args: { p_lead_assigned_to: string; p_user_id: string }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_lead_sales_exec_id: string
+              p_lead_secondary_user_id?: string
+              p_user_id: string
+            }
+            Returns: boolean
+          }
       can_edit_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
         Returns: boolean
@@ -31944,6 +31940,10 @@ export type Database = {
           entity_type: string
           sample_ids: string[]
         }[]
+      }
+      check_lead_access: {
+        Args: { p_lead_id: string; p_user_id: string }
+        Returns: boolean
       }
       check_linkedin_rate_limit: {
         Args: { p_tenant_id: string; p_user_id: string }
