@@ -257,6 +257,10 @@ export const UnifiedDashboard: React.FC = () => {
       sections.push({ id: 'service_distribution', title: 'Service-wise Opportunities', icon: UserSearch, component: ServiceDistributionWidget, span: 'half', path: '/prospects', module: 'leads' });
     }
 
+    if (hasDeals && showFinance) {
+      sections.push({ id: 'revenue_breakdown', title: 'Revenue Breakdown', icon: TrendingUp, component: RevenueBreakdownWidget, span: 'half', path: '/closures', module: 'deals' });
+    }
+
     sections.push({ id: 'ai_insights', title: 'AI Insights', icon: Zap, component: AIInsightsWidgetWrapper, span: 'half', module: 'dashboard' });
     sections.push({ id: 'recent_activity', title: 'Recent Activity', icon: History, component: RecentActivityWidget, span: 'half', module: 'dashboard' });
 
