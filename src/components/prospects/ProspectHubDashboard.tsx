@@ -91,7 +91,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
   const { tenantId } = useTenantFilter();
   const navigate = useNavigate();
   const [dateFilter, setDateFilter] = useState<DateFilter>('this_month');
-  const [scopeFilter, setScopeFilter] = useState<'my' | 'all'>('my');
+  const [scopeFilter, setScopeFilter] = useState<'my' | 'all'>(isManager ? 'all' : 'my');
   const [customFrom, setCustomFrom] = useState<Date | undefined>();
   const [customTo, setCustomTo] = useState<Date | undefined>();
   const [calOpen, setCalOpen] = useState(false);
@@ -100,19 +100,16 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
 
   const effectiveRange = useMemo(() => getDateRange(dateFilter, customFrom, customTo), [dateFilter, customFrom, customTo]);
 
+  // Main dashboard query — fetches ALL prospects (no date filter) to ensure quarterly/trend charts work correctly
   const { data, isLoading } = useQuery({
-    queryKey: ['prospect-hub-dashboard', tenantId, user?.id, dateFilter, scopeFilter, customFrom?.toISOString(), customTo?.toISOString()],
-    enabled: !!tenantId && !!user && (dateFilter !== 'custom' || (!!customFrom && !!customTo)),
+    queryKey: ['prospect-hub-dashboard', tenantId, user?.id, scopeFilter],
+    enabled: !!tenantId && !!user,
     queryFn: async () => {
       let q = supabase
         .from('prospects')
         .select('id, status, ai_score, tags, business_name, contact_person, mobile, service_category, assigned_to, updated_at, created_at')
         .eq('tenant_id', tenantId!)
         .is('deleted_at', null);
-
-      if (effectiveRange) {
-        q = q.gte('created_at', effectiveRange.from.toISOString()).lte('created_at', effectiveRange.to.toISOString());
-      }
 
       if (scopeFilter === 'my' && user?.id) {
         q = q.or(`assigned_to.eq.${user.id},created_by_user_id.eq.${user.id}`);
