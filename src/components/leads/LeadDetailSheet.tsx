@@ -12,6 +12,7 @@ import {
   Phone, 
   Mail, 
   MapPin, 
+  Globe,
   Calendar, 
   ArrowRightCircle,
   Pencil,
