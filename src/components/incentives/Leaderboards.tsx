@@ -124,7 +124,7 @@ export const Leaderboards: React.FC = () => {
     const todayCalls = callLogs.filter(c => c.call_date === today);
     const callCounts: Record<string, number> = {};
     todayCalls.forEach(call => {
-      callCounts[call.assigned_to] = (callCounts[call.assigned_to] || 0) + 1;
+      callCounts[call.sales_executive_id] = (callCounts[call.sales_executive_id] || 0) + 1;
     });
     return Object.entries(callCounts)
       .map(([userId, count]) => ({
