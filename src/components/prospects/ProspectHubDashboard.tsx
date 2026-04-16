@@ -209,9 +209,9 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
     }
   }, [prospects, effectiveRange]);
 
-  // Quarterly comparison data
+  // Quarterly comparison uses ALL data (not date-filtered) for accurate cross-quarter comparison
   const quarterlyData = useMemo(() => {
-    if (prospects.length === 0) return [];
+    if (allProspects.length === 0) return [];
     const now = new Date();
     const quarters = [];
     for (let i = 3; i >= 0; i--) {
@@ -219,7 +219,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
       const qStart = startOfQuarter(qDate);
       const qEnd = endOfQuarter(qDate);
       const qNum = Math.ceil((qStart.getMonth() + 1) / 3);
-      const qProspects = prospects.filter(p => {
+      const qProspects = allProspects.filter(p => {
         const d = new Date(p.created_at);
         return d >= qStart && d <= qEnd;
       });
@@ -231,7 +231,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
       });
     }
     return quarters;
-  }, [prospects]);
+  }, [allProspects]);
 
   const qualifiedProspects = useMemo(() =>
     prospects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified').slice(0, 10),
