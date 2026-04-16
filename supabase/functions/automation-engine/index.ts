@@ -168,7 +168,7 @@ async function executeAction(
             .in('role', ['admin', 'branch_manager', 'founder']);
           userIds = managers?.map((m: any) => m.user_id) || [];
         } else if (config.notify_role === 'assigned_user') {
-          userIds = [entityData.assigned_to || entityData.assigned_to].filter(Boolean);
+          userIds = [entityData.assigned_to].filter(Boolean);
         } else if (config.notify_roles) {
           const { data: users } = await supabase
             .from('user_roles')
