@@ -90,13 +90,14 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
   const { user, role } = useAuth();
   const { tenantId } = useTenantFilter();
   const navigate = useNavigate();
+
+  const isManager = ['admin', 'tenant_admin', 'founder', 'branch_manager', 'sales_manager', 'super_admin'].includes(role || '');
+
   const [dateFilter, setDateFilter] = useState<DateFilter>('this_month');
   const [scopeFilter, setScopeFilter] = useState<'my' | 'all'>(isManager ? 'all' : 'my');
   const [customFrom, setCustomFrom] = useState<Date | undefined>();
   const [customTo, setCustomTo] = useState<Date | undefined>();
   const [calOpen, setCalOpen] = useState(false);
-
-  const isManager = ['admin', 'tenant_admin', 'founder', 'branch_manager', 'sales_manager', 'super_admin'].includes(role || '');
 
   const effectiveRange = useMemo(() => getDateRange(dateFilter, customFrom, customTo), [dateFilter, customFrom, customTo]);
 
