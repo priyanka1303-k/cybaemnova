@@ -21,6 +21,7 @@ const leadSchema = z.object({
   contact_person: z.string().min(1, 'Contact person is required').max(100),
   mobile: z.string().min(10, 'Valid mobile number required').max(15),
   email: z.string().email().optional().or(z.literal('')),
+  website: z.string().url().optional().or(z.literal('')),
   city: z.string().min(1, 'City is required').max(100),
   lead_source: z.enum(['google_ads', 'meta', 'telecalling', 'whatsapp', 'referral', 'calling']),
   industry_id: z.string().optional(),
@@ -68,6 +69,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
       contact_person: lead?.contact_person || '',
       mobile: lead?.mobile || '',
       email: lead?.email || '',
+      website: lead?.website || '',
       city: lead?.city || '',
       lead_source: lead?.lead_source || 'telecalling',
       industry_id: lead?.industry_id || '',
@@ -98,6 +100,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
         contact_person: lead.contact_person || '',
         mobile: lead.mobile || '',
         email: lead.email || '',
+        website: lead.website || '',
         city: lead.city || '',
         lead_source: lead.lead_source || 'telecalling',
         industry_id: lead.industry_id || '',
@@ -127,6 +130,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
       id: lead.id,
       ...data,
       email: data.email || null,
+      website: data.website ? (data.website.startsWith('http') ? data.website : `https://${data.website}`) : null,
       industry_id: data.industry_id || null,
       interested_services: data.interested_services,
       lead_priority: data.lead_priority || null,
@@ -207,6 +211,19 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
                     <FormLabel>Email</FormLabel>
                     <FormControl>
                       <Input type="email" placeholder="Enter email" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="website"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Website</FormLabel>
+                    <FormControl>
+                      <Input type="url" placeholder="https://example.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
