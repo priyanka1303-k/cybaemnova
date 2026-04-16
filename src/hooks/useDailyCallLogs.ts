@@ -12,7 +12,7 @@ export interface DailyCallLog {
   id: string;
   call_number: number;
   call_date: string;
-  assigned_to: string;
+  sales_executive_id: string;
   business_name: string;
   contact_person: string | null;
   mobile: string;

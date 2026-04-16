@@ -19,7 +19,7 @@ export interface CommissionRule {
 export interface CommissionRecord {
   id: string;
   closure_id: string;
-  assigned_to: string;
+  sales_executive_id: string;
   base_commission: number;
   fast_closure_bonus: number;
   high_value_bonus: number;
