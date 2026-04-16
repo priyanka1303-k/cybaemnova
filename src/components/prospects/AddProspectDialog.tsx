@@ -36,6 +36,7 @@ const formSchema = z.object({
   mobile: z.string().min(10, 'Valid mobile number is required'),
   email: z.string().email().optional().or(z.literal('')),
   city: z.string().optional(),
+  website: z.string().optional(),
   industry_id: z.string().optional(),
   service_category: z.string().optional(),
   assigned_to: z.string().optional(),
@@ -72,12 +73,16 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
       mobile: '',
       email: '',
       city: '',
+      website: '',
       description: '',
       notes: '',
     },
   });
 
   const onSubmit = async (data: FormData) => {
+    const websiteFormatted = data.website
+      ? (data.website.startsWith('http') ? data.website : `https://${data.website}`)
+      : null;
     await createProspect.mutateAsync({
       call_list_id: null,
       business_name: data.business_name,
@@ -85,6 +90,7 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
       mobile: data.mobile,
       email: data.email || null,
       city: data.city || null,
+      website: websiteFormatted,
       industry_id: data.industry_id || null,
       assigned_to: data.assigned_to || null,
       description: data.description || null,
@@ -182,29 +188,43 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
 
               <FormField
                 control={form.control}
-                name="industry_id"
+                name="website"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Industry</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select industry" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {industries.map((industry) => (
-                          <SelectItem key={industry.id} value={industry.id}>
-                            {industry.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormLabel>Website</FormLabel>
+                    <FormControl>
+                      <Input placeholder="www.example.com" {...field} />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
+
+            <FormField
+              control={form.control}
+              name="industry_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Industry</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select industry" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {industries.map((industry) => (
+                        <SelectItem key={industry.id} value={industry.id}>
+                          {industry.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <FormField
               control={form.control}

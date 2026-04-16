@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Phone, Mail, MapPin, Calendar, User, Edit, UserCheck,
-  Clock, FileText, Activity, Timer, Send,
+  Clock, FileText, Activity, Timer, Send, Globe,
 } from 'lucide-react';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { type Prospect, PROSPECT_STATUS_LABELS, type ProspectStatus, useProspects, SERVICE_CATEGORY_OPTIONS } from '@/hooks/useProspects';
@@ -69,6 +69,7 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
     mobile: '',
     email: '',
     city: '',
+    website: '',
     notes: '',
     description: '',
     status: '' as ProspectStatus,
@@ -82,6 +83,7 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
         mobile: prospect.mobile,
         email: prospect.email || '',
         city: prospect.city || '',
+        website: (prospect as any).website || '',
         notes: prospect.notes || '',
         description: prospect.description || '',
         status: prospect.status,
@@ -110,6 +112,7 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
       mobile: prospect.mobile,
       email: prospect.email || '',
       city: prospect.city || '',
+      website: (prospect as any).website || '',
       notes: prospect.notes || '',
       description: prospect.description || '',
       status: prospect.status,
@@ -118,6 +121,9 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
   };
 
   const confirmEdit = async () => {
+    const websiteFormatted = editForm.website
+      ? (editForm.website.startsWith('http') ? editForm.website : `https://${editForm.website}`)
+      : null;
     await updateProspect.mutateAsync({
       id: prospect.id,
       business_name: editForm.business_name,
@@ -125,6 +131,7 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
       mobile: editForm.mobile,
       email: editForm.email || null,
       city: editForm.city || null,
+      website: websiteFormatted,
       notes: editForm.notes || null,
       description: editForm.description || null,
       status: editForm.status,
@@ -197,6 +204,17 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
                     <p className="text-xs font-medium truncate">{prospect.city || '—'}</p>
                   </div>
                 </div>
+                {(prospect as any).website && (
+                  <div className="rounded-lg border p-2.5 flex items-center gap-2">
+                    <Globe className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-[10px] text-muted-foreground">Website</p>
+                      <a href={(prospect as any).website} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-primary hover:underline truncate block">
+                        {(prospect as any).website.replace(/^https?:\/\//, '')}
+                      </a>
+                    </div>
+                  </div>
+                )}
                 <div className="rounded-lg border p-2.5 flex items-center gap-2">
                   <User className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                   <div className="min-w-0">
@@ -499,6 +517,10 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
                 <Label>City</Label>
                 <Input value={editForm.city} onChange={e => setEditForm(f => ({ ...f, city: e.target.value }))} />
               </div>
+            </div>
+            <div>
+              <Label>Website</Label>
+              <Input value={editForm.website} onChange={e => setEditForm(f => ({ ...f, website: e.target.value }))} placeholder="www.example.com" />
             </div>
             <div>
               <Label>Status</Label>
