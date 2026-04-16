@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
     const { data: execStats } = await supabase
       .from('daily_call_logs')
       .select('call_outcome')
-      .eq('assigned_to', payload.salesExecutiveId)
+      .eq('sales_executive_id', payload.salesExecutiveId)
       .gte('call_date', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
 
     const totalCalls = execStats?.length || 0;

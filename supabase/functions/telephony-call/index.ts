@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
       .from('telephony_call_attempts')
       .insert({
         call_log_id: callLogId || null,
-        assigned_to: salesExecutiveId,
+        sales_executive_id: salesExecutiveId,
         mobile,
         provider: telephonyConfig.provider,
         status: 'initiated',
