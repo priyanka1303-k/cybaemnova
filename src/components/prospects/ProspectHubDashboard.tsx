@@ -143,8 +143,17 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
     refetchInterval: 30000,
   });
 
-  const prospects = useMemo(() => data?.prospects || [], [data?.prospects]);
+  const allProspects = useMemo(() => data?.prospects || [], [data?.prospects]);
   const profileMap = data?.profileMap || new Map<string, string>();
+
+  // Apply date filter client-side so quarterly chart can still use full data
+  const prospects = useMemo(() => {
+    if (!effectiveRange) return allProspects;
+    return allProspects.filter(p => {
+      const d = new Date(p.created_at);
+      return d >= effectiveRange.from && d <= effectiveRange.to;
+    });
+  }, [allProspects, effectiveRange]);
 
   const total = prospects.length;
   const _newCount = countByStage(prospects, 'new');
