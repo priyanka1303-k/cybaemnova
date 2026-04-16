@@ -76,6 +76,7 @@ export interface Prospect {
   mobile: string;
   email: string | null;
   city: string | null;
+  website: string | null;
   industry_id: string | null;
   source: ProspectSource;
   source_detail: string | null;
