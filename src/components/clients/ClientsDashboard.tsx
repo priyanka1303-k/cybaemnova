@@ -65,7 +65,7 @@ const ClientsDashboard: React.FC = () => {
       const range = getDateRange(dateFilter);
       const { data, error } = await supabase
         .from('clients')
-        .select('id, business_name, status, total_revenue_collected, total_deals_count, average_deal_size, clv_actual, clv_trend, client_age_months, created_at, primary_assigned_to, company_size')
+        .select('id, business_name, status, total_revenue_collected, total_deals_count, average_deal_size, clv_actual, clv_trend, client_age_months, created_at, primary_sales_executive_id, company_size')
         .eq('tenant_id', tenantId!)
         .gte('created_at', range.from.toISOString())
         .lte('created_at', range.to.toISOString())
@@ -82,7 +82,7 @@ const ClientsDashboard: React.FC = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('clients')
-        .select('id, business_name, status, total_revenue_collected, total_deals_count, clv_actual, clv_trend, created_at, primary_assigned_to')
+        .select('id, business_name, status, total_revenue_collected, total_deals_count, clv_actual, clv_trend, created_at, primary_sales_executive_id')
         .eq('tenant_id', tenantId!)
         .order('total_revenue_collected', { ascending: false })
         .limit(100);

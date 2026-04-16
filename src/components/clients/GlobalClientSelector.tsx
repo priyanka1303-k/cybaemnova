@@ -141,7 +141,7 @@ export const GlobalClientSelector: React.FC<GlobalClientSelectorProps> = ({
           city: data.city || null,
           industry_id: data.industry_id || null,
           tenant_id: profile.tenant_id,
-          primary_assigned_to: authData.user.id,
+          primary_sales_executive_id: authData.user.id,
           status: 'active',
           total_revenue_collected: 0,
           total_deals_count: 0,

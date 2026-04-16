@@ -16,7 +16,7 @@ export interface Client {
   website_url: string | null;
   industry_id: string | null;
   company_size: string | null;
-  primary_assigned_to: string | null;
+  primary_sales_executive_id: string | null;
   assigned_relationship_manager_id: string | null;
   total_revenue_collected: number;
   total_deals_count: number;
@@ -103,7 +103,7 @@ export const useClients = () => {
           .select(`*, industries(id, name)`)
           .eq('tenant_id', tenantId!)
           .eq('status', 'active')
-          .eq('primary_assigned_to', user.id)
+          .eq('primary_sales_executive_id', user.id)
           .order('clv_actual', { ascending: false });
 
         if (primaryError) throw primaryError;
@@ -276,7 +276,7 @@ export const useClients = () => {
         .insert([{
           ...clientData,
           tenant_id: profile.tenant_id,
-          primary_assigned_to: clientData.primary_assigned_to || authData.user.id,
+          primary_sales_executive_id: clientData.primary_sales_executive_id || authData.user.id,
         }])
         .select()
         .single();
