@@ -72,7 +72,7 @@ export const Leaderboards: React.FC = () => {
           .eq('target_type', 'revenue'),
         supabase
           .from('closures')
-          .select('sales_executive_id, amount')
+          .select('assigned_to, amount')
           .eq('is_archived', false)
           .gte('created_at', prevStart)
           .lte('created_at', prevEnd),
@@ -95,7 +95,7 @@ export const Leaderboards: React.FC = () => {
 
       const prevAchievedMap: Record<string, number> = {};
       prevClosuresRes.data?.forEach(c => {
-        prevAchievedMap[c.sales_executive_id] = (prevAchievedMap[c.sales_executive_id] || 0) + (c.amount || 0);
+        prevAchievedMap[c.assigned_to] = (prevAchievedMap[c.assigned_to] || 0) + (c.amount || 0);
       });
 
       const shortfallMap: Record<string, number> = {};
@@ -144,7 +144,7 @@ export const Leaderboards: React.FC = () => {
     const monthlyClosures = closures.filter(c => new Date(c.created_at) >= startOfMon);
     const revenue: Record<string, number> = {};
     monthlyClosures.forEach(closure => {
-      revenue[closure.sales_executive_id] = (revenue[closure.sales_executive_id] || 0) + closure.amount;
+      revenue[closure.assigned_to] = (revenue[closure.assigned_to] || 0) + closure.amount;
     });
     return Object.entries(revenue)
       .map(([userId, amount]) => {
@@ -174,7 +174,7 @@ export const Leaderboards: React.FC = () => {
     const monthlyClosures = closures.filter(c => new Date(c.created_at) >= startOfMon);
     const deals: Record<string, number> = {};
     monthlyClosures.forEach(closure => {
-      deals[closure.sales_executive_id] = (deals[closure.sales_executive_id] || 0) + 1;
+      deals[closure.assigned_to] = (deals[closure.assigned_to] || 0) + 1;
     });
     return Object.entries(deals)
       .map(([userId, count]) => ({

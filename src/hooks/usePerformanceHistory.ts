@@ -55,7 +55,7 @@ export const usePerformanceHistory = (selectedMonth?: Date) => {
           .lte('created_at', monthEnd);
 
         if (!isAdmin) {
-          closuresQuery = closuresQuery.eq('sales_executive_id', user.id);
+          closuresQuery = closuresQuery.eq('assigned_to', user.id);
         }
 
         const { data: closures } = await closuresQuery;
@@ -128,7 +128,7 @@ export const usePerformanceHistory = (selectedMonth?: Date) => {
       const { data: closures } = await supabase
         .from('closures')
         .select('amount')
-        .eq('sales_executive_id', user.id)
+        .eq('assigned_to', user.id)
         .eq('is_archived', false)
         .gte('created_at', monthStart)
         .lte('created_at', monthEnd);

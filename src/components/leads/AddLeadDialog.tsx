@@ -23,6 +23,7 @@ const leadSchema = z.object({
   contact_person: z.string().min(1, 'Contact person is required').max(100),
   mobile: z.string().min(10, 'Valid mobile number required').max(15),
   email: z.string().email().optional().or(z.literal('')),
+  website: z.string().url().optional().or(z.literal('')),
   city: z.string().min(1, 'City is required').max(100),
   lead_source: z.enum(['google_ads', 'meta', 'telecalling', 'whatsapp', 'referral', 'calling']),
   industry_id: z.string().min(1, 'Client category is required'),
@@ -70,6 +71,7 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
       contact_person: '',
       mobile: '',
       email: '',
+      website: '',
       city: '',
       lead_source: 'telecalling',
       industry_id: '',
@@ -113,6 +115,7 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
       contact_person: data.contact_person,
       mobile: data.mobile,
       email: data.email || null,
+      website: data.website ? (data.website.startsWith('http') ? data.website : `https://${data.website}`) : null,
       city: data.city,
       lead_source: data.lead_source,
       industry_id: data.industry_id,
@@ -220,6 +223,19 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
                       <FormLabel>Email</FormLabel>
                       <FormControl>
                         <Input type="email" placeholder="Enter email" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="website"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Website</FormLabel>
+                      <FormControl>
+                        <Input type="url" placeholder="https://example.com" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

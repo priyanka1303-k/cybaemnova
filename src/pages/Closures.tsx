@@ -80,7 +80,7 @@ const Closures: React.FC = () => {
       currency: r['Currency'] || r['currency'] || 'INR',
       payment_status: r['Payment Status'] || r['payment_status'] || 'pending',
       description: r['Description'] || r['description'] || null,
-      sales_executive_id: userData.user.id,
+      assigned_to: userData.user.id,
       tenant_id: prof.tenant_id,
     }));
     const { error } = await supabase.from('closures').insert(rows);
@@ -118,7 +118,7 @@ const Closures: React.FC = () => {
       options: Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
     },
     {
-      field: 'sales_executive_id',
+      field: 'assigned_to',
       label: 'Owner',
       type: 'select',
       options: allProfiles.map((p: any) => ({ value: p.id, label: p.full_name || p.id })),

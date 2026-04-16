@@ -57,7 +57,7 @@ export const useHeatmapData = () => {
     queryKey: ['leads-heatmap', tenantId],
     enabled: !!tenantId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('leads').select('id, sales_executive_id, created_at').eq('tenant_id', tenantId!);
+      const { data, error } = await supabase.from('leads').select('id, assigned_to, created_at').eq('tenant_id', tenantId!);
       if (error) throw error;
       return data;
     },
@@ -67,7 +67,7 @@ export const useHeatmapData = () => {
     queryKey: ['closures-heatmap', tenantId],
     enabled: !!tenantId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('closures').select('id, sales_executive_id, lead_id, created_at, selected_services').eq('tenant_id', tenantId!);
+      const { data, error } = await supabase.from('closures').select('id, assigned_to, lead_id, created_at, selected_services').eq('tenant_id', tenantId!);
       if (error) throw error;
       return data;
     },
@@ -113,7 +113,7 @@ export const useHeatmapData = () => {
 
     return salesUserIds.map(userId => {
       const profile = profiles.find(p => p.id === userId);
-      const userClosures = closures.filter(c => c.sales_executive_id === userId);
+      const userClosures = closures.filter(c => c.assigned_to === userId);
 
       let totalClosureTimeHours = 0;
       let closuresWithLeads = 0;

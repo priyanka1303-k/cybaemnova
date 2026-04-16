@@ -112,7 +112,7 @@ export const useClients = () => {
         const { data: dealLinks, error: dealError } = await supabase
           .from('closures')
           .select('client_id')
-          .eq('sales_executive_id', user.id);
+          .eq('assigned_to', user.id);
 
         if (dealError) throw dealError;
 

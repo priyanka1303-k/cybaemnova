@@ -49,7 +49,7 @@ export const SalesPerformanceTable: React.FC = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('leads')
-        .select('id, sales_executive_id, created_at, call_status');
+        .select('id, assigned_to, created_at, call_status');
       if (error) throw error;
       return data;
     },
@@ -61,7 +61,7 @@ export const SalesPerformanceTable: React.FC = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('closures')
-        .select('id, sales_executive_id, lead_id, amount, created_at');
+        .select('id, assigned_to, lead_id, amount, created_at');
       if (error) throw error;
       return data;
     },
@@ -74,8 +74,8 @@ export const SalesPerformanceTable: React.FC = () => {
 
     return salesUserIds.map(userId => {
       const profile = profiles.find(p => p.id === userId);
-      const userLeads = leads.filter(l => l.sales_executive_id === userId);
-      const userClosures = closures.filter(c => c.sales_executive_id === userId);
+      const userLeads = leads.filter(l => l.assigned_to === userId);
+      const userClosures = closures.filter(c => c.assigned_to === userId);
 
       // Calculate average closure time
       let totalClosureTimeHours = 0;

@@ -12,6 +12,7 @@ import {
   Phone, 
   Mail, 
   MapPin, 
+  Globe,
   Calendar, 
   ArrowRightCircle,
   Pencil,
@@ -199,6 +200,19 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                       <span>{lead.email}</span>
                     </div>
                   )}
+                  {lead.website && (
+                    <div className="flex items-center gap-3">
+                      <Globe className="w-4 h-4 text-muted-foreground" />
+                      <a 
+                        href={lead.website.startsWith('http') ? lead.website : `https://${lead.website}`} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="text-primary hover:underline truncate"
+                      >
+                        {lead.website}
+                      </a>
+                    </div>
+                  )}
                   <div className="flex items-center gap-3">
                     <MapPin className="w-4 h-4 text-muted-foreground" />
                     <span>{lead.city}</span>
@@ -322,7 +336,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                 leadCity={lead.city}
                 leadServiceCategory={lead.client_category}
                 leadSource={lead.lead_source}
-                currentAssigneeId={lead.sales_executive_id}
+                currentAssigneeId={lead.assigned_to}
               />
             </TabsContent>
 

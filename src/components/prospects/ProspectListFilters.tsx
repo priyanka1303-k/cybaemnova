@@ -551,10 +551,10 @@ export function applyProspectFilters(prospects: Prospect[], filters: ProspectFil
     // Assigned User — supports multi-user assignment via junction table
     if (filters.assignedUser !== 'all') {
       if (filters.assignedUser === '_unassigned') {
-        const hasAssignment = p.assigned_sales_executive_id || (p.prospect_assignments && p.prospect_assignments.length > 0);
+        const hasAssignment = p.assigned_to || (p.prospect_assignments && p.prospect_assignments.length > 0);
         if (hasAssignment) return false;
       } else {
-        const directMatch = p.assigned_sales_executive_id === filters.assignedUser;
+        const directMatch = p.assigned_to === filters.assignedUser;
         const junctionMatch = p.prospect_assignments?.some(a => a.user_id === filters.assignedUser);
         if (!directMatch && !junctionMatch) return false;
       }
@@ -606,7 +606,7 @@ export function applyProspectFilters(prospects: Prospect[], filters: ProspectFil
 
     // Scope — handled at data-fetching level, but double-check here
     if (filters.scope === 'my' && currentUserId) {
-      const isAssigned = p.assigned_sales_executive_id === currentUserId;
+      const isAssigned = p.assigned_to === currentUserId;
       const isCreator = p.created_by_user_id === currentUserId;
       const isJunctionAssigned = p.prospect_assignments?.some(a => a.user_id === currentUserId);
       if (!isAssigned && !isCreator && !isJunctionAssigned) return false;

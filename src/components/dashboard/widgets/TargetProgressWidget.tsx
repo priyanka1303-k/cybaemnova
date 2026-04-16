@@ -54,7 +54,7 @@ const TargetProgressWidget: React.FC = () => {
       const { data: closures, error } = await supabase
         .from('closures')
         .select('amount, created_at')
-        .eq('sales_executive_id', userData.user.id)
+        .eq('assigned_to', userData.user.id)
         .eq('is_archived', false)
         .gte('created_at', dateRange.from.toISOString())
         .lte('created_at', dateRange.to.toISOString());

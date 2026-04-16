@@ -31,7 +31,7 @@ const SalesStreakTracker: React.FC = () => {
 
     return salesUsers.map(su => {
       const userClosures = closures
-        .filter(c => c.sales_executive_id === su.id)
+        .filter(c => c.assigned_to === su.id)
         .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
       // Count monthly deals

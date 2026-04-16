@@ -59,11 +59,11 @@ serve(async (req) => {
     // Calculate per-user metrics
     const userMetrics: Record<string, { deals: number; revenue: number; commission: number }> = {};
     closures?.forEach(c => {
-      if (!userMetrics[c.sales_executive_id]) {
-        userMetrics[c.sales_executive_id] = { deals: 0, revenue: 0, commission: 0 };
+      if (!userMetrics[c.assigned_to]) {
+        userMetrics[c.assigned_to] = { deals: 0, revenue: 0, commission: 0 };
       }
-      userMetrics[c.sales_executive_id].deals++;
-      userMetrics[c.sales_executive_id].revenue += c.amount || 0;
+      userMetrics[c.assigned_to].deals++;
+      userMetrics[c.assigned_to].revenue += c.amount || 0;
     });
     commissionRecords?.forEach(r => {
       if (userMetrics[r.sales_executive_id]) {

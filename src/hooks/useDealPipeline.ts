@@ -19,7 +19,7 @@ export interface DealCard {
   currency: string;
   payment_status: string;
   current_stage_id: string | null;
-  sales_executive_id: string | null;
+  assigned_to: string | null;
   created_at: string;
   deal_number: number | null;
   deal_probability: number | null;
@@ -79,7 +79,7 @@ export const useDealPipeline = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('closures')
-        .select('id, business_name, amount, currency, payment_status, current_stage_id, sales_executive_id, created_at, deal_number, deal_probability, mobile, client_email')
+        .select('id, business_name, amount, currency, payment_status, current_stage_id, assigned_to, created_at, deal_number, deal_probability, mobile, client_email')
         .eq('tenant_id', tenantId!)
         .eq('is_archived', false)
         .is('deleted_at', null)
@@ -87,7 +87,7 @@ export const useDealPipeline = () => {
       if (error) throw error;
 
       // Fetch owner names
-      const ownerIds = [...new Set((data || []).map(d => d.sales_executive_id).filter(Boolean))];
+      const ownerIds = [...new Set((data || []).map(d => d.assigned_to).filter(Boolean))];
       let ownerMap: Record<string, { full_name: string | null }> = {};
       if (ownerIds.length > 0) {
         const { data: profiles } = await supabase
@@ -99,7 +99,7 @@ export const useDealPipeline = () => {
 
       return (data || []).map(d => ({
         ...d,
-        owner: d.sales_executive_id ? ownerMap[d.sales_executive_id] || null : null,
+        owner: d.assigned_to ? ownerMap[d.assigned_to] || null : null,
       })) as DealCard[];
     },
   });

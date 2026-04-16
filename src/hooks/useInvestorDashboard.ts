@@ -38,7 +38,7 @@ export const useInvestorDashboard = (branchId?: string, dateRange?: { from: Date
       // Fetch closures
       let closuresQuery = supabase
         .from('closures')
-        .select('*, profiles:sales_executive_id(full_name), branches(city)')
+        .select('*, profiles:assigned_to(full_name), branches(city)')
         .eq('tenant_id', tenantId!)
         .eq('is_archived', false);
       
@@ -84,7 +84,7 @@ export const useInvestorDashboard = (branchId?: string, dateRange?: { from: Date
       const execDeals: Record<string, number> = {};
       allClosures.forEach(c => {
         if (c.payment_status === 'paid' || c.payment_status === 'partial') {
-          execDeals[c.sales_executive_id] = (execDeals[c.sales_executive_id] || 0) + 1;
+          execDeals[c.assigned_to] = (execDeals[c.assigned_to] || 0) + 1;
         }
       });
       const activeExecs = Object.keys(execDeals).length || 1;

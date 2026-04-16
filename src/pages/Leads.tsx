@@ -93,7 +93,7 @@ const Leads: React.FC = () => {
       lead_priority: r['Priority'] || r['lead_priority'] || 'medium',
       expected_amount: parseFloat(r['Expected Amount'] || r['expected_amount']) || 0,
       remarks: r['Remarks'] || r['remarks'] || null,
-      sales_executive_id: userData.user.id,
+      assigned_to: userData.user.id,
       tenant_id: prof.tenant_id,
     }));
     const { error } = await supabase.from('leads').insert(rows);
@@ -195,7 +195,7 @@ const Leads: React.FC = () => {
       options: Object.entries(CLIENT_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
     },
     {
-      field: 'sales_executive_id',
+      field: 'assigned_to',
       label: 'Owner',
       type: 'select',
       options: profiles.map((p: any) => ({ value: p.id, label: p.full_name || p.id })),
@@ -590,7 +590,7 @@ const Leads: React.FC = () => {
                       </Badge>
                     ) : (
                       <div className="text-[13px] truncate max-w-[120px]">
-                        {assigneeMap[lead.id]?.join(', ') || profileMap[lead.sales_executive_id] || '—'}
+                        {assigneeMap[lead.id]?.join(', ') || profileMap[lead.assigned_to] || '—'}
                       </div>
                     )}
                   </TableCell>

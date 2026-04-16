@@ -178,7 +178,7 @@ export const useMarketingLeads = () => {
           .from('leads')
           .insert([{
             tenant_id: tenantId,
-            sales_executive_id: lead.assigned_to || user!.id,
+            assigned_to: lead.assigned_to || user!.id,
             contact_person: lead.lead_name || '',
             email: lead.email || '',
             mobile: lead.phone || '',

@@ -74,14 +74,14 @@ const LeadsDashboard: React.FC<LeadsDashboardProps> = ({ onFilterClick }) => {
     queryFn: async () => {
       let q = supabase
         .from('leads')
-        .select('id, call_status, lead_source, lead_priority, created_at, sales_executive_id, created_by_user_id, source_created_by, expected_amount, is_converted')
+        .select('id, call_status, lead_source, lead_priority, created_at, assigned_to, created_by_user_id, source_created_by, expected_amount, is_converted')
         .eq('tenant_id', tenantId!)
         .eq('is_archived', false)
         .gte('created_at', range.from.toISOString())
         .lte('created_at', range.to.toISOString());
 
       if (scope === 'my' && user?.id) {
-        q = q.or(`sales_executive_id.eq.${user.id},created_by_user_id.eq.${user.id},source_created_by.eq.${user.id}`);
+        q = q.or(`assigned_to.eq.${user.id},created_by_user_id.eq.${user.id},source_created_by.eq.${user.id}`);
       }
       const { data, error } = await q.order('created_at', { ascending: false });
       if (error) throw error;
@@ -151,7 +151,7 @@ const LeadsDashboard: React.FC<LeadsDashboardProps> = ({ onFilterClick }) => {
   const userPerformance = useMemo(() => {
     const userMap: Record<string, { total: number; qualified: number; converted: number }> = {};
     leads.forEach((l: any) => {
-      const uid = l.sales_executive_id || l.created_by_user_id;
+      const uid = l.assigned_to || l.created_by_user_id;
       if (!uid) return;
       if (!userMap[uid]) userMap[uid] = { total: 0, qualified: 0, converted: 0 };
       userMap[uid].total++;

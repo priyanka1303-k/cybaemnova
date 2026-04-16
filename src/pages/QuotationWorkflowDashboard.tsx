@@ -83,7 +83,7 @@ const QuotationWorkflowDashboard: React.FC = () => {
       result = result.filter((l: any) => l.quotation_workflow_status === statusFilter);
     }
     if (userFilter !== 'all') {
-      result = result.filter((l: any) => l.quotation_owner_id === userFilter || l.sales_executive_id === userFilter);
+      result = result.filter((l: any) => l.quotation_owner_id === userFilter || l.assigned_to === userFilter);
     }
 
     result.sort((a: any, b: any) => {
@@ -335,7 +335,7 @@ const QuotationWorkflowDashboard: React.FC = () => {
                                   </div>
                                 </TableCell>
                                 <TableCell>
-                                  <span className="text-sm text-foreground">{getUserName(lead.quotation_owner_id || lead.sales_executive_id)}</span>
+                                  <span className="text-sm text-foreground">{getUserName(lead.quotation_owner_id || lead.assigned_to)}</span>
                                 </TableCell>
                                 <TableCell>
                                   <Badge className={cn('text-xs gap-1', statusCfg.color)}>

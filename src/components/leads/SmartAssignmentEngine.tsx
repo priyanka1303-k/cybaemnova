@@ -67,29 +67,29 @@ export const SmartAssignmentEngine: React.FC<SmartAssignmentEngineProps> = ({
       // Fetch current workload (open leads per user)
       const { data: leadCounts } = await supabase
         .from('leads')
-        .select('sales_executive_id')
+        .select('assigned_to')
         .eq('is_archived', false)
-        .in('sales_executive_id', userIds)
+        .in('assigned_to', userIds)
         .not('call_status', 'in', '("won","lost","not_interested")');
 
       const workloadMap = new Map<string, number>();
       leadCounts?.forEach(l => {
-        workloadMap.set(l.sales_executive_id, (workloadMap.get(l.sales_executive_id) || 0) + 1);
+        workloadMap.set(l.assigned_to, (workloadMap.get(l.assigned_to) || 0) + 1);
       });
 
       // Fetch conversion rates (won / total)
       const { data: allLeads } = await supabase
         .from('leads')
-        .select('sales_executive_id, call_status')
+        .select('assigned_to, call_status')
         .eq('is_archived', false)
-        .in('sales_executive_id', userIds);
+        .in('assigned_to', userIds);
 
       const conversionMap = new Map<string, { total: number; won: number }>();
       allLeads?.forEach(l => {
-        const current = conversionMap.get(l.sales_executive_id) || { total: 0, won: 0 };
+        const current = conversionMap.get(l.assigned_to) || { total: 0, won: 0 };
         current.total++;
         if (l.call_status === 'won') current.won++;
-        conversionMap.set(l.sales_executive_id, current);
+        conversionMap.set(l.assigned_to, current);
       });
 
       // Score each user

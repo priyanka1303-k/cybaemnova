@@ -64,7 +64,7 @@ export const useUnifiedLeadFunnel = () => {
       if (!tenantId) return [];
       const { data, error } = await supabase
         .from('leads')
-        .select('id, contact_person, email, mobile, business_name, call_status, lead_score, lead_source, created_at, updated_at, is_converted, converted_at, campaign_name, sales_executive_id, is_archived')
+        .select('id, contact_person, email, mobile, business_name, call_status, lead_score, lead_source, created_at, updated_at, is_converted, converted_at, campaign_name, assigned_to, is_archived')
         .eq('tenant_id', tenantId)
         .or('is_archived.is.null,is_archived.eq.false');
       if (error) throw error;

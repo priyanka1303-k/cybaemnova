@@ -133,7 +133,7 @@ Deno.serve(async (req) => {
         city: city,
         client_category: 'local_service',
         lead_source: 'linkedin',
-        sales_executive_id: salesExecId,
+        assigned_to: salesExecId,
         is_duplicate: duplicateId != null,
         duplicate_of: duplicateId,
         expected_amount: expectedAmount,

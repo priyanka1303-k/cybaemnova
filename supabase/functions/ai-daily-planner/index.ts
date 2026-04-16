@@ -57,7 +57,7 @@ serve(async (req) => {
     const { data: leads } = await supabase
       .from("leads")
       .select("id, company_name, contact_name, call_status, created_at, last_activity_at, interested_services, intent_score")
-      .eq("sales_executive_id", userId)
+      .eq("assigned_to", userId)
       .eq("is_archived", false)
       .limit(50);
 
@@ -65,7 +65,7 @@ serve(async (req) => {
     const { data: closures } = await supabase
       .from("closures")
       .select("id, lead_id, created_at, delivery_status, sla_start_date, sla_deadline")
-      .eq("sales_executive_id", userId)
+      .eq("assigned_to", userId)
       .eq("is_archived", false)
       .limit(30);
 

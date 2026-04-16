@@ -168,7 +168,7 @@ async function executeAction(
             .in('role', ['admin', 'branch_manager', 'founder']);
           userIds = managers?.map((m: any) => m.user_id) || [];
         } else if (config.notify_role === 'assigned_user') {
-          userIds = [entityData.assigned_to || entityData.sales_executive_id].filter(Boolean);
+          userIds = [entityData.assigned_to].filter(Boolean);
         } else if (config.notify_roles) {
           const { data: users } = await supabase
             .from('user_roles')
@@ -196,7 +196,7 @@ async function executeAction(
           const { data: nextUser } = await supabase.rpc('get_next_sales_executive');
           if (nextUser) {
             const table = entityType === 'lead' ? 'leads' : entityType === 'prospect' ? 'ai_prospects' : 'closures';
-            const field = entityType === 'prospect' ? 'assigned_to' : 'sales_executive_id';
+            const field = entityType === 'prospect' ? 'assigned_to' : 'assigned_to';
             await supabase.from(table).update({ [field]: nextUser }).eq('id', entityId);
             return { success: true, result: { assigned_to: nextUser } };
           }

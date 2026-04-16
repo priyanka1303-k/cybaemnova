@@ -96,7 +96,7 @@ export const FocusTodayWidget: React.FC = () => {
         const { data: overdueLeads } = await supabase
           .from('leads')
           .select('id, business_name, contact_person, lead_score, next_followup_date')
-          .eq('sales_executive_id', user.id)
+          .eq('assigned_to', user.id)
           .eq('is_archived', false)
           .is('deleted_at', null)
           .lt('next_followup_date', today)
@@ -140,7 +140,7 @@ export const FocusTodayWidget: React.FC = () => {
         const { data: stalledDeals } = await supabase
           .from('closures')
           .select('id, amount, payment_status, updated_at, business_name')
-          .eq('sales_executive_id', user.id)
+          .eq('assigned_to', user.id)
           .eq('is_archived', false)
           .is('deleted_at', null)
           .eq('payment_status', 'pending')

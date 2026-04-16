@@ -46,7 +46,7 @@ const BranchPerformanceComparison: React.FC = () => {
       const deals = branchClosures.length;
 
       // Get unique sales exec IDs from branch closures
-      const branchUserIds = [...new Set(branchClosures.map(c => c.sales_executive_id))];
+      const branchUserIds = [...new Set(branchClosures.map(c => c.assigned_to))];
 
       const branchTargets = targets.filter(t =>
         branchUserIds.includes(t.user_id) &&

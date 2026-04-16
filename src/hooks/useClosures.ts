@@ -23,7 +23,7 @@ export const useClosures = () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
 
-      // Non-manager roles: RLS enforces ownership (created_by, sales_executive_id, secondary_user_id, delivery_owner_id)
+      // Non-manager roles: RLS enforces ownership (created_by, assigned_to, delivery_owner_id)
       // Manager roles: RLS allows full tenant visibility
       // No client-side role check needed — RLS handles it
       const { data, error } = await supabase
@@ -61,7 +61,7 @@ export const useClosures = () => {
         .insert({ 
           ...closureData, 
           tenant_id: profileData.tenant_id,
-          sales_executive_id: userData.user.id,
+          assigned_to: userData.user.id,
           created_by: userData.user.id,
           client_id: closureData.client_id || null,
         })

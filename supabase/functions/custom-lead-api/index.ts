@@ -220,7 +220,7 @@ Deno.serve(async (req) => {
         city: payload.city || 'Unknown',
         client_category: payload.client_category || 'local_service',
         lead_source: 'custom_api',
-        sales_executive_id: salesExecId,
+        assigned_to: salesExecId,
         is_duplicate: duplicateId != null,
         duplicate_of: duplicateId,
         expected_amount: payload.expected_amount,
