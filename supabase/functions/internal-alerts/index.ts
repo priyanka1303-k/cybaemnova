@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
     if (type === 'wrong_commitment' && closureId) {
       const { data: closure } = await supabase
         .from('closures')
-        .select('*, profiles:sales_executive_id(full_name)')
+        .select('*, profiles:assigned_to(full_name)')
         .eq('id', closureId)
         .single();
 
@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
       const { data: todayClosures } = await supabase
         .from('closures')
         .select('id')
-        .eq('sales_executive_id', userId)
+        .eq('assigned_to', userId)
         .gte('created_at', today.toISOString());
 
       if (todayClosures && todayClosures.length >= DAILY_TARGET) {

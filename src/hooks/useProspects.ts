@@ -79,7 +79,7 @@ export interface Prospect {
   industry_id: string | null;
   source: ProspectSource;
   source_detail: string | null;
-  assigned_sales_executive_id: string | null;
+  assigned_assigned_to: string | null;
   status: ProspectStatus;
   call_attempt_count: number;
   last_call_date: string | null;
@@ -353,9 +353,9 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
           query = query.eq('created_by_user_id', user.id);
         } else if (junctionProspectIds.length > 0) {
           // Include directly assigned, created by, or junction-assigned
-          query = query.or(`assigned_sales_executive_id.eq.${user.id},created_by_user_id.eq.${user.id},id.in.(${junctionProspectIds.join(',')})`);
+          query = query.or(`assigned_assigned_to.eq.${user.id},created_by_user_id.eq.${user.id},id.in.(${junctionProspectIds.join(',')})`);
         } else {
-          query = query.or(`assigned_sales_executive_id.eq.${user.id},created_by_user_id.eq.${user.id}`);
+          query = query.or(`assigned_assigned_to.eq.${user.id},created_by_user_id.eq.${user.id}`);
         }
       }
       // 'team' and 'all' scopes for managers rely on RLS returning appropriate rows
@@ -365,7 +365,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
 
       // Fetch related data
       const prospectIds = data.map(p => p.id);
-      const userIds = [...new Set(data.map(p => p.assigned_sales_executive_id).filter(Boolean))] as string[];
+      const userIds = [...new Set(data.map(p => p.assigned_assigned_to).filter(Boolean))] as string[];
       const industryIds = [...new Set(data.map(p => p.industry_id).filter(Boolean))] as string[];
 
       const [profilesRes, industriesRes, assignmentsRes] = await Promise.all([
@@ -406,8 +406,8 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
 
       return data.map(prospect => ({
         ...prospect,
-        assigned_user: prospect.assigned_sales_executive_id 
-          ? allProfileMap.get(prospect.assigned_sales_executive_id) 
+        assigned_user: prospect.assigned_assigned_to 
+          ? allProfileMap.get(prospect.assigned_assigned_to) 
           : undefined,
         industry: prospect.industry_id ? industryMap.get(prospect.industry_id) : undefined,
         prospect_assignments: prospectAssignmentsMap.get(prospect.id) || [],
@@ -424,7 +424,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       email?: string | null;
       city?: string | null;
       industry_id?: string | null;
-      assigned_sales_executive_id?: string | null;
+      assigned_assigned_to?: string | null;
       notes?: string | null;
       description?: string | null;
       source?: ProspectSource;
@@ -463,7 +463,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
           email: prospectData.email,
           city: prospectData.city,
           industry_id: prospectData.industry_id,
-          assigned_sales_executive_id: prospectData.assigned_sales_executive_id,
+          assigned_assigned_to: prospectData.assigned_assigned_to,
           notes: prospectData.notes,
           description: prospectData.description,
           source: prospectData.source || 'manual',
@@ -488,7 +488,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
         `Prospect "${data.business_name}" has been added.`,
         data.id,
         data.created_by_user_id,
-        data.assigned_sales_executive_id,
+        data.assigned_assigned_to,
       );
 
       // Trigger prospect automation (async, non-blocking)
@@ -533,7 +533,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
         `Prospect "${data.business_name}" has been updated.`,
         data.id,
         data.created_by_user_id,
-        data.assigned_sales_executive_id,
+        data.assigned_assigned_to,
       );
     },
     onError: (error: Error) => {
@@ -606,7 +606,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
           `Prospect "${prospect.business_name}" has been converted to a lead.`,
           prospectId,
           prospect.created_by_user_id,
-          prospect.assigned_sales_executive_id,
+          prospect.assigned_assigned_to,
         );
       }
     },

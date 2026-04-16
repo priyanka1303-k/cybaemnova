@@ -44,7 +44,7 @@ export const OwnershipSection: React.FC<OwnershipSectionProps> = ({
       <div className="grid grid-cols-2 gap-4">
         <FormField
           control={form.control}
-          name="sales_executive_id"
+          name="assigned_to"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Assigned Sales Executive</FormLabel>

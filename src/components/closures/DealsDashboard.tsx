@@ -70,14 +70,14 @@ const DealsDashboard: React.FC = () => {
     queryFn: async () => {
       let q = supabase
         .from('closures')
-        .select('id, payment_status, amount, currency, created_at, sales_executive_id, created_by, delivery_owner_id, business_name, deal_probability, is_archived')
+        .select('id, payment_status, amount, currency, created_at, assigned_to, created_by, delivery_owner_id, business_name, deal_probability, is_archived')
         .eq('tenant_id', tenantId!)
         .eq('is_archived', false)
         .gte('created_at', range.from.toISOString())
         .lte('created_at', range.to.toISOString());
 
       if (scope === 'my' && user?.id) {
-        q = q.or(`sales_executive_id.eq.${user.id},created_by.eq.${user.id},delivery_owner_id.eq.${user.id}`);
+        q = q.or(`assigned_to.eq.${user.id},created_by.eq.${user.id},delivery_owner_id.eq.${user.id}`);
       }
       const { data, error } = await q.order('created_at', { ascending: false });
       if (error) throw error;
@@ -140,7 +140,7 @@ const DealsDashboard: React.FC = () => {
   const userPerformance = useMemo(() => {
     const userMap: Record<string, { total: number; won: number; revenue: number }> = {};
     deals.forEach((d: any) => {
-      const uid = d.sales_executive_id || d.created_by;
+      const uid = d.assigned_to || d.created_by;
       if (!uid) return;
       if (!userMap[uid]) userMap[uid] = { total: 0, won: 0, revenue: 0 };
       userMap[uid].total++;

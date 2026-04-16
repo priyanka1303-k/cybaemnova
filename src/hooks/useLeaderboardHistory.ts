@@ -47,7 +47,7 @@ export const useLeaderboardHistory = (selectedMonth: string) => {
       // Closures for this month
       const { data: closures } = await supabase
         .from('closures')
-        .select('sales_executive_id, amount')
+        .select('assigned_to, amount')
         .eq('is_archived', false)
         .gte('created_at', monthStart)
         .lte('created_at', monthEnd);
@@ -71,8 +71,8 @@ export const useLeaderboardHistory = (selectedMonth: string) => {
       const revenueMap: Record<string, number> = {};
       const dealsMap: Record<string, number> = {};
       closures?.forEach(c => {
-        revenueMap[c.sales_executive_id] = (revenueMap[c.sales_executive_id] || 0) + (c.amount || 0);
-        dealsMap[c.sales_executive_id] = (dealsMap[c.sales_executive_id] || 0) + 1;
+        revenueMap[c.assigned_to] = (revenueMap[c.assigned_to] || 0) + (c.amount || 0);
+        dealsMap[c.assigned_to] = (dealsMap[c.assigned_to] || 0) + 1;
       });
 
       const targetMap: Record<string, number> = {};

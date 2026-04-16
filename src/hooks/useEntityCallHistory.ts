@@ -39,14 +39,14 @@ export const useEntityCallHistory = (
       const col = columnMap[entityType] as 'prospect_id' | 'lead_id' | 'closure_id';
       const { data, error } = await supabase
         .from('daily_call_logs')
-        .select('id, call_date, business_name, contact_person, mobile, call_type, call_outcome, call_duration_minutes, call_duration_seconds, call_start_time, call_end_time, notes, conversion_status, created_at, sales_executive_id')
+        .select('id, call_date, business_name, contact_person, mobile, call_type, call_outcome, call_duration_minutes, call_duration_seconds, call_start_time, call_end_time, notes, conversion_status, created_at, assigned_to')
         .eq(col, entityId!)
         .order('call_date', { ascending: false })
         .limit(50);
       if (error) throw error;
 
       // Fetch caller names
-      const callerIds = [...new Set((data || []).map(c => c.sales_executive_id).filter(Boolean))];
+      const callerIds = [...new Set((data || []).map(c => c.assigned_to).filter(Boolean))];
       let callerMap: Record<string, string> = {};
       if (callerIds.length > 0) {
         const { data: profiles } = await supabase
@@ -58,7 +58,7 @@ export const useEntityCallHistory = (
 
       return (data || []).map(c => ({
         ...c,
-        caller_name: c.sales_executive_id ? callerMap[c.sales_executive_id] || null : null,
+        caller_name: c.assigned_to ? callerMap[c.assigned_to] || null : null,
       })) as EntityCall[];
     },
   });

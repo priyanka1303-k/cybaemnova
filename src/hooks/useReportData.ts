@@ -116,7 +116,7 @@ export function useReportData(filters: Record<string, string>) {
     queryFn: async () => {
       let q = supabase
         .from('leads')
-        .select('id, call_status, lead_source, expected_amount, created_at, sales_executive_id, status_reason, lead_priority')
+        .select('id, call_status, lead_source, expected_amount, created_at, assigned_to, status_reason, lead_priority')
         .is('deleted_at', null);
       if (cutoff) q = q.gte('created_at', cutoff);
       const { data, error } = await q;
@@ -131,7 +131,7 @@ export function useReportData(filters: Record<string, string>) {
     queryFn: async () => {
       let q = supabase
         .from('closures')
-        .select('id, amount, payment_status, created_at, sales_executive_id, selected_services, currency, deal_probability, business_name')
+        .select('id, amount, payment_status, created_at, assigned_to, selected_services, currency, deal_probability, business_name')
         .is('deleted_at', null);
       if (cutoff) q = q.gte('created_at', cutoff);
       const { data, error } = await q;
@@ -425,7 +425,7 @@ export function useReportData(filters: Record<string, string>) {
     : (() => {
         const repMap: Record<string, { name: string; leads: number; closed: number; revenue: number }> = {};
         leads.forEach(l => {
-          const id = l.sales_executive_id;
+          const id = l.assigned_to;
           if (!id) return;
           if (!repMap[id]) {
             const p = profiles.find(p => p.id === id);
@@ -435,7 +435,7 @@ export function useReportData(filters: Record<string, string>) {
           if (l.call_status === 'won') repMap[id].closed++;
         });
         closures.forEach(c => {
-          const id = c.sales_executive_id;
+          const id = c.assigned_to;
           if (id && repMap[id]) repMap[id].revenue += c.amount ?? 0;
         });
         return Object.values(repMap)

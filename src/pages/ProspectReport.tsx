@@ -78,7 +78,7 @@ const ProspectReport: React.FC = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('prospects')
-        .select('id, business_name, contact_person, mobile, email, status, source, ai_score, tags, assigned_sales_executive_id, created_at, updated_at, is_converted, deleted_at, created_by_user_id')
+        .select('id, business_name, contact_person, mobile, email, status, source, ai_score, tags, assigned_assigned_to, created_at, updated_at, is_converted, deleted_at, created_by_user_id')
         .eq('tenant_id', tenantId!)
         .is('deleted_at', null);
       if (error) throw error;
@@ -91,7 +91,7 @@ const ProspectReport: React.FC = () => {
   const userIds = useMemo(() => {
     const ids = new Set<string>();
     prospects.forEach(p => {
-      if (p.assigned_sales_executive_id) ids.add(p.assigned_sales_executive_id);
+      if (p.assigned_assigned_to) ids.add(p.assigned_assigned_to);
     });
     return Array.from(ids);
   }, [prospects]);
@@ -126,8 +126,8 @@ const ProspectReport: React.FC = () => {
       if (statusFilter !== 'all' && p.status !== statusFilter) return false;
       if (tagFilter !== 'all' && !(p.tags || []).includes(tagFilter)) return false;
       if (userFilter !== 'all') {
-        if (userFilter === '_unassigned' && p.assigned_sales_executive_id) return false;
-        if (userFilter !== '_unassigned' && p.assigned_sales_executive_id !== userFilter) return false;
+        if (userFilter === '_unassigned' && p.assigned_assigned_to) return false;
+        if (userFilter !== '_unassigned' && p.assigned_assigned_to !== userFilter) return false;
       }
       if (dateRange?.from) {
         const d = new Date(p.created_at);
@@ -162,7 +162,7 @@ const ProspectReport: React.FC = () => {
   const userWiseData = useMemo(() => {
     const map: Record<string, { name: string; total: number; qualified: number; converted: number; followup: number; invalid: number }> = {};
     filtered.forEach(p => {
-      const uid = p.assigned_sales_executive_id || '_unassigned';
+      const uid = p.assigned_assigned_to || '_unassigned';
       const name = uid === '_unassigned' ? 'Unassigned' : (profileMap.get(uid) || 'Unknown');
       if (!map[uid]) map[uid] = { name, total: 0, qualified: 0, converted: 0, followup: 0, invalid: 0 };
       map[uid].total++;
@@ -186,7 +186,7 @@ const ProspectReport: React.FC = () => {
            PROSPECT_STATUS_LABELS[p.status as ProspectStatus] || p.status,
            p.ai_score ?? '',
            (p.tags || []).join('; '),
-           profileMap.get(p.assigned_sales_executive_id || '') || 'Unassigned',
+           profileMap.get(p.assigned_assigned_to || '') || 'Unassigned',
            format(new Date(p.created_at), 'yyyy-MM-dd'),
            format(new Date(p.updated_at), 'yyyy-MM-dd'),
          ])];
@@ -504,7 +504,7 @@ const ProspectReport: React.FC = () => {
                           <TableCell>
                             <ProspectTagList tags={p.tags} max={3} />
                           </TableCell>
-                          <TableCell>{profileMap.get(p.assigned_sales_executive_id || '') || 'Unassigned'}</TableCell>
+                          <TableCell>{profileMap.get(p.assigned_assigned_to || '') || 'Unassigned'}</TableCell>
                           <TableCell className="text-muted-foreground whitespace-nowrap">
                             {format(new Date(p.updated_at), 'dd MMM yyyy')}
                           </TableCell>

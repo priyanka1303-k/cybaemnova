@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
         city: city,
         client_category: clientCategory as any,
         lead_source: 'meta',
-        sales_executive_id: salesExecId,
+        assigned_to: salesExecId,
         is_duplicate: duplicateId != null,
         duplicate_of: duplicateId,
         remarks: `Meta Lead ID: ${leadgenId}`,

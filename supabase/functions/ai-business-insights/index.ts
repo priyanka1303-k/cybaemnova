@@ -87,12 +87,12 @@ serve(async (req) => {
       case "sales_performance": {
         const { data: closures } = await supabase
           .from("closures")
-          .select("*, profiles:sales_executive_id(full_name)")
+          .select("*, profiles:assigned_to(full_name)")
           .gte("created_at", thirtyDaysAgo);
 
         const { data: leads } = await supabase
           .from("leads")
-          .select("*, profiles:sales_executive_id(full_name)")
+          .select("*, profiles:assigned_to(full_name)")
           .gte("created_at", thirtyDaysAgo);
 
         const { data: profiles } = await supabase

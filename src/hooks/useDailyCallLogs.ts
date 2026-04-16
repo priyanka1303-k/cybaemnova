@@ -12,7 +12,7 @@ export interface DailyCallLog {
   id: string;
   call_number: number;
   call_date: string;
-  sales_executive_id: string;
+  assigned_to: string;
   business_name: string;
   contact_person: string | null;
   mobile: string;
@@ -95,10 +95,10 @@ export const useDailyCallLogs = (dateFilter?: string, salesExecFilter?: string) 
 
       // Non-admin users only see their own call logs (belt-and-suspenders on top of RLS)
       if (role !== 'admin') {
-        query = query.eq('sales_executive_id', user?.id);
+        query = query.eq('assigned_to', user?.id);
       } else if (salesExecFilter) {
         // Admin can filter by a specific sales executive
-        query = query.eq('sales_executive_id', salesExecFilter);
+        query = query.eq('assigned_to', salesExecFilter);
       }
 
       const { data, error } = await query;
@@ -123,7 +123,7 @@ export const useDailyCallLogs = (dateFilter?: string, salesExecFilter?: string) 
         .insert({
           ...data,
           call_outcome: safeOutcome,
-          sales_executive_id: user?.id,
+          assigned_to: user?.id,
           call_date: data.call_date || new Date().toISOString().split('T')[0],
           call_status: data.call_status || 'idle',
         })

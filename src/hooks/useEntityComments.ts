@@ -88,8 +88,8 @@ export const useEntityComments = (entityType: 'lead' | 'prospect', entityId: str
       // Notify assigned users and admins about the new comment
       try {
         if (entityType === 'lead') {
-          const { data: lead } = await supabase.from('leads').select('business_name, sales_executive_id, created_by_user_id, tenant_id').eq('id', entityId).single();
-          const additionalIds = [lead?.sales_executive_id, lead?.created_by_user_id].filter(id => id && id !== user?.id);
+          const { data: lead } = await supabase.from('leads').select('business_name, assigned_to, created_by_user_id, tenant_id').eq('id', entityId).single();
+          const additionalIds = [lead?.assigned_to, lead?.created_by_user_id].filter(id => id && id !== user?.id);
           notifyByRoles({
             roles: ['admin', 'tenant_admin', 'sales_manager'],
             additionalUserIds: additionalIds,

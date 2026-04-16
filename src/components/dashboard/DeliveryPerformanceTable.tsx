@@ -49,7 +49,7 @@ export const DeliveryPerformanceTable: React.FC = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('delivery_sla')
-        .select('*, closures(sales_executive_id)');
+        .select('*, closures(assigned_to)');
       if (error) throw error;
       return data;
     },

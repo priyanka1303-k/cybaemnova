@@ -19,7 +19,7 @@ export interface CommissionRule {
 export interface CommissionRecord {
   id: string;
   closure_id: string;
-  sales_executive_id: string;
+  assigned_to: string;
   base_commission: number;
   fast_closure_bonus: number;
   high_value_bonus: number;
@@ -122,7 +122,7 @@ export const useCommissions = () => {
   // Calculate commission summary per user
   const getCommissionSummary = (userId: string, month?: string) => {
     const userRecords = commissionRecords.filter(r => 
-      r.sales_executive_id === userId && 
+      r.assigned_to === userId && 
       (!month || r.month === month)
     );
     

@@ -57,7 +57,7 @@ const RevenueVsIncentiveReport: React.FC = () => {
       .filter(u => u.role === 'sales_executive' || u.role === 'sales_manager')
       .map(u => {
         const userRevenue = closures
-          .filter(c => c.sales_executive_id === u.id)
+          .filter(c => c.assigned_to === u.id)
           .reduce((sum, c) => sum + (c.amount || 0), 0);
         const userIncentives = trackingRecords
           .filter(t => t.user_id === u.id)

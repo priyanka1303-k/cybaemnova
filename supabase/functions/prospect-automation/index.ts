@@ -190,11 +190,11 @@ Deno.serve(async (req) => {
     const results: Record<string, any> = { auto_assigned: false, email_sent: false };
 
     // ── Auto-assign prospect ──
-    if (settings.auto_assign_enabled && settings.default_assignee_id && !prospect.assigned_sales_executive_id) {
+    if (settings.auto_assign_enabled && settings.default_assignee_id && !prospect.assigned_assigned_to) {
       try {
         const { error: assignErr } = await supabase
           .from('prospects')
-          .update({ assigned_sales_executive_id: settings.default_assignee_id })
+          .update({ assigned_assigned_to: settings.default_assignee_id })
           .eq('id', prospect_id);
         if (!assignErr) {
           results.auto_assigned = true;

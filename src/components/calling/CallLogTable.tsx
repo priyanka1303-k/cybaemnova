@@ -61,7 +61,7 @@ export const CallLogTable: React.FC<CallLogTableProps> = ({ callLogs, onConvert 
   // Check if user can edit a call log
   const canEdit = (call: DailyCallLog) => {
     if (role === 'admin') return true;
-    if (call.sales_executive_id === user?.id && call.call_date === today) return true;
+    if (call.assigned_to === user?.id && call.call_date === today) return true;
     return false;
   };
 

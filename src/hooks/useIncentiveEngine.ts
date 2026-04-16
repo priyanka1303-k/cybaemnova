@@ -269,7 +269,7 @@ export const useIncentiveEngine = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('closures')
-        .select('id, sales_executive_id, amount, created_at')
+        .select('id, assigned_to, amount, created_at')
         .eq('is_archived', false)
         .order('created_at', { ascending: false });
       if (error) throw error;
@@ -282,7 +282,7 @@ export const useIncentiveEngine = () => {
   // Helper: compute achievement for a target from actual closures
   const getTargetAchievement = (target: UserSalesTarget) => {
     const userClosures = closuresForTargets.filter(c => {
-      if (c.sales_executive_id !== target.user_id) return false;
+      if (c.assigned_to !== target.user_id) return false;
       const closureDate = new Date(c.created_at);
       const start = new Date(target.target_start_date);
       const end = new Date(target.target_end_date);

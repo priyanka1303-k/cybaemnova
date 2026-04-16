@@ -30,7 +30,7 @@ export const usePerformance = () => {
 
       const { data: todayClosures, error: todayError } = await supabase
         .from('closures')
-        .select('sales_executive_id, amount')
+        .select('assigned_to, amount')
         .eq('is_archived', false)
         .gte('created_at', todayStart)
         .lte('created_at', todayEnd);
@@ -39,7 +39,7 @@ export const usePerformance = () => {
 
       const { data: monthlyClosures, error: monthlyError } = await supabase
         .from('closures')
-        .select('sales_executive_id, amount')
+        .select('assigned_to, amount')
         .eq('is_archived', false)
         .gte('created_at', monthStart)
         .lte('created_at', monthEnd);
@@ -65,7 +65,7 @@ export const usePerformance = () => {
       });
 
       todayClosures?.forEach(closure => {
-        const data = performanceMap.get(closure.sales_executive_id);
+        const data = performanceMap.get(closure.assigned_to);
         if (data) {
           data.dealsToday++;
           data.revenueToday += closure.amount;
@@ -74,7 +74,7 @@ export const usePerformance = () => {
       });
 
       monthlyClosures?.forEach(closure => {
-        const data = performanceMap.get(closure.sales_executive_id);
+        const data = performanceMap.get(closure.assigned_to);
         if (data) {
           data.monthlyDeals++;
           data.monthlyRevenue += closure.amount;
@@ -109,7 +109,7 @@ export const useMyPerformance = () => {
       const { data: todayClosures, error: todayError } = await supabase
         .from('closures')
         .select('amount')
-        .eq('sales_executive_id', userData.user.id)
+        .eq('assigned_to', userData.user.id)
         .eq('is_archived', false)
         .gte('created_at', todayStart)
         .lte('created_at', todayEnd);
@@ -119,7 +119,7 @@ export const useMyPerformance = () => {
       const { data: monthlyClosures, error: monthlyError } = await supabase
         .from('closures')
         .select('amount')
-        .eq('sales_executive_id', userData.user.id)
+        .eq('assigned_to', userData.user.id)
         .eq('is_archived', false)
         .gte('created_at', monthStart)
         .lte('created_at', monthEnd);

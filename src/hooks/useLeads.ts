@@ -55,7 +55,7 @@ export const useLeads = () => {
         return data;
       }
 
-      // Sales executives: only leads they created, are assigned to (sales_executive_id), or assigned via lead_assignments
+      // Sales executives: only leads they created, are assigned to (assigned_to), or assigned via lead_assignments
       if (role === 'sales_executive') {
         // Get lead IDs from the assignments junction table
         const { data: assignedRows } = await supabase
@@ -74,11 +74,11 @@ export const useLeads = () => {
 
         if (assignedLeadIds.length > 0) {
           query = query.or(
-            `sales_executive_id.eq.${userData.user.id},created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
+            `assigned_to.eq.${userData.user.id},created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
           );
         } else {
           query = query.or(
-            `sales_executive_id.eq.${userData.user.id},created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id}`
+            `assigned_to.eq.${userData.user.id},created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id}`
           );
         }
 
@@ -147,11 +147,11 @@ export const useLeads = () => {
 
       if (assignedLeadIds.length > 0) {
         fallbackQuery = fallbackQuery.or(
-          `created_by_user_id.eq.${userData.user.id},sales_executive_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
+          `created_by_user_id.eq.${userData.user.id},assigned_to.eq.${userData.user.id},source_created_by.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
         );
       } else {
         fallbackQuery = fallbackQuery.or(
-          `created_by_user_id.eq.${userData.user.id},sales_executive_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id}`
+          `created_by_user_id.eq.${userData.user.id},assigned_to.eq.${userData.user.id},source_created_by.eq.${userData.user.id}`
         );
       }
 
@@ -189,7 +189,7 @@ export const useLeads = () => {
         .insert({ 
           ...leadData, 
           tenant_id: profileData.tenant_id,
-          sales_executive_id: userData.user.id,
+          assigned_to: userData.user.id,
           partner_id: isPartner ? userData.user.id : (leadData.partner_id || null),
           created_by_user_id: userData.user.id,
           created_by_role: userRoleData?.role || null,
@@ -287,7 +287,7 @@ export const useLeads = () => {
         if (ud.user && data) {
           const updaterId = ud.user.id;
           // Notify assigned sales exec if different from updater
-          const additionalIds = [data.sales_executive_id, data.created_by_user_id].filter(
+          const additionalIds = [data.assigned_to, data.created_by_user_id].filter(
             (id: string) => id && id !== updaterId
           );
 

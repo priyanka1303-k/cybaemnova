@@ -59,13 +59,13 @@ serve(async (req) => {
     const { data: leads } = await supabase
       .from("leads")
       .select("id, created_at, call_status, interested_services")
-      .eq("sales_executive_id", userId)
+      .eq("assigned_to", userId)
       .eq("is_archived", false); // Exclude archived leads
 
     const { data: closures } = await supabase
       .from("closures")
       .select("id, created_at, lead_id, amount, selected_services, payment_status")
-      .eq("sales_executive_id", userId)
+      .eq("assigned_to", userId)
       .eq("payment_status", "received")
       .eq("is_archived", false); // Exclude archived closures
 

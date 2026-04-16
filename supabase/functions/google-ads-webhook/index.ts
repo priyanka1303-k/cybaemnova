@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
         city: city,
         client_category: clientCategory as any,
         lead_source: 'google_ads',
-        sales_executive_id: salesExecId,
+        assigned_to: salesExecId,
         is_duplicate: duplicateId != null,
         duplicate_of: duplicateId,
         remarks: `Google Ads Lead ID: ${payload.lead_id}`,

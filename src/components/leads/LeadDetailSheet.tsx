@@ -322,7 +322,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                 leadCity={lead.city}
                 leadServiceCategory={lead.client_category}
                 leadSource={lead.lead_source}
-                currentAssigneeId={lead.sales_executive_id}
+                currentAssigneeId={lead.assigned_to}
               />
             </TabsContent>
 

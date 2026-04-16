@@ -35,8 +35,8 @@ const DealPipelineKanban: React.FC<Props> = ({ onDealClick }) => {
   const owners = useMemo(() => {
     const map = new Map<string, string>();
     deals.forEach(d => {
-      if (d.sales_executive_id && d.owner?.full_name) {
-        map.set(d.sales_executive_id, d.owner.full_name);
+      if (d.assigned_to && d.owner?.full_name) {
+        map.set(d.assigned_to, d.owner.full_name);
       }
     });
     return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
@@ -49,7 +49,7 @@ const DealPipelineKanban: React.FC<Props> = ({ onDealClick }) => {
         const q = searchQuery.toLowerCase();
         if (!d.business_name.toLowerCase().includes(q) && !d.mobile?.includes(q)) return false;
       }
-      if (ownerFilter !== 'all' && d.sales_executive_id !== ownerFilter) return false;
+      if (ownerFilter !== 'all' && d.assigned_to !== ownerFilter) return false;
       return true;
     });
   }, [deals, searchQuery, ownerFilter]);

@@ -71,8 +71,8 @@ const ProspectList: React.FC = () => {
   const assigneeOptions = useMemo(() => {
     const userMap = new Map<string, string>();
     prospects.forEach(p => {
-      if (p.assigned_sales_executive_id && p.assigned_user?.full_name) {
-        userMap.set(p.assigned_sales_executive_id, p.assigned_user.full_name);
+      if (p.assigned_assigned_to && p.assigned_user?.full_name) {
+        userMap.set(p.assigned_assigned_to, p.assigned_user.full_name);
       }
       (p.prospect_assignments || []).forEach(a => {
         userMap.set(a.user_id, a.full_name);

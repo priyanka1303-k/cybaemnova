@@ -54,7 +54,7 @@ export interface Lead {
   id: string;
   lead_number: number;
   created_at: string;
-  sales_executive_id: string;
+  assigned_to: string;
   lead_source: LeadSource;
   client_category: ClientCategory;
   business_name: string;
@@ -72,7 +72,7 @@ export interface Closure {
   id: string;
   deal_number: number;
   created_at: string;
-  sales_executive_id: string;
+  assigned_to: string;
   lead_id: string | null;
   client_category: ClientCategory;
   business_name: string;
@@ -102,7 +102,7 @@ export interface DeliverySla {
 
 export interface Incentive {
   id: string;
-  sales_executive_id: string;
+  assigned_to: string;
   month: string;
   deals_closed: number;
   incentive_amount: number;
