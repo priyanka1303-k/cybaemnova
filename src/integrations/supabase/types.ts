@@ -21729,6 +21729,7 @@ export type Database = {
           tags: string[] | null
           tenant_id: string
           updated_at: string
+          website: string | null
         }
         Insert: {
           ai_score?: number | null
@@ -21767,6 +21768,7 @@ export type Database = {
           tags?: string[] | null
           tenant_id?: string
           updated_at?: string
+          website?: string | null
         }
         Update: {
           ai_score?: number | null
@@ -21805,6 +21807,7 @@ export type Database = {
           tags?: string[] | null
           tenant_id?: string
           updated_at?: string
+          website?: string | null
         }
         Relationships: [
           {
