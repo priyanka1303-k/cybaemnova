@@ -66,8 +66,8 @@ serve(async (req) => {
       userMetrics[c.assigned_to].revenue += c.amount || 0;
     });
     commissionRecords?.forEach(r => {
-      if (userMetrics[r.assigned_to]) {
-        userMetrics[r.assigned_to].commission += r.total_commission || 0;
+      if (userMetrics[r.sales_executive_id]) {
+        userMetrics[r.sales_executive_id].commission += r.total_commission || 0;
       }
     });
 
