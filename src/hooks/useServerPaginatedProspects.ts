@@ -105,9 +105,9 @@ export const useServerPaginatedProspects = (dataScope: ProspectDataScope = 'all'
           if (role === 'lead_partner') {
             q = q.eq('created_by_user_id', user.id);
           } else if (junctionProspectIds.length > 0) {
-            q = q.or(`assigned_assigned_to.eq.${user.id},created_by_user_id.eq.${user.id},id.in.(${junctionProspectIds.join(',')})`);
+            q = q.or(`assigned_to.eq.${user.id},created_by_user_id.eq.${user.id},id.in.(${junctionProspectIds.join(',')})`);
           } else {
-            q = q.or(`assigned_assigned_to.eq.${user.id},created_by_user_id.eq.${user.id}`);
+            q = q.or(`assigned_to.eq.${user.id},created_by_user_id.eq.${user.id}`);
           }
         }
 
@@ -162,11 +162,11 @@ export const useServerPaginatedProspects = (dataScope: ProspectDataScope = 'all'
           const userIds = filters.assignees.filter(v => v !== '_unassigned');
           const wantsUnassigned = filters.assignees.includes('_unassigned');
           if (userIds.length > 0 && wantsUnassigned) {
-            q = q.or(`assigned_assigned_to.in.(${userIds.join(',')}),assigned_assigned_to.is.null`);
+            q = q.or(`assigned_to.in.(${userIds.join(',')}),assigned_to.is.null`);
           } else if (userIds.length > 0) {
-            q = q.in('assigned_assigned_to', userIds);
+            q = q.in('assigned_to', userIds);
           } else if (wantsUnassigned) {
-            q = q.is('assigned_assigned_to', null);
+            q = q.is('assigned_to', null);
           }
         }
         // Tag filter
@@ -194,7 +194,7 @@ export const useServerPaginatedProspects = (dataScope: ProspectDataScope = 'all'
 
       // 5. Enrich with related data
       const prospectIds = (rows || []).map(p => p.id);
-      const userIds = [...new Set((rows || []).map(p => p.assigned_assigned_to).filter(Boolean))] as string[];
+      const userIds = [...new Set((rows || []).map(p => p.assigned_to).filter(Boolean))] as string[];
 
       const [profilesRes, assignmentsRes] = await Promise.all([
         userIds.length > 0
@@ -229,8 +229,8 @@ export const useServerPaginatedProspects = (dataScope: ProspectDataScope = 'all'
 
       const prospects = (rows || []).map(prospect => ({
         ...prospect,
-        assigned_user: prospect.assigned_assigned_to
-          ? allProfileMap.get(prospect.assigned_assigned_to)
+        assigned_user: prospect.assigned_to
+          ? allProfileMap.get(prospect.assigned_to)
           : undefined,
         prospect_assignments: assignmentsMap.get(prospect.id) || [],
       })) as Prospect[];

@@ -106,7 +106,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
     queryFn: async () => {
       let q = supabase
         .from('prospects')
-        .select('id, status, ai_score, tags, business_name, contact_person, mobile, service_category, assigned_assigned_to, updated_at, created_at')
+        .select('id, status, ai_score, tags, business_name, contact_person, mobile, service_category, assigned_to, updated_at, created_at')
         .eq('tenant_id', tenantId!)
         .is('deleted_at', null);
 
@@ -115,13 +115,13 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
       }
 
       if (scopeFilter === 'my' && user?.id) {
-        q = q.or(`assigned_assigned_to.eq.${user.id},created_by_user_id.eq.${user.id}`);
+        q = q.or(`assigned_to.eq.${user.id},created_by_user_id.eq.${user.id}`);
       }
 
       const { data: prospects, error } = await q.order('updated_at', { ascending: false });
       if (error) throw error;
 
-      const userIds = [...new Set((prospects || []).map(p => p.assigned_assigned_to).filter(Boolean))] as string[];
+      const userIds = [...new Set((prospects || []).map(p => p.assigned_to).filter(Boolean))] as string[];
       let profileMap = new Map<string, string>();
       if (userIds.length > 0) {
         const { data: profiles } = await supabase.from('profiles').select('id, full_name').in('id', userIds);
@@ -130,7 +130,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
 
       const userStats = new Map<string, { name: string; total: number; qualified: number; converted: number; followup: number }>();
       (prospects || []).forEach(p => {
-        const uid = p.assigned_assigned_to;
+        const uid = p.assigned_to;
         if (!uid) return;
         const existing = userStats.get(uid) || { name: profileMap.get(uid) || 'Unknown', total: 0, qualified: 0, converted: 0, followup: 0 };
         existing.total++;
@@ -554,7 +554,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
                             </span>
                           ) : null;
                         })}
-                        {p.assigned_assigned_to && (
+                        {p.assigned_to && (
                           <Tooltip>
                             <TooltipTrigger>
                               <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center">
@@ -562,7 +562,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
                               </div>
                             </TooltipTrigger>
                             <TooltipContent>
-                              {profileMap.get(p.assigned_assigned_to) || 'Unknown'}
+                              {profileMap.get(p.assigned_to) || 'Unknown'}
                             </TooltipContent>
                           </Tooltip>
                         )}

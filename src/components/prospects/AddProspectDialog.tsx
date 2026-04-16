@@ -38,7 +38,7 @@ const formSchema = z.object({
   city: z.string().optional(),
   industry_id: z.string().optional(),
   service_category: z.string().optional(),
-  assigned_assigned_to: z.string().optional(),
+  assigned_to: z.string().optional(),
   description: z.string().optional(),
   notes: z.string().optional(),
 });
@@ -86,7 +86,7 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
       email: data.email || null,
       city: data.city || null,
       industry_id: data.industry_id || null,
-      assigned_assigned_to: data.assigned_assigned_to || null,
+      assigned_to: data.assigned_to || null,
       description: data.description || null,
       notes: data.notes || null,
       source: 'manual',
@@ -232,7 +232,7 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
             />
             <FormField
               control={form.control}
-              name="assigned_assigned_to"
+              name="assigned_to"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Assign To</FormLabel>

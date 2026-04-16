@@ -183,7 +183,7 @@ export const useUnifiedAccess = () => {
     created_by_user_id?: string | null;
     assigned_to?: string | null;
     assigned_to?: string | null;
-    assigned_assigned_to?: string | null;
+    assigned_to?: string | null;
     source_created_by?: string | null;
   }): boolean => {
     if (!user?.id) return false;
@@ -191,7 +191,7 @@ export const useUnifiedAccess = () => {
       record.created_by_user_id === user.id ||
       record.assigned_to === user.id ||
       record.assigned_to === user.id ||
-      record.assigned_assigned_to === user.id ||
+      record.assigned_to === user.id ||
       record.source_created_by === user.id
     );
   }, [user?.id]);

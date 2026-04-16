@@ -130,7 +130,7 @@ function mapProspectToAI(
     ai_research_summary: (aiProfile?.ai_research_summary as string | null) ?? (row.notes as string | null),
     source_details: (aiProfile?.source_details as string | null) ?? (row.source_detail as string | null),
     source: (row.source as string | null) ?? null,
-    assigned_to: (aiProfile?.assigned_to as string | null) ?? (row.assigned_assigned_to as string | null),
+    assigned_to: (aiProfile?.assigned_to as string | null) ?? (row.assigned_to as string | null),
     assigned_at: (aiProfile?.assigned_at as string | null) ?? null,
     created_at: (aiProfile?.created_at as string | null) ?? (row.created_at as string | null),
     updated_at: (aiProfile?.updated_at as string | null) ?? (row.updated_at as string | null),
@@ -206,7 +206,7 @@ export const useAIProspects = (filters?: AIProspectFilters) => {
         query = query.lte('ai_score', filters.maxScore);
       }
       if (filters?.assignedTo) {
-        query = query.eq('assigned_assigned_to', filters.assignedTo);
+        query = query.eq('assigned_to', filters.assignedTo);
       }
 
       const { data, error } = await query;
@@ -430,7 +430,7 @@ export const useAIProspects = (filters?: AIProspectFilters) => {
     mutationFn: async ({ prospectId, userId }: { prospectId: string; userId: string | null }) => {
       const { data, error } = await supabase
         .from('prospects')
-        .update({ assigned_assigned_to: userId } as any)
+        .update({ assigned_to: userId } as any)
         .eq('id', prospectId)
         .select()
         .single();

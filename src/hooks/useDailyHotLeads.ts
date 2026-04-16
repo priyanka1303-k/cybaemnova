@@ -36,7 +36,7 @@ export const useDailyHotLeads = (userId?: string) => {
         .limit(20);
 
       if (userId) {
-        query = query.or(`assigned_assigned_to.eq.${userId},assigned_assigned_to.is.null`);
+        query = query.or(`assigned_to.eq.${userId},assigned_to.is.null`);
       }
 
       const { data: prospects, error } = await query;
@@ -90,7 +90,7 @@ export const useDailyHotLeads = (userId?: string) => {
             ai_research_summary: row.notes as string | null,
             source_details: row.source_detail as string | null,
             source: row.source as string | null,
-            assigned_to: row.assigned_assigned_to as string | null,
+            assigned_to: row.assigned_to as string | null,
             assigned_at: null,
             created_at: row.created_at as string | null,
             updated_at: row.updated_at as string | null,
