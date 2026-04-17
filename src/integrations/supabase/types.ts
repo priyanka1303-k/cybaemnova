@@ -21811,14 +21811,14 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "prospects_assigned_sales_executive_id_fkey"
+            foreignKeyName: "prospects_assigned_to_fkey"
             columns: ["assigned_to"]
             isOneToOne: false
             referencedRelation: "performance_leaderboard"
             referencedColumns: ["user_id"]
           },
           {
-            foreignKeyName: "prospects_assigned_sales_executive_id_fkey"
+            foreignKeyName: "prospects_assigned_to_fkey"
             columns: ["assigned_to"]
             isOneToOne: false
             referencedRelation: "profiles"
