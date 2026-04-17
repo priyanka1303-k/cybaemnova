@@ -134,3 +134,37 @@ export const tagAsDuplicate = async (
     .eq('id', newId);
   if (error) console.error('[duplicate-tag]', error);
 };
+
+/** Imperative one-shot check used right before submit. */
+export const checkLeadDuplicatesNow = async (
+  tenantId: string,
+  params: LeadCheckParams,
+): Promise<LeadDuplicateMatch[]> => {
+  const { data, error } = await (supabase as any).rpc('detect_duplicate_leads', {
+    p_tenant_id: tenantId,
+    p_email: params.email || null,
+    p_mobile: params.mobile || null,
+    p_business_name: params.business_name || null,
+    p_website: params.website || null,
+    p_exclude_id: params.excludeId || null,
+    p_threshold: params.threshold ?? 70,
+  });
+  if (error) { console.error('[dup-check-leads]', error); return []; }
+  return (data || []) as LeadDuplicateMatch[];
+};
+
+export const checkClosureDuplicatesNow = async (
+  tenantId: string,
+  params: ClosureCheckParams,
+): Promise<ClosureDuplicateMatch[]> => {
+  const { data, error } = await (supabase as any).rpc('detect_duplicate_closures', {
+    p_tenant_id: tenantId,
+    p_business_name: params.business_name || null,
+    p_email: params.email || null,
+    p_mobile: params.mobile || null,
+    p_exclude_id: params.excludeId || null,
+    p_threshold: params.threshold ?? 70,
+  });
+  if (error) { console.error('[dup-check-closures]', error); return []; }
+  return (data || []) as ClosureDuplicateMatch[];
+};
