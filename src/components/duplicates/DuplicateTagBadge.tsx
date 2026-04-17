@@ -7,7 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
-import { isManagerRole } from '@/lib/roleHelpers';
+import { isManagerRole } from '@/types/crm';
 
 interface Props {
   table: 'leads' | 'closures';
