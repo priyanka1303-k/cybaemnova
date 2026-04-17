@@ -115,38 +115,62 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
     }
   };
 
-  const onSubmit = async (data: LeadFormData) => {
-    await createLead.mutateAsync({
-      client_id: data.client_id || null,
-      business_name: data.business_name,
-      contact_person: data.contact_person,
-      mobile: data.mobile,
-      email: data.email || null,
-      website: data.website ? (data.website.startsWith('http') ? data.website : `https://${data.website}`) : null,
-      city: data.city,
-      lead_source: data.lead_source,
-      industry_id: data.industry_id,
-      interested_services: data.interested_services,
-      call_status: data.call_status,
-      lead_priority: data.lead_priority || null,
-      probability: data.probability || null,
-      next_followup_date: data.next_followup_date || null,
-      remarks: data.remarks || null,
-      customer_requirement: data.customer_requirement || null,
-      expected_amount: data.expected_amount,
-      expected_currency: data.expected_currency,
-      // Reference fields
-      reference_type: data.reference_type || null,
-      reference_name: data.reference_name || null,
-      reference_mobile: data.reference_mobile || null,
-      reference_email: data.reference_email || null,
-      reference_company: data.reference_company || null,
-      internal_referrer_id: data.internal_referrer_id || null,
-      reference_notes: data.reference_notes || null,
-    });
+  const buildPayload = (data: LeadFormData) => ({
+    client_id: data.client_id || null,
+    business_name: data.business_name,
+    contact_person: data.contact_person,
+    mobile: data.mobile,
+    email: data.email || null,
+    website: data.website ? (data.website.startsWith('http') ? data.website : `https://${data.website}`) : null,
+    city: data.city,
+    lead_source: data.lead_source,
+    industry_id: data.industry_id,
+    interested_services: data.interested_services,
+    call_status: data.call_status,
+    lead_priority: data.lead_priority || null,
+    probability: data.probability || null,
+    next_followup_date: data.next_followup_date || null,
+    remarks: data.remarks || null,
+    customer_requirement: data.customer_requirement || null,
+    expected_amount: data.expected_amount,
+    expected_currency: data.expected_currency,
+    reference_type: data.reference_type || null,
+    reference_name: data.reference_name || null,
+    reference_mobile: data.reference_mobile || null,
+    reference_email: data.reference_email || null,
+    reference_company: data.reference_company || null,
+    internal_referrer_id: data.internal_referrer_id || null,
+    reference_notes: data.reference_notes || null,
+  });
+
+  const { tenantId } = (require('@/contexts/AuthContext') as typeof import('@/contexts/AuthContext')).useAuth();
+
+  const proceedCreate = async (data: LeadFormData, tagWithMatch?: { id: string; score: number }) => {
+    const result: any = await createLead.mutateAsync(buildPayload(data));
+    const newId = result?.id || result?.[0]?.id;
+    if (newId && tagWithMatch) {
+      const { tagAsDuplicate } = await import('@/hooks/useDuplicateCheck');
+      await tagAsDuplicate('leads', newId, tagWithMatch);
+    }
     form.reset();
     setOpen(false);
   };
+
+  const onSubmit = async (data: LeadFormData) => {
+    if (!tenantId) return proceedCreate(data);
+    const { checkLeadDuplicatesNow } = await import('@/hooks/useDuplicateCheck');
+    const matches = await checkLeadDuplicatesNow(tenantId, {
+      email: data.email,
+      mobile: data.mobile,
+      business_name: data.business_name,
+      website: data.website,
+    });
+    if (matches.length === 0) return proceedCreate(data);
+    setDupMatches(matches);
+    setPendingData(data);
+    setDupOpen(true);
+  };
+
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
