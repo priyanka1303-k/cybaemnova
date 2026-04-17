@@ -17,6 +17,7 @@ import { SmartFilterBar, getDealSmartFilters } from '@/components/common/SmartFi
 import { BulkActionBar } from '@/components/common/BulkActionBar';
 import { TagBadge } from '@/components/tags/TagBadge';
 import { useEntityTags } from '@/hooks/useTags';
+import DuplicateTagBadge from '@/components/duplicates/DuplicateTagBadge';
 import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatCurrency, formatPhone } from '@/lib/formatters';
@@ -129,7 +130,7 @@ const Closures: React.FC = () => {
 
   // Smart filter counts
   const smartCounts = useMemo(() => {
-    if (!closures) return { highValue: 0, stalled: 0, atRisk: 0 };
+    if (!closures) return { highValue: 0, stalled: 0, atRisk: 0, duplicates: 0 };
     const staleDays = 14;
     const staleDate = new Date();
     staleDate.setDate(staleDate.getDate() - staleDays);
@@ -137,6 +138,7 @@ const Closures: React.FC = () => {
       highValue: closures.filter((c: any) => c.amount >= 100000).length,
       stalled: closures.filter((c: any) => new Date(c.updated_at) < staleDate).length,
       atRisk: closures.filter((c: any) => c.payment_status === 'pending' && c.amount >= 50000).length,
+      duplicates: closures.filter((c: any) => c.is_duplicate).length,
     };
   }, [closures]);
 
@@ -156,6 +158,8 @@ const Closures: React.FC = () => {
       data = data.filter((c: any) => new Date(c.updated_at) < staleDate);
     } else if (smartFilterType === 'at_risk') {
       data = data.filter((c: any) => c.payment_status === 'pending' && c.amount >= 50000);
+    } else if (smartFilterType === 'duplicates') {
+      data = data.filter((c: any) => c.is_duplicate);
     }
     
     return filters.paginateData(data) as any[];
@@ -289,7 +293,18 @@ const Closures: React.FC = () => {
                   <TableCell className="font-medium text-[13px]">#{closure.deal_number}</TableCell>
                   <TableCell className="text-muted-foreground">{formatDate(closure.created_at)}</TableCell>
                   <TableCell>
-                    <div className="text-[13px] truncate max-w-[180px]">{closure.business_name}</div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[13px] truncate max-w-[180px]">{closure.business_name}</span>
+                      {closure.is_duplicate && (
+                        <DuplicateTagBadge
+                          table="closures"
+                          recordId={closure.id}
+                          tag={closure.duplicate_tag}
+                          score={closure.duplicate_score}
+                          compact
+                        />
+                      )}
+                    </div>
                     <div className="text-[11px] text-muted-foreground">{formatPhone(closure.mobile)}</div>
                   </TableCell>
                   <TableCell className="text-[13px]">{closure.industries?.name || '-'}</TableCell>

@@ -18,6 +18,7 @@ import { SmartFilterBar, getLeadSmartFilters } from '@/components/common/SmartFi
 import { BulkActionBar } from '@/components/common/BulkActionBar';
 import { TagBadge } from '@/components/tags/TagBadge';
 import { useEntityTags } from '@/hooks/useTags';
+import DuplicateTagBadge from '@/components/duplicates/DuplicateTagBadge';
 import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatPhone, formatDateTime } from '@/lib/formatters';
@@ -237,7 +238,7 @@ const Leads: React.FC = () => {
 
   // Smart filter counts
   const smartCounts = useMemo(() => {
-    if (!leads) return { hot: 0, overdue: 0, today: 0, unassigned: 0, non_relevant: 0 };
+    if (!leads) return { hot: 0, overdue: 0, today: 0, unassigned: 0, non_relevant: 0, duplicates: 0 };
     const now = new Date();
     const today = now.toISOString().split('T')[0];
     return {
@@ -246,6 +247,7 @@ const Leads: React.FC = () => {
       today: leads.filter((l: any) => l.next_follow_up_date?.startsWith(today)).length,
       unassigned: leads.filter((l: any) => isUnassigned(l.id)).length,
       non_relevant: leads.filter((l: any) => l.call_status === 'customer_not_responding').length,
+      duplicates: leads.filter((l: any) => l.is_duplicate).length,
     };
   }, [leads, assigneeMap]);
   const smartFilters = getLeadSmartFilters(smartCounts, (type) => {
@@ -299,6 +301,8 @@ const Leads: React.FC = () => {
       data = data.filter((l: any) => l.next_follow_up_date?.startsWith(today));
     } else if (smartFilterType === 'customer_not_responding') {
       data = data.filter((l: any) => l.call_status === 'customer_not_responding');
+    } else if (smartFilterType === 'duplicates') {
+      data = data.filter((l: any) => l.is_duplicate);
     }
     // Apply status tab filter
     if (statusTabFilter === 'new_not_contacted') {
@@ -555,6 +559,15 @@ const Leads: React.FC = () => {
                         <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-primary/40 text-primary bg-primary/10 shrink-0">
                           New Lead
                         </Badge>
+                      )}
+                      {lead.is_duplicate && (
+                        <DuplicateTagBadge
+                          table="leads"
+                          recordId={lead.id}
+                          tag={lead.duplicate_tag}
+                          score={lead.duplicate_score}
+                          compact
+                        />
                       )}
                       {lead.quotation_requested && (
                         <Badge variant="outline" className="text-[10px] px-1 py-0">
