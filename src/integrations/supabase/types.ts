@@ -6872,6 +6872,11 @@ export type Database = {
           deleted_at: string | null
           deleted_by: string | null
           delivery_owner_id: string | null
+          duplicate_overridden_at: string | null
+          duplicate_overridden_by: string | null
+          duplicate_ref_id: string | null
+          duplicate_score: number | null
+          duplicate_tag: string | null
           end_date: string | null
           has_partial_payment: boolean | null
           id: string
@@ -6879,6 +6884,7 @@ export type Database = {
           internal_referrer_id: string | null
           is_ai_generated: boolean | null
           is_archived: boolean | null
+          is_duplicate: boolean
           is_locked: boolean | null
           last_sync_error: string | null
           last_updated_by: string | null
@@ -6939,6 +6945,11 @@ export type Database = {
           deleted_at?: string | null
           deleted_by?: string | null
           delivery_owner_id?: string | null
+          duplicate_overridden_at?: string | null
+          duplicate_overridden_by?: string | null
+          duplicate_ref_id?: string | null
+          duplicate_score?: number | null
+          duplicate_tag?: string | null
           end_date?: string | null
           has_partial_payment?: boolean | null
           id?: string
@@ -6946,6 +6957,7 @@ export type Database = {
           internal_referrer_id?: string | null
           is_ai_generated?: boolean | null
           is_archived?: boolean | null
+          is_duplicate?: boolean
           is_locked?: boolean | null
           last_sync_error?: string | null
           last_updated_by?: string | null
@@ -7006,6 +7018,11 @@ export type Database = {
           deleted_at?: string | null
           deleted_by?: string | null
           delivery_owner_id?: string | null
+          duplicate_overridden_at?: string | null
+          duplicate_overridden_by?: string | null
+          duplicate_ref_id?: string | null
+          duplicate_score?: number | null
+          duplicate_tag?: string | null
           end_date?: string | null
           has_partial_payment?: boolean | null
           id?: string
@@ -7013,6 +7030,7 @@ export type Database = {
           internal_referrer_id?: string | null
           is_ai_generated?: boolean | null
           is_archived?: boolean | null
+          is_duplicate?: boolean
           is_locked?: boolean | null
           last_sync_error?: string | null
           last_updated_by?: string | null
@@ -7080,6 +7098,13 @@ export type Database = {
             columns: ["current_stage_id"]
             isOneToOne: false
             referencedRelation: "pipeline_stages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "closures_duplicate_ref_id_fkey"
+            columns: ["duplicate_ref_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
             referencedColumns: ["id"]
           },
           {
@@ -16796,6 +16821,11 @@ export type Database = {
           deleted_by: string | null
           disqualification_reason: string | null
           duplicate_of: string | null
+          duplicate_overridden_at: string | null
+          duplicate_overridden_by: string | null
+          duplicate_ref_id: string | null
+          duplicate_score: number | null
+          duplicate_tag: string | null
           email: string | null
           end_date: string | null
           estimated_amount: number | null
@@ -16876,6 +16906,11 @@ export type Database = {
           deleted_by?: string | null
           disqualification_reason?: string | null
           duplicate_of?: string | null
+          duplicate_overridden_at?: string | null
+          duplicate_overridden_by?: string | null
+          duplicate_ref_id?: string | null
+          duplicate_score?: number | null
+          duplicate_tag?: string | null
           email?: string | null
           end_date?: string | null
           estimated_amount?: number | null
@@ -16956,6 +16991,11 @@ export type Database = {
           deleted_by?: string | null
           disqualification_reason?: string | null
           duplicate_of?: string | null
+          duplicate_overridden_at?: string | null
+          duplicate_overridden_by?: string | null
+          duplicate_ref_id?: string | null
+          duplicate_score?: number | null
+          duplicate_tag?: string | null
           email?: string | null
           end_date?: string | null
           estimated_amount?: number | null
@@ -17042,6 +17082,13 @@ export type Database = {
           {
             foreignKeyName: "leads_duplicate_of_fkey"
             columns: ["duplicate_of"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_duplicate_ref_id_fkey"
+            columns: ["duplicate_ref_id"]
             isOneToOne: false
             referencedRelation: "leads"
             referencedColumns: ["id"]
@@ -32062,6 +32109,48 @@ export type Database = {
           match_reason: string
         }[]
       }
+      detect_duplicate_closures: {
+        Args: {
+          p_business_name?: string
+          p_email?: string
+          p_exclude_id?: string
+          p_mobile?: string
+          p_tenant_id: string
+          p_threshold?: number
+        }
+        Returns: {
+          amount: number
+          assigned_to: string
+          business_name: string
+          client_email: string
+          id: string
+          match_reason: string
+          mobile: string
+          payment_status: string
+          score: number
+        }[]
+      }
+      detect_duplicate_leads: {
+        Args: {
+          p_business_name?: string
+          p_email?: string
+          p_exclude_id?: string
+          p_mobile?: string
+          p_tenant_id: string
+          p_threshold?: number
+          p_website?: string
+        }
+        Returns: {
+          assigned_to: string
+          business_name: string
+          call_status: string
+          email: string
+          id: string
+          match_reason: string
+          mobile: string
+          score: number
+        }[]
+      }
       dispatch_feature_event: {
         Args: {
           _event_type: string
@@ -32292,6 +32381,8 @@ export type Database = {
           status: string
         }[]
       }
+      show_limit: { Args: never; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
       tenant_has_addon: {
         Args: { _addon_key: string; _tenant_id: string }
         Returns: boolean
