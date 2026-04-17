@@ -15,6 +15,9 @@ import { PAYMENT_STATUS_LABELS, PAYMENT_MODE_LABELS } from '@/types/crm';
 import { Loader2 } from 'lucide-react';
 import { ReferenceDetailsSection } from '@/components/leads/ReferenceDetailsSection';
 import PaymentTypeFields from './PaymentTypeFields';
+import { useAuth } from '@/contexts/AuthContext';
+import { checkClosureDuplicatesNow, tagAsDuplicate, type ClosureDuplicateMatch } from '@/hooks/useDuplicateCheck';
+import DuplicateWarningDialog from '@/components/duplicates/DuplicateWarningDialog';
 
 const closureSchema = z.object({
   business_name: z.string().min(1, 'Business name is required').max(200),
@@ -53,6 +56,10 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
   const { updateClosure } = useClosures();
   const { industries } = useIndustries();
   const activeIndustries = industries.filter(i => i.is_active);
+  const { tenantId } = useAuth();
+  const [pendingData, setPendingData] = React.useState<ClosureFormData | null>(null);
+  const [dupOpen, setDupOpen] = React.useState(false);
+  const [dupMatches, setDupMatches] = React.useState<ClosureDuplicateMatch[]>([]);
 
   const form = useForm<ClosureFormData>({
     resolver: zodResolver(closureSchema),
@@ -109,7 +116,7 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
     }
   }, [closure, form]);
 
-  const onSubmit = async (data: ClosureFormData) => {
+  const proceedUpdate = async (data: ClosureFormData, tagWithMatch?: { id: string; score: number }) => {
     await updateClosure.mutateAsync({
       id: closure.id,
       ...data,
@@ -130,7 +137,26 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
       internal_referrer_id: data.internal_referrer_id || null,
       reference_notes: data.reference_notes || null,
     });
+    if (tagWithMatch) {
+      await tagAsDuplicate('closures', closure.id, tagWithMatch);
+    }
     onOpenChange(false);
+  };
+
+  const onSubmit = async (data: ClosureFormData) => {
+    if (!tenantId) return proceedUpdate(data);
+    const changed = data.client_email !== closure.client_email || data.mobile !== closure.mobile || data.business_name !== closure.business_name;
+    if (!changed) return proceedUpdate(data);
+    const matches = await checkClosureDuplicatesNow(tenantId, {
+      business_name: data.business_name,
+      email: data.client_email,
+      mobile: data.mobile,
+      excludeId: closure.id,
+    });
+    if (matches.length === 0) return proceedUpdate(data);
+    setDupMatches(matches);
+    setPendingData(data);
+    setDupOpen(true);
   };
 
   return (
@@ -341,6 +367,29 @@ const EditClosureDialog: React.FC<EditClosureDialogProps> = ({ closure, open, on
           </form>
         </Form>
       </DialogContent>
+      <DuplicateWarningDialog
+        open={dupOpen}
+        onOpenChange={setDupOpen}
+        entityLabel="deal"
+        matches={dupMatches.map(m => ({
+          id: m.id,
+          primary: m.business_name || m.client_email || m.mobile || 'Unknown',
+          email: m.client_email,
+          mobile: m.mobile,
+          status: m.payment_status,
+          score: m.score,
+          match_reason: m.match_reason,
+        }))}
+        onCancel={() => { setPendingData(null); setDupMatches([]); }}
+        onContinue={async () => {
+          setDupOpen(false);
+          if (!pendingData) return;
+          const top = dupMatches[0];
+          await proceedUpdate(pendingData, top ? { id: top.id, score: top.score } : undefined);
+          setPendingData(null);
+          setDupMatches([]);
+        }}
+      />
     </Dialog>
   );
 };
