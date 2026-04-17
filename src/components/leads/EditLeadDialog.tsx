@@ -15,6 +15,9 @@ import { useIndustries } from '@/hooks/useIndustries';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, CURRENCY_OPTIONS, LEAD_PRIORITY_LABELS } from '@/types/crm';
 import { Loader2 } from 'lucide-react';
 import { ReferenceDetailsSection } from './ReferenceDetailsSection';
+import { useAuth } from '@/contexts/AuthContext';
+import { checkLeadDuplicatesNow, tagAsDuplicate, type LeadDuplicateMatch } from '@/hooks/useDuplicateCheck';
+import DuplicateWarningDialog from '@/components/duplicates/DuplicateWarningDialog';
 
 const leadSchema = z.object({
   business_name: z.string().min(1, 'Business name is required').max(200),
@@ -57,6 +60,10 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
   const { updateLead } = useLeads();
   const { services } = useServices();
   const { industries } = useIndustries();
+  const { tenantId } = useAuth();
+  const [pendingData, setPendingData] = React.useState<LeadFormData | null>(null);
+  const [dupOpen, setDupOpen] = React.useState(false);
+  const [dupMatches, setDupMatches] = React.useState<LeadDuplicateMatch[]>([]);
 
   const activeServices = services.filter(s => s.is_active);
   const activeIndustries = industries.filter(i => i.is_active);
@@ -125,7 +132,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
     }
   }, [lead, form]);
 
-  const onSubmit = async (data: LeadFormData) => {
+  const proceedUpdate = async (data: LeadFormData, tagWithMatch?: { id: string; score: number }) => {
     await updateLead.mutateAsync({
       id: lead.id,
       ...data,
@@ -149,7 +156,28 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
       reference_notes: data.reference_notes || null,
       non_relevant_reason: data.call_status === 'not_interested' ? (data.non_relevant_reason || null) : null,
     });
+    if (tagWithMatch) {
+      await tagAsDuplicate('leads', lead.id, tagWithMatch);
+    }
     onOpenChange(false);
+  };
+
+  const onSubmit = async (data: LeadFormData) => {
+    if (!tenantId) return proceedUpdate(data);
+    // Only check duplicates if email/mobile/business actually changed
+    const changed = data.email !== lead.email || data.mobile !== lead.mobile || data.business_name !== lead.business_name || data.website !== lead.website;
+    if (!changed) return proceedUpdate(data);
+    const matches = await checkLeadDuplicatesNow(tenantId, {
+      email: data.email,
+      mobile: data.mobile,
+      business_name: data.business_name,
+      website: data.website,
+      excludeId: lead.id,
+    });
+    if (matches.length === 0) return proceedUpdate(data);
+    setDupMatches(matches);
+    setPendingData(data);
+    setDupOpen(true);
   };
 
   return (
@@ -492,6 +520,29 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
           </form>
         </Form>
       </DialogContent>
+      <DuplicateWarningDialog
+        open={dupOpen}
+        onOpenChange={setDupOpen}
+        entityLabel="lead"
+        matches={dupMatches.map(m => ({
+          id: m.id,
+          primary: m.business_name || m.email || m.mobile || 'Unknown',
+          email: m.email,
+          mobile: m.mobile,
+          status: m.call_status,
+          score: m.score,
+          match_reason: m.match_reason,
+        }))}
+        onCancel={() => { setPendingData(null); setDupMatches([]); }}
+        onContinue={async () => {
+          setDupOpen(false);
+          if (!pendingData) return;
+          const top = dupMatches[0];
+          await proceedUpdate(pendingData, top ? { id: top.id, score: top.score } : undefined);
+          setPendingData(null);
+          setDupMatches([]);
+        }}
+      />
     </Dialog>
   );
 };

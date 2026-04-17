@@ -77,7 +77,7 @@ export const SmartFilterBar: React.FC<SmartFilterBarProps> = ({ filters, classNa
 
 // Pre-built filter configs for common modules
 export const getLeadSmartFilters = (
-  counts: { hot?: number; overdue?: number; today?: number; unassigned?: number; non_relevant?: number },
+  counts: { hot?: number; overdue?: number; today?: number; unassigned?: number; non_relevant?: number; duplicates?: number },
   onFilter: (type: string) => void
 ): SmartFilter[] => [
   {
@@ -120,10 +120,18 @@ export const getLeadSmartFilters = (
     count: counts.non_relevant,
     filterFn: () => onFilter('customer_not_responding'),
   },
+  {
+    id: 'duplicates',
+    label: 'Duplicates',
+    icon: AlertTriangle,
+    color: 'text-destructive',
+    count: counts.duplicates,
+    filterFn: () => onFilter('duplicates'),
+  },
 ];
 
 export const getDealSmartFilters = (
-  counts: { highValue?: number; stalled?: number; atRisk?: number },
+  counts: { highValue?: number; stalled?: number; atRisk?: number; duplicates?: number },
   onFilter: (type: string) => void
 ): SmartFilter[] => [
   {
@@ -149,6 +157,14 @@ export const getDealSmartFilters = (
     color: 'text-destructive',
     count: counts.atRisk,
     filterFn: () => onFilter('at_risk'),
+  },
+  {
+    id: 'duplicates',
+    label: 'Duplicates',
+    icon: AlertTriangle,
+    color: 'text-destructive',
+    count: counts.duplicates,
+    filterFn: () => onFilter('duplicates'),
   },
 ];
 
