@@ -5,11 +5,13 @@ import { useClosures } from '@/hooks/useClosures';
 import { useAuth } from '@/contexts/AuthContext';
 import { isFinanceRole } from '@/types/crm';
 import { formatCurrency } from '@/lib/formatters';
+import { isEligibleClosure, getEligibleRevenue } from '@/lib/dealEligibility';
 
 const TotalDealsWidget: React.FC = () => {
   const { closures } = useClosures();
   const { role } = useAuth();
-  const totalRevenue = closures.reduce((sum, c) => sum + (c.amount || 0), 0);
+  const eligible = closures.filter(isEligibleClosure);
+  const eligibleRevenue = eligible.reduce((s, c) => s + getEligibleRevenue(c), 0);
 
   return (
     <Card className="h-full border-border/60">
@@ -18,8 +20,9 @@ const TotalDealsWidget: React.FC = () => {
           <div>
             <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Total Deals</p>
             <p className="text-xl font-bold mt-0.5">{closures.length}</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">{eligible.length} paid · {closures.length - eligible.length} pending</p>
             {isFinanceRole(role) && (
-              <p className="text-[10px] text-muted-foreground mt-0.5">{formatCurrency(totalRevenue)}</p>
+              <p className="text-[10px] text-success mt-0.5">{formatCurrency(eligibleRevenue)} received</p>
             )}
           </div>
           <div className="w-8 h-8 rounded-md bg-success/10 flex items-center justify-center shrink-0">

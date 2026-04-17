@@ -4,10 +4,18 @@ import { Gift } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 import { formatCurrency } from '@/lib/formatters';
 
 const MyIncentiveWidget: React.FC = () => {
   const { user } = useAuth();
+
+  // Refresh when payment status changes or new incentive calc lands
+  useRealtimeSync([
+    { table: 'closures', queryKeys: [['my_incentives']], events: ['UPDATE'] },
+    { table: 'incentive_calculations', queryKeys: [['my_incentives']] },
+    { table: 'user_incentive_tracking', queryKeys: [['my_incentives']] },
+  ]);
 
   const { data: incentives } = useQuery({
     queryKey: ['my_incentives', user?.id],

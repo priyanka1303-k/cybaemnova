@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { startOfMonth, endOfMonth, subMonths, format } from 'date-fns';
+import { fetchMilestonesMap, getEligibleRevenue, isEligibleClosure } from '@/lib/dealEligibility';
 
 export interface UserMonthlyRecord {
   userId: string;
@@ -44,13 +45,17 @@ export const useLeaderboardHistory = (selectedMonth: string) => {
       const salesUserIds = new Set(roles?.map(r => r.user_id) || []);
       const nameMap = new Map(profiles?.map(p => [p.id, p.full_name]) || []);
 
-      // Closures for this month
+      // Closures for this month (eligible only: paid + partial)
       const { data: closures } = await supabase
         .from('closures')
-        .select('assigned_to, amount')
+        .select('id, assigned_to, amount, payment_status, is_archived, created_at')
         .eq('is_archived', false)
         .gte('created_at', monthStart)
         .lte('created_at', monthEnd);
+
+      const eligibleClosures = (closures || []).filter(isEligibleClosure);
+      const partialIds = eligibleClosures.filter(c => c.payment_status === 'partial').map(c => c.id);
+      const milestones = partialIds.length ? await fetchMilestonesMap(partialIds) : undefined;
 
       // Targets for this month
       const { data: targets } = await supabase
@@ -67,11 +72,12 @@ export const useLeaderboardHistory = (selectedMonth: string) => {
         .gte('created_at', monthStart)
         .lte('created_at', monthEnd);
 
-      // Aggregate per user
+      // Aggregate per user (primary assignee gets 100%)
       const revenueMap: Record<string, number> = {};
       const dealsMap: Record<string, number> = {};
-      closures?.forEach(c => {
-        revenueMap[c.assigned_to] = (revenueMap[c.assigned_to] || 0) + (c.amount || 0);
+      eligibleClosures.forEach(c => {
+        if (!c.assigned_to) return;
+        revenueMap[c.assigned_to] = (revenueMap[c.assigned_to] || 0) + getEligibleRevenue(c, milestones);
         dealsMap[c.assigned_to] = (dealsMap[c.assigned_to] || 0) + 1;
       });
 

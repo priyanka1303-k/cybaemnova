@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { startOfMonth, endOfMonth, subMonths, format } from 'date-fns';
+import { fetchMilestonesMap, getEligibleRevenue, isEligibleClosure } from '@/lib/dealEligibility';
 
 export interface MonthlyPerformanceRecord {
   month: string; // YYYY-MM
@@ -46,10 +47,10 @@ export const usePerformanceHistory = (selectedMonth?: Date) => {
         const monthKey = format(startOfMonth(monthDate), 'yyyy-MM-dd');
         const monthLabel = format(monthDate, 'MMM yyyy');
 
-        // Fetch closures for this month
+        // Fetch closures for this month (eligible only: paid + partial)
         let closuresQuery = supabase
           .from('closures')
-          .select('amount')
+          .select('id, amount, payment_status, is_archived, created_at')
           .eq('is_archived', false)
           .gte('created_at', monthStart)
           .lte('created_at', monthEnd);
@@ -59,6 +60,9 @@ export const usePerformanceHistory = (selectedMonth?: Date) => {
         }
 
         const { data: closures } = await closuresQuery;
+        const eligible = (closures || []).filter(isEligibleClosure);
+        const partialIds = eligible.filter(c => c.payment_status === 'partial').map(c => c.id);
+        const milestones = partialIds.length ? await fetchMilestonesMap(partialIds) : undefined;
 
         // Fetch target for this month
         let targetQuery = supabase
@@ -74,8 +78,8 @@ export const usePerformanceHistory = (selectedMonth?: Date) => {
 
         const { data: targets } = await targetQuery;
 
-        const totalRevenue = closures?.reduce((s, c) => s + (c.amount || 0), 0) || 0;
-        const totalDeals = closures?.length || 0;
+        const totalRevenue = eligible.reduce((s, c) => s + getEligibleRevenue(c, milestones), 0);
+        const totalDeals = eligible.length;
         const targetAmount = targets?.reduce((s, t) => s + (t.target_value || 0), 0) || 0;
         const shortfall = Math.max(0, targetAmount - totalRevenue);
         const achievementPct = targetAmount > 0 ? Math.round((totalRevenue / targetAmount) * 100) : 0;
@@ -124,14 +128,17 @@ export const usePerformanceHistory = (selectedMonth?: Date) => {
       const monthKey = format(startOfMonth(prevMonth), 'yyyy-MM-dd');
       const monthLabel = format(prevMonth, 'MMM yyyy');
 
-      // Closures
+      // Closures (eligible only)
       const { data: closures } = await supabase
         .from('closures')
-        .select('amount')
+        .select('id, amount, payment_status, is_archived, created_at')
         .eq('assigned_to', user.id)
         .eq('is_archived', false)
         .gte('created_at', monthStart)
         .lte('created_at', monthEnd);
+      const eligible = (closures || []).filter(isEligibleClosure);
+      const partialIds = eligible.filter(c => c.payment_status === 'partial').map(c => c.id);
+      const milestones = partialIds.length ? await fetchMilestonesMap(partialIds) : undefined;
 
       // Target
       const { data: targets } = await supabase
@@ -142,7 +149,7 @@ export const usePerformanceHistory = (selectedMonth?: Date) => {
         .eq('target_level', 'person')
         .eq('target_type', 'revenue');
 
-      const achieved = closures?.reduce((s, c) => s + (c.amount || 0), 0) || 0;
+      const achieved = eligible.reduce((s, c) => s + getEligibleRevenue(c, milestones), 0);
       const target = targets?.reduce((s, t) => s + (t.target_value || 0), 0) || 0;
       const shortfall = Math.max(0, target - achieved);
 
