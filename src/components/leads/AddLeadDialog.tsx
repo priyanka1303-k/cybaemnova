@@ -16,9 +16,10 @@ import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, CURRENCY_OPTIONS, LEAD_PRIORITY
 import { Plus, Loader2 } from 'lucide-react';
 import { ReferenceDetailsSection } from './ReferenceDetailsSection';
 import { GlobalClientSelector } from '@/components/clients/GlobalClientSelector';
-import { useDuplicateLeadCheck, tagAsDuplicate, type LeadDuplicateMatch } from '@/hooks/useDuplicateCheck';
+import { useDuplicateLeadCheck, tagAsDuplicate, checkLeadDuplicatesNow, type LeadDuplicateMatch } from '@/hooks/useDuplicateCheck';
 import DuplicateWarningDialog from '@/components/duplicates/DuplicateWarningDialog';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
 
 const leadSchema = z.object({
   client_id: z.string().optional(),
@@ -143,13 +144,12 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
     reference_notes: data.reference_notes || null,
   });
 
-  const { tenantId } = (require('@/contexts/AuthContext') as typeof import('@/contexts/AuthContext')).useAuth();
+  const { tenantId } = useAuth();
 
   const proceedCreate = async (data: LeadFormData, tagWithMatch?: { id: string; score: number }) => {
     const result: any = await createLead.mutateAsync(buildPayload(data));
     const newId = result?.id || result?.[0]?.id;
     if (newId && tagWithMatch) {
-      const { tagAsDuplicate } = await import('@/hooks/useDuplicateCheck');
       await tagAsDuplicate('leads', newId, tagWithMatch);
     }
     form.reset();
@@ -158,7 +158,6 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
 
   const onSubmit = async (data: LeadFormData) => {
     if (!tenantId) return proceedCreate(data);
-    const { checkLeadDuplicatesNow } = await import('@/hooks/useDuplicateCheck');
     const matches = await checkLeadDuplicatesNow(tenantId, {
       email: data.email,
       mobile: data.mobile,
