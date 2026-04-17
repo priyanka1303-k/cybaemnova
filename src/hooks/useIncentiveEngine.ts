@@ -263,14 +263,15 @@ export const useIncentiveEngine = () => {
     enabled: !!tenantId,
   });
 
-  // ---------- CLOSURES FOR TARGET ACHIEVEMENT ----------
+  // ---------- CLOSURES FOR TARGET ACHIEVEMENT (eligible only) ----------
   const { data: closuresForTargets = [] } = useQuery({
     queryKey: ['closures-for-targets', tenantId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('closures')
-        .select('id, assigned_to, amount, created_at')
+        .select('id, assigned_to, amount, payment_status, is_archived, created_at')
         .eq('is_archived', false)
+        .in('payment_status', ['paid', 'partial'])
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data || [];
@@ -279,7 +280,18 @@ export const useIncentiveEngine = () => {
     staleTime: 2 * 60 * 1000,
   });
 
-  // Helper: compute achievement for a target from actual closures
+  // ---------- MILESTONES for any partial-payment closures (for accurate eligible revenue) ----------
+  const { data: milestonesByClosure } = useQuery({
+    queryKey: ['milestones-for-targets', tenantId, closuresForTargets.map(c => c.id).join(',')],
+    queryFn: async () => {
+      const partialIds = closuresForTargets.filter(c => c.payment_status === 'partial').map(c => c.id);
+      const { fetchMilestonesMap } = await import('@/lib/dealEligibility');
+      return partialIds.length ? await fetchMilestonesMap(partialIds) : new Map();
+    },
+    enabled: !!tenantId && closuresForTargets.length > 0,
+  });
+
+  // Helper: compute achievement for a target from eligible closures
   const getTargetAchievement = (target: UserSalesTarget) => {
     const userClosures = closuresForTargets.filter(c => {
       if (c.assigned_to !== target.user_id) return false;
@@ -294,8 +306,15 @@ export const useIncentiveEngine = () => {
       const count = userClosures.length;
       return { achieved: count, percentage: target.target_amount > 0 ? (count / target.target_amount) * 100 : 0 };
     }
-    // revenue or profit_margin
-    const total = userClosures.reduce((sum, c) => sum + (c.amount || 0), 0);
+    // revenue or profit_margin — use eligible revenue (paid full + partial via milestones)
+    const total = userClosures.reduce((sum, c) => {
+      if (c.payment_status === 'paid') return sum + Number(c.amount || 0);
+      if (c.payment_status === 'partial') {
+        const ms = milestonesByClosure?.get(c.id) || [];
+        return sum + ms.reduce((s: number, m: any) => s + Number(m.received_amount || 0), 0);
+      }
+      return sum;
+    }, 0);
     return { achieved: total, percentage: target.target_amount > 0 ? (total / target.target_amount) * 100 : 0 };
   };
 
