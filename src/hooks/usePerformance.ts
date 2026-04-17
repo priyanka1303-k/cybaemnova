@@ -31,7 +31,7 @@ export const usePerformance = () => {
 
       const { data: todayClosures, error: todayError } = await supabase
         .from('closures')
-        .select('assigned_to, amount')
+        .select('id, assigned_to, amount, payment_status, is_archived, created_at')
         .eq('is_archived', false)
         .gte('created_at', todayStart)
         .lte('created_at', todayEnd);
@@ -40,12 +40,19 @@ export const usePerformance = () => {
 
       const { data: monthlyClosures, error: monthlyError } = await supabase
         .from('closures')
-        .select('assigned_to, amount')
+        .select('id, assigned_to, amount, payment_status, is_archived, created_at')
         .eq('is_archived', false)
         .gte('created_at', monthStart)
         .lte('created_at', monthEnd);
 
       if (monthlyError) throw monthlyError;
+
+      // Pre-fetch milestones for any partial-payment closures (today + month)
+      const partialIds = [
+        ...(todayClosures || []),
+        ...(monthlyClosures || []),
+      ].filter(c => c.payment_status === 'partial').map(c => c.id);
+      const milestones = partialIds.length ? await fetchMilestonesMap(partialIds) : undefined;
 
       const performanceMap = new Map<string, PerformanceData>();
 
@@ -67,20 +74,18 @@ export const usePerformance = () => {
 
       todayClosures?.forEach(closure => {
         const data = performanceMap.get(closure.assigned_to);
-        if (data) {
-          data.dealsToday++;
-          data.revenueToday += closure.amount;
-          data.targetMet = data.dealsToday >= DAILY_TARGET;
-        }
+        if (!data || !isEligibleClosure(closure)) return;
+        data.dealsToday++;
+        data.revenueToday += getEligibleRevenue(closure, milestones);
+        data.targetMet = data.dealsToday >= DAILY_TARGET;
       });
 
       monthlyClosures?.forEach(closure => {
         const data = performanceMap.get(closure.assigned_to);
-        if (data) {
-          data.monthlyDeals++;
-          data.monthlyRevenue += closure.amount;
-          // Incentives are now calculated by the enterprise engine, not per-deal
-        }
+        if (!data || !isEligibleClosure(closure)) return;
+        data.monthlyDeals++;
+        data.monthlyRevenue += getEligibleRevenue(closure, milestones);
+        // Incentives are now calculated by the enterprise engine
       });
 
       return Array.from(performanceMap.values());
@@ -109,7 +114,7 @@ export const useMyPerformance = () => {
 
       const { data: todayClosures, error: todayError } = await supabase
         .from('closures')
-        .select('amount')
+        .select('id, amount, payment_status, is_archived, created_at')
         .eq('assigned_to', userData.user.id)
         .eq('is_archived', false)
         .gte('created_at', todayStart)
@@ -119,7 +124,7 @@ export const useMyPerformance = () => {
 
       const { data: monthlyClosures, error: monthlyError } = await supabase
         .from('closures')
-        .select('amount')
+        .select('id, amount, payment_status, is_archived, created_at')
         .eq('assigned_to', userData.user.id)
         .eq('is_archived', false)
         .gte('created_at', monthStart)
@@ -127,10 +132,19 @@ export const useMyPerformance = () => {
 
       if (monthlyError) throw monthlyError;
 
-      const dealsToday = todayClosures?.length || 0;
-      const monthlyDeals = monthlyClosures?.length || 0;
-      const revenueToday = todayClosures?.reduce((sum, c) => sum + (c.amount || 0), 0) || 0;
-      const monthlyRevenue = monthlyClosures?.reduce((sum, c) => sum + (c.amount || 0), 0) || 0;
+      const partialIds = [
+        ...(todayClosures || []),
+        ...(monthlyClosures || []),
+      ].filter(c => c.payment_status === 'partial').map(c => c.id);
+      const milestones = partialIds.length ? await fetchMilestonesMap(partialIds) : undefined;
+
+      const eligibleToday = (todayClosures || []).filter(isEligibleClosure);
+      const eligibleMonthly = (monthlyClosures || []).filter(isEligibleClosure);
+
+      const dealsToday = eligibleToday.length;
+      const monthlyDeals = eligibleMonthly.length;
+      const revenueToday = eligibleToday.reduce((s, c) => s + getEligibleRevenue(c, milestones), 0);
+      const monthlyRevenue = eligibleMonthly.reduce((s, c) => s + getEligibleRevenue(c, milestones), 0);
 
       return {
         dealsToday,
