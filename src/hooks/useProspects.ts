@@ -418,17 +418,19 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
 
   const createProspect = useMutation({
     mutationFn: async (prospectData: {
-      call_list_id: string;
+      call_list_id?: string | null;
       business_name: string;
       contact_person?: string | null;
       mobile: string;
       email?: string | null;
       city?: string | null;
+      website?: string | null;
       industry_id?: string | null;
       assigned_to?: string | null;
       notes?: string | null;
       description?: string | null;
       source?: ProspectSource;
+      service_category?: string | null;
     }) => {
       // Check for duplicates only when call_list_id is provided
       if (prospectData.call_list_id) {
@@ -437,7 +439,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
           .select('id')
           .eq('mobile', prospectData.mobile)
           .eq('call_list_id', prospectData.call_list_id)
-          .single();
+          .maybeSingle();
 
         if (existing) {
           throw new Error('Prospect with this mobile number already exists in this list');
@@ -446,13 +448,16 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
 
       const { data: authData } = await supabase.auth.getUser();
       const userId = authData.user?.id;
+      if (!userId) throw new Error('Not authenticated');
       
       // Get tenant_id from user profile
       const { data: profile } = await supabase
         .from('profiles')
         .select('tenant_id')
         .eq('id', userId)
-        .single();
+        .maybeSingle();
+
+      if (!profile?.tenant_id) throw new Error('Tenant not found for current user');
 
       const { data, error } = await supabase
         .from('prospects')
@@ -463,13 +468,15 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
           mobile: prospectData.mobile,
           email: prospectData.email,
           city: prospectData.city,
+          website: prospectData.website,
           industry_id: prospectData.industry_id,
           assigned_to: prospectData.assigned_to,
           notes: prospectData.notes,
           description: prospectData.description,
           source: prospectData.source || 'manual',
-          created_by_user_id: userId || null,
-          tenant_id: profile?.tenant_id,
+          service_category: prospectData.service_category,
+          created_by_user_id: userId,
+          tenant_id: profile.tenant_id,
         } as any)
         .select()
         .single();
