@@ -427,11 +427,14 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       website?: string | null;
       industry_id?: string | null;
       assigned_to?: string | null;
+      assigned_sales_executive_id?: string | null;
       notes?: string | null;
       description?: string | null;
       source?: ProspectSource;
       service_category?: string | null;
     }) => {
+      const assignedTo = prospectData.assigned_to ?? prospectData.assigned_sales_executive_id ?? null;
+
       // Check for duplicates only when call_list_id is provided
       if (prospectData.call_list_id) {
         const { data: existing } = await supabase
@@ -470,7 +473,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
           city: prospectData.city,
           website: prospectData.website,
           industry_id: prospectData.industry_id,
-          assigned_to: prospectData.assigned_to,
+          assigned_to: assignedTo,
           notes: prospectData.notes,
           description: prospectData.description,
           source: prospectData.source || 'manual',
@@ -486,7 +489,10 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
     },
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['prospects'] });
+      queryClient.invalidateQueries({ queryKey: ['prospects_paginated'] });
       queryClient.invalidateQueries({ queryKey: ['call_lists'] });
+      queryClient.invalidateQueries({ queryKey: ['prospect-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['prospect-hub-dashboard'] });
       toast({ title: 'Prospect added successfully' });
 
       // Notify stakeholders
@@ -531,7 +537,10 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
     },
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['prospects'] });
+      queryClient.invalidateQueries({ queryKey: ['prospects_paginated'] });
       queryClient.invalidateQueries({ queryKey: ['call_lists'] });
+      queryClient.invalidateQueries({ queryKey: ['prospect-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['prospect-hub-dashboard'] });
       toast({ title: 'Prospect updated successfully' });
 
       // Notify stakeholders on update (status change, assign/unassign, etc.)

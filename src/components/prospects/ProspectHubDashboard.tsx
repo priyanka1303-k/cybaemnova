@@ -41,6 +41,8 @@ const CHART_COLORS = [
   'hsl(340, 80%, 55%)',
 ];
 
+const MANAGER_ROLES = ['admin', 'tenant_admin', 'founder', 'branch_manager', 'sales_manager', 'delivery_manager', 'operations_manager', 'super_admin'];
+
 type DateFilter = 'today' | 'this_week' | 'this_month' | 'last_month' | 'this_quarter' | 'last_quarter' | 'this_year' | 'all' | 'custom';
 
 const DATE_FILTER_LABELS: Record<DateFilter, string> = {
@@ -58,6 +60,10 @@ const DATE_FILTER_LABELS: Record<DateFilter, string> = {
 /** Count prospects by pipeline stage */
 function countByStage(prospects: any[], stage: PipelineStage): number {
   return prospects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === stage).length;
+}
+
+function isConvertedProspect(prospect: { status?: string | null; is_converted?: boolean | null }) {
+  return prospect.status === 'converted_to_lead' || !!prospect.is_converted;
 }
 
 function getDateRange(filter: DateFilter, customFrom?: Date, customTo?: Date): { from: Date; to: Date } | null {
@@ -91,7 +97,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
   const { tenantId } = useTenantFilter();
   const navigate = useNavigate();
 
-  const isManager = ['admin', 'tenant_admin', 'founder', 'branch_manager', 'sales_manager', 'super_admin'].includes(role || '');
+  const isManager = MANAGER_ROLES.includes(role || '');
 
   const [dateFilter, setDateFilter] = useState<DateFilter>('this_month');
   const [scopeFilter, setScopeFilter] = useState<'my' | 'all'>(isManager ? 'all' : 'my');
@@ -106,36 +112,75 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
     queryKey: ['prospect-hub-dashboard', tenantId, user?.id, scopeFilter],
     enabled: !!tenantId && !!user,
     queryFn: async () => {
+      let junctionProspectIds: string[] = [];
+      if (scopeFilter === 'my' && user?.id && role !== 'lead_partner') {
+        const { data: assignments, error: assignmentsError } = await supabase
+          .from('prospect_assignments')
+          .select('prospect_id')
+          .eq('user_id', user.id);
+
+        if (assignmentsError) throw assignmentsError;
+        junctionProspectIds = (assignments || []).map((assignment) => assignment.prospect_id);
+      }
+
       let q = supabase
         .from('prospects')
-        .select('id, status, ai_score, tags, business_name, contact_person, mobile, service_category, assigned_to, updated_at, created_at')
+        .select('id, status, ai_score, is_converted, tags, business_name, contact_person, mobile, service_category, assigned_to, created_by_user_id, updated_at, created_at')
         .eq('tenant_id', tenantId!)
         .is('deleted_at', null);
 
       if (scopeFilter === 'my' && user?.id) {
-        q = q.or(`assigned_to.eq.${user.id},created_by_user_id.eq.${user.id}`);
+        if (role === 'lead_partner') {
+          q = q.eq('created_by_user_id', user.id);
+        } else if (junctionProspectIds.length > 0) {
+          q = q.or(`assigned_to.eq.${user.id},created_by_user_id.eq.${user.id},id.in.(${junctionProspectIds.join(',')})`);
+        } else {
+          q = q.or(`assigned_to.eq.${user.id},created_by_user_id.eq.${user.id}`);
+        }
       }
 
       const { data: prospects, error } = await q.order('updated_at', { ascending: false });
       if (error) throw error;
 
-      const userIds = [...new Set((prospects || []).map(p => p.assigned_to).filter(Boolean))] as string[];
+      const prospectIds = (prospects || []).map((prospect) => prospect.id);
+      const primaryAssigneeIds = [...new Set((prospects || []).map((prospect) => prospect.assigned_to).filter(Boolean))] as string[];
+      const { data: assignmentRows, error: assignmentRowsError } = prospectIds.length > 0
+        ? await supabase.from('prospect_assignments').select('prospect_id, user_id').in('prospect_id', prospectIds)
+        : { data: [] as { prospect_id: string; user_id: string }[], error: null };
+
+      if (assignmentRowsError) throw assignmentRowsError;
+
+      const assignmentUserIds = [...new Set((assignmentRows || []).map((assignment) => assignment.user_id))];
+      const userIds = [...new Set([...primaryAssigneeIds, ...assignmentUserIds])] as string[];
       let profileMap = new Map<string, string>();
       if (userIds.length > 0) {
-        const { data: profiles } = await supabase.from('profiles').select('id, full_name').in('id', userIds);
+        const { data: profiles, error: profilesError } = await supabase.from('profiles').select('id, full_name').in('id', userIds);
+        if (profilesError) throw profilesError;
         (profiles || []).forEach(p => profileMap.set(p.id, p.full_name || 'Unknown'));
       }
 
+      const assignmentMap = new Map<string, string[]>();
+      (assignmentRows || []).forEach((assignment) => {
+        const existing = assignmentMap.get(assignment.prospect_id) || [];
+        existing.push(assignment.user_id);
+        assignmentMap.set(assignment.prospect_id, existing);
+      });
+
       const userStats = new Map<string, { name: string; total: number; qualified: number; converted: number; followup: number }>();
       (prospects || []).forEach(p => {
-        const uid = p.assigned_to;
-        if (!uid) return;
-        const existing = userStats.get(uid) || { name: profileMap.get(uid) || 'Unknown', total: 0, qualified: 0, converted: 0, followup: 0 };
-        existing.total++;
-        if (STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified') existing.qualified++;
-        if (STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'converted') existing.converted++;
-        if (STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'follow_up') existing.followup++;
-        userStats.set(uid, existing);
+        const assigneeIds = new Set<string>([
+          ...(p.assigned_to ? [p.assigned_to] : []),
+          ...(assignmentMap.get(p.id) || []),
+        ]);
+
+        assigneeIds.forEach((uid) => {
+          const existing = userStats.get(uid) || { name: profileMap.get(uid) || 'Unknown', total: 0, qualified: 0, converted: 0, followup: 0 };
+          existing.total++;
+          if (STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified') existing.qualified++;
+          if (isConvertedProspect(p)) existing.converted++;
+          if (STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'follow_up') existing.followup++;
+          userStats.set(uid, existing);
+        });
       });
 
       return { prospects: prospects || [], profileMap, userStats };
@@ -161,7 +206,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
   const followup = countByStage(prospects, 'follow_up');
   const invalid = countByStage(prospects, 'invalid');
   const notInterested = countByStage(prospects, 'not_interested');
-  const converted = countByStage(prospects, 'converted');
+  const converted = prospects.filter(isConvertedProspect).length;
   const contacted = countByStage(prospects, 'contacted');
 
   // Pipeline stage distribution for pie chart
@@ -192,7 +237,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
           label: format(day, 'dd MMM'),
           total: dayProspects.length,
           qualified: dayProspects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified').length,
-          converted: dayProspects.filter(p => p.status === 'converted_to_lead').length,
+          converted: dayProspects.filter(isConvertedProspect).length,
         };
       });
     } else {
@@ -203,7 +248,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
           label: format(month, 'MMM yyyy'),
           total: monthProspects.length,
           qualified: monthProspects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified').length,
-          converted: monthProspects.filter(p => p.status === 'converted_to_lead').length,
+          converted: monthProspects.filter(isConvertedProspect).length,
         };
       });
     }
@@ -227,7 +272,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = ({ onFilterCli
         label: `Q${qNum} ${format(qStart, 'yy')}`,
         total: qProspects.length,
         qualified: qProspects.filter(p => STATUS_TO_PIPELINE[p.status as ProspectStatus] === 'qualified').length,
-        converted: qProspects.filter(p => p.status === 'converted_to_lead').length,
+        converted: qProspects.filter(isConvertedProspect).length,
       });
     }
     return quarters;
