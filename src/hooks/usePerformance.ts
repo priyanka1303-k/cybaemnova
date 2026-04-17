@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { PerformanceData, DAILY_TARGET } from '@/types/crm';
 import { startOfDay, startOfMonth, endOfDay, endOfMonth } from 'date-fns';
+import { fetchMilestonesMap, getEligibleRevenue, isEligibleClosure } from '@/lib/dealEligibility';
 
 export const usePerformance = () => {
   const { data: performanceData = [], isLoading, error } = useQuery({
