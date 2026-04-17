@@ -526,6 +526,30 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
           </form>
         </Form>
       </DialogContent>
+      <DuplicateWarningDialog
+        open={dupOpen}
+        onOpenChange={setDupOpen}
+        entityLabel="lead"
+        matches={dupMatches.map(m => ({
+          id: m.id,
+          primary: m.business_name || m.email || m.mobile || 'Unknown',
+          email: m.email,
+          mobile: m.mobile,
+          status: m.call_status,
+          score: m.score,
+          match_reason: m.match_reason,
+        }))}
+        onView={(id) => { setDupOpen(false); setOpen(false); navigate(`/leads?highlight=${id}`); }}
+        onCancel={() => { setPendingData(null); setDupMatches([]); }}
+        onContinue={async () => {
+          setDupOpen(false);
+          if (!pendingData) return;
+          const top = dupMatches[0];
+          await proceedCreate(pendingData, top ? { id: top.id, score: top.score } : undefined);
+          setPendingData(null);
+          setDupMatches([]);
+        }}
+      />
     </Dialog>
   );
 };
