@@ -16,6 +16,9 @@ import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, CURRENCY_OPTIONS, LEAD_PRIORITY
 import { Plus, Loader2 } from 'lucide-react';
 import { ReferenceDetailsSection } from './ReferenceDetailsSection';
 import { GlobalClientSelector } from '@/components/clients/GlobalClientSelector';
+import { useDuplicateLeadCheck, tagAsDuplicate, type LeadDuplicateMatch } from '@/hooks/useDuplicateCheck';
+import DuplicateWarningDialog from '@/components/duplicates/DuplicateWarningDialog';
+import { useNavigate } from 'react-router-dom';
 
 const leadSchema = z.object({
   client_id: z.string().optional(),
@@ -54,6 +57,10 @@ interface AddLeadDialogProps {
 
 const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
   const [open, setOpen] = React.useState(false);
+  const [pendingData, setPendingData] = React.useState<LeadFormData | null>(null);
+  const [dupOpen, setDupOpen] = React.useState(false);
+  const [dupMatches, setDupMatches] = React.useState<LeadDuplicateMatch[]>([]);
+  const navigate = useNavigate();
   const { createLead } = useLeads();
   const { services } = useServices();
   const { industries } = useIndustries();
