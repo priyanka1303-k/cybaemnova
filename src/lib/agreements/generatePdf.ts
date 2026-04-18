@@ -492,3 +492,6 @@ function escape(s: string): string {
 function initials(name: string): string {
   return (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || '?';
 }
+function sanitizeFilename(s: string): string {
+  return (s || 'Agreement').replace(/[^\w\-]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '').slice(0, 120);
+}
