@@ -1,31 +1,82 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { RefreshCw, CheckCircle2, AlertTriangle, Clock, Server, Trash2, RotateCcw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+
+const LAST_REBUILD_KEY = 'lovable:last-rebuild-at';
 
 const MaintenanceSection: React.FC = () => {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [isRebuilding, setIsRebuilding] = useState(false);
   const [isClearingCache, setIsClearingCache] = useState(false);
+  const [dbStatus, setDbStatus] = useState<'checking' | 'healthy' | 'error'>('checking');
+  const [lastRebuild, setLastRebuild] = useState<string>('Never');
+
+  useEffect(() => {
+    const stored = localStorage.getItem(LAST_REBUILD_KEY);
+    if (stored) {
+      const diff = Date.now() - parseInt(stored, 10);
+      const mins = Math.floor(diff / 60000);
+      setLastRebuild(mins < 1 ? 'Just now' : mins < 60 ? `${mins}m ago` : `${Math.floor(mins / 60)}h ago`);
+    }
+    // Live DB ping
+    (async () => {
+      try {
+        const { error } = await supabase.from('tenants').select('id').limit(1);
+        setDbStatus(error ? 'error' : 'healthy');
+      } catch {
+        setDbStatus('error');
+      }
+    })();
+  }, []);
 
   const handleRebuild = async () => {
     setIsRebuilding(true);
-    // Simulate rebuild
-    setTimeout(() => {
+    try {
+      // Invalidate and refetch ALL queries — pulls fresh data from backend
+      await queryClient.invalidateQueries();
+      await queryClient.refetchQueries({ type: 'active' });
+      const now = Date.now().toString();
+      localStorage.setItem(LAST_REBUILD_KEY, now);
+      setLastRebuild('Just now');
+      toast({ title: 'Data refreshed', description: 'Latest data has been pulled from the backend.' });
+    } catch (e: any) {
+      toast({ title: 'Refresh failed', description: e.message ?? 'Unknown error', variant: 'destructive' });
+    } finally {
       setIsRebuilding(false);
-      toast({ title: 'Rebuild complete', description: 'Latest changes have been pulled and rebuilt successfully.' });
-    }, 3000);
+    }
   };
 
   const handleClearCache = async () => {
     setIsClearingCache(true);
-    setTimeout(() => {
+    try {
+      // Clear React Query cache
+      queryClient.clear();
+      // Clear non-auth localStorage keys
+      Object.keys(localStorage).forEach((key) => {
+        if (!key.startsWith('sb-') && !key.includes('auth') && key !== LAST_REBUILD_KEY) {
+          localStorage.removeItem(key);
+        }
+      });
+      // Clear sessionStorage
+      sessionStorage.clear();
+      // Clear browser caches (Service Worker / PWA)
+      if ('caches' in window) {
+        const names = await caches.keys();
+        await Promise.all(names.map((n) => caches.delete(n)));
+      }
+      toast({ title: 'Cache cleared', description: 'All cached data has been purged. Reloading…' });
+      setTimeout(() => window.location.reload(), 800);
+    } catch (e: any) {
+      toast({ title: 'Clear failed', description: e.message ?? 'Unknown error', variant: 'destructive' });
       setIsClearingCache(false);
-      toast({ title: 'Cache cleared', description: 'All cached data has been purged.' });
-    }, 1500);
+    }
   };
 
   return (
@@ -46,26 +97,37 @@ const MaintenanceSection: React.FC = () => {
         <CardContent>
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="flex items-center gap-3 p-3 rounded-lg border bg-muted/30">
-              <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+              <CheckCircle2 className="h-5 w-5 text-success shrink-0" />
               <div>
                 <p className="text-sm font-medium">Application</p>
                 <p className="text-xs text-muted-foreground">Running</p>
               </div>
-              <Badge variant="outline" className="ml-auto text-green-600 border-green-300 text-[10px]">Healthy</Badge>
+              <Badge variant="outline" className="ml-auto text-success border-success/40 text-[10px]">Healthy</Badge>
             </div>
             <div className="flex items-center gap-3 p-3 rounded-lg border bg-muted/30">
-              <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+              {dbStatus === 'error' ? (
+                <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
+              ) : (
+                <CheckCircle2 className={`h-5 w-5 shrink-0 ${dbStatus === 'checking' ? 'text-muted-foreground animate-pulse' : 'text-success'}`} />
+              )}
               <div>
                 <p className="text-sm font-medium">Database</p>
-                <p className="text-xs text-muted-foreground">Connected</p>
+                <p className="text-xs text-muted-foreground">
+                  {dbStatus === 'checking' ? 'Checking…' : dbStatus === 'error' ? 'Disconnected' : 'Connected'}
+                </p>
               </div>
-              <Badge variant="outline" className="ml-auto text-green-600 border-green-300 text-[10px]">Healthy</Badge>
+              <Badge
+                variant="outline"
+                className={`ml-auto text-[10px] ${dbStatus === 'error' ? 'text-destructive border-destructive/40' : 'text-success border-success/40'}`}
+              >
+                {dbStatus === 'error' ? 'Error' : 'Healthy'}
+              </Badge>
             </div>
             <div className="flex items-center gap-3 p-3 rounded-lg border bg-muted/30">
               <Clock className="h-5 w-5 text-muted-foreground shrink-0" />
               <div>
-                <p className="text-sm font-medium">Last Rebuild</p>
-                <p className="text-xs text-muted-foreground">Just now</p>
+                <p className="text-sm font-medium">Last Refresh</p>
+                <p className="text-xs text-muted-foreground">{lastRebuild}</p>
               </div>
             </div>
           </div>
@@ -82,10 +144,10 @@ const MaintenanceSection: React.FC = () => {
           <p className="text-xs text-muted-foreground">Pull latest changes and trigger a fresh rebuild of the application</p>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Alert className="border-blue-200 bg-blue-50/50 dark:border-blue-900 dark:bg-blue-950/30">
-            <AlertTriangle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-            <AlertDescription className="text-xs text-blue-700 dark:text-blue-300">
-              This will pull the latest code, run migrations if any, and rebuild the app. Active users may experience a brief interruption.
+          <Alert className="border-primary/20 bg-primary/5">
+            <AlertTriangle className="h-4 w-4 text-primary" />
+            <AlertDescription className="text-xs text-foreground/80">
+              This invalidates all cached queries and refetches fresh data from the backend. Brief loading states may appear across the app.
             </AlertDescription>
           </Alert>
           <Button
@@ -94,7 +156,7 @@ const MaintenanceSection: React.FC = () => {
             className="gap-2"
           >
             <RefreshCw className={`h-4 w-4 ${isRebuilding ? 'animate-spin' : ''}`} />
-            {isRebuilding ? 'Rebuilding…' : 'Pull Latest & Rebuild Now'}
+            {isRebuilding ? 'Pulling data…' : 'Pull Latest Data Now'}
           </Button>
         </CardContent>
       </Card>
