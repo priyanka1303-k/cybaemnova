@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import {
-  ChevronLeft, Download, Lock, FileText, Loader2, Save,
+  ChevronLeft, Download, Lock, Loader2, Save,
   AlertTriangle, Eye, Edit3
 } from 'lucide-react';
 import { useAgreement } from '@/hooks/useAgreements';
@@ -135,10 +135,10 @@ const AgreementBuilder: React.FC = () => {
 
           {/* BUILDER */}
           <TabsContent value="builder" className="space-y-3 mt-4">
-            <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3 flex gap-2 text-sm">
-              <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+            <div className="bg-warning/10 border border-warning/20 rounded-lg p-3 flex gap-2 text-sm">
+              <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
               <div>
-                <span className="font-medium text-amber-700 dark:text-amber-300">Locked clauses</span> contain core legal language and cannot be edited inline. Editable sections (scope, payment, annexures) can be customized per agreement.
+                <span className="font-medium text-warning">Locked clauses</span> contain core legal language and cannot be edited inline. Editable sections (scope, payment, annexures) can be customized per agreement.
               </div>
             </div>
 
