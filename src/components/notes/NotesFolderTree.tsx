@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Folder, FolderPlus, ChevronRight, ChevronDown, Trash2, Share2, Users, Star } from 'lucide-react';
+import { Folder, FolderPlus, ChevronRight, ChevronDown, Trash2, Share2, Users, Star, Inbox, Layers } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -26,6 +26,7 @@ const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder }: Pr
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const rootFolders = folders.filter(f => !f.parent_folder_id);
+  const sharedFolders = folders.filter(f => f.is_shared);
   const getSubs = (id: string) => folders.filter(f => f.parent_folder_id === id);
 
   const toggle = (id: string) => {
@@ -49,35 +50,89 @@ const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder }: Pr
     );
   };
 
+  const QuickItem = ({
+    icon: Icon,
+    label,
+    iconClass,
+    active,
+    onClick,
+    count,
+  }: {
+    icon: any;
+    label: string;
+    iconClass?: string;
+    active: boolean;
+    onClick: () => void;
+    count?: number;
+  }) => (
+    <button
+      onClick={onClick}
+      className={cn(
+        'group w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-sm transition-all',
+        active
+          ? 'bg-primary/10 text-primary font-medium'
+          : 'text-foreground/80 hover:bg-muted/70 hover:text-foreground'
+      )}
+    >
+      <Icon className={cn('h-4 w-4 shrink-0', iconClass || (active ? 'text-primary' : 'text-muted-foreground'))} />
+      <span className="flex-1 text-left truncate">{label}</span>
+      {typeof count === 'number' && count > 0 && (
+        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-muted text-muted-foreground group-hover:bg-background">
+          {count}
+        </span>
+      )}
+    </button>
+  );
+
   const renderFolder = (folder: NotesFolder, depth = 0) => {
     const subs = getSubs(folder.id);
     const isOpen = expanded.has(folder.id);
     const isSelected = selectedFolderId === folder.id;
     return (
-      <div key={folder.id}>
+      <div key={folder.id} className="animate-in fade-in slide-in-from-left-1 duration-200">
         <div
           className={cn(
-            'group flex items-center gap-1 px-2 py-1.5 rounded-md cursor-pointer text-sm hover:bg-muted/60',
-            isSelected && 'bg-primary/10 text-primary font-medium',
+            'group flex items-center gap-1 px-2 py-1.5 rounded-md cursor-pointer text-sm transition-all',
+            isSelected
+              ? 'bg-primary/10 text-primary font-medium'
+              : 'text-foreground/80 hover:bg-muted/70 hover:text-foreground'
           )}
           style={{ paddingLeft: `${8 + depth * 14}px` }}
           onClick={() => onSelectFolder(folder.id)}
         >
           {subs.length > 0 ? (
-            <button onClick={e => { e.stopPropagation(); toggle(folder.id); }} className="p-0.5 hover:bg-muted rounded">
-              {isOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+            <button
+              onClick={e => { e.stopPropagation(); toggle(folder.id); }}
+              className="p-0.5 hover:bg-background rounded transition-colors"
+            >
+              {isOpen
+                ? <ChevronDown className="h-3 w-3 transition-transform" />
+                : <ChevronRight className="h-3 w-3 transition-transform" />}
             </button>
           ) : <span className="w-4" />}
-          <Folder className={cn('h-4 w-4', folder.is_shared ? 'text-primary' : 'text-muted-foreground')} />
+          <Folder className={cn('h-4 w-4 shrink-0', folder.is_shared ? 'text-primary' : 'text-muted-foreground')} />
           <span className="flex-1 truncate">{folder.folder_name}</span>
-          {folder.is_shared && <Users className="h-3 w-3 text-muted-foreground" />}
-          <div className="opacity-0 group-hover:opacity-100 flex">
+          {folder.is_shared && <Users className="h-3 w-3 text-muted-foreground shrink-0" />}
+          <div className="opacity-0 group-hover:opacity-100 flex transition-opacity">
             {onShareFolder && (
-              <Button variant="ghost" size="icon" className="h-6 w-6" onClick={e => { e.stopPropagation(); onShareFolder(folder); }}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6 hover:bg-background"
+                onClick={e => { e.stopPropagation(); onShareFolder(folder); }}
+              >
                 <Share2 className="h-3 w-3" />
               </Button>
             )}
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={e => { e.stopPropagation(); if (confirm(`Delete folder "${folder.folder_name}"? Notes inside will become unfiled.`)) deleteFolder.mutate(folder.id); }}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 hover:bg-destructive/10"
+              onClick={e => {
+                e.stopPropagation();
+                if (confirm(`Delete folder "${folder.folder_name}"? Notes inside will become unfiled.`)) deleteFolder.mutate(folder.id);
+              }}
+            >
               <Trash2 className="h-3 w-3 text-destructive" />
             </Button>
           </div>
@@ -88,51 +143,81 @@ const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder }: Pr
   };
 
   return (
-    <div className="space-y-1">
-      <div className="flex items-center justify-between px-2 mb-2">
-        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Folders</h3>
-        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setShowCreate(true)}>
-          <FolderPlus className="h-3.5 w-3.5" />
-        </Button>
+    <div className="space-y-4">
+      {/* Quick views */}
+      <div className="space-y-0.5">
+        <QuickItem
+          icon={Layers}
+          label="All Notes"
+          active={selectedFolderId === null}
+          onClick={() => onSelectFolder(null)}
+        />
+        <QuickItem
+          icon={Star}
+          label="Favorites"
+          iconClass={selectedFolderId === 'favorites' ? 'text-yellow-500 fill-yellow-500' : 'text-yellow-500'}
+          active={selectedFolderId === 'favorites'}
+          onClick={() => onSelectFolder('favorites')}
+        />
+        <QuickItem
+          icon={Users}
+          label="Shared"
+          active={false}
+          count={sharedFolders.length}
+          onClick={() => {/* Could open shared scope */}}
+        />
+        <QuickItem
+          icon={Inbox}
+          label="Unfiled"
+          active={selectedFolderId === 'unfiled'}
+          onClick={() => onSelectFolder('unfiled')}
+        />
       </div>
-      <div
-        className={cn('flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer text-sm hover:bg-muted/60', selectedFolderId === null && 'bg-primary/10 text-primary font-medium')}
-        onClick={() => onSelectFolder(null)}
-      >
-        <Folder className="h-4 w-4 text-muted-foreground" />
-        <span>All Notes</span>
-      </div>
-      <div
-        className={cn('flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer text-sm hover:bg-muted/60', selectedFolderId === 'favorites' && 'bg-primary/10 text-primary font-medium')}
-        onClick={() => onSelectFolder('favorites')}
-      >
-        <Star className="h-4 w-4 text-yellow-500" />
-        <span>Favorites</span>
-      </div>
-      <div
-        className={cn('flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer text-sm hover:bg-muted/60', selectedFolderId === 'unfiled' && 'bg-primary/10 text-primary font-medium')}
-        onClick={() => onSelectFolder('unfiled')}
-      >
-        <Folder className="h-4 w-4 text-muted-foreground" />
-        <span>Unfiled</span>
-      </div>
-      <div className="pt-2">
-        {rootFolders.map(f => renderFolder(f))}
+
+      {/* Folders */}
+      <div>
+        <div className="flex items-center justify-between px-2 mb-1.5">
+          <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Folders</h3>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-5 w-5 hover:bg-muted"
+            onClick={() => setShowCreate(true)}
+            title="New folder"
+          >
+            <FolderPlus className="h-3.5 w-3.5" />
+          </Button>
+        </div>
+        <div className="space-y-0.5">
+          {rootFolders.length === 0 ? (
+            <button
+              onClick={() => setShowCreate(true)}
+              className="w-full px-2.5 py-2 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-md text-left transition-colors flex items-center gap-2"
+            >
+              <FolderPlus className="h-3.5 w-3.5" />
+              Create your first folder
+            </button>
+          ) : (
+            rootFolders.map(f => renderFolder(f))
+          )}
+        </div>
       </div>
 
       <Dialog open={showCreate} onOpenChange={setShowCreate}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>New Folder</DialogTitle></DialogHeader>
-          <div className="space-y-3">
-            <div>
+          <DialogHeader>
+            <DialogTitle>New Folder</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-1">
+            <div className="space-y-1.5">
               <Label>Folder name</Label>
               <Input value={name} onChange={e => setName(e.target.value)} placeholder="My Folder" autoFocus />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label>Description (optional)</Label>
-              <Textarea value={desc} onChange={e => setDesc(e.target.value)} rows={2} />
+              <Textarea value={desc} onChange={e => setDesc(e.target.value)} rows={2} placeholder="What's this folder for?" />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label>Parent folder</Label>
               <Select value={parent} onValueChange={setParent}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
@@ -142,10 +227,10 @@ const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder }: Pr
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex items-center justify-between rounded-md border border-border p-3">
+            <div className="flex items-center justify-between rounded-lg border border-border p-3 bg-muted/30">
               <div>
                 <Label className="cursor-pointer">Shared folder</Label>
-                <p className="text-xs text-muted-foreground">Mark as shared. Add specific users after creating.</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Add specific users after creating.</p>
               </div>
               <Switch checked={shared} onCheckedChange={setShared} />
             </div>
