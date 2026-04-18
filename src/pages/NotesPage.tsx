@@ -70,8 +70,13 @@ const NotesPage = () => {
   }, [notes, selectedFolder]);
 
   const handleCreate = () => {
+    // Only pass a real UUID folder_id; system folders ('unfiled', 'favorites', null) -> null
+    const isRealFolderId =
+      typeof selectedFolder === 'string' &&
+      selectedFolder !== 'unfiled' &&
+      selectedFolder !== 'favorites';
     createNote.mutate(
-      { title: 'Untitled note', content: '', folder_id: typeof selectedFolder === 'string' && selectedFolder !== 'unfiled' ? selectedFolder : null },
+      { title: 'Untitled note', content: '', folder_id: isRealFolderId ? (selectedFolder as string) : null },
       { onSuccess: (n) => setSelectedNote(n) },
     );
   };
