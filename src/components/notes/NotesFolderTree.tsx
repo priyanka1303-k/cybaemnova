@@ -30,6 +30,16 @@ const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder, open
   const [parent, setParent] = useState<string>('root');
   const [shared, setShared] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [foldersSectionOpen, setFoldersSectionOpen] = useState<boolean>(() => {
+    return localStorage.getItem('notes:folders-section-open') !== '0';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('notes:folders-section-open', foldersSectionOpen ? '1' : '0');
+  }, [foldersSectionOpen]);
+
+  const expandAll = () => setExpanded(new Set(folders.map(f => f.id)));
+  const collapseAll = () => setExpanded(new Set());
 
   const rootFolders = folders.filter(f => !f.parent_folder_id);
   const sharedFolders = folders.filter(f => f.is_shared);
