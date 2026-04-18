@@ -81,6 +81,33 @@ const NotesPage = () => {
     return () => { supabase.removeChannel(ch); };
   }, [user, qc]);
 
+  // Keyboard shortcuts: ESC closes overlay, Cmd/Ctrl+B toggles sidebar, Cmd/Ctrl+Shift+N creates note
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea' || (target as any)?.isContentEditable;
+      const mod = e.metaKey || e.ctrlKey;
+
+      if (e.key === 'Escape' && selectedNote) {
+        setSelectedNote(null);
+        return;
+      }
+      if (mod && e.key.toLowerCase() === 'b' && !typing) {
+        e.preventDefault();
+        toggleSidebar();
+        return;
+      }
+      if (mod && e.shiftKey && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        handleCreate();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedNote, collapsed]);
+
   const folderFilter =
     selectedFolder === 'unfiled' ? null
     : selectedFolder === 'favorites' ? undefined
