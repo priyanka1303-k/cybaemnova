@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
-  FileText, FileSignature, FileClock, FileCheck, FileX, Plus, ListTree, Loader2,
+  FileText, FileSignature, FileClock, FileCheck, FileX, Plus, ListTree, Loader2, Server, AlertTriangle,
 } from 'lucide-react';
 import { useAgreements } from '@/hooks/useAgreements';
 import { AGREEMENT_TYPE_LABELS } from '@/lib/agreements/seedTemplates';
@@ -52,6 +52,8 @@ const AgreementsDashboard: React.FC = () => {
 
   const kpis = useMemo(() => {
     const today = new Date();
+    const in30 = new Date(); in30.setDate(today.getDate() + 30);
+    const isAmcInfra = (t: string) => t?.startsWith('amc_');
     return {
       total: filtered.length,
       draft: filtered.filter((a) => a.status === 'draft').length,
@@ -60,8 +62,10 @@ const AgreementsDashboard: React.FC = () => {
       expired: filtered.filter(
         (a) => a.status === 'expired' || (a.end_date && new Date(a.end_date) < today),
       ).length,
+      activeAmc: agreements.filter(a => isAmcInfra(a.agreement_type) && ['signed', 'active'].includes(a.status) && (!a.end_date || new Date(a.end_date) >= today)).length,
+      expiringAmc: agreements.filter(a => isAmcInfra(a.agreement_type) && a.end_date && new Date(a.end_date) >= today && new Date(a.end_date) <= in30).length,
     };
-  }, [filtered]);
+  }, [filtered, agreements]);
 
   const byType = useMemo(() => {
     const map = new Map<string, number>();
@@ -187,7 +191,33 @@ const AgreementsDashboard: React.FC = () => {
           ))}
         </div>
 
-        {/* Charts */}
+        {/* Infrastructure / AMC widgets */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <Card className="border-primary/30 bg-primary/5">
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="h-12 w-12 rounded-lg bg-primary/15 flex items-center justify-center">
+                <Server className="h-6 w-6 text-primary" />
+              </div>
+              <div className="flex-1">
+                <div className="text-xs uppercase tracking-wide text-muted-foreground">Active IT Infra / AMC Contracts</div>
+                <div className="text-2xl font-bold mt-0.5">{kpis.activeAmc}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Computer · Network · Server / Cloud · Infra</div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-amber-500/30 bg-amber-500/5">
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="h-12 w-12 rounded-lg bg-amber-500/15 flex items-center justify-center">
+                <AlertTriangle className="h-6 w-6 text-amber-600" />
+              </div>
+              <div className="flex-1">
+                <div className="text-xs uppercase tracking-wide text-muted-foreground">AMC Expiring in Next 30 Days</div>
+                <div className="text-2xl font-bold mt-0.5 text-amber-700 dark:text-amber-300">{kpis.expiringAmc}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Trigger renewal outreach</div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
