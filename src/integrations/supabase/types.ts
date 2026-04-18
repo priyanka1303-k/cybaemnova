@@ -588,6 +588,498 @@ export type Database = {
         }
         Relationships: []
       }
+      agreement_activity: {
+        Row: {
+          activity_type: string
+          actor_id: string | null
+          actor_name: string | null
+          agreement_id: string
+          created_at: string | null
+          description: string | null
+          id: string
+          ip_address: string | null
+          metadata: Json | null
+          tenant_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          activity_type: string
+          actor_id?: string | null
+          actor_name?: string | null
+          agreement_id: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          tenant_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          activity_type?: string
+          actor_id?: string | null
+          actor_name?: string | null
+          agreement_id?: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          tenant_id?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agreement_activity_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "agreements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agreement_parties: {
+        Row: {
+          address: string | null
+          agreement_id: string
+          created_at: string | null
+          designation: string | null
+          email: string | null
+          id: string
+          ip_address: string | null
+          legal_name: string | null
+          party_name: string
+          phone: string | null
+          role: Database["public"]["Enums"]["agreement_party_role"]
+          signature_data: string | null
+          signature_method: string | null
+          signed: boolean | null
+          signed_at: string | null
+          signing_order: number | null
+          tenant_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          address?: string | null
+          agreement_id: string
+          created_at?: string | null
+          designation?: string | null
+          email?: string | null
+          id?: string
+          ip_address?: string | null
+          legal_name?: string | null
+          party_name: string
+          phone?: string | null
+          role: Database["public"]["Enums"]["agreement_party_role"]
+          signature_data?: string | null
+          signature_method?: string | null
+          signed?: boolean | null
+          signed_at?: string | null
+          signing_order?: number | null
+          tenant_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          address?: string | null
+          agreement_id?: string
+          created_at?: string | null
+          designation?: string | null
+          email?: string | null
+          id?: string
+          ip_address?: string | null
+          legal_name?: string | null
+          party_name?: string
+          phone?: string | null
+          role?: Database["public"]["Enums"]["agreement_party_role"]
+          signature_data?: string | null
+          signature_method?: string | null
+          signed?: boolean | null
+          signed_at?: string | null
+          signing_order?: number | null
+          tenant_id?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agreement_parties_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "agreements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agreement_sections: {
+        Row: {
+          agreement_id: string
+          created_at: string | null
+          display_order: number
+          id: string
+          is_annexure: boolean | null
+          is_locked: boolean | null
+          section_body: string
+          section_key: string
+          section_title: string
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          agreement_id: string
+          created_at?: string | null
+          display_order?: number
+          id?: string
+          is_annexure?: boolean | null
+          is_locked?: boolean | null
+          section_body?: string
+          section_key: string
+          section_title: string
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          agreement_id?: string
+          created_at?: string | null
+          display_order?: number
+          id?: string
+          is_annexure?: boolean | null
+          is_locked?: boolean | null
+          section_body?: string
+          section_key?: string
+          section_title?: string
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agreement_sections_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "agreements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agreement_share_links: {
+        Row: {
+          agreement_id: string
+          allow_signing: boolean | null
+          created_at: string | null
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          last_viewed_at: string | null
+          recipient_email: string | null
+          recipient_name: string | null
+          share_token: string
+          tenant_id: string
+          view_count: number | null
+        }
+        Insert: {
+          agreement_id: string
+          allow_signing?: boolean | null
+          created_at?: string | null
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_viewed_at?: string | null
+          recipient_email?: string | null
+          recipient_name?: string | null
+          share_token: string
+          tenant_id: string
+          view_count?: number | null
+        }
+        Update: {
+          agreement_id?: string
+          allow_signing?: boolean | null
+          created_at?: string | null
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_viewed_at?: string | null
+          recipient_email?: string | null
+          recipient_name?: string | null
+          share_token?: string
+          tenant_id?: string
+          view_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agreement_share_links_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "agreements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agreement_template_sections: {
+        Row: {
+          created_at: string | null
+          display_order: number
+          id: string
+          is_annexure: boolean | null
+          is_locked: boolean | null
+          is_required: boolean | null
+          notes: string | null
+          section_body: string
+          section_key: string
+          section_title: string
+          template_id: string
+          tenant_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          display_order?: number
+          id?: string
+          is_annexure?: boolean | null
+          is_locked?: boolean | null
+          is_required?: boolean | null
+          notes?: string | null
+          section_body?: string
+          section_key: string
+          section_title: string
+          template_id: string
+          tenant_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          display_order?: number
+          id?: string
+          is_annexure?: boolean | null
+          is_locked?: boolean | null
+          is_required?: boolean | null
+          notes?: string | null
+          section_body?: string
+          section_key?: string
+          section_title?: string
+          template_id?: string
+          tenant_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agreement_template_sections_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "agreement_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agreement_templates: {
+        Row: {
+          agreement_type: Database["public"]["Enums"]["agreement_type"]
+          branding_config: Json | null
+          category: string | null
+          created_at: string | null
+          created_by: string | null
+          default_governing_law: string | null
+          default_jurisdiction: string | null
+          default_payment_terms: Json | null
+          default_sla: Json | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          is_system_default: boolean | null
+          template_key: string
+          template_name: string
+          tenant_id: string
+          updated_at: string | null
+          variables: Json | null
+          version: string | null
+        }
+        Insert: {
+          agreement_type: Database["public"]["Enums"]["agreement_type"]
+          branding_config?: Json | null
+          category?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          default_governing_law?: string | null
+          default_jurisdiction?: string | null
+          default_payment_terms?: Json | null
+          default_sla?: Json | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_system_default?: boolean | null
+          template_key: string
+          template_name: string
+          tenant_id: string
+          updated_at?: string | null
+          variables?: Json | null
+          version?: string | null
+        }
+        Update: {
+          agreement_type?: Database["public"]["Enums"]["agreement_type"]
+          branding_config?: Json | null
+          category?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          default_governing_law?: string | null
+          default_jurisdiction?: string | null
+          default_payment_terms?: Json | null
+          default_sla?: Json | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_system_default?: boolean | null
+          template_key?: string
+          template_name?: string
+          tenant_id?: string
+          updated_at?: string | null
+          variables?: Json | null
+          version?: string | null
+        }
+        Relationships: []
+      }
+      agreements: {
+        Row: {
+          agreement_number: string
+          agreement_type: Database["public"]["Enums"]["agreement_type"]
+          auto_renew: boolean | null
+          branding_config: Json | null
+          client_id: string | null
+          contract_value: number | null
+          counterparty_address: string | null
+          counterparty_email: string | null
+          counterparty_gstin: string | null
+          counterparty_legal_name: string | null
+          counterparty_name: string | null
+          counterparty_pan: string | null
+          counterparty_phone: string | null
+          counterparty_type: Database["public"]["Enums"]["party_type"] | null
+          created_at: string | null
+          created_by: string | null
+          currency: string | null
+          deal_id: string | null
+          deleted_at: string | null
+          effective_date: string | null
+          end_date: string | null
+          governing_law: string | null
+          id: string
+          internal_remarks: string | null
+          investor_id: string | null
+          jurisdiction: string | null
+          notes: string | null
+          partner_id: string | null
+          payment_terms: Json | null
+          pdf_generated_at: string | null
+          pdf_url: string | null
+          renewal_notice_days: number | null
+          signed_date: string | null
+          sla_terms: Json | null
+          start_date: string | null
+          status: Database["public"]["Enums"]["agreement_status"] | null
+          template_id: string | null
+          tenant_id: string
+          title: string
+          updated_at: string | null
+          variables: Json | null
+          vendor_id: string | null
+        }
+        Insert: {
+          agreement_number: string
+          agreement_type: Database["public"]["Enums"]["agreement_type"]
+          auto_renew?: boolean | null
+          branding_config?: Json | null
+          client_id?: string | null
+          contract_value?: number | null
+          counterparty_address?: string | null
+          counterparty_email?: string | null
+          counterparty_gstin?: string | null
+          counterparty_legal_name?: string | null
+          counterparty_name?: string | null
+          counterparty_pan?: string | null
+          counterparty_phone?: string | null
+          counterparty_type?: Database["public"]["Enums"]["party_type"] | null
+          created_at?: string | null
+          created_by?: string | null
+          currency?: string | null
+          deal_id?: string | null
+          deleted_at?: string | null
+          effective_date?: string | null
+          end_date?: string | null
+          governing_law?: string | null
+          id?: string
+          internal_remarks?: string | null
+          investor_id?: string | null
+          jurisdiction?: string | null
+          notes?: string | null
+          partner_id?: string | null
+          payment_terms?: Json | null
+          pdf_generated_at?: string | null
+          pdf_url?: string | null
+          renewal_notice_days?: number | null
+          signed_date?: string | null
+          sla_terms?: Json | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["agreement_status"] | null
+          template_id?: string | null
+          tenant_id: string
+          title: string
+          updated_at?: string | null
+          variables?: Json | null
+          vendor_id?: string | null
+        }
+        Update: {
+          agreement_number?: string
+          agreement_type?: Database["public"]["Enums"]["agreement_type"]
+          auto_renew?: boolean | null
+          branding_config?: Json | null
+          client_id?: string | null
+          contract_value?: number | null
+          counterparty_address?: string | null
+          counterparty_email?: string | null
+          counterparty_gstin?: string | null
+          counterparty_legal_name?: string | null
+          counterparty_name?: string | null
+          counterparty_pan?: string | null
+          counterparty_phone?: string | null
+          counterparty_type?: Database["public"]["Enums"]["party_type"] | null
+          created_at?: string | null
+          created_by?: string | null
+          currency?: string | null
+          deal_id?: string | null
+          deleted_at?: string | null
+          effective_date?: string | null
+          end_date?: string | null
+          governing_law?: string | null
+          id?: string
+          internal_remarks?: string | null
+          investor_id?: string | null
+          jurisdiction?: string | null
+          notes?: string | null
+          partner_id?: string | null
+          payment_terms?: Json | null
+          pdf_generated_at?: string | null
+          pdf_url?: string | null
+          renewal_notice_days?: number | null
+          signed_date?: string | null
+          sla_terms?: Json | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["agreement_status"] | null
+          template_id?: string | null
+          tenant_id?: string
+          title?: string
+          updated_at?: string | null
+          variables?: Json | null
+          vendor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agreements_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "agreement_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_access_audit: {
         Row: {
           action_type: string
@@ -15360,6 +15852,93 @@ export type Database = {
           },
         ]
       }
+      investors: {
+        Row: {
+          address: string | null
+          city: string | null
+          contact_person: string | null
+          country: string | null
+          created_at: string | null
+          created_by: string | null
+          deleted_at: string | null
+          email: string | null
+          equity_held_percent: number | null
+          gstin: string | null
+          id: string
+          investor_code: string | null
+          investor_name: string
+          investor_type: string | null
+          legal_entity_name: string | null
+          notes: string | null
+          pan: string | null
+          phone: string | null
+          pincode: string | null
+          state: string | null
+          status: string | null
+          tenant_id: string
+          total_committed: number | null
+          total_invested: number | null
+          updated_at: string | null
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          contact_person?: string | null
+          country?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          deleted_at?: string | null
+          email?: string | null
+          equity_held_percent?: number | null
+          gstin?: string | null
+          id?: string
+          investor_code?: string | null
+          investor_name: string
+          investor_type?: string | null
+          legal_entity_name?: string | null
+          notes?: string | null
+          pan?: string | null
+          phone?: string | null
+          pincode?: string | null
+          state?: string | null
+          status?: string | null
+          tenant_id: string
+          total_committed?: number | null
+          total_invested?: number | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          contact_person?: string | null
+          country?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          deleted_at?: string | null
+          email?: string | null
+          equity_held_percent?: number | null
+          gstin?: string | null
+          id?: string
+          investor_code?: string | null
+          investor_name?: string
+          investor_type?: string | null
+          legal_entity_name?: string | null
+          notes?: string | null
+          pan?: string | null
+          phone?: string | null
+          pincode?: string | null
+          state?: string | null
+          status?: string | null
+          tenant_id?: string
+          total_committed?: number | null
+          total_invested?: number | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Relationships: []
+      }
       invoice_audit_log: {
         Row: {
           action_by: string
@@ -18774,6 +19353,93 @@ export type Database = {
           old_value?: Json | null
           reason?: string | null
           tenant_id?: string | null
+        }
+        Relationships: []
+      }
+      partners: {
+        Row: {
+          address: string | null
+          city: string | null
+          commission_rate: number | null
+          commission_type: string | null
+          contact_person: string | null
+          country: string | null
+          created_at: string | null
+          created_by: string | null
+          deleted_at: string | null
+          email: string | null
+          gstin: string | null
+          id: string
+          legal_entity_name: string | null
+          notes: string | null
+          pan: string | null
+          partner_code: string | null
+          partner_name: string
+          partner_type: string | null
+          payment_terms: string | null
+          phone: string | null
+          pincode: string | null
+          state: string | null
+          status: string | null
+          tenant_id: string
+          updated_at: string | null
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          commission_rate?: number | null
+          commission_type?: string | null
+          contact_person?: string | null
+          country?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          deleted_at?: string | null
+          email?: string | null
+          gstin?: string | null
+          id?: string
+          legal_entity_name?: string | null
+          notes?: string | null
+          pan?: string | null
+          partner_code?: string | null
+          partner_name: string
+          partner_type?: string | null
+          payment_terms?: string | null
+          phone?: string | null
+          pincode?: string | null
+          state?: string | null
+          status?: string | null
+          tenant_id: string
+          updated_at?: string | null
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          commission_rate?: number | null
+          commission_type?: string | null
+          contact_person?: string | null
+          country?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          deleted_at?: string | null
+          email?: string | null
+          gstin?: string | null
+          id?: string
+          legal_entity_name?: string | null
+          notes?: string | null
+          pan?: string | null
+          partner_code?: string | null
+          partner_name?: string
+          partner_type?: string | null
+          payment_terms?: string | null
+          phone?: string | null
+          pincode?: string | null
+          state?: string | null
+          status?: string | null
+          tenant_id?: string
+          updated_at?: string | null
+          website?: string | null
         }
         Relationships: []
       }
@@ -32182,6 +32848,13 @@ export type Database = {
           similarity_score: number
         }[]
       }
+      generate_agreement_number: {
+        Args: {
+          p_tenant: string
+          p_type: Database["public"]["Enums"]["agreement_type"]
+        }
+        Returns: string
+      }
       get_ai_usage_status: { Args: { p_user_id: string }; Returns: Json }
       get_compliance_audit_logs: {
         Args: {
@@ -32395,6 +33068,40 @@ export type Database = {
       update_overdue_tasks: { Args: never; Returns: undefined }
     }
     Enums: {
+      agreement_party_role:
+        | "company"
+        | "client"
+        | "vendor"
+        | "partner"
+        | "investor"
+        | "witness"
+        | "guarantor"
+      agreement_status:
+        | "draft"
+        | "pending_review"
+        | "sent"
+        | "viewed"
+        | "partially_signed"
+        | "signed"
+        | "active"
+        | "expired"
+        | "terminated"
+        | "cancelled"
+      agreement_type:
+        | "amc_infrastructure"
+        | "amc_software"
+        | "amc_cloud"
+        | "project_networking"
+        | "project_software"
+        | "project_cloud"
+        | "project_staffing"
+        | "nda_mutual"
+        | "nda_oneway"
+        | "vendor"
+        | "partnership"
+        | "investor"
+        | "msa"
+        | "custom"
       ai_insight_status:
         | "generated"
         | "viewed"
@@ -32620,6 +33327,7 @@ export type Database = {
         | "invoice_update"
         | "reminder"
         | "general"
+      party_type: "client" | "vendor" | "partner" | "investor" | "custom"
       payment_mode: "upi" | "bank" | "cash"
       payment_status: "pending" | "received" | "partial" | "paid"
       payment_type_enum:
@@ -32921,6 +33629,43 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      agreement_party_role: [
+        "company",
+        "client",
+        "vendor",
+        "partner",
+        "investor",
+        "witness",
+        "guarantor",
+      ],
+      agreement_status: [
+        "draft",
+        "pending_review",
+        "sent",
+        "viewed",
+        "partially_signed",
+        "signed",
+        "active",
+        "expired",
+        "terminated",
+        "cancelled",
+      ],
+      agreement_type: [
+        "amc_infrastructure",
+        "amc_software",
+        "amc_cloud",
+        "project_networking",
+        "project_software",
+        "project_cloud",
+        "project_staffing",
+        "nda_mutual",
+        "nda_oneway",
+        "vendor",
+        "partnership",
+        "investor",
+        "msa",
+        "custom",
+      ],
       ai_insight_status: [
         "generated",
         "viewed",
@@ -33167,6 +33912,7 @@ export const Constants = {
         "reminder",
         "general",
       ],
+      party_type: ["client", "vendor", "partner", "investor", "custom"],
       payment_mode: ["upi", "bank", "cash"],
       payment_status: ["pending", "received", "partial", "paid"],
       payment_type_enum: [
