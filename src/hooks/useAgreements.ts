@@ -75,13 +75,16 @@ export const useAgreements = (filters?: { status?: string; type?: string }) => {
         .order('category', { ascending: true });
       if (error) throw error;
 
-      // Seed on first use
-      if (!data || data.length === 0) {
+      // Seed any missing templates (idempotent — checks per template_key)
+      const existingKeys = new Set((data || []).map((t: any) => t.template_key));
+      const missing = SEED_TEMPLATES.some(t => !existingKeys.has(t.template_key));
+      if (!data || data.length === 0 || missing) {
         await seedTemplatesForTenant(tenantId, user?.id);
         const { data: seeded } = await (supabase as any)
           .from('agreement_templates')
           .select('*')
           .eq('tenant_id', tenantId)
+          .eq('is_active', true)
           .order('category', { ascending: true });
         return (seeded || []) as AgreementTemplate[];
       }
