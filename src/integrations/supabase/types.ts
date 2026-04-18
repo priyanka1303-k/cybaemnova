@@ -638,6 +638,81 @@ export type Database = {
           },
         ]
       }
+      agreement_assets: {
+        Row: {
+          agreement_id: string
+          asset_id: string | null
+          asset_name: string
+          asset_type: string | null
+          assigned_user: string | null
+          configuration: string | null
+          coverage_scope: string[] | null
+          coverage_type: string | null
+          created_at: string
+          id: string
+          location: string | null
+          notes: string | null
+          quantity: number
+          serial_number: string | null
+          tenant_id: string
+          unit_price: number | null
+          updated_at: string
+        }
+        Insert: {
+          agreement_id: string
+          asset_id?: string | null
+          asset_name: string
+          asset_type?: string | null
+          assigned_user?: string | null
+          configuration?: string | null
+          coverage_scope?: string[] | null
+          coverage_type?: string | null
+          created_at?: string
+          id?: string
+          location?: string | null
+          notes?: string | null
+          quantity?: number
+          serial_number?: string | null
+          tenant_id: string
+          unit_price?: number | null
+          updated_at?: string
+        }
+        Update: {
+          agreement_id?: string
+          asset_id?: string | null
+          asset_name?: string
+          asset_type?: string | null
+          assigned_user?: string | null
+          configuration?: string | null
+          coverage_scope?: string[] | null
+          coverage_type?: string | null
+          created_at?: string
+          id?: string
+          location?: string | null
+          notes?: string | null
+          quantity?: number
+          serial_number?: string | null
+          tenant_id?: string
+          unit_price?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agreement_assets_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "agreements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agreement_assets_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agreement_parties: {
         Row: {
           address: string | null
@@ -33119,6 +33194,9 @@ export type Database = {
         | "investor"
         | "msa"
         | "custom"
+        | "amc_computer"
+        | "amc_network"
+        | "amc_server_cloud"
       ai_insight_status:
         | "generated"
         | "viewed"
@@ -33683,6 +33761,9 @@ export const Constants = {
         "investor",
         "msa",
         "custom",
+        "amc_computer",
+        "amc_network",
+        "amc_server_cloud",
       ],
       ai_insight_status: [
         "generated",
