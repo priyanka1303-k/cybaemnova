@@ -2,6 +2,7 @@ import React from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import LinkedAgreementsPanel from '@/components/agreements/LinkedAgreementsPanel';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Building2, Phone, Mail, MapPin, TrendingUp, Calendar } from 'lucide-react';
 import { formatPhone, formatCurrency, formatDate } from '@/lib/formatters';
@@ -95,6 +96,9 @@ const ClientDetailSheet: React.FC<ClientDetailSheetProps> = ({ client, open, onO
                 </div>
               </CardContent>
             </Card>
+
+            {/* Linked Agreements (read-only reference) */}
+            <LinkedAgreementsPanel link="client_id" entityId={client.id} />
           </TabsContent>
 
           <TabsContent value="chat" className="mt-4">

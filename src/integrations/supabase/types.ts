@@ -965,6 +965,7 @@ export type Database = {
           internal_remarks: string | null
           investor_id: string | null
           jurisdiction: string | null
+          lead_id: string | null
           notes: string | null
           partner_id: string | null
           payment_terms: Json | null
@@ -1009,6 +1010,7 @@ export type Database = {
           internal_remarks?: string | null
           investor_id?: string | null
           jurisdiction?: string | null
+          lead_id?: string | null
           notes?: string | null
           partner_id?: string | null
           payment_terms?: Json | null
@@ -1053,6 +1055,7 @@ export type Database = {
           internal_remarks?: string | null
           investor_id?: string | null
           jurisdiction?: string | null
+          lead_id?: string | null
           notes?: string | null
           partner_id?: string | null
           payment_terms?: Json | null
@@ -33169,6 +33172,7 @@ export type Database = {
         | "operations_manager"
         | "operations_executive"
         | "marketing_manager"
+        | "legal"
       approval_status: "pending" | "approved" | "rejected"
       asset_category:
         | "desktop"
@@ -33736,6 +33740,7 @@ export const Constants = {
         "operations_manager",
         "operations_executive",
         "marketing_manager",
+        "legal",
       ],
       approval_status: ["pending", "approved", "rejected"],
       asset_category: [

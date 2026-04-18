@@ -5,6 +5,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import LinkedAgreementsPanel from '@/components/agreements/LinkedAgreementsPanel';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { 
   Building2, 
@@ -307,6 +308,9 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
 
               {/* Multi-user assignment */}
               <AssignedUsersSection entityType="lead" entityId={lead.id} />
+
+              {/* Linked Agreements (read-only reference) */}
+              <LinkedAgreementsPanel link="lead_id" entityId={lead.id} />
             </TabsContent>
 
             <TabsContent value="tasks" className="mt-4">

@@ -37,6 +37,7 @@ import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
 import EntityChatPanel from '@/components/chat/EntityChatPanel';
 import { PaymentMilestonesCard } from '@/components/payments/PaymentMilestonesCard';
 import SubDealsSection from './SubDealsSection';
+import LinkedAgreementsPanel from '@/components/agreements/LinkedAgreementsPanel';
 
 interface ClosureDetailSheetProps {
   closure: any;
@@ -242,15 +243,18 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 </Card>
               )}
 
-              {/* Sub-Deals */}
+              {/* Linked Agreements + Sub-Deals */}
               {!isDeliveryRole && (
-                <SubDealsSection
-                  dealId={closure.id}
-                  dealAmount={closure.amount}
-                  calcMode={closure.amount_calc_mode || 'manual'}
-                  currency={closure.currency}
-                  hideFinance={hideFinance}
-                />
+                <>
+                  <LinkedAgreementsPanel link="deal_id" entityId={closure.id} />
+                  <SubDealsSection
+                    dealId={closure.id}
+                    dealAmount={closure.amount}
+                    calcMode={closure.amount_calc_mode || 'manual'}
+                    currency={closure.currency}
+                    hideFinance={hideFinance}
+                  />
+                </>
               )}
 
               {/* Multi-user assignment */}
