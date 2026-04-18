@@ -32848,13 +32848,18 @@ export type Database = {
           similarity_score: number
         }[]
       }
-      generate_agreement_number: {
-        Args: {
-          p_tenant: string
-          p_type: Database["public"]["Enums"]["agreement_type"]
-        }
-        Returns: string
-      }
+      generate_agreement_number:
+        | {
+            Args: { p_agreement_type: string; p_tenant_id: string }
+            Returns: string
+          }
+        | {
+            Args: {
+              p_tenant: string
+              p_type: Database["public"]["Enums"]["agreement_type"]
+            }
+            Returns: string
+          }
       get_agreement_by_share_token: { Args: { p_token: string }; Returns: Json }
       get_ai_usage_status: { Args: { p_user_id: string }; Returns: Json }
       get_compliance_audit_logs: {
