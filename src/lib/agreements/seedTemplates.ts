@@ -2,7 +2,8 @@
 // Seeded on first use per tenant.
 
 export type AgreementTypeKey =
-  | 'amc_infra' | 'amc_software' | 'amc_cloud'
+  | 'amc_infrastructure' | 'amc_computer' | 'amc_network' | 'amc_server_cloud'
+  | 'amc_software' | 'amc_cloud'
   | 'project_networking' | 'project_software' | 'project_cloud' | 'project_staffing'
   | 'nda_mutual' | 'nda_oneway'
   | 'vendor' | 'partnership' | 'investor';
@@ -175,7 +176,10 @@ function buildProject(key: AgreementTypeKey, name: string, scopeBody: string): S
 
 export const SEED_TEMPLATES: SeedTemplate[] = [
   // AMCs
-  buildAMC('amc_infra', 'IT Infrastructure AMC', `The Service Provider shall provide annual maintenance for the Client's IT infrastructure including: servers, networking equipment (switches, routers, firewalls, access points), end-user devices (desktops, laptops, printers), structured cabling, and UPS systems located at {{client_site}}. Services include break-fix support, patch management, firmware updates, configuration backups, and quarterly health reports.`),
+  buildAMC('amc_infrastructure', 'IT Infrastructure AMC', `The Service Provider shall provide annual maintenance for the Client's IT infrastructure including: servers, networking equipment (switches, routers, firewalls, access points), end-user devices (desktops, laptops, printers), structured cabling, and UPS systems located at {{client_site}}. Services include break-fix support, patch management, firmware updates, configuration backups, and quarterly health reports. Covered assets, quantities, and per-asset coverage scope are listed at Annexure A (Asset Schedule).`),
+  buildAMC('amc_computer', 'Computer / End-User Device AMC', `The Service Provider shall maintain the Client's end-user computing fleet (desktops, laptops, all-in-ones, thin clients, peripherals such as printers, scanners and UPS units) listed at Annexure A. Services include hardware break-fix, OS reimaging, driver/firmware updates, antivirus management, performance tuning, asset tagging, and an onsite/remote response per the SLA section. Consumables (toner, batteries) and out-of-warranty spare parts are billable separately.`),
+  buildAMC('amc_network', 'Network AMC', `The Service Provider shall maintain the Client's active network infrastructure including switches, routers, firewalls, wireless controllers, access points, and structured cabling listed at Annexure A. Services include configuration management, firmware upgrades, VLAN/routing changes, security policy review, link & uptime monitoring, RMA coordination with OEMs, and a quarterly network health report. ISP and circuit charges are excluded.`),
+  buildAMC('amc_server_cloud', 'Server / Cloud Maintenance AMC', `The Service Provider shall manage the Client's physical/virtual servers and cloud workloads ({{cloud_provider}}) listed at Annexure A. Services include OS patching, hypervisor and container platform maintenance, capacity & performance monitoring, backup verification, DR drills (per schedule), IAM hygiene, security hardening, and a monthly health & utilisation report. Cloud consumption (compute/storage/egress) is billed directly by the cloud provider and is excluded.`),
   buildAMC('amc_software', 'Software AMC', `The Service Provider shall maintain the software application(s) listed at Annexure A, including: bug fixes, minor enhancements (up to {{enhancement_hours}} hours/month), security patches, performance tuning, database maintenance, and version upgrades within the same major release. Major version upgrades and new feature development are out of scope.`),
   buildAMC('amc_cloud', 'Cloud AMC', `The Service Provider shall manage the Client's cloud environment ({{cloud_provider}}), including: account governance, cost optimisation, security configuration, IAM management, monitoring & alerting setup, backup & disaster recovery review, and monthly cost & utilisation reports. Cloud consumption charges are billed directly by the cloud provider and are excluded.`),
 
@@ -294,7 +298,10 @@ export const SEED_TEMPLATES: SeedTemplate[] = [
 ];
 
 export const AGREEMENT_TYPE_LABELS: Record<AgreementTypeKey, string> = {
-  amc_infra: 'IT Infrastructure AMC',
+  amc_infrastructure: 'IT Infrastructure AMC',
+  amc_computer: 'Computer / End-User AMC',
+  amc_network: 'Network AMC',
+  amc_server_cloud: 'Server / Cloud Maintenance',
   amc_software: 'Software AMC',
   amc_cloud: 'Cloud AMC',
   project_networking: 'Networking Project',
