@@ -156,7 +156,7 @@ const MaintenanceSection: React.FC = () => {
             className="gap-2"
           >
             <RefreshCw className={`h-4 w-4 ${isRebuilding ? 'animate-spin' : ''}`} />
-            {isRebuilding ? 'Rebuilding…' : 'Pull Latest & Rebuild Now'}
+            {isRebuilding ? 'Pulling data…' : 'Pull Latest Data Now'}
           </Button>
         </CardContent>
       </Card>
