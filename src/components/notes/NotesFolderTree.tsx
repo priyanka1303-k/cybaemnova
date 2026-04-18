@@ -33,10 +33,17 @@ const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder, open
   const [foldersSectionOpen, setFoldersSectionOpen] = useState<boolean>(() => {
     return localStorage.getItem('notes:folders-section-open') !== '0';
   });
+  const [quickSectionOpen, setQuickSectionOpen] = useState<boolean>(() => {
+    return localStorage.getItem('notes:quick-section-open') !== '0';
+  });
 
   useEffect(() => {
     localStorage.setItem('notes:folders-section-open', foldersSectionOpen ? '1' : '0');
   }, [foldersSectionOpen]);
+
+  useEffect(() => {
+    localStorage.setItem('notes:quick-section-open', quickSectionOpen ? '1' : '0');
+  }, [quickSectionOpen]);
 
   const expandAll = () => setExpanded(new Set(folders.map(f => f.id)));
   const collapseAll = () => setExpanded(new Set());
@@ -161,33 +168,49 @@ const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder, open
   return (
     <div className="space-y-4">
       {/* Quick views */}
-      <div className="space-y-0.5">
-        <QuickItem
-          icon={Layers}
-          label="All Notes"
-          active={selectedFolderId === null}
-          onClick={() => onSelectFolder(null)}
-        />
-        <QuickItem
-          icon={Star}
-          label="Favorites"
-          iconClass={selectedFolderId === 'favorites' ? 'text-yellow-500 fill-yellow-500' : 'text-yellow-500'}
-          active={selectedFolderId === 'favorites'}
-          onClick={() => onSelectFolder('favorites')}
-        />
-        <QuickItem
-          icon={Users}
-          label="Shared"
-          active={false}
-          count={sharedFolders.length}
-          onClick={() => {/* Could open shared scope */}}
-        />
-        <QuickItem
-          icon={Inbox}
-          label="Unfiled"
-          active={selectedFolderId === 'unfiled'}
-          onClick={() => onSelectFolder('unfiled')}
-        />
+      <div>
+        <div className="flex items-center justify-between px-2 mb-1.5">
+          <button
+            onClick={() => setQuickSectionOpen(o => !o)}
+            className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider hover:text-foreground transition-colors"
+            title={quickSectionOpen ? 'Collapse' : 'Expand'}
+          >
+            {quickSectionOpen
+              ? <ChevronDown className="h-3 w-3" />
+              : <ChevronRight className="h-3 w-3" />}
+            Library
+          </button>
+        </div>
+        {quickSectionOpen && (
+          <div className="space-y-0.5 animate-in fade-in slide-in-from-top-1 duration-200">
+            <QuickItem
+              icon={Layers}
+              label="All Notes"
+              active={selectedFolderId === null}
+              onClick={() => onSelectFolder(null)}
+            />
+            <QuickItem
+              icon={Star}
+              label="Favorites"
+              iconClass={selectedFolderId === 'favorites' ? 'text-yellow-500 fill-yellow-500' : 'text-yellow-500'}
+              active={selectedFolderId === 'favorites'}
+              onClick={() => onSelectFolder('favorites')}
+            />
+            <QuickItem
+              icon={Users}
+              label="Shared"
+              active={false}
+              count={sharedFolders.length}
+              onClick={() => {/* Could open shared scope */}}
+            />
+            <QuickItem
+              icon={Inbox}
+              label="Unfiled"
+              active={selectedFolderId === 'unfiled'}
+              onClick={() => onSelectFolder('unfiled')}
+            />
+          </div>
+        )}
       </div>
 
       {/* Folders */}
