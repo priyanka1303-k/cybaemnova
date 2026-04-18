@@ -33,10 +33,17 @@ const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder, open
   const [foldersSectionOpen, setFoldersSectionOpen] = useState<boolean>(() => {
     return localStorage.getItem('notes:folders-section-open') !== '0';
   });
+  const [quickSectionOpen, setQuickSectionOpen] = useState<boolean>(() => {
+    return localStorage.getItem('notes:quick-section-open') !== '0';
+  });
 
   useEffect(() => {
     localStorage.setItem('notes:folders-section-open', foldersSectionOpen ? '1' : '0');
   }, [foldersSectionOpen]);
+
+  useEffect(() => {
+    localStorage.setItem('notes:quick-section-open', quickSectionOpen ? '1' : '0');
+  }, [quickSectionOpen]);
 
   const expandAll = () => setExpanded(new Set(folders.map(f => f.id)));
   const collapseAll = () => setExpanded(new Set());
