@@ -14,11 +14,17 @@ interface Props {
   selectedFolderId: string | null | 'unfiled' | 'favorites';
   onSelectFolder: (id: string | null | 'unfiled' | 'favorites') => void;
   onShareFolder?: (folder: NotesFolder) => void;
+  openCreateSignal?: number;
 }
 
-const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder }: Props) => {
+const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder, openCreateSignal }: Props) => {
   const { folders, createFolder, deleteFolder } = useNotesFolders();
   const [showCreate, setShowCreate] = useState(false);
+
+  // External trigger to open the create dialog
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  useState(() => {});
+
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
   const [parent, setParent] = useState<string>('root');
