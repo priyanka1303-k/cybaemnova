@@ -166,22 +166,30 @@ export function generateAgreementPdf(opts: {
 <title>${escape(agreement.agreement_number)} — ${escape(agreement.title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-  @page { size: A4; margin: 22mm 16mm 20mm 16mm; }
+  /* === STRICT A4 PAGE SETUP — equal balanced margins === */
+  @page {
+    size: A4;
+    margin: 22mm 18mm 20mm 18mm; /* top right bottom left — symmetric L/R */
+  }
   @media print {
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     thead { display: table-header-group; }
-    tr, .clause, .sig-card { page-break-inside: avoid; }
+    tfoot { display: table-footer-group; }
+    tr, .clause, .sig-card, .toc, table { page-break-inside: avoid; }
+    h2 { page-break-after: avoid; }
+    .page-break { page-break-before: always; }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
     font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-    color: #0f172a; line-height: 1.6; font-size: 10.5pt; background: #ffffff;
+    color: #0f172a; line-height: 1.65; font-size: 10.5pt; background: #ffffff;
   }
+  /* Running header/footer — sit INSIDE the @page margin box, fully aligned with content */
   .running-header {
-    position: fixed; top: -16mm; left: 0; right: 0; height: 14mm;
+    position: fixed; top: -14mm; left: 0; right: 0; height: 12mm;
     display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid #e2e8f0; padding: 0 2mm;
+    border-bottom: 1px solid #e2e8f0; padding: 0;
   }
   .running-header .left { display: flex; align-items: center; gap: 8px; }
   .running-header .logo-mark {
@@ -199,9 +207,9 @@ export function generateAgreementPdf(opts: {
     letter-spacing: 0.4px; text-transform: uppercase;
   }
   .running-footer {
-    position: fixed; bottom: -14mm; left: 0; right: 0; height: 12mm;
+    position: fixed; bottom: -12mm; left: 0; right: 0; height: 10mm;
     display: flex; align-items: center; justify-content: space-between;
-    border-top: 1px solid #e2e8f0; padding: 4mm 2mm 0;
+    border-top: 1px solid #e2e8f0; padding: 3mm 0 0;
     font-size: 8pt; color: #94a3b8;
   }
   .running-footer .conf { color: ${primary}; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; }
