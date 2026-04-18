@@ -102,11 +102,6 @@ const PublicAgreementView: React.FC = () => {
     generateAgreementPdf({
       agreement,
       sections,
-      brand: {
-        company_legal_name: 'Cybaem Tech Pvt. Ltd.',
-        company_address: 'Hyderabad, Telangana, India',
-        primary_color: '#4f46e5',
-      },
     });
   };
 
