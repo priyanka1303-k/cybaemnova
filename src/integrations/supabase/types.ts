@@ -12848,6 +12848,47 @@ export type Database = {
           },
         ]
       }
+      folder_shares: {
+        Row: {
+          created_at: string
+          folder_id: string
+          id: string
+          permission: Database["public"]["Enums"]["note_permission"]
+          shared_by: string
+          shared_with_role: string | null
+          shared_with_user_id: string | null
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          folder_id: string
+          id?: string
+          permission?: Database["public"]["Enums"]["note_permission"]
+          shared_by: string
+          shared_with_role?: string | null
+          shared_with_user_id?: string | null
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          folder_id?: string
+          id?: string
+          permission?: Database["public"]["Enums"]["note_permission"]
+          shared_by?: string
+          shared_with_role?: string | null
+          shared_with_user_id?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "folder_shares_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "notes_folders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       follow_up_reminders: {
         Row: {
           completed_at: string | null
@@ -19151,6 +19192,165 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      note_shares: {
+        Row: {
+          created_at: string
+          id: string
+          note_id: string
+          permission: Database["public"]["Enums"]["note_permission"]
+          shared_by: string
+          shared_with_role: string | null
+          shared_with_user_id: string | null
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          note_id: string
+          permission?: Database["public"]["Enums"]["note_permission"]
+          shared_by: string
+          shared_with_role?: string | null
+          shared_with_user_id?: string | null
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note_id?: string
+          permission?: Database["public"]["Enums"]["note_permission"]
+          shared_by?: string
+          shared_with_role?: string | null
+          shared_with_user_id?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "note_shares_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "notes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notes: {
+        Row: {
+          attachments: Json
+          content: string | null
+          created_at: string
+          created_by: string
+          entity_id: string | null
+          entity_type: string | null
+          folder_id: string | null
+          id: string
+          is_favorite: boolean
+          is_pinned: boolean
+          is_shared: boolean
+          last_edited_at: string | null
+          last_edited_by: string | null
+          tags: string[]
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          attachments?: Json
+          content?: string | null
+          created_at?: string
+          created_by: string
+          entity_id?: string | null
+          entity_type?: string | null
+          folder_id?: string | null
+          id?: string
+          is_favorite?: boolean
+          is_pinned?: boolean
+          is_shared?: boolean
+          last_edited_at?: string | null
+          last_edited_by?: string | null
+          tags?: string[]
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          attachments?: Json
+          content?: string | null
+          created_at?: string
+          created_by?: string
+          entity_id?: string | null
+          entity_type?: string | null
+          folder_id?: string | null
+          id?: string
+          is_favorite?: boolean
+          is_pinned?: boolean
+          is_shared?: boolean
+          last_edited_at?: string | null
+          last_edited_by?: string | null
+          tags?: string[]
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notes_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "notes_folders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notes_folders: {
+        Row: {
+          color: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          folder_name: string
+          icon: string | null
+          id: string
+          is_shared: boolean
+          parent_folder_id: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          folder_name: string
+          icon?: string | null
+          id?: string
+          is_shared?: boolean
+          parent_folder_id?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          folder_name?: string
+          icon?: string | null
+          id?: string
+          is_shared?: boolean
+          parent_folder_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notes_folders_parent_folder_id_fkey"
+            columns: ["parent_folder_id"]
+            isOneToOne: false
+            referencedRelation: "notes_folders"
             referencedColumns: ["id"]
           },
         ]
@@ -32950,6 +33150,10 @@ export type Database = {
           similarity_score: number
         }[]
       }
+      folder_access_level: {
+        Args: { _folder_id: string; _user_id: string }
+        Returns: Database["public"]["Enums"]["note_permission"]
+      }
       generate_agreement_number:
         | {
             Args: { p_agreement_type: string; p_tenant_id: string }
@@ -33143,6 +33347,10 @@ export type Database = {
       }
       migrate_support_tickets_to_work_items: { Args: never; Returns: undefined }
       migrate_tasks_to_work_items: { Args: never; Returns: undefined }
+      note_access_level: {
+        Args: { _note_id: string; _user_id: string }
+        Returns: Database["public"]["Enums"]["note_permission"]
+      }
       parse_ai_search_query: { Args: { p_query: string }; Returns: Json }
       process_work_item_escalation: {
         Args: { p_work_item_id: string }
@@ -33182,6 +33390,7 @@ export type Database = {
       }
       update_last_active: { Args: never; Returns: undefined }
       update_overdue_tasks: { Args: never; Returns: undefined }
+      user_role_keys: { Args: { _user_id: string }; Returns: string[] }
     }
     Enums: {
       agreement_party_role:
@@ -33427,6 +33636,7 @@ export type Database = {
         | "calling"
       maintenance_type: "preventive" | "corrective" | "emergency" | "upgrade"
       monitor_status: "healthy" | "warning" | "critical" | "offline" | "unknown"
+      note_permission: "view" | "edit" | "full"
       notification_type:
         | "deal_closed"
         | "payment_received"
@@ -34015,6 +34225,7 @@ export const Constants = {
       ],
       maintenance_type: ["preventive", "corrective", "emergency", "upgrade"],
       monitor_status: ["healthy", "warning", "critical", "offline", "unknown"],
+      note_permission: ["view", "edit", "full"],
       notification_type: [
         "deal_closed",
         "payment_received",
