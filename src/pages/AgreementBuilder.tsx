@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import {
   ChevronLeft, Download, Lock, Loader2, Save,
-  AlertTriangle, Eye, Edit3, Share2, Users
+  AlertTriangle, Eye, Edit3, Share2, Users, Server
 } from 'lucide-react';
 import { useAgreement } from '@/hooks/useAgreements';
 import { generateAgreementPdf } from '@/lib/agreements/generatePdf';
@@ -20,6 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { AGREEMENT_TYPE_LABELS } from '@/lib/agreements/seedTemplates';
 import { ShareAgreementDialog } from '@/components/agreements/ShareAgreementDialog';
 import { SignersPanel } from '@/components/agreements/SignersPanel';
+import { AssetCoveragePanel } from '@/components/agreements/AssetCoveragePanel';
 
 const STATUSES = ['draft', 'sent', 'viewed', 'signed', 'active', 'expired', 'terminated'];
 
@@ -136,6 +137,7 @@ const AgreementBuilder: React.FC = () => {
           <TabsList>
             <TabsTrigger value="builder"><Edit3 className="h-4 w-4 mr-1" /> Builder</TabsTrigger>
             <TabsTrigger value="preview"><Eye className="h-4 w-4 mr-1" /> Preview</TabsTrigger>
+            <TabsTrigger value="assets"><Server className="h-4 w-4 mr-1" /> Assets & Coverage</TabsTrigger>
             <TabsTrigger value="signers"><Users className="h-4 w-4 mr-1" /> Signers</TabsTrigger>
             <TabsTrigger value="details">Details</TabsTrigger>
           </TabsList>
