@@ -1,15 +1,15 @@
-import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FileText, Plus, Search, Trash2, Loader2 } from 'lucide-react';
+import { FileText, Plus, Search, Trash2, Loader2, LayoutDashboard } from 'lucide-react';
 import { useAgreements } from '@/hooks/useAgreements';
 import { AGREEMENT_TYPE_LABELS, AGREEMENT_CATEGORIES } from '@/lib/agreements/seedTemplates';
-import { CreateAgreementDialog } from '@/components/agreements/CreateAgreementDialog';
+import { CreateAgreementWizard } from '@/components/agreements/CreateAgreementWizard';
 import { format } from 'date-fns';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -24,10 +24,20 @@ const STATUS_COLORS: Record<string, string> = {
 
 const Agreements: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState('all');
   const [createOpen, setCreateOpen] = useState(false);
   const { agreements, isLoading, templates, templatesLoading, deleteAgreement } = useAgreements();
+
+  // Auto-open wizard when navigated with ?new=1
+  useEffect(() => {
+    if (searchParams.get('new') === '1' && !templatesLoading) {
+      setCreateOpen(true);
+      searchParams.delete('new');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, templatesLoading, setSearchParams]);
 
   const filtered = useMemo(() => {
     let list = agreements;
@@ -61,14 +71,19 @@ const Agreements: React.FC = () => {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Agreements</h1>
+            <h1 className="text-2xl font-bold tracking-tight">All Agreements</h1>
             <p className="text-sm text-muted-foreground">
               AMC, Project, NDA, Vendor, Partnership & Investor agreements with branded PDF export.
             </p>
           </div>
-          <Button onClick={() => setCreateOpen(true)} disabled={templatesLoading}>
-            <Plus className="h-4 w-4 mr-2" /> New Agreement
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => navigate('/agreements')}>
+              <LayoutDashboard className="h-4 w-4 mr-2" /> Dashboard
+            </Button>
+            <Button onClick={() => setCreateOpen(true)} disabled={templatesLoading}>
+              <Plus className="h-4 w-4 mr-2" /> New Agreement
+            </Button>
+          </div>
         </div>
 
         {/* Stats */}
@@ -164,7 +179,7 @@ const Agreements: React.FC = () => {
         </Card>
       </div>
 
-      <CreateAgreementDialog
+      <CreateAgreementWizard
         open={createOpen}
         onOpenChange={setCreateOpen}
         templates={templates}
