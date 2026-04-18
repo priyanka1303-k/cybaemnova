@@ -14,6 +14,7 @@ import {
   AlertTriangle, Eye, Edit3, Share2, Users, Server
 } from 'lucide-react';
 import { useAgreement } from '@/hooks/useAgreements';
+import { useCompanyProfile, resolveCompanyAddress } from '@/hooks/useCompanyProfile';
 import { generateAgreementPdf } from '@/lib/agreements/generatePdf';
 import { renderTemplate, bodyToHtml } from '@/lib/agreements/renderTemplate';
 import { useToast } from '@/hooks/use-toast';
@@ -29,6 +30,7 @@ const AgreementBuilder: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { agreement, sections, isLoading, updateAgreement, updateSection } = useAgreement(id);
+  const { profile: company, missingFields, isComplete } = useCompanyProfile();
 
   // Local edits buffer for sections
   const [editedBodies, setEditedBodies] = useState<Record<string, string>>({});
@@ -46,8 +48,15 @@ const AgreementBuilder: React.FC = () => {
   }
 
   const variables: Record<string, any> = {
-    company_legal_name: 'Cybaem Tech Pvt. Ltd.',
-    company_address: 'Hyderabad, Telangana, India',
+    company_legal_name: company?.legal_name || company?.company_name || 'Your Company',
+    company_name: company?.company_name || '',
+    company_address: resolveCompanyAddress(company) || '',
+    company_email: company?.primary_email || '',
+    company_phone: company?.primary_phone || '',
+    company_website: company?.website || '',
+    company_gstin: company?.gst_number || '',
+    company_cin: company?.cin_number || '',
+    company_pan: company?.pan_number || '',
     counterparty_legal_name: agreement.counterparty_legal_name || agreement.counterparty_name || '',
     counterparty_address: (agreement as any).counterparty_address || '',
     effective_date: agreement.effective_date || '',
@@ -80,9 +89,16 @@ const AgreementBuilder: React.FC = () => {
         ? { ...s, section_body: editedBodies[s.id] }
         : s
       );
+      if (!isComplete) {
+        toast({
+          title: 'Company profile incomplete',
+          description: `Add: ${missingFields.join(', ')} in Settings → Organization for a fully branded PDF.`,
+        });
+      }
       generateAgreementPdf({
         agreement,
         sections: merged,
+        company,
       });
     } catch (e: any) {
       toast({ title: 'PDF generation failed', description: e.message, variant: 'destructive' });
