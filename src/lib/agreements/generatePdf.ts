@@ -166,10 +166,10 @@ export function generateAgreementPdf(opts: {
 <title>${escape(sanitizeFilename((agreement.counterparty_name || agreement.counterparty_legal_name || 'Counterparty') + '_' + agreement.agreement_number))}</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-  /* === STRICT A4 PAGE SETUP — standard balanced margins === */
+  /* === STRICT US LEGAL PAGE SETUP — standard balanced margins === */
   @page {
-    size: A4;
-    margin: 20mm 20mm 20mm 20mm; /* equal 20mm on all sides */
+    size: Legal; /* 8.5in x 14in */
+    margin: 1in 1in 1in 1in; /* equal 1 inch on all sides */
   }
   @media print {
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
