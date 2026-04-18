@@ -56,7 +56,7 @@ const AgreementBuilder: React.FC = () => {
   const [tab, setTab] = useState<ViewTab>('document');
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
 
   // Scroll handlers
   useEffect(() => {
