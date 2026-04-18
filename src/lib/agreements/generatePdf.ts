@@ -187,19 +187,19 @@ export function generateAgreementPdf(opts: {
   }
   /* Running header/footer — sit INSIDE the @page margin box, fully aligned with content */
   .running-header {
-    position: fixed; top: -14mm; left: 0; right: 0; height: 12mm;
+    position: fixed; top: -12mm; left: 0; right: 0; height: 10mm;
     display: flex; align-items: center; justify-content: space-between;
     border-bottom: 1px solid #e2e8f0; padding: 0;
   }
   .running-header .left { display: flex; align-items: center; gap: 8px; }
   .running-header .logo-mark {
-    width: 26px; height: 26px; border-radius: 6px;
+    width: 24px; height: 24px; border-radius: 6px;
     background: linear-gradient(135deg, ${primary}, ${accent});
-    color: #fff; font-weight: 800; font-size: 12pt;
+    color: #fff; font-weight: 800; font-size: 11pt;
     display: inline-flex; align-items: center; justify-content: center;
   }
-  .running-header .brand { font-weight: 700; font-size: 9.5pt; color: #0f172a; }
-  .running-header .brand small { display: block; font-weight: 500; font-size: 7.5pt; color: #64748b; letter-spacing: 0.5px; text-transform: uppercase; }
+  .running-header .brand { font-weight: 700; font-size: 9pt; color: #0f172a; }
+  .running-header .brand small { display: block; font-weight: 500; font-size: 7pt; color: #64748b; letter-spacing: 0.5px; text-transform: uppercase; }
   .running-header .right { font-size: 8.5pt; color: #64748b; text-align: right; }
   .running-header .right .pill {
     display: inline-block; background: ${primary}14; color: ${primary};
