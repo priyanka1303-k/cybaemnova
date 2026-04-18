@@ -19196,6 +19196,105 @@ export type Database = {
           },
         ]
       }
+      note_comments: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string
+          id: string
+          mentioned_user_ids: string[]
+          note_id: string
+          parent_comment_id: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          created_by: string
+          id?: string
+          mentioned_user_ids?: string[]
+          note_id: string
+          parent_comment_id?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          mentioned_user_ids?: string[]
+          note_id?: string
+          parent_comment_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "note_comments_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "notes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "note_comments_parent_comment_id_fkey"
+            columns: ["parent_comment_id"]
+            isOneToOne: false
+            referencedRelation: "note_comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      note_mentions: {
+        Row: {
+          comment_id: string | null
+          created_at: string
+          id: string
+          is_read: boolean
+          mentioned_by: string
+          mentioned_user_id: string
+          note_id: string
+          tenant_id: string
+        }
+        Insert: {
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          mentioned_by: string
+          mentioned_user_id: string
+          note_id: string
+          tenant_id: string
+        }
+        Update: {
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          mentioned_by?: string
+          mentioned_user_id?: string
+          note_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "note_mentions_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "note_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "note_mentions_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "notes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       note_shares: {
         Row: {
           created_at: string
@@ -19230,6 +19329,47 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "note_shares_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "notes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      note_versions: {
+        Row: {
+          content: string | null
+          created_at: string
+          edited_by: string | null
+          id: string
+          note_id: string
+          tenant_id: string
+          title: string
+          version_number: number
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string
+          edited_by?: string | null
+          id?: string
+          note_id: string
+          tenant_id: string
+          title: string
+          version_number: number
+        }
+        Update: {
+          content?: string | null
+          created_at?: string
+          edited_by?: string | null
+          id?: string
+          note_id?: string
+          tenant_id?: string
+          title?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "note_versions_note_id_fkey"
             columns: ["note_id"]
             isOneToOne: false
             referencedRelation: "notes"
