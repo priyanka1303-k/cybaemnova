@@ -5,11 +5,20 @@ import "./index.css";
 import "./styles/calendar-overrides.css";
 import "./i18n";
 
+const isInIframe = (() => {
+  try { return window.self !== window.top; } catch { return true; }
+})();
+
+const isPreviewHost =
+  typeof window !== 'undefined' && (
+    window.location.hostname.includes('id-preview--') ||
+    window.location.hostname.includes('lovableproject.com') ||
+    window.location.hostname.includes('lovable.app')
+  );
+
 const clearPreviewServiceWorkerCache = async () => {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
-
-  const isLovablePreview = window.location.hostname.startsWith('id-preview--');
-  if (!isLovablePreview) return;
+  if (!isPreviewHost && !isInIframe) return;
 
   try {
     const registrations = await navigator.serviceWorker.getRegistrations();
