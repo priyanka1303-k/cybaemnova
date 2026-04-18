@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Loader2, Building2, MapPin, Receipt, Palette, Zap, BarChart3, ClipboardList } from 'lucide-react';
+import { Loader2, Building2, MapPin, Receipt, Palette, Zap, BarChart3, ClipboardList, Scale } from 'lucide-react';
 import { useOrganizationProfile, OrgProfile, OrgSettings } from '@/hooks/useOrganizationProfile';
 import { useTenant } from '@/contexts/TenantContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -8,6 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { OrgCompanyInfoSection } from './organization/OrgCompanyInfoSection';
 import { OrgContactSection } from './organization/OrgContactSection';
 import { OrgTaxSection } from './organization/OrgTaxSection';
+import { OrgLegalSignatorySection } from './organization/OrgLegalSignatorySection';
 import { OrgBrandingSection } from './organization/OrgBrandingSection';
 import { OrgFeatureTogglesSection } from './organization/OrgFeatureTogglesSection';
 import { OrgUsageSummarySection } from './organization/OrgUsageSummarySection';
@@ -92,6 +93,9 @@ const CompanyProfilePanel: React.FC = () => {
         <TabsTrigger value="tax" className="flex items-center gap-1.5 text-xs">
           <Receipt className="h-3.5 w-3.5" /> Tax & Billing
         </TabsTrigger>
+        <TabsTrigger value="legal" className="flex items-center gap-1.5 text-xs">
+          <Scale className="h-3.5 w-3.5" /> Legal & Signatory
+        </TabsTrigger>
         <TabsTrigger value="branding" className="flex items-center gap-1.5 text-xs">
           <Palette className="h-3.5 w-3.5" /> Branding
         </TabsTrigger>
@@ -139,6 +143,17 @@ const CompanyProfilePanel: React.FC = () => {
           onSaveSettings={handleSaveSettings}
           isSaving={saveProfile.isPending || saveSettings.isPending}
           isAdmin={isAdmin}
+        />
+      </TabsContent>
+
+      <TabsContent value="legal">
+        <OrgLegalSignatorySection
+          profile={profileDraft}
+          onChange={d => setProfileDraft(p => ({ ...p, ...d }))}
+          onSave={handleSaveProfile}
+          isSaving={saveProfile.isPending}
+          isAdmin={isAdmin}
+          tenantId={tenant?.id}
         />
       </TabsContent>
 
