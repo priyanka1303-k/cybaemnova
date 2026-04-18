@@ -218,6 +218,10 @@ const AgreementBuilder: React.FC = () => {
           </TabsContent>
 
           {/* SIGNERS */}
+          <TabsContent value="assets" className="mt-4">
+            <AssetCoveragePanel agreementId={agreement.id} />
+          </TabsContent>
+
           <TabsContent value="signers" className="mt-4">
             <SignersPanel agreementId={agreement.id} />
           </TabsContent>
