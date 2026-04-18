@@ -8,7 +8,7 @@ import {
   FolderOpen, Headphones, Brain, Zap, CreditCard, FolderKanban, Timer,
   ChevronDown, ChevronRight, Menu, X, Shield, Megaphone, UserPlus, Briefcase, ClipboardCheck, Contact,
   ShoppingCart, Package, Store, Workflow, Bell, PieChart, Server, Wifi, HardDrive, Activity, QrCode,
-  Layers, Cog, CalendarDays as CalendarIcon, CalendarCheck, type LucideIcon
+  Layers, Cog, CalendarDays as CalendarIcon, CalendarCheck, NotebookPen, Share2, Inbox, type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUnifiedAccess } from '@/hooks/useUnifiedAccess';
@@ -148,6 +148,16 @@ const navGroups: NavGroup[] = [
     items: [
       { path: '/my-tasks', label: 'My Tasks', icon: CheckSquare, moduleKey: 'dashboard' },
       { path: '/notifications', label: 'Notifications', icon: Bell, moduleKey: 'dashboard' },
+    ],
+  },
+  {
+    label: 'Notes',
+    icon: NotebookPen,
+    section: 'people',
+    items: [
+      { path: '/notes/mine', label: 'My Notes', icon: NotebookPen, moduleKey: 'dashboard' },
+      { path: '/notes/shared_with_me', label: 'Shared with Me', icon: Inbox, moduleKey: 'dashboard' },
+      { path: '/notes/shared_by_me', label: 'Shared by Me', icon: Share2, moduleKey: 'dashboard' },
     ],
   },
   {

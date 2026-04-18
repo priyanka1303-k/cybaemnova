@@ -136,6 +136,7 @@ const Agreements = lazy(() => import("./pages/Agreements"));
 const AgreementsDashboard = lazy(() => import("./pages/AgreementsDashboard"));
 const AgreementBuilder = lazy(() => import("./pages/AgreementBuilder"));
 const PublicAgreementView = lazy(() => import("./pages/PublicAgreementView"));
+const NotesPage = lazy(() => import("./pages/NotesPage"));
 
 // Eagerly loaded global components
 import ProtectedRoute from "./components/auth/ProtectedRoute";
@@ -270,6 +271,8 @@ const App = () => (
                     <Route path="/notifications" element={<ProtectedRoute path="/notifications"><NotificationCenter /></ProtectedRoute>} />
                     <Route path="/documents" element={<ProtectedRoute path="/documents"><Documents /></ProtectedRoute>} />
                     <Route path="/documentation" element={<ProtectedRoute path="/documentation"><Documentation /></ProtectedRoute>} />
+                    <Route path="/notes" element={<ProtectedRoute path="/notes"><NotesPage /></ProtectedRoute>} />
+                    <Route path="/notes/:tab" element={<ProtectedRoute path="/notes"><NotesPage /></ProtectedRoute>} />
                     <Route path="/support" element={<ProtectedRoute path="/support"><Support /></ProtectedRoute>} />
                     <Route path="/profile" element={<ProtectedRoute path="/profile"><MyProfile /></ProtectedRoute>} />
                     <Route path="/privacy" element={<ProtectedRoute path="/privacy"><PrivacyDashboardPage /></ProtectedRoute>} />
