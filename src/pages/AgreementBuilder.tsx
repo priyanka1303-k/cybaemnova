@@ -10,8 +10,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   ChevronLeft, Download, Lock, Loader2, Save, Eye, Edit3, Share2,
-  Users, Server, ArrowUp, PanelLeft, PanelRight, FileSignature, Stamp,
+  Users, Server, ArrowUp, PanelLeft, PanelRight, FileSignature, Stamp, ChevronDown,
+  FileText, FileType2, Code2, Settings2,
 } from 'lucide-react';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
+  DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { ExportAgreementDialog } from '@/components/agreements/ExportAgreementDialog';
+import { exportDocx, exportHtml, exportPdf, exportTxt, DEFAULT_PAGE_SETUP, type ExportFormat } from '@/lib/agreements/exportFormats';
 import { useAgreement } from '@/hooks/useAgreements';
 import { useCompanyProfile, resolveCompanyAddress } from '@/hooks/useCompanyProfile';
 import { generateAgreementPdf } from '@/lib/agreements/generatePdf';
@@ -48,6 +55,8 @@ const AgreementBuilder: React.FC = () => {
   const [editedBodies, setEditedBodies] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportDefault, setExportDefault] = useState<ExportFormat>('pdf');
   const [editMode, setEditMode] = useState(false);
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
@@ -135,16 +144,26 @@ const AgreementBuilder: React.FC = () => {
     toast({ title: 'All changes saved' });
   };
 
-  const handleDownloadPdf = () => {
+  const mergedSections = () => sections.map(s => editedBodies[s.id] !== undefined
+    ? { ...s, section_body: editedBodies[s.id] }
+    : s
+  );
+
+  const handleQuickExport = (fmt: ExportFormat) => {
     try {
-      const merged = sections.map(s => editedBodies[s.id] !== undefined
-        ? { ...s, section_body: editedBodies[s.id] }
-        : s
-      );
-      generateAgreementPdf({ agreement, sections: merged, company });
+      const sects = mergedSections();
+      if (fmt === 'pdf')  return exportPdf({ agreement, sections: sects, company, pageSetup: DEFAULT_PAGE_SETUP });
+      if (fmt === 'docx') return exportDocx({ agreement, sections: sects, company, pageSetup: DEFAULT_PAGE_SETUP });
+      if (fmt === 'html') return exportHtml({ agreement, sections: sects, company, pageSetup: DEFAULT_PAGE_SETUP });
+      if (fmt === 'txt')  return exportTxt({ agreement, sections: sects, company });
     } catch (e: any) {
-      toast({ title: 'PDF generation failed', description: e.message, variant: 'destructive' });
+      toast({ title: 'Export failed', description: e.message, variant: 'destructive' });
     }
+  };
+
+  const openExportDialog = (fmt: ExportFormat = 'pdf') => {
+    setExportDefault(fmt);
+    setExportOpen(true);
   };
 
   const scrollToSection = (sectionId: string) => {
@@ -215,9 +234,33 @@ const AgreementBuilder: React.FC = () => {
             <Button variant="outline" size="sm" onClick={() => setShareOpen(true)}>
               <Share2 className="h-4 w-4 mr-1.5" /> Share
             </Button>
-            <Button size="sm" onClick={handleDownloadPdf}>
-              <Download className="h-4 w-4 mr-1.5" /> PDF
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="sm">
+                  <Download className="h-4 w-4 mr-1.5" /> Export
+                  <ChevronDown className="h-3.5 w-3.5 ml-1 opacity-70" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="text-xs">Quick export</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => handleQuickExport('pdf')}>
+                  <Download className="h-4 w-4 mr-2" /> PDF
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleQuickExport('docx')}>
+                  <FileType2 className="h-4 w-4 mr-2" /> Word (.docx)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleQuickExport('html')}>
+                  <Code2 className="h-4 w-4 mr-2" /> HTML
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleQuickExport('txt')}>
+                  <FileText className="h-4 w-4 mr-2" /> Plain text
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => openExportDialog('pdf')}>
+                  <Settings2 className="h-4 w-4 mr-2" /> Page setup & options…
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" onClick={() => setRightOpen(v => !v)} className="shrink-0 hidden md:inline-flex">
@@ -515,6 +558,15 @@ const AgreementBuilder: React.FC = () => {
         agreementNumber={agreement.agreement_number}
         defaultEmail={agreement.counterparty_email || undefined}
         defaultName={agreement.counterparty_name || undefined}
+      />
+
+      <ExportAgreementDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        agreement={agreement}
+        sections={mergedSections()}
+        company={company}
+        defaultFormat={exportDefault}
       />
     </MainLayout>
   );

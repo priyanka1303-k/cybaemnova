@@ -67,13 +67,29 @@ export function buildAgreementVariables(
   };
 }
 
+interface PdfPageSetup {
+  size: 'A4' | 'Letter' | 'Legal';
+  orientation: 'portrait' | 'landscape';
+  margins: { top: number; right: number; bottom: number; left: number }; // mm
+}
+const PDF_PAGE_DIMS: Record<'A4' | 'Letter' | 'Legal', { w: number; h: number }> = {
+  A4:     { w: 210,   h: 297   },
+  Letter: { w: 215.9, h: 279.4 },
+  Legal:  { w: 215.9, h: 355.6 },
+};
+
 export function generateAgreementPdf(opts: {
   agreement: Agreement;
   sections: AgreementSection[];
   company?: CompanyProfile | null;
   signers?: SignerInfo[];
+  pageSetup?: PdfPageSetup;
 }) {
-  const { agreement, sections, company, signers = [] } = opts;
+  const { agreement, sections, company, signers = [], pageSetup } = opts;
+  const ps: PdfPageSetup = pageSetup || { size: 'A4', orientation: 'portrait', margins: { top: 20, right: 20, bottom: 20, left: 20 } };
+  const dim = PDF_PAGE_DIMS[ps.size];
+  const pageW = ps.orientation === 'landscape' ? dim.h : dim.w;
+  const pageH = ps.orientation === 'landscape' ? dim.w : dim.h;
 
   const primary = company?.brand_color_primary || '#4338ca';
   const accent  = company?.brand_color_secondary || '#8b5cf6';
@@ -166,10 +182,10 @@ export function generateAgreementPdf(opts: {
 <title>${escape(sanitizeFilename((agreement.counterparty_name || agreement.counterparty_legal_name || 'Counterparty') + '_' + agreement.agreement_number))}</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-  /* === STRICT US LEGAL PAGE SETUP — standard balanced margins === */
+  /* === Configurable page setup === */
   @page {
-    size: Legal; /* 8.5in x 14in */
-    margin: 1in 1in 1in 1in; /* equal 1 inch on all sides */
+    size: ${ps.size === 'Letter' ? 'Letter' : ps.size === 'Legal' ? 'Legal' : 'A4'} ${ps.orientation};
+    margin: ${ps.margins.top}mm ${ps.margins.right}mm ${ps.margins.bottom}mm ${ps.margins.left}mm;
   }
   @media print {
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -459,8 +475,8 @@ export function generateAgreementPdf(opts: {
   iframe.style.position = 'fixed';
   iframe.style.top = '-10000px';
   iframe.style.left = '-10000px';
-  iframe.style.width = '8.5in';
-  iframe.style.height = '14in';
+  iframe.style.width = `${pageW}mm`;
+  iframe.style.height = `${pageH}mm`;
   iframe.style.border = '0';
   document.body.appendChild(iframe);
 
