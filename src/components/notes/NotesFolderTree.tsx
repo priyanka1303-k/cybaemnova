@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNotesFolders, NotesFolder } from '@/hooks/useNotesFolders';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,9 +21,9 @@ const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder, open
   const { folders, createFolder, deleteFolder } = useNotesFolders();
   const [showCreate, setShowCreate] = useState(false);
 
-  // External trigger to open the create dialog
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  useState(() => {});
+  useEffect(() => {
+    if (openCreateSignal && openCreateSignal > 0) setShowCreate(true);
+  }, [openCreateSignal]);
 
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
