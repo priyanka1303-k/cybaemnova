@@ -95,6 +95,9 @@ const ClientDetailSheet: React.FC<ClientDetailSheetProps> = ({ client, open, onO
                 </div>
               </CardContent>
             </Card>
+
+            {/* Linked Agreements (read-only reference) */}
+            <LinkedAgreementsPanel link="client_id" entityId={client.id} />
           </TabsContent>
 
           <TabsContent value="chat" className="mt-4">

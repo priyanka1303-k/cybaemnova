@@ -307,6 +307,9 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
 
               {/* Multi-user assignment */}
               <AssignedUsersSection entityType="lead" entityId={lead.id} />
+
+              {/* Linked Agreements (read-only reference) */}
+              <LinkedAgreementsPanel link="lead_id" entityId={lead.id} />
             </TabsContent>
 
             <TabsContent value="tasks" className="mt-4">
