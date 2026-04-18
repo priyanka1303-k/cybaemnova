@@ -7,12 +7,12 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Folder, FolderPlus, ChevronRight, ChevronDown, Trash2, Share2, Users } from 'lucide-react';
+import { Folder, FolderPlus, ChevronRight, ChevronDown, Trash2, Share2, Users, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface Props {
-  selectedFolderId: string | null | 'unfiled';
-  onSelectFolder: (id: string | null | 'unfiled') => void;
+  selectedFolderId: string | null | 'unfiled' | 'favorites';
+  onSelectFolder: (id: string | null | 'unfiled' | 'favorites') => void;
   onShareFolder?: (folder: NotesFolder) => void;
 }
 
@@ -101,6 +101,13 @@ const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder }: Pr
       >
         <Folder className="h-4 w-4 text-muted-foreground" />
         <span>All Notes</span>
+      </div>
+      <div
+        className={cn('flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer text-sm hover:bg-muted/60', selectedFolderId === 'favorites' && 'bg-primary/10 text-primary font-medium')}
+        onClick={() => onSelectFolder('favorites')}
+      >
+        <Star className="h-4 w-4 text-yellow-500" />
+        <span>Favorites</span>
       </div>
       <div
         className={cn('flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer text-sm hover:bg-muted/60', selectedFolderId === 'unfiled' && 'bg-primary/10 text-primary font-medium')}

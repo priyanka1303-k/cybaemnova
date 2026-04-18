@@ -1,5 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, Navigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import MainLayout from '@/components/layout/MainLayout';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNotes, Note, NotesScope } from '@/hooks/useNotes';
@@ -12,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Plus, Search, FileText, NotebookPen } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 
 const SCOPE_LABEL: Record<NotesScope, string> = {
   all: 'All Notes',
@@ -24,28 +26,48 @@ const NotesPage = () => {
   const { tab } = useParams<{ tab?: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const qc = useQueryClient();
 
   const validTabs: NotesScope[] = ['mine', 'shared_with_me', 'shared_by_me'];
   const scope: NotesScope = (validTabs.includes((tab as any))) ? (tab as NotesScope) : 'mine';
 
-  const [selectedFolder, setSelectedFolder] = useState<string | null | 'unfiled'>(null);
+  const [selectedFolder, setSelectedFolder] = useState<string | null | 'unfiled' | 'favorites'>(null);
   const [search, setSearch] = useState('');
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [shareTarget, setShareTarget] = useState<{ type: 'note' | 'folder'; id: string; name: string } | null>(null);
 
-  const folderFilter = selectedFolder === 'unfiled' ? null : (selectedFolder as string | undefined);
+  // Realtime: invalidate notes list when any note changes for this user's tenant
+  useEffect(() => {
+    if (!user) return;
+    const ch = supabase
+      .channel('notes-list-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notes' }, () => {
+        qc.invalidateQueries({ queryKey: ['notes'] });
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [user, qc]);
+
+
+  const folderFilter =
+    selectedFolder === 'unfiled' ? null
+    : selectedFolder === 'favorites' ? undefined
+    : (selectedFolder as string | undefined);
+
   const { notes, isLoading, createNote } = useNotes({
     scope,
-    folderId: selectedFolder === null ? undefined : folderFilter,
+    folderId: selectedFolder === null || selectedFolder === 'favorites' ? undefined : folderFilter,
     search,
   });
 
   const sortedNotes = useMemo(() => {
-    return [...notes].sort((a, b) => {
+    let list = [...notes];
+    if (selectedFolder === 'favorites') list = list.filter(n => n.is_favorite);
+    return list.sort((a, b) => {
       if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1;
       return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
     });
-  }, [notes]);
+  }, [notes, selectedFolder]);
 
   const handleCreate = () => {
     createNote.mutate(
