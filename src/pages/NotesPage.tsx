@@ -15,13 +15,6 @@ import { Plus, Search, FileText, NotebookPen, Sparkles } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 
-const SCOPE_LABEL: Record<NotesScope, string> = {
-  all: 'All Notes',
-  mine: 'My Notes',
-  shared_with_me: 'Shared with Me',
-  shared_by_me: 'Shared by Me',
-};
-
 const TABS: { value: NotesScope; label: string }[] = [
   { value: 'mine', label: 'Mine' },
   { value: 'shared_with_me', label: 'Shared' },
