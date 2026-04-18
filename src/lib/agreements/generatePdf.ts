@@ -163,13 +163,13 @@ export function generateAgreementPdf(opts: {
 <html>
 <head>
 <meta charset="utf-8" />
-<title>${escape(agreement.agreement_number)} — ${escape(agreement.title)}</title>
+<title>${escape(sanitizeFilename((agreement.counterparty_name || agreement.counterparty_legal_name || 'Counterparty') + '_' + agreement.agreement_number))}</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-  /* === STRICT A4 PAGE SETUP — equal balanced margins === */
+  /* === STRICT A4 PAGE SETUP — standard balanced margins === */
   @page {
     size: A4;
-    margin: 22mm 18mm 20mm 18mm; /* top right bottom left — symmetric L/R */
+    margin: 20mm 20mm 20mm 20mm; /* equal 20mm on all sides */
   }
   @media print {
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -187,19 +187,19 @@ export function generateAgreementPdf(opts: {
   }
   /* Running header/footer — sit INSIDE the @page margin box, fully aligned with content */
   .running-header {
-    position: fixed; top: -14mm; left: 0; right: 0; height: 12mm;
+    position: fixed; top: -12mm; left: 0; right: 0; height: 10mm;
     display: flex; align-items: center; justify-content: space-between;
     border-bottom: 1px solid #e2e8f0; padding: 0;
   }
   .running-header .left { display: flex; align-items: center; gap: 8px; }
   .running-header .logo-mark {
-    width: 26px; height: 26px; border-radius: 6px;
+    width: 24px; height: 24px; border-radius: 6px;
     background: linear-gradient(135deg, ${primary}, ${accent});
-    color: #fff; font-weight: 800; font-size: 12pt;
+    color: #fff; font-weight: 800; font-size: 11pt;
     display: inline-flex; align-items: center; justify-content: center;
   }
-  .running-header .brand { font-weight: 700; font-size: 9.5pt; color: #0f172a; }
-  .running-header .brand small { display: block; font-weight: 500; font-size: 7.5pt; color: #64748b; letter-spacing: 0.5px; text-transform: uppercase; }
+  .running-header .brand { font-weight: 700; font-size: 9pt; color: #0f172a; }
+  .running-header .brand small { display: block; font-weight: 500; font-size: 7pt; color: #64748b; letter-spacing: 0.5px; text-transform: uppercase; }
   .running-header .right { font-size: 8.5pt; color: #64748b; text-align: right; }
   .running-header .right .pill {
     display: inline-block; background: ${primary}14; color: ${primary};
@@ -219,14 +219,14 @@ export function generateAgreementPdf(opts: {
     page-break-after: always; overflow: hidden;
   }
   .cover::before {
-    content: ""; position: absolute; inset: -22mm -18mm -20mm -18mm;
+    content: ""; position: absolute; inset: -20mm -20mm -20mm -20mm;
     background:
       radial-gradient(circle at 0% 0%, ${primary}1a, transparent 50%),
       radial-gradient(circle at 100% 100%, ${accent}1a, transparent 50%),
       linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
     z-index: -1;
   }
-  .cover .ribbon { position: absolute; top: -22mm; left: -18mm; right: -18mm; height: 8px;
+  .cover .ribbon { position: absolute; top: -20mm; left: -20mm; right: -20mm; height: 8px;
     background: linear-gradient(90deg, ${primary}, ${accent}); }
   .cover-inner { padding: 6mm 0 4mm; display: flex; flex-direction: column; height: 100%; min-height: 248mm; }
   .cover-head { display: flex; align-items: center; gap: 14px; margin-bottom: 28mm; }
@@ -491,4 +491,7 @@ function escape(s: string): string {
 }
 function initials(name: string): string {
   return (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || '?';
+}
+function sanitizeFilename(s: string): string {
+  return (s || 'Agreement').replace(/[^\w\-]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '').slice(0, 120);
 }
