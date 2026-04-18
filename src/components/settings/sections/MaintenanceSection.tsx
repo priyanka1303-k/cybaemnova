@@ -1,31 +1,82 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { RefreshCw, CheckCircle2, AlertTriangle, Clock, Server, Trash2, RotateCcw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+
+const LAST_REBUILD_KEY = 'lovable:last-rebuild-at';
 
 const MaintenanceSection: React.FC = () => {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [isRebuilding, setIsRebuilding] = useState(false);
   const [isClearingCache, setIsClearingCache] = useState(false);
+  const [dbStatus, setDbStatus] = useState<'checking' | 'healthy' | 'error'>('checking');
+  const [lastRebuild, setLastRebuild] = useState<string>('Never');
+
+  useEffect(() => {
+    const stored = localStorage.getItem(LAST_REBUILD_KEY);
+    if (stored) {
+      const diff = Date.now() - parseInt(stored, 10);
+      const mins = Math.floor(diff / 60000);
+      setLastRebuild(mins < 1 ? 'Just now' : mins < 60 ? `${mins}m ago` : `${Math.floor(mins / 60)}h ago`);
+    }
+    // Live DB ping
+    (async () => {
+      try {
+        const { error } = await supabase.from('tenants').select('id').limit(1);
+        setDbStatus(error ? 'error' : 'healthy');
+      } catch {
+        setDbStatus('error');
+      }
+    })();
+  }, []);
 
   const handleRebuild = async () => {
     setIsRebuilding(true);
-    // Simulate rebuild
-    setTimeout(() => {
+    try {
+      // Invalidate and refetch ALL queries — pulls fresh data from backend
+      await queryClient.invalidateQueries();
+      await queryClient.refetchQueries({ type: 'active' });
+      const now = Date.now().toString();
+      localStorage.setItem(LAST_REBUILD_KEY, now);
+      setLastRebuild('Just now');
+      toast({ title: 'Data refreshed', description: 'Latest data has been pulled from the backend.' });
+    } catch (e: any) {
+      toast({ title: 'Refresh failed', description: e.message ?? 'Unknown error', variant: 'destructive' });
+    } finally {
       setIsRebuilding(false);
-      toast({ title: 'Rebuild complete', description: 'Latest changes have been pulled and rebuilt successfully.' });
-    }, 3000);
+    }
   };
 
   const handleClearCache = async () => {
     setIsClearingCache(true);
-    setTimeout(() => {
+    try {
+      // Clear React Query cache
+      queryClient.clear();
+      // Clear non-auth localStorage keys
+      Object.keys(localStorage).forEach((key) => {
+        if (!key.startsWith('sb-') && !key.includes('auth') && key !== LAST_REBUILD_KEY) {
+          localStorage.removeItem(key);
+        }
+      });
+      // Clear sessionStorage
+      sessionStorage.clear();
+      // Clear browser caches (Service Worker / PWA)
+      if ('caches' in window) {
+        const names = await caches.keys();
+        await Promise.all(names.map((n) => caches.delete(n)));
+      }
+      toast({ title: 'Cache cleared', description: 'All cached data has been purged. Reloading…' });
+      setTimeout(() => window.location.reload(), 800);
+    } catch (e: any) {
+      toast({ title: 'Clear failed', description: e.message ?? 'Unknown error', variant: 'destructive' });
       setIsClearingCache(false);
-      toast({ title: 'Cache cleared', description: 'All cached data has been purged.' });
-    }, 1500);
+    }
   };
 
   return (
