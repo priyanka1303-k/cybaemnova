@@ -48,12 +48,38 @@ const NotesPage = () => {
   const [openCreateFolderSignal, setOpenCreateFolderSignal] = useState(0);
   const hoverTimer = useRef<number | null>(null);
 
+  const [listCollapsed, setListCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem(LIST_STATE_KEY) === '1';
+  });
+  const [listHoverExpanded, setListHoverExpanded] = useState(false);
+  const listHoverTimer = useRef<number | null>(null);
+
   const toggleSidebar = () => {
     setCollapsed(prev => {
       const next = !prev;
       localStorage.setItem(SIDEBAR_STATE_KEY, next ? '1' : '0');
       return next;
     });
+  };
+
+  const toggleList = () => {
+    setListCollapsed(prev => {
+      const next = !prev;
+      localStorage.setItem(LIST_STATE_KEY, next ? '1' : '0');
+      return next;
+    });
+  };
+
+  const showExpandedList = !listCollapsed || listHoverExpanded;
+  const handleListHoverEnter = () => {
+    if (!listCollapsed) return;
+    if (listHoverTimer.current) window.clearTimeout(listHoverTimer.current);
+    listHoverTimer.current = window.setTimeout(() => setListHoverExpanded(true), 120);
+  };
+  const handleListHoverLeave = () => {
+    if (listHoverTimer.current) window.clearTimeout(listHoverTimer.current);
+    setListHoverExpanded(false);
   };
 
   const showExpandedSidebar = !collapsed || hoverExpanded;
