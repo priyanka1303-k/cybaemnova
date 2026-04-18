@@ -97,26 +97,37 @@ const MaintenanceSection: React.FC = () => {
         <CardContent>
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="flex items-center gap-3 p-3 rounded-lg border bg-muted/30">
-              <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+              <CheckCircle2 className="h-5 w-5 text-success shrink-0" />
               <div>
                 <p className="text-sm font-medium">Application</p>
                 <p className="text-xs text-muted-foreground">Running</p>
               </div>
-              <Badge variant="outline" className="ml-auto text-green-600 border-green-300 text-[10px]">Healthy</Badge>
+              <Badge variant="outline" className="ml-auto text-success border-success/40 text-[10px]">Healthy</Badge>
             </div>
             <div className="flex items-center gap-3 p-3 rounded-lg border bg-muted/30">
-              <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+              {dbStatus === 'error' ? (
+                <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
+              ) : (
+                <CheckCircle2 className={`h-5 w-5 shrink-0 ${dbStatus === 'checking' ? 'text-muted-foreground animate-pulse' : 'text-success'}`} />
+              )}
               <div>
                 <p className="text-sm font-medium">Database</p>
-                <p className="text-xs text-muted-foreground">Connected</p>
+                <p className="text-xs text-muted-foreground">
+                  {dbStatus === 'checking' ? 'Checking…' : dbStatus === 'error' ? 'Disconnected' : 'Connected'}
+                </p>
               </div>
-              <Badge variant="outline" className="ml-auto text-green-600 border-green-300 text-[10px]">Healthy</Badge>
+              <Badge
+                variant="outline"
+                className={`ml-auto text-[10px] ${dbStatus === 'error' ? 'text-destructive border-destructive/40' : 'text-success border-success/40'}`}
+              >
+                {dbStatus === 'error' ? 'Error' : 'Healthy'}
+              </Badge>
             </div>
             <div className="flex items-center gap-3 p-3 rounded-lg border bg-muted/30">
               <Clock className="h-5 w-5 text-muted-foreground shrink-0" />
               <div>
-                <p className="text-sm font-medium">Last Rebuild</p>
-                <p className="text-xs text-muted-foreground">Just now</p>
+                <p className="text-sm font-medium">Last Refresh</p>
+                <p className="text-xs text-muted-foreground">{lastRebuild}</p>
               </div>
             </div>
           </div>
