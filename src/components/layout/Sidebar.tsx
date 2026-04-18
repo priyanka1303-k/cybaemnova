@@ -56,7 +56,6 @@ const navGroups: NavGroup[] = [
       { path: '/sales/quotation-workflow', label: 'Quotation Workflow', icon: FileText, moduleKey: 'leads' },
       { path: '/sales/forecasting', label: 'Sales Forecasting', icon: TrendingUp, moduleKey: 'targets' },
       { path: '/sales/proposal-builder', label: 'Proposal Builder', icon: FileText, moduleKey: 'leads' },
-      { path: '/agreements', label: 'Agreements', icon: FileText, moduleKey: 'leads' },
       { path: '/sales/drip-sequences', label: 'Drip Sequences', icon: MessageSquare, moduleKey: 'leads' },
       { path: '/sales/email-performance', label: 'Email Performance', icon: BarChart3, moduleKey: 'leads' },
       { path: '/documentation', label: 'Documentation', icon: FolderOpen, moduleKey: 'leads' },
@@ -169,6 +168,15 @@ const navGroups: NavGroup[] = [
       { path: '/ai-prospects', label: 'AI Prospects', icon: TrendingUp, moduleKey: 'ai_insights' },
       { path: '/reports', label: 'Reports & Analytics', icon: BarChart3, moduleKey: 'reports' },
       { path: '/investor', label: 'Investor View', icon: BarChart3, moduleKey: 'board_dashboard' },
+    ],
+  },
+  {
+    label: 'Legal & Compliance',
+    icon: Shield,
+    section: 'admin',
+    items: [
+      { path: '/agreements', label: 'Dashboard', icon: BarChart3, moduleKey: 'agreements' },
+      { path: '/agreements/list', label: 'All Agreements', icon: FileText, moduleKey: 'agreements' },
     ],
   },
   {
@@ -326,6 +334,8 @@ const Sidebar: React.FC = () => {
     if (item.moduleKey === 'purchase') return isPurchaseRole;
     if (item.moduleKey === 'marketing') return isMarketingRole;
     if (item.moduleKey === 'it_assets') return isITRole;
+    // Agreements module: strict — Admin / Founder / Tenant Admin / Legal only
+    if (item.moduleKey === 'agreements') return hasAnyRole('admin', 'tenant_admin', 'founder', 'super_admin', 'legal');
 
     // Intelligence module restrictions
     if (item.moduleKey === 'reports') return false;

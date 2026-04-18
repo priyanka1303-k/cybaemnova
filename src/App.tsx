@@ -133,6 +133,7 @@ const Meetings = lazy(() => import("./pages/Meetings"));
 const LeadFunnel = lazy(() => import("./pages/LeadFunnel"));
 const EmailPerformanceDashboard = lazy(() => import("./pages/EmailPerformanceDashboard"));
 const Agreements = lazy(() => import("./pages/Agreements"));
+const AgreementsDashboard = lazy(() => import("./pages/AgreementsDashboard"));
 const AgreementBuilder = lazy(() => import("./pages/AgreementBuilder"));
 const PublicAgreementView = lazy(() => import("./pages/PublicAgreementView"));
 
@@ -280,8 +281,9 @@ const App = () => (
                     <Route path="/sales/email-performance" element={<ProtectedRoute path="/sales/email-performance"><EmailPerformanceDashboard /></ProtectedRoute>} />
                     <Route path="/billing/recurring" element={<ProtectedRoute path="/billing/recurring"><RecurringBilling /></ProtectedRoute>} />
                     <Route path="/sales/proposal-builder" element={<ProtectedRoute path="/sales/proposal-builder"><ProposalBuilder /></ProtectedRoute>} />
-                    <Route path="/agreements" element={<ProtectedRoute path="/agreements"><Agreements /></ProtectedRoute>} />
-                    <Route path="/agreements/:id" element={<ProtectedRoute path="/agreements"><AgreementBuilder /></ProtectedRoute>} />
+                    <Route path="/agreements" element={<ProtectedRoute path="/agreements" requiredRoles={['admin', 'super_admin', 'tenant_admin', 'founder', 'legal']}><AgreementsDashboard /></ProtectedRoute>} />
+                    <Route path="/agreements/list" element={<ProtectedRoute path="/agreements" requiredRoles={['admin', 'super_admin', 'tenant_admin', 'founder', 'legal']}><Agreements /></ProtectedRoute>} />
+                    <Route path="/agreements/:id" element={<ProtectedRoute path="/agreements" requiredRoles={['admin', 'super_admin', 'tenant_admin', 'founder', 'legal']}><AgreementBuilder /></ProtectedRoute>} />
                     <Route path="/reports" element={<ProtectedRoute path="/reports"><Reports /></ProtectedRoute>} />
                     <Route path="/reports/utilization" element={<ProtectedRoute path="/reports/utilization"><UtilizationPage /></ProtectedRoute>} />
                     <Route path="/access-governance" element={<ProtectedRoute path="/access-governance"><AccessGovernance /></ProtectedRoute>} />
