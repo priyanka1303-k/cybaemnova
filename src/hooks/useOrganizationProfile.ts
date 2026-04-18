@@ -22,6 +22,14 @@ export interface OrgProfile {
   postal_code: string | null;
   tax_id: string | null;
   gst_number: string | null;
+  cin_number: string | null;
+  pan_number: string | null;
+  registered_address: string | null;
+  corporate_address: string | null;
+  authorized_signatory_name: string | null;
+  authorized_signatory_designation: string | null;
+  signature_image_url: string | null;
+  company_stamp_url: string | null;
   logo_url: string | null;
   brand_color_primary: string | null;
   brand_color_secondary: string | null;
