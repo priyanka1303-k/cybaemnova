@@ -459,8 +459,8 @@ export function generateAgreementPdf(opts: {
   iframe.style.position = 'fixed';
   iframe.style.top = '-10000px';
   iframe.style.left = '-10000px';
-  iframe.style.width = '210mm';
-  iframe.style.height = '297mm';
+  iframe.style.width = '8.5in';
+  iframe.style.height = '14in';
   iframe.style.border = '0';
   document.body.appendChild(iframe);
 
