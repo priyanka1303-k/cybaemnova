@@ -55,6 +55,8 @@ const AgreementBuilder: React.FC = () => {
   const [editedBodies, setEditedBodies] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportDefault, setExportDefault] = useState<ExportFormat>('pdf');
   const [editMode, setEditMode] = useState(false);
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
