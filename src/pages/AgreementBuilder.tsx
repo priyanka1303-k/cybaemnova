@@ -10,8 +10,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   ChevronLeft, Download, Lock, Loader2, Save, Eye, Edit3, Share2,
-  Users, Server, ArrowUp, PanelLeft, PanelRight, FileSignature, Stamp,
+  Users, Server, ArrowUp, PanelLeft, PanelRight, FileSignature, Stamp, ChevronDown,
+  FileText, FileType2, Code2, Settings2,
 } from 'lucide-react';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
+  DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { ExportAgreementDialog } from '@/components/agreements/ExportAgreementDialog';
+import { exportDocx, exportHtml, exportPdf, exportTxt, DEFAULT_PAGE_SETUP, type ExportFormat } from '@/lib/agreements/exportFormats';
 import { useAgreement } from '@/hooks/useAgreements';
 import { useCompanyProfile, resolveCompanyAddress } from '@/hooks/useCompanyProfile';
 import { generateAgreementPdf } from '@/lib/agreements/generatePdf';
