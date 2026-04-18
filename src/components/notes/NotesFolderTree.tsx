@@ -30,6 +30,16 @@ const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder, open
   const [parent, setParent] = useState<string>('root');
   const [shared, setShared] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [foldersSectionOpen, setFoldersSectionOpen] = useState<boolean>(() => {
+    return localStorage.getItem('notes:folders-section-open') !== '0';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('notes:folders-section-open', foldersSectionOpen ? '1' : '0');
+  }, [foldersSectionOpen]);
+
+  const expandAll = () => setExpanded(new Set(folders.map(f => f.id)));
+  const collapseAll = () => setExpanded(new Set());
 
   const rootFolders = folders.filter(f => !f.parent_folder_id);
   const sharedFolders = folders.filter(f => f.is_shared);
@@ -182,31 +192,60 @@ const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder, open
 
       {/* Folders */}
       <div>
-        <div className="flex items-center justify-between px-2 mb-1.5">
-          <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Folders</h3>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-5 w-5 hover:bg-muted"
-            onClick={() => setShowCreate(true)}
-            title="New folder"
+        <div className="flex items-center justify-between px-2 mb-1.5 group">
+          <button
+            onClick={() => setFoldersSectionOpen(o => !o)}
+            className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider hover:text-foreground transition-colors"
+            title={foldersSectionOpen ? 'Collapse folders' : 'Expand folders'}
           >
-            <FolderPlus className="h-3.5 w-3.5" />
-          </Button>
-        </div>
-        <div className="space-y-0.5">
-          {rootFolders.length === 0 ? (
-            <button
+            {foldersSectionOpen
+              ? <ChevronDown className="h-3 w-3" />
+              : <ChevronRight className="h-3 w-3" />}
+            Folders
+            {rootFolders.length > 0 && (
+              <span className="ml-1 text-muted-foreground/70 normal-case font-normal">({rootFolders.length})</span>
+            )}
+          </button>
+          <div className="flex items-center gap-0.5">
+            {foldersSectionOpen && rootFolders.length > 0 && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-5 w-5 hover:bg-muted opacity-0 group-hover:opacity-100 transition-opacity"
+                onClick={() => (expanded.size > 0 ? collapseAll() : expandAll())}
+                title={expanded.size > 0 ? 'Collapse all' : 'Expand all'}
+              >
+                {expanded.size > 0
+                  ? <ChevronDown className="h-3 w-3" />
+                  : <ChevronRight className="h-3 w-3" />}
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-5 w-5 hover:bg-muted"
               onClick={() => setShowCreate(true)}
-              className="w-full px-2.5 py-2 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-md text-left transition-colors flex items-center gap-2"
+              title="New folder"
             >
               <FolderPlus className="h-3.5 w-3.5" />
-              Create your first folder
-            </button>
-          ) : (
-            rootFolders.map(f => renderFolder(f))
-          )}
+            </Button>
+          </div>
         </div>
+        {foldersSectionOpen && (
+          <div className="space-y-0.5 animate-in fade-in slide-in-from-top-1 duration-200">
+            {rootFolders.length === 0 ? (
+              <button
+                onClick={() => setShowCreate(true)}
+                className="w-full px-2.5 py-2 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-md text-left transition-colors flex items-center gap-2"
+              >
+                <FolderPlus className="h-3.5 w-3.5" />
+                Create your first folder
+              </button>
+            ) : (
+              rootFolders.map(f => renderFolder(f))
+            )}
+          </div>
+        )}
       </div>
 
       <Dialog open={showCreate} onOpenChange={setShowCreate}>
