@@ -559,6 +559,15 @@ const AgreementBuilder: React.FC = () => {
         defaultEmail={agreement.counterparty_email || undefined}
         defaultName={agreement.counterparty_name || undefined}
       />
+
+      <ExportAgreementDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        agreement={agreement}
+        sections={mergedSections()}
+        company={company}
+        defaultFormat={exportDefault}
+      />
     </MainLayout>
   );
 };
