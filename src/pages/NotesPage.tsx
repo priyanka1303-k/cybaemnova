@@ -13,9 +13,11 @@ import ShareDialog from '@/components/notes/ShareNoteDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Plus, Search, FileText, NotebookPen, Sparkles, PanelLeftClose, PanelLeft } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
+import * as VisuallyHidden from '@radix-ui/react-visually-hidden';
 
 const SIDEBAR_STATE_KEY = 'notes:sidebar-collapsed';
 
