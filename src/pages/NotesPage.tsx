@@ -26,6 +26,7 @@ const NotesPage = () => {
   const { tab } = useParams<{ tab?: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const qc = useQueryClient();
 
   const validTabs: NotesScope[] = ['mine', 'shared_with_me', 'shared_by_me'];
   const scope: NotesScope = (validTabs.includes((tab as any))) ? (tab as NotesScope) : 'mine';
@@ -34,6 +35,19 @@ const NotesPage = () => {
   const [search, setSearch] = useState('');
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [shareTarget, setShareTarget] = useState<{ type: 'note' | 'folder'; id: string; name: string } | null>(null);
+
+  // Realtime: invalidate notes list when any note changes for this user's tenant
+  useEffect(() => {
+    if (!user) return;
+    const ch = supabase
+      .channel('notes-list-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notes' }, () => {
+        qc.invalidateQueries({ queryKey: ['notes'] });
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [user, qc]);
+
 
   const folderFilter =
     selectedFolder === 'unfiled' ? null
