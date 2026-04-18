@@ -29,62 +29,27 @@ const PublicAgreementView: React.FC = () => {
     if (!token) return;
     (async () => {
       try {
-        // 1. Validate share link
-        const { data: linkRow, error: linkErr } = await (supabase as any)
-          .from('agreement_share_links')
-          .select('*')
-          .eq('share_token', token)
-          .eq('is_active', true)
-          .maybeSingle();
-
-        if (linkErr || !linkRow) {
-          setError('This share link is invalid or has been revoked.');
-          setLoading(false);
-          return;
-        }
-        if (linkRow.expires_at && new Date(linkRow.expires_at) < new Date()) {
-          setError('This share link has expired.');
-          setLoading(false);
-          return;
-        }
-        setLink(linkRow);
-
-        // 2. Bump view count
-        await (supabase as any)
-          .from('agreement_share_links')
-          .update({
-            view_count: (linkRow.view_count || 0) + 1,
-            last_viewed_at: new Date().toISOString(),
-          })
-          .eq('id', linkRow.id);
-
-        // Log activity
-        await (supabase as any).from('agreement_activity').insert({
-          tenant_id: linkRow.tenant_id,
-          agreement_id: linkRow.agreement_id,
-          activity_type: 'viewed',
-          actor_name: linkRow.recipient_name || 'External viewer',
-          description: 'Public link viewed',
+        const { data, error: rpcErr } = await (supabase as any).rpc('get_agreement_by_share_token', {
+          p_token: token,
         });
+        if (rpcErr) throw rpcErr;
+        if (!data || data.error) {
+          const code = data?.error;
+          setError(
+            code === 'expired'
+              ? 'This share link has expired.'
+              : 'This share link is invalid or has been revoked.'
+          );
+          setLoading(false);
+          return;
+        }
+        setLink(data.link);
+        setAgreement(data.agreement);
+        setSections(data.sections || []);
+        setParties(data.parties || []);
 
-        // Mark agreement as viewed if currently sent
-        await (supabase as any)
-          .from('agreements')
-          .update({ status: 'viewed' })
-          .eq('id', linkRow.agreement_id)
-          .in('status', ['sent']);
-
-        // 3. Fetch agreement, sections, parties
-        const [agRes, secRes, prtRes] = await Promise.all([
-          (supabase as any).from('agreements').select('*').eq('id', linkRow.agreement_id).single(),
-          (supabase as any).from('agreement_sections').select('*').eq('agreement_id', linkRow.agreement_id).order('display_order'),
-          (supabase as any).from('agreement_parties').select('*').eq('agreement_id', linkRow.agreement_id).order('signing_order'),
-        ]);
-
-        if (agRes.error) throw agRes.error;
-        setAgreement(agRes.data);
-        setSections(secRes.data || []);
-        setParties(prtRes.data || []);
+        // Fire-and-forget view tracking
+        (supabase as any).rpc('track_agreement_share_view', { p_token: token });
       } catch (e: any) {
         setError(e.message || 'Failed to load agreement');
       } finally {
@@ -106,40 +71,24 @@ const PublicAgreementView: React.FC = () => {
   } : {};
 
   const handleSign = async () => {
-    if (!signaturePartyId || !signatureName.trim() || !link) return;
+    if (!signaturePartyId || !signatureName.trim() || !token) return;
     setSigning(true);
     try {
-      await (supabase as any)
-        .from('agreement_parties')
-        .update({
-          signed: true,
-          signed_at: new Date().toISOString(),
-          signature_data: signatureName.trim(),
-          signature_method: 'typed_public_link',
-        })
-        .eq('id', signaturePartyId);
-
-      await (supabase as any).from('agreement_activity').insert({
-        tenant_id: link.tenant_id,
-        agreement_id: link.agreement_id,
-        activity_type: 'signed',
-        actor_name: signatureName.trim(),
-        description: 'Signed via public link',
+      const { data, error: rpcErr } = await (supabase as any).rpc('sign_agreement_via_token', {
+        p_token: token,
+        p_party_id: signaturePartyId,
+        p_signature_name: signatureName.trim(),
       });
-
-      // Check if all signed
-      const { data: allParties } = await (supabase as any)
-        .from('agreement_parties')
-        .select('signed')
-        .eq('agreement_id', link.agreement_id);
-      if (allParties && allParties.length > 0 && allParties.every((p: any) => p.signed)) {
-        await (supabase as any)
-          .from('agreements')
-          .update({ status: 'signed', signed_date: new Date().toISOString().slice(0, 10) })
-          .eq('id', link.agreement_id);
-      }
+      if (rpcErr) throw rpcErr;
+      if (data?.error) throw new Error(data.error);
 
       setSigned(true);
+      // Refresh parties so UI reflects signed state
+      setParties(prev => prev.map(p =>
+        p.id === signaturePartyId
+          ? { ...p, signed: true, signed_at: new Date().toISOString(), signature_data: signatureName.trim() }
+          : p
+      ));
       toast({ title: 'Signature submitted', description: 'Thank you. The sender has been notified.' });
     } catch (e: any) {
       toast({ title: 'Signing failed', description: e.message, variant: 'destructive' });
