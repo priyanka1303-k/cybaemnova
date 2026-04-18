@@ -219,14 +219,14 @@ export function generateAgreementPdf(opts: {
     page-break-after: always; overflow: hidden;
   }
   .cover::before {
-    content: ""; position: absolute; inset: -22mm -18mm -20mm -18mm;
+    content: ""; position: absolute; inset: -20mm -20mm -20mm -20mm;
     background:
       radial-gradient(circle at 0% 0%, ${primary}1a, transparent 50%),
       radial-gradient(circle at 100% 100%, ${accent}1a, transparent 50%),
       linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
     z-index: -1;
   }
-  .cover .ribbon { position: absolute; top: -22mm; left: -18mm; right: -18mm; height: 8px;
+  .cover .ribbon { position: absolute; top: -20mm; left: -20mm; right: -20mm; height: 8px;
     background: linear-gradient(90deg, ${primary}, ${accent}); }
   .cover-inner { padding: 6mm 0 4mm; display: flex; flex-direction: column; height: 100%; min-height: 248mm; }
   .cover-head { display: flex; align-items: center; gap: 14px; margin-bottom: 28mm; }
