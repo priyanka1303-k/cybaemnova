@@ -83,11 +83,6 @@ const AgreementBuilder: React.FC = () => {
       generateAgreementPdf({
         agreement,
         sections: merged,
-        brand: {
-          company_legal_name: 'Cybaem Tech Pvt. Ltd.',
-          company_address: 'Hyderabad, Telangana, India',
-          primary_color: '#4f46e5',
-        },
       });
     } catch (e: any) {
       toast({ title: 'PDF generation failed', description: e.message, variant: 'destructive' });
