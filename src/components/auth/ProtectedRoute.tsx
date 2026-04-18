@@ -151,7 +151,15 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, path, require
 
   // Check module access via access control system
   const moduleKey = routeModuleMap[path];
-  if (moduleKey && !accessLoading && accessRoles.length > 0 && moduleAccess.length > 0) {
+
+  // While access control data is still loading, don't redirect — wait.
+  // Otherwise a page refresh on a protected route briefly sees empty access
+  // data and incorrectly bounces the user to /dashboard.
+  if (moduleKey && (accessLoading || accessRoles.length === 0 || moduleAccess.length === 0)) {
+    return null;
+  }
+
+  if (moduleKey) {
     if (hasPlanModuleAccess(moduleKey) || hasModuleAccess(moduleKey)) {
       return <>{children}</>;
     }
