@@ -171,7 +171,7 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-4xl max-h-[92vh] overflow-hidden flex flex-col p-0">
+      <DialogContent className="max-w-4xl sm:max-h-[92vh] h-full sm:h-auto !overflow-hidden flex flex-col p-0">
         <DialogHeader className="px-6 pt-6 pb-2 shrink-0">
           <DialogTitle>Create New Agreement</DialogTitle>
         </DialogHeader>
