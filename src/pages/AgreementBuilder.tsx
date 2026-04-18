@@ -144,16 +144,26 @@ const AgreementBuilder: React.FC = () => {
     toast({ title: 'All changes saved' });
   };
 
-  const handleDownloadPdf = () => {
+  const mergedSections = () => sections.map(s => editedBodies[s.id] !== undefined
+    ? { ...s, section_body: editedBodies[s.id] }
+    : s
+  );
+
+  const handleQuickExport = (fmt: ExportFormat) => {
     try {
-      const merged = sections.map(s => editedBodies[s.id] !== undefined
-        ? { ...s, section_body: editedBodies[s.id] }
-        : s
-      );
-      generateAgreementPdf({ agreement, sections: merged, company });
+      const sects = mergedSections();
+      if (fmt === 'pdf')  return exportPdf({ agreement, sections: sects, company, pageSetup: DEFAULT_PAGE_SETUP });
+      if (fmt === 'docx') return exportDocx({ agreement, sections: sects, company, pageSetup: DEFAULT_PAGE_SETUP });
+      if (fmt === 'html') return exportHtml({ agreement, sections: sects, company, pageSetup: DEFAULT_PAGE_SETUP });
+      if (fmt === 'txt')  return exportTxt({ agreement, sections: sects, company });
     } catch (e: any) {
-      toast({ title: 'PDF generation failed', description: e.message, variant: 'destructive' });
+      toast({ title: 'Export failed', description: e.message, variant: 'destructive' });
     }
+  };
+
+  const openExportDialog = (fmt: ExportFormat = 'pdf') => {
+    setExportDefault(fmt);
+    setExportOpen(true);
   };
 
   const scrollToSection = (sectionId: string) => {
