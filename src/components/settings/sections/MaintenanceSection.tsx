@@ -144,10 +144,10 @@ const MaintenanceSection: React.FC = () => {
           <p className="text-xs text-muted-foreground">Pull latest changes and trigger a fresh rebuild of the application</p>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Alert className="border-blue-200 bg-blue-50/50 dark:border-blue-900 dark:bg-blue-950/30">
-            <AlertTriangle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-            <AlertDescription className="text-xs text-blue-700 dark:text-blue-300">
-              This will pull the latest code, run migrations if any, and rebuild the app. Active users may experience a brief interruption.
+          <Alert className="border-primary/20 bg-primary/5">
+            <AlertTriangle className="h-4 w-4 text-primary" />
+            <AlertDescription className="text-xs text-foreground/80">
+              This invalidates all cached queries and refetches fresh data from the backend. Brief loading states may appear across the app.
             </AlertDescription>
           </Alert>
           <Button
