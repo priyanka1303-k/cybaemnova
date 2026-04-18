@@ -29147,11 +29147,16 @@ export type Database = {
         Row: {
           address_line1: string | null
           address_line2: string | null
+          authorized_signatory_designation: string | null
+          authorized_signatory_name: string | null
           brand_color_primary: string | null
           brand_color_secondary: string | null
+          cin_number: string | null
           city: string | null
           company_name: string
           company_size: string | null
+          company_stamp_url: string | null
+          corporate_address: string | null
           country: string | null
           created_at: string
           created_by: string | null
@@ -29162,9 +29167,12 @@ export type Database = {
           industry: string | null
           legal_name: string | null
           logo_url: string | null
+          pan_number: string | null
           postal_code: string | null
           primary_email: string | null
           primary_phone: string | null
+          registered_address: string | null
+          signature_image_url: string | null
           state: string | null
           sub_industry: string | null
           tax_id: string | null
@@ -29177,11 +29185,16 @@ export type Database = {
         Insert: {
           address_line1?: string | null
           address_line2?: string | null
+          authorized_signatory_designation?: string | null
+          authorized_signatory_name?: string | null
           brand_color_primary?: string | null
           brand_color_secondary?: string | null
+          cin_number?: string | null
           city?: string | null
           company_name: string
           company_size?: string | null
+          company_stamp_url?: string | null
+          corporate_address?: string | null
           country?: string | null
           created_at?: string
           created_by?: string | null
@@ -29192,9 +29205,12 @@ export type Database = {
           industry?: string | null
           legal_name?: string | null
           logo_url?: string | null
+          pan_number?: string | null
           postal_code?: string | null
           primary_email?: string | null
           primary_phone?: string | null
+          registered_address?: string | null
+          signature_image_url?: string | null
           state?: string | null
           sub_industry?: string | null
           tax_id?: string | null
@@ -29207,11 +29223,16 @@ export type Database = {
         Update: {
           address_line1?: string | null
           address_line2?: string | null
+          authorized_signatory_designation?: string | null
+          authorized_signatory_name?: string | null
           brand_color_primary?: string | null
           brand_color_secondary?: string | null
+          cin_number?: string | null
           city?: string | null
           company_name?: string
           company_size?: string | null
+          company_stamp_url?: string | null
+          corporate_address?: string | null
           country?: string | null
           created_at?: string
           created_by?: string | null
@@ -29222,9 +29243,12 @@ export type Database = {
           industry?: string | null
           legal_name?: string | null
           logo_url?: string | null
+          pan_number?: string | null
           postal_code?: string | null
           primary_email?: string | null
           primary_phone?: string | null
+          registered_address?: string | null
+          signature_image_url?: string | null
           state?: string | null
           sub_industry?: string | null
           tax_id?: string | null
