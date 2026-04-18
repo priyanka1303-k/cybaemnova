@@ -18,6 +18,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 
 const SIDEBAR_STATE_KEY = 'notes:sidebar-collapsed';
+const LIST_STATE_KEY = 'notes:list-collapsed';
 
 const TABS: { value: NotesScope; label: string }[] = [
   { value: 'mine', label: 'Mine' },
