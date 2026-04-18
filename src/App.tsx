@@ -134,6 +134,7 @@ const LeadFunnel = lazy(() => import("./pages/LeadFunnel"));
 const EmailPerformanceDashboard = lazy(() => import("./pages/EmailPerformanceDashboard"));
 const Agreements = lazy(() => import("./pages/Agreements"));
 const AgreementBuilder = lazy(() => import("./pages/AgreementBuilder"));
+const PublicAgreementView = lazy(() => import("./pages/PublicAgreementView"));
 
 // Eagerly loaded global components
 import ProtectedRoute from "./components/auth/ProtectedRoute";
@@ -342,6 +343,9 @@ const App = () => (
                     <Route path="/client/dashboard" element={<ClientDashboard />} />
                     <Route path="/client/submit-details" element={<ClientSubmitDetails />} />
                     <Route path="/client/accept/:token" element={<ClientAcceptQuotation />} />
+
+                    {/* Public agreement viewer (token-based, no auth) */}
+                    <Route path="/agreement/view/:token" element={<PublicAgreementView />} />
 
                     <Route path="*" element={<NotFound />} />
                   </Routes>

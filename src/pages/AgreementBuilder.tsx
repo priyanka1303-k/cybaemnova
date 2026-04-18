@@ -11,13 +11,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import {
   ChevronLeft, Download, Lock, Loader2, Save,
-  AlertTriangle, Eye, Edit3
+  AlertTriangle, Eye, Edit3, Share2, Users
 } from 'lucide-react';
 import { useAgreement } from '@/hooks/useAgreements';
 import { generateAgreementPdf } from '@/lib/agreements/generatePdf';
 import { renderTemplate, bodyToHtml } from '@/lib/agreements/renderTemplate';
 import { useToast } from '@/hooks/use-toast';
 import { AGREEMENT_TYPE_LABELS } from '@/lib/agreements/seedTemplates';
+import { ShareAgreementDialog } from '@/components/agreements/ShareAgreementDialog';
+import { SignersPanel } from '@/components/agreements/SignersPanel';
 
 const STATUSES = ['draft', 'sent', 'viewed', 'signed', 'active', 'expired', 'terminated'];
 
@@ -30,6 +32,7 @@ const AgreementBuilder: React.FC = () => {
   // Local edits buffer for sections
   const [editedBodies, setEditedBodies] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
   if (isLoading || !agreement) {
     return (
@@ -120,6 +123,9 @@ const AgreementBuilder: React.FC = () => {
                 {STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
               </SelectContent>
             </Select>
+            <Button variant="outline" onClick={() => setShareOpen(true)}>
+              <Share2 className="h-4 w-4 mr-2" /> Share
+            </Button>
             <Button onClick={handleDownloadPdf}>
               <Download className="h-4 w-4 mr-2" /> Export PDF
             </Button>
@@ -130,6 +136,7 @@ const AgreementBuilder: React.FC = () => {
           <TabsList>
             <TabsTrigger value="builder"><Edit3 className="h-4 w-4 mr-1" /> Builder</TabsTrigger>
             <TabsTrigger value="preview"><Eye className="h-4 w-4 mr-1" /> Preview</TabsTrigger>
+            <TabsTrigger value="signers"><Users className="h-4 w-4 mr-1" /> Signers</TabsTrigger>
             <TabsTrigger value="details">Details</TabsTrigger>
           </TabsList>
 
@@ -208,6 +215,11 @@ const AgreementBuilder: React.FC = () => {
             </Card>
           </TabsContent>
 
+          {/* SIGNERS */}
+          <TabsContent value="signers" className="mt-4">
+            <SignersPanel agreementId={agreement.id} />
+          </TabsContent>
+
           {/* DETAILS */}
           <TabsContent value="details" className="mt-4">
             <Card>
@@ -263,6 +275,16 @@ const AgreementBuilder: React.FC = () => {
           </TabsContent>
         </Tabs>
       </div>
+
+      <ShareAgreementDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        agreementId={agreement.id}
+        agreementTitle={agreement.title}
+        agreementNumber={agreement.agreement_number}
+        defaultEmail={agreement.counterparty_email || undefined}
+        defaultName={agreement.counterparty_name || undefined}
+      />
     </MainLayout>
   );
 };

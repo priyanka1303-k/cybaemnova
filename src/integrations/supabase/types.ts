@@ -32855,6 +32855,7 @@ export type Database = {
         }
         Returns: string
       }
+      get_agreement_by_share_token: { Args: { p_token: string }; Returns: Json }
       get_ai_usage_status: { Args: { p_user_id: string }; Returns: Json }
       get_compliance_audit_logs: {
         Args: {
@@ -33056,6 +33057,10 @@ export type Database = {
       }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      sign_agreement_via_token: {
+        Args: { p_party_id: string; p_signature_name: string; p_token: string }
+        Returns: Json
+      }
       tenant_has_addon: {
         Args: { _addon_key: string; _tenant_id: string }
         Returns: boolean
@@ -33063,6 +33068,10 @@ export type Database = {
       tenant_has_feature: {
         Args: { p_feature_key: string; p_tenant_id: string }
         Returns: boolean
+      }
+      track_agreement_share_view: {
+        Args: { p_token: string }
+        Returns: undefined
       }
       update_last_active: { Args: never; Returns: undefined }
       update_overdue_tasks: { Args: never; Returns: undefined }
