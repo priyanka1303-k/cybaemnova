@@ -163,13 +163,13 @@ export function generateAgreementPdf(opts: {
 <html>
 <head>
 <meta charset="utf-8" />
-<title>${escape(agreement.agreement_number)} — ${escape(agreement.title)}</title>
+<title>${escape(sanitizeFilename((agreement.counterparty_name || agreement.counterparty_legal_name || 'Counterparty') + '_' + agreement.agreement_number))}</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-  /* === STRICT A4 PAGE SETUP — equal balanced margins === */
+  /* === STRICT A4 PAGE SETUP — standard balanced margins === */
   @page {
     size: A4;
-    margin: 22mm 18mm 20mm 18mm; /* top right bottom left — symmetric L/R */
+    margin: 20mm 20mm 20mm 20mm; /* equal 20mm on all sides */
   }
   @media print {
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
