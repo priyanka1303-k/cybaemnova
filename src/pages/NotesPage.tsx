@@ -13,9 +13,11 @@ import ShareDialog from '@/components/notes/ShareNoteDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Plus, Search, FileText, NotebookPen, Sparkles, PanelLeftClose, PanelLeft } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
+import * as VisuallyHidden from '@radix-ui/react-visually-hidden';
 
 const SIDEBAR_STATE_KEY = 'notes:sidebar-collapsed';
 
@@ -78,6 +80,33 @@ const NotesPage = () => {
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [user, qc]);
+
+  // Keyboard shortcuts: ESC closes overlay, Cmd/Ctrl+B toggles sidebar, Cmd/Ctrl+Shift+N creates note
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea' || (target as any)?.isContentEditable;
+      const mod = e.metaKey || e.ctrlKey;
+
+      if (e.key === 'Escape' && selectedNote) {
+        setSelectedNote(null);
+        return;
+      }
+      if (mod && e.key.toLowerCase() === 'b' && !typing) {
+        e.preventDefault();
+        toggleSidebar();
+        return;
+      }
+      if (mod && e.shiftKey && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        handleCreate();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedNote, collapsed]);
 
   const folderFilter =
     selectedFolder === 'unfiled' ? null
@@ -289,35 +318,60 @@ const NotesPage = () => {
             </div>
           </div>
 
-          {/* RIGHT: Editor (flex-grow takes all remaining space) */}
+          {/* RIGHT: Welcome / empty workspace (note opens in fullscreen overlay) */}
           <div className="flex-1 min-w-0 overflow-hidden bg-background">
-            {selectedNote ? (
-              <NoteEditor
-                key={selectedNote.id}
-                note={selectedNote}
-                canEdit={canEditSelected}
-                onClose={() => setSelectedNote(null)}
-                onShare={() => setShareTarget({ type: 'note', id: selectedNote.id, name: selectedNote.title })}
-              />
-            ) : (
-              <div className="flex flex-col items-center justify-center h-full px-8 text-center">
-                <div className="relative mb-6">
-                  <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full" />
-                  <div className="relative h-20 w-20 rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 border border-primary/20 flex items-center justify-center">
-                    <Sparkles className="h-9 w-9 text-primary" />
-                  </div>
+            <div className="flex flex-col items-center justify-center h-full px-8 text-center">
+              <div className="relative mb-6">
+                <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full" />
+                <div className="relative h-20 w-20 rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 border border-primary/20 flex items-center justify-center">
+                  <Sparkles className="h-9 w-9 text-primary" />
                 </div>
-                <h2 className="text-xl font-semibold text-foreground mb-1.5">Your ideas, organized</h2>
-                <p className="text-sm text-muted-foreground max-w-sm mb-6">
-                  Pick a note from the list to start writing, or create a new one.
-                </p>
-                <Button onClick={handleCreate} disabled={createNote.isPending} className="gap-2 shadow-md">
-                  <Plus className="h-4 w-4" /> Create new note
-                </Button>
               </div>
-            )}
+              <h2 className="text-xl font-semibold text-foreground mb-1.5">Your ideas, organized</h2>
+              <p className="text-sm text-muted-foreground max-w-sm mb-6">
+                Pick a note from the list to open it in fullscreen, or create a new one.
+              </p>
+              <Button onClick={handleCreate} disabled={createNote.isPending} className="gap-2 shadow-md">
+                <Plus className="h-4 w-4" /> Create new note
+              </Button>
+              <p className="text-[11px] text-muted-foreground mt-6">
+                <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono">Esc</kbd> close ·
+                <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono mx-1">⌘/Ctrl + B</kbd> toggle sidebar ·
+                <kbd className="px-1.5 py-0.5 rounded border bg-muted font-mono">⌘/Ctrl + ⇧ + N</kbd> new
+              </p>
+            </div>
           </div>
         </div>
+
+        {/* Fullscreen note overlay */}
+        <Dialog open={!!selectedNote} onOpenChange={(o) => { if (!o) setSelectedNote(null); }}>
+          <DialogContent
+            className={cn(
+              "p-0 gap-0 border-0 bg-transparent shadow-none",
+              "sm:max-w-none sm:w-screen sm:h-screen sm:max-h-screen sm:rounded-none sm:inset-0 sm:translate-x-0 sm:translate-y-0 sm:left-0 sm:top-0",
+              "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+            )}
+          >
+            <VisuallyHidden.Root>
+              <DialogTitle>Note editor</DialogTitle>
+              <DialogDescription>Edit your note in fullscreen mode</DialogDescription>
+            </VisuallyHidden.Root>
+            <div className="absolute inset-0 bg-background/60 backdrop-blur-md" aria-hidden />
+            <div className="relative h-full w-full flex items-stretch justify-center p-0 sm:p-4 md:p-6 lg:p-8">
+              <div className="w-full max-w-[1100px] h-full bg-background rounded-none sm:rounded-2xl shadow-2xl border border-border/50 overflow-hidden flex flex-col">
+                {selectedNote && (
+                  <NoteEditor
+                    key={selectedNote.id}
+                    note={selectedNote}
+                    canEdit={canEditSelected}
+                    onClose={() => setSelectedNote(null)}
+                    onShare={() => setShareTarget({ type: 'note', id: selectedNote.id, name: selectedNote.title })}
+                  />
+                )}
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         <ShareDialog
           open={!!shareTarget}
