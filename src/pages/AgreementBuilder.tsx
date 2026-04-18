@@ -234,9 +234,33 @@ const AgreementBuilder: React.FC = () => {
             <Button variant="outline" size="sm" onClick={() => setShareOpen(true)}>
               <Share2 className="h-4 w-4 mr-1.5" /> Share
             </Button>
-            <Button size="sm" onClick={handleDownloadPdf}>
-              <Download className="h-4 w-4 mr-1.5" /> PDF
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="sm">
+                  <Download className="h-4 w-4 mr-1.5" /> Export
+                  <ChevronDown className="h-3.5 w-3.5 ml-1 opacity-70" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="text-xs">Quick export</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => handleQuickExport('pdf')}>
+                  <Download className="h-4 w-4 mr-2" /> PDF
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleQuickExport('docx')}>
+                  <FileType2 className="h-4 w-4 mr-2" /> Word (.docx)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleQuickExport('html')}>
+                  <Code2 className="h-4 w-4 mr-2" /> HTML
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleQuickExport('txt')}>
+                  <FileText className="h-4 w-4 mr-2" /> Plain text
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => openExportDialog('pdf')}>
+                  <Settings2 className="h-4 w-4 mr-2" /> Page setup & options…
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" onClick={() => setRightOpen(v => !v)} className="shrink-0 hidden md:inline-flex">
