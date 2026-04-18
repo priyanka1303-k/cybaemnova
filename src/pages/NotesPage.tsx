@@ -28,24 +28,30 @@ const NotesPage = () => {
   const validTabs: NotesScope[] = ['mine', 'shared_with_me', 'shared_by_me'];
   const scope: NotesScope = (validTabs.includes((tab as any))) ? (tab as NotesScope) : 'mine';
 
-  const [selectedFolder, setSelectedFolder] = useState<string | null | 'unfiled'>(null);
+  const [selectedFolder, setSelectedFolder] = useState<string | null | 'unfiled' | 'favorites'>(null);
   const [search, setSearch] = useState('');
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [shareTarget, setShareTarget] = useState<{ type: 'note' | 'folder'; id: string; name: string } | null>(null);
 
-  const folderFilter = selectedFolder === 'unfiled' ? null : (selectedFolder as string | undefined);
+  const folderFilter =
+    selectedFolder === 'unfiled' ? null
+    : selectedFolder === 'favorites' ? undefined
+    : (selectedFolder as string | undefined);
+
   const { notes, isLoading, createNote } = useNotes({
     scope,
-    folderId: selectedFolder === null ? undefined : folderFilter,
+    folderId: selectedFolder === null || selectedFolder === 'favorites' ? undefined : folderFilter,
     search,
   });
 
   const sortedNotes = useMemo(() => {
-    return [...notes].sort((a, b) => {
+    let list = [...notes];
+    if (selectedFolder === 'favorites') list = list.filter(n => n.is_favorite);
+    return list.sort((a, b) => {
       if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1;
       return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
     });
-  }, [notes]);
+  }, [notes, selectedFolder]);
 
   const handleCreate = () => {
     createNote.mutate(
