@@ -287,12 +287,13 @@ export function generateAgreementPdf(opts: {
   }
   .toc ol { columns: 2; column-gap: 24px; padding-left: 18px; margin: 0; font-size: 9.5pt; color: #334155; }
   .toc li { margin-bottom: 4px; break-inside: avoid; }
-  .clause { margin-bottom: 18px; }
+  .clause { margin-bottom: 22px; page-break-inside: avoid; }
   h2 {
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 12.5pt; color: #0f172a; font-weight: 700;
-    margin: 22px 0 10px; display: flex; align-items: center; gap: 12px;
+    margin: 24px 0 12px; display: flex; align-items: center; gap: 12px;
     padding-bottom: 6px; border-bottom: 1px solid #e2e8f0;
+    page-break-after: avoid;
   }
   h2 .num {
     display: inline-flex; align-items: center; justify-content: center;
@@ -301,15 +302,17 @@ export function generateAgreementPdf(opts: {
     color: #fff; font-size: 9pt; font-weight: 700; border-radius: 4px;
     font-family: 'Inter', sans-serif;
   }
-  .body p { margin: 6px 0; text-align: justify; hyphens: auto; }
-  .body ul, .body ol { padding-left: 22px; margin: 8px 0; }
-  .body li { margin-bottom: 4px; text-align: justify; }
+  .body p { margin: 0 0 10px; text-align: justify; hyphens: auto; }
+  .body p:last-child { margin-bottom: 0; }
+  .body ul, .body ol { padding-left: 22px; margin: 8px 0 10px; }
+  .body li { margin-bottom: 5px; text-align: justify; }
   .body strong { color: #0f172a; }
   table {
     width: 100%; border-collapse: collapse; margin: 12px 0;
-    font-size: 9.5pt; border: 1px solid #e2e8f0; border-radius: 6px; overflow: hidden;
+    font-size: 9.5pt; border: 1px solid #e2e8f0; border-radius: 6px;
+    overflow: hidden; table-layout: fixed; word-wrap: break-word;
   }
-  th, td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+  th, td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; word-wrap: break-word; overflow-wrap: break-word; }
   th {
     background: linear-gradient(180deg, ${primary}, ${primary}dd);
     color: #fff; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; font-size: 8.5pt;
