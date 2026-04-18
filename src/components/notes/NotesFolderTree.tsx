@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNotesFolders, NotesFolder } from '@/hooks/useNotesFolders';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,11 +14,17 @@ interface Props {
   selectedFolderId: string | null | 'unfiled' | 'favorites';
   onSelectFolder: (id: string | null | 'unfiled' | 'favorites') => void;
   onShareFolder?: (folder: NotesFolder) => void;
+  openCreateSignal?: number;
 }
 
-const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder }: Props) => {
+const NotesFolderTree = ({ selectedFolderId, onSelectFolder, onShareFolder, openCreateSignal }: Props) => {
   const { folders, createFolder, deleteFolder } = useNotesFolders();
   const [showCreate, setShowCreate] = useState(false);
+
+  useEffect(() => {
+    if (openCreateSignal && openCreateSignal > 0) setShowCreate(true);
+  }, [openCreateSignal]);
+
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
   const [parent, setParent] = useState<string>('root');
