@@ -67,13 +67,29 @@ export function buildAgreementVariables(
   };
 }
 
+interface PdfPageSetup {
+  size: 'A4' | 'Letter' | 'Legal';
+  orientation: 'portrait' | 'landscape';
+  margins: { top: number; right: number; bottom: number; left: number }; // mm
+}
+const PDF_PAGE_DIMS: Record<'A4' | 'Letter' | 'Legal', { w: number; h: number }> = {
+  A4:     { w: 210,   h: 297   },
+  Letter: { w: 215.9, h: 279.4 },
+  Legal:  { w: 215.9, h: 355.6 },
+};
+
 export function generateAgreementPdf(opts: {
   agreement: Agreement;
   sections: AgreementSection[];
   company?: CompanyProfile | null;
   signers?: SignerInfo[];
+  pageSetup?: PdfPageSetup;
 }) {
-  const { agreement, sections, company, signers = [] } = opts;
+  const { agreement, sections, company, signers = [], pageSetup } = opts;
+  const ps: PdfPageSetup = pageSetup || { size: 'A4', orientation: 'portrait', margins: { top: 20, right: 20, bottom: 20, left: 20 } };
+  const dim = PDF_PAGE_DIMS[ps.size];
+  const pageW = ps.orientation === 'landscape' ? dim.h : dim.w;
+  const pageH = ps.orientation === 'landscape' ? dim.w : dim.h;
 
   const primary = company?.brand_color_primary || '#4338ca';
   const accent  = company?.brand_color_secondary || '#8b5cf6';
