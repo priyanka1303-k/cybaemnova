@@ -243,17 +243,18 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 </Card>
               )}
 
-              {/* Sub-Deals */}
+              {/* Linked Agreements + Sub-Deals */}
               {!isDeliveryRole && (
-                <LinkedAgreementsPanel link="deal_id" entityId={closure.id} />
-
-                <SubDealsSection
-                  dealId={closure.id}
-                  dealAmount={closure.amount}
-                  calcMode={closure.amount_calc_mode || 'manual'}
-                  currency={closure.currency}
-                  hideFinance={hideFinance}
-                />
+                <>
+                  <LinkedAgreementsPanel link="deal_id" entityId={closure.id} />
+                  <SubDealsSection
+                    dealId={closure.id}
+                    dealAmount={closure.amount}
+                    calcMode={closure.amount_calc_mode || 'manual'}
+                    currency={closure.currency}
+                    hideFinance={hideFinance}
+                  />
+                </>
               )}
 
               {/* Multi-user assignment */}
