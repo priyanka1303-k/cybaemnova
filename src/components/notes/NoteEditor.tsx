@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import RichTextEditor from './RichTextEditor';
 import CommentsPanel from './CommentsPanel';
 import VersionHistoryDialog from './VersionHistoryDialog';
-import { Pin, Star, Share2, Trash2, X, Tag, MessageSquare, History, Check, Loader2 } from 'lucide-react';
+import FreeformCanvas from './FreeformCanvas';
+import { Pin, Star, Share2, Trash2, X, Tag, MessageSquare, History, Check, Loader2, FileText, LayoutGrid } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
@@ -218,14 +219,18 @@ const NoteEditor = ({ note, canEdit, onClose, onShare }: Props) => {
           </span>
         </div>
 
-        {/* Editor */}
+        {/* Editor surface — document or freeform canvas */}
         <div className="flex-1 overflow-hidden">
-          <RichTextEditor
-            value={content}
-            onChange={(html) => setContent(html)}
-            editable={canEdit}
-            minHeight="100%"
-          />
+          {(note as any).layout_mode === 'canvas' ? (
+            <FreeformCanvas noteId={note.id} canEdit={canEdit} />
+          ) : (
+            <RichTextEditor
+              value={content}
+              onChange={(html) => setContent(html)}
+              editable={canEdit}
+              minHeight="100%"
+            />
+          )}
         </div>
       </div>
 
