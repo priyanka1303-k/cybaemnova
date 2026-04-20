@@ -82,7 +82,7 @@ export const useServerPaginatedProspects = (dataScope: ProspectDataScope = 'all'
     queryKey,
     enabled: !!tenantId && !!user,
     queryFn: async () => {
-      // 1. Get junction-assigned prospect IDs for 'my' scope
+      // 1. Get junction-assigned prospect IDs for 'my' scope (applies to all non-managers including lead_partner)
       let junctionProspectIds: string[] = [];
       if (effectiveScope === 'my' && user?.id) {
         const { data: assignments } = await supabase
@@ -100,11 +100,9 @@ export const useServerPaginatedProspects = (dataScope: ProspectDataScope = 'all'
           .eq('tenant_id', tenantId!)
           .is('deleted_at', null);
 
-        // Scope filtering
+        // Scope filtering — 'my' includes created, directly assigned, and junction-assigned
         if (effectiveScope === 'my' && user?.id) {
-          if (role === 'lead_partner') {
-            q = q.eq('created_by_user_id', user.id);
-          } else if (junctionProspectIds.length > 0) {
+          if (junctionProspectIds.length > 0) {
             q = q.or(`assigned_to.eq.${user.id},created_by_user_id.eq.${user.id},id.in.(${junctionProspectIds.join(',')})`);
           } else {
             q = q.or(`assigned_to.eq.${user.id},created_by_user_id.eq.${user.id}`);
