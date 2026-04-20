@@ -78,7 +78,7 @@ const FreeformProposalEditor: React.FC<FreeformProposalEditorProps> = ({
       TableRow,
       TableCell,
       TableHeader,
-    ],
+    ] as any,
     content,
     onUpdate: ({ editor: ed }) => {
       onChange(ed.getHTML());
@@ -94,14 +94,14 @@ const FreeformProposalEditor: React.FC<FreeformProposalEditorProps> = ({
   const insertMergeField = useCallback((fieldKey: string) => {
     if (!editor) return;
     // Insert as styled inline span
-    editor.chain().focus().insertContent(
+    (editor.chain().focus() as any).insertContent(
       `<span data-merge-field="${fieldKey}" style="background:#DCEEFF;color:#0A66C2;padding:1px 6px;border-radius:4px;font-size:12px;font-weight:600;">${fieldKey}</span>&nbsp;`
     ).run();
   }, [editor]);
 
   const insertPageBreak = useCallback(() => {
     if (!editor) return;
-    editor.chain().focus().insertContent(
+    (editor.chain().focus() as any).insertContent(
       '<div data-page-break="true" style="border-top:2px dashed #0A66C2;margin:24px 0;padding:8px 0;text-align:center;color:#0A66C2;font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;">— Page Break —</div>'
     ).run();
   }, [editor]);
@@ -112,70 +112,70 @@ const FreeformProposalEditor: React.FC<FreeformProposalEditorProps> = ({
     <div className={cn('border border-border rounded-lg overflow-hidden bg-background flex flex-col h-full', className)}>
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-border bg-muted/30 shrink-0">
-        <ToolbarBtn onClick={() => editor.chain().focus().toggleBold().run()} isActive={editor.isActive('bold')} title="Bold">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).toggleBold().run()} isActive={editor.isActive('bold')} title="Bold">
           <Bold className="h-3.5 w-3.5" />
         </ToolbarBtn>
-        <ToolbarBtn onClick={() => editor.chain().focus().toggleItalic().run()} isActive={editor.isActive('italic')} title="Italic">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).toggleItalic().run()} isActive={editor.isActive('italic')} title="Italic">
           <Italic className="h-3.5 w-3.5" />
         </ToolbarBtn>
-        <ToolbarBtn onClick={() => editor.chain().focus().toggleUnderline().run()} isActive={editor.isActive('underline')} title="Underline">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).toggleUnderline().run()} isActive={editor.isActive('underline')} title="Underline">
           <UnderlineIcon className="h-3.5 w-3.5" />
         </ToolbarBtn>
-        <ToolbarBtn onClick={() => editor.chain().focus().toggleStrike().run()} isActive={editor.isActive('strike')} title="Strikethrough">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).toggleStrike().run()} isActive={editor.isActive('strike')} title="Strikethrough">
           <Strikethrough className="h-3.5 w-3.5" />
         </ToolbarBtn>
 
         <Separator orientation="vertical" className="h-5 mx-1" />
 
-        <ToolbarBtn onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} isActive={editor.isActive('heading', { level: 1 })} title="Heading 1">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).toggleHeading({ level: 1 }).run()} isActive={editor.isActive('heading', { level: 1 })} title="Heading 1">
           <Heading1 className="h-3.5 w-3.5" />
         </ToolbarBtn>
-        <ToolbarBtn onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} isActive={editor.isActive('heading', { level: 2 })} title="Heading 2">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).toggleHeading({ level: 2 }).run()} isActive={editor.isActive('heading', { level: 2 })} title="Heading 2">
           <Heading2 className="h-3.5 w-3.5" />
         </ToolbarBtn>
-        <ToolbarBtn onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} isActive={editor.isActive('heading', { level: 3 })} title="Heading 3">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).toggleHeading({ level: 3 }).run()} isActive={editor.isActive('heading', { level: 3 })} title="Heading 3">
           <Heading3 className="h-3.5 w-3.5" />
         </ToolbarBtn>
 
         <Separator orientation="vertical" className="h-5 mx-1" />
 
-        <ToolbarBtn onClick={() => editor.chain().focus().toggleBulletList().run()} isActive={editor.isActive('bulletList')} title="Bullet List">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).toggleBulletList().run()} isActive={editor.isActive('bulletList')} title="Bullet List">
           <List className="h-3.5 w-3.5" />
         </ToolbarBtn>
-        <ToolbarBtn onClick={() => editor.chain().focus().toggleOrderedList().run()} isActive={editor.isActive('orderedList')} title="Numbered List">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).toggleOrderedList().run()} isActive={editor.isActive('orderedList')} title="Numbered List">
           <ListOrdered className="h-3.5 w-3.5" />
         </ToolbarBtn>
-        <ToolbarBtn onClick={() => editor.chain().focus().toggleBlockquote().run()} isActive={editor.isActive('blockquote')} title="Blockquote">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).toggleBlockquote().run()} isActive={editor.isActive('blockquote')} title="Blockquote">
           <Quote className="h-3.5 w-3.5" />
         </ToolbarBtn>
-        <ToolbarBtn onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Horizontal Rule">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).setHorizontalRule().run()} title="Horizontal Rule">
           <Minus className="h-3.5 w-3.5" />
         </ToolbarBtn>
 
         <Separator orientation="vertical" className="h-5 mx-1" />
 
-        <ToolbarBtn onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} title="Insert Table">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} title="Insert Table">
           <TableIcon className="h-3.5 w-3.5" />
         </ToolbarBtn>
 
         <Separator orientation="vertical" className="h-5 mx-1" />
 
-        <ToolbarBtn onClick={() => editor.chain().focus().setTextAlign('left').run()} isActive={editor.isActive({ textAlign: 'left' })} title="Align Left">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).setTextAlign('left').run()} isActive={editor.isActive({ textAlign: 'left' })} title="Align Left">
           <AlignLeft className="h-3.5 w-3.5" />
         </ToolbarBtn>
-        <ToolbarBtn onClick={() => editor.chain().focus().setTextAlign('center').run()} isActive={editor.isActive({ textAlign: 'center' })} title="Align Center">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).setTextAlign('center').run()} isActive={editor.isActive({ textAlign: 'center' })} title="Align Center">
           <AlignCenter className="h-3.5 w-3.5" />
         </ToolbarBtn>
-        <ToolbarBtn onClick={() => editor.chain().focus().setTextAlign('right').run()} isActive={editor.isActive({ textAlign: 'right' })} title="Align Right">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).setTextAlign('right').run()} isActive={editor.isActive({ textAlign: 'right' })} title="Align Right">
           <AlignRight className="h-3.5 w-3.5" />
         </ToolbarBtn>
 
         <Separator orientation="vertical" className="h-5 mx-1" />
 
-        <ToolbarBtn onClick={() => editor.chain().focus().undo().run()} title="Undo">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).undo().run()} title="Undo">
           <Undo2 className="h-3.5 w-3.5" />
         </ToolbarBtn>
-        <ToolbarBtn onClick={() => editor.chain().focus().redo().run()} title="Redo">
+        <ToolbarBtn onClick={() => (editor.chain().focus() as any).redo().run()} title="Redo">
           <Redo2 className="h-3.5 w-3.5" />
         </ToolbarBtn>
 

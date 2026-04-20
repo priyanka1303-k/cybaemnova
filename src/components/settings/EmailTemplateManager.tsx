@@ -119,7 +119,7 @@ const TemplateEditorDialog: React.FC<EditorDialogProps> = ({ open, onOpenChange,
       UnderlineTiptap,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Placeholder.configure({ placeholder: 'Write your email template body here...' }),
-    ],
+    ] as any,
     content: '',
     editorProps: {
       attributes: { class: 'prose prose-sm max-w-none focus:outline-none min-h-[200px] px-3 py-2' },

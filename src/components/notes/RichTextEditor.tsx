@@ -61,7 +61,7 @@ const RichTextEditor = ({ value, onChange, placeholder = "Type '/' for commands 
         renderText({ node }) { return `@${node.attrs.label ?? node.attrs.id}`; },
         suggestion: buildMentionSuggestion(() => usersRef.current),
       }),
-    ],
+    ] as any,
     content: value,
     editable,
     onUpdate: ({ editor }) => {
@@ -107,11 +107,11 @@ const RichTextEditor = ({ value, onChange, placeholder = "Type '/' for commands 
     const prev = editor.getAttributes('link').href;
     const url = window.prompt('URL', prev);
     if (url === null) return;
-    if (url === '') return editor.chain().focus().unsetLink().run();
-    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+    if (url === '') return (editor.chain().focus() as any).unsetLink().run();
+    (editor.chain().focus() as any).extendMarkRange('link').setLink({ href: url }).run();
   };
 
-  const insertTable = () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+  const insertTable = () => (editor.chain().focus() as any).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
 
   const uploadImage = async (file: File) => {
     try {
@@ -120,7 +120,7 @@ const RichTextEditor = ({ value, onChange, placeholder = "Type '/' for commands 
       const { error } = await supabase.storage.from('note-attachments').upload(path, file, { upsert: false });
       if (error) throw error;
       const { data } = supabase.storage.from('note-attachments').getPublicUrl(path);
-      editor.chain().focus().setImage({ src: data.publicUrl }).run();
+      (editor.chain().focus() as any).setImage({ src: data.publicUrl }).run();
     } catch (e: any) {
       toast({ title: 'Upload failed', description: e.message, variant: 'destructive' });
     }
@@ -144,27 +144,27 @@ const RichTextEditor = ({ value, onChange, placeholder = "Type '/' for commands 
     <div className="relative flex flex-col h-full bg-background">
       {editable && (
         <div className="sticky top-0 z-10 flex flex-wrap gap-0.5 border-b border-border bg-background/95 backdrop-blur px-3 py-1.5">
-          <TBtn active={editor.isActive('heading', { level: 1 })} onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} title="Heading 1"><Heading1 className="h-3.5 w-3.5" /></TBtn>
-          <TBtn active={editor.isActive('heading', { level: 2 })} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} title="Heading 2"><Heading2 className="h-3.5 w-3.5" /></TBtn>
-          <TBtn active={editor.isActive('heading', { level: 3 })} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} title="Heading 3"><Heading3 className="h-3.5 w-3.5" /></TBtn>
+          <TBtn active={editor.isActive('heading', { level: 1 })} onClick={() => (editor.chain().focus() as any).toggleHeading({ level: 1 }).run()} title="Heading 1"><Heading1 className="h-3.5 w-3.5" /></TBtn>
+          <TBtn active={editor.isActive('heading', { level: 2 })} onClick={() => (editor.chain().focus() as any).toggleHeading({ level: 2 }).run()} title="Heading 2"><Heading2 className="h-3.5 w-3.5" /></TBtn>
+          <TBtn active={editor.isActive('heading', { level: 3 })} onClick={() => (editor.chain().focus() as any).toggleHeading({ level: 3 }).run()} title="Heading 3"><Heading3 className="h-3.5 w-3.5" /></TBtn>
           <div className="w-px bg-border mx-1" />
-          <TBtn active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} title="Bold"><Bold className="h-3.5 w-3.5" /></TBtn>
-          <TBtn active={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()} title="Italic"><Italic className="h-3.5 w-3.5" /></TBtn>
-          <TBtn active={editor.isActive('underline')} onClick={() => editor.chain().focus().toggleUnderline().run()} title="Underline"><UnderlineIcon className="h-3.5 w-3.5" /></TBtn>
-          <TBtn active={editor.isActive('code')} onClick={() => editor.chain().focus().toggleCode().run()} title="Inline code"><Code className="h-3.5 w-3.5" /></TBtn>
+          <TBtn active={editor.isActive('bold')} onClick={() => (editor.chain().focus() as any).toggleBold().run()} title="Bold"><Bold className="h-3.5 w-3.5" /></TBtn>
+          <TBtn active={editor.isActive('italic')} onClick={() => (editor.chain().focus() as any).toggleItalic().run()} title="Italic"><Italic className="h-3.5 w-3.5" /></TBtn>
+          <TBtn active={editor.isActive('underline')} onClick={() => (editor.chain().focus() as any).toggleUnderline().run()} title="Underline"><UnderlineIcon className="h-3.5 w-3.5" /></TBtn>
+          <TBtn active={editor.isActive('code')} onClick={() => (editor.chain().focus() as any).toggleCode().run()} title="Inline code"><Code className="h-3.5 w-3.5" /></TBtn>
           <div className="w-px bg-border mx-1" />
-          <TBtn active={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()} title="Bullet list"><List className="h-3.5 w-3.5" /></TBtn>
-          <TBtn active={editor.isActive('orderedList')} onClick={() => editor.chain().focus().toggleOrderedList().run()} title="Numbered list"><ListOrdered className="h-3.5 w-3.5" /></TBtn>
-          <TBtn active={editor.isActive('taskList')} onClick={() => editor.chain().focus().toggleTaskList().run()} title="To-do list"><CheckSquare className="h-3.5 w-3.5" /></TBtn>
-          <TBtn active={editor.isActive('blockquote')} onClick={() => editor.chain().focus().toggleBlockquote().run()} title="Quote"><Quote className="h-3.5 w-3.5" /></TBtn>
-          <TBtn active={editor.isActive('codeBlock')} onClick={() => editor.chain().focus().toggleCodeBlock().run()} title="Code block"><Code className="h-3.5 w-3.5" /></TBtn>
+          <TBtn active={editor.isActive('bulletList')} onClick={() => (editor.chain().focus() as any).toggleBulletList().run()} title="Bullet list"><List className="h-3.5 w-3.5" /></TBtn>
+          <TBtn active={editor.isActive('orderedList')} onClick={() => (editor.chain().focus() as any).toggleOrderedList().run()} title="Numbered list"><ListOrdered className="h-3.5 w-3.5" /></TBtn>
+          <TBtn active={editor.isActive('taskList')} onClick={() => (editor.chain().focus() as any).toggleTaskList().run()} title="To-do list"><CheckSquare className="h-3.5 w-3.5" /></TBtn>
+          <TBtn active={editor.isActive('blockquote')} onClick={() => (editor.chain().focus() as any).toggleBlockquote().run()} title="Quote"><Quote className="h-3.5 w-3.5" /></TBtn>
+          <TBtn active={editor.isActive('codeBlock')} onClick={() => (editor.chain().focus() as any).toggleCodeBlock().run()} title="Code block"><Code className="h-3.5 w-3.5" /></TBtn>
           <TBtn active={editor.isActive('table')} onClick={insertTable} title="Insert table"><TableIcon className="h-3.5 w-3.5" /></TBtn>
           <TBtn onClick={pickImage} title="Upload image"><ImageIcon className="h-3.5 w-3.5" /></TBtn>
-          <TBtn onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Divider"><Minus className="h-3.5 w-3.5" /></TBtn>
+          <TBtn onClick={() => (editor.chain().focus() as any).setHorizontalRule().run()} title="Divider"><Minus className="h-3.5 w-3.5" /></TBtn>
           <TBtn active={editor.isActive('link')} onClick={setLink} title="Link"><LinkIcon className="h-3.5 w-3.5" /></TBtn>
           <div className="ml-auto flex gap-0.5">
-            <TBtn onClick={() => editor.chain().focus().undo().run()} title="Undo"><Undo className="h-3.5 w-3.5" /></TBtn>
-            <TBtn onClick={() => editor.chain().focus().redo().run()} title="Redo"><Redo className="h-3.5 w-3.5" /></TBtn>
+            <TBtn onClick={() => (editor.chain().focus() as any).undo().run()} title="Undo"><Undo className="h-3.5 w-3.5" /></TBtn>
+            <TBtn onClick={() => (editor.chain().focus() as any).redo().run()} title="Redo"><Redo className="h-3.5 w-3.5" /></TBtn>
           </div>
         </div>
       )}
