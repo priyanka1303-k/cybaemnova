@@ -10,6 +10,8 @@ import NotesCollapsedRail from '@/components/notes/NotesCollapsedRail';
 import NotesList from '@/components/notes/NotesList';
 import NoteEditor from '@/components/notes/NoteEditor';
 import ShareDialog from '@/components/notes/ShareNoteDialog';
+import WorkspacesRail from '@/components/notes/WorkspacesRail';
+import { useNoteWorkspaces } from '@/hooks/useNoteWorkspaces';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
