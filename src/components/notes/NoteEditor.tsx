@@ -245,7 +245,7 @@ const NoteEditor = ({ note, canEdit, onClose, onShare }: Props) => {
 
         {/* Editor surface — document or freeform canvas */}
         <div className="flex-1 overflow-hidden">
-          {(note as any).layout_mode === 'canvas' ? (
+          {layoutMode === 'canvas' ? (
             <FreeformCanvas noteId={note.id} canEdit={canEdit} />
           ) : (
             <RichTextEditor
