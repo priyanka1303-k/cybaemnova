@@ -40,6 +40,7 @@ const NoteEditor = ({ note, canEdit, onClose, onShare }: Props) => {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [showComments, setShowComments] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [layoutMode, setLayoutMode] = useState<'document' | 'canvas'>(((note as any).layout_mode as 'document' | 'canvas') || 'document');
 
   const lastSavedRef = useRef({ title: note.title, content: note.content || '', folderId: note.folder_id || 'unfiled', tags: note.tags || [] });
   const saveTimerRef = useRef<NodeJS.Timeout | null>(null);
