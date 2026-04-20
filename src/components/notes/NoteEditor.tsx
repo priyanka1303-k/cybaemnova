@@ -40,6 +40,7 @@ const NoteEditor = ({ note, canEdit, onClose, onShare }: Props) => {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [showComments, setShowComments] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [layoutMode, setLayoutMode] = useState<'document' | 'canvas'>(((note as any).layout_mode as 'document' | 'canvas') || 'document');
 
   const lastSavedRef = useRef({ title: note.title, content: note.content || '', folderId: note.folder_id || 'unfiled', tags: note.tags || [] });
   const saveTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -51,6 +52,7 @@ const NoteEditor = ({ note, canEdit, onClose, onShare }: Props) => {
     setContent(note.content || '');
     setFolderId(note.folder_id || 'unfiled');
     setTags(note.tags || []);
+    setLayoutMode(((note as any).layout_mode as 'document' | 'canvas') || 'document');
     setSaveStatus('idle');
     lastSavedRef.current = { title: note.title, content: note.content || '', folderId: note.folder_id || 'unfiled', tags: note.tags || [] };
     noteIdRef.current = note.id;
@@ -154,18 +156,18 @@ const NoteEditor = ({ note, canEdit, onClose, onShare }: Props) => {
           {canEdit && (
             <div className="hidden sm:flex items-center gap-0.5 mr-1 p-0.5 rounded-md bg-muted/60 border border-border/40">
               <button
-                onClick={() => updateNote.mutate({ id: note.id, patch: { layout_mode: 'document' } as any })}
+                onClick={() => { setLayoutMode('document'); updateNote.mutate({ id: note.id, patch: { layout_mode: 'document' } as any }); }}
                 className={`h-6 px-2 text-[11px] rounded font-medium flex items-center gap-1 transition-colors ${
-                  ((note as any).layout_mode ?? 'document') === 'document' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'
+                  layoutMode === 'document' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}
                 title="Document mode"
               >
                 <FileText className="h-3 w-3" /> Doc
               </button>
               <button
-                onClick={() => updateNote.mutate({ id: note.id, patch: { layout_mode: 'canvas' } as any })}
+                onClick={() => { setLayoutMode('canvas'); updateNote.mutate({ id: note.id, patch: { layout_mode: 'canvas' } as any }); }}
                 className={`h-6 px-2 text-[11px] rounded font-medium flex items-center gap-1 transition-colors ${
-                  (note as any).layout_mode === 'canvas' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'
+                  layoutMode === 'canvas' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}
                 title="Freeform canvas"
               >
@@ -244,7 +246,7 @@ const NoteEditor = ({ note, canEdit, onClose, onShare }: Props) => {
 
         {/* Editor surface — document or freeform canvas */}
         <div className="flex-1 overflow-hidden">
-          {(note as any).layout_mode === 'canvas' ? (
+          {layoutMode === 'canvas' ? (
             <FreeformCanvas noteId={note.id} canEdit={canEdit} />
           ) : (
             <RichTextEditor
