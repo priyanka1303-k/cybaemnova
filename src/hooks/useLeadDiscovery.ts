@@ -84,9 +84,11 @@ export function useRunDiscovery() {
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ["lead_discovery_results"] });
       qc.invalidateQueries({ queryKey: ["lead_discovery_stats"] });
+      qc.invalidateQueries({ queryKey: ["prospects"] });
+      const autoMsg = data.auto_imported ? ` · ${data.auto_imported} auto-imported` : "";
       toast({
         title: "🔍 Discovery complete",
-        description: `${data.total} candidates found · ${data.unique} unique · ${data.duplicates} duplicates`,
+        description: `${data.total} candidates · ${data.unique} unique · ${data.duplicates} duplicates${autoMsg}`,
       });
     },
     onError: (err: any) => {

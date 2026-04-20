@@ -107,10 +107,22 @@ Deno.serve(async (req) => {
     // Generate batch id
     const batchId = crypto.randomUUID();
 
+    // Load tenant discovery settings (auto_import gating)
+    const { data: settings } = await supabase
+      .from("discovery_settings")
+      .select("auto_import, default_assignee, min_score_threshold, default_tags")
+      .eq("tenant_id", tenantId)
+      .maybeSingle();
+    const autoImport = !!settings?.auto_import;
+    const minScore = settings?.min_score_threshold ?? 80;
+    const defaultAssignee = settings?.default_assignee ?? null;
+    const defaultTags: string[] = settings?.default_tags ?? ["Lead Discovery"];
+
     // Score + dedup-check + insert
     const inserted: any[] = [];
     let duplicates = 0;
     let unique = 0;
+    let autoImported = 0;
 
     for (const c of candidates.slice(0, 50)) {
       // Strict dedup: exact email/phone/business_name+city via RPC
@@ -195,8 +207,46 @@ Deno.serve(async (req) => {
         .from("lead_discovery_results").insert(row).select().single();
       if (!insErr && insRow) {
         inserted.push(insRow);
-        if (dupStatus === "duplicate") duplicates++;
-        else unique++;
+        if (dupStatus === "duplicate") {
+          duplicates++;
+        } else {
+          unique++;
+
+          // AUTO-IMPORT: push qualifying leads straight into Prospect Hub
+          if (autoImport && row.lead_score >= minScore) {
+            try {
+              const mobile = row.phone || `LD-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+              const tags = Array.from(new Set([...(row.tags || []), ...defaultTags, "Auto-Imported"]));
+              const { data: prospect, error: pErr } = await supabase.from("prospects").insert({
+                tenant_id: tenantId,
+                business_name: row.company_name,
+                contact_person: row.contact_name,
+                mobile,
+                email: row.email,
+                city: row.city,
+                website: row.website,
+                source: "ai_auto_discovery",
+                source_detail: `Lead Discovery: ${row.source}`,
+                assigned_to: defaultAssignee,
+                created_by_user_id: userId,
+                ai_score: row.lead_score,
+                intent_signal: row.service_need,
+                tags,
+                description: row.ai_analysis,
+                raw_data: { lead_discovery_id: insRow.id, original_source: row.source, search_query: row.search_query },
+              }).select("id").single();
+
+              if (!pErr && prospect) {
+                await supabase.from("lead_discovery_results")
+                  .update({ status: "imported", imported_prospect_id: prospect.id })
+                  .eq("id", insRow.id);
+                autoImported++;
+              }
+            } catch (e) {
+              console.error("auto-import err", e);
+            }
+          }
+        }
       } else if (insErr) {
         console.error("insert err", insErr);
       }
@@ -208,6 +258,7 @@ Deno.serve(async (req) => {
       total: inserted.length,
       unique,
       duplicates,
+      auto_imported: autoImported,
       results: inserted,
     });
   } catch (err) {
