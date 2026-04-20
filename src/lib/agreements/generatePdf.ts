@@ -78,14 +78,45 @@ const PDF_PAGE_DIMS: Record<'A4' | 'Letter' | 'Legal', { w: number; h: number }>
   Legal:  { w: 215.9, h: 355.6 },
 };
 
+export interface PdfFinancials {
+  payment?: {
+    payment_type: string;
+    total_amount: number;
+    currency?: string;
+    start_date?: string | null;
+    end_date?: string | null;
+    invoice_generation?: string;
+    invoice_day?: number | null;
+    grace_period_days?: number;
+    late_fee_percent?: number | null;
+  } | null;
+  schedule?: Array<{
+    installment_no: number;
+    period_label?: string | null;
+    amount: number;
+    due_date: string;
+    status?: string;
+  }>;
+  escalation?: Array<{
+    level: number;
+    contact_name: string;
+    role_title?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    contact_type?: string;
+    escalate_after_hours?: number;
+  }>;
+}
+
 export function generateAgreementPdf(opts: {
   agreement: Agreement;
   sections: AgreementSection[];
   company?: CompanyProfile | null;
   signers?: SignerInfo[];
   pageSetup?: PdfPageSetup;
+  financials?: PdfFinancials;
 }) {
-  const { agreement, sections, company, signers = [], pageSetup } = opts;
+  const { agreement, sections, company, signers = [], pageSetup, financials } = opts;
   const ps: PdfPageSetup = pageSetup || { size: 'A4', orientation: 'portrait', margins: { top: 20, right: 20, bottom: 20, left: 20 } };
   const dim = PDF_PAGE_DIMS[ps.size];
   const pageW = ps.orientation === 'landscape' ? dim.h : dim.w;
