@@ -9,9 +9,11 @@ export interface NotesFolder {
   folder_name: string;
   description: string | null;
   parent_folder_id: string | null;
+  workspace_id: string | null;
   is_shared: boolean;
   color: string | null;
   icon: string | null;
+  position: number;
   created_by: string;
   created_at: string;
   updated_at: string;
