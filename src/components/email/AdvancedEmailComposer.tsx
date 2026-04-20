@@ -205,10 +205,10 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
 
   const editor = useEditor({
     extensions: [
-      StarterKit,
-      Underline,
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      Placeholder.configure({ placeholder: 'Write your email here…' }),
+      StarterKit as any,
+      Underline as any,
+      TextAlign.configure({ types: ['heading', 'paragraph'] }) as any,
+      Placeholder.configure({ placeholder: 'Write your email here…' }) as any,
     ],
     content: '',
     autofocus: 'end',
