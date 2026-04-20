@@ -713,6 +713,80 @@ export type Database = {
           },
         ]
       }
+      agreement_escalation_matrix: {
+        Row: {
+          agreement_id: string
+          contact_name: string
+          contact_type: Database["public"]["Enums"]["escalation_contact_type"]
+          created_at: string
+          email: string | null
+          escalate_after_hours: number
+          id: string
+          level: number
+          notes: string | null
+          notify_email: boolean
+          notify_whatsapp: boolean
+          phone: string | null
+          role_title: string | null
+          tenant_id: string
+          trigger_issue_unresolved: boolean
+          trigger_payment_delay: boolean
+          trigger_sla_breach: boolean
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          agreement_id: string
+          contact_name: string
+          contact_type?: Database["public"]["Enums"]["escalation_contact_type"]
+          created_at?: string
+          email?: string | null
+          escalate_after_hours?: number
+          id?: string
+          level: number
+          notes?: string | null
+          notify_email?: boolean
+          notify_whatsapp?: boolean
+          phone?: string | null
+          role_title?: string | null
+          tenant_id: string
+          trigger_issue_unresolved?: boolean
+          trigger_payment_delay?: boolean
+          trigger_sla_breach?: boolean
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          agreement_id?: string
+          contact_name?: string
+          contact_type?: Database["public"]["Enums"]["escalation_contact_type"]
+          created_at?: string
+          email?: string | null
+          escalate_after_hours?: number
+          id?: string
+          level?: number
+          notes?: string | null
+          notify_email?: boolean
+          notify_whatsapp?: boolean
+          phone?: string | null
+          role_title?: string | null
+          tenant_id?: string
+          trigger_issue_unresolved?: boolean
+          trigger_payment_delay?: boolean
+          trigger_sla_breach?: boolean
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agreement_escalation_matrix_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "agreements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agreement_parties: {
         Row: {
           address: string | null
@@ -779,6 +853,145 @@ export type Database = {
             foreignKeyName: "agreement_parties_agreement_id_fkey"
             columns: ["agreement_id"]
             isOneToOne: false
+            referencedRelation: "agreements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agreement_payment_schedule: {
+        Row: {
+          agreement_id: string
+          amount: number
+          created_at: string
+          due_date: string
+          id: string
+          installment_no: number
+          invoice_id: string | null
+          invoice_number: string | null
+          notes: string | null
+          notified_at: string | null
+          overdue_alerted_at: string | null
+          paid_amount: number
+          paid_at: string | null
+          period_label: string | null
+          status: Database["public"]["Enums"]["agreement_installment_status"]
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          agreement_id: string
+          amount?: number
+          created_at?: string
+          due_date: string
+          id?: string
+          installment_no: number
+          invoice_id?: string | null
+          invoice_number?: string | null
+          notes?: string | null
+          notified_at?: string | null
+          overdue_alerted_at?: string | null
+          paid_amount?: number
+          paid_at?: string | null
+          period_label?: string | null
+          status?: Database["public"]["Enums"]["agreement_installment_status"]
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          agreement_id?: string
+          amount?: number
+          created_at?: string
+          due_date?: string
+          id?: string
+          installment_no?: number
+          invoice_id?: string | null
+          invoice_number?: string | null
+          notes?: string | null
+          notified_at?: string | null
+          overdue_alerted_at?: string | null
+          paid_amount?: number
+          paid_at?: string | null
+          period_label?: string | null
+          status?: Database["public"]["Enums"]["agreement_installment_status"]
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agreement_payment_schedule_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "agreements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agreement_payments: {
+        Row: {
+          agreement_id: string
+          auto_generate_invoices: boolean
+          created_at: string
+          created_by: string | null
+          currency: string
+          end_date: string | null
+          grace_period_days: number
+          id: string
+          invoice_day: number | null
+          invoice_generation: Database["public"]["Enums"]["agreement_invoice_generation"]
+          late_fee_percent: number | null
+          notes: string | null
+          notify_before_days: number
+          payment_type: Database["public"]["Enums"]["agreement_payment_type"]
+          start_date: string | null
+          tenant_id: string
+          total_amount: number
+          updated_at: string
+        }
+        Insert: {
+          agreement_id: string
+          auto_generate_invoices?: boolean
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          end_date?: string | null
+          grace_period_days?: number
+          id?: string
+          invoice_day?: number | null
+          invoice_generation?: Database["public"]["Enums"]["agreement_invoice_generation"]
+          late_fee_percent?: number | null
+          notes?: string | null
+          notify_before_days?: number
+          payment_type?: Database["public"]["Enums"]["agreement_payment_type"]
+          start_date?: string | null
+          tenant_id: string
+          total_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          agreement_id?: string
+          auto_generate_invoices?: boolean
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          end_date?: string | null
+          grace_period_days?: number
+          id?: string
+          invoice_day?: number | null
+          invoice_generation?: Database["public"]["Enums"]["agreement_invoice_generation"]
+          late_fee_percent?: number | null
+          notes?: string | null
+          notify_before_days?: number
+          payment_type?: Database["public"]["Enums"]["agreement_payment_type"]
+          start_date?: string | null
+          tenant_id?: string
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agreement_payments_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: true
             referencedRelation: "agreements"
             referencedColumns: ["id"]
           },
@@ -33533,6 +33746,21 @@ export type Database = {
       user_role_keys: { Args: { _user_id: string }; Returns: string[] }
     }
     Enums: {
+      agreement_installment_status:
+        | "pending"
+        | "invoiced"
+        | "paid"
+        | "overdue"
+        | "waived"
+        | "cancelled"
+      agreement_invoice_generation:
+        | "advance"
+        | "on_start_date"
+        | "monthly"
+        | "quarterly"
+        | "yearly"
+        | "milestone"
+        | "custom"
       agreement_party_role:
         | "company"
         | "client"
@@ -33541,6 +33769,13 @@ export type Database = {
         | "investor"
         | "witness"
         | "guarantor"
+      agreement_payment_type:
+        | "one_time"
+        | "monthly"
+        | "quarterly"
+        | "half_yearly"
+        | "yearly"
+        | "custom"
       agreement_status:
         | "draft"
         | "pending_review"
@@ -33738,6 +33973,7 @@ export type Database = {
         | "failed"
         | "stale"
       entity_status: "active" | "archived" | "locked" | "sync_failed"
+      escalation_contact_type: "internal" | "external"
       font_size: "small" | "medium" | "large"
       incentive_payout_status: "calculated" | "approved" | "paid"
       incentive_period_type: "monthly" | "quarterly" | "yearly"
@@ -34099,6 +34335,23 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      agreement_installment_status: [
+        "pending",
+        "invoiced",
+        "paid",
+        "overdue",
+        "waived",
+        "cancelled",
+      ],
+      agreement_invoice_generation: [
+        "advance",
+        "on_start_date",
+        "monthly",
+        "quarterly",
+        "yearly",
+        "milestone",
+        "custom",
+      ],
       agreement_party_role: [
         "company",
         "client",
@@ -34107,6 +34360,14 @@ export const Constants = {
         "investor",
         "witness",
         "guarantor",
+      ],
+      agreement_payment_type: [
+        "one_time",
+        "monthly",
+        "quarterly",
+        "half_yearly",
+        "yearly",
+        "custom",
       ],
       agreement_status: [
         "draft",
@@ -34324,6 +34585,7 @@ export const Constants = {
         "stale",
       ],
       entity_status: ["active", "archived", "locked", "sync_failed"],
+      escalation_contact_type: ["internal", "external"],
       font_size: ["small", "medium", "large"],
       incentive_payout_status: ["calculated", "approved", "paid"],
       incentive_period_type: ["monthly", "quarterly", "yearly"],
