@@ -58,14 +58,14 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
-      }),
-      Underline,
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      Placeholder.configure({ placeholder }),
-      Table.configure({ resizable: true }),
-      TableRow,
-      TableCell,
-      TableHeader,
+      }) as any,
+      Underline as any,
+      TextAlign.configure({ types: ['heading', 'paragraph'] }) as any,
+      Placeholder.configure({ placeholder }) as any,
+      Table.configure({ resizable: true }) as any,
+      TableRow as any,
+      TableCell as any,
+      TableHeader as any,
     ],
     content,
     onUpdate: ({ editor }) => {

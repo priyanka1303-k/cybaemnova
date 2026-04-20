@@ -21,14 +21,14 @@ interface Props {
 const POFreeFormEditor: React.FC<Props> = ({ content, onChange }) => {
   const editor = useEditor({
     extensions: [
-      StarterKit,
-      Underline,
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      Placeholder.configure({ placeholder: 'Start typing your custom purchase order content...\n\nYou can add headings, tables, lists, and formatted text.' }),
-      TableExtension.configure({ resizable: true }),
-      TableRow,
-      TableCell,
-      TableHeader,
+      StarterKit as any,
+      Underline as any,
+      TextAlign.configure({ types: ['heading', 'paragraph'] }) as any,
+      Placeholder.configure({ placeholder: 'Start typing your custom purchase order content...\n\nYou can add headings, tables, lists, and formatted text.' }) as any,
+      TableExtension.configure({ resizable: true }) as any,
+      TableRow as any,
+      TableCell as any,
+      TableHeader as any,
     ],
     content,
     onUpdate: ({ editor }) => {

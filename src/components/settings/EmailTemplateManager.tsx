@@ -115,10 +115,10 @@ const TemplateEditorDialog: React.FC<EditorDialogProps> = ({ open, onOpenChange,
 
   const editor = useEditor({
     extensions: [
-      StarterKit,
-      UnderlineTiptap,
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      Placeholder.configure({ placeholder: 'Write your email template body here...' }),
+      StarterKit as any,
+      UnderlineTiptap as any,
+      TextAlign.configure({ types: ['heading', 'paragraph'] }) as any,
+      Placeholder.configure({ placeholder: 'Write your email template body here...' }) as any,
     ],
     content: '',
     editorProps: {
