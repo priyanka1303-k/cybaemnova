@@ -175,7 +175,8 @@ const NotesPage = () => {
     <TooltipProvider>
       <MainLayout>
         <div className="flex h-[calc(100vh-4rem)] -m-4 lg:-m-6 bg-[hsl(var(--muted))]/30">
-          {/* LEFT: Folder sidebar (collapsible) */}
+          {/* Workspaces rail */}
+          <WorkspacesRail selectedWorkspaceId={selectedWorkspaceId} onSelect={(id) => { setSelectedWorkspaceId(id); setSelectedFolder(null); }} />
           <aside
             onMouseEnter={handleHoverEnter}
             onMouseLeave={handleHoverLeave}
