@@ -2,7 +2,9 @@ import React from "react";
 import { LeadDiscoveryDashboard } from "@/components/lead-discovery/LeadDiscoveryDashboard";
 import { LeadDiscoverySearchPanel } from "@/components/lead-discovery/LeadDiscoverySearchPanel";
 import { LeadDiscoveryResults } from "@/components/lead-discovery/LeadDiscoveryResults";
-import { Radar } from "lucide-react";
+import { LeadDiscoverySettings } from "@/components/lead-discovery/LeadDiscoverySettings";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Radar, LayoutGrid, Settings } from "lucide-react";
 
 const LeadDiscovery: React.FC = () => {
   return (
@@ -17,12 +19,24 @@ const LeadDiscovery: React.FC = () => {
         </div>
       </header>
 
-      <LeadDiscoveryDashboard />
+      <Tabs defaultValue="hunter" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="hunter" className="gap-2"><LayoutGrid className="h-4 w-4" />Hunter</TabsTrigger>
+          <TabsTrigger value="settings" className="gap-2"><Settings className="h-4 w-4" />Settings</TabsTrigger>
+        </TabsList>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-4">
-        <LeadDiscoverySearchPanel />
-        <LeadDiscoveryResults />
-      </div>
+        <TabsContent value="hunter" className="space-y-4">
+          <LeadDiscoveryDashboard />
+          <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-4">
+            <LeadDiscoverySearchPanel />
+            <LeadDiscoveryResults />
+          </div>
+        </TabsContent>
+
+        <TabsContent value="settings">
+          <LeadDiscoverySettings />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
