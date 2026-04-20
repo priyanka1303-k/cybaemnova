@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
 
-export type PerformanceStatus = 'achieved' | 'in_progress' | 'not_met' | 'no_target';
+export type PerformanceStatus = 'achieved' | 'in_progress' | 'at_risk' | 'not_met' | 'no_target';
 
 export interface TeamPerformanceRow {
   user_id: string;
@@ -14,6 +14,9 @@ export interface TeamPerformanceRow {
   monthly_revenue: number;
   target_value: number | null;
   achievement_percent: number | null;
+  forecast_revenue: number;
+  forecast_percent: number | null;
+  rank: number;
   status: PerformanceStatus;
 }
 

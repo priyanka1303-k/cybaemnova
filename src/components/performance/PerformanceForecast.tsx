@@ -16,11 +16,11 @@ const PerformanceForecast: React.FC = () => {
     const totalDays = getDaysInMonth(today);
     const progress = (dayOfMonth / totalDays) * 100;
 
+    // Forecast is computed server-side by the unified Performance Engine (single source of truth).
     return data.map(r => {
       const revenue = Number(r.monthly_revenue || 0);
       const target = Number(r.target_value || 0);
-      // Same SHARED formula across the module
-      const forecast = dayOfMonth > 0 ? (revenue / dayOfMonth) * totalDays : 0;
+      const forecast = Number(r.forecast_revenue || 0);
       const gap = target > 0 ? Math.max(target - forecast, 0) : 0;
       const onPace = target > 0 ? forecast >= target : null;
       return { ...r, revenue, target, forecast, gap, onPace, progress };
