@@ -33812,6 +33812,20 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_team_performance: {
+        Args: { _tenant_id?: string }
+        Returns: {
+          achievement_percent: number
+          monthly_deals: number
+          monthly_revenue: number
+          name: string
+          status: string
+          target_value: number
+          today_deals: number
+          today_revenue: number
+          user_id: string
+        }[]
+      }
       get_tenant_data_counts: { Args: { p_tenant_id?: string }; Returns: Json }
       get_user_branch_id: { Args: { p_user_id?: string }; Returns: string }
       get_user_department_id: { Args: { p_user_id?: string }; Returns: string }
