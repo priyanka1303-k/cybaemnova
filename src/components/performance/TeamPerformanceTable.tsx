@@ -11,6 +11,7 @@ import { formatCurrency } from '@/lib/formatters';
 const STATUS_META: Record<PerformanceStatus, { label: string; cls: string }> = {
   achieved:    { label: 'Achieved',    cls: 'bg-success/15 text-success border-success/30' },
   in_progress: { label: 'In Progress', cls: 'bg-warning/15 text-warning border-warning/30' },
+  at_risk:     { label: 'At Risk',     cls: 'bg-yellow-500/15 text-yellow-600 border-yellow-500/30' },
   not_met:     { label: 'Not Met',     cls: 'bg-destructive/15 text-destructive border-destructive/30' },
   no_target:   { label: 'No Target',   cls: 'bg-muted text-muted-foreground border-border' },
 };
