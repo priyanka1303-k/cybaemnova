@@ -139,7 +139,20 @@ const NotesPage = () => {
     );
   };
 
-  const canEditSelected = selectedNote ? selectedNote.created_by === user?.id : false;
+  // Resolve effective edit permission: owner OR shared with edit/full (note share or inherited folder share)
+  const [selectedPerm, setSelectedPerm] = useState<'view' | 'edit' | 'full' | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    if (!selectedNote || !user) { setSelectedPerm(null); return; }
+    if (selectedNote.created_by === user.id) { setSelectedPerm('full'); return; }
+    (async () => {
+      const { data } = await (supabase as any).rpc('note_access_level', { _note_id: selectedNote.id, _user_id: user.id });
+      if (!cancelled) setSelectedPerm((data as any) ?? 'view');
+    })();
+    return () => { cancelled = true; };
+  }, [selectedNote?.id, user?.id]);
+
+  const canEditSelected = selectedPerm === 'edit' || selectedPerm === 'full';
 
   if (!user) return <Navigate to="/auth" replace />;
 
