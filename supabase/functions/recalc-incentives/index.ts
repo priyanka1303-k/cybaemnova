@@ -1,7 +1,7 @@
 // Recalculate period incentive records for a tenant.
 // Body: { user_id?: string, period_type?: 'monthly'|'quarterly'|'yearly', period_start?: 'YYYY-MM-DD' }
 // If omitted, runs for the caller for the current month/quarter/year.
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { createClient } from 'npm:@supabase/supabase-js@2.45.0';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
