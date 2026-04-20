@@ -17424,6 +17424,105 @@ export type Database = {
           },
         ]
       }
+      lead_discovery_results: {
+        Row: {
+          ai_analysis: string | null
+          assigned_to: string | null
+          business_type: string | null
+          city: string | null
+          company_name: string
+          contact_name: string | null
+          country: string | null
+          created_at: string
+          created_by: string
+          duplicate_of_id: string | null
+          duplicate_of_type: string | null
+          duplicate_status: string
+          email: string | null
+          employee_size: string | null
+          id: string
+          imported_prospect_id: string | null
+          industry: string | null
+          lead_score: number
+          linkedin_url: string | null
+          phone: string | null
+          rejection_reason: string | null
+          search_batch_id: string | null
+          search_query: Json | null
+          service_need: string | null
+          source: string
+          status: string
+          tags: string[]
+          tenant_id: string
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          ai_analysis?: string | null
+          assigned_to?: string | null
+          business_type?: string | null
+          city?: string | null
+          company_name: string
+          contact_name?: string | null
+          country?: string | null
+          created_at?: string
+          created_by: string
+          duplicate_of_id?: string | null
+          duplicate_of_type?: string | null
+          duplicate_status?: string
+          email?: string | null
+          employee_size?: string | null
+          id?: string
+          imported_prospect_id?: string | null
+          industry?: string | null
+          lead_score?: number
+          linkedin_url?: string | null
+          phone?: string | null
+          rejection_reason?: string | null
+          search_batch_id?: string | null
+          search_query?: Json | null
+          service_need?: string | null
+          source: string
+          status?: string
+          tags?: string[]
+          tenant_id: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          ai_analysis?: string | null
+          assigned_to?: string | null
+          business_type?: string | null
+          city?: string | null
+          company_name?: string
+          contact_name?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string
+          duplicate_of_id?: string | null
+          duplicate_of_type?: string | null
+          duplicate_status?: string
+          email?: string | null
+          employee_size?: string | null
+          id?: string
+          imported_prospect_id?: string | null
+          industry?: string | null
+          lead_score?: number
+          linkedin_url?: string | null
+          phone?: string | null
+          rejection_reason?: string | null
+          search_batch_id?: string | null
+          search_query?: Json | null
+          service_need?: string | null
+          source?: string
+          status?: string
+          tags?: string[]
+          tenant_id?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       lead_integration_settings: {
         Row: {
           account_id: string | null
