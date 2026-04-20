@@ -70,15 +70,15 @@ const FreeformProposalEditor: React.FC<FreeformProposalEditorProps> = ({
 }) => {
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] } }) as any,
-      Underline as any,
-      TextAlign.configure({ types: ['heading', 'paragraph'] }) as any,
-      Placeholder.configure({ placeholder: 'Start designing your proposal...\n\nUse headings, lists, tables, and merge fields to build a professional document. Content will automatically split into A4 pages in the preview and PDF.' }) as any,
-      Table.configure({ resizable: true }) as any,
-      TableRow as any,
-      TableCell as any,
-      TableHeader as any,
-    ],
+      StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
+      Underline,
+      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      Placeholder.configure({ placeholder: 'Start designing your proposal...\n\nUse headings, lists, tables, and merge fields to build a professional document. Content will automatically split into A4 pages in the preview and PDF.' }),
+      Table.configure({ resizable: true }),
+      TableRow,
+      TableCell,
+      TableHeader,
+    ] as any,
     content,
     onUpdate: ({ editor: ed }) => {
       onChange(ed.getHTML());
