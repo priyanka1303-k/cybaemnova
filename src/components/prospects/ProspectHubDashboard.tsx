@@ -100,7 +100,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
     refetchInterval: 30000,
     queryFn: async () => {
       let junctionIds: string[] = [];
-      if (scopeFilter === 'my' && user?.id && role !== 'lead_partner') {
+      if (scopeFilter === 'my' && user?.id) {
         const { data: assignments } = await supabase
           .from('prospect_assignments').select('prospect_id').eq('user_id', user.id);
         junctionIds = (assignments || []).map(a => a.prospect_id);
@@ -113,9 +113,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
         .is('deleted_at', null);
 
       if (scopeFilter === 'my' && user?.id) {
-        if (role === 'lead_partner') {
-          q = q.eq('created_by_user_id', user.id);
-        } else if (junctionIds.length > 0) {
+        if (junctionIds.length > 0) {
           q = q.or(`assigned_to.eq.${user.id},created_by_user_id.eq.${user.id},id.in.(${junctionIds.join(',')})`);
         } else {
           q = q.or(`assigned_to.eq.${user.id},created_by_user_id.eq.${user.id}`);
