@@ -42,7 +42,7 @@ const Targets: React.FC = () => {
   }, [active]);
 
   return (
-    <Layout>
+    <MainLayout>
       <div className="space-y-5 p-4 md:p-6">
         {/* Header */}
         <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -142,7 +142,7 @@ const Targets: React.FC = () => {
         onOpenChange={(v) => { setAdjustOpen(v); if (!v) setAdjusting(null); }}
         target={adjusting}
       />
-    </Layout>
+    </MainLayout>
   );
 };
 
