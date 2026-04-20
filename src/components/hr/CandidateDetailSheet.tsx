@@ -12,7 +12,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Mail, Phone, Building2, Briefcase, Calendar, Star, FileText, Plus,
-  ArrowRight, X, Clock, MessageSquare, User, ExternalLink,
+  ArrowRight, X, Clock, MessageSquare, User, ExternalLink, Pencil, Trash2, Check,
 } from 'lucide-react';
 import InterviewFeedbackPanel from '@/components/hr/InterviewFeedbackPanel';
 import {
@@ -47,7 +47,10 @@ const CandidateDetailSheet: React.FC<Props> = ({ candidate: candidateProp, open,
   // Use live data from query cache to avoid stale props
   const candidate = allCandidates.find(c => c.id === candidateProp.id) || candidateProp;
   const { data: interviews = [], create: createInterview, update: updateInterview } = useHRInterviews(candidate.id);
-  const { data: notes = [], create: createNote } = useHRCandidateNotes(candidate.id);
+  const { data: notes = [], create: createNote, update: updateNote, remove: removeNote } = useHRCandidateNotes(candidate.id);
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [editingNoteText, setEditingNoteText] = useState('');
+  const [editingNoteType, setEditingNoteType] = useState('general');
 
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [interviewForm, setInterviewForm] = useState({ interview_type: 'hr', interview_date: '', interviewer_name: '' });
@@ -247,17 +250,88 @@ const CandidateDetailSheet: React.FC<Props> = ({ candidate: candidateProp, open,
                 </div>
               </div>
               <div className="space-y-2">
-                {notes.map(note => (
-                  <Card key={note.id} className="border border-border/40">
-                    <CardContent className="p-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-xs text-foreground whitespace-pre-wrap">{note.note}</p>
-                        <Badge variant="outline" className="text-[9px] capitalize shrink-0">{note.note_type}</Badge>
-                      </div>
-                      <p className="text-[10px] text-muted-foreground mt-1">{format(new Date(note.created_at), 'dd MMM yyyy, hh:mm a')}</p>
-                    </CardContent>
-                  </Card>
-                ))}
+                {notes.map(note => {
+                  const isEditing = editingNoteId === note.id;
+                  return (
+                    <Card key={note.id} className="border border-border/40">
+                      <CardContent className="p-3">
+                        {isEditing ? (
+                          <div className="space-y-2">
+                            <Textarea
+                              value={editingNoteText}
+                              onChange={e => setEditingNoteText(e.target.value)}
+                              rows={2}
+                              className="text-xs"
+                            />
+                            <div className="flex items-center gap-2">
+                              <Select value={editingNoteType} onValueChange={setEditingNoteType}>
+                                <SelectTrigger className="h-7 text-xs w-32"><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="general">General</SelectItem>
+                                  <SelectItem value="interview">Interview</SelectItem>
+                                  <SelectItem value="feedback">Feedback</SelectItem>
+                                  <SelectItem value="concern">Concern</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <Button
+                                size="sm"
+                                className="h-7 text-xs"
+                                onClick={() => {
+                                  if (!editingNoteText.trim()) return;
+                                  updateNote.mutate(
+                                    { id: note.id, note: editingNoteText, note_type: editingNoteType },
+                                    { onSuccess: () => setEditingNoteId(null) }
+                                  );
+                                }}
+                                disabled={!editingNoteText.trim() || updateNote.isPending}
+                              >
+                                <Check className="w-3 h-3 mr-1" />
+                                {updateNote.isPending ? 'Saving...' : 'Save'}
+                              </Button>
+                              <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setEditingNoteId(null)}>
+                                Cancel
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="text-xs text-foreground whitespace-pre-wrap flex-1">{note.note}</p>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <Badge variant="outline" className="text-[9px] capitalize">{note.note_type}</Badge>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="h-6 w-6"
+                                  onClick={() => {
+                                    setEditingNoteId(note.id);
+                                    setEditingNoteText(note.note);
+                                    setEditingNoteType(note.note_type || 'general');
+                                  }}
+                                  title="Edit note"
+                                >
+                                  <Pencil className="w-3 h-3" />
+                                </Button>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="h-6 w-6 text-destructive hover:text-destructive"
+                                  onClick={() => {
+                                    if (confirm('Delete this note?')) removeNote.mutate(note.id);
+                                  }}
+                                  title="Delete note"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </Button>
+                              </div>
+                            </div>
+                            <p className="text-[10px] text-muted-foreground mt-1">{format(new Date(note.created_at), 'dd MMM yyyy, hh:mm a')}</p>
+                          </>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
               </div>
             </TabsContent>
 
