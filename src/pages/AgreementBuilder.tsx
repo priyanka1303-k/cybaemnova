@@ -30,6 +30,7 @@ import { SignersPanel } from '@/components/agreements/SignersPanel';
 import { AssetCoveragePanel } from '@/components/agreements/AssetCoveragePanel';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { FinancialsSidePanel } from '@/components/agreements/FinancialsSidePanel';
 
 const STATUSES = ['draft', 'sent', 'viewed', 'signed', 'active', 'expired', 'terminated'];
 
@@ -535,6 +536,16 @@ const AgreementBuilder: React.FC = () => {
                       <Server className="h-3.5 w-3.5 mr-2" /> Assets & Coverage
                     </Button>
                   </div>
+                </div>
+
+                {/* Financials, Schedule & Escalation */}
+                <div className="pt-4 border-t border-border">
+                  <FinancialsSidePanel
+                    agreementId={agreement.id}
+                    defaultTotalAmount={agreement.contract_value}
+                    defaultStartDate={agreement.start_date || agreement.effective_date}
+                    defaultEndDate={agreement.end_date}
+                  />
                 </div>
               </div>
             </aside>

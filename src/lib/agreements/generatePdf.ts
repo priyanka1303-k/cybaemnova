@@ -78,14 +78,45 @@ const PDF_PAGE_DIMS: Record<'A4' | 'Letter' | 'Legal', { w: number; h: number }>
   Legal:  { w: 215.9, h: 355.6 },
 };
 
+export interface PdfFinancials {
+  payment?: {
+    payment_type: string;
+    total_amount: number;
+    currency?: string;
+    start_date?: string | null;
+    end_date?: string | null;
+    invoice_generation?: string;
+    invoice_day?: number | null;
+    grace_period_days?: number;
+    late_fee_percent?: number | null;
+  } | null;
+  schedule?: Array<{
+    installment_no: number;
+    period_label?: string | null;
+    amount: number;
+    due_date: string;
+    status?: string;
+  }>;
+  escalation?: Array<{
+    level: number;
+    contact_name: string;
+    role_title?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    contact_type?: string;
+    escalate_after_hours?: number;
+  }>;
+}
+
 export function generateAgreementPdf(opts: {
   agreement: Agreement;
   sections: AgreementSection[];
   company?: CompanyProfile | null;
   signers?: SignerInfo[];
   pageSetup?: PdfPageSetup;
+  financials?: PdfFinancials;
 }) {
-  const { agreement, sections, company, signers = [], pageSetup } = opts;
+  const { agreement, sections, company, signers = [], pageSetup, financials } = opts;
   const ps: PdfPageSetup = pageSetup || { size: 'A4', orientation: 'portrait', margins: { top: 20, right: 20, bottom: 20, left: 20 } };
   const dim = PDF_PAGE_DIMS[ps.size];
   const pageW = ps.orientation === 'landscape' ? dim.h : dim.w;
@@ -126,7 +157,90 @@ export function generateAgreementPdf(opts: {
       <div class="kicker">Schedules &amp; Annexures</div>
       <h1>Annexures</h1>
       <p>The following schedules form an integral part of this Agreement.</p>
-    </div>
+    </div>` + annexSections.map((s, i) => `
+      <section class="clause">
+        <h2><span class="num">${String.fromCharCode(65 + i)}</span>${escape(s.section_title)}</h2>
+        <div class="body">${bodyToHtml(renderTemplate(s.section_body, variables))}</div>
+      </section>
+    `).join('\n');
+
+  // Financial sections
+  const fmtINR = (n: number) => '₹ ' + Number(n || 0).toLocaleString('en-IN');
+  const fmtDt = (d?: string | null) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+  const PAY_LBL: Record<string, string> = { one_time: 'One-time', monthly: 'Monthly Recurring', quarterly: 'Quarterly', half_yearly: 'Half-Yearly', yearly: 'Yearly', custom: 'Custom' };
+  const INV_LBL: Record<string, string> = { advance: 'Advance', on_start_date: 'On Start Date', monthly: 'Monthly', quarterly: 'Quarterly', yearly: 'Yearly', milestone: 'Milestone-based', custom: 'Custom' };
+
+  const financialHtml = !financials?.payment ? '' : `
+    <section class="clause">
+      <h2><span class="num">$</span>Payment Terms</h2>
+      <div class="body">
+        <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:10pt;">
+          <tr><td style="padding:6px 10px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;width:40%;">Payment Type</td><td style="padding:6px 10px;border:1px solid #e2e8f0;">${escape(PAY_LBL[financials.payment.payment_type] || financials.payment.payment_type)}</td></tr>
+          <tr><td style="padding:6px 10px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">Total Amount</td><td style="padding:6px 10px;border:1px solid #e2e8f0;font-weight:700;">${fmtINR(financials.payment.total_amount)}</td></tr>
+          <tr><td style="padding:6px 10px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">Invoice Generation</td><td style="padding:6px 10px;border:1px solid #e2e8f0;">${escape(INV_LBL[financials.payment.invoice_generation || ''] || '—')}${financials.payment.invoice_day ? ` (Day ${financials.payment.invoice_day} of period)` : ''}</td></tr>
+          <tr><td style="padding:6px 10px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">Period</td><td style="padding:6px 10px;border:1px solid #e2e8f0;">${fmtDt(financials.payment.start_date)} → ${fmtDt(financials.payment.end_date)}</td></tr>
+          <tr><td style="padding:6px 10px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">Grace Period</td><td style="padding:6px 10px;border:1px solid #e2e8f0;">${financials.payment.grace_period_days || 0} days</td></tr>
+          ${financials.payment.late_fee_percent ? `<tr><td style="padding:6px 10px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;">Late Fee</td><td style="padding:6px 10px;border:1px solid #e2e8f0;">${financials.payment.late_fee_percent}%</td></tr>` : ''}
+        </table>
+      </div>
+    </section>
+    ${(financials.schedule && financials.schedule.length > 0) ? `
+    <section class="clause">
+      <h2><span class="num">#</span>Payment Schedule</h2>
+      <div class="body">
+        <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:9.5pt;">
+          <thead><tr style="background:${primary};color:#fff;">
+            <th style="padding:6px 10px;border:1px solid ${primary};text-align:left;">#</th>
+            <th style="padding:6px 10px;border:1px solid ${primary};text-align:left;">Period</th>
+            <th style="padding:6px 10px;border:1px solid ${primary};text-align:right;">Amount</th>
+            <th style="padding:6px 10px;border:1px solid ${primary};text-align:left;">Due Date</th>
+            <th style="padding:6px 10px;border:1px solid ${primary};text-align:left;">Status</th>
+          </tr></thead>
+          <tbody>
+            ${financials.schedule.map(r => `<tr>
+              <td style="padding:5px 10px;border:1px solid #e2e8f0;">${r.installment_no}</td>
+              <td style="padding:5px 10px;border:1px solid #e2e8f0;">${escape(r.period_label || '')}</td>
+              <td style="padding:5px 10px;border:1px solid #e2e8f0;text-align:right;font-weight:600;">${fmtINR(r.amount)}</td>
+              <td style="padding:5px 10px;border:1px solid #e2e8f0;">${fmtDt(r.due_date)}</td>
+              <td style="padding:5px 10px;border:1px solid #e2e8f0;text-transform:capitalize;">${escape(r.status || 'pending')}</td>
+            </tr>`).join('')}
+            <tr style="background:#f8fafc;font-weight:700;">
+              <td colspan="2" style="padding:6px 10px;border:1px solid #e2e8f0;text-align:right;">Total</td>
+              <td style="padding:6px 10px;border:1px solid #e2e8f0;text-align:right;">${fmtINR(financials.schedule.reduce((a, r) => a + Number(r.amount || 0), 0))}</td>
+              <td colspan="2" style="border:1px solid #e2e8f0;"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>` : ''}
+    ${(financials.escalation && financials.escalation.length > 0) ? `
+    <section class="clause">
+      <h2><span class="num">!</span>Escalation Matrix</h2>
+      <div class="body">
+        <p style="margin:0 0 8px;color:#475569;font-size:10pt;">In the event of any dispute, SLA breach, or unresolved issue, communications shall be escalated as follows:</p>
+        <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:9.5pt;">
+          <thead><tr style="background:${primary};color:#fff;">
+            <th style="padding:6px 10px;border:1px solid ${primary};text-align:left;">Level</th>
+            <th style="padding:6px 10px;border:1px solid ${primary};text-align:left;">Contact</th>
+            <th style="padding:6px 10px;border:1px solid ${primary};text-align:left;">Role</th>
+            <th style="padding:6px 10px;border:1px solid ${primary};text-align:left;">Email / Phone</th>
+            <th style="padding:6px 10px;border:1px solid ${primary};text-align:left;">Escalate After</th>
+          </tr></thead>
+          <tbody>
+            ${financials.escalation.map(e => `<tr>
+              <td style="padding:5px 10px;border:1px solid #e2e8f0;font-weight:700;">L${e.level}</td>
+              <td style="padding:5px 10px;border:1px solid #e2e8f0;">${escape(e.contact_name || '')}${e.contact_type === 'external' ? ' <span style="font-size:8pt;color:#64748b;">(External)</span>' : ''}</td>
+              <td style="padding:5px 10px;border:1px solid #e2e8f0;">${escape(e.role_title || '—')}</td>
+              <td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:9pt;">${escape(e.email || '')}${e.email && e.phone ? '<br/>' : ''}${escape(e.phone || '')}</td>
+              <td style="padding:5px 10px;border:1px solid #e2e8f0;">${e.escalate_after_hours || 24}h</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>` : ''}
+  `;
+
+
     ${annexSections.map((s, i) => `
       <section class="clause">
         <h2><span class="num">${String.fromCharCode(65 + i)}</span>${escape(s.section_title)}</h2>
