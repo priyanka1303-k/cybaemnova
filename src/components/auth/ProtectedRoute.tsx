@@ -155,7 +155,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, path, require
   // While access control data is still loading, don't redirect — wait.
   // Otherwise a page refresh on a protected route briefly sees empty access
   // data and incorrectly bounces the user to /dashboard.
-  if (moduleKey && (accessLoading || accessRoles.length === 0 || moduleAccess.length === 0)) {
+  if (moduleKey && accessLoading) {
     return null;
   }
 
@@ -163,6 +163,8 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, path, require
     if (hasPlanModuleAccess(moduleKey) || hasModuleAccess(moduleKey)) {
       return <>{children}</>;
     }
+    // If the role has no module permissions configured at all, fall through
+    // to the defaultNavByRole whitelist below instead of blocking forever.
   }
 
   // Fallback: check against default role nav paths
