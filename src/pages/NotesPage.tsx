@@ -240,6 +240,7 @@ const NotesPage = () => {
               {showExpandedSidebar ? (
                 <div className="px-2 py-3">
                   <NotesFolderTree
+                    workspaceId={selectedWorkspaceId}
                     selectedFolderId={selectedFolder}
                     onSelectFolder={setSelectedFolder}
                     onShareFolder={(f: NotesFolder) => setShareTarget({ type: 'folder', id: f.id, name: f.folder_name })}
