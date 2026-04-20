@@ -49,5 +49,37 @@ export const useHRCandidateNotes = (candidateId?: string) => {
     onError: (e: Error) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
   });
 
-  return { ...query, create };
+  const update = useMutation({
+    mutationFn: async (values: { id: string; note: string; note_type?: string }) => {
+      const patch: any = { note: values.note };
+      if (values.note_type) patch.note_type = values.note_type;
+      const { error } = await supabase
+        .from('hr_candidate_notes' as any)
+        .update(patch)
+        .eq('id', values.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['hr_candidate_notes'] });
+      toast({ title: 'Note updated' });
+    },
+    onError: (e: Error) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
+  });
+
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('hr_candidate_notes' as any)
+        .delete()
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['hr_candidate_notes'] });
+      toast({ title: 'Note deleted' });
+    },
+    onError: (e: Error) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
+  });
+
+  return { ...query, create, update, remove };
 };
