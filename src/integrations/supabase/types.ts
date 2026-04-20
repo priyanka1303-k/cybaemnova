@@ -33816,9 +33816,12 @@ export type Database = {
         Args: { _tenant_id?: string }
         Returns: {
           achievement_percent: number
+          forecast_percent: number
+          forecast_revenue: number
           monthly_deals: number
           monthly_revenue: number
           name: string
+          rank: number
           status: string
           target_value: number
           today_deals: number
