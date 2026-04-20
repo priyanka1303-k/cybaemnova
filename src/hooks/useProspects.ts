@@ -350,9 +350,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       }
 
       if (effectiveScope === 'my' && user?.id) {
-        if (role === 'lead_partner') {
-          query = query.eq('created_by_user_id', user.id);
-        } else if (junctionProspectIds.length > 0) {
+        if (junctionProspectIds.length > 0) {
           // Include directly assigned, created by, or junction-assigned
           query = query.or(`assigned_to.eq.${user.id},created_by_user_id.eq.${user.id},id.in.(${junctionProspectIds.join(',')})`);
         } else {
