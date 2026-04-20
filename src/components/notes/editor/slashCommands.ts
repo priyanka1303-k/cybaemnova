@@ -9,8 +9,8 @@ export interface SlashCommand {
   command: (editor: Editor) => void;
 }
 
-const clearSlash = (e: Editor) =>
-  e.chain().focus().deleteRange({ from: e.state.selection.from - 1, to: e.state.selection.from });
+const clearSlash = (e: Editor): any =>
+  (e.chain().focus() as any).deleteRange({ from: e.state.selection.from - 1, to: e.state.selection.from });
 
 export const SLASH_COMMANDS: SlashCommand[] = [
   { title: 'Heading 1', description: 'Big section heading', icon: Heading1, keywords: ['h1','heading','title'], command: (e) => clearSlash(e).toggleHeading({ level: 1 }).run() },
