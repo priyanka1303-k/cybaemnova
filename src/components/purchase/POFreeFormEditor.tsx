@@ -39,7 +39,7 @@ const POFreeFormEditor: React.FC<Props> = ({ content, onChange }) => {
   if (!editor) return null;
 
   const insertVariable = (variable: string) => {
-    editor.chain().focus().insertContent(`{{${variable}}}`).run();
+    (editor.chain().focus() as any).insertContent(`{{${variable}}}`).run();
   };
 
   return (
@@ -49,7 +49,7 @@ const POFreeFormEditor: React.FC<Props> = ({ content, onChange }) => {
         <Toggle
           size="sm"
           pressed={editor.isActive('bold')}
-          onPressedChange={() => editor.chain().focus().toggleBold().run()}
+          onPressedChange={() => (editor.chain().focus() as any).toggleBold().run()}
           aria-label="Bold"
         >
           <Bold className="w-3.5 h-3.5" />
@@ -57,7 +57,7 @@ const POFreeFormEditor: React.FC<Props> = ({ content, onChange }) => {
         <Toggle
           size="sm"
           pressed={editor.isActive('italic')}
-          onPressedChange={() => editor.chain().focus().toggleItalic().run()}
+          onPressedChange={() => (editor.chain().focus() as any).toggleItalic().run()}
           aria-label="Italic"
         >
           <Italic className="w-3.5 h-3.5" />
@@ -65,7 +65,7 @@ const POFreeFormEditor: React.FC<Props> = ({ content, onChange }) => {
         <Toggle
           size="sm"
           pressed={editor.isActive('underline')}
-          onPressedChange={() => editor.chain().focus().toggleUnderline().run()}
+          onPressedChange={() => (editor.chain().focus() as any).toggleUnderline().run()}
           aria-label="Underline"
         >
           <UnderlineIcon className="w-3.5 h-3.5" />
@@ -76,7 +76,7 @@ const POFreeFormEditor: React.FC<Props> = ({ content, onChange }) => {
         <Toggle
           size="sm"
           pressed={editor.isActive('heading', { level: 1 })}
-          onPressedChange={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+          onPressedChange={() => (editor.chain().focus() as any).toggleHeading({ level: 1 }).run()}
           aria-label="Heading 1"
         >
           <Heading1 className="w-3.5 h-3.5" />
@@ -84,7 +84,7 @@ const POFreeFormEditor: React.FC<Props> = ({ content, onChange }) => {
         <Toggle
           size="sm"
           pressed={editor.isActive('heading', { level: 2 })}
-          onPressedChange={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+          onPressedChange={() => (editor.chain().focus() as any).toggleHeading({ level: 2 }).run()}
           aria-label="Heading 2"
         >
           <Heading2 className="w-3.5 h-3.5" />
@@ -95,7 +95,7 @@ const POFreeFormEditor: React.FC<Props> = ({ content, onChange }) => {
         <Toggle
           size="sm"
           pressed={editor.isActive('bulletList')}
-          onPressedChange={() => editor.chain().focus().toggleBulletList().run()}
+          onPressedChange={() => (editor.chain().focus() as any).toggleBulletList().run()}
           aria-label="Bullet list"
         >
           <List className="w-3.5 h-3.5" />
@@ -103,7 +103,7 @@ const POFreeFormEditor: React.FC<Props> = ({ content, onChange }) => {
         <Toggle
           size="sm"
           pressed={editor.isActive('orderedList')}
-          onPressedChange={() => editor.chain().focus().toggleOrderedList().run()}
+          onPressedChange={() => (editor.chain().focus() as any).toggleOrderedList().run()}
           aria-label="Ordered list"
         >
           <ListOrdered className="w-3.5 h-3.5" />
@@ -114,7 +114,7 @@ const POFreeFormEditor: React.FC<Props> = ({ content, onChange }) => {
         <Toggle
           size="sm"
           pressed={editor.isActive({ textAlign: 'left' })}
-          onPressedChange={() => editor.chain().focus().setTextAlign('left').run()}
+          onPressedChange={() => (editor.chain().focus() as any).setTextAlign('left').run()}
           aria-label="Align left"
         >
           <AlignLeft className="w-3.5 h-3.5" />
@@ -122,7 +122,7 @@ const POFreeFormEditor: React.FC<Props> = ({ content, onChange }) => {
         <Toggle
           size="sm"
           pressed={editor.isActive({ textAlign: 'center' })}
-          onPressedChange={() => editor.chain().focus().setTextAlign('center').run()}
+          onPressedChange={() => (editor.chain().focus() as any).setTextAlign('center').run()}
           aria-label="Align center"
         >
           <AlignCenter className="w-3.5 h-3.5" />
@@ -130,7 +130,7 @@ const POFreeFormEditor: React.FC<Props> = ({ content, onChange }) => {
         <Toggle
           size="sm"
           pressed={editor.isActive({ textAlign: 'right' })}
-          onPressedChange={() => editor.chain().focus().setTextAlign('right').run()}
+          onPressedChange={() => (editor.chain().focus() as any).setTextAlign('right').run()}
           aria-label="Align right"
         >
           <AlignRight className="w-3.5 h-3.5" />
@@ -143,7 +143,7 @@ const POFreeFormEditor: React.FC<Props> = ({ content, onChange }) => {
           variant="ghost"
           size="sm"
           className="h-7 px-2 text-xs"
-          onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+          onClick={() => (editor.chain().focus() as any).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
         >
           <Table className="w-3.5 h-3.5 mr-1" />Table
         </Button>
@@ -152,7 +152,7 @@ const POFreeFormEditor: React.FC<Props> = ({ content, onChange }) => {
           variant="ghost"
           size="sm"
           className="h-7 px-2 text-xs"
-          onClick={() => editor.chain().focus().setHorizontalRule().run()}
+          onClick={() => (editor.chain().focus() as any).setHorizontalRule().run()}
         >
           <Minus className="w-3.5 h-3.5 mr-1" />Line
         </Button>
