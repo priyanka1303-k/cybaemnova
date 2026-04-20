@@ -47,6 +47,7 @@ const ProspectFunnelWidget = lazy(() => import('./widgets/ProspectFunnelWidget')
 const ConversionFunnelWidget = lazy(() => import('./widgets/ConversionFunnelWidget'));
 const ServiceDistributionWidget = lazy(() => import('./widgets/ServiceDistributionWidget'));
 const RevenueBreakdownWidget = lazy(() => import('./widgets/RevenueBreakdownWidget'));
+const LeadDiscoveryWidget = lazy(() => import('./widgets/LeadDiscoveryWidget'));
 
 const WidgetFallback = () => <CardSkeleton count={1} />;
 
@@ -361,6 +362,13 @@ export const UnifiedDashboard: React.FC = () => {
           )}
         </div>
       ) : null}
+
+      {/* ── Lead Discovery Widget ── */}
+      {hasLeads && (
+        <Suspense fallback={<WidgetFallback />}>
+          <LeadDiscoveryWidget />
+        </Suspense>
+      )}
 
       {/* ── Detail Widgets Grid ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">

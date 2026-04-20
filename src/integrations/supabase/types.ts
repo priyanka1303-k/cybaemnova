@@ -10077,6 +10077,39 @@ export type Database = {
           },
         ]
       }
+      discovery_settings: {
+        Row: {
+          auto_import: boolean
+          created_at: string
+          default_assignee: string | null
+          default_tags: string[]
+          id: string
+          min_score_threshold: number
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          auto_import?: boolean
+          created_at?: string
+          default_assignee?: string | null
+          default_tags?: string[]
+          id?: string
+          min_score_threshold?: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          auto_import?: boolean
+          created_at?: string
+          default_assignee?: string | null
+          default_tags?: string[]
+          id?: string
+          min_score_threshold?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       dm_campaign_leads: {
         Row: {
           attribution_data: Json | null
