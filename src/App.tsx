@@ -39,6 +39,7 @@ const Closures = lazy(() => import("./pages/Closures"));
 const Delivery = lazy(() => import("./pages/Delivery"));
 const Performance = lazy(() => import("./pages/Performance"));
 const Incentives = lazy(() => import("./pages/Incentives"));
+const Targets = lazy(() => import("./pages/Targets"));
 const Templates = lazy(() => import("./pages/Templates"));
 const Integrations = lazy(() => import("./pages/Integrations"));
 const IntegrationCenter = lazy(() => import("./pages/IntegrationCenter"));
@@ -209,6 +210,7 @@ const App = () => (
                     <Route path="/delivery" element={<ProtectedRoute path="/delivery"><Delivery /></ProtectedRoute>} />
                     <Route path="/performance" element={<ProtectedRoute path="/performance"><Performance /></ProtectedRoute>} />
                     <Route path="/incentives" element={<ProtectedRoute path="/incentives"><Incentives /></ProtectedRoute>} />
+                    <Route path="/targets" element={<ProtectedRoute path="/targets"><Targets /></ProtectedRoute>} />
                     <Route path="/templates" element={<ProtectedRoute path="/templates"><Templates /></ProtectedRoute>} />
                     <Route path="/integrations" element={<ProtectedRoute path="/integrations"><Integrations /></ProtectedRoute>} />
                     <Route path="/integration-center" element={<ProtectedRoute path="/integration-center"><IntegrationCenter /></ProtectedRoute>} />

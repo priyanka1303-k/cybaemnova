@@ -60,6 +60,7 @@ const navGroups: NavGroup[] = [
       { path: '/sales/email-performance', label: 'Email Performance', icon: BarChart3, moduleKey: 'leads' },
       { path: '/documentation', label: 'Documentation', icon: FolderOpen, moduleKey: 'leads' },
       { path: '/performance', label: 'Leaderboard', icon: TrendingUp, moduleKey: 'targets' },
+      { path: '/targets', label: 'Targets', icon: Target, moduleKey: 'targets' },
       { path: '/incentives', label: 'Incentives', icon: Award, moduleKey: 'incentives' },
     ],
   },
