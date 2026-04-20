@@ -9,9 +9,11 @@ export interface NotesFolder {
   folder_name: string;
   description: string | null;
   parent_folder_id: string | null;
+  workspace_id: string | null;
   is_shared: boolean;
   color: string | null;
   icon: string | null;
+  position: number;
   created_by: string;
   created_at: string;
   updated_at: string;
@@ -33,7 +35,7 @@ export const useNotesFolders = () => {
   });
 
   const createFolder = useMutation({
-    mutationFn: async (input: { folder_name: string; description?: string; parent_folder_id?: string | null; is_shared?: boolean; color?: string }) => {
+    mutationFn: async (input: { folder_name: string; description?: string; parent_folder_id?: string | null; workspace_id?: string | null; is_shared?: boolean; color?: string }) => {
       if (!user) throw new Error('Not authenticated');
       const { data: profile } = await (supabase as any).from('profiles').select('tenant_id').eq('id', user.id).maybeSingle();
       const { data, error } = await (supabase as any).from('notes_folders').insert({
@@ -41,6 +43,7 @@ export const useNotesFolders = () => {
         folder_name: input.folder_name,
         description: input.description ?? null,
         parent_folder_id: input.parent_folder_id ?? null,
+        workspace_id: input.workspace_id ?? null,
         is_shared: input.is_shared ?? false,
         color: input.color ?? null,
         created_by: user.id,
@@ -50,9 +53,9 @@ export const useNotesFolders = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notes-folders'] });
-      toast({ title: 'Folder created' });
+      toast({ title: 'Section created' });
     },
-    onError: (e: any) => toast({ title: 'Could not create folder', description: e.message, variant: 'destructive' }),
+    onError: (e: any) => toast({ title: 'Could not create section', description: e.message, variant: 'destructive' }),
   });
 
   const updateFolder = useMutation({

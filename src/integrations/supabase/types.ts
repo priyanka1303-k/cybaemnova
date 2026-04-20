@@ -19590,6 +19590,45 @@ export type Database = {
           },
         ]
       }
+      note_workspaces: {
+        Row: {
+          color: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          icon: string | null
+          id: string
+          name: string
+          position: number
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name: string
+          position?: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name?: string
+          position?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       notes: {
         Row: {
           attachments: Json
@@ -19605,6 +19644,8 @@ export type Database = {
           is_shared: boolean
           last_edited_at: string | null
           last_edited_by: string | null
+          layout_mode: string
+          position: number
           tags: string[]
           tenant_id: string
           title: string
@@ -19624,6 +19665,8 @@ export type Database = {
           is_shared?: boolean
           last_edited_at?: string | null
           last_edited_by?: string | null
+          layout_mode?: string
+          position?: number
           tags?: string[]
           tenant_id: string
           title: string
@@ -19643,6 +19686,8 @@ export type Database = {
           is_shared?: boolean
           last_edited_at?: string | null
           last_edited_by?: string | null
+          layout_mode?: string
+          position?: number
           tags?: string[]
           tenant_id?: string
           title?: string
@@ -19669,8 +19714,10 @@ export type Database = {
           id: string
           is_shared: boolean
           parent_folder_id: string | null
+          position: number
           tenant_id: string
           updated_at: string
+          workspace_id: string | null
         }
         Insert: {
           color?: string | null
@@ -19682,8 +19729,10 @@ export type Database = {
           id?: string
           is_shared?: boolean
           parent_folder_id?: string | null
+          position?: number
           tenant_id: string
           updated_at?: string
+          workspace_id?: string | null
         }
         Update: {
           color?: string | null
@@ -19695,8 +19744,10 @@ export type Database = {
           id?: string
           is_shared?: boolean
           parent_folder_id?: string | null
+          position?: number
           tenant_id?: string
           updated_at?: string
+          workspace_id?: string | null
         }
         Relationships: [
           {
@@ -19704,6 +19755,13 @@ export type Database = {
             columns: ["parent_folder_id"]
             isOneToOne: false
             referencedRelation: "notes_folders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notes_folders_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "note_workspaces"
             referencedColumns: ["id"]
           },
         ]

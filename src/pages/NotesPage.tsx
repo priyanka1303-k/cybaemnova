@@ -10,6 +10,8 @@ import NotesCollapsedRail from '@/components/notes/NotesCollapsedRail';
 import NotesList from '@/components/notes/NotesList';
 import NoteEditor from '@/components/notes/NoteEditor';
 import ShareDialog from '@/components/notes/ShareNoteDialog';
+import WorkspacesRail from '@/components/notes/WorkspacesRail';
+import { useNoteWorkspaces } from '@/hooks/useNoteWorkspaces';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -36,10 +38,17 @@ const NotesPage = () => {
   const validTabs: NotesScope[] = ['mine', 'shared_with_me', 'shared_by_me'];
   const scope: NotesScope = (validTabs.includes((tab as any))) ? (tab as NotesScope) : 'mine';
 
+  const { workspaces } = useNoteWorkspaces();
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string | null>(null);
   const [selectedFolder, setSelectedFolder] = useState<string | null | 'unfiled' | 'favorites'>(null);
   const [search, setSearch] = useState('');
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [shareTarget, setShareTarget] = useState<{ type: 'note' | 'folder'; id: string; name: string } | null>(null);
+
+  // Default to first workspace once loaded
+  useEffect(() => {
+    if (!selectedWorkspaceId && workspaces.length > 0) setSelectedWorkspaceId(workspaces[0].id);
+  }, [workspaces, selectedWorkspaceId]);
 
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -166,7 +175,8 @@ const NotesPage = () => {
     <TooltipProvider>
       <MainLayout>
         <div className="flex h-[calc(100vh-4rem)] -m-4 lg:-m-6 bg-[hsl(var(--muted))]/30">
-          {/* LEFT: Folder sidebar (collapsible) */}
+          {/* Workspaces rail */}
+          <WorkspacesRail selectedWorkspaceId={selectedWorkspaceId} onSelect={(id) => { setSelectedWorkspaceId(id); setSelectedFolder(null); }} />
           <aside
             onMouseEnter={handleHoverEnter}
             onMouseLeave={handleHoverLeave}
@@ -230,6 +240,7 @@ const NotesPage = () => {
               {showExpandedSidebar ? (
                 <div className="px-2 py-3">
                   <NotesFolderTree
+                    workspaceId={selectedWorkspaceId}
                     selectedFolderId={selectedFolder}
                     onSelectFolder={setSelectedFolder}
                     onShareFolder={(f: NotesFolder) => setShareTarget({ type: 'folder', id: f.id, name: f.folder_name })}
