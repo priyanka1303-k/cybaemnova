@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { subMonths, format } from 'date-fns';
+import TeamPerformanceTable from '@/components/performance/TeamPerformanceTable';
 
 // ─── Carry-Forward Banner ─────────────────────────────────────────────────────
 const CarryForwardBanner: React.FC<{ info: CarryForwardInfo }> = ({ info }) => {
@@ -241,44 +242,7 @@ const AdminPerformanceView: React.FC = () => {
       </div>
 
       <TabsContent value="current">
-        <div className="bg-card border rounded-xl overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="text-xs">Sales Executive</TableHead>
-                <TableHead className="text-xs text-right">Today's Deals</TableHead>
-                <TableHead className="text-xs text-right">Today's Revenue</TableHead>
-                <TableHead className="text-xs">Target ({DAILY_TARGET})</TableHead>
-                <TableHead className="text-xs text-right">Monthly Deals</TableHead>
-                <TableHead className="text-xs text-right">Monthly Revenue</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {performanceData.map((perf) => (
-                <TableRow key={perf.salesExecutiveId}>
-                  <TableCell className="font-medium text-sm">{perf.salesExecutiveName}</TableCell>
-                  <TableCell className="text-right tabular-nums">{perf.dealsToday}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatCurrency(perf.revenueToday)}</TableCell>
-                  <TableCell>
-                    <StatusBadge
-                      status={perf.targetMet ? 'Met' : 'Not Met'}
-                      variant={perf.targetMet ? 'success' : 'warning'}
-                    />
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{perf.monthlyDeals}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatCurrency(perf.monthlyRevenue)}</TableCell>
-                </TableRow>
-              ))}
-              {performanceData.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                    No performance data yet.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
+        <TeamPerformanceTable />
       </TabsContent>
 
       <TabsContent value="history">
