@@ -91,6 +91,7 @@ const FounderTargets = lazy(() => import("./pages/founder/FounderTargets"));
 const AIProspects = lazy(() => import("./pages/AIProspects"));
 const AIResearch = lazy(() => import("./pages/AIResearch"));
 const ProspectIntelligence = lazy(() => import("./pages/ProspectIntelligence"));
+const LeadDiscovery = lazy(() => import("./pages/LeadDiscovery"));
 const ProspectDetail = lazy(() => import("./pages/ProspectDetail"));
 const ProspectAnalytics = lazy(() => import("./pages/ProspectAnalytics"));
 const ProspectReport = lazy(() => import("./pages/ProspectReport"));
@@ -257,6 +258,7 @@ const App = () => (
                     <Route path="/ai-prospects" element={<ProtectedRoute path="/ai-prospects"><AIProspects /></ProtectedRoute>} />
                     <Route path="/ai-research" element={<ProtectedRoute path="/ai-research"><AIResearch /></ProtectedRoute>} />
                     <Route path="/prospect-intelligence" element={<ProtectedRoute path="/prospect-intelligence"><ProspectIntelligence /></ProtectedRoute>} />
+                    <Route path="/lead-discovery" element={<ProtectedRoute path="/lead-discovery"><LeadDiscovery /></ProtectedRoute>} />
                     <Route path="/prospect-intelligence/:id" element={<ProtectedRoute path="/prospect-intelligence"><ProspectDetail /></ProtectedRoute>} />
                     <Route path="/prospects/:id" element={<ProtectedRoute path="/prospects"><ProspectDetailPage /></ProtectedRoute>} />
                     <Route path="/prospect-analytics" element={<ProtectedRoute path="/prospect-analytics"><ProspectAnalytics /></ProtectedRoute>} />
