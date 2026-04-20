@@ -130,8 +130,16 @@ export const useTargets = (filters?: { userId?: string; activeOnly?: boolean }) 
 
   const createTarget = useMutation({
     mutationFn: async (input: Partial<Target>) => {
+      const { data: profile, error: pErr } = await supabase
+        .from('profiles')
+        .select('tenant_id')
+        .eq('id', user?.id as string)
+        .maybeSingle();
+      if (pErr) throw pErr;
+      if (!profile?.tenant_id) throw new Error('No tenant found for user');
       const { error } = await supabase.from('user_sales_targets').insert({
         ...input,
+        tenant_id: profile.tenant_id,
         created_by: user?.id,
       } as any);
       if (error) throw error;
