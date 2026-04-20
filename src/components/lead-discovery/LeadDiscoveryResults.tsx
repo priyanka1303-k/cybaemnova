@@ -173,8 +173,8 @@ const Row: React.FC<{ r: LeadDiscoveryResult; selected: boolean; onToggle: () =>
 };
 
 const ScoreBadge: React.FC<{ score: number }> = ({ score }) => {
-  const color = score >= 75 ? "bg-emerald-500/15 text-emerald-700 border-emerald-300"
-    : score >= 50 ? "bg-amber-500/15 text-amber-700 border-amber-300"
+  const color = score >= 75 ? "bg-emerald-500/15 text-emerald-700 border-emerald-300 dark:text-emerald-400"
+    : score >= 50 ? "bg-amber-500/15 text-amber-700 border-amber-300 dark:text-amber-400"
     : "bg-muted text-muted-foreground";
   return <Badge variant="outline" className={`text-[11px] font-semibold ${color}`}>{score}</Badge>;
 };
