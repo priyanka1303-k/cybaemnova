@@ -52,6 +52,7 @@ const NoteEditor = ({ note, canEdit, onClose, onShare }: Props) => {
     setContent(note.content || '');
     setFolderId(note.folder_id || 'unfiled');
     setTags(note.tags || []);
+    setLayoutMode(((note as any).layout_mode as 'document' | 'canvas') || 'document');
     setSaveStatus('idle');
     lastSavedRef.current = { title: note.title, content: note.content || '', folderId: note.folder_id || 'unfiled', tags: note.tags || [] };
     noteIdRef.current = note.id;
