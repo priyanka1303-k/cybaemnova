@@ -26,7 +26,7 @@ const STATUS_COLORS: Record<InstallmentStatus, string> = {
 interface Props { agreementId: string; }
 
 export const PaymentSchedulePanel: React.FC<Props> = ({ agreementId }) => {
-  const { schedule, payment, updateInstallment, deleteInstallment, addInstallment } = useAgreementFinancials(agreementId);
+  const { schedule, updateInstallment, deleteInstallment, addInstallment } = useAgreementFinancials(agreementId);
   const [editId, setEditId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Partial<AgreementInstallment>>({});
   const [adding, setAdding] = useState(false);
