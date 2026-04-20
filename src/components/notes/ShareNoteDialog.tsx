@@ -32,13 +32,33 @@ const ShareDialog = ({ open, onClose, targetType, targetId, targetName }: Props)
     queryKey: ['shareable-users', search],
     enabled: open && search.length > 1,
     queryFn: async () => {
-      const { data } = await (supabase as any).from('profiles')
-        .select('id, full_name, email')
+      // Limit to the current user's tenant
+      const { data: { user } } = await (supabase as any).auth.getUser();
+      const { data: me } = await (supabase as any).from('profiles').select('tenant_id').eq('id', user?.id).maybeSingle();
+      let q = (supabase as any).from('profiles')
+        .select('id, full_name, email, tenant_id')
         .or(`full_name.ilike.%${search}%,email.ilike.%${search}%`)
+        .neq('id', user?.id)
         .limit(8);
+      if (me?.tenant_id) q = q.eq('tenant_id', me.tenant_id);
+      const { data } = await q;
       return data || [];
     },
   });
+
+  // Resolve names/emails for currently-shared users
+  const sharedUserIds = (shares as any[]).map(s => s.shared_with_user_id).filter(Boolean);
+  const { data: sharedProfiles = [] } = useQuery({
+    queryKey: ['shared-profile-info', sharedUserIds.sort().join(',')],
+    enabled: sharedUserIds.length > 0,
+    queryFn: async () => {
+      const { data } = await (supabase as any).from('profiles')
+        .select('id, full_name, email')
+        .in('id', sharedUserIds);
+      return data || [];
+    },
+  });
+  const profileMap = new Map((sharedProfiles as any[]).map(p => [p.id, p]));
 
   useEffect(() => {
     if (!open) { setSearch(''); setPermission('view'); }
@@ -95,19 +115,29 @@ const ShareDialog = ({ open, onClose, targetType, targetId, targetName }: Props)
               <p className="text-sm text-muted-foreground">Not shared yet.</p>
             ) : (
               <div className="space-y-1.5">
-                {shares.map((s: any) => (
-                  <div key={s.id} className="flex items-center justify-between p-2 rounded-md border border-border">
-                    <div className="flex items-center gap-2 text-sm">
-                      <span className="text-foreground">
-                        {s.shared_with_user_id ? `User ${s.shared_with_user_id.slice(0, 8)}...` : `Role: ${s.shared_with_role}`}
-                      </span>
-                      <Badge variant="secondary" className="text-xs">{s.permission}</Badge>
+                {shares.map((s: any) => {
+                  const p = s.shared_with_user_id ? profileMap.get(s.shared_with_user_id) : null;
+                  return (
+                    <div key={s.id} className="flex items-center justify-between p-2 rounded-md border border-border">
+                      <div className="flex items-center gap-2 text-sm min-w-0">
+                        <div className="min-w-0">
+                          {s.shared_with_user_id ? (
+                            <>
+                              <div className="font-medium text-foreground truncate">{p?.full_name || 'Unknown user'}</div>
+                              {p?.email && <div className="text-xs text-muted-foreground truncate">{p.email}</div>}
+                            </>
+                          ) : (
+                            <div className="font-medium text-foreground">Role: {s.shared_with_role}</div>
+                          )}
+                        </div>
+                        <Badge variant="secondary" className="text-xs shrink-0">{s.permission}</Badge>
+                      </div>
+                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => removeShare.mutate(s.id)}>
+                        <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                      </Button>
                     </div>
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => removeShare.mutate(s.id)}>
-                      <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                    </Button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
