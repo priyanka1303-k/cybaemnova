@@ -12,6 +12,8 @@ import { CheckCircle2, XCircle, Tag as TagIcon, Loader2, AlertTriangle } from "l
 export const LeadDiscoveryResults: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<LdrStatus | "all">("pending");
   const [sourceFilter, setSourceFilter] = useState<LdrSource | "all">("all");
+  const [scoreFilter, setScoreFilter] = useState<"all" | "high" | "medium" | "low">("all");
+  const [industryFilter, setIndustryFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [tagInput, setTagInput] = useState("");
@@ -25,16 +27,30 @@ export const LeadDiscoveryResults: React.FC = () => {
   const rejectMut = useRejectDiscovery();
   const tagMut = useTagDiscovery();
 
+  const industries = useMemo(() => {
+    const s = new Set<string>();
+    rows.forEach(r => { if (r.industry) s.add(r.industry); });
+    return Array.from(s).sort();
+  }, [rows]);
+
   const filtered = useMemo(() => {
-    if (!search.trim()) return rows;
-    const s = search.toLowerCase();
-    return rows.filter(r =>
-      r.company_name.toLowerCase().includes(s) ||
-      r.email?.toLowerCase().includes(s) ||
-      r.industry?.toLowerCase().includes(s) ||
-      r.city?.toLowerCase().includes(s)
-    );
-  }, [rows, search]);
+    return rows.filter(r => {
+      if (industryFilter !== "all" && r.industry !== industryFilter) return false;
+      if (scoreFilter === "high" && r.lead_score < 75) return false;
+      if (scoreFilter === "medium" && (r.lead_score < 50 || r.lead_score >= 75)) return false;
+      if (scoreFilter === "low" && r.lead_score >= 50) return false;
+      if (search.trim()) {
+        const s = search.toLowerCase();
+        if (!(
+          r.company_name.toLowerCase().includes(s) ||
+          r.email?.toLowerCase().includes(s) ||
+          r.industry?.toLowerCase().includes(s) ||
+          r.city?.toLowerCase().includes(s)
+        )) return false;
+      }
+      return true;
+    });
+  }, [rows, search, industryFilter, scoreFilter]);
 
   const allSelected = filtered.length > 0 && filtered.every(r => selected.has(r.id));
   const toggleAll = () => {
@@ -84,6 +100,22 @@ export const LeadDiscoveryResults: React.FC = () => {
             <SelectItem value="google_maps">Google Maps</SelectItem>
             <SelectItem value="firecrawl">Firecrawl</SelectItem>
             <SelectItem value="csv">CSV</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={scoreFilter} onValueChange={(v: any) => setScoreFilter(v)}>
+          <SelectTrigger className="h-8 w-32"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All scores</SelectItem>
+            <SelectItem value="high">High (75+)</SelectItem>
+            <SelectItem value="medium">Medium (50-74)</SelectItem>
+            <SelectItem value="low">Low (&lt;50)</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={industryFilter} onValueChange={setIndustryFilter}>
+          <SelectTrigger className="h-8 w-36"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All industries</SelectItem>
+            {industries.map(i => <SelectItem key={i} value={i}>{i}</SelectItem>)}
           </SelectContent>
         </Select>
         <div className="flex-1" />
