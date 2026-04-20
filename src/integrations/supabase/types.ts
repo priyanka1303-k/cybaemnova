@@ -20540,12 +20540,21 @@ export type Database = {
       period_incentive_records: {
         Row: {
           achieved_value: number | null
+          admin_notes: string | null
+          admin_reviewed_at: string | null
+          admin_reviewed_by: string | null
           approved_at: string | null
           approved_by: string | null
           carry_forward_amount: number | null
           created_at: string | null
+          deal_ids: string[]
+          deductions: number
+          final_amount: number | null
           id: string
           incentive_amount: number | null
+          manager_notes: string | null
+          manager_reviewed_at: string | null
+          manager_reviewed_by: string | null
           paid_at: string | null
           payout_status:
             | Database["public"]["Enums"]["incentive_payout_status"]
@@ -20553,6 +20562,7 @@ export type Database = {
           period_end: string
           period_start: string
           period_type: Database["public"]["Enums"]["incentive_period_type"]
+          rejection_reason: string | null
           rule_id: string | null
           slab_achieved: string | null
           target_value: number | null
@@ -20562,12 +20572,21 @@ export type Database = {
         }
         Insert: {
           achieved_value?: number | null
+          admin_notes?: string | null
+          admin_reviewed_at?: string | null
+          admin_reviewed_by?: string | null
           approved_at?: string | null
           approved_by?: string | null
           carry_forward_amount?: number | null
           created_at?: string | null
+          deal_ids?: string[]
+          deductions?: number
+          final_amount?: number | null
           id?: string
           incentive_amount?: number | null
+          manager_notes?: string | null
+          manager_reviewed_at?: string | null
+          manager_reviewed_by?: string | null
           paid_at?: string | null
           payout_status?:
             | Database["public"]["Enums"]["incentive_payout_status"]
@@ -20575,6 +20594,7 @@ export type Database = {
           period_end: string
           period_start: string
           period_type: Database["public"]["Enums"]["incentive_period_type"]
+          rejection_reason?: string | null
           rule_id?: string | null
           slab_achieved?: string | null
           target_value?: number | null
@@ -20584,12 +20604,21 @@ export type Database = {
         }
         Update: {
           achieved_value?: number | null
+          admin_notes?: string | null
+          admin_reviewed_at?: string | null
+          admin_reviewed_by?: string | null
           approved_at?: string | null
           approved_by?: string | null
           carry_forward_amount?: number | null
           created_at?: string | null
+          deal_ids?: string[]
+          deductions?: number
+          final_amount?: number | null
           id?: string
           incentive_amount?: number | null
+          manager_notes?: string | null
+          manager_reviewed_at?: string | null
+          manager_reviewed_by?: string | null
           paid_at?: string | null
           payout_status?:
             | Database["public"]["Enums"]["incentive_payout_status"]
@@ -20597,6 +20626,7 @@ export type Database = {
           period_end?: string
           period_start?: string
           period_type?: Database["public"]["Enums"]["incentive_period_type"]
+          rejection_reason?: string | null
           rule_id?: string | null
           slab_achieved?: string | null
           target_value?: number | null
@@ -33829,6 +33859,20 @@ export type Database = {
         Args: { p_work_item_id: string }
         Returns: Json
       }
+      recalculate_period_incentives: {
+        Args: {
+          _period_end: string
+          _period_start: string
+          _period_type: Database["public"]["Enums"]["incentive_period_type"]
+          _tenant_id: string
+          _user_id: string
+        }
+        Returns: string
+      }
+      refresh_incentive_wallet: {
+        Args: { _tenant_id: string; _user_id: string }
+        Returns: undefined
+      }
       reset_automation_daily_counts: { Args: never; Returns: undefined }
       resolve_role_inheritance: {
         Args: { _role_key: string; _tenant_id: string }
@@ -34095,7 +34139,14 @@ export type Database = {
       entity_status: "active" | "archived" | "locked" | "sync_failed"
       escalation_contact_type: "internal" | "external"
       font_size: "small" | "medium" | "large"
-      incentive_payout_status: "calculated" | "approved" | "paid"
+      incentive_payout_status:
+        | "calculated"
+        | "approved"
+        | "paid"
+        | "draft"
+        | "pending_manager"
+        | "pending_admin"
+        | "rejected"
       incentive_period_type: "monthly" | "quarterly" | "yearly"
       incentive_status_enum:
         | "locked"
@@ -34707,7 +34758,15 @@ export const Constants = {
       entity_status: ["active", "archived", "locked", "sync_failed"],
       escalation_contact_type: ["internal", "external"],
       font_size: ["small", "medium", "large"],
-      incentive_payout_status: ["calculated", "approved", "paid"],
+      incentive_payout_status: [
+        "calculated",
+        "approved",
+        "paid",
+        "draft",
+        "pending_manager",
+        "pending_admin",
+        "rejected",
+      ],
       incentive_period_type: ["monthly", "quarterly", "yearly"],
       incentive_status_enum: [
         "locked",
