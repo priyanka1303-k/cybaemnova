@@ -28503,6 +28503,56 @@ export type Database = {
         }
         Relationships: []
       }
+      target_achievements: {
+        Row: {
+          achieved_deal_count: number
+          achieved_revenue: number
+          achievement_percent: number
+          effective_target: number
+          id: string
+          last_calculated_at: string
+          remaining_amount: number
+          status: string
+          target_id: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          achieved_deal_count?: number
+          achieved_revenue?: number
+          achievement_percent?: number
+          effective_target?: number
+          id?: string
+          last_calculated_at?: string
+          remaining_amount?: number
+          status?: string
+          target_id: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          achieved_deal_count?: number
+          achieved_revenue?: number
+          achievement_percent?: number
+          effective_target?: number
+          id?: string
+          last_calculated_at?: string
+          remaining_amount?: number
+          status?: string
+          target_id?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "target_achievements_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: true
+            referencedRelation: "user_sales_targets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       target_audit_log: {
         Row: {
           change_reason: string | null
@@ -31452,11 +31502,19 @@ export type Database = {
       }
       user_sales_targets: {
         Row: {
+          carried_forward_amount: number
+          carry_forward_enabled: boolean
           created_at: string | null
           created_by: string | null
+          deal_count_target: number | null
           id: string
           is_active: boolean | null
+          manual_adjustment: number
+          manual_adjustment_at: string | null
+          manual_adjustment_by: string | null
+          manual_adjustment_reason: string | null
           notes: string | null
+          revenue_basis: string
           target_amount: number
           target_end_date: string
           target_period: string
@@ -31467,11 +31525,19 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          carried_forward_amount?: number
+          carry_forward_enabled?: boolean
           created_at?: string | null
           created_by?: string | null
+          deal_count_target?: number | null
           id?: string
           is_active?: boolean | null
+          manual_adjustment?: number
+          manual_adjustment_at?: string | null
+          manual_adjustment_by?: string | null
+          manual_adjustment_reason?: string | null
           notes?: string | null
+          revenue_basis?: string
           target_amount?: number
           target_end_date: string
           target_period: string
@@ -31482,11 +31548,19 @@ export type Database = {
           user_id: string
         }
         Update: {
+          carried_forward_amount?: number
+          carry_forward_enabled?: boolean
           created_at?: string | null
           created_by?: string | null
+          deal_count_target?: number | null
           id?: string
           is_active?: boolean | null
+          manual_adjustment?: number
+          manual_adjustment_at?: string | null
+          manual_adjustment_by?: string | null
+          manual_adjustment_reason?: string | null
           notes?: string | null
+          revenue_basis?: string
           target_amount?: number
           target_end_date?: string
           target_period?: string
@@ -33369,6 +33443,7 @@ export type Database = {
       }
     }
     Functions: {
+      apply_carry_forward: { Args: { _target_id: string }; Returns: string }
       archive_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
         Returns: boolean
@@ -33868,6 +33943,32 @@ export type Database = {
           _user_id: string
         }
         Returns: string
+      }
+      recompute_target_achievement: {
+        Args: { _target_id: string }
+        Returns: {
+          achieved_deal_count: number
+          achieved_revenue: number
+          achievement_percent: number
+          effective_target: number
+          id: string
+          last_calculated_at: string
+          remaining_amount: number
+          status: string
+          target_id: string
+          tenant_id: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "target_achievements"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      recompute_targets_for_user: {
+        Args: { _on_date?: string; _user_id: string }
+        Returns: number
       }
       refresh_incentive_wallet: {
         Args: { _tenant_id: string; _user_id: string }
