@@ -98,8 +98,8 @@ export function generateSchedule(input: ScheduleInput): ScheduleRow[] {
   return rows;
 }
 
-export function sumRows(rows: ScheduleRow[] | { amount: number }[]): number {
-  return round2(rows.reduce((a, r) => a + (Number(r.amount) || 0), 0));
+export function sumRows(rows: Array<{ amount: number }>): number {
+  return round2(rows.reduce((a: number, r) => a + (Number(r.amount) || 0), 0));
 }
 
 export const PAYMENT_TYPE_LABELS: Record<PaymentType, string> = {
