@@ -241,13 +241,6 @@ export function generateAgreementPdf(opts: {
   `;
 
 
-    ${annexSections.map((s, i) => `
-      <section class="clause">
-        <h2><span class="num">${String.fromCharCode(65 + i)}</span>${escape(s.section_title)}</h2>
-        <div class="body">${bodyToHtml(renderTemplate(s.section_body, variables))}</div>
-      </section>
-    `).join('\n')}
-  `;
 
   const externalSigners = signers.length > 0
     ? signers.filter(s => (s.role || '').toLowerCase() !== 'company')
