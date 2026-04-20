@@ -19409,6 +19409,68 @@ export type Database = {
           },
         ]
       }
+      note_blocks: {
+        Row: {
+          block_type: string
+          color: string | null
+          content: Json
+          created_at: string
+          created_by: string
+          height: number
+          id: string
+          note_id: string
+          rotation: number
+          tenant_id: string
+          updated_at: string
+          width: number
+          x: number
+          y: number
+          z_index: number
+        }
+        Insert: {
+          block_type?: string
+          color?: string | null
+          content?: Json
+          created_at?: string
+          created_by: string
+          height?: number
+          id?: string
+          note_id: string
+          rotation?: number
+          tenant_id: string
+          updated_at?: string
+          width?: number
+          x?: number
+          y?: number
+          z_index?: number
+        }
+        Update: {
+          block_type?: string
+          color?: string | null
+          content?: Json
+          created_at?: string
+          created_by?: string
+          height?: number
+          id?: string
+          note_id?: string
+          rotation?: number
+          tenant_id?: string
+          updated_at?: string
+          width?: number
+          x?: number
+          y?: number
+          z_index?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "note_blocks_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "notes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       note_comments: {
         Row: {
           body: string

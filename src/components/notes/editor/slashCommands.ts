@@ -1,5 +1,5 @@
 import { Editor } from '@tiptap/react';
-import { Heading1, Heading2, Heading3, List, ListOrdered, CheckSquare, Quote, Code, Minus } from 'lucide-react';
+import { Heading1, Heading2, Heading3, List, ListOrdered, CheckSquare, Quote, Code, Minus, Table as TableIcon, Image as ImageIcon } from 'lucide-react';
 
 export interface SlashCommand {
   title: string;
@@ -9,68 +9,29 @@ export interface SlashCommand {
   command: (editor: Editor) => void;
 }
 
+const clearSlash = (e: Editor) =>
+  e.chain().focus().deleteRange({ from: e.state.selection.from - 1, to: e.state.selection.from });
+
 export const SLASH_COMMANDS: SlashCommand[] = [
+  { title: 'Heading 1', description: 'Big section heading', icon: Heading1, keywords: ['h1','heading','title'], command: (e) => clearSlash(e).toggleHeading({ level: 1 }).run() },
+  { title: 'Heading 2', description: 'Medium section heading', icon: Heading2, keywords: ['h2','heading'], command: (e) => clearSlash(e).toggleHeading({ level: 2 }).run() },
+  { title: 'Heading 3', description: 'Small section heading', icon: Heading3, keywords: ['h3','heading'], command: (e) => clearSlash(e).toggleHeading({ level: 3 }).run() },
+  { title: 'Bullet list', description: 'Unordered list', icon: List, keywords: ['bullet','ul','list'], command: (e) => clearSlash(e).toggleBulletList().run() },
+  { title: 'Numbered list', description: 'Ordered list', icon: ListOrdered, keywords: ['number','ol','list'], command: (e) => clearSlash(e).toggleOrderedList().run() },
+  { title: 'To-do list', description: 'Task checklist', icon: CheckSquare, keywords: ['todo','task','check'], command: (e) => clearSlash(e).toggleTaskList().run() },
+  { title: 'Quote', description: 'Blockquote', icon: Quote, keywords: ['quote','blockquote'], command: (e) => clearSlash(e).toggleBlockquote().run() },
+  { title: 'Code block', description: 'Code with syntax highlighting', icon: Code, keywords: ['code','pre'], command: (e) => clearSlash(e).toggleCodeBlock().run() },
+  { title: 'Table', description: 'Insert a 3x3 table', icon: TableIcon, keywords: ['table','grid'], command: (e) => clearSlash(e).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
   {
-    title: 'Heading 1',
-    description: 'Big section heading',
-    icon: Heading1,
-    keywords: ['h1', 'heading', 'title', 'large'],
-    command: (e) => e.chain().focus().deleteRange({ from: e.state.selection.from - 1, to: e.state.selection.from }).toggleHeading({ level: 1 }).run(),
+    title: 'Image',
+    description: 'Insert an image from URL',
+    icon: ImageIcon,
+    keywords: ['image','img','picture'],
+    command: (e) => {
+      const url = window.prompt('Image URL');
+      if (!url) return;
+      clearSlash(e).setImage({ src: url }).run();
+    },
   },
-  {
-    title: 'Heading 2',
-    description: 'Medium section heading',
-    icon: Heading2,
-    keywords: ['h2', 'heading', 'subtitle'],
-    command: (e) => e.chain().focus().deleteRange({ from: e.state.selection.from - 1, to: e.state.selection.from }).toggleHeading({ level: 2 }).run(),
-  },
-  {
-    title: 'Heading 3',
-    description: 'Small section heading',
-    icon: Heading3,
-    keywords: ['h3', 'heading'],
-    command: (e) => e.chain().focus().deleteRange({ from: e.state.selection.from - 1, to: e.state.selection.from }).toggleHeading({ level: 3 }).run(),
-  },
-  {
-    title: 'Bullet list',
-    description: 'Unordered list',
-    icon: List,
-    keywords: ['bullet', 'list', 'ul'],
-    command: (e) => e.chain().focus().deleteRange({ from: e.state.selection.from - 1, to: e.state.selection.from }).toggleBulletList().run(),
-  },
-  {
-    title: 'Numbered list',
-    description: 'Ordered list',
-    icon: ListOrdered,
-    keywords: ['number', 'ordered', 'ol'],
-    command: (e) => e.chain().focus().deleteRange({ from: e.state.selection.from - 1, to: e.state.selection.from }).toggleOrderedList().run(),
-  },
-  {
-    title: 'To-do list',
-    description: 'Task checklist',
-    icon: CheckSquare,
-    keywords: ['todo', 'task', 'check'],
-    command: (e) => e.chain().focus().deleteRange({ from: e.state.selection.from - 1, to: e.state.selection.from }).toggleTaskList().run(),
-  },
-  {
-    title: 'Quote',
-    description: 'Blockquote',
-    icon: Quote,
-    keywords: ['quote', 'blockquote'],
-    command: (e) => e.chain().focus().deleteRange({ from: e.state.selection.from - 1, to: e.state.selection.from }).toggleBlockquote().run(),
-  },
-  {
-    title: 'Code block',
-    description: 'Code with syntax',
-    icon: Code,
-    keywords: ['code', 'pre'],
-    command: (e) => e.chain().focus().deleteRange({ from: e.state.selection.from - 1, to: e.state.selection.from }).toggleCodeBlock().run(),
-  },
-  {
-    title: 'Divider',
-    description: 'Horizontal rule',
-    icon: Minus,
-    keywords: ['divider', 'hr', 'rule', 'line'],
-    command: (e) => e.chain().focus().deleteRange({ from: e.state.selection.from - 1, to: e.state.selection.from }).setHorizontalRule().run(),
-  },
+  { title: 'Divider', description: 'Horizontal rule', icon: Minus, keywords: ['divider','hr','line'], command: (e) => clearSlash(e).setHorizontalRule().run() },
 ];

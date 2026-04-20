@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import RichTextEditor from './RichTextEditor';
 import CommentsPanel from './CommentsPanel';
 import VersionHistoryDialog from './VersionHistoryDialog';
-import { Pin, Star, Share2, Trash2, X, Tag, MessageSquare, History, Check, Loader2 } from 'lucide-react';
+import FreeformCanvas from './FreeformCanvas';
+import { Pin, Star, Share2, Trash2, X, Tag, MessageSquare, History, Check, Loader2, FileText, LayoutGrid } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
@@ -149,6 +150,29 @@ const NoteEditor = ({ note, canEdit, onClose, onShare }: Props) => {
             className="text-xl font-semibold border-0 shadow-none focus-visible:ring-0 px-0 h-9"
           />
           <SaveIndicator />
+          {/* Layout toggle: document <-> canvas */}
+          {canEdit && (
+            <div className="hidden sm:flex items-center gap-0.5 mr-1 p-0.5 rounded-md bg-muted/60 border border-border/40">
+              <button
+                onClick={() => updateNote.mutate({ id: note.id, patch: { layout_mode: 'document' } as any })}
+                className={`h-6 px-2 text-[11px] rounded font-medium flex items-center gap-1 transition-colors ${
+                  ((note as any).layout_mode ?? 'document') === 'document' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'
+                }`}
+                title="Document mode"
+              >
+                <FileText className="h-3 w-3" /> Doc
+              </button>
+              <button
+                onClick={() => updateNote.mutate({ id: note.id, patch: { layout_mode: 'canvas' } as any })}
+                className={`h-6 px-2 text-[11px] rounded font-medium flex items-center gap-1 transition-colors ${
+                  (note as any).layout_mode === 'canvas' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'
+                }`}
+                title="Freeform canvas"
+              >
+                <LayoutGrid className="h-3 w-3" /> Canvas
+              </button>
+            </div>
+          )}
           <div className="flex items-center gap-0.5 shrink-0">
             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setShowComments(s => !s)} title="Comments">
               <MessageSquare className={showComments ? 'h-4 w-4 text-primary' : 'h-4 w-4'} />
@@ -218,14 +242,18 @@ const NoteEditor = ({ note, canEdit, onClose, onShare }: Props) => {
           </span>
         </div>
 
-        {/* Editor */}
+        {/* Editor surface — document or freeform canvas */}
         <div className="flex-1 overflow-hidden">
-          <RichTextEditor
-            value={content}
-            onChange={(html) => setContent(html)}
-            editable={canEdit}
-            minHeight="100%"
-          />
+          {(note as any).layout_mode === 'canvas' ? (
+            <FreeformCanvas noteId={note.id} canEdit={canEdit} />
+          ) : (
+            <RichTextEditor
+              value={content}
+              onChange={(html) => setContent(html)}
+              editable={canEdit}
+              minHeight="100%"
+            />
+          )}
         </div>
       </div>
 
