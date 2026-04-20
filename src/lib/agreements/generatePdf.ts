@@ -577,6 +577,8 @@ export function generateAgreementPdf(opts: {
 
     ${sectionsHtml}
 
+    ${financialHtml}
+
     ${signatureHtml}
 
     ${annexHtml}
