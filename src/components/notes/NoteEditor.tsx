@@ -155,18 +155,18 @@ const NoteEditor = ({ note, canEdit, onClose, onShare }: Props) => {
           {canEdit && (
             <div className="hidden sm:flex items-center gap-0.5 mr-1 p-0.5 rounded-md bg-muted/60 border border-border/40">
               <button
-                onClick={() => updateNote.mutate({ id: note.id, patch: { layout_mode: 'document' } as any })}
+                onClick={() => { setLayoutMode('document'); updateNote.mutate({ id: note.id, patch: { layout_mode: 'document' } as any }); }}
                 className={`h-6 px-2 text-[11px] rounded font-medium flex items-center gap-1 transition-colors ${
-                  ((note as any).layout_mode ?? 'document') === 'document' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'
+                  layoutMode === 'document' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}
                 title="Document mode"
               >
                 <FileText className="h-3 w-3" /> Doc
               </button>
               <button
-                onClick={() => updateNote.mutate({ id: note.id, patch: { layout_mode: 'canvas' } as any })}
+                onClick={() => { setLayoutMode('canvas'); updateNote.mutate({ id: note.id, patch: { layout_mode: 'canvas' } as any }); }}
                 className={`h-6 px-2 text-[11px] rounded font-medium flex items-center gap-1 transition-colors ${
-                  (note as any).layout_mode === 'canvas' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'
+                  layoutMode === 'canvas' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}
                 title="Freeform canvas"
               >
