@@ -80,9 +80,9 @@ export const LeadDiscoveryResults: React.FC = () => {
   };
 
   return (
-    <Card className="p-3 space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Input placeholder="Search company / email / city..." value={search} onChange={e => setSearch(e.target.value)} className="h-8 w-64" />
+    <Card className="min-w-0 p-3 space-y-3 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-2 min-w-0">
+        <Input placeholder="Search company / email / city..." value={search} onChange={e => setSearch(e.target.value)} className="h-8 w-full sm:w-64" />
         <Select value={statusFilter} onValueChange={(v: any) => setStatusFilter(v)}>
           <SelectTrigger className="h-8 w-32"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -137,30 +137,32 @@ export const LeadDiscoveryResults: React.FC = () => {
         )}
       </div>
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-8"><Checkbox checked={allSelected} onCheckedChange={toggleAll} /></TableHead>
-            <TableHead>Company</TableHead>
-            <TableHead>Contact</TableHead>
-            <TableHead>Location</TableHead>
-            <TableHead>Industry</TableHead>
-            <TableHead>Source</TableHead>
-            <TableHead>Score</TableHead>
-            <TableHead>Tags</TableHead>
-            <TableHead>Status</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {isLoading && (
-            <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
-          )}
-          {!isLoading && filtered.length === 0 && (
-            <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">No discovery results yet. Run a search to get started.</TableCell></TableRow>
-          )}
-          {filtered.map(r => <Row key={r.id} r={r} selected={selected.has(r.id)} onToggle={() => toggleOne(r.id)} />)}
-        </TableBody>
-      </Table>
+      <div className="w-full overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-8"><Checkbox checked={allSelected} onCheckedChange={toggleAll} /></TableHead>
+              <TableHead>Company</TableHead>
+              <TableHead>Contact</TableHead>
+              <TableHead>Location</TableHead>
+              <TableHead>Industry</TableHead>
+              <TableHead>Source</TableHead>
+              <TableHead>Score</TableHead>
+              <TableHead>Tags</TableHead>
+              <TableHead>Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoading && (
+              <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
+            )}
+            {!isLoading && filtered.length === 0 && (
+              <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">No discovery results yet. Run a search to get started.</TableCell></TableRow>
+            )}
+            {filtered.map(r => <Row key={r.id} r={r} selected={selected.has(r.id)} onToggle={() => toggleOne(r.id)} />)}
+          </TableBody>
+        </Table>
+      </div>
     </Card>
   );
 };
