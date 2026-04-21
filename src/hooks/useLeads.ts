@@ -252,16 +252,18 @@ export const useLeads = () => {
 
       // Converted or archived leads cannot be edited by non-admins
       if (existingLead?.is_converted || existingLead?.is_archived) {
-        // Check if user is admin
         const { data: userData } = await supabase.auth.getUser();
         if (userData.user) {
-          const { data: userRole } = await supabase
+          // Use maybeSingle() and check ALL elevated roles (multi-role support)
+          const { data: userRoles } = await supabase
             .from('user_roles')
             .select('role')
-            .eq('user_id', userData.user.id)
-            .single();
+            .eq('user_id', userData.user.id);
 
-          if (userRole?.role !== 'admin') {
+          const elevated = ['admin', 'tenant_admin', 'founder', 'sales_manager', 'branch_manager'];
+          const hasElevatedRole = (userRoles || []).some((r: any) => elevated.includes(r.role));
+
+          if (!hasElevatedRole) {
             throw new Error('This lead is locked and cannot be edited');
           }
         }
