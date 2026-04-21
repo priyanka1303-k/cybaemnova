@@ -27,7 +27,7 @@ const LeadDiscovery: React.FC = () => {
 
         <TabsContent value="hunter" className="space-y-4">
           <LeadDiscoveryDashboard />
-          <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-[320px_1fr] gap-4">
             <LeadDiscoverySearchPanel />
             <LeadDiscoveryResults />
           </div>
