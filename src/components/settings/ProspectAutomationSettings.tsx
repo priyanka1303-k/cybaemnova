@@ -64,6 +64,8 @@ const ProspectAutomationSettings: React.FC = () => {
   const [defaultSignatureId, setDefaultSignatureId] = useState('');
   const [activeTab, setActiveTab] = useState('template');
   const [testSending, setTestSending] = useState(false);
+  const [notesAiEnabled, setNotesAiEnabled] = useState(false);
+  const [notesAiPrompt, setNotesAiPrompt] = useState('');
 
   // Fetch templates
   const { data: emailTemplates = [] } = useQuery({
@@ -93,6 +95,8 @@ const ProspectAutomationSettings: React.FC = () => {
       setIndustryEnabled((settings as any).industry_personalization_enabled ?? false);
       setAiEnhanceEnabled((settings as any).ai_enhancement_enabled ?? false);
       setDefaultSignatureId((settings as any).default_signature_id || '');
+      setNotesAiEnabled((settings as any).notes_ai_email_enabled ?? false);
+      setNotesAiPrompt((settings as any).notes_ai_prompt_override || '');
 
       const savedSubject = settings.email_subject || '';
       const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(savedSubject);
@@ -146,6 +150,8 @@ const ProspectAutomationSettings: React.FC = () => {
       industry_personalization_enabled: industryEnabled,
       ai_enhancement_enabled: aiEnhanceEnabled,
       default_signature_id: defaultSignatureId || null,
+      notes_ai_email_enabled: notesAiEnabled,
+      notes_ai_prompt_override: notesAiPrompt.trim() || null,
     };
 
     if (templateMode === 'import' && selectedTemplateId) {
@@ -504,6 +510,49 @@ const ProspectAutomationSettings: React.FC = () => {
                     </div>
                   </TabsContent>
                 </Tabs>
+              </CardContent>
+            )}
+          </Card>
+          {/* Smart AI – Notes-based personalization */}
+          <Card className="border-primary/30 bg-gradient-to-br from-primary/5 to-transparent">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  <CardTitle className="text-base">Smart AI Email (Notes-based)</CardTitle>
+                  <Badge variant="outline" className="text-[10px] gap-1"><Sparkles className="h-2.5 w-2.5" />AI</Badge>
+                </div>
+                <Switch checked={notesAiEnabled} onCheckedChange={setNotesAiEnabled} />
+              </div>
+              <CardDescription>
+                When enabled, AI analyzes the prospect's <strong>Notes</strong> &amp; <strong>Description</strong> to generate a personalized intro email (industry, requirement, solution pitch). Falls back to your default template when notes are empty.
+              </CardDescription>
+            </CardHeader>
+            {notesAiEnabled && (
+              <CardContent className="pt-0 space-y-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs text-muted-foreground flex items-center gap-2">
+                    Custom AI Instructions (optional)
+                    <Tooltip>
+                      <TooltipTrigger asChild><Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" /></TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-sm">
+                        <p>Override how the AI writes emails. Leave empty for the smart default focused on industry, pain points and a relevant pitch.</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </Label>
+                  <textarea
+                    className="w-full min-h-[110px] rounded-lg border border-input bg-background px-3 py-2 text-sm resize-y focus:outline-none focus:ring-2 focus:ring-ring"
+                    placeholder="e.g. Write in a friendly consultative tone, max 120 words, always end with an offer for a free 15-min discovery call."
+                    value={notesAiPrompt}
+                    onChange={e => setNotesAiPrompt(e.target.value)}
+                  />
+                </div>
+                <div className="rounded-lg border bg-muted/30 px-3 py-2 text-xs text-muted-foreground space-y-1">
+                  <p className="font-medium text-foreground">How it works</p>
+                  <p>• Triggers automatically when a prospect is created with notes/description.</p>
+                  <p>• Skips AI and uses your default template if notes are empty.</p>
+                  <p>• Signature, branding header &amp; footer are appended automatically.</p>
+                </div>
               </CardContent>
             )}
           </Card>
