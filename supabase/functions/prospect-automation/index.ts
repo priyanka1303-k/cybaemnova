@@ -552,6 +552,8 @@ Deno.serve(async (req) => {
           results.cc_count = ccList.length;
           results.bcc_count = bccList.length;
           results.industry_personalized = !!industryContent;
+          results.ai_notes_used = aiUsed;
+          if (aiMeta) results.ai_meta = aiMeta;
         } else {
           console.error('Email send failed:', emailResponse.status, emailResponseText);
           results.email_error = `Failed: ${emailResponse.status}`;
