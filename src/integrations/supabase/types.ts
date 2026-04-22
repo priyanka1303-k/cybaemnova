@@ -22871,6 +22871,8 @@ export type Database = {
           id: string
           industry_personalization_enabled: boolean | null
           is_enabled: boolean | null
+          notes_ai_email_enabled: boolean
+          notes_ai_prompt_override: string | null
           tenant_id: string
           updated_at: string | null
         }
@@ -22888,6 +22890,8 @@ export type Database = {
           id?: string
           industry_personalization_enabled?: boolean | null
           is_enabled?: boolean | null
+          notes_ai_email_enabled?: boolean
+          notes_ai_prompt_override?: string | null
           tenant_id: string
           updated_at?: string | null
         }
@@ -22905,6 +22909,8 @@ export type Database = {
           id?: string
           industry_personalization_enabled?: boolean | null
           is_enabled?: boolean | null
+          notes_ai_email_enabled?: boolean
+          notes_ai_prompt_override?: string | null
           tenant_id?: string
           updated_at?: string | null
         }
