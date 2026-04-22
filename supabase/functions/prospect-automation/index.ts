@@ -423,6 +423,43 @@ Deno.serve(async (req) => {
         }
         templateVars['{{signature}}'] = signatureHtmlForVar;
 
+        // ── Notes-based AI generation (overrides subject/body when notes present) ──
+        const notesAiEnabled = (settings as any).notes_ai_email_enabled === true;
+        const promptOverride = (settings as any).notes_ai_prompt_override || '';
+        const notesText = (prospect.notes || '').toString().trim();
+        const descriptionText = (prospect.description || '').toString().trim();
+        const hasContext = (notesText.length + descriptionText.length) >= 10;
+
+        let aiUsed = false;
+        let aiMeta: { summary: string; industry: string; serviceSuggestion: string } | null = null;
+
+        if (notesAiEnabled && hasContext) {
+          const aiResult = await generateNotesBasedEmail({
+            notes: notesText,
+            description: descriptionText,
+            prospect,
+            companyName,
+            senderName,
+            promptOverride,
+          });
+          if (aiResult && aiResult.bodyHtml) {
+            subject = aiResult.subject || subject;
+            body = aiResult.bodyHtml;
+            aiUsed = true;
+            aiMeta = {
+              summary: aiResult.summary,
+              industry: aiResult.industry,
+              serviceSuggestion: aiResult.serviceSuggestion,
+            };
+            // Expose extra variables for templates that may reference them
+            templateVars['{{notes_summary}}'] = aiResult.summary;
+            templateVars['{{industry}}'] = aiResult.industry || templateVars['{{industry}}'];
+            templateVars['{{service_suggestion}}'] = aiResult.serviceSuggestion;
+          }
+        }
+        if (!templateVars['{{notes_summary}}']) templateVars['{{notes_summary}}'] = '';
+        if (!templateVars['{{service_suggestion}}']) templateVars['{{service_suggestion}}'] = '';
+
         // Replace all variables
         for (const [key, value] of Object.entries(templateVars)) {
           const escapedKey = key.replace(/[{}]/g, '\\$&');
