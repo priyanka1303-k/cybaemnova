@@ -102,6 +102,103 @@ function wrapPremiumEmail(bodyHtml: string, headerHtml: string, signatureHtml: s
 </html>`;
 }
 
+/* ── AI notes-based email generator ── */
+async function generateNotesBasedEmail(args: {
+  notes: string;
+  description: string;
+  prospect: any;
+  companyName: string;
+  senderName: string;
+  promptOverride?: string;
+}): Promise<{ subject: string; bodyHtml: string; summary: string; industry: string; serviceSuggestion: string } | null> {
+  const apiKey = Deno.env.get('LOVABLE_API_KEY');
+  if (!apiKey) {
+    console.warn('LOVABLE_API_KEY missing — skipping AI generation');
+    return null;
+  }
+
+  const contactName = args.prospect.contact_person || args.prospect.business_name || 'there';
+  const businessName = args.prospect.business_name || '';
+  const serviceCategory = args.prospect.service_category || '';
+
+  const defaultInstructions = `You are a professional B2B sales email writer for ${args.companyName}.
+Analyze the prospect's notes and description to identify their industry, requirements, pain points and interested services.
+Write a personalized, professional introduction email (HTML, ~120-180 words) with:
+- Warm greeting using contact name
+- One sentence acknowledging their context (extracted from notes — never quote raw notes)
+- A relevant solution pitch tailored to their industry/needs
+- Clear, low-pressure CTA (call/meeting)
+- Polished grammar, no marketing fluff, no emojis
+Do NOT include a signature, salutation block, or unsubscribe — those are appended automatically.`;
+
+  const userPrompt = `Prospect:
+- Contact: ${contactName}
+- Company: ${businessName}
+- Service category: ${serviceCategory || 'unknown'}
+
+Notes:
+${args.notes || '(none)'}
+
+Description:
+${args.description || '(none)'}
+
+Generate the email now.`;
+
+  try {
+    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'google/gemini-2.5-flash',
+        messages: [
+          { role: 'system', content: args.promptOverride?.trim() || defaultInstructions },
+          { role: 'user', content: userPrompt },
+        ],
+        tools: [{
+          type: 'function',
+          function: {
+            name: 'compose_email',
+            description: 'Return personalized email content',
+            parameters: {
+              type: 'object',
+              properties: {
+                subject: { type: 'string', description: 'Email subject line, max 80 chars' },
+                body_html: { type: 'string', description: 'Email body in clean HTML using <p> tags. No signature.' },
+                notes_summary: { type: 'string', description: 'One-sentence summary of what the prospect needs' },
+                industry: { type: 'string', description: 'Detected industry e.g. Real Estate, SaaS, Manufacturing' },
+                service_suggestion: { type: 'string', description: 'Primary service we should pitch' },
+              },
+              required: ['subject', 'body_html', 'notes_summary', 'industry', 'service_suggestion'],
+              additionalProperties: false,
+            },
+          },
+        }],
+        tool_choice: { type: 'function', function: { name: 'compose_email' } },
+      }),
+    });
+
+    if (!response.ok) {
+      console.error('AI gateway error', response.status, await response.text());
+      return null;
+    }
+
+    const data = await response.json();
+    const args0 = data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
+    if (!args0) return null;
+    const parsed = JSON.parse(args0);
+    return {
+      subject: parsed.subject || '',
+      bodyHtml: parsed.body_html || '',
+      summary: parsed.notes_summary || '',
+      industry: parsed.industry || '',
+      serviceSuggestion: parsed.service_suggestion || '',
+    };
+  } catch (err) {
+    console.error('AI generation failed:', err);
+    return null;
+  }
+}
+
 /* ── Industry content mapper ── */
 function mapServiceCategoryToIndustryKey(serviceCategory: string | null): string {
   if (!serviceCategory) return '';
