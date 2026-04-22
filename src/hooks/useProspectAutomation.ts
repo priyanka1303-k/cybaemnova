@@ -11,6 +11,8 @@ export interface ProspectAutomationSettings {
   auto_email_enabled: boolean;
   email_subject: string;
   email_body: string;
+  notes_ai_email_enabled?: boolean;
+  notes_ai_prompt_override?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -20,6 +22,8 @@ const DEFAULT_SETTINGS: Partial<ProspectAutomationSettings> = {
   auto_assign_enabled: true,
   default_assignee_id: null,
   auto_email_enabled: true,
+  notes_ai_email_enabled: false,
+  notes_ai_prompt_override: null,
   email_subject: 'Introduction – {{company_name}}',
   email_body: `<p>Hi {{contact_name}},</p><p>Thank you for connecting with us.</p><p>We are <strong>{{company_name}}</strong>, providing IT services including digital marketing, cloud, cybersecurity, and more.</p><p>Looking forward to working with you.</p><p>Regards,<br/>{{company_name}} Team</p>`,
 };
