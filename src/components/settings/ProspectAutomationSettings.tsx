@@ -64,6 +64,8 @@ const ProspectAutomationSettings: React.FC = () => {
   const [defaultSignatureId, setDefaultSignatureId] = useState('');
   const [activeTab, setActiveTab] = useState('template');
   const [testSending, setTestSending] = useState(false);
+  const [notesAiEnabled, setNotesAiEnabled] = useState(false);
+  const [notesAiPrompt, setNotesAiPrompt] = useState('');
 
   // Fetch templates
   const { data: emailTemplates = [] } = useQuery({
@@ -93,6 +95,8 @@ const ProspectAutomationSettings: React.FC = () => {
       setIndustryEnabled((settings as any).industry_personalization_enabled ?? false);
       setAiEnhanceEnabled((settings as any).ai_enhancement_enabled ?? false);
       setDefaultSignatureId((settings as any).default_signature_id || '');
+      setNotesAiEnabled((settings as any).notes_ai_email_enabled ?? false);
+      setNotesAiPrompt((settings as any).notes_ai_prompt_override || '');
 
       const savedSubject = settings.email_subject || '';
       const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(savedSubject);
@@ -146,6 +150,8 @@ const ProspectAutomationSettings: React.FC = () => {
       industry_personalization_enabled: industryEnabled,
       ai_enhancement_enabled: aiEnhanceEnabled,
       default_signature_id: defaultSignatureId || null,
+      notes_ai_email_enabled: notesAiEnabled,
+      notes_ai_prompt_override: notesAiPrompt.trim() || null,
     };
 
     if (templateMode === 'import' && selectedTemplateId) {
