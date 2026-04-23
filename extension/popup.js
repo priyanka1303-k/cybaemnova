@@ -246,12 +246,229 @@ async function save() {
   }
 }
 
+// ========= Intent / AI insights / Bulk / Email =========
+const handoffState = { intent: null, bulk: null };
+
+async function loadHandoff() {
+  return new Promise((resolve) => {
+    chrome.runtime.sendMessage({ action: "CRM_NOVA_GET_HANDOFF" }, (res) => {
+      if (res?.intent) {
+        handoffState.intent = res.intent;
+        renderIntentPanel(res.intent);
+      }
+      if (res?.bulk) {
+        handoffState.bulk = res.bulk;
+        renderBulkPanel(res.bulk);
+      }
+      resolve();
+    });
+  });
+}
+
+function renderIntentPanel(intent) {
+  const panel = $("intentPanel");
+  $("intentAuthor").textContent = intent.author ? `From: ${intent.author}` : "";
+  $("intentText").textContent = (intent.text || "").slice(0, 500);
+  show(panel);
+}
+
+async function analyzeIntent() {
+  if (!handoffState.intent) return;
+  const btn = $("intentAnalyze");
+  btn.disabled = true; btn.textContent = "Analyzing…";
+  try {
+    const r = await api("extension-ai", { body: {
+      action: "intent",
+      text: handoffState.intent.text,
+      author: handoffState.intent.author,
+    }});
+    const v = r.result || {};
+    $("intentScoreVal").textContent = v.intent_score ?? "—";
+    $("intentService").textContent = v.suggested_service || v.service_required || "—";
+    $("intentUrgency").textContent = v.urgency || "—";
+    $("intentPriority").textContent = v.priority_tag || "—";
+    $("intentSummary").textContent = v.summary || "";
+    show($("intentScores")); show($("intentSummary"));
+    handoffState.intent.analysis = v;
+    // Pre-fill main form so "Save as Prospect" works
+    if (v.suggested_service) {
+      const opts = Array.from($("service").options);
+      const match = opts.find((o) => o.value && o.value.toLowerCase().includes(String(v.suggested_service).toLowerCase().split(" ")[0]));
+      if (match) $("service").value = match.value;
+    }
+    if (handoffState.intent.author) $("contactName").value = $("contactName").value || handoffState.intent.author;
+    $("notes").value = `LinkedIn intent post:\n"${(handoffState.intent.text||"").slice(0,400)}"\n\nSource: ${handoffState.intent.url||""}\n${v.summary||""}`;
+  } catch (e) {
+    setMsg($("status"), e.message || "AI analysis failed", "error");
+  } finally {
+    btn.disabled = false; btn.textContent = "🧠 Analyze with AI";
+  }
+}
+
+function clearIntent() {
+  handoffState.intent = null;
+  hide($("intentPanel"));
+  chrome.runtime.sendMessage({ action: "CRM_NOVA_CLEAR_HANDOFF", kind: "intent" });
+}
+
+function renderBulkPanel(bulk) {
+  const list = $("bulkList");
+  $("bulkSummary").textContent = `${bulk.profiles.length} profile(s) selected`;
+  list.innerHTML = bulk.profiles.map((p, i) => `
+    <div class="bulk-row" data-i="${i}">
+      <div style="flex:1">
+        <div class="bulk-name">${escapeHtml(p.name || "(no name)")}</div>
+        <div class="bulk-meta">${escapeHtml(p.title || "")} ${p.location ? "• " + escapeHtml(p.location) : ""}</div>
+      </div>
+    </div>
+  `).join("");
+  show($("bulkPanel"));
+}
+
+async function runBulkImport() {
+  if (!handoffState.bulk) return;
+  const btn = $("bulkImportBtn");
+  btn.disabled = true; btn.textContent = "Importing…";
+  setMsg($("bulkStatus"), "");
+  try {
+    const r = await api("extension-ai", { body: {
+      action: "bulk_import",
+      profiles: handoffState.bulk.profiles,
+      tag_ids: Array.from(state.selectedTagIds),
+      assigned_to: $("assignee").value || null,
+    }});
+    (r.results || []).forEach((row, i) => {
+      const el = document.querySelector(`.bulk-row[data-i="${i}"]`);
+      if (!el) return;
+      if (row.duplicate) el.classList.add("dup");
+      else if (row.status === "created") el.classList.add("created");
+      else if (row.status === "failed") el.classList.add("failed");
+    });
+    const s = r.summary || {};
+    setMsg($("bulkStatus"), `✅ ${s.created} created • ${s.duplicates} duplicates • ${s.skipped} skipped`, "success");
+    chrome.runtime.sendMessage({ action: "CRM_NOVA_BADGE", text: String(s.created || 0), color: "#10b981" });
+  } catch (e) {
+    setMsg($("bulkStatus"), e.message || "Bulk import failed", "error");
+  } finally {
+    btn.disabled = false; btn.textContent = "📥 Import all";
+  }
+}
+
+function clearBulk() {
+  handoffState.bulk = null;
+  hide($("bulkPanel"));
+  chrome.runtime.sendMessage({ action: "CRM_NOVA_CLEAR_HANDOFF", kind: "bulk" });
+}
+
+async function showAIInsights() {
+  const btn = $("aiInsightsBtn");
+  btn.disabled = true; btn.textContent = "Thinking…";
+  show($("aiInsights"));
+  $("aiInsightsContent").innerHTML = '<p class="muted">Analyzing profile…</p>';
+  try {
+    // Try richer profile detail first
+    const tab = await getActiveTab();
+    let detail = state.pageData || {};
+    try {
+      const res = await chrome.tabs.sendMessage(tab.id, { action: "CRM_NOVA_PROFILE_DETAIL" });
+      if (res?.ok) detail = res.data;
+    } catch { /* fall back */ }
+    const r = await api("extension-ai", { body: {
+      action: "profile_summary",
+      context: {
+        name: $("contactName").value,
+        title: $("contactTitle").value,
+        company: $("companyName").value,
+        location: $("location").value,
+        about: detail.description || detail.about || "",
+        experience: detail.experience || "",
+      },
+    }});
+    const v = r.result || {};
+    $("aiInsightsContent").innerHTML = `
+      <h4>Who they are</h4><p>${escapeHtml(v.who_they_are || "—")}</p>
+      <h4>What they need</h4><p>${escapeHtml(v.what_they_need || "—")}</p>
+      <h4>Business potential</h4>
+      <p><span class="potential ${v.business_potential || ''}">${escapeHtml(v.business_potential || "—")}</span> ${escapeHtml(v.potential_reason || "")}</p>
+      <h4>Best-fit service</h4><p>${escapeHtml(v.best_fit_service || "—")}</p>
+      <h4>Icebreaker</h4><p><em>${escapeHtml(v.icebreaker || "—")}</em></p>
+      ${Array.isArray(v.talking_points) && v.talking_points.length ? `<h4>Talking points</h4><ul>${v.talking_points.map(t=>`<li>${escapeHtml(t)}</li>`).join("")}</ul>` : ""}
+    `;
+  } catch (e) {
+    $("aiInsightsContent").innerHTML = `<p class="msg error">${escapeHtml(e.message || "AI failed")}</p>`;
+  } finally {
+    btn.disabled = false; btn.textContent = "🧠 AI Insights";
+  }
+}
+
+async function showIntroEmail() {
+  const btn = $("introEmailBtn");
+  btn.disabled = true; btn.textContent = "Drafting…";
+  show($("emailPreview"));
+  $("emailSubject").value = "Drafting…"; $("emailBody").value = "";
+  try {
+    const r = await api("extension-ai", { body: {
+      action: "email",
+      context: {
+        companyName: $("companyName").value,
+        industry: $("industry").value,
+        location: $("location").value,
+        signals: state.pageData?.signals || [],
+      },
+    }});
+    const txt = r.response || "";
+    const m = txt.match(/subject:\s*(.+)/i);
+    let subject = m ? m[1].trim() : `Quick intro — ${$("companyName").value || "your team"}`;
+    let body = m ? txt.replace(/^[\s\S]*?subject:\s*.+\n+/i, "") : txt;
+    const name = $("contactName").value;
+    if (name) body = `Hi ${name.split(" ")[0]},\n\n${body.trim()}`;
+    $("emailSubject").value = subject;
+    $("emailBody").value = body.trim();
+  } catch (e) {
+    $("emailBody").value = e.message || "AI failed";
+  } finally {
+    btn.disabled = false; btn.textContent = "✉ Intro Email";
+  }
+}
+
+function openMailto() {
+  const to = $("contactEmail").value.trim();
+  const subject = encodeURIComponent($("emailSubject").value || "");
+  const body = encodeURIComponent($("emailBody").value || "");
+  const url = `mailto:${to}?subject=${subject}&body=${body}`;
+  chrome.tabs.create({ url });
+}
+
+async function copyEmail() {
+  const text = `Subject: ${$("emailSubject").value}\n\n${$("emailBody").value}`;
+  try { await navigator.clipboard.writeText(text); setMsg($("status"), "✅ Copied", "success"); }
+  catch { setMsg($("status"), "Copy failed", "error"); }
+}
+
 // ---------- Boot ----------
 document.addEventListener("DOMContentLoaded", async () => {
   await loadAuth();
-  if (state.token) await enterMain();
+  if (state.token) {
+    await enterMain();
+    await loadHandoff();
+  }
   $("loginBtn").addEventListener("click", login);
   $("logoutBtn").addEventListener("click", logout);
   $("saveBtn").addEventListener("click", save);
   $("password").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
+
+  $("intentDismiss")?.addEventListener("click", clearIntent);
+  $("intentAnalyze")?.addEventListener("click", analyzeIntent);
+  $("intentSaveProspect")?.addEventListener("click", () => {
+    if (handoffState.intent?.author) $("contactName").value = $("contactName").value || handoffState.intent.author;
+    save();
+  });
+  $("bulkDismiss")?.addEventListener("click", clearBulk);
+  $("bulkImportBtn")?.addEventListener("click", runBulkImport);
+  $("aiInsightsBtn")?.addEventListener("click", showAIInsights);
+  $("aiInsightsDismiss")?.addEventListener("click", () => hide($("aiInsights")));
+  $("introEmailBtn")?.addEventListener("click", showIntroEmail);
+  $("emailDismiss")?.addEventListener("click", () => hide($("emailPreview")));
+  $("emailOpenBtn")?.addEventListener("click", openMailto);
+  $("emailCopyBtn")?.addEventListener("click", copyEmail);
 });
