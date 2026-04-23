@@ -52,6 +52,7 @@ const GlobalPricingPage: React.FC = () => {
   const { addons, loading: addonsLoading } = useDynamicAddons();
   const cart = useCart(selectedCountry, addons);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [selectedBundle, setSelectedBundle] = useState<string>('professional');
 
   const loading = countryLoading || addonsLoading;
 
@@ -187,20 +188,35 @@ const GlobalPricingPage: React.FC = () => {
           {bundles.map(bundle => {
             const meta = planMeta[bundle.key];
             const isPopular = bundle.key === 'professional';
+            const isSelected = selectedBundle === bundle.key;
             const monthlyPrice = Math.round(bundle.pricePerUser * monthlyMultiplier);
             return (
               <Card
                 key={bundle.key}
-                className={`relative flex flex-col transition-all duration-300 hover:shadow-lg ${
-                  isPopular
-                    ? 'border-primary ring-2 ring-primary/20 shadow-md md:scale-[1.03]'
+                className={`relative flex flex-col transition-all duration-300 hover:shadow-lg cursor-pointer ${
+                  isSelected
+                    ? 'border-primary ring-2 ring-primary shadow-lg md:scale-[1.03]'
+                    : isPopular
+                    ? 'border-primary/40 ring-1 ring-primary/20 shadow-md'
                     : 'hover:border-primary/40'
                 }`}
+                onClick={() => {
+                  setSelectedBundle(bundle.key);
+                  cart.applyBundle(bundle.addons);
+                }}
               >
                 {isPopular && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
                     <Badge className="bg-primary text-primary-foreground px-4 py-1 text-xs font-semibold shadow-sm">
                       ✨ Most Popular
+                    </Badge>
+                  </div>
+                )}
+
+                {isSelected && (
+                  <div className="absolute -top-3 right-4 z-10">
+                    <Badge variant="outline" className="bg-background border-primary text-primary px-3 py-1 text-xs font-semibold">
+                      <Check className="h-3 w-3 mr-1" /> Selected
                     </Badge>
                   </div>
                 )}
@@ -242,14 +258,16 @@ const GlobalPricingPage: React.FC = () => {
 
                   <Button
                     className="w-full gap-2 mt-auto"
-                    variant={isPopular ? 'default' : 'outline'}
+                    variant={isSelected ? 'default' : 'outline'}
                     size="lg"
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedBundle(bundle.key);
                       cart.applyBundle(bundle.addons);
                       setCheckoutOpen(true);
                     }}
                   >
-                    Select {bundle.name}
+                    {isSelected ? `Continue with ${bundle.name}` : `Select ${bundle.name}`}
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </CardContent>
