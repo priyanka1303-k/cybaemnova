@@ -41,6 +41,37 @@
         <span id="pageUrl" class="muted url"></span>
       </div>
 
+      <section id="intentPanel" class="card intent-card hidden">
+        <div class="intent-head">
+          <span class="intent-pill">⚡ High-intent post</span>
+          <button type="button" id="intentDismiss" class="icon-btn" title="Dismiss">✕</button>
+        </div>
+        <p id="intentAuthor" class="intent-author muted"></p>
+        <p id="intentText" class="intent-text"></p>
+        <div id="intentScores" class="intent-scores hidden">
+          <span class="intent-score-pill"><b id="intentScoreVal">—</b><span>Score</span></span>
+          <span class="intent-meta-pill"><b id="intentService">—</b><span>Service</span></span>
+          <span class="intent-meta-pill"><b id="intentUrgency">—</b><span>Urgency</span></span>
+          <span class="intent-meta-pill"><b id="intentPriority">—</b><span>Priority</span></span>
+        </div>
+        <p id="intentSummary" class="muted intent-summary hidden"></p>
+        <div class="row">
+          <button id="intentAnalyze" class="btn primary block">🧠 Analyze with AI</button>
+          <button id="intentSaveProspect" class="btn block">💾 Save as Prospect</button>
+        </div>
+      </section>
+
+      <section id="bulkPanel" class="card hidden">
+        <div class="intent-head">
+          <span class="intent-pill bulk-pill">📥 Bulk import</span>
+          <button type="button" id="bulkDismiss" class="icon-btn" title="Dismiss">✕</button>
+        </div>
+        <p class="muted" id="bulkSummary">0 profiles</p>
+        <div id="bulkList" class="bulk-list"></div>
+        <button id="bulkImportBtn" class="btn primary block">📥 Import all</button>
+        <p id="bulkStatus" class="msg"></p>
+      </section>
+
       <div class="card">
         <label>Name</label>
         <input id="contactName" placeholder="Full name" />
@@ -109,11 +140,38 @@
 
       <div class="actions">
         <button id="saveBtn" class="btn primary block">💾 Save to CRM</button>
+        <div class="row" style="margin-top:8px;">
+          <button id="aiInsightsBtn" class="btn block">🧠 AI Insights</button>
+          <button id="introEmailBtn" class="btn block">✉ Intro Email</button>
+        </div>
       </div>
 
-      <p id="status" class="msg"></p>
+      <section id="aiInsights" class="card insights-card hidden">
+        <div class="intent-head">
+          <span class="intent-pill insights-pill">🧠 AI Insights</span>
+          <button type="button" id="aiInsightsDismiss" class="icon-btn" title="Dismiss">✕</button>
+        </div>
+        <div id="aiInsightsContent" class="insights-body"></div>
+      </section>
 
-      <p class="footer-note">CRM Nova • v1.0.0</p>
+      <section id="emailPreview" class="card hidden">
+        <div class="intent-head">
+          <span class="intent-pill email-pill">✉ Intro email preview</span>
+          <button type="button" id="emailDismiss" class="icon-btn" title="Dismiss">✕</button>
+        </div>
+        <label>Subject</label>
+        <input id="emailSubject" />
+        <label>Body</label>
+        <textarea id="emailBody" rows="9"></textarea>
+        <div class="row">
+          <button id="emailOpenBtn" class="btn primary block">📨 Open in mail client</button>
+          <button id="emailCopyBtn" class="btn block">📋 Copy</button>
+        </div>
+        <p class="footer-note">Opens your default mail app pre-filled.</p>
+      </section>
+
+      <p id="status" class="msg"></p>
+      <p class="footer-note">CRM Nova • v1.1.0</p>
     </section>
   </div>
   <script src="config.js"></script>
