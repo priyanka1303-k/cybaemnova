@@ -1,4 +1,4 @@
-// CRM Nova — content script (v1.3 robust scraper)
+// CRM Nova — content script (v1.4.1 robust scraper)
 // Reliable extraction with: waitForElement, multi-selector fallbacks,
 // retry loop, contact-info modal, regex extraction, clean & log.
 (function () {
