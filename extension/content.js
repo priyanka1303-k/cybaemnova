@@ -1,9 +1,84 @@
-// CRM Nova — content script. Extracts data from the active page on demand.
+// CRM Nova — content script (v1.3 robust scraper)
+// Reliable extraction with: waitForElement, multi-selector fallbacks,
+// retry loop, contact-info modal, regex extraction, clean & log.
 (function () {
-  function text(el) { return (el?.innerText || el?.textContent || "").trim(); }
-  function attr(el, a) { return (el?.getAttribute(a) || "").trim(); }
-  function firstMatch(re, str) { const m = (str || "").match(re); return m ? m[0] : ""; }
+  "use strict";
 
+  const LOG = (...a) => { try { console.log("[CRM Nova]", ...a); } catch (_) {} };
+
+  // ---------- helpers ----------
+  const clean = (s) =>
+    (s || "")
+      .replace(/\u00a0/g, " ")
+      .replace(/[\r\n\t]+/g, " ")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+
+  const text = (el) => clean(el?.innerText || el?.textContent || "");
+  const attr = (el, a) => clean(el?.getAttribute(a) || "");
+
+  function pickFirst(selectors, root = document) {
+    for (const sel of selectors) {
+      try {
+        const el = root.querySelector(sel);
+        const val = text(el);
+        if (val) {
+          LOG("matched selector:", sel, "=>", val.slice(0, 60));
+          return { el, val };
+        }
+      } catch (_) {}
+    }
+    return { el: null, val: "" };
+  }
+
+  function waitForElement(selectors, timeout = 4000) {
+    const list = Array.isArray(selectors) ? selectors : [selectors];
+    return new Promise((resolve) => {
+      const tryNow = () => {
+        for (const s of list) {
+          const el = document.querySelector(s);
+          if (el) return el;
+        }
+        return null;
+      };
+      const found = tryNow();
+      if (found) return resolve(found);
+
+      const obs = new MutationObserver(() => {
+        const el = tryNow();
+        if (el) { obs.disconnect(); resolve(el); }
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+      setTimeout(() => { obs.disconnect(); resolve(null); }, timeout);
+    });
+  }
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // ---------- regex ----------
+  const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+  const PHONE_RE = /(\+?\d[\d\s\-().]{8,}\d)/g;
+
+  function extractEmails(str) {
+    const matches = (str || "").match(EMAIL_RE) || [];
+    return [...new Set(matches.map((e) => e.trim()))]
+      .filter((e) => !/\.(png|jpe?g|gif|svg|webp)$/i.test(e))
+      .filter((e) => !/sentry|wixpress|example\.com|@2x|noreply@/i.test(e));
+  }
+  function extractPhones(str) {
+    const matches = (str || "").match(PHONE_RE) || [];
+    return [...new Set(matches.map((s) => s.trim()))]
+      .filter((p) => p.replace(/\D/g, "").length >= 10)
+      .slice(0, 5);
+  }
+  function extractMeta(name) {
+    const el = document.querySelector(
+      `meta[name="${name}"], meta[property="${name}"]`
+    );
+    return attr(el, "content");
+  }
+
+  // ---------- page type ----------
   function detectPageType() {
     const h = location.hostname;
     if (h.includes("linkedin.com")) {
@@ -17,123 +92,291 @@
     return "website";
   }
 
-  function extractEmails(html) {
-    const matches = (html || "").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
-    return [...new Set(matches)].filter(e => !e.endsWith(".png") && !e.endsWith(".jpg"));
-  }
-  function extractPhones(html) {
-    const matches = (html || "").match(/(\+?\d[\d\s\-()]{8,}\d)/g) || [];
-    return [...new Set(matches.map(s => s.trim()))].slice(0, 5);
+  // ---------- LinkedIn extractors ----------
+  const LI_SELECTORS = {
+    name: [
+      "h1.text-heading-xlarge",
+      ".text-heading-xlarge",
+      "main h1",
+      "h1",
+    ],
+    title: [
+      ".text-body-medium.break-words",
+      "div.text-body-medium",
+      ".pv-text-details__left-panel .text-body-medium",
+    ],
+    location: [
+      ".pv-text-details__left-panel .text-body-small.inline.t-black--light",
+      ".text-body-small.inline.t-black--light",
+      ".pv-text-details__left-panel .text-body-small",
+      "span.text-body-small.inline",
+    ],
+    company: [
+      "button[aria-label*='Current company'] span[aria-hidden='true']",
+      "[aria-label*='Current company'] span",
+      "div.inline-show-more-text a[data-field='experience_company_logo']",
+      ".pv-text-details__right-panel a[href*='/company/']",
+      "section[data-section='experience'] a[href*='/company/'] span[aria-hidden='true']",
+      "ul.pv-text-details__right-panel li a",
+    ],
+  };
+
+  const LI_COMPANY_SELECTORS = {
+    name: ["h1", ".org-top-card-summary__title", ".org-top-card__title"],
+    tagline: [".org-top-card-summary__tagline", "p.break-words"],
+    website: [
+      "a[data-tracking-control-name*='website']",
+      "a.org-about-us-company-module__website",
+      "a.link-without-visited-state[href^='http']:not([href*='linkedin.com'])",
+      "dd a[href^='http']:not([href*='linkedin.com'])",
+    ],
+    industry: [
+      ".org-top-card-summary-info-list__info-item",
+      "div.org-page-details__definition-text",
+    ],
+    location: [".org-top-card-summary__headquarter", ".org-locations-module__location-link"],
+  };
+
+  async function openContactInfoModal() {
+    try {
+      const btn = document.querySelector(
+        "a#top-card-text-details-contact-info, a[href*='/overlay/contact-info/']"
+      );
+      if (!btn) return null;
+      btn.click();
+      const modal = await waitForElement(
+        ["section.pv-contact-info", "div[aria-labelledby='pv-contact-info']", ".artdeco-modal__content"],
+        2500
+      );
+      return modal;
+    } catch (_) { return null; }
   }
 
-  function extractMeta(name) {
-    const el = document.querySelector(`meta[name="${name}"], meta[property="${name}"]`);
-    return attr(el, "content");
+  function parseContactInfoModal(modal) {
+    const out = { email: "", phone: "", website: "" };
+    if (!modal) return out;
+    const t = text(modal);
+    const emails = extractEmails(t);
+    if (emails.length) out.email = emails[0];
+    const phones = extractPhones(t);
+    if (phones.length) out.phone = phones[0];
+    const link = modal.querySelector("a[href^='http']:not([href*='linkedin.com'])");
+    if (link) out.website = attr(link, "href");
+    return out;
   }
 
-  function extractLinkedIn(pageType) {
-    const data = { source: pageType };
-    if (pageType === "linkedin_profile") {
-      data.contact_name = text(document.querySelector("h1"));
-      const titleEl = document.querySelector(".text-body-medium");
-      data.contact_title = text(titleEl);
-      // Current company
-      const expCompany = document.querySelector('[aria-label*="Current company"]') ||
-        document.querySelector('button[aria-label*="company"] span[aria-hidden="true"]');
-      data.company_name = text(expCompany);
-      const locEl = document.querySelector(".text-body-small.inline.t-black--light");
-      data.location = text(locEl);
-      data.contact_linkedin = location.href.split("?")[0];
-    } else if (pageType === "linkedin_company") {
-      data.company_name = text(document.querySelector("h1"));
-      const aboutEl = document.querySelector('p.break-words');
-      data.description = text(aboutEl);
-      const websiteLink = document.querySelector('a[href^="http"][data-tracking-control-name*="website"]')
-        || document.querySelector('a.link-without-visited-state[href^="http"]');
-      data.website = attr(websiteLink, "href");
+  async function extractLinkedInProfile() {
+    const data = { source: "linkedin_profile" };
+    await waitForElement(LI_SELECTORS.name, 4000);
+    data.contact_name = pickFirst(LI_SELECTORS.name).val;
+    data.contact_title = pickFirst(LI_SELECTORS.title).val;
+    data.location = pickFirst(LI_SELECTORS.location).val;
+    data.company_name = pickFirst(LI_SELECTORS.company).val;
+    data.contact_linkedin = location.href.split("?")[0];
+
+    // try contact info modal for email/website
+    const modal = await openContactInfoModal();
+    if (modal) {
+      const ci = parseContactInfoModal(modal);
+      if (ci.email) data.contact_email = ci.email;
+      if (ci.phone) data.contact_phone = ci.phone;
+      if (ci.website) data.website = ci.website;
+      // close modal
+      const close = document.querySelector("button[aria-label='Dismiss'], button.artdeco-modal__dismiss");
+      if (close) close.click();
     }
     return data;
+  }
+
+  async function extractLinkedInCompany() {
+    const data = { source: "linkedin_company" };
+    await waitForElement(LI_COMPANY_SELECTORS.name, 4000);
+    data.company_name = pickFirst(LI_COMPANY_SELECTORS.name).val;
+    data.description = pickFirst(LI_COMPANY_SELECTORS.tagline).val;
+    const w = pickFirst(LI_COMPANY_SELECTORS.website);
+    data.website = attr(w.el, "href") || w.val;
+    data.location = pickFirst(LI_COMPANY_SELECTORS.location).val;
+    data.industry = pickFirst(LI_COMPANY_SELECTORS.industry).val;
+    return data;
+  }
+
+  // ---------- generic website extractor ----------
+  function findCompanyWebsiteFromLinks() {
+    const host = location.hostname.replace(/^www\./, "");
+    const links = Array.from(document.querySelectorAll("a[href^='http']"));
+    const external = links
+      .map((a) => a.href)
+      .filter((h) => {
+        try {
+          const u = new URL(h);
+          const eh = u.hostname.replace(/^www\./, "");
+          return eh && eh !== host && !/linkedin|facebook|twitter|instagram|youtube|google|github|t\.co/i.test(eh);
+        } catch { return false; }
+      });
+    return external[0] || "";
   }
 
   function extractGeneric() {
-    const data = {};
-    data.company_name = extractMeta("og:site_name") || document.title.split(/[|–-]/)[0].trim();
+    const data = { source: "website" };
+    const titleParts = (document.title || "").split(/[|–\-—]/);
+    data.company_name =
+      extractMeta("og:site_name") ||
+      extractMeta("application-name") ||
+      clean(titleParts[titleParts.length - 1]) ||
+      clean(titleParts[0]) ||
+      location.hostname.replace(/^www\./, "");
+
     data.website = `${location.protocol}//${location.hostname}`;
-    data.description = extractMeta("description") || extractMeta("og:description") || "";
-    const html = document.body.innerHTML.slice(0, 200000);
-    const emails = extractEmails(html);
-    const phones = extractPhones(document.body.innerText.slice(0, 50000));
+    data.description =
+      extractMeta("description") ||
+      extractMeta("og:description") ||
+      extractMeta("twitter:description") ||
+      "";
+
+    // Search common contact regions first, then full page (capped)
+    const contactRegion = document.querySelector(
+      "footer, [class*='contact'], [id*='contact'], address"
+    );
+    const haystack = (contactRegion?.innerText || "") + "\n" + (document.body?.innerText || "").slice(0, 80000);
+    const html = document.body?.innerHTML?.slice(0, 200000) || "";
+
+    const emails = [...new Set([...extractEmails(haystack), ...extractEmails(html)])];
+    const phones = extractPhones(haystack);
+
     if (emails.length) data.contact_email = emails[0];
     if (phones.length) data.contact_phone = phones[0];
-    // Try to find an explicit "About" / hero heading as company display name
+
+    // try mailto / tel anchors
+    if (!data.contact_email) {
+      const mailto = document.querySelector("a[href^='mailto:']");
+      if (mailto) data.contact_email = clean(attr(mailto, "href").replace(/^mailto:/, "").split("?")[0]);
+    }
+    if (!data.contact_phone) {
+      const tel = document.querySelector("a[href^='tel:']");
+      if (tel) data.contact_phone = clean(attr(tel, "href").replace(/^tel:/, ""));
+    }
+
+    // Hero heading as a hint
     const h1 = text(document.querySelector("h1"));
-    if (h1 && h1.length < 80) data.contact_name = data.contact_name || "";
+    if (h1 && h1.length < 100 && !data.company_name) data.company_name = h1;
+
     return data;
   }
 
+  // ---------- intent signals ----------
   function detectSignals() {
-    const body = (document.body.innerText || "").toLowerCase();
+    const body = (document.body?.innerText || "").toLowerCase();
     const signals = [];
-    if (/\b(hiring|we['']re hiring|join our team|careers|openings)\b/.test(body)) {
+    if (/\b(hiring|we['']re hiring|join our team|careers|openings|now hiring)\b/.test(body))
       signals.push({ type: "hiring", label: "Active hiring" });
-    }
-    if (/\b(series [a-d]|raised|funding|seed round)\b/.test(body)) {
+    if (/\b(series [a-d]|raised|funding|seed round|pre-seed)\b/.test(body))
       signals.push({ type: "funding", label: "Funding signal" });
-    }
-    if (/\b(aws|azure|google cloud|kubernetes|salesforce|hubspot)\b/.test(body)) {
+    if (/\b(aws|azure|google cloud|kubernetes|salesforce|hubspot|snowflake)\b/.test(body))
       signals.push({ type: "tech", label: "Tech stack mentioned" });
-    }
-    if (/\b(expand|expansion|new office|opening soon|launching)\b/.test(body)) {
+    if (/\b(expand|expansion|new office|opening soon|launching|new market)\b/.test(body))
       signals.push({ type: "growth", label: "Expansion signal" });
-    }
     return signals;
   }
 
-  function capture() {
-    const pageType = detectPageType();
-    let data = {};
-    if (pageType.startsWith("linkedin")) {
-      data = extractLinkedIn(pageType);
-      // Always layer generic data underneath in case LinkedIn fields are empty
-      const g = extractGeneric();
-      data = { ...g, ...data };
-    } else {
-      data = extractGeneric();
-      data.source = pageType;
-    }
+  // ---------- finalize ----------
+  function finalize(data) {
+    Object.keys(data).forEach((k) => { if (typeof data[k] === "string") data[k] = clean(data[k]); });
     data.source_url = location.href;
     data.page_title = document.title;
     data.signals = detectSignals();
     data.industry = data.industry || "";
+    // log missing
+    const expected = ["company_name", "contact_name", "contact_title", "contact_email", "website", "location"];
+    const missing = expected.filter((k) => !data[k]);
+    if (missing.length) LOG("missing fields:", missing.join(", "));
     return data;
   }
 
-  function extractProfileDetail() {
-    const about = text(
-      document.querySelector("section[data-section='summary'] .pv-shared-text-with-see-more") ||
-      document.querySelector("div.display-flex.ph5.pv3 .pv-shared-text-with-see-more") ||
-      document.querySelector("section.summary")
+  function isComplete(d, type) {
+    if (type === "linkedin_profile") return !!(d.contact_name && d.company_name);
+    if (type === "linkedin_company") return !!(d.company_name);
+    return !!d.company_name;
+  }
+
+  async function captureWithRetry() {
+    const pageType = detectPageType();
+    let attempts = 0;
+    let data = {};
+    while (attempts < 3) {
+      attempts++;
+      try {
+        if (pageType === "linkedin_profile") {
+          data = await extractLinkedInProfile();
+          // layer generic underneath for any missing fields
+          const g = extractGeneric();
+          data = { ...g, ...data };
+        } else if (pageType === "linkedin_company") {
+          data = await extractLinkedInCompany();
+          const g = extractGeneric();
+          data = { ...g, ...data };
+        } else {
+          data = extractGeneric();
+          data.source = pageType;
+        }
+      } catch (e) {
+        LOG("extract error:", e);
+      }
+      if (isComplete(data, pageType)) break;
+      LOG(`attempt ${attempts} incomplete, retrying in ${500 * attempts}ms…`);
+      await sleep(500 * attempts);
+    }
+    return finalize(data);
+  }
+
+  // ---------- profile detail (for AI summary) ----------
+  async function extractProfileDetail() {
+    await waitForElement(
+      [
+        "section[data-section='summary']",
+        "section#about",
+        "div#about",
+        "section.pv-about-section",
+      ],
+      2500
     );
+    const about = pickFirst([
+      "section[data-section='summary'] .pv-shared-text-with-see-more",
+      "div#about ~ div .inline-show-more-text",
+      "section#about ~ div .pv-shared-text-with-see-more",
+      "section.summary",
+    ]).val;
+
     const expEls = document.querySelectorAll(
-      "section[data-section='experience'] li, section#experience li, .pvs-list__paged-list-item"
+      "section[data-section='experience'] li, section#experience ~ div li, .pvs-list__paged-list-item"
     );
-    const experience = Array.from(expEls).slice(0, 4).map((e) => text(e).slice(0, 220)).join("\n---\n");
+    const experience = Array.from(expEls)
+      .slice(0, 4)
+      .map((e) => clean(text(e)).slice(0, 220))
+      .join("\n---\n");
     return { about, experience };
   }
 
+  // ---------- message bridge ----------
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg?.action === "CRM_NOVA_CAPTURE") {
-      try { sendResponse({ ok: true, data: capture() }); }
-      catch (e) { sendResponse({ ok: false, error: String(e) }); }
-      return true;
+      captureWithRetry()
+        .then((data) => sendResponse({ ok: true, data }))
+        .catch((e) => sendResponse({ ok: false, error: String(e) }));
+      return true; // async
     }
     if (msg?.action === "CRM_NOVA_PROFILE_DETAIL") {
-      try {
-        const base = capture();
-        const detail = extractProfileDetail();
-        sendResponse({ ok: true, data: { ...base, ...detail } });
-      } catch (e) { sendResponse({ ok: false, error: String(e) }); }
+      (async () => {
+        try {
+          const base = await captureWithRetry();
+          const detail = await extractProfileDetail();
+          sendResponse({ ok: true, data: { ...base, ...detail } });
+        } catch (e) {
+          sendResponse({ ok: false, error: String(e) });
+        }
+      })();
       return true;
     }
   });
+
+  LOG("content script ready @", location.hostname);
 })();
