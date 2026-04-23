@@ -82,6 +82,11 @@ async function enterMain() {
   hide($("auth"));
   show($("main"));
   $("userLabel").textContent = state.user?.name || state.user?.email || "Signed in";
+  try {
+    const v = chrome.runtime.getManifest()?.version;
+    const el = $("extVersion");
+    if (el && v) el.textContent = `v${v}`;
+  } catch {}
   await Promise.all([loadMeta(), capturePage()]);
 }
 
