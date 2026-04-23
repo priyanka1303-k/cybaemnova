@@ -82,6 +82,11 @@ async function enterMain() {
   hide($("auth"));
   show($("main"));
   $("userLabel").textContent = state.user?.name || state.user?.email || "Signed in";
+  try {
+    const v = chrome.runtime.getManifest()?.version;
+    const el = $("extVersion");
+    if (el && v) el.textContent = `v${v}`;
+  } catch {}
   await Promise.all([loadMeta(), capturePage()]);
 }
 
@@ -146,24 +151,40 @@ async function capturePage() {
   const tab = await getActiveTab();
   $("pageUrl").textContent = tab?.url || "";
   if (!tab?.id || !tab.url || !/^https?:\/\//i.test(tab.url)) {
-    $("pageType").textContent = "Unsupported page";
+    $("pageType").textContent = "Unsupported page (open a LinkedIn profile/post or a website)";
+    setMsg($("status"), "Open a LinkedIn profile, post, or company website, then reopen.", "error");
     return;
   }
   let result;
+  let lastErr = "";
   try {
     result = await chrome.tabs.sendMessage(tab.id, { action: "CRM_NOVA_CAPTURE" });
-  } catch {
+  } catch (e1) {
+    lastErr = e1?.message || String(e1);
     // Content script not injected (e.g., page loaded before extension). Inject on demand.
     try {
       await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
+      // Give the content script a moment to bind its message listener
+      await new Promise((r) => setTimeout(r, 350));
       result = await chrome.tabs.sendMessage(tab.id, { action: "CRM_NOVA_CAPTURE" });
-    } catch (e) {
+    } catch (e2) {
+      lastErr = e2?.message || String(e2);
       $("pageType").textContent = "Cannot read page";
+      setMsg(
+        $("status"),
+        `Couldn't read this page. Reload the tab and reopen the extension. (${lastErr})`,
+        "error"
+      );
       return;
     }
   }
   if (!result?.ok) {
     $("pageType").textContent = "Capture failed";
+    setMsg(
+      $("status"),
+      result?.error || "Couldn't extract data. Scroll the page to load content, then reopen.",
+      "error"
+    );
     return;
   }
   state.pageData = result.data;
