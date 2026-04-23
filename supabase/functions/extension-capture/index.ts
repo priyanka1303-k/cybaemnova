@@ -139,7 +139,7 @@ serve(async (req) => {
       primary_contact_linkedin: prospectData.primary_contact_linkedin,
       primary_contact_email: prospectData.primary_contact_email,
       primary_contact_phone: prospectData.primary_contact_phone,
-      data_source: "chrome_extension",
+      data_source: "crm_lead",
       source_details: prospectData.source_url,
       created_by: userId,
       tenant_id: profile.tenant_id,
