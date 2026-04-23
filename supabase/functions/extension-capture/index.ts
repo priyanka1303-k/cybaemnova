@@ -127,8 +127,11 @@ serve(async (req) => {
       funding: "funding",
     };
 
-    // Create prospect
+    const prospectId = crypto.randomUUID();
+
+    // Create AI prospect record
     const insertPayload: Record<string, unknown> = {
+      id: prospectId,
       company_name: prospectData.company_name,
       website: prospectData.website,
       industry: prospectData.industry,
@@ -201,6 +204,43 @@ serve(async (req) => {
     const { data: scoreData } = await supabase.rpc("calculate_ai_prospect_lead_score", {
       p_prospect_id: prospect.id,
     });
+
+    // Mirror into the unified prospects table so captured records appear in the main Prospect UI
+    const unifiedProspectPayload: Record<string, unknown> = {
+      id: prospectId,
+      tenant_id: profile.tenant_id,
+      business_name: prospectData.company_name,
+      contact_person: prospectData.primary_contact_name || null,
+      mobile: prospectData.primary_contact_phone || "N/A",
+      email: prospectData.primary_contact_email || null,
+      city: prospectData.city || null,
+      website: prospectData.website || null,
+      assigned_to: prospectData.assigned_to || null,
+      notes: prospectData.notes || null,
+      description: prospectData.notes || null,
+      source: "manual",
+      source_detail: prospectData.source_url || null,
+      status: "not_called",
+      created_by_user_id: userId,
+      ai_score: typeof scoreData === "number" ? scoreData : prospect.lead_score,
+      intent_signal: Array.isArray(prospectData.signals) && prospectData.signals.length > 0
+        ? (prospectData.signals[0]?.label || prospectData.signals[0]?.type || null)
+        : null,
+      service_category: prospectData.service || null,
+      raw_data: {
+        source: "chrome_extension",
+        source_url: prospectData.source_url || null,
+        captured_payload: prospectData,
+      },
+    };
+
+    const { error: unifiedInsertError } = await supabase
+      .from("prospects")
+      .insert(unifiedProspectPayload);
+
+    if (unifiedInsertError) {
+      throw unifiedInsertError;
+    }
 
     // Log the capture
     await supabase.from("chrome_extension_logs").insert({
