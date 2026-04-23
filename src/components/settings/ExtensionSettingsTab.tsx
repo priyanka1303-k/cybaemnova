@@ -252,13 +252,57 @@ const ExtensionSettingsTab: React.FC = () => {
             Manage prospect capture extension settings and monitor usage
           </p>
         </div>
-        <Button variant="outline" size="sm" className="gap-2" asChild>
-          <a href="chrome://extensions" target="_blank" rel="noopener noreferrer">
-            <Download className="w-4 h-4" />
-            Install Extension
-          </a>
+        <Button
+          variant="default"
+          size="sm"
+          className="gap-2"
+          onClick={() => {
+            fetch('/crm-nova-extension.zip')
+              .then((res) => {
+                if (!res.ok) throw new Error(`Download failed (${res.status})`);
+                return res.blob();
+              })
+              .then((blob) => {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'crm-nova-extension.zip';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(a.href);
+                toast({
+                  title: 'Extension downloaded',
+                  description: 'Unzip and load the folder in chrome://extensions (Developer mode → Load unpacked).',
+                });
+              })
+              .catch((err) => {
+                toast({
+                  title: 'Download failed',
+                  description: err.message,
+                  variant: 'destructive',
+                });
+              });
+          }}
+        >
+          <Download className="w-4 h-4" />
+          Download Extension (.zip)
         </Button>
       </div>
+
+      <Card className="border-primary/20 bg-primary/5">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm flex items-center gap-2">
+            <Chrome className="w-4 h-4" />
+            Install in 4 steps
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="text-xs text-muted-foreground space-y-1.5">
+          <p>1. Click <strong>Download Extension (.zip)</strong> above and unzip the file.</p>
+          <p>2. Open <code className="px-1.5 py-0.5 rounded bg-muted text-foreground">chrome://extensions</code> in Chrome / Edge / Brave.</p>
+          <p>3. Toggle <strong>Developer mode</strong> (top-right), then click <strong>Load unpacked</strong>.</p>
+          <p>4. Select the unzipped <code className="px-1.5 py-0.5 rounded bg-muted text-foreground">extension</code> folder, then sign in with your CRM Nova account.</p>
+        </CardContent>
+      </Card>
 
       <Tabs defaultValue="settings" className="space-y-4">
         <TabsList>
