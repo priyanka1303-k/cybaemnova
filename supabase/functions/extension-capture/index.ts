@@ -128,29 +128,58 @@ serve(async (req) => {
     };
 
     // Create prospect
+    const insertPayload: Record<string, unknown> = {
+      company_name: prospectData.company_name,
+      website: prospectData.website,
+      industry: prospectData.industry,
+      city: prospectData.city,
+      employee_size_label: prospectData.employee_size_label,
+      primary_contact_name: prospectData.primary_contact_name,
+      primary_contact_title: prospectData.primary_contact_title,
+      primary_contact_linkedin: prospectData.primary_contact_linkedin,
+      primary_contact_email: prospectData.primary_contact_email,
+      primary_contact_phone: prospectData.primary_contact_phone,
+      data_source: "chrome_extension",
+      source_details: prospectData.source_url,
+      created_by: userId,
+      tenant_id: profile.tenant_id,
+      status: "new",
+    };
+    if (prospectData.assigned_to) {
+      insertPayload.assigned_to = prospectData.assigned_to;
+      insertPayload.assigned_at = new Date().toISOString();
+    }
+    if (prospectData.service) {
+      insertPayload.ai_recommended_services = [prospectData.service];
+    }
+    if (prospectData.notes) {
+      insertPayload.ai_research_summary = prospectData.notes;
+    }
+
     const { data: prospect, error: insertError } = await supabase
       .from("ai_prospects")
-      .insert({
-        company_name: prospectData.company_name,
-        website: prospectData.website,
-        industry: prospectData.industry,
-        city: prospectData.city,
-        employee_size_label: prospectData.employee_size_label,
-        primary_contact_name: prospectData.primary_contact_name,
-        primary_contact_title: prospectData.primary_contact_title,
-        primary_contact_linkedin: prospectData.primary_contact_linkedin,
-        primary_contact_email: prospectData.primary_contact_email,
-        data_source: "chrome_extension",
-        source_details: prospectData.source_url,
-        created_by: userId,
-        tenant_id: profile.tenant_id,
-        status: "new",
-      })
+      .insert(insertPayload)
       .select()
       .single();
 
     if (insertError) {
       throw insertError;
+    }
+
+    // Attach tags via entity_tags
+    if (Array.isArray(prospectData.tag_ids) && prospectData.tag_ids.length > 0) {
+      const tagRows = prospectData.tag_ids
+        .filter((t: unknown) => typeof t === "string" && t.length > 0)
+        .map((tag_id: string) => ({
+          entity_type: "ai_prospect",
+          entity_id: prospect.id,
+          tag_id,
+          tagged_by: userId,
+          tenant_id: profile.tenant_id,
+        }));
+      if (tagRows.length) {
+        await supabase.from("entity_tags").insert(tagRows);
+      }
     }
 
     // Add intent signals if detected
