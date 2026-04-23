@@ -1,4 +1,4 @@
-// CRM Nova — content script (v1.3 robust scraper)
+// CRM Nova — content script (v1.4.1 robust scraper)
 // Reliable extraction with: waitForElement, multi-selector fallbacks,
 // retry loop, contact-info modal, regex extraction, clean & log.
 (function () {
@@ -462,9 +462,30 @@
   }
 
   // ---------- finalize ----------
+  const SOCIAL_HOSTS = /(^|\.)(linkedin\.com|lnkd\.in|facebook\.com|fb\.com|twitter\.com|x\.com|instagram\.com|youtube\.com|youtu\.be|t\.co)$/i;
+  function sanitizeOutput(data) {
+    // Never persist linkedin.com (or other socials) as the company website
+    if (data.website) {
+      try {
+        const host = new URL(data.website).hostname.replace(/^www\./, "");
+        if (SOCIAL_HOSTS.test(host)) { LOG("dropping social website:", data.website); delete data.website; }
+      } catch { /* keep as-is */ }
+    }
+    // Never persist generic "LinkedIn" / "Facebook" etc. as a company name
+    if (data.company_name && /^(linked\s?in|facebook|instagram|twitter|x|youtube)$/i.test(data.company_name.trim())) {
+      LOG("dropping generic company:", data.company_name);
+      delete data.company_name;
+    }
+    // Strip empty strings so CRM payloads don't carry blanks
+    Object.keys(data).forEach((k) => {
+      if (typeof data[k] === "string" && !data[k].trim()) delete data[k];
+    });
+    return data;
+  }
   function finalize(data) {
     enrich(data);
     Object.keys(data).forEach((k) => { if (typeof data[k] === "string") data[k] = normalizeStr(data[k]); });
+    sanitizeOutput(data);
     data.source_url = location.href;
     data.page_title = document.title;
     data.signals = detectSignals();
