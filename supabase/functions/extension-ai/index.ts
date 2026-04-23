@@ -214,7 +214,7 @@ Recent experience: ${(ctx.experience || "").toString().slice(0, 1000)}`;
             primary_contact_title: item.title || null,
             primary_contact_linkedin: linkedin || null,
             city: item.location || null,
-            data_source: "chrome_extension",
+            data_source: "crm_lead",
             source_details: linkedin || (p.source_url || ""),
             created_by: userId,
             tenant_id: tenantId,
