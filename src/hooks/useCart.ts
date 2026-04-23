@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import { CountryPricing } from './useCountryPricing';
-import { ADDON_DEFINITIONS } from '@/lib/addonDefinitions';
+import { DynamicAddon } from './useDynamicAddons';
 
 export interface CartItem {
   key: string;
@@ -9,13 +9,7 @@ export interface CartItem {
   type: 'core' | 'addon';
 }
 
-export interface CartState {
-  items: CartItem[];
-  userCount: number;
-  planType: 'monthly' | 'yearly';
-}
-
-export const useCart = (pricing: CountryPricing) => {
+export const useCart = (pricing: CountryPricing, addons: DynamicAddon[] = []) => {
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
   const [userCount, setUserCount] = useState(5);
   const [planType, setPlanType] = useState<'monthly' | 'yearly'>('monthly');
@@ -37,19 +31,19 @@ export const useCart = (pricing: CountryPricing) => {
     ];
 
     selectedAddons.forEach(key => {
-      const addon = ADDON_DEFINITIONS.find(a => a.key === key);
+      const addon = addons.find(a => a.addon_key === key);
       if (addon) {
         items.push({
           key,
-          name: addon.name,
-          pricePerUser: pricing.addon_prices[key] || 0,
+          name: addon.addon_name,
+          pricePerUser: pricing.addon_prices[key] ?? addon.price_per_user,
           type: 'addon',
         });
       }
     });
 
     return items;
-  }, [selectedAddons, pricing]);
+  }, [selectedAddons, pricing, addons]);
 
   const totals = useMemo(() => {
     const monthlyPerUser = cartItems.reduce((sum, item) => sum + item.pricePerUser, 0);
@@ -73,6 +67,11 @@ export const useCart = (pricing: CountryPricing) => {
     setPlanType('monthly');
   }, []);
 
+  /** Apply a bundle preset by selecting its add-ons */
+  const applyBundle = useCallback((addonKeys: string[]) => {
+    setSelectedAddons(addonKeys);
+  }, []);
+
   return {
     selectedAddons,
     toggleAddon,
@@ -84,5 +83,6 @@ export const useCart = (pricing: CountryPricing) => {
     cartItems,
     totals,
     clearCart,
+    applyBundle,
   };
 };
