@@ -477,6 +477,7 @@
   }
 
   function isComplete(d, type) {
+    if (type === "linkedin_post") return !!(d.contact_name && d.description && d.description.length > 30);
     if (type === "linkedin_profile") return !!(d.contact_name && d.company_name);
     if (type === "linkedin_company") return !!(d.company_name);
     return !!d.company_name;
@@ -489,9 +490,11 @@
     while (attempts < 3) {
       attempts++;
       try {
-        if (pageType === "linkedin_profile") {
+        if (pageType === "linkedin_post") {
+          // Post pages: do NOT layer generic (would set website=linkedin.com)
+          data = await extractLinkedInPost();
+        } else if (pageType === "linkedin_profile") {
           data = await extractLinkedInProfile();
-          // layer generic underneath for any missing fields
           const g = extractGeneric();
           data = { ...g, ...data };
         } else if (pageType === "linkedin_company") {
