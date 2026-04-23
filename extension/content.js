@@ -202,6 +202,142 @@
     return data;
   }
 
+  // ---------- LinkedIn POST extractor ----------
+  const LI_POST_SELECTORS = {
+    container: [
+      "div.feed-shared-update-v2",
+      "[data-test-id='main-feed-activity-card']",
+      "div.scaffold-finite-scroll__content article",
+      "main article",
+    ],
+    author: [
+      "span.feed-shared-actor__name",
+      ".update-components-actor__title span[aria-hidden='true']",
+      ".update-components-actor__name span[aria-hidden='true']",
+      ".update-components-actor__name",
+      "a.app-aware-link strong span",
+      "a.app-aware-link strong",
+    ],
+    authorSubtitle: [
+      ".feed-shared-actor__description",
+      ".update-components-actor__description",
+      ".update-components-actor__supplementary-actor-info",
+    ],
+    authorLink: [
+      "a.app-aware-link[href*='/in/']",
+      "a[href*='/in/'][data-test-app-aware-link]",
+      ".update-components-actor__container a[href*='/in/']",
+    ],
+    description: [
+      ".feed-shared-update-v2__description .update-components-text",
+      ".feed-shared-update-v2__description",
+      ".update-components-text",
+      "[data-test-id='main-feed-activity-card'] .update-components-text",
+      "div.feed-shared-inline-show-more-text",
+    ],
+  };
+
+  function getPostContainer() {
+    for (const s of LI_POST_SELECTORS.container) {
+      const el = document.querySelector(s);
+      if (el) return el;
+    }
+    return document.body;
+  }
+
+  function extractIndustryHint(text) {
+    if (!text) return "";
+    const m = text.match(/industry\s*[:\-–]\s*([A-Za-z0-9 &/+\-]{2,60})/i);
+    return m ? clean(m[1]) : "";
+  }
+
+  function extractWebsiteFromText(text) {
+    if (!text) return "";
+    const urls = text.match(/https?:\/\/[^\s)<>"']+/gi) || [];
+    for (const raw of urls) {
+      const u = raw.replace(/[.,;)\]]+$/, "");
+      try {
+        const host = new URL(u).hostname.replace(/^www\./, "");
+        if (!/linkedin|lnkd\.in|fb\.com|facebook|twitter|x\.com|instagram|youtube|youtu\.be|t\.co|bit\.ly/i.test(host)) {
+          return u;
+        }
+      } catch (_) {}
+    }
+    // bare domains like acme.com
+    const bare = text.match(/\b([a-z0-9-]+\.(?:com|in|io|co|ai|net|org|tech|app|dev|biz|me|us|uk|ca|de))\b/gi) || [];
+    for (const d of bare) {
+      if (!/linkedin|facebook|instagram|twitter|youtube|gmail|outlook|yahoo|hotmail/i.test(d)) {
+        return `https://${d.toLowerCase()}`;
+      }
+    }
+    return "";
+  }
+
+  async function extractLinkedInPost() {
+    const data = { source: "linkedin_post" };
+    await waitForElement(
+      [...LI_POST_SELECTORS.container, ...LI_POST_SELECTORS.description],
+      4500
+    );
+    const container = getPostContainer();
+
+    // Expand "see more" if present so we capture full text
+    try {
+      const seeMore = container.querySelector(
+        "button.feed-shared-inline-show-more-text__see-more-less-toggle, button[aria-label*='see more' i]"
+      );
+      if (seeMore) { seeMore.click(); await sleep(250); }
+    } catch (_) {}
+
+    // Author
+    data.contact_name = pickFirst(LI_POST_SELECTORS.author, container).val
+      || pickFirst(LI_POST_SELECTORS.author).val;
+
+    // Author title/headline (subtitle under name)
+    data.contact_title = pickFirst(LI_POST_SELECTORS.authorSubtitle, container).val;
+
+    // Author profile link
+    const authorAnchor =
+      container.querySelector(LI_POST_SELECTORS.authorLink.join(",")) ||
+      document.querySelector(LI_POST_SELECTORS.authorLink.join(","));
+    if (authorAnchor) data.contact_linkedin = (authorAnchor.href || "").split("?")[0];
+
+    // FULL post text
+    const descEl =
+      container.querySelector(LI_POST_SELECTORS.description.join(",")) ||
+      document.querySelector(LI_POST_SELECTORS.description.join(","));
+    const description = clean(descEl?.innerText || descEl?.textContent || "");
+    data.description = description;
+    data.ai_research_summary = description;
+
+    LOG("post description length:", description.length);
+
+    // Email/phone from post content ONLY
+    const emails = extractEmails(description);
+    const phones = extractPhones(description);
+    if (emails.length) { data.contact_email = emails[0]; LOG("post email:", emails[0]); }
+    if (phones.length) { data.contact_phone = phones[0]; LOG("post phone:", phones[0]); }
+
+    // Website from post text (NOT current URL)
+    const websiteFromText = extractWebsiteFromText(description);
+    if (websiteFromText) { data.website = websiteFromText; LOG("post website:", websiteFromText); }
+
+    // Industry hint
+    const ind = extractIndustryHint(description);
+    if (ind) data.industry = ind;
+
+    // Company: try author subtitle (often "Founder at Acme" etc.)
+    if (!data.company_name && data.contact_title) {
+      const m = data.contact_title.match(/\b(?:at|@)\s+([A-Z][A-Za-z0-9&.,'\- ]{1,60})/);
+      if (m) data.company_name = clean(m[1]).replace(/[.,]+$/, "");
+    }
+
+    // Source url should point to the post itself, not get overwritten with "linkedin.com"
+    data.source_url = location.href;
+
+    return data;
+  }
+
   // ---------- generic website extractor ----------
   function findCompanyWebsiteFromLinks() {
     const host = location.hostname.replace(/^www\./, "");
