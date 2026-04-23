@@ -82,9 +82,11 @@
   function detectPageType() {
     const h = location.hostname;
     if (h.includes("linkedin.com")) {
-      if (location.pathname.startsWith("/in/")) return "linkedin_profile";
-      if (location.pathname.startsWith("/company/")) return "linkedin_company";
-      if (location.pathname.includes("/jobs/")) return "linkedin_job";
+      const p = location.pathname;
+      if (p.includes("/posts/") || p.includes("/feed/update/") || /activity-\d+/.test(p)) return "linkedin_post";
+      if (p.startsWith("/in/")) return "linkedin_profile";
+      if (p.startsWith("/company/")) return "linkedin_company";
+      if (p.includes("/jobs/")) return "linkedin_job";
       return "linkedin";
     }
     if (h.includes("indeed.com") || h.includes("naukri.com")) return "job_portal";
