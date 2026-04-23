@@ -108,10 +108,31 @@
     return data;
   }
 
+  function extractProfileDetail() {
+    const about = text(
+      document.querySelector("section[data-section='summary'] .pv-shared-text-with-see-more") ||
+      document.querySelector("div.display-flex.ph5.pv3 .pv-shared-text-with-see-more") ||
+      document.querySelector("section.summary")
+    );
+    const expEls = document.querySelectorAll(
+      "section[data-section='experience'] li, section#experience li, .pvs-list__paged-list-item"
+    );
+    const experience = Array.from(expEls).slice(0, 4).map((e) => text(e).slice(0, 220)).join("\n---\n");
+    return { about, experience };
+  }
+
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg?.action === "CRM_NOVA_CAPTURE") {
       try { sendResponse({ ok: true, data: capture() }); }
       catch (e) { sendResponse({ ok: false, error: String(e) }); }
+      return true;
+    }
+    if (msg?.action === "CRM_NOVA_PROFILE_DETAIL") {
+      try {
+        const base = capture();
+        const detail = extractProfileDetail();
+        sendResponse({ ok: true, data: { ...base, ...detail } });
+      } catch (e) { sendResponse({ ok: false, error: String(e) }); }
       return true;
     }
   });
