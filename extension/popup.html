@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CRM Nova</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- AUTH -->
+    <section id="auth" class="screen">
+      <header class="brand">
+        <div class="logo">⚡</div>
+        <div>
+          <h1>CRM Nova</h1>
+          <p class="muted">Lead Capture Assistant</p>
+        </div>
+      </header>
+      <div class="card">
+        <input type="email" id="email" placeholder="Work email" autocomplete="email" />
+        <input type="password" id="password" placeholder="Password" autocomplete="current-password" />
+        <button id="loginBtn" class="btn primary">Sign in</button>
+        <p id="authMsg" class="msg"></p>
+      </div>
+      <p class="footer-note">Captures public information only.</p>
+    </section>
+
+    <!-- MAIN -->
+    <section id="main" class="screen hidden">
+      <header class="brand small">
+        <div class="logo">⚡</div>
+        <div class="grow">
+          <h1>CRM Nova</h1>
+          <p class="muted" id="userLabel">Signed in</p>
+        </div>
+        <button id="logoutBtn" class="icon-btn" title="Sign out">⎋</button>
+      </header>
+
+      <div class="page-info">
+        <span id="pageType" class="badge">Detecting…</span>
+        <span id="pageUrl" class="muted url"></span>
+      </div>
+
+      <div class="card">
+        <label>Name</label>
+        <input id="contactName" placeholder="Full name" />
+
+        <label>Company</label>
+        <input id="companyName" placeholder="Company" />
+
+        <div class="row">
+          <div class="col">
+            <label>Email</label>
+            <input id="contactEmail" type="email" placeholder="name@company.com" />
+          </div>
+          <div class="col">
+            <label>Phone</label>
+            <input id="contactPhone" placeholder="+91…" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label>Website</label>
+            <input id="website" placeholder="https://…" />
+          </div>
+          <div class="col">
+            <label>LinkedIn</label>
+            <input id="contactLinkedin" placeholder="https://linkedin.com/in/…" />
+          </div>
+        </div>
+
+        <label>Title / Role</label>
+        <input id="contactTitle" placeholder="Founder, CTO, etc." />
+
+        <div class="row">
+          <div class="col">
+            <label>Industry</label>
+            <input id="industry" placeholder="e.g. Real Estate" />
+          </div>
+          <div class="col">
+            <label>Location</label>
+            <input id="location" placeholder="City" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">Quick actions</h3>
+
+        <label>Service</label>
+        <select id="service">
+          <option value="">— Select service —</option>
+        </select>
+
+        <label>Assign to</label>
+        <select id="assignee">
+          <option value="">— Unassigned —</option>
+        </select>
+
+        <label>Tags</label>
+        <div id="tagPicker" class="tag-picker"></div>
+
+        <label>Notes</label>
+        <textarea id="notes" rows="3" placeholder="Add notes for this prospect…"></textarea>
+      </div>
+
+      <div id="dupBanner" class="banner hidden"></div>
+
+      <div class="actions">
+        <button id="saveBtn" class="btn primary block">💾 Save to CRM</button>
+      </div>
+
+      <p id="status" class="msg"></p>
+
+      <p class="footer-note">CRM Nova • v1.0.0</p>
+    </section>
+  </div>
+  <script src="config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
