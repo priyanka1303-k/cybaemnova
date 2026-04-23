@@ -32,8 +32,8 @@ async function setTimer(t) {
 }
 
 function fnUrl(name) {
-  // FN(name) is defined in config.js (popup context). Reconstruct here.
-  return `https://${SUPABASE_PROJECT_ID}.functions.supabase.co/${name}`;
+  // SUPABASE_URL & SUPABASE_ANON_KEY come from config.js (importScripts).
+  return `${SUPABASE_URL}/functions/v1/${name}`;
 }
 
 async function timeApi(body) {
