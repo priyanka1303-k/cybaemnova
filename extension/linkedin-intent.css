@@ -1,0 +1,120 @@
+/* CRM Nova — overlays for LinkedIn intent + bulk capture. Scoped under
+   .crm-nova- prefixes so we never clash with LinkedIn's own classes. */
+
+.crm-nova-intent-post {
+  outline: 2px solid rgba(99, 102, 241, 0.55) !important;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(99,102,241,0.04), transparent 80px);
+}
+
+.crm-nova-intent-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 8px 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  color: #4338ca;
+  width: fit-content;
+}
+.crm-nova-intent-badge.captured {
+  background: linear-gradient(135deg, #dcfce7, #ecfdf5);
+  border-color: #34d399;
+  color: #047857;
+}
+.crm-nova-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99,102,241,0.18);
+}
+.crm-nova-intent-badge .crm-nova-label {
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crm-nova-intent-badge .crm-nova-capture {
+  margin-left: 4px;
+  border: none;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 11px;
+  color: white;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+}
+.crm-nova-intent-badge .crm-nova-capture:hover { filter: brightness(1.05); }
+
+/* Per-card checkbox on search pages */
+.crm-nova-card-check {
+  position: absolute;
+  top: 8px; right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #4338ca;
+  background: rgba(238, 242, 255, 0.95);
+  border: 1px solid rgba(99,102,241,0.35);
+  border-radius: 999px;
+  z-index: 10;
+  cursor: pointer;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.crm-nova-card-check input { margin: 0; cursor: pointer; }
+
+/* Floating bulk toolbar */
+#crm-nova-bulk-toolbar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  color: #0f172a;
+}
+#crm-nova-bulk-toolbar .crm-nova-toolbar-logo {
+  width: 24px; height: 24px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+#crm-nova-bulk-toolbar button {
+  border: 1px solid #e2e8f0;
+  background: white;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 12px;
+}
+#crm-nova-bulk-toolbar button:disabled {
+  opacity: 0.5; cursor: not-allowed;
+}
+#crm-nova-bulk-toolbar #crm-nova-bulk-import {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  border: none;
+}
+#crm-nova-bulk-toolbar #crm-nova-bulk-close {
+  width: 26px; height: 26px; padding: 0; line-height: 1;
+}
