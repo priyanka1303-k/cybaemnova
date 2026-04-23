@@ -278,16 +278,62 @@
     return signals;
   }
 
+  // ---------- enrichment ----------
+  const GENERIC_DOMAINS = new Set([
+    "gmail","yahoo","outlook","hotmail","icloud","live","aol","proton","protonmail",
+    "googlemail","msn","me","mail","zoho","yandex","gmx","fastmail","qq","163","126",
+  ]);
+  function domainFromUrl(url) {
+    try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; }
+  }
+  function domainFromEmail(email) {
+    if (!email || !email.includes("@")) return "";
+    return email.split("@")[1].toLowerCase().trim();
+  }
+  function guessCompanyFromDomain(domain) {
+    if (!domain) return "";
+    const root = domain.split(".")[0];
+    if (!root || GENERIC_DOMAINS.has(root)) return "";
+    return root.charAt(0).toUpperCase() + root.slice(1);
+  }
+  function normalizeStr(s) {
+    if (!s || typeof s !== "string") return s;
+    return s
+      .replace(/[\u{1F300}-\u{1FAFF}\u{1F600}-\u{1F64F}\u{2600}-\u{27BF}\u{2700}-\u{27BF}]/gu, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+  function enrich(data) {
+    if (!data.website && data.contact_email) {
+      const dom = domainFromEmail(data.contact_email);
+      if (dom && !GENERIC_DOMAINS.has(dom.split(".")[0])) {
+        data.website = `https://${dom}`;
+        LOG("enriched website from email:", data.website);
+      }
+    }
+    if (!data.company_name) {
+      const dom = domainFromUrl(data.website) || domainFromEmail(data.contact_email);
+      const guess = guessCompanyFromDomain(dom);
+      if (guess) {
+        data.company_name = guess;
+        data._company_guessed = true;
+        LOG("enriched company from domain:", guess);
+      }
+    }
+    return data;
+  }
+
   // ---------- finalize ----------
   function finalize(data) {
-    Object.keys(data).forEach((k) => { if (typeof data[k] === "string") data[k] = clean(data[k]); });
+    enrich(data);
+    Object.keys(data).forEach((k) => { if (typeof data[k] === "string") data[k] = normalizeStr(data[k]); });
     data.source_url = location.href;
     data.page_title = document.title;
     data.signals = detectSignals();
     data.industry = data.industry || "";
-    // log missing
     const expected = ["company_name", "contact_name", "contact_title", "contact_email", "website", "location"];
     const missing = expected.filter((k) => !data[k]);
+    data._missing_fields = missing;
     if (missing.length) LOG("missing fields:", missing.join(", "));
     return data;
   }
