@@ -52,6 +52,7 @@ const GlobalPricingPage: React.FC = () => {
   const { addons, loading: addonsLoading } = useDynamicAddons();
   const cart = useCart(selectedCountry, addons);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [selectedBundle, setSelectedBundle] = useState<string>('professional');
 
   const loading = countryLoading || addonsLoading;
 
