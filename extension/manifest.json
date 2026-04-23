@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "CRM Nova - Lead Capture",
-  "description": "Capture leads from LinkedIn, websites, and any page directly into CRM Nova.",
-  "version": "1.0.0",
-  "permissions": ["activeTab", "storage", "scripting"],
+  "name": "CRM Nova - Lead Capture & Time Tracker",
+  "description": "Capture leads from LinkedIn & websites, and track time on leads/deals/tasks directly into CRM Nova.",
+  "version": "1.2.0",
+  "permissions": ["activeTab", "storage", "scripting", "alarms", "idle"],
   "host_permissions": ["https://*/*", "http://*/*"],
   "action": {
     "default_popup": "popup.html",

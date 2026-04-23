@@ -445,12 +445,177 @@ async function copyEmail() {
   catch { setMsg($("status"), "Copy failed", "error"); }
 }
 
+// ========= Time Tracker =========
+const tt = {
+  context: { leads: [], deals: [], tasks: [] },
+  active: null,
+  tickHandle: null,
+};
+
+function fmtHMS(totalSec) {
+  const s = Math.max(0, Math.floor(totalSec));
+  const h = String(Math.floor(s / 3600)).padStart(2, "0");
+  const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+  const sec = String(s % 60).padStart(2, "0");
+  return `${h}:${m}:${sec}`;
+}
+function fmtDur(min) {
+  const h = Math.floor(min / 60);
+  const m = Math.round(min % 60);
+  return `${h}h ${m}m`;
+}
+
+function ttSetIdle() {
+  $("ttClock").textContent = "00:00:00";
+  $("ttClock").className = "tt-time";
+  $("ttStatus").textContent = "Idle";
+  $("ttForm").classList.remove("hidden");
+  $("ttStartBtn").classList.remove("hidden");
+  $("ttStopBtn").classList.add("hidden");
+  if (tt.tickHandle) { clearInterval(tt.tickHandle); tt.tickHandle = null; }
+  tt.active = null;
+}
+function ttSetRunning(timer) {
+  tt.active = timer;
+  $("ttForm").classList.add("hidden");
+  $("ttStartBtn").classList.add("hidden");
+  $("ttStopBtn").classList.remove("hidden");
+  const label = `${timer.activity_type || "Tracking"}${timer.entity_name ? " · " + timer.entity_name : ""}`;
+  $("ttStatus").textContent = timer.paused_at ? `Paused — ${label}` : `Tracking — ${label}`;
+  $("ttClock").className = `tt-time ${timer.paused_at ? "paused" : "running"}`;
+  if (tt.tickHandle) clearInterval(tt.tickHandle);
+  const tick = () => {
+    if (!tt.active) return;
+    const startMs = new Date(tt.active.start_time).getTime();
+    const endMs = tt.active.paused_at ? tt.active.paused_at : Date.now();
+    $("ttClock").textContent = fmtHMS((endMs - startMs) / 1000);
+  };
+  tick();
+  tt.tickHandle = setInterval(tick, 1000);
+}
+
+function ttRenderEntities() {
+  const type = $("ttEntityType").value;
+  const row = $("ttEntityRow");
+  const sel = $("ttEntityId");
+  if (type === "general") {
+    row.classList.add("hidden");
+    sel.innerHTML = "";
+    return;
+  }
+  row.classList.remove("hidden");
+  $("ttEntityLabel").textContent = type;
+  const list = type === "lead" ? tt.context.leads
+              : type === "deal" ? tt.context.deals
+              : tt.context.tasks;
+  if (!list.length) {
+    sel.innerHTML = `<option value="">No ${type}s assigned to you</option>`;
+  } else {
+    sel.innerHTML = list.map(i =>
+      `<option value="${i.id}" data-name="${escapeAttr(i.label)}">${escapeHtml(i.label)}${i.sub ? " — " + escapeHtml(i.sub) : ""}</option>`
+    ).join("");
+  }
+}
+
+async function ttLoadContext() {
+  try {
+    const data = await api("extension-time", { body: { action: "context" } });
+    tt.context = { leads: data.leads || [], deals: data.deals || [], tasks: data.tasks || [] };
+    ttRenderEntities();
+  } catch (e) { console.warn("tt context", e); }
+}
+
+async function ttLoadStatus() {
+  return new Promise((resolve) => {
+    chrome.runtime.sendMessage({ action: "TIMER_STATUS" }, (res) => {
+      if (res?.ok && res.timer) ttSetRunning(res.timer);
+      else ttSetIdle();
+      resolve();
+    });
+  });
+}
+
+async function ttLoadToday() {
+  try {
+    const data = await api("extension-time", { body: { action: "today" } });
+    $("ttTodayTotal").textContent = `${fmtDur(data.total_minutes || 0)} today`;
+    const breakdown = data.breakdown || {};
+    const keys = Object.keys(breakdown);
+    if (keys.length) {
+      $("ttBreakdown").classList.remove("hidden");
+      $("ttBreakdown").innerHTML = keys.map(k =>
+        `<div class="tt-row"><span>${escapeHtml(k)}</span><b>${fmtDur(breakdown[k])}</b></div>`
+      ).join("");
+    } else {
+      $("ttBreakdown").classList.add("hidden");
+    }
+  } catch (e) { /* silent */ }
+}
+
+function ttStart() {
+  const entityType = $("ttEntityType").value || "general";
+  const activityType = $("ttActivity").value || "Client Work";
+  let entityId = null, entityName = "";
+  if (entityType !== "general") {
+    const opt = $("ttEntityId").selectedOptions[0];
+    if (!opt || !opt.value) {
+      setMsg($("ttMsg"), `Pick a ${entityType} first.`, "error");
+      return;
+    }
+    entityId = opt.value;
+    entityName = opt.dataset.name || opt.textContent;
+  }
+  setMsg($("ttMsg"), "Starting…");
+  $("ttStartBtn").disabled = true;
+  chrome.runtime.sendMessage({
+    action: "TIMER_START",
+    entity_type: entityType,
+    entity_id: entityId,
+    entity_name: entityName,
+    activity_type: activityType,
+  }, (res) => {
+    $("ttStartBtn").disabled = false;
+    if (res?.ok) {
+      setMsg($("ttMsg"), "");
+      ttSetRunning({
+        ...res.timer,
+        entity_type: entityType,
+        entity_id: entityId,
+        entity_name: entityName,
+        activity_type: activityType,
+      });
+    } else {
+      setMsg($("ttMsg"), res?.error || "Failed to start", "error");
+    }
+  });
+}
+
+function ttStop() {
+  setMsg($("ttMsg"), "Stopping…");
+  $("ttStopBtn").disabled = true;
+  chrome.runtime.sendMessage({ action: "TIMER_STOP" }, (res) => {
+    $("ttStopBtn").disabled = false;
+    if (res?.ok) {
+      const mins = res.stopped?.duration_minutes ?? 0;
+      setMsg($("ttMsg"), `✅ Logged ${fmtDur(mins)} to CRM`, "success");
+      ttSetIdle();
+      ttLoadToday();
+    } else {
+      setMsg($("ttMsg"), res?.error || "Failed to stop", "error");
+      ttSetIdle();
+    }
+  });
+}
+
 // ---------- Boot ----------
 document.addEventListener("DOMContentLoaded", async () => {
   await loadAuth();
   if (state.token) {
     await enterMain();
     await loadHandoff();
+    ttLoadStatus();
+    ttLoadContext();
+    ttLoadToday();
   }
   $("loginBtn").addEventListener("click", login);
   $("logoutBtn").addEventListener("click", logout);
@@ -471,4 +636,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("emailDismiss")?.addEventListener("click", () => hide($("emailPreview")));
   $("emailOpenBtn")?.addEventListener("click", openMailto);
   $("emailCopyBtn")?.addEventListener("click", copyEmail);
+
+  $("ttEntityType")?.addEventListener("change", ttRenderEntities);
+  $("ttStartBtn")?.addEventListener("click", ttStart);
+  $("ttStopBtn")?.addEventListener("click", ttStop);
 });

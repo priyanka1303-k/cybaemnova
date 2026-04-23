@@ -139,6 +139,51 @@
 
       <div id="dupBanner" class="banner hidden"></div>
 
+      <!-- ============ TIME TRACKER ============ -->
+      <section id="timeTracker" class="card tt-card">
+        <div class="intent-head">
+          <span class="intent-pill tt-pill">⏱ Time Tracker</span>
+          <span id="ttTodayTotal" class="tt-total muted">0h 0m today</span>
+        </div>
+
+        <div id="ttDisplay" class="tt-display">
+          <div class="tt-time" id="ttClock">00:00:00</div>
+          <div class="tt-status muted" id="ttStatus">Idle</div>
+        </div>
+
+        <div id="ttForm">
+          <label>Activity</label>
+          <select id="ttActivity">
+            <option>Lead Research</option>
+            <option>Client Work</option>
+            <option>Follow-up</option>
+            <option>Meeting</option>
+            <option>Admin</option>
+          </select>
+
+          <label>Link to</label>
+          <select id="ttEntityType">
+            <option value="general">— None —</option>
+            <option value="lead">Lead</option>
+            <option value="deal">Deal</option>
+            <option value="task">Task</option>
+          </select>
+
+          <div id="ttEntityRow" class="hidden">
+            <label>Select <span id="ttEntityLabel">item</span></label>
+            <select id="ttEntityId"></select>
+          </div>
+        </div>
+
+        <div class="row tt-actions">
+          <button id="ttStartBtn" class="btn primary block">▶ Start</button>
+          <button id="ttStopBtn" class="btn block hidden">⏹ Stop</button>
+        </div>
+
+        <div id="ttBreakdown" class="tt-breakdown hidden"></div>
+        <p id="ttMsg" class="msg"></p>
+      </section>
+
       <div class="actions">
         <button id="saveBtn" class="btn primary block">💾 Save to CRM</button>
         <div class="row" style="margin-top:8px;">
