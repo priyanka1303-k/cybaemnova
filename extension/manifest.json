@@ -21,6 +21,12 @@
       "matches": ["https://*/*", "http://*/*"],
       "js": ["content.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://*.linkedin.com/*"],
+      "js": ["linkedin-intent.js"],
+      "css": ["linkedin-intent.css"],
+      "run_at": "document_idle"
     }
   ],
   "icons": {
