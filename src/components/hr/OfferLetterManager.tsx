@@ -23,6 +23,8 @@ import { cn } from '@/lib/utils';
 import { previewOfferLetter, downloadOfferLetterPdf, OfferLetterPdfData } from '@/lib/offerLetterPdf';
 import { useToast } from '@/hooks/use-toast';
 
+type CustomOfferField = { key: string; label: string; value: string };
+
 /* ─── Helper: build PDF data from an offer ─── */
 const useBuildPdfData = () => {
   const { companyInfo } = useOrganizationSettings();
@@ -65,6 +67,7 @@ const OfferLetterManager: React.FC = () => {
   const [showPreview, setShowPreview] = useState<OfferLetter | null>(null);
   const [showTemplateForm, setShowTemplateForm] = useState(false);
   const [templateForm, setTemplateForm] = useState({ template_name: '', template_content: DEFAULT_OFFER_TEMPLATE });
+  const [customFields, setCustomFields] = useState<CustomOfferField[]>([]);
   const [tab, setTab] = useState('letters');
 
   const eligibleCandidates = candidates.filter(c =>
@@ -85,6 +88,11 @@ const OfferLetterManager: React.FC = () => {
   ];
   const allTemplates = [...presetTemplates, ...templates];
   const getTemplateContent = (templateId: string) => allTemplates.find(t => t.id === templateId)?.template_content || DEFAULT_OFFER_TEMPLATE;
+  const customTemplateValues = customFields.reduce<Record<string, string>>((acc, field) => {
+    const normalizedKey = field.key.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    if (normalizedKey) acc[normalizedKey] = field.value;
+    return acc;
+  }, {});
 
   /* ── Live preview content ── */
   const livePreviewContent = useMemo(() => {
@@ -98,12 +106,14 @@ const OfferLetterManager: React.FC = () => {
       location: form.location || '{{location}}',
       reporting_manager: form.reporting_manager || '{{reporting_manager}}',
       company_name: companyInfo?.name || '{{company_name}}',
+      ...customTemplateValues,
     });
-  }, [form, selectedCandidate, editingOffer, allTemplates, companyInfo]);
+  }, [form, selectedCandidate, editingOffer, allTemplates, companyInfo, customFields]);
 
   /* ── Handlers ── */
   const resetForm = () => {
     setEditingOffer(null);
+    setCustomFields([]);
     setForm({
     candidate_id: '', job_title: '', department: '', salary_ctc: '',
     joining_date: '', location: '', reporting_manager: '', template_id: '',
@@ -120,7 +130,13 @@ const OfferLetterManager: React.FC = () => {
       joining_date: form.joining_date ? format(new Date(form.joining_date), 'dd MMM yyyy') : '',
       location: form.location, reporting_manager: form.reporting_manager,
       company_name: companyInfo?.name || '',
+      ...customTemplateValues,
     });
+    const customFieldContent = customFields
+      .filter(field => field.label.trim() && field.value.trim())
+      .map(field => `\n• ${field.label.trim()}: ${field.value.trim()}`)
+      .join('');
+    const finalContent = customFieldContent ? `${filled}\n\nAdditional Details:${customFieldContent}` : filled;
 
     if (editingOffer) {
       update.mutate({
@@ -134,7 +150,7 @@ const OfferLetterManager: React.FC = () => {
         location: form.location || null,
         reporting_manager: form.reporting_manager || null,
         template_id: form.template_id?.startsWith('__') ? null : form.template_id || null,
-        letter_content: filled,
+        letter_content: finalContent,
       }, {
         onSuccess: () => { resetForm(); setMode('list'); toast({ title: 'Offer letter updated successfully' }); },
       });
@@ -149,7 +165,7 @@ const OfferLetterManager: React.FC = () => {
       salary_ctc: form.salary_ctc ? +form.salary_ctc : null,
       joining_date: form.joining_date || null, location: form.location || null,
       reporting_manager: form.reporting_manager || null,
-      template_id: form.template_id?.startsWith('__') ? null : form.template_id || null, letter_content: filled, status: 'draft',
+      template_id: form.template_id?.startsWith('__') ? null : form.template_id || null, letter_content: finalContent, status: 'draft',
     }, {
       onSuccess: () => { resetForm(); setMode('list'); toast({ title: 'Offer letter generated successfully' }); },
     });
@@ -169,6 +185,7 @@ const OfferLetterManager: React.FC = () => {
       signatory_name: '',
       signatory_designation: 'HR Manager',
     });
+    setCustomFields([]);
     setMode('edit');
   };
 
@@ -192,6 +209,19 @@ const OfferLetterManager: React.FC = () => {
     createTemplate.mutate(templateForm, { onSuccess: () => { setShowTemplateForm(false); setTemplateForm({ template_name: '', template_content: DEFAULT_OFFER_TEMPLATE }); } });
   };
 
+  const addCustomField = () => setCustomFields(fields => [...fields, { key: '', label: '', value: '' }]);
+  const updateCustomField = (index: number, updates: Partial<CustomOfferField>) => {
+    setCustomFields(fields => fields.map((field, i) => {
+      if (i !== index) return field;
+      const next = { ...field, ...updates };
+      if ('label' in updates && !field.key) {
+        next.key = (updates.label || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+      }
+      return next;
+    }));
+  };
+  const removeCustomField = (index: number) => setCustomFields(fields => fields.filter((_, i) => i !== index));
+
   /* ── Stats ── */
   const stats = useMemo(() => ({
     total: offers.length,
@@ -209,6 +239,7 @@ const OfferLetterManager: React.FC = () => {
     { label: 'Joining Date', value: form.joining_date ? format(new Date(form.joining_date), 'dd MMM yyyy') : '' },
     { label: 'Location', value: form.location },
     { label: 'Reporting Manager', value: form.reporting_manager },
+    ...customFields.map(field => ({ label: field.label, value: field.value })),
   ].filter(r => r.value);
 
   /* ══════════════════════ RENDER ══════════════════════ */
@@ -306,6 +337,36 @@ const OfferLetterManager: React.FC = () => {
                   <Label className="flex items-center gap-1.5 mb-1 text-xs"><Users className="w-3 h-3" />Reporting Manager</Label>
                   <Input className="h-9" value={form.reporting_manager} onChange={e => setForm(f => ({ ...f, reporting_manager: e.target.value }))} placeholder="e.g. John Doe" />
                 </div>
+              </div>
+
+              <Separator />
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-muted-foreground">Custom Fields</p>
+                  <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={addCustomField}>
+                    <Plus className="w-3 h-3 mr-1" />Add Field
+                  </Button>
+                </div>
+                {customFields.map((field, index) => {
+                  const placeholderKey = field.key.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+                  return (
+                    <div key={index} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
+                      <div>
+                        <Label className="mb-1 text-xs">Field Name</Label>
+                        <Input className="h-9" value={field.label} onChange={e => updateCustomField(index, { label: e.target.value })} placeholder="e.g. Internship Duration" />
+                        {placeholderKey && <p className="text-[10px] text-muted-foreground mt-0.5">{`{{${placeholderKey}}}`}</p>}
+                      </div>
+                      <div>
+                        <Label className="mb-1 text-xs">Value</Label>
+                        <Input className="h-9" value={field.value} onChange={e => updateCustomField(index, { value: e.target.value })} placeholder="e.g. 6 months" />
+                      </div>
+                      <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-destructive" onClick={() => removeCustomField(index)}>
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  );
+                })}
               </div>
 
               <Separator />
@@ -612,7 +673,7 @@ const OfferLetterManager: React.FC = () => {
             <div>
               <Label>Template Content</Label>
               <div className="flex flex-wrap gap-1 my-1.5">
-                {['candidate_name', 'job_title', 'department', 'salary_ctc', 'joining_date', 'location', 'reporting_manager', 'company_name'].map(p => (
+                {['candidate_name', 'job_title', 'department', 'salary_ctc', 'joining_date', 'location', 'reporting_manager', 'company_name', 'internship_duration', 'stipend', 'work_hours', 'mentor_name'].map(p => (
                   <Badge key={p} variant="secondary" className="text-[10px] cursor-pointer" onClick={() =>
                     setTemplateForm(f => ({ ...f, template_content: f.template_content + `{{${p}}}` }))
                   }>
