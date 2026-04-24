@@ -111,17 +111,35 @@ const OfferLetterManager: React.FC = () => {
   };
 
   const handleCreate = () => {
-    const tpl = form.template_id
-      ? templates.find(t => t.id === form.template_id)?.template_content || DEFAULT_OFFER_TEMPLATE
-      : DEFAULT_OFFER_TEMPLATE;
+    const tpl = form.template_id ? getTemplateContent(form.template_id) : DEFAULT_OFFER_TEMPLATE;
     const filled = fillTemplate(tpl, {
-      candidate_name: selectedCandidate?.full_name || '',
+      candidate_name: selectedCandidate?.full_name || editingOffer?.candidate_name || '',
       job_title: form.job_title, department: form.department,
       salary_ctc: form.salary_ctc ? `₹${Number(form.salary_ctc).toLocaleString('en-IN')}` : '',
       joining_date: form.joining_date ? format(new Date(form.joining_date), 'dd MMM yyyy') : '',
       location: form.location, reporting_manager: form.reporting_manager,
       company_name: companyInfo?.name || '',
     });
+
+    if (editingOffer) {
+      update.mutate({
+        id: editingOffer.id,
+        candidate_id: form.candidate_id,
+        candidate_name: selectedCandidate?.full_name || editingOffer.candidate_name,
+        job_title: form.job_title,
+        department: form.department || null,
+        salary_ctc: form.salary_ctc ? +form.salary_ctc : null,
+        joining_date: form.joining_date || null,
+        location: form.location || null,
+        reporting_manager: form.reporting_manager || null,
+        template_id: form.template_id?.startsWith('__') ? null : form.template_id || null,
+        letter_content: filled,
+      }, {
+        onSuccess: () => { resetForm(); setMode('list'); toast({ title: 'Offer letter updated successfully' }); },
+      });
+      return;
+    }
+
     create.mutate({
       candidate_id: form.candidate_id,
       job_opening_id: selectedCandidate?.job_opening_id || null,
@@ -130,10 +148,27 @@ const OfferLetterManager: React.FC = () => {
       salary_ctc: form.salary_ctc ? +form.salary_ctc : null,
       joining_date: form.joining_date || null, location: form.location || null,
       reporting_manager: form.reporting_manager || null,
-      template_id: form.template_id || null, letter_content: filled, status: 'draft',
+      template_id: form.template_id?.startsWith('__') ? null : form.template_id || null, letter_content: filled, status: 'draft',
     }, {
       onSuccess: () => { resetForm(); setMode('list'); toast({ title: 'Offer letter generated successfully' }); },
     });
+  };
+
+  const handleEditOffer = (offer: OfferLetter) => {
+    setEditingOffer(offer);
+    setForm({
+      candidate_id: offer.candidate_id,
+      job_title: offer.job_title || '',
+      department: offer.department || '',
+      salary_ctc: offer.salary_ctc ? String(offer.salary_ctc) : '',
+      joining_date: offer.joining_date ? offer.joining_date.split('T')[0] : '',
+      location: offer.location || '',
+      reporting_manager: offer.reporting_manager || '',
+      template_id: offer.template_id || '',
+      signatory_name: '',
+      signatory_designation: 'HR Manager',
+    });
+    setMode('edit');
   };
 
   const handleStatusChange = (offer: OfferLetter, newStatus: string) => {
