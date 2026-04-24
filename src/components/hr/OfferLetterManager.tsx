@@ -130,7 +130,13 @@ const OfferLetterManager: React.FC = () => {
       joining_date: form.joining_date ? format(new Date(form.joining_date), 'dd MMM yyyy') : '',
       location: form.location, reporting_manager: form.reporting_manager,
       company_name: companyInfo?.name || '',
+      ...customTemplateValues,
     });
+    const customFieldContent = customFields
+      .filter(field => field.label.trim() && field.value.trim())
+      .map(field => `\n• ${field.label.trim()}: ${field.value.trim()}`)
+      .join('');
+    const finalContent = customFieldContent ? `${filled}\n\nAdditional Details:${customFieldContent}` : filled;
 
     if (editingOffer) {
       update.mutate({
@@ -144,7 +150,7 @@ const OfferLetterManager: React.FC = () => {
         location: form.location || null,
         reporting_manager: form.reporting_manager || null,
         template_id: form.template_id?.startsWith('__') ? null : form.template_id || null,
-        letter_content: filled,
+        letter_content: finalContent,
       }, {
         onSuccess: () => { resetForm(); setMode('list'); toast({ title: 'Offer letter updated successfully' }); },
       });
@@ -159,7 +165,7 @@ const OfferLetterManager: React.FC = () => {
       salary_ctc: form.salary_ctc ? +form.salary_ctc : null,
       joining_date: form.joining_date || null, location: form.location || null,
       reporting_manager: form.reporting_manager || null,
-      template_id: form.template_id?.startsWith('__') ? null : form.template_id || null, letter_content: filled, status: 'draft',
+      template_id: form.template_id?.startsWith('__') ? null : form.template_id || null, letter_content: finalContent, status: 'draft',
     }, {
       onSuccess: () => { resetForm(); setMode('list'); toast({ title: 'Offer letter generated successfully' }); },
     });
