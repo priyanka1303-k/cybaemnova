@@ -239,6 +239,7 @@ const OfferLetterManager: React.FC = () => {
     { label: 'Joining Date', value: form.joining_date ? format(new Date(form.joining_date), 'dd MMM yyyy') : '' },
     { label: 'Location', value: form.location },
     { label: 'Reporting Manager', value: form.reporting_manager },
+    ...customFields.map(field => ({ label: field.label, value: field.value })),
   ].filter(r => r.value);
 
   /* ══════════════════════ RENDER ══════════════════════ */
