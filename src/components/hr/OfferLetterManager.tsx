@@ -185,6 +185,7 @@ const OfferLetterManager: React.FC = () => {
       signatory_name: '',
       signatory_designation: 'HR Manager',
     });
+    setCustomFields([]);
     setMode('edit');
   };
 
@@ -207,6 +208,19 @@ const OfferLetterManager: React.FC = () => {
     if (!templateForm.template_name) return;
     createTemplate.mutate(templateForm, { onSuccess: () => { setShowTemplateForm(false); setTemplateForm({ template_name: '', template_content: DEFAULT_OFFER_TEMPLATE }); } });
   };
+
+  const addCustomField = () => setCustomFields(fields => [...fields, { key: '', label: '', value: '' }]);
+  const updateCustomField = (index: number, updates: Partial<CustomOfferField>) => {
+    setCustomFields(fields => fields.map((field, i) => {
+      if (i !== index) return field;
+      const next = { ...field, ...updates };
+      if ('label' in updates && !field.key) {
+        next.key = (updates.label || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+      }
+      return next;
+    }));
+  };
+  const removeCustomField = (index: number) => setCustomFields(fields => fields.filter((_, i) => i !== index));
 
   /* ── Stats ── */
   const stats = useMemo(() => ({
