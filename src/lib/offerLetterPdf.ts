@@ -26,6 +26,16 @@ export interface OfferLetterPdfData {
 const esc = (str: string) =>
   str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+const formatLetterContent = (content?: string) => {
+  if (!content) return '';
+  return content
+    .split('\n')
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map(line => `<p>${esc(line)}</p>`)
+    .join('');
+};
+
 export const generateOfferLetterHtml = (data: OfferLetterPdfData): string => {
   const accent = data.brandColor || '#1e40af';
   const today = data.signatureDate || new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
@@ -213,6 +223,7 @@ export const generateOfferLetterHtml = (data: OfferLetterPdfData): string => {
   <div class="date-line">Date: ${today}</div>
 
   <div class="content">
+    ${data.letterContent ? formatLetterContent(data.letterContent) : `
     <p>Dear <strong>${esc(data.candidateName)}</strong>,</p>
 
     <p>
@@ -249,7 +260,7 @@ export const generateOfferLetterHtml = (data: OfferLetterPdfData): string => {
 
     <p class="closing">
       We look forward to having you as a valuable member of our team and wish you great success in your career with us.
-    </p>
+    </p>`}
   </div>
 
   <div class="footer-sig">
