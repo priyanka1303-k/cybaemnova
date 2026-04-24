@@ -23,6 +23,8 @@ import { cn } from '@/lib/utils';
 import { previewOfferLetter, downloadOfferLetterPdf, OfferLetterPdfData } from '@/lib/offerLetterPdf';
 import { useToast } from '@/hooks/use-toast';
 
+type CustomOfferField = { key: string; label: string; value: string };
+
 /* ─── Helper: build PDF data from an offer ─── */
 const useBuildPdfData = () => {
   const { companyInfo } = useOrganizationSettings();
@@ -65,6 +67,7 @@ const OfferLetterManager: React.FC = () => {
   const [showPreview, setShowPreview] = useState<OfferLetter | null>(null);
   const [showTemplateForm, setShowTemplateForm] = useState(false);
   const [templateForm, setTemplateForm] = useState({ template_name: '', template_content: DEFAULT_OFFER_TEMPLATE });
+  const [customFields, setCustomFields] = useState<CustomOfferField[]>([]);
   const [tab, setTab] = useState('letters');
 
   const eligibleCandidates = candidates.filter(c =>
@@ -85,6 +88,11 @@ const OfferLetterManager: React.FC = () => {
   ];
   const allTemplates = [...presetTemplates, ...templates];
   const getTemplateContent = (templateId: string) => allTemplates.find(t => t.id === templateId)?.template_content || DEFAULT_OFFER_TEMPLATE;
+  const customTemplateValues = customFields.reduce<Record<string, string>>((acc, field) => {
+    const normalizedKey = field.key.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    if (normalizedKey) acc[normalizedKey] = field.value;
+    return acc;
+  }, {});
 
   /* ── Live preview content ── */
   const livePreviewContent = useMemo(() => {
@@ -98,12 +106,14 @@ const OfferLetterManager: React.FC = () => {
       location: form.location || '{{location}}',
       reporting_manager: form.reporting_manager || '{{reporting_manager}}',
       company_name: companyInfo?.name || '{{company_name}}',
+      ...customTemplateValues,
     });
-  }, [form, selectedCandidate, editingOffer, allTemplates, companyInfo]);
+  }, [form, selectedCandidate, editingOffer, allTemplates, companyInfo, customFields]);
 
   /* ── Handlers ── */
   const resetForm = () => {
     setEditingOffer(null);
+    setCustomFields([]);
     setForm({
     candidate_id: '', job_title: '', department: '', salary_ctc: '',
     joining_date: '', location: '', reporting_manager: '', template_id: '',
