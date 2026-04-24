@@ -339,6 +339,36 @@ const OfferLetterManager: React.FC = () => {
               </div>
 
               <Separator />
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-muted-foreground">Custom Fields</p>
+                  <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={addCustomField}>
+                    <Plus className="w-3 h-3 mr-1" />Add Field
+                  </Button>
+                </div>
+                {customFields.map((field, index) => {
+                  const placeholderKey = field.key.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+                  return (
+                    <div key={index} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
+                      <div>
+                        <Label className="mb-1 text-xs">Field Name</Label>
+                        <Input className="h-9" value={field.label} onChange={e => updateCustomField(index, { label: e.target.value })} placeholder="e.g. Internship Duration" />
+                        {placeholderKey && <p className="text-[10px] text-muted-foreground mt-0.5">{`{{${placeholderKey}}}`}</p>}
+                      </div>
+                      <div>
+                        <Label className="mb-1 text-xs">Value</Label>
+                        <Input className="h-9" value={field.value} onChange={e => updateCustomField(index, { value: e.target.value })} placeholder="e.g. 6 months" />
+                      </div>
+                      <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-destructive" onClick={() => removeCustomField(index)}>
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <Separator />
               <p className="text-xs font-semibold text-muted-foreground">Signatory Details</p>
               <div className="grid grid-cols-2 gap-3">
                 <div>
