@@ -13,9 +13,9 @@ import { Separator } from '@/components/ui/separator';
 import {
   FileText, Plus, Eye, Send, Download, Trash2, Printer, Building2,
   User, Briefcase, MapPin, Calendar, IndianRupee, Users, Mail,
-  CheckCircle2, XCircle, Clock, FilePlus,
+  CheckCircle2, XCircle, Clock, FilePlus, Pencil,
 } from 'lucide-react';
-import { useOfferLetters, useOfferTemplates, DEFAULT_OFFER_TEMPLATE, OFFER_STATUS_COLORS, OfferLetter } from '@/hooks/useOfferLetters';
+import { useOfferLetters, useOfferTemplates, DEFAULT_OFFER_TEMPLATE, PAID_INTERNSHIP_TEMPLATE, UNPAID_INTERNSHIP_TEMPLATE, OFFER_STATUS_COLORS, OfferLetter } from '@/hooks/useOfferLetters';
 import { useHRCandidates } from '@/hooks/useHRModule';
 import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
 import { format, parseISO } from 'date-fns';
@@ -59,7 +59,8 @@ const OfferLetterManager: React.FC = () => {
   const { toast } = useToast();
   const buildPdfData = useBuildPdfData();
 
-  const [mode, setMode] = useState<'list' | 'create'>('list');
+  const [mode, setMode] = useState<'list' | 'create' | 'edit'>('list');
+  const [editingOffer, setEditingOffer] = useState<OfferLetter | null>(null);
   const [showPreview, setShowPreview] = useState<OfferLetter | null>(null);
   const [showTemplateForm, setShowTemplateForm] = useState(false);
   const [templateForm, setTemplateForm] = useState({ template_name: '', template_content: DEFAULT_OFFER_TEMPLATE });
@@ -77,14 +78,18 @@ const OfferLetterManager: React.FC = () => {
 
   const selectedCandidate = candidates.find(c => c.id === form.candidate_id);
   const brandColor = companyInfo?.brand_color || 'hsl(var(--primary))';
+  const presetTemplates = [
+    { id: '__paid_internship', template_name: 'Paid Internship Offer', template_content: PAID_INTERNSHIP_TEMPLATE },
+    { id: '__unpaid_internship', template_name: 'Unpaid Internship Offer', template_content: UNPAID_INTERNSHIP_TEMPLATE },
+  ];
+  const allTemplates = [...presetTemplates, ...templates];
+  const getTemplateContent = (templateId: string) => allTemplates.find(t => t.id === templateId)?.template_content || DEFAULT_OFFER_TEMPLATE;
 
   /* ── Live preview content ── */
   const livePreviewContent = useMemo(() => {
-    const tpl = form.template_id
-      ? templates.find(t => t.id === form.template_id)?.template_content || DEFAULT_OFFER_TEMPLATE
-      : DEFAULT_OFFER_TEMPLATE;
+    const tpl = form.template_id ? getTemplateContent(form.template_id) : DEFAULT_OFFER_TEMPLATE;
     return fillTemplate(tpl, {
-      candidate_name: selectedCandidate?.full_name || '{{candidate_name}}',
+      candidate_name: selectedCandidate?.full_name || editingOffer?.candidate_name || '{{candidate_name}}',
       job_title: form.job_title || '{{job_title}}',
       department: form.department || '{{department}}',
       salary_ctc: form.salary_ctc ? `₹${Number(form.salary_ctc).toLocaleString('en-IN')}` : '{{salary_ctc}}',
@@ -93,14 +98,17 @@ const OfferLetterManager: React.FC = () => {
       reporting_manager: form.reporting_manager || '{{reporting_manager}}',
       company_name: companyInfo?.name || '{{company_name}}',
     });
-  }, [form, selectedCandidate, templates, companyInfo]);
+  }, [form, selectedCandidate, editingOffer, allTemplates, companyInfo]);
 
   /* ── Handlers ── */
-  const resetForm = () => setForm({
+  const resetForm = () => {
+    setEditingOffer(null);
+    setForm({
     candidate_id: '', job_title: '', department: '', salary_ctc: '',
     joining_date: '', location: '', reporting_manager: '', template_id: '',
     signatory_name: '', signatory_designation: 'HR Manager',
-  });
+    });
+  };
 
   const handleCreate = () => {
     const tpl = form.template_id
