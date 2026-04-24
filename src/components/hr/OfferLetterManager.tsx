@@ -44,6 +44,7 @@ const useBuildPdfData = () => {
     brandColor: companyInfo?.brand_color || undefined,
     signatoryName: sigName || undefined,
     signatoryDesignation: sigDesig || undefined,
+    signatureDate: format(parseISO(offer.updated_at || offer.created_at), 'dd MMMM yyyy'),
   });
 };
 
@@ -537,6 +538,9 @@ const OfferLetterManager: React.FC = () => {
                       <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setShowPreview(offer)}>
                         <Eye className="w-3 h-3 mr-1" />Preview
                       </Button>
+                      <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handleEditOffer(offer)}>
+                        <Pencil className="w-3 h-3 mr-1" />Edit
+                      </Button>
                       <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handlePreviewPdf(offer)}>
                         <Printer className="w-3 h-3 mr-1" />Print
                       </Button>
@@ -655,7 +659,7 @@ const OfferLetterManager: React.FC = () => {
                     Offer Letter
                   </div>
                   <div className="text-right px-5 pt-3 text-xs text-muted-foreground">
-                    Date: {format(parseISO(showPreview.created_at), 'dd MMMM yyyy')}
+                    Date: {format(parseISO(showPreview.updated_at || showPreview.created_at), 'dd MMMM yyyy')}
                   </div>
 
                   {/* Body */}
@@ -698,7 +702,7 @@ const OfferLetterManager: React.FC = () => {
                     <div className="w-32 border-t border-muted-foreground/30 mb-1 mt-5" />
                     <p className="text-sm font-bold">Authorized Signatory</p>
                     <p className="text-xs text-muted-foreground">HR Department</p>
-                    <p className="text-[10px] text-muted-foreground/60 mt-1">{format(parseISO(showPreview.created_at), 'dd MMMM yyyy')}</p>
+                    <p className="text-[10px] text-muted-foreground/60 mt-1">{format(parseISO(showPreview.updated_at || showPreview.created_at), 'dd MMMM yyyy')}</p>
                   </div>
 
                   <div className="text-center py-2 text-[9px] text-white" style={{ backgroundColor: brandColor }}>
