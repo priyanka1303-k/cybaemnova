@@ -673,7 +673,7 @@ const OfferLetterManager: React.FC = () => {
             <div>
               <Label>Template Content</Label>
               <div className="flex flex-wrap gap-1 my-1.5">
-                {['candidate_name', 'job_title', 'department', 'salary_ctc', 'joining_date', 'location', 'reporting_manager', 'company_name'].map(p => (
+                {['candidate_name', 'job_title', 'department', 'salary_ctc', 'joining_date', 'location', 'reporting_manager', 'company_name', 'internship_duration', 'stipend', 'work_hours', 'mentor_name'].map(p => (
                   <Badge key={p} variant="secondary" className="text-[10px] cursor-pointer" onClick={() =>
                     setTemplateForm(f => ({ ...f, template_content: f.template_content + `{{${p}}}` }))
                   }>
