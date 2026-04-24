@@ -213,7 +213,8 @@ const OfferLetterManager: React.FC = () => {
   /* ══════════════════════ RENDER ══════════════════════ */
 
   // ── CREATE MODE: Full-page split layout ──
-  if (mode === 'create') {
+  if (mode !== 'list') {
+    const activeCandidateName = selectedCandidate?.full_name || editingOffer?.candidate_name || '{{candidate_name}}';
     return (
       <div className="space-y-4 mt-4">
         {/* Top Bar */}
@@ -221,9 +222,9 @@ const OfferLetterManager: React.FC = () => {
           <div>
             <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
               <FilePlus className="w-5 h-5 text-primary" />
-              Offer Letter Generator
+              {editingOffer ? 'Edit Offer Letter' : 'Offer Letter Generator'}
             </h2>
-            <p className="text-xs text-muted-foreground">Fill in candidate details — preview updates live on the right</p>
+            <p className="text-xs text-muted-foreground">Update candidate details — preview updates live on the right</p>
           </div>
           <Button variant="outline" size="sm" onClick={() => { resetForm(); setMode('list'); }}>
             ← Back to Offers
@@ -253,19 +254,19 @@ const OfferLetterManager: React.FC = () => {
                 }}>
                   <SelectTrigger className="h-9"><SelectValue placeholder="Select candidate" /></SelectTrigger>
                   <SelectContent>
-                    {eligibleCandidates.length === 0 && <SelectItem value="_none" disabled>No eligible candidates</SelectItem>}
-                    {eligibleCandidates.map(c => <SelectItem key={c.id} value={c.id}>{c.full_name}</SelectItem>)}
+                    {(editingOffer ? candidates : eligibleCandidates).length === 0 && <SelectItem value="_none" disabled>No eligible candidates</SelectItem>}
+                    {(editingOffer ? candidates : eligibleCandidates).map(c => <SelectItem key={c.id} value={c.id}>{c.full_name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
 
-              {templates.length > 0 && (
+              {allTemplates.length > 0 && (
                 <div>
                   <Label className="flex items-center gap-1.5 mb-1.5 text-xs"><FileText className="w-3 h-3" />Template</Label>
                   <Select value={form.template_id} onValueChange={v => setForm(f => ({ ...f, template_id: v }))}>
                     <SelectTrigger className="h-9"><SelectValue placeholder="Default template" /></SelectTrigger>
                     <SelectContent>
-                      {templates.map(t => <SelectItem key={t.id} value={t.id}>{t.template_name}</SelectItem>)}
+                      {allTemplates.map(t => <SelectItem key={t.id} value={t.id}>{t.template_name}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -321,14 +322,14 @@ const OfferLetterManager: React.FC = () => {
 
               {/* Action Buttons */}
               <div className="flex flex-col gap-2 pt-2">
-                <Button onClick={handleCreate} disabled={!form.candidate_id || !form.job_title || create.isPending} className="w-full">
+                <Button onClick={handleCreate} disabled={!form.candidate_id || !form.job_title || create.isPending || update.isPending} className="w-full">
                   <Eye className="w-4 h-4 mr-1.5" />
-                  {create.isPending ? 'Generating...' : 'Generate & Preview'}
+                  {create.isPending || update.isPending ? 'Saving...' : editingOffer ? 'Update Offer Letter' : 'Generate & Preview'}
                 </Button>
                 <div className="grid grid-cols-2 gap-2">
                   <Button variant="outline" className="w-full" disabled={!form.candidate_id || !form.job_title} onClick={() => {
                     const pdfData: OfferLetterPdfData = {
-                      candidateName: selectedCandidate?.full_name || form.job_title,
+                      candidateName: selectedCandidate?.full_name || editingOffer?.candidate_name || form.job_title,
                       jobTitle: form.job_title, department: form.department || undefined,
                       salaryCTC: form.salary_ctc ? `₹${Number(form.salary_ctc).toLocaleString('en-IN')}` : undefined,
                       joiningDate: form.joining_date ? format(new Date(form.joining_date), 'dd MMM yyyy') : undefined,
@@ -387,7 +388,7 @@ const OfferLetterManager: React.FC = () => {
 
                     {/* Body */}
                     <div className="px-5 py-3 text-xs leading-relaxed text-foreground">
-                      <p className="mb-2">Dear <strong>{selectedCandidate?.full_name || '{{candidate_name}}'}</strong>,</p>
+                      <p className="mb-2">Dear <strong>{activeCandidateName}</strong>,</p>
                       <p className="mb-2">
                         We are pleased to offer you the position of{' '}
                         <strong>{form.job_title || '{{job_title}}'}</strong> at{' '}
