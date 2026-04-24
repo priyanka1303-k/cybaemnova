@@ -58,6 +58,43 @@ We look forward to welcoming you aboard!
 Best regards,
 HR Department`;
 
+export const PAID_INTERNSHIP_TEMPLATE = `Dear {{candidate_name}},
+
+We are pleased to offer you a paid internship opportunity as {{job_title}} in the {{department}} department at {{company_name}}.
+
+Internship details:
+• Role: {{job_title}}
+• Department: {{department}}
+• Stipend / Compensation: ₹{{salary_ctc}}
+• Start Date: {{joining_date}}
+• Location: {{location}}
+• Reporting Manager / Mentor: {{reporting_manager}}
+
+During the internship, you will work on assigned projects, follow company policies, and maintain confidentiality of all business information. This internship does not guarantee permanent employment unless confirmed separately in writing.
+
+We look forward to supporting your learning journey with us.
+
+Best regards,
+HR Department`;
+
+export const UNPAID_INTERNSHIP_TEMPLATE = `Dear {{candidate_name}},
+
+We are pleased to offer you an unpaid internship opportunity as {{job_title}} in the {{department}} department at {{company_name}}.
+
+Internship details:
+• Role: {{job_title}}
+• Department: {{department}}
+• Start Date: {{joining_date}}
+• Location: {{location}}
+• Reporting Manager / Mentor: {{reporting_manager}}
+
+This internship is designed for learning, exposure, and practical experience. No stipend or salary will be payable for this internship unless confirmed separately in writing. You are expected to follow company policies and maintain confidentiality throughout the internship period.
+
+We look forward to welcoming you as an intern.
+
+Best regards,
+HR Department`;
+
 export const OFFER_STATUS_COLORS: Record<string, string> = {
   draft: 'bg-muted text-muted-foreground',
   sent: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
