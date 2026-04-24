@@ -13,9 +13,9 @@ import { Separator } from '@/components/ui/separator';
 import {
   FileText, Plus, Eye, Send, Download, Trash2, Printer, Building2,
   User, Briefcase, MapPin, Calendar, IndianRupee, Users, Mail,
-  CheckCircle2, XCircle, Clock, FilePlus,
+  CheckCircle2, XCircle, Clock, FilePlus, Pencil,
 } from 'lucide-react';
-import { useOfferLetters, useOfferTemplates, DEFAULT_OFFER_TEMPLATE, OFFER_STATUS_COLORS, OfferLetter } from '@/hooks/useOfferLetters';
+import { useOfferLetters, useOfferTemplates, DEFAULT_OFFER_TEMPLATE, PAID_INTERNSHIP_TEMPLATE, UNPAID_INTERNSHIP_TEMPLATE, OFFER_STATUS_COLORS, OfferLetter } from '@/hooks/useOfferLetters';
 import { useHRCandidates } from '@/hooks/useHRModule';
 import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
 import { format, parseISO } from 'date-fns';
@@ -44,6 +44,7 @@ const useBuildPdfData = () => {
     brandColor: companyInfo?.brand_color || undefined,
     signatoryName: sigName || undefined,
     signatoryDesignation: sigDesig || undefined,
+    signatureDate: format(parseISO(offer.updated_at || offer.created_at), 'dd MMMM yyyy'),
   });
 };
 
@@ -59,7 +60,8 @@ const OfferLetterManager: React.FC = () => {
   const { toast } = useToast();
   const buildPdfData = useBuildPdfData();
 
-  const [mode, setMode] = useState<'list' | 'create'>('list');
+  const [mode, setMode] = useState<'list' | 'create' | 'edit'>('list');
+  const [editingOffer, setEditingOffer] = useState<OfferLetter | null>(null);
   const [showPreview, setShowPreview] = useState<OfferLetter | null>(null);
   const [showTemplateForm, setShowTemplateForm] = useState(false);
   const [templateForm, setTemplateForm] = useState({ template_name: '', template_content: DEFAULT_OFFER_TEMPLATE });
@@ -77,14 +79,18 @@ const OfferLetterManager: React.FC = () => {
 
   const selectedCandidate = candidates.find(c => c.id === form.candidate_id);
   const brandColor = companyInfo?.brand_color || 'hsl(var(--primary))';
+  const presetTemplates = [
+    { id: '__paid_internship', template_name: 'Paid Internship Offer', template_content: PAID_INTERNSHIP_TEMPLATE },
+    { id: '__unpaid_internship', template_name: 'Unpaid Internship Offer', template_content: UNPAID_INTERNSHIP_TEMPLATE },
+  ];
+  const allTemplates = [...presetTemplates, ...templates];
+  const getTemplateContent = (templateId: string) => allTemplates.find(t => t.id === templateId)?.template_content || DEFAULT_OFFER_TEMPLATE;
 
   /* ── Live preview content ── */
   const livePreviewContent = useMemo(() => {
-    const tpl = form.template_id
-      ? templates.find(t => t.id === form.template_id)?.template_content || DEFAULT_OFFER_TEMPLATE
-      : DEFAULT_OFFER_TEMPLATE;
+    const tpl = form.template_id ? getTemplateContent(form.template_id) : DEFAULT_OFFER_TEMPLATE;
     return fillTemplate(tpl, {
-      candidate_name: selectedCandidate?.full_name || '{{candidate_name}}',
+      candidate_name: selectedCandidate?.full_name || editingOffer?.candidate_name || '{{candidate_name}}',
       job_title: form.job_title || '{{job_title}}',
       department: form.department || '{{department}}',
       salary_ctc: form.salary_ctc ? `₹${Number(form.salary_ctc).toLocaleString('en-IN')}` : '{{salary_ctc}}',
@@ -93,27 +99,48 @@ const OfferLetterManager: React.FC = () => {
       reporting_manager: form.reporting_manager || '{{reporting_manager}}',
       company_name: companyInfo?.name || '{{company_name}}',
     });
-  }, [form, selectedCandidate, templates, companyInfo]);
+  }, [form, selectedCandidate, editingOffer, allTemplates, companyInfo]);
 
   /* ── Handlers ── */
-  const resetForm = () => setForm({
+  const resetForm = () => {
+    setEditingOffer(null);
+    setForm({
     candidate_id: '', job_title: '', department: '', salary_ctc: '',
     joining_date: '', location: '', reporting_manager: '', template_id: '',
     signatory_name: '', signatory_designation: 'HR Manager',
-  });
+    });
+  };
 
   const handleCreate = () => {
-    const tpl = form.template_id
-      ? templates.find(t => t.id === form.template_id)?.template_content || DEFAULT_OFFER_TEMPLATE
-      : DEFAULT_OFFER_TEMPLATE;
+    const tpl = form.template_id ? getTemplateContent(form.template_id) : DEFAULT_OFFER_TEMPLATE;
     const filled = fillTemplate(tpl, {
-      candidate_name: selectedCandidate?.full_name || '',
+      candidate_name: selectedCandidate?.full_name || editingOffer?.candidate_name || '',
       job_title: form.job_title, department: form.department,
       salary_ctc: form.salary_ctc ? `₹${Number(form.salary_ctc).toLocaleString('en-IN')}` : '',
       joining_date: form.joining_date ? format(new Date(form.joining_date), 'dd MMM yyyy') : '',
       location: form.location, reporting_manager: form.reporting_manager,
       company_name: companyInfo?.name || '',
     });
+
+    if (editingOffer) {
+      update.mutate({
+        id: editingOffer.id,
+        candidate_id: form.candidate_id,
+        candidate_name: selectedCandidate?.full_name || editingOffer.candidate_name,
+        job_title: form.job_title,
+        department: form.department || null,
+        salary_ctc: form.salary_ctc ? +form.salary_ctc : null,
+        joining_date: form.joining_date || null,
+        location: form.location || null,
+        reporting_manager: form.reporting_manager || null,
+        template_id: form.template_id?.startsWith('__') ? null : form.template_id || null,
+        letter_content: filled,
+      }, {
+        onSuccess: () => { resetForm(); setMode('list'); toast({ title: 'Offer letter updated successfully' }); },
+      });
+      return;
+    }
+
     create.mutate({
       candidate_id: form.candidate_id,
       job_opening_id: selectedCandidate?.job_opening_id || null,
@@ -122,10 +149,27 @@ const OfferLetterManager: React.FC = () => {
       salary_ctc: form.salary_ctc ? +form.salary_ctc : null,
       joining_date: form.joining_date || null, location: form.location || null,
       reporting_manager: form.reporting_manager || null,
-      template_id: form.template_id || null, letter_content: filled, status: 'draft',
+      template_id: form.template_id?.startsWith('__') ? null : form.template_id || null, letter_content: filled, status: 'draft',
     }, {
       onSuccess: () => { resetForm(); setMode('list'); toast({ title: 'Offer letter generated successfully' }); },
     });
+  };
+
+  const handleEditOffer = (offer: OfferLetter) => {
+    setEditingOffer(offer);
+    setForm({
+      candidate_id: offer.candidate_id,
+      job_title: offer.job_title || '',
+      department: offer.department || '',
+      salary_ctc: offer.salary_ctc ? String(offer.salary_ctc) : '',
+      joining_date: offer.joining_date ? offer.joining_date.split('T')[0] : '',
+      location: offer.location || '',
+      reporting_manager: offer.reporting_manager || '',
+      template_id: offer.template_id || '',
+      signatory_name: '',
+      signatory_designation: 'HR Manager',
+    });
+    setMode('edit');
   };
 
   const handleStatusChange = (offer: OfferLetter, newStatus: string) => {
@@ -170,7 +214,8 @@ const OfferLetterManager: React.FC = () => {
   /* ══════════════════════ RENDER ══════════════════════ */
 
   // ── CREATE MODE: Full-page split layout ──
-  if (mode === 'create') {
+  if (mode !== 'list') {
+    const activeCandidateName = selectedCandidate?.full_name || editingOffer?.candidate_name || '{{candidate_name}}';
     return (
       <div className="space-y-4 mt-4">
         {/* Top Bar */}
@@ -178,9 +223,9 @@ const OfferLetterManager: React.FC = () => {
           <div>
             <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
               <FilePlus className="w-5 h-5 text-primary" />
-              Offer Letter Generator
+              {editingOffer ? 'Edit Offer Letter' : 'Offer Letter Generator'}
             </h2>
-            <p className="text-xs text-muted-foreground">Fill in candidate details — preview updates live on the right</p>
+            <p className="text-xs text-muted-foreground">Update candidate details — preview updates live on the right</p>
           </div>
           <Button variant="outline" size="sm" onClick={() => { resetForm(); setMode('list'); }}>
             ← Back to Offers
@@ -210,19 +255,19 @@ const OfferLetterManager: React.FC = () => {
                 }}>
                   <SelectTrigger className="h-9"><SelectValue placeholder="Select candidate" /></SelectTrigger>
                   <SelectContent>
-                    {eligibleCandidates.length === 0 && <SelectItem value="_none" disabled>No eligible candidates</SelectItem>}
-                    {eligibleCandidates.map(c => <SelectItem key={c.id} value={c.id}>{c.full_name}</SelectItem>)}
+                    {(editingOffer ? candidates : eligibleCandidates).length === 0 && <SelectItem value="_none" disabled>No eligible candidates</SelectItem>}
+                    {(editingOffer ? candidates : eligibleCandidates).map(c => <SelectItem key={c.id} value={c.id}>{c.full_name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
 
-              {templates.length > 0 && (
+              {allTemplates.length > 0 && (
                 <div>
                   <Label className="flex items-center gap-1.5 mb-1.5 text-xs"><FileText className="w-3 h-3" />Template</Label>
                   <Select value={form.template_id} onValueChange={v => setForm(f => ({ ...f, template_id: v }))}>
                     <SelectTrigger className="h-9"><SelectValue placeholder="Default template" /></SelectTrigger>
                     <SelectContent>
-                      {templates.map(t => <SelectItem key={t.id} value={t.id}>{t.template_name}</SelectItem>)}
+                      {allTemplates.map(t => <SelectItem key={t.id} value={t.id}>{t.template_name}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -278,14 +323,14 @@ const OfferLetterManager: React.FC = () => {
 
               {/* Action Buttons */}
               <div className="flex flex-col gap-2 pt-2">
-                <Button onClick={handleCreate} disabled={!form.candidate_id || !form.job_title || create.isPending} className="w-full">
+                <Button onClick={handleCreate} disabled={!form.candidate_id || !form.job_title || create.isPending || update.isPending} className="w-full">
                   <Eye className="w-4 h-4 mr-1.5" />
-                  {create.isPending ? 'Generating...' : 'Generate & Preview'}
+                  {create.isPending || update.isPending ? 'Saving...' : editingOffer ? 'Update Offer Letter' : 'Generate & Preview'}
                 </Button>
                 <div className="grid grid-cols-2 gap-2">
                   <Button variant="outline" className="w-full" disabled={!form.candidate_id || !form.job_title} onClick={() => {
                     const pdfData: OfferLetterPdfData = {
-                      candidateName: selectedCandidate?.full_name || form.job_title,
+                      candidateName: selectedCandidate?.full_name || editingOffer?.candidate_name || form.job_title,
                       jobTitle: form.job_title, department: form.department || undefined,
                       salaryCTC: form.salary_ctc ? `₹${Number(form.salary_ctc).toLocaleString('en-IN')}` : undefined,
                       joiningDate: form.joining_date ? format(new Date(form.joining_date), 'dd MMM yyyy') : undefined,
@@ -344,7 +389,7 @@ const OfferLetterManager: React.FC = () => {
 
                     {/* Body */}
                     <div className="px-5 py-3 text-xs leading-relaxed text-foreground">
-                      <p className="mb-2">Dear <strong>{selectedCandidate?.full_name || '{{candidate_name}}'}</strong>,</p>
+                      <p className="mb-2">Dear <strong>{activeCandidateName}</strong>,</p>
                       <p className="mb-2">
                         We are pleased to offer you the position of{' '}
                         <strong>{form.job_title || '{{job_title}}'}</strong> at{' '}
@@ -493,6 +538,9 @@ const OfferLetterManager: React.FC = () => {
                       <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setShowPreview(offer)}>
                         <Eye className="w-3 h-3 mr-1" />Preview
                       </Button>
+                      <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handleEditOffer(offer)}>
+                        <Pencil className="w-3 h-3 mr-1" />Edit
+                      </Button>
                       <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handlePreviewPdf(offer)}>
                         <Printer className="w-3 h-3 mr-1" />Print
                       </Button>
@@ -611,7 +659,7 @@ const OfferLetterManager: React.FC = () => {
                     Offer Letter
                   </div>
                   <div className="text-right px-5 pt-3 text-xs text-muted-foreground">
-                    Date: {format(parseISO(showPreview.created_at), 'dd MMMM yyyy')}
+                    Date: {format(parseISO(showPreview.updated_at || showPreview.created_at), 'dd MMMM yyyy')}
                   </div>
 
                   {/* Body */}
@@ -654,7 +702,7 @@ const OfferLetterManager: React.FC = () => {
                     <div className="w-32 border-t border-muted-foreground/30 mb-1 mt-5" />
                     <p className="text-sm font-bold">Authorized Signatory</p>
                     <p className="text-xs text-muted-foreground">HR Department</p>
-                    <p className="text-[10px] text-muted-foreground/60 mt-1">{format(parseISO(showPreview.created_at), 'dd MMMM yyyy')}</p>
+                    <p className="text-[10px] text-muted-foreground/60 mt-1">{format(parseISO(showPreview.updated_at || showPreview.created_at), 'dd MMMM yyyy')}</p>
                   </div>
 
                   <div className="text-center py-2 text-[9px] text-white" style={{ backgroundColor: brandColor }}>
