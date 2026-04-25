@@ -31,6 +31,7 @@ const PrivacyPolicy = lazy(() => import("./pages/public/PrivacyPolicy"));
 const CookiePolicy = lazy(() => import("./pages/public/CookiePolicy"));
 const RefundPolicy = lazy(() => import("./pages/public/RefundPolicy"));
 const OAuthCallback = lazy(() => import("./pages/OAuthCallback"));
+const InternshipApply = lazy(() => import("./pages/public/InternshipApply"));
 
 // Lazy-loaded app pages
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -201,6 +202,8 @@ const App = () => (
                     <Route path="/cookie-policy" element={<CookiePolicy />} />
                     <Route path="/refund-policy" element={<RefundPolicy />} />
                     <Route path="/oauth/callback" element={<OAuthCallback />} />
+                    <Route path="/apply/internship" element={<InternshipApply />} />
+                    <Route path="/apply/internship/:tenantId" element={<InternshipApply />} />
 
                     {/* App routes — protected by role/module access */}
                     <Route path="/dashboard" element={<ProtectedRoute path="/dashboard"><Dashboard /></ProtectedRoute>} />
