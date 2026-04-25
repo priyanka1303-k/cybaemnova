@@ -148,6 +148,7 @@ const HRApplicationsTabInner: React.FC = () => {
               <TableRow>
                 <TableHead>Candidate</TableHead>
                 <TableHead>Role</TableHead>
+                <TableHead>AI Score</TableHead>
                 <TableHead>College</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Applied</TableHead>
@@ -349,7 +350,13 @@ const SettingsDialog: React.FC = () => {
     description: 'Apply for our internship program',
     email_subject: 'Application Received',
     email_body: 'Hi {{name}},\n\nThank you for applying. Our HR team will review your application and get back to you shortly.\n\nBest regards,\nHR Team',
-    questionsRaw: '',
+    company_name: '',
+    tagline: '',
+    logo_url: '',
+    banner_url: '',
+    primary_color: '#6366F1',
+    accent_color: '#8B5CF6',
+    font_family: 'Inter',
   });
 
   React.useEffect(() => {
@@ -360,23 +367,18 @@ const SettingsDialog: React.FC = () => {
       description: settings.description || '',
       email_subject: settings.email_subject || '',
       email_body: settings.email_body || '',
-      questionsRaw: JSON.stringify(settings.questions || [], null, 2),
+      company_name: settings.company_name || '',
+      tagline: settings.tagline || '',
+      logo_url: settings.logo_url || '',
+      banner_url: settings.banner_url || '',
+      primary_color: settings.primary_color || '#6366F1',
+      accent_color: settings.accent_color || '#8B5CF6',
+      font_family: settings.font_family || 'Inter',
     });
   }, [settings]);
 
   const handleSave = () => {
-    let questions: any[] = [];
-    try { questions = form.questionsRaw ? JSON.parse(form.questionsRaw) : []; } catch {
-      alert('Questions must be valid JSON array'); return;
-    }
-    upsert.mutate({
-      enabled: form.enabled,
-      title: form.title,
-      description: form.description,
-      email_subject: form.email_subject,
-      email_body: form.email_body,
-      questions,
-    } as any, { onSuccess: () => setOpen(false) });
+    upsert.mutate({ ...form } as any, { onSuccess: () => setOpen(false) });
   };
 
   return (
@@ -406,18 +408,18 @@ const SettingsDialog: React.FC = () => {
             <Label>Description</Label>
             <Textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} rows={2} />
           </div>
-          <div className="space-y-2">
-            <Label>Questions (JSON)</Label>
-            <Textarea
-              value={form.questionsRaw}
-              onChange={e => setForm({ ...form, questionsRaw: e.target.value })}
-              rows={10}
-              className="font-mono text-xs"
-              placeholder='[{"key":"why_intern","label":"Why?","type":"textarea","required":true}]'
-            />
-            <p className="text-[11px] text-muted-foreground">
-              Each question: <code>{`{ key, label, type: "text"|"textarea", required }`}</code>. Leave empty for defaults.
-            </p>
+          <div className="rounded-md border p-3 space-y-3">
+            <div className="text-sm font-semibold">Branding</div>
+            <p className="text-xs text-muted-foreground -mt-2">Customize how the public application page looks for candidates.</p>
+            <div className="grid md:grid-cols-2 gap-3">
+              <div className="space-y-1.5"><Label>Company name</Label><Input value={form.company_name} onChange={e => setForm({ ...form, company_name: e.target.value })} /></div>
+              <div className="space-y-1.5"><Label>Tagline</Label><Input value={form.tagline} onChange={e => setForm({ ...form, tagline: e.target.value })} /></div>
+              <div className="space-y-1.5"><Label>Logo URL</Label><Input value={form.logo_url} onChange={e => setForm({ ...form, logo_url: e.target.value })} placeholder="https://…" /></div>
+              <div className="space-y-1.5"><Label>Banner URL</Label><Input value={form.banner_url} onChange={e => setForm({ ...form, banner_url: e.target.value })} placeholder="https://…" /></div>
+              <div className="space-y-1.5"><Label>Primary color</Label><Input type="color" value={form.primary_color} onChange={e => setForm({ ...form, primary_color: e.target.value })} className="h-10 p-1" /></div>
+              <div className="space-y-1.5"><Label>Accent color</Label><Input type="color" value={form.accent_color} onChange={e => setForm({ ...form, accent_color: e.target.value })} className="h-10 p-1" /></div>
+              <div className="space-y-1.5 md:col-span-2"><Label>Font family</Label><Input value={form.font_family} onChange={e => setForm({ ...form, font_family: e.target.value })} placeholder="Inter, sans-serif" /></div>
+            </div>
           </div>
           <div className="grid md:grid-cols-2 gap-3">
             <div className="space-y-2">
