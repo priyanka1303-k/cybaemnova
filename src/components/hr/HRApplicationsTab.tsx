@@ -157,9 +157,9 @@ const HRApplicationsTabInner: React.FC = () => {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableRow><TableCell colSpan={6} className="text-center py-10 text-muted-foreground">Loading…</TableCell></TableRow>
+                <TableRow><TableCell colSpan={7} className="text-center py-10 text-muted-foreground">Loading…</TableCell></TableRow>
               ) : filtered.length === 0 ? (
-                <TableRow><TableCell colSpan={6} className="text-center py-10 text-muted-foreground">No applications yet. Share your public link to start receiving applications.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={7} className="text-center py-10 text-muted-foreground">No applications yet. Share your public link to start receiving applications.</TableCell></TableRow>
               ) : filtered.map(a => (
                 <TableRow key={a.id} className="cursor-pointer" onClick={() => setSelectedId(a.id)}>
                   <TableCell>
@@ -167,6 +167,18 @@ const HRApplicationsTabInner: React.FC = () => {
                     <div className="text-xs text-muted-foreground">{a.email} · {a.phone}</div>
                   </TableCell>
                   <TableCell className="text-sm">{a.role || '—'}</TableCell>
+                  <TableCell className="text-sm">
+                    {a.ai_score !== null && a.ai_score !== undefined ? (
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-semibold">{Math.round(Number(a.ai_score))}</span>
+                        <Badge variant="outline" className={cn('text-[10px]',
+                          a.ai_band === 'Strong' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' :
+                          a.ai_band === 'Average' ? 'bg-amber-100 text-amber-800 border-amber-200' :
+                          'bg-red-100 text-red-800 border-red-200'
+                        )}>{a.ai_band}</Badge>
+                      </div>
+                    ) : <span className="text-xs text-muted-foreground">Scoring…</span>}
+                  </TableCell>
                   <TableCell className="text-sm">{a.college || '—'}</TableCell>
                   <TableCell>
                     <Badge variant="outline" className={cn('text-[10px]', APPLICATION_STATUS_COLORS[a.status])}>
