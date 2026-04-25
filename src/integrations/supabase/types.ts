@@ -34479,20 +34479,36 @@ export type Database = {
         Args: { p_party_id: string; p_signature_name: string; p_token: string }
         Returns: Json
       }
-      submit_public_application: {
-        Args: {
-          p_answers: Json
-          p_college: string
-          p_degree: string
-          p_email: string
-          p_form_slug: string
-          p_full_name: string
-          p_phone: string
-          p_role: string
-          p_tenant_id: string
-        }
-        Returns: string
-      }
+      submit_public_application:
+        | {
+            Args: {
+              p_answers: Json
+              p_college: string
+              p_degree: string
+              p_email: string
+              p_form_slug: string
+              p_full_name: string
+              p_phone: string
+              p_role: string
+              p_tenant_id: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              p_answers: Json
+              p_college: string
+              p_degree: string
+              p_email: string
+              p_form_slug: string
+              p_full_name: string
+              p_phone: string
+              p_role: string
+              p_role_id?: string
+              p_tenant_id: string
+            }
+            Returns: string
+          }
       tenant_has_addon: {
         Args: { _addon_key: string; _tenant_id: string }
         Returns: boolean
