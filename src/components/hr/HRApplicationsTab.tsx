@@ -468,6 +468,16 @@ const SettingsDialog: React.FC = () => {
               <Label>Confirmation email subject</Label>
               <Input value={form.email_subject} onChange={e => setForm({ ...form, email_subject: e.target.value })} />
             </div>
+            <div className="space-y-2">
+              <Label>HR notification email</Label>
+              <Input
+                type="email"
+                value={form.hr_notification_email}
+                onChange={e => setForm({ ...form, hr_notification_email: e.target.value })}
+                placeholder="hr@yourcompany.com"
+              />
+              <p className="text-[11px] text-muted-foreground">Internal alerts for new applications are sent here.</p>
+            </div>
           </div>
           <div className="space-y-2">
             <Label>Confirmation email body</Label>
