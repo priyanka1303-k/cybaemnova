@@ -14027,6 +14027,107 @@ export type Database = {
           },
         ]
       }
+      hr_application_questions: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          is_required: boolean
+          min_length: number | null
+          options: Json | null
+          placeholder: string | null
+          question_key: string
+          question_text: string
+          role_id: string
+          section: string | null
+          sort_order: number
+          tenant_id: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          is_required?: boolean
+          min_length?: number | null
+          options?: Json | null
+          placeholder?: string | null
+          question_key: string
+          question_text: string
+          role_id: string
+          section?: string | null
+          sort_order?: number
+          tenant_id: string
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          is_required?: boolean
+          min_length?: number | null
+          options?: Json | null
+          placeholder?: string | null
+          question_key?: string
+          question_text?: string
+          role_id?: string
+          section?: string | null
+          sort_order?: number
+          tenant_id?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_application_questions_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "hr_application_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_application_roles: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_default: boolean
+          name: string
+          slug: string
+          sort_order: number
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_default?: boolean
+          name: string
+          slug: string
+          sort_order?: number
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_default?: boolean
+          name?: string
+          slug?: string
+          sort_order?: number
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       hr_application_settings: {
         Row: {
           created_at: string
@@ -14100,6 +14201,7 @@ export type Database = {
           ip_address: string | null
           phone: string
           role: string | null
+          role_id: string | null
           source: string | null
           status: string
           tenant_id: string
@@ -14118,6 +14220,7 @@ export type Database = {
           ip_address?: string | null
           phone: string
           role?: string | null
+          role_id?: string | null
           source?: string | null
           status?: string
           tenant_id: string
@@ -14136,6 +14239,7 @@ export type Database = {
           ip_address?: string | null
           phone?: string
           role?: string | null
+          role_id?: string | null
           source?: string | null
           status?: string
           tenant_id?: string
@@ -14155,6 +14259,13 @@ export type Database = {
             columns: ["assigned_to"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_applications_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "hr_application_roles"
             referencedColumns: ["id"]
           },
         ]
