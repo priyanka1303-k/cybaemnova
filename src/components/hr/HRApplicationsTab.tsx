@@ -397,6 +397,7 @@ const SettingsDialog: React.FC = () => {
     primary_color: '#6366F1',
     accent_color: '#8B5CF6',
     font_family: 'Inter',
+    hr_notification_email: 'hr@cybaemtech.com',
   });
 
   React.useEffect(() => {
@@ -414,6 +415,7 @@ const SettingsDialog: React.FC = () => {
       primary_color: settings.primary_color || '#6366F1',
       accent_color: settings.accent_color || '#8B5CF6',
       font_family: settings.font_family || 'Inter',
+      hr_notification_email: (settings as any).hr_notification_email || 'hr@cybaemtech.com',
     });
   }, [settings]);
 
@@ -465,6 +467,16 @@ const SettingsDialog: React.FC = () => {
             <div className="space-y-2">
               <Label>Confirmation email subject</Label>
               <Input value={form.email_subject} onChange={e => setForm({ ...form, email_subject: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label>HR notification email</Label>
+              <Input
+                type="email"
+                value={form.hr_notification_email}
+                onChange={e => setForm({ ...form, hr_notification_email: e.target.value })}
+                placeholder="hr@yourcompany.com"
+              />
+              <p className="text-[11px] text-muted-foreground">Internal alerts for new applications are sent here.</p>
             </div>
           </div>
           <div className="space-y-2">

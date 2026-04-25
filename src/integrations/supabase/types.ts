@@ -14141,6 +14141,7 @@ export type Database = {
           enabled: boolean
           font_family: string | null
           form_slug: string
+          hr_notification_email: string | null
           id: string
           logo_url: string | null
           primary_color: string | null
@@ -14162,6 +14163,7 @@ export type Database = {
           enabled?: boolean
           font_family?: string | null
           form_slug?: string
+          hr_notification_email?: string | null
           id?: string
           logo_url?: string | null
           primary_color?: string | null
@@ -14183,6 +14185,7 @@ export type Database = {
           enabled?: boolean
           font_family?: string | null
           form_slug?: string
+          hr_notification_email?: string | null
           id?: string
           logo_url?: string | null
           primary_color?: string | null

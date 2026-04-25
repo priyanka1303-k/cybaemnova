@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
     // Load settings (best-effort)
     const { data: settings } = await supabase
       .from('hr_application_settings')
-      .select('email_subject, email_body, title')
+      .select('email_subject, email_body, title, hr_notification_email')
       .eq('tenant_id', body.tenant_id)
       .eq('form_slug', 'internship')
       .maybeSingle();
@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
       </div>
     `;
 
-    // Forward to the existing send-email function.
+    // Forward to the existing send-email function (candidate confirmation).
     try {
       const { error: sendErr } = await supabase.functions.invoke('send-email', {
         body: {
@@ -71,6 +71,49 @@ Deno.serve(async (req) => {
       }
     } catch (e) {
       console.warn('send-email failed', e);
+    }
+
+    // Notify HR team about the new application.
+    const hrEmail = (settings?.hr_notification_email || 'hr@cybaemtech.com').trim();
+    if (isEmail(hrEmail)) {
+      let roleLine = '';
+      if (body.application_id) {
+        const { data: appRow } = await supabase
+          .from('hr_applications')
+          .select('position, role_id, hr_application_roles(name)')
+          .eq('id', body.application_id)
+          .maybeSingle();
+        const roleName = (appRow as any)?.hr_application_roles?.name || (appRow as any)?.position;
+        if (roleName) roleLine = `<p style="margin:4px 0"><strong>Role:</strong> ${escapeHtml(String(roleName))}</p>`;
+      }
+
+      const hrSubject = `New Application Received${body.name ? ' — ' + body.name : ''}`;
+      const hrHtml = `
+        <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1f2937">
+          <h2 style="color:#111827;margin:0 0 12px">New Candidate Application</h2>
+          <p style="margin:4px 0"><strong>Name:</strong> ${escapeHtml(body.name || '—')}</p>
+          <p style="margin:4px 0"><strong>Email:</strong> ${escapeHtml(body.email)}</p>
+          ${roleLine}
+          <p style="margin:16px 0 4px">Log in to the HR module to review the full application and AI evaluation.</p>
+          <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0" />
+          <div style="font-size:12px;color:#6b7280">Automated notification from your HR Application system.</div>
+        </div>
+      `;
+      try {
+        const { error: hrErr } = await supabase.functions.invoke('send-email', {
+          body: {
+            to: hrEmail,
+            subject: hrSubject,
+            html: hrHtml,
+            email_type: 'application_hr_notification',
+            notification_type: 'system',
+            module_source: 'hr_applications',
+          },
+        });
+        if (hrErr) console.warn('HR notify send-email error', hrErr);
+      } catch (e) {
+        console.warn('HR notify failed', e);
+      }
     }
 
     return new Response(JSON.stringify({ ok: true }), {
