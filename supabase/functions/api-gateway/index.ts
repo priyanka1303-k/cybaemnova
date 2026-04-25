@@ -96,7 +96,7 @@ serve(async (req) => {
         role_validated: extra.roleValidated ?? false,
         ai_validated: extra.aiValidated ?? false,
         rate_limited: status === 429,
-      }).then(() => {}).catch(console.error);
+      }).then(() => {}, (e) => console.error(e));
     }
     return new Response(JSON.stringify(body), {
       status,

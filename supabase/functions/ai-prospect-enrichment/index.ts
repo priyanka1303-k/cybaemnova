@@ -101,6 +101,11 @@ serve(async (req) => {
           prospect = seededAIProspect;
         }
 
+        if (!prospect) {
+          results.push({ id, success: false, error: "Prospect not found" });
+          continue;
+        }
+
         // Log enrichment start
         const { data: logEntry } = await supabase
           .from("ai_prospect_enrichment_logs")
