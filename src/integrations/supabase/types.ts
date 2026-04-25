@@ -14130,43 +14130,64 @@ export type Database = {
       }
       hr_application_settings: {
         Row: {
+          accent_color: string | null
+          banner_url: string | null
+          company_name: string | null
           created_at: string
           default_assignee: string | null
           description: string | null
           email_body: string | null
           email_subject: string | null
           enabled: boolean
+          font_family: string | null
           form_slug: string
           id: string
+          logo_url: string | null
+          primary_color: string | null
           questions: Json
+          tagline: string | null
           tenant_id: string
           title: string | null
           updated_at: string
         }
         Insert: {
+          accent_color?: string | null
+          banner_url?: string | null
+          company_name?: string | null
           created_at?: string
           default_assignee?: string | null
           description?: string | null
           email_body?: string | null
           email_subject?: string | null
           enabled?: boolean
+          font_family?: string | null
           form_slug?: string
           id?: string
+          logo_url?: string | null
+          primary_color?: string | null
           questions?: Json
+          tagline?: string | null
           tenant_id: string
           title?: string | null
           updated_at?: string
         }
         Update: {
+          accent_color?: string | null
+          banner_url?: string | null
+          company_name?: string | null
           created_at?: string
           default_assignee?: string | null
           description?: string | null
           email_body?: string | null
           email_subject?: string | null
           enabled?: boolean
+          font_family?: string | null
           form_slug?: string
           id?: string
+          logo_url?: string | null
+          primary_color?: string | null
           questions?: Json
+          tagline?: string | null
           tenant_id?: string
           title?: string | null
           updated_at?: string
@@ -14190,6 +14211,10 @@ export type Database = {
       }
       hr_applications: {
         Row: {
+          ai_band: string | null
+          ai_insights: string | null
+          ai_keywords_matched: Json | null
+          ai_score: number | null
           assigned_to: string | null
           college: string | null
           created_at: string
@@ -14209,6 +14234,10 @@ export type Database = {
           user_agent: string | null
         }
         Insert: {
+          ai_band?: string | null
+          ai_insights?: string | null
+          ai_keywords_matched?: Json | null
+          ai_score?: number | null
           assigned_to?: string | null
           college?: string | null
           created_at?: string
@@ -14228,6 +14257,10 @@ export type Database = {
           user_agent?: string | null
         }
         Update: {
+          ai_band?: string | null
+          ai_insights?: string | null
+          ai_keywords_matched?: Json | null
+          ai_score?: number | null
           assigned_to?: string | null
           college?: string | null
           created_at?: string
