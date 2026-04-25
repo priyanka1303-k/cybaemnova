@@ -26,8 +26,10 @@ import {
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import QuestionnaireBuilder from './QuestionnaireBuilder';
 
-const HRApplicationsTab: React.FC = () => {
+const HRApplicationsTabInner: React.FC = () => {
   const { tenant } = useTenant();
   const { data: applications = [], isLoading } = useHRApplications();
   const updateApp = useUpdateApplication();
