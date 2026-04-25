@@ -13940,6 +13940,225 @@ export type Database = {
           },
         ]
       }
+      hr_application_answers: {
+        Row: {
+          answer_text: string | null
+          application_id: string
+          created_at: string
+          id: string
+          question_key: string
+          question_label: string | null
+        }
+        Insert: {
+          answer_text?: string | null
+          application_id: string
+          created_at?: string
+          id?: string
+          question_key: string
+          question_label?: string | null
+        }
+        Update: {
+          answer_text?: string | null
+          application_id?: string
+          created_at?: string
+          id?: string
+          question_key?: string
+          question_label?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_application_answers_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "hr_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_application_assessments: {
+        Row: {
+          application_id: string
+          created_at: string
+          evaluated_by: string | null
+          id: string
+          notes: string | null
+          score: number | null
+          tenant_id: string
+        }
+        Insert: {
+          application_id: string
+          created_at?: string
+          evaluated_by?: string | null
+          id?: string
+          notes?: string | null
+          score?: number | null
+          tenant_id: string
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          evaluated_by?: string | null
+          id?: string
+          notes?: string | null
+          score?: number | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_application_assessments_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "hr_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_application_assessments_evaluated_by_fkey"
+            columns: ["evaluated_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "hr_application_assessments_evaluated_by_fkey"
+            columns: ["evaluated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_application_settings: {
+        Row: {
+          created_at: string
+          default_assignee: string | null
+          description: string | null
+          email_body: string | null
+          email_subject: string | null
+          enabled: boolean
+          form_slug: string
+          id: string
+          questions: Json
+          tenant_id: string
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          default_assignee?: string | null
+          description?: string | null
+          email_body?: string | null
+          email_subject?: string | null
+          enabled?: boolean
+          form_slug?: string
+          id?: string
+          questions?: Json
+          tenant_id: string
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          default_assignee?: string | null
+          description?: string | null
+          email_body?: string | null
+          email_subject?: string | null
+          enabled?: boolean
+          form_slug?: string
+          id?: string
+          questions?: Json
+          tenant_id?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_application_settings_default_assignee_fkey"
+            columns: ["default_assignee"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "hr_application_settings_default_assignee_fkey"
+            columns: ["default_assignee"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_applications: {
+        Row: {
+          assigned_to: string | null
+          college: string | null
+          created_at: string
+          degree: string | null
+          email: string
+          form_slug: string
+          full_name: string
+          id: string
+          ip_address: string | null
+          phone: string
+          role: string | null
+          source: string | null
+          status: string
+          tenant_id: string
+          updated_at: string
+          user_agent: string | null
+        }
+        Insert: {
+          assigned_to?: string | null
+          college?: string | null
+          created_at?: string
+          degree?: string | null
+          email: string
+          form_slug?: string
+          full_name: string
+          id?: string
+          ip_address?: string | null
+          phone: string
+          role?: string | null
+          source?: string | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          college?: string | null
+          created_at?: string
+          degree?: string | null
+          email?: string
+          form_slug?: string
+          full_name?: string
+          id?: string
+          ip_address?: string | null
+          phone?: string
+          role?: string | null
+          source?: string | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_applications_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "hr_applications_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hr_candidate_documents: {
         Row: {
           candidate_id: string
@@ -34148,6 +34367,20 @@ export type Database = {
       sign_agreement_via_token: {
         Args: { p_party_id: string; p_signature_name: string; p_token: string }
         Returns: Json
+      }
+      submit_public_application: {
+        Args: {
+          p_answers: Json
+          p_college: string
+          p_degree: string
+          p_email: string
+          p_form_slug: string
+          p_full_name: string
+          p_phone: string
+          p_role: string
+          p_tenant_id: string
+        }
+        Returns: string
       }
       tenant_has_addon: {
         Args: { _addon_key: string; _tenant_id: string }

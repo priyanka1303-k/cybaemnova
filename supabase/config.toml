@@ -149,3 +149,6 @@ verify_jwt = false
 
 [functions.lead-form-submit]
 verify_jwt = false
+
+[functions.send-application-confirmation]
+verify_jwt = false
