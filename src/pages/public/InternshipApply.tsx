@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { CheckCircle2, GraduationCap, Loader2, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { usePublicRoles, usePublicQuestions, HRQuestion } from "@/hooks/useHRQuestionnaire";
+import { usePublicRoles, usePublicQuestions, usePublicBranding, HRQuestion } from "@/hooks/useHRQuestionnaire";
 
 const STORAGE_KEY = (tenantId: string) => `apply_internship_draft_${tenantId}`;
 
@@ -40,6 +40,11 @@ const InternshipApply: React.FC = () => {
 
   const { data: roles = [], isLoading: rolesLoading } = usePublicRoles(tenantId);
   const { data: questions = [], isLoading: questionsLoading } = usePublicQuestions(roleId);
+  const { data: branding } = usePublicBranding(tenantId);
+
+  const primary = branding?.primary_color || "#6366F1";
+  const accent = branding?.accent_color || "#8B5CF6";
+  const fontFamily = branding?.font_family || "Inter, sans-serif";
 
   const selectedRole = roles.find(r => r.id === roleId);
 
@@ -162,6 +167,10 @@ const InternshipApply: React.FC = () => {
           body: { tenant_id: tenantId, application_id: data, email: form.email, name: form.full_name },
         });
       } catch {}
+      // Fire-and-forget AI scoring
+      try {
+        supabase.functions.invoke("score-application", { body: { application_id: data } });
+      } catch {}
       try { localStorage.removeItem(STORAGE_KEY(tenantId)); } catch {}
       setDone(true);
     } catch (e: any) {
@@ -220,17 +229,34 @@ const InternshipApply: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-background">
+    <div
+      className="min-h-screen"
+      style={{
+        fontFamily,
+        background: `linear-gradient(135deg, ${primary}10 0%, hsl(var(--background)) 50%, ${accent}10 100%)`,
+      }}
+    >
+      {branding?.banner_url && (
+        <div className="w-full h-40 md:h-56 bg-cover bg-center" style={{ backgroundImage: `url(${branding.banner_url})` }} />
+      )}
       <div className="max-w-3xl mx-auto px-4 py-10 md:py-14">
         <div className="mb-8 text-center space-y-3">
-          <Badge variant="outline" className="gap-1.5 border-primary/30 text-primary">
+          {branding?.logo_url && (
+            <img src={branding.logo_url} alt={branding.company_name || "Logo"} className="h-14 mx-auto object-contain" />
+          )}
+          {branding?.company_name && (
+            <div className="text-sm font-semibold tracking-wide" style={{ color: primary }}>{branding.company_name}</div>
+          )}
+          <Badge variant="outline" className="gap-1.5" style={{ borderColor: `${primary}50`, color: primary }}>
             <Sparkles className="h-3 w-3" /> Hiring Now
           </Badge>
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight flex items-center justify-center gap-2">
-            <GraduationCap className="h-8 w-8 text-primary" />
-            {settings.title}
+            <GraduationCap className="h-8 w-8" style={{ color: primary }} />
+            {branding?.title || settings.title}
           </h1>
-          {settings.description && <p className="text-muted-foreground max-w-xl mx-auto">{settings.description}</p>}
+          {(branding?.tagline || branding?.description || settings.description) && (
+            <p className="text-muted-foreground max-w-xl mx-auto">{branding?.tagline || branding?.description || settings.description}</p>
+          )}
         </div>
 
         <div className="mb-6">

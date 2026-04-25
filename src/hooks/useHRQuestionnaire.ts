@@ -50,6 +50,36 @@ export const useHRRoles = () => {
   });
 };
 
+/* ---------- Public branding (unauthenticated apply page) ---------- */
+export interface PublicBranding {
+  title: string | null;
+  description: string | null;
+  enabled: boolean;
+  company_name: string | null;
+  tagline: string | null;
+  logo_url: string | null;
+  banner_url: string | null;
+  primary_color: string | null;
+  accent_color: string | null;
+  font_family: string | null;
+}
+
+export const usePublicBranding = (tenantId?: string) =>
+  useQuery({
+    queryKey: ['public_hr_branding', tenantId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('hr_application_settings' as any)
+        .select('title,description,enabled,company_name,tagline,logo_url,banner_url,primary_color,accent_color,font_family')
+        .eq('tenant_id', tenantId!)
+        .eq('form_slug', 'internship')
+        .maybeSingle();
+      if (error) throw error;
+      return (data || null) as unknown as PublicBranding | null;
+    },
+    enabled: !!tenantId,
+  });
+
 /* ---------- Public roles (unauthenticated apply page) ---------- */
 export const usePublicRoles = (tenantId?: string) =>
   useQuery({
