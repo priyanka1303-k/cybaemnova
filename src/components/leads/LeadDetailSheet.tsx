@@ -25,7 +25,9 @@ import {
   FileText,
   Send,
   Wrench,
+  Download,
 } from 'lucide-react';
+import { downloadLeadPDF } from '@/lib/entityPdf';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { formatDate, formatPhone, formatCurrency, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS } from '@/types/crm';
