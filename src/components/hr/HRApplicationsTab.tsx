@@ -26,8 +26,10 @@ import {
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import QuestionnaireBuilder from './QuestionnaireBuilder';
 
-const HRApplicationsTab: React.FC = () => {
+const HRApplicationsTabInner: React.FC = () => {
   const { tenant } = useTenant();
   const { data: applications = [], isLoading } = useHRApplications();
   const updateApp = useUpdateApplication();
@@ -198,6 +200,17 @@ const HRApplicationsTab: React.FC = () => {
     </div>
   );
 };
+
+const HRApplicationsTab: React.FC = () => (
+  <Tabs defaultValue="candidates" className="space-y-4">
+    <TabsList>
+      <TabsTrigger value="candidates">Candidates</TabsTrigger>
+      <TabsTrigger value="builder">Questionnaire Builder</TabsTrigger>
+    </TabsList>
+    <TabsContent value="candidates" className="mt-0"><HRApplicationsTabInner /></TabsContent>
+    <TabsContent value="builder" className="mt-0"><QuestionnaireBuilder /></TabsContent>
+  </Tabs>
+);
 
 const StatChip: React.FC<{ label: string; value: number; active?: boolean; onClick?: () => void }> = ({ label, value, active, onClick }) => (
   <button
