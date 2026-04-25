@@ -13,8 +13,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Phone, Mail, MapPin, Calendar, User, Edit, UserCheck,
-  Clock, FileText, Activity, Timer, Send, Globe,
+  Clock, FileText, Activity, Timer, Send, Globe, Download,
 } from 'lucide-react';
+import { downloadProspectPDF } from '@/lib/entityPdf';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { type Prospect, PROSPECT_STATUS_LABELS, type ProspectStatus, useProspects, SERVICE_CATEGORY_OPTIONS } from '@/hooks/useProspects';
 import { useUsers } from '@/hooks/useUsers';
