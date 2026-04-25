@@ -290,6 +290,34 @@ const ApplicationDetailSheet: React.FC<{ application?: HRApplication; onClose: (
             </CardContent>
           </Card>
 
+          {application.ai_score !== null && application.ai_score !== undefined && (
+            <Card>
+              <CardHeader className="pb-2 flex flex-row items-center justify-between">
+                <CardTitle className="text-sm flex items-center gap-1.5"><Star className="h-4 w-4" /> AI Evaluation</CardTitle>
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl font-bold">{Math.round(Number(application.ai_score))}</span>
+                  <Badge variant="outline" className={cn(
+                    application.ai_band === 'Strong' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' :
+                    application.ai_band === 'Average' ? 'bg-amber-100 text-amber-800 border-amber-200' :
+                    'bg-red-100 text-red-800 border-red-200'
+                  )}>{application.ai_band}</Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {application.ai_insights && (
+                  <div className="text-sm whitespace-pre-wrap rounded-md border bg-muted/30 p-3">{application.ai_insights}</div>
+                )}
+                {application.ai_keywords_matched && application.ai_keywords_matched.length > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {application.ai_keywords_matched.map((kw, i) => (
+                      <Badge key={i} variant="secondary" className="text-[10px]">{kw}</Badge>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
           {/* Answers */}
           <Card>
             <CardHeader className="pb-2 flex flex-row items-center justify-between">
