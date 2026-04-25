@@ -47,11 +47,16 @@ export interface HRApplication {
   college: string | null;
   degree: string | null;
   role: string | null;
+  role_id: string | null;
   status: ApplicationStatus;
   assigned_to: string | null;
   source: string | null;
   created_at: string;
   updated_at: string;
+  ai_score: number | null;
+  ai_band: string | null;
+  ai_insights: string | null;
+  ai_keywords_matched: string[] | null;
 }
 
 export interface HRApplicationAnswer {
@@ -176,6 +181,14 @@ export interface HRApplicationSettings {
   questions: Array<{ key: string; label: string; type?: string; required?: boolean; placeholder?: string }>;
   email_subject: string | null;
   email_body: string | null;
+  // Branding
+  company_name: string | null;
+  tagline: string | null;
+  logo_url: string | null;
+  banner_url: string | null;
+  primary_color: string | null;
+  accent_color: string | null;
+  font_family: string | null;
 }
 
 export const useApplicationSettings = (formSlug = 'internship') => {
