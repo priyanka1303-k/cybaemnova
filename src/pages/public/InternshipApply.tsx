@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { CheckCircle2, GraduationCap, Loader2, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { usePublicRoles, usePublicQuestions, HRQuestion } from "@/hooks/useHRQuestionnaire";
+import { usePublicRoles, usePublicQuestions, usePublicBranding, HRQuestion } from "@/hooks/useHRQuestionnaire";
 
 const STORAGE_KEY = (tenantId: string) => `apply_internship_draft_${tenantId}`;
 
