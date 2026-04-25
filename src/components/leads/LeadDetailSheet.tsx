@@ -130,6 +130,10 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               <Send className="w-4 h-4 mr-2" />
               Send Email
             </Button>
+            <Button variant="outline" size="sm" onClick={() => downloadLeadPDF(lead)}>
+              <Download className="w-4 h-4 mr-2" />
+              Download PDF
+            </Button>
             {canConvert && canConvertByStatus && (
               <Button size="sm" onClick={onConvert}>
                 <ArrowRightCircle className="w-4 h-4 mr-2" />
