@@ -173,6 +173,9 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
                 <Button variant="outline" size="sm" onClick={() => setShowEmailComposer(true)}>
                   <Send className="w-3.5 h-3.5 mr-1" /> Email
                 </Button>
+                <Button variant="outline" size="sm" onClick={() => downloadProspectPDF(prospect)}>
+                  <Download className="w-3.5 h-3.5 mr-1" /> PDF
+                </Button>
                 <Button variant="outline" size="sm" onClick={openEditDialog}>
                   <Edit className="w-3.5 h-3.5 mr-1" /> Edit
                 </Button>
