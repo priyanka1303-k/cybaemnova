@@ -189,6 +189,7 @@ export interface HRApplicationSettings {
   primary_color: string | null;
   accent_color: string | null;
   font_family: string | null;
+  hr_notification_email: string | null;
 }
 
 export const useApplicationSettings = (formSlug = 'internship') => {
