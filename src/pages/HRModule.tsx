@@ -38,9 +38,11 @@ import { format, isToday, isThisMonth, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import CandidateImportDialog from '@/components/hr/CandidateImportDialog';
 import CandidateExportDialog from '@/components/hr/CandidateExportDialog';
+import HRApplicationsTab from '@/components/hr/HRApplicationsTab';
 
 const routeToTab: Record<string, string> = {
   '/hr': 'dashboard', '/hr/openings': 'openings', '/hr/candidates': 'candidates',
+  '/hr/applications': 'applications',
   '/hr/interviews': 'interviews', '/hr/offers': 'offers', '/hr/onboarding': 'onboarding',
   '/hr/employees': 'employees', '/hr/pipeline': 'pipeline', '/hr/activities': 'activities',
   '/hr/reports': 'reports',
@@ -77,6 +79,7 @@ const HRModule: React.FC = () => {
               <TabsTrigger value="dashboard" className="text-xs px-3">Dashboard</TabsTrigger>
               <TabsTrigger value="openings" className="text-xs px-3">Job Openings</TabsTrigger>
               <TabsTrigger value="candidates" className="text-xs px-3">Candidates</TabsTrigger>
+              <TabsTrigger value="applications" className="text-xs px-3">Applications</TabsTrigger>
               <TabsTrigger value="interviews" className="text-xs px-3">Interviews</TabsTrigger>
               <TabsTrigger value="offers" className="text-xs px-3">Offers</TabsTrigger>
               <TabsTrigger value="onboarding" className="text-xs px-3">Onboarding</TabsTrigger>
@@ -89,6 +92,7 @@ const HRModule: React.FC = () => {
           <TabsContent value="dashboard"><HRDashboard /></TabsContent>
           <TabsContent value="openings"><JobOpeningsTabWrapper /></TabsContent>
           <TabsContent value="candidates"><CandidatesTable /></TabsContent>
+          <TabsContent value="applications"><HRApplicationsTab /></TabsContent>
           <TabsContent value="interviews"><InterviewsTab /></TabsContent>
           <TabsContent value="offers"><OfferLetterManager /></TabsContent>
           <TabsContent value="onboarding"><EnhancedOnboardingModule /></TabsContent>
