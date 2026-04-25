@@ -318,6 +318,7 @@ const App = () => (
                     <Route path="/hr" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
                     <Route path="/hr/openings" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
                     <Route path="/hr/candidates" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
+                    <Route path="/hr/applications" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
                     <Route path="/hr/interviews" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
                     <Route path="/hr/onboarding" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
                     <Route path="/hr/employees" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
