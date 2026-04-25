@@ -397,6 +397,7 @@ const SettingsDialog: React.FC = () => {
     primary_color: '#6366F1',
     accent_color: '#8B5CF6',
     font_family: 'Inter',
+    hr_notification_email: 'hr@cybaemtech.com',
   });
 
   React.useEffect(() => {
@@ -414,6 +415,7 @@ const SettingsDialog: React.FC = () => {
       primary_color: settings.primary_color || '#6366F1',
       accent_color: settings.accent_color || '#8B5CF6',
       font_family: settings.font_family || 'Inter',
+      hr_notification_email: (settings as any).hr_notification_email || 'hr@cybaemtech.com',
     });
   }, [settings]);
 
