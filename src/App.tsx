@@ -202,6 +202,9 @@ const App = () => (
                     <Route path="/cookie-policy" element={<CookiePolicy />} />
                     <Route path="/refund-policy" element={<RefundPolicy />} />
                     <Route path="/oauth/callback" element={<OAuthCallback />} />
+                    <Route path="/apply" element={<InternshipApply />} />
+                    <Route path="/apply/:tenantId" element={<InternshipApply />} />
+                    {/* Backward-compat */}
                     <Route path="/apply/internship" element={<InternshipApply />} />
                     <Route path="/apply/internship/:tenantId" element={<InternshipApply />} />
 

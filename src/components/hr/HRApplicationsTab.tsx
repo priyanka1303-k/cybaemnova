@@ -42,7 +42,7 @@ const HRApplicationsTabInner: React.FC = () => {
   const [copied, setCopied] = useState(false);
 
   const publicLink = tenant?.id
-    ? `${window.location.origin}/apply/internship/${tenant.id}`
+    ? `${window.location.origin}/apply/${tenant.id}`
     : '';
 
   const roles = useMemo(() => Array.from(new Set(applications.map(a => a.role).filter(Boolean))) as string[], [applications]);
