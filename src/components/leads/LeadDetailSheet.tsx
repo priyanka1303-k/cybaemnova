@@ -25,7 +25,9 @@ import {
   FileText,
   Send,
   Wrench,
+  Download,
 } from 'lucide-react';
+import { downloadLeadPDF } from '@/lib/entityPdf';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { formatDate, formatPhone, formatCurrency, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS } from '@/types/crm';
@@ -127,6 +129,10 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
             <Button variant="outline" size="sm" onClick={() => setShowEmailComposer(true)}>
               <Send className="w-4 h-4 mr-2" />
               Send Email
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => downloadLeadPDF(lead)}>
+              <Download className="w-4 h-4 mr-2" />
+              Download PDF
             </Button>
             {canConvert && canConvertByStatus && (
               <Button size="sm" onClick={onConvert}>

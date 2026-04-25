@@ -13,8 +13,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Phone, Mail, MapPin, Calendar, User, Edit, UserCheck,
-  Clock, FileText, Activity, Timer, Send, Globe,
+  Clock, FileText, Activity, Timer, Send, Globe, Download,
 } from 'lucide-react';
+import { downloadProspectPDF } from '@/lib/entityPdf';
 import EntityTimeTracker from '@/components/shared/EntityTimeTracker';
 import { type Prospect, PROSPECT_STATUS_LABELS, type ProspectStatus, useProspects, SERVICE_CATEGORY_OPTIONS } from '@/hooks/useProspects';
 import { useUsers } from '@/hooks/useUsers';
@@ -171,6 +172,9 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
               <div className="flex items-center gap-1.5 shrink-0">
                 <Button variant="outline" size="sm" onClick={() => setShowEmailComposer(true)}>
                   <Send className="w-3.5 h-3.5 mr-1" /> Email
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => downloadProspectPDF(prospect)}>
+                  <Download className="w-3.5 h-3.5 mr-1" /> PDF
                 </Button>
                 <Button variant="outline" size="sm" onClick={openEditDialog}>
                   <Edit className="w-3.5 h-3.5 mr-1" /> Edit
