@@ -153,7 +153,25 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
             {/* Right side - Actions */}
             <div className="flex items-center gap-1.5">
               <GlobalSearchTrigger />
-              
+
+              <TooltipProvider delayDuration={300}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground"
+                      onClick={handleRefresh}
+                      disabled={refreshing}
+                      aria-label="Refresh data"
+                    >
+                      <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent><p>Refresh data</p></TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+
               {!isMobile && (
                 <>
                   <TooltipProvider delayDuration={300}>
