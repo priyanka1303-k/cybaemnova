@@ -42,8 +42,24 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
   const { user, role, roles: authRoles, isActive, lifecycleState, loading } = useAuth();
   const { helpModalOpen, setHelpModalOpen } = useKeyboardShortcuts();
   const [plannerOpen, setPlannerOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const queryClient = useQueryClient();
   const isMobile = useIsMobile();
   const location = useLocation();
+
+  const handleRefresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      await queryClient.invalidateQueries();
+      await queryClient.refetchQueries({ type: 'active' });
+      toast.success('Data refreshed');
+    } catch (e) {
+      toast.error('Failed to refresh data');
+    } finally {
+      setTimeout(() => setRefreshing(false), 600);
+    }
+  };
 
   if (loading) {
     return (
