@@ -347,8 +347,8 @@ const InternshipApply: React.FC = () => {
 
           <div className="flex items-center justify-between gap-4 pt-2">
             <p className="text-xs text-muted-foreground">Your progress is saved automatically on this device.</p>
-            <Button type="submit" disabled={submitting || !roleId} size="lg" className="min-w-[160px]">
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit Application"}
+            <Button type="submit" disabled={submitting || uploadingResume || !roleId} size="lg" className="min-w-[160px]">
+              {submitting || uploadingResume ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit Application"}
             </Button>
           </div>
         </form>
