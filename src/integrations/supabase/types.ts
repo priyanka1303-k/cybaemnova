@@ -14228,6 +14228,7 @@ export type Database = {
           id: string
           ip_address: string | null
           phone: string
+          resume_url: string | null
           role: string | null
           role_id: string | null
           source: string | null
@@ -14251,6 +14252,7 @@ export type Database = {
           id?: string
           ip_address?: string | null
           phone: string
+          resume_url?: string | null
           role?: string | null
           role_id?: string | null
           source?: string | null
@@ -14274,6 +14276,7 @@ export type Database = {
           id?: string
           ip_address?: string | null
           phone?: string
+          resume_url?: string | null
           role?: string | null
           role_id?: string | null
           source?: string | null
@@ -14404,6 +14407,7 @@ export type Database = {
       }
       hr_candidates: {
         Row: {
+          application_id: string | null
           created_at: string
           created_by: string | null
           education: string | null
@@ -14439,6 +14443,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          application_id?: string | null
           created_at?: string
           created_by?: string | null
           education?: string | null
@@ -14474,6 +14479,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          application_id?: string | null
           created_at?: string
           created_by?: string | null
           education?: string | null
@@ -14509,6 +14515,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "hr_candidates_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "hr_applications"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "hr_candidates_created_by_fkey"
             columns: ["created_by"]
@@ -33951,6 +33964,10 @@ export type Database = {
       archive_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
         Returns: boolean
+      }
+      attach_application_resume: {
+        Args: { p_application_id: string; p_resume_url: string }
+        Returns: undefined
       }
       auto_assign_delivery_user: {
         Args: { closure_id_input: string; service_ids: string[] }
