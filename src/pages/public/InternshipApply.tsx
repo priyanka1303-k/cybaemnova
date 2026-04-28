@@ -37,6 +37,8 @@ const InternshipApply: React.FC = () => {
   });
   const [roleId, setRoleId] = useState<string>("");
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const [uploadingResume, setUploadingResume] = useState(false);
 
   const { data: roles = [], isLoading: rolesLoading } = usePublicRoles(tenantId);
   const { data: questions = [], isLoading: questionsLoading } = usePublicQuestions(roleId);
@@ -162,14 +164,35 @@ const InternshipApply: React.FC = () => {
         p_role_id: roleId,
       });
       if (error) throw error;
+      const applicationId = data as unknown as string;
+
+      // Upload resume if provided
+      if (resumeFile && applicationId) {
+        try {
+          setUploadingResume(true);
+          const ext = resumeFile.name.split('.').pop() || 'pdf';
+          const path = `${tenantId}/${applicationId}.${ext}`;
+          const { error: upErr } = await supabase.storage
+            .from('applicant-resumes')
+            .upload(path, resumeFile, { upsert: true, contentType: resumeFile.type });
+          if (!upErr) {
+            const { data: pub } = supabase.storage.from('applicant-resumes').getPublicUrl(path);
+            await supabase.rpc('attach_application_resume' as any, {
+              p_application_id: applicationId,
+              p_resume_url: pub.publicUrl,
+            });
+          }
+        } catch {} finally { setUploadingResume(false); }
+      }
+
       try {
         await supabase.functions.invoke("send-application-confirmation", {
-          body: { tenant_id: tenantId, application_id: data, email: form.email, name: form.full_name },
+          body: { tenant_id: tenantId, application_id: applicationId, email: form.email, name: form.full_name },
         });
       } catch {}
       // Fire-and-forget AI scoring
       try {
-        supabase.functions.invoke("score-application", { body: { application_id: data } });
+        supabase.functions.invoke("score-application", { body: { application_id: applicationId } });
       } catch {}
       try { localStorage.removeItem(STORAGE_KEY(tenantId)); } catch {}
       setDone(true);
@@ -284,6 +307,24 @@ const InternshipApply: React.FC = () => {
                   </SelectContent>
                 </Select>
               </div>
+              <div className="space-y-2 md:col-span-2">
+                <Label className="text-sm">Resume / CV (PDF, DOC, DOCX — max 5 MB)</Label>
+                <Input
+                  type="file"
+                  accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0] || null;
+                    if (f && f.size > 5 * 1024 * 1024) {
+                      toast({ title: "File too large", description: "Resume must be under 5 MB", variant: "destructive" });
+                      return;
+                    }
+                    setResumeFile(f);
+                  }}
+                />
+                {resumeFile && (
+                  <p className="text-xs text-muted-foreground">Selected: {resumeFile.name} ({Math.round(resumeFile.size / 1024)} KB)</p>
+                )}
+              </div>
             </CardContent>
           </Card>
 
@@ -306,8 +347,8 @@ const InternshipApply: React.FC = () => {
 
           <div className="flex items-center justify-between gap-4 pt-2">
             <p className="text-xs text-muted-foreground">Your progress is saved automatically on this device.</p>
-            <Button type="submit" disabled={submitting || !roleId} size="lg" className="min-w-[160px]">
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit Application"}
+            <Button type="submit" disabled={submitting || uploadingResume || !roleId} size="lg" className="min-w-[160px]">
+              {submitting || uploadingResume ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit Application"}
             </Button>
           </div>
         </form>

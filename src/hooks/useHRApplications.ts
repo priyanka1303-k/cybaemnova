@@ -57,6 +57,7 @@ export interface HRApplication {
   ai_band: string | null;
   ai_insights: string | null;
   ai_keywords_matched: string[] | null;
+  resume_url?: string | null;
 }
 
 export interface HRApplicationAnswer {
