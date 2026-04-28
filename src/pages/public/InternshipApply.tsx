@@ -37,6 +37,8 @@ const InternshipApply: React.FC = () => {
   });
   const [roleId, setRoleId] = useState<string>("");
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const [uploadingResume, setUploadingResume] = useState(false);
 
   const { data: roles = [], isLoading: rolesLoading } = usePublicRoles(tenantId);
   const { data: questions = [], isLoading: questionsLoading } = usePublicQuestions(roleId);
