@@ -192,7 +192,7 @@ const InternshipApply: React.FC = () => {
       } catch {}
       // Fire-and-forget AI scoring
       try {
-        supabase.functions.invoke("score-application", { body: { application_id: data } });
+        supabase.functions.invoke("score-application", { body: { application_id: applicationId } });
       } catch {}
       try { localStorage.removeItem(STORAGE_KEY(tenantId)); } catch {}
       setDone(true);
