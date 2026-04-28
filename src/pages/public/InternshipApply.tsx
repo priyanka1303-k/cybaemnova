@@ -307,6 +307,24 @@ const InternshipApply: React.FC = () => {
                   </SelectContent>
                 </Select>
               </div>
+              <div className="space-y-2 md:col-span-2">
+                <Label className="text-sm">Resume / CV (PDF, DOC, DOCX — max 5 MB)</Label>
+                <Input
+                  type="file"
+                  accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0] || null;
+                    if (f && f.size > 5 * 1024 * 1024) {
+                      toast({ title: "File too large", description: "Resume must be under 5 MB", variant: "destructive" });
+                      return;
+                    }
+                    setResumeFile(f);
+                  }}
+                />
+                {resumeFile && (
+                  <p className="text-xs text-muted-foreground">Selected: {resumeFile.name} ({Math.round(resumeFile.size / 1024)} KB)</p>
+                )}
+              </div>
             </CardContent>
           </Card>
 
