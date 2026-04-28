@@ -164,9 +164,30 @@ const InternshipApply: React.FC = () => {
         p_role_id: roleId,
       });
       if (error) throw error;
+      const applicationId = data as unknown as string;
+
+      // Upload resume if provided
+      if (resumeFile && applicationId) {
+        try {
+          setUploadingResume(true);
+          const ext = resumeFile.name.split('.').pop() || 'pdf';
+          const path = `${tenantId}/${applicationId}.${ext}`;
+          const { error: upErr } = await supabase.storage
+            .from('applicant-resumes')
+            .upload(path, resumeFile, { upsert: true, contentType: resumeFile.type });
+          if (!upErr) {
+            const { data: pub } = supabase.storage.from('applicant-resumes').getPublicUrl(path);
+            await supabase.rpc('attach_application_resume' as any, {
+              p_application_id: applicationId,
+              p_resume_url: pub.publicUrl,
+            });
+          }
+        } catch {} finally { setUploadingResume(false); }
+      }
+
       try {
         await supabase.functions.invoke("send-application-confirmation", {
-          body: { tenant_id: tenantId, application_id: data, email: form.email, name: form.full_name },
+          body: { tenant_id: tenantId, application_id: applicationId, email: form.email, name: form.full_name },
         });
       } catch {}
       // Fire-and-forget AI scoring
