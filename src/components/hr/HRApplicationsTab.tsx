@@ -266,6 +266,21 @@ const ApplicationDetailSheet: React.FC<{ application?: HRApplication; onClose: (
               <Info label="Degree" value={application.degree || '—'} />
               <Info label="Role" value={application.role || '—'} />
               <Info label="Applied" value={format(new Date(application.created_at), 'dd MMM yyyy, HH:mm')} />
+              <div className="col-span-2">
+                <div className="text-xs text-muted-foreground mb-1">Resume / CV</div>
+                {application.resume_url ? (
+                  <a
+                    href={application.resume_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+                  >
+                    📎 View / Download Resume
+                  </a>
+                ) : (
+                  <span className="text-sm text-muted-foreground">Not attached</span>
+                )}
+              </div>
             </CardContent>
           </Card>
 
