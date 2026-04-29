@@ -15,7 +15,7 @@ import { useClients } from '@/hooks/useClients';
 import { useClosures } from '@/hooks/useClosures';
 import {
   ChevronLeft, ChevronRight, Loader2, FileText, Link2,
-  Wand2, Edit3, Eye, CheckCircle2, Search,
+  Wand2, Edit3, Eye, CheckCircle2, Search, FilePlus2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -47,6 +47,9 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
   const [step, setStep] = useState<Step>(1);
   const [category, setCategory] = useState('all');
   const [tpl, setTpl] = useState<AgreementTemplate | null>(null);
+  const [isBlank, setIsBlank] = useState(false);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 6;
 
   const [linkKind, setLinkKind] = useState<LinkKind>('none');
   const [linkedId, setLinkedId] = useState<string>('');
@@ -65,6 +68,15 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
     return category === 'all' ? templates : templates.filter((t) => t.category === category);
   }, [templates, category]);
 
+  // Reset page when filter changes
+  useEffect(() => { setPage(1); }, [category]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredTemplates.length / PAGE_SIZE));
+  const pagedTemplates = useMemo(
+    () => filteredTemplates.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [filteredTemplates, page]
+  );
+
   const linkOptions = useMemo(() => {
     const list =
       linkKind === 'lead' ? (leads || []).map((l: any) => ({ id: l.id, label: l.name || l.contact_name || l.email, sub: l.company || l.email, value: l.estimated_value, email: l.email, phone: l.phone, address: l.address })) :
@@ -80,6 +92,8 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
     setStep(1);
     setCategory('all');
     setTpl(null);
+    setIsBlank(false);
+    setPage(1);
     setLinkKind('none');
     setLinkedId('');
     setSearch('');
@@ -122,8 +136,15 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
     }
   }, [tpl, title]);
 
+  // Set default title when blank chosen
+  useEffect(() => {
+    if (isBlank && !title) {
+      setTitle(`Custom Agreement — ${new Date().toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}`);
+    }
+  }, [isBlank, title]);
+
   const canNext: Record<Step, boolean> = {
-    1: !!tpl,
+    1: !!tpl || isBlank,
     2: linkKind === 'none' || !!linkedId,
     3: true,
     4: !!title.trim() && !!counterpartyName.trim(),
@@ -132,11 +153,12 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
   };
 
   const handleGenerate = async () => {
-    if (!tpl) return;
-    const counterparty_type =
-      tpl.category === 'Vendor' ? 'vendor' :
-      tpl.category === 'Partnership' ? 'partner' :
-      tpl.category === 'Investor' ? 'investor' : 'client';
+    if (!tpl && !isBlank) return;
+    const counterparty_type = isBlank
+      ? 'client'
+      : (tpl!.category === 'Vendor' ? 'vendor' :
+         tpl!.category === 'Partnership' ? 'partner' :
+         tpl!.category === 'Investor' ? 'investor' : 'client');
 
     // Resolve foreign keys from chosen link
     const opt = linkOptions.find((o) => o.id === linkedId);
@@ -148,7 +170,9 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
       null;
 
     const result = await createAgreement.mutateAsync({
-      template_id: tpl.id,
+      template_id: isBlank ? null : tpl!.id,
+      blank: isBlank,
+      agreement_type: isBlank ? 'custom' : undefined,
       title: title.trim(),
       counterparty_type,
       counterparty_name: counterpartyName.trim() || null,
@@ -222,14 +246,34 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
                 ))}
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {filteredTemplates.map((t) => (
+                {/* Blank / Freeform — always visible at top */}
+                <Card
+                  className={cn(
+                    'p-4 cursor-pointer transition border-2 border-dashed bg-muted/30',
+                    isBlank ? 'border-primary shadow-md' : 'border-border hover:border-primary/40',
+                  )}
+                  onClick={() => { setIsBlank(true); setTpl(null); }}
+                >
+                  <div className="flex items-start justify-between gap-2 mb-1">
+                    <div className="flex items-center gap-2 font-semibold text-sm">
+                      <FilePlus2 className="h-4 w-4 text-primary" />
+                      Blank / Freeform
+                    </div>
+                    <Badge variant="outline" className="text-[10px] shrink-0">Custom</Badge>
+                  </div>
+                  <div className="text-xs text-muted-foreground line-clamp-2">
+                    Start from scratch — write your own legal & compliance agreement without a template.
+                  </div>
+                </Card>
+
+                {pagedTemplates.map((t) => (
                   <Card
                     key={t.id}
                     className={cn(
                       'p-4 cursor-pointer transition border-2',
-                      tpl?.id === t.id ? 'border-primary shadow-md' : 'border-transparent hover:border-primary/40',
+                      !isBlank && tpl?.id === t.id ? 'border-primary shadow-md' : 'border-transparent hover:border-primary/40',
                     )}
-                    onClick={() => setTpl(t)}
+                    onClick={() => { setTpl(t); setIsBlank(false); }}
                   >
                     <div className="flex items-start justify-between gap-2 mb-1">
                       <div className="font-semibold text-sm">{t.template_name}</div>
@@ -239,6 +283,47 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
                   </Card>
                 ))}
               </div>
+
+              {/* Pagination controls */}
+              {totalPages > 1 && (
+                <div className="flex items-center justify-between pt-2 border-t">
+                  <div className="text-xs text-muted-foreground">
+                    Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filteredTemplates.length)} of {filteredTemplates.length} templates
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      disabled={page === 1}
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                    </Button>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                      <Button
+                        key={p}
+                        type="button"
+                        variant={page === p ? 'default' : 'outline'}
+                        size="sm"
+                        className="h-8 w-8 p-0 text-xs"
+                        onClick={() => setPage(p)}
+                      >
+                        {p}
+                      </Button>
+                    ))}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      disabled={page === totalPages}
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -363,8 +448,8 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
             <div className="space-y-3">
               <h3 className="text-sm font-semibold">Review before creating draft</h3>
               <Card className="p-4 space-y-2">
-                <SummaryRow k="Template" v={tpl?.template_name} />
-                <SummaryRow k="Type" v={tpl?.category} />
+                <SummaryRow k="Template" v={isBlank ? 'Blank / Freeform' : tpl?.template_name} />
+                <SummaryRow k="Type" v={isBlank ? 'Custom' : tpl?.category} />
                 <SummaryRow k="Title" v={title} />
                 <SummaryRow k="Linked" v={linkKind === 'none' ? 'No CRM link' : `${linkKind} · ${linkOptions.find(o => o.id === linkedId)?.label || '—'}`} />
                 <SummaryRow k="Counterparty" v={`${counterpartyName}${counterpartyLegalName && counterpartyLegalName !== counterpartyName ? ` (${counterpartyLegalName})` : ''}`} />
