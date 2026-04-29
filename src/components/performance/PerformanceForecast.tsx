@@ -39,7 +39,7 @@ const PerformanceForecast: React.FC = () => {
 
   const monthProgress = rows[0]?.progress ?? 0;
 
-  return (
+  const current = (
     <Card className="border-border/60">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
@@ -100,6 +100,19 @@ const PerformanceForecast: React.FC = () => {
         )}
       </CardContent>
     </Card>
+  );
+
+  if (!isManager) return current;
+
+  return (
+    <Tabs defaultValue="current" className="space-y-3">
+      <TabsList>
+        <TabsTrigger value="current" className="gap-1.5"><Activity className="h-3.5 w-3.5" />Current</TabsTrigger>
+        <TabsTrigger value="history" className="gap-1.5"><History className="h-3.5 w-3.5" />History</TabsTrigger>
+      </TabsList>
+      <TabsContent value="current">{current}</TabsContent>
+      <TabsContent value="history"><PerformanceHistoryPanel variant="forecast" /></TabsContent>
+    </Tabs>
   );
 };
 
