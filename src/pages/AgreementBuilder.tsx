@@ -543,6 +543,16 @@ const AgreementBuilder: React.FC = () => {
         company={company}
         defaultFormat={exportDefault}
       />
+
+      <EditAgreementModal
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        agreement={agreement}
+        sections={sections}
+        variables={variables}
+        onSaveAgreement={handleSaveAgreementPatch}
+        onSaveSection={handleSaveSection}
+      />
     </MainLayout>
   );
 };
