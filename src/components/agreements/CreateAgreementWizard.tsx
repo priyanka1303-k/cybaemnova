@@ -92,6 +92,8 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
     setStep(1);
     setCategory('all');
     setTpl(null);
+    setIsBlank(false);
+    setPage(1);
     setLinkKind('none');
     setLinkedId('');
     setSearch('');
