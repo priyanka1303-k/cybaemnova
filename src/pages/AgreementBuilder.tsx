@@ -205,18 +205,13 @@ const AgreementBuilder: React.FC = () => {
               </SelectContent>
             </Select>
             <Button
-              variant={editMode ? 'default' : 'outline'}
+              variant="default"
               size="sm"
-              onClick={() => setEditMode(v => !v)}
+              onClick={() => setEditOpen(true)}
             >
-              {editMode ? <Eye className="h-4 w-4 mr-1.5" /> : <Edit3 className="h-4 w-4 mr-1.5" />}
-              {editMode ? 'View' : 'Edit'}
+              <Edit3 className="h-4 w-4 mr-1.5" />
+              Edit
             </Button>
-            {editMode && hasUnsaved && (
-              <Button size="sm" onClick={handleSaveAll}>
-                <Save className="h-4 w-4 mr-1.5" /> Save all
-              </Button>
-            )}
             <Button variant="outline" size="sm" onClick={() => setShareOpen(true)}>
               <Share2 className="h-4 w-4 mr-1.5" /> Share
             </Button>
