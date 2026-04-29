@@ -47,6 +47,9 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
   const [step, setStep] = useState<Step>(1);
   const [category, setCategory] = useState('all');
   const [tpl, setTpl] = useState<AgreementTemplate | null>(null);
+  const [isBlank, setIsBlank] = useState(false);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 6;
 
   const [linkKind, setLinkKind] = useState<LinkKind>('none');
   const [linkedId, setLinkedId] = useState<string>('');
