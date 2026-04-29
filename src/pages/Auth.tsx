@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Navigate, Link } from 'react-router-dom';
+import { Navigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,21 +29,28 @@ const signupSchema = loginSchema.extend({
 const Auth: React.FC = () => {
   const { user, role, signIn, signUp, loading } = useAuth();
   const { toast } = useToast();
+  const location = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [loginForm, setLoginForm] = useState({ email: '', password: '', agreeTerms: false });
-  const [signupForm, setSignupForm] = useState({ 
-    email: '', 
-    password: '', 
-    fullName: '', 
-    role: 'sales_executive' as AppRole 
+  const [signupForm, setSignupForm] = useState({
+    email: '',
+    password: '',
+    fullName: '',
+    role: 'sales_executive' as AppRole
   });
 
   if (user) {
+    // Preserve the page the user was trying to reach before being redirected to /auth
+    const fromState = (location.state as { from?: { pathname?: string } } | null)?.from;
+    const fromPath = fromState?.pathname;
+
     if (role === 'super_admin') {
-      return <Navigate to="/super-admin" replace />;
+      return <Navigate to={fromPath && fromPath.startsWith('/super-admin') ? fromPath : '/super-admin'} replace />;
     }
-    return <Navigate to="/dashboard" replace />;
+    // Avoid bouncing back to /auth itself
+    const target = fromPath && fromPath !== '/auth' ? fromPath : '/dashboard';
+    return <Navigate to={target} replace />;
   }
 
   const handleLogin = async (e: React.FormEvent) => {
