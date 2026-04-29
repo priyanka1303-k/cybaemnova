@@ -136,8 +136,15 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
     }
   }, [tpl, title]);
 
+  // Set default title when blank chosen
+  useEffect(() => {
+    if (isBlank && !title) {
+      setTitle(`Custom Agreement — ${new Date().toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}`);
+    }
+  }, [isBlank, title]);
+
   const canNext: Record<Step, boolean> = {
-    1: !!tpl,
+    1: !!tpl || isBlank,
     2: linkKind === 'none' || !!linkedId,
     3: true,
     4: !!title.trim() && !!counterpartyName.trim(),
@@ -146,11 +153,12 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
   };
 
   const handleGenerate = async () => {
-    if (!tpl) return;
-    const counterparty_type =
-      tpl.category === 'Vendor' ? 'vendor' :
-      tpl.category === 'Partnership' ? 'partner' :
-      tpl.category === 'Investor' ? 'investor' : 'client';
+    if (!tpl && !isBlank) return;
+    const counterparty_type = isBlank
+      ? 'client'
+      : (tpl!.category === 'Vendor' ? 'vendor' :
+         tpl!.category === 'Partnership' ? 'partner' :
+         tpl!.category === 'Investor' ? 'investor' : 'client');
 
     // Resolve foreign keys from chosen link
     const opt = linkOptions.find((o) => o.id === linkedId);
@@ -162,7 +170,9 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
       null;
 
     const result = await createAgreement.mutateAsync({
-      template_id: tpl.id,
+      template_id: isBlank ? null : tpl!.id,
+      blank: isBlank,
+      agreement_type: isBlank ? 'custom' : undefined,
       title: title.trim(),
       counterparty_type,
       counterparty_name: counterpartyName.trim() || null,
