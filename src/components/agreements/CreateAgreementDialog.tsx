@@ -208,6 +208,7 @@ export const CreateAgreementDialog: React.FC<Props> = ({ open, onOpenChange, tem
               <Textarea id="addr" rows={2} value={counterpartyAddress} onChange={(e) => setCounterpartyAddress(e.target.value)} />
             </div>
           </div>
+        )}
         </div>
 
         {step === 'details' && (
