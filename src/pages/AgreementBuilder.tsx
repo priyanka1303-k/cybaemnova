@@ -403,15 +403,7 @@ const AgreementBuilder: React.FC = () => {
                         <Badge variant="outline" className="text-[10px] font-mono">Annexure {String.fromCharCode(65 + idx)}</Badge>
                         {s.section_title}
                       </h2>
-                      <SectionBody
-                        section={s}
-                        edited={editedBodies[s.id]}
-                        editable={editMode && !s.is_locked}
-                        variables={variables}
-                        onChange={(body) => setEditedBodies(prev => ({ ...prev, [s.id]: body }))}
-                        onSave={() => handleSaveSection(s.id)}
-                        saving={savingId === s.id}
-                      />
+                      <SectionBody section={s} variables={variables} />
                     </section>
                   ))}
                 </div>
