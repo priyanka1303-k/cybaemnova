@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAccessControl } from '@/hooks/useAccessControl';
 import { useAIAccessControl } from '@/hooks/useAIAccessControl';
@@ -112,12 +112,13 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, path, require
   const { hasModuleAccess, isLoading: accessLoading, roles: accessRoles, moduleAccess } = useAccessControl();
   const { hasAIProspectingAccess, hasAIResearchAccess } = useAIAccessControl();
   const { hasModuleAccess: hasPlanModuleAccess } = useFeatureAccess();
+  const location = useLocation();
 
   // Still loading — show nothing (Suspense fallback handles it)
   if (loading) return null;
 
-  // Not logged in → redirect to auth
-  if (!user) return <Navigate to="/auth" replace />;
+  // Not logged in → redirect to auth, preserving where the user was trying to go
+  if (!user) return <Navigate to="/auth" replace state={{ from: location }} />;
 
   // Universal routes — always accessible when logged in
   if (universalRoutes.includes(path)) return <>{children}</>;
