@@ -1,12 +1,17 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Trophy, Medal } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Trophy, Medal, History } from 'lucide-react';
 import { useTeamPerformance, PerformanceStatus } from '@/hooks/useTeamPerformance';
+import { useAuth } from '@/contexts/AuthContext';
 import { formatCurrency } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
+import PerformanceHistoryPanel from './PerformanceHistoryPanel';
+
+const MANAGER_ROLES = ['admin', 'tenant_admin', 'founder', 'branch_manager'];
 
 const STATUS_CLS: Record<PerformanceStatus, string> = {
   achieved:    'bg-success/15 text-success border-success/30',
@@ -26,8 +31,13 @@ const STATUS_LABEL: Record<PerformanceStatus, string> = {
 
 const PerformanceLeaderboard: React.FC = () => {
   const { data = [], isLoading } = useTeamPerformance();
+  const { roles, role } = useAuth();
+  const isManager = useMemo(() => {
+    const all = roles?.length ? roles : (role ? [role] : []);
+    return all.some(r => MANAGER_ROLES.includes(r as string));
+  }, [roles, role]);
 
-  return (
+  const current = (
     <Card className="border-border/60">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
