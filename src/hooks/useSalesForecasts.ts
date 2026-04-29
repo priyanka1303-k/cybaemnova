@@ -46,16 +46,16 @@ export const useSalesForecasts = (periodType: 'monthly' | 'quarterly' = 'monthly
           .lte('created_at', pEnd.toISOString());
 
         const deals = closures || [];
+        const isRecurring = (d: any) => d.payment_type && ['monthly','quarterly','yearly','custom'].includes(d.payment_type) && Number(d.total_value || 0) > 0;
         // Effective value: recurring deals contribute their full contract value (total_value)
         const effective = (d: any): number => {
-          const recurring = d.payment_type && ['monthly','quarterly','yearly','custom'].includes(d.payment_type);
-          if (recurring && Number(d.total_value || 0) > 0) return Number(d.total_value);
+          if (isRecurring(d)) return Number(d.total_value);
           return Number(d.amount || 0);
         };
-        // payment_status: paid = won, pending/partial = open
-        const wonDeals = deals.filter(d => d.payment_status === 'paid');
-        const lostDeals: typeof deals = []; // closures don't have a 'lost' status — they only exist if won
-        const openDeals = deals.filter(d => d.payment_status !== 'paid');
+        // Recurring deals = committed contract value (counts as won). One-time: paid = won.
+        const wonDeals = deals.filter(d => d.payment_status === 'paid' || isRecurring(d));
+        const lostDeals: typeof deals = [];
+        const openDeals = deals.filter(d => d.payment_status !== 'paid' && !isRecurring(d));
 
         const pipelineValue = openDeals.reduce((sum, d) => sum + effective(d), 0);
         const expectedRevenue = openDeals.reduce((sum, d) => {
