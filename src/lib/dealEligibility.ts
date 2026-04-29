@@ -38,8 +38,15 @@ export interface MilestoneLike {
   received_amount?: number | null;
 }
 
+const isRecurring = (c: ClosureLike): boolean =>
+  !!c.payment_type && ['monthly', 'quarterly', 'yearly', 'custom'].includes(c.payment_type)
+  && Number(c.total_value || 0) > 0;
+
 export const isEligibleClosure = (c: ClosureLike): boolean => {
   if (c.is_archived) return false;
+  // Recurring deals: always count full contract value as committed revenue
+  if (isRecurring(c)) return true;
+  // One-time deals: must have payment received
   return c.payment_status === 'paid' || c.payment_status === 'partial';
 };
 
