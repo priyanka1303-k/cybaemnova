@@ -138,25 +138,33 @@ export const useAgreements = (filters?: { status?: string; type?: string }) => {
     }) => {
       if (!tenantId || !user) throw new Error('Not authenticated');
 
-      // Load template + sections
-      const { data: template, error: tErr } = await (supabase as any)
-        .from('agreement_templates')
-        .select('*')
-        .eq('id', input.template_id)
-        .single();
-      if (tErr) throw tErr;
+      // Load template + sections (skip for blank/freeform)
+      let template: any = null;
+      let tplSections: any[] = [];
+      if (!input.blank && input.template_id) {
+        const { data: tpl, error: tErr } = await (supabase as any)
+          .from('agreement_templates')
+          .select('*')
+          .eq('id', input.template_id)
+          .single();
+        if (tErr) throw tErr;
+        template = tpl;
 
-      const { data: tplSections, error: sErr } = await (supabase as any)
-        .from('agreement_template_sections')
-        .select('*')
-        .eq('template_id', input.template_id)
-        .order('display_order', { ascending: true });
-      if (sErr) throw sErr;
+        const { data: secs, error: sErr } = await (supabase as any)
+          .from('agreement_template_sections')
+          .select('*')
+          .eq('template_id', input.template_id)
+          .order('display_order', { ascending: true });
+        if (sErr) throw sErr;
+        tplSections = secs || [];
+      }
+
+      const resolvedAgreementType = template?.agreement_type ?? input.agreement_type ?? 'custom';
 
       // Generate agreement number via DB function
       const { data: numData, error: numErr } = await (supabase as any).rpc('generate_agreement_number', {
         p_tenant_id: tenantId,
-        p_agreement_type: template.agreement_type,
+        p_agreement_type: resolvedAgreementType,
       });
       if (numErr) throw numErr;
 
@@ -166,8 +174,8 @@ export const useAgreements = (filters?: { status?: string; type?: string }) => {
         .insert({
           tenant_id: tenantId,
           agreement_number: numData,
-          agreement_type: template.agreement_type,
-          template_id: template.id,
+          agreement_type: resolvedAgreementType,
+          template_id: template?.id ?? null,
           title: input.title,
           status: 'draft',
           counterparty_type: input.counterparty_type ?? null,
@@ -185,17 +193,17 @@ export const useAgreements = (filters?: { status?: string; type?: string }) => {
           effective_date: input.effective_date ?? null,
           start_date: input.start_date ?? null,
           end_date: input.end_date ?? null,
-          governing_law: template.default_governing_law,
-          jurisdiction: template.default_jurisdiction,
+          governing_law: template?.default_governing_law ?? null,
+          jurisdiction: template?.default_jurisdiction ?? null,
           variables: input.variables ?? {},
-          branding_config: template.branding_config ?? {},
+          branding_config: template?.branding_config ?? {},
           created_by: user.id,
         })
         .select()
         .single();
       if (aErr) throw aErr;
 
-      // Copy template sections to agreement_sections
+      // Copy template sections to agreement_sections, OR seed a single blank section
       if (tplSections && tplSections.length > 0) {
         const rows = tplSections.map((s: any) => ({
           tenant_id: tenantId,
@@ -208,6 +216,18 @@ export const useAgreements = (filters?: { status?: string; type?: string }) => {
           is_annexure: s.is_annexure,
         }));
         const { error: secErr } = await (supabase as any).from('agreement_sections').insert(rows);
+        if (secErr) throw secErr;
+      } else if (input.blank) {
+        const { error: secErr } = await (supabase as any).from('agreement_sections').insert([{
+          tenant_id: tenantId,
+          agreement_id: agreement.id,
+          section_key: 'freeform',
+          section_title: 'Agreement Body',
+          section_body: '# ' + input.title + '\n\nWrite your agreement content here. Use **bold**, lists with - or *, and tables in pipe format.',
+          display_order: 1,
+          is_locked: false,
+          is_annexure: false,
+        }]);
         if (secErr) throw secErr;
       }
 
