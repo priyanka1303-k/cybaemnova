@@ -208,10 +208,10 @@ export const CreateAgreementDialog: React.FC<Props> = ({ open, onOpenChange, tem
               <Textarea id="addr" rows={2} value={counterpartyAddress} onChange={(e) => setCounterpartyAddress(e.target.value)} />
             </div>
           </div>
-        )}
+        </div>
 
         {step === 'details' && (
-          <DialogFooter>
+          <DialogFooter className="px-6 py-3 border-t shrink-0 bg-background">
             <Button variant="outline" onClick={() => handleClose(false)}>Cancel</Button>
             <Button onClick={handleCreate} disabled={createAgreement.isPending || !counterpartyName.trim()}>
               {createAgreement.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
