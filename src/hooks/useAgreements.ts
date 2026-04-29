@@ -116,7 +116,9 @@ export const useAgreements = (filters?: { status?: string; type?: string }) => {
   // ----- Create agreement from template -----
   const createAgreement = useMutation({
     mutationFn: async (input: {
-      template_id: string;
+      template_id?: string | null;
+      blank?: boolean;
+      agreement_type?: string;
       title: string;
       counterparty_type?: string;
       counterparty_name?: string;
