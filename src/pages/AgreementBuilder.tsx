@@ -119,36 +119,21 @@ const AgreementBuilder: React.FC = () => {
     );
   }
 
-  const hasUnsaved = Object.keys(editedBodies).length > 0;
-
-  const handleSaveSection = async (sectionId: string) => {
-    const body = editedBodies[sectionId];
-    if (body === undefined) return;
+  const handleSaveSection = async (sectionId: string, body: string) => {
     setSavingId(sectionId);
     try {
       await updateSection.mutateAsync({ sectionId, body });
-      setEditedBodies(prev => {
-        const next = { ...prev };
-        delete next[sectionId];
-        return next;
-      });
     } finally {
       setSavingId(null);
     }
   };
 
-  const handleSaveAll = async () => {
-    for (const [sid, body] of Object.entries(editedBodies)) {
-      await updateSection.mutateAsync({ sectionId: sid, body });
-    }
-    setEditedBodies({});
-    toast({ title: 'All changes saved' });
+  const handleSaveAgreementPatch = async (patch: any) => {
+    await updateAgreement.mutateAsync(patch);
   };
 
-  const mergedSections = () => sections.map(s => editedBodies[s.id] !== undefined
-    ? { ...s, section_body: editedBodies[s.id] }
-    : s
-  );
+  const mergedSections = () => sections;
+
 
   const handleQuickExport = (fmt: ExportFormat) => {
     try {
