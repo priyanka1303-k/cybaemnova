@@ -1,10 +1,25 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
+import ErrorBoundary from "./components/ErrorBoundary";
 import "./index.css";
 import "./styles/calendar-overrides.css";
 import "tippy.js/dist/tippy.css";
 import "./i18n";
+
+// Global error logging to surface silent failures
+if (typeof window !== "undefined") {
+  window.addEventListener("error", (event) => {
+    console.error("[Global Error]", event.error || event.message, {
+      source: event.filename,
+      line: event.lineno,
+      col: event.colno,
+    });
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    console.error("[Unhandled Promise Rejection]", event.reason);
+  });
+}
 
 const isInIframe = (() => {
   try { return window.self !== window.top; } catch { return true; }
