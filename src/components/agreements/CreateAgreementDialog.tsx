@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { useAgreements, type AgreementTemplate } from '@/hooks/useAgreements';
 import { AGREEMENT_CATEGORIES } from '@/lib/agreements/seedTemplates';
-import { Loader2, ChevronLeft } from 'lucide-react';
+import { Loader2, ChevronLeft, FilePlus2 } from 'lucide-react';
 
 interface Props {
   open: boolean;
@@ -24,6 +24,7 @@ export const CreateAgreementDialog: React.FC<Props> = ({ open, onOpenChange, tem
   const [step, setStep] = useState<'template' | 'details'>('template');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedTemplate, setSelectedTemplate] = useState<AgreementTemplate | null>(null);
+  const [isBlank, setIsBlank] = useState(false);
 
   // form state
   const [title, setTitle] = useState('');
@@ -43,6 +44,7 @@ export const CreateAgreementDialog: React.FC<Props> = ({ open, onOpenChange, tem
   const reset = () => {
     setStep('template');
     setSelectedTemplate(null);
+    setIsBlank(false);
     setTitle('');
     setCounterpartyName('');
     setCounterpartyLegalName('');
@@ -59,20 +61,31 @@ export const CreateAgreementDialog: React.FC<Props> = ({ open, onOpenChange, tem
 
   const handleSelectTemplate = (tpl: AgreementTemplate) => {
     setSelectedTemplate(tpl);
+    setIsBlank(false);
     setTitle(`${tpl.template_name} — ${new Date().toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}`);
     setStep('details');
   };
 
+  const handleSelectBlank = () => {
+    setSelectedTemplate(null);
+    setIsBlank(true);
+    setTitle(`Custom Agreement — ${new Date().toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}`);
+    setStep('details');
+  };
+
   const handleCreate = async () => {
-    if (!selectedTemplate) return;
-    const counterparty_type =
-      selectedTemplate.category === 'Vendor' ? 'vendor' :
-      selectedTemplate.category === 'Partnership' ? 'partner' :
-      selectedTemplate.category === 'Investor' ? 'investor' : 'client';
+    if (!isBlank && !selectedTemplate) return;
+    const counterparty_type = isBlank
+      ? 'client'
+      : (selectedTemplate!.category === 'Vendor' ? 'vendor' :
+         selectedTemplate!.category === 'Partnership' ? 'partner' :
+         selectedTemplate!.category === 'Investor' ? 'investor' : 'client');
 
     const result = await createAgreement.mutateAsync({
-      template_id: selectedTemplate.id,
-      title: title.trim() || selectedTemplate.template_name,
+      template_id: isBlank ? null : selectedTemplate!.id,
+      blank: isBlank,
+      agreement_type: isBlank ? 'custom' : undefined,
+      title: title.trim() || (isBlank ? 'Custom Agreement' : selectedTemplate!.template_name),
       counterparty_type,
       counterparty_name: counterpartyName.trim() || null,
       counterparty_legal_name: counterpartyLegalName.trim() || counterpartyName.trim() || null,
@@ -97,7 +110,7 @@ export const CreateAgreementDialog: React.FC<Props> = ({ open, onOpenChange, tem
                 <ChevronLeft className="h-4 w-4" />
               </Button>
             )}
-            {step === 'template' ? 'Choose Template' : `New: ${selectedTemplate?.template_name}`}
+            {step === 'template' ? 'Choose Template' : `New: ${isBlank ? 'Blank / Freeform Agreement' : selectedTemplate?.template_name}`}
           </DialogTitle>
         </DialogHeader>
 
@@ -124,6 +137,23 @@ export const CreateAgreementDialog: React.FC<Props> = ({ open, onOpenChange, tem
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {/* Blank / Freeform option — always first */}
+              <Card
+                className="p-4 cursor-pointer border-dashed border-2 hover:border-primary hover:shadow-md transition bg-muted/30"
+                onClick={handleSelectBlank}
+              >
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <div className="flex items-center gap-2 font-semibold">
+                    <FilePlus2 className="h-4 w-4 text-primary" />
+                    Blank / Freeform
+                  </div>
+                  <Badge variant="outline" className="text-xs shrink-0">Custom</Badge>
+                </div>
+                <div className="text-xs text-muted-foreground line-clamp-2">
+                  Start from scratch — write your own legal & compliance agreement without a template.
+                </div>
+              </Card>
+
               {filteredTemplates.map(tpl => (
                 <Card
                   key={tpl.id}
