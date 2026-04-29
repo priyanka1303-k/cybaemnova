@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { useAgreements, type AgreementTemplate } from '@/hooks/useAgreements';
 import { AGREEMENT_CATEGORIES } from '@/lib/agreements/seedTemplates';
-import { Loader2, ChevronLeft } from 'lucide-react';
+import { Loader2, ChevronLeft, FilePlus2 } from 'lucide-react';
 
 interface Props {
   open: boolean;
