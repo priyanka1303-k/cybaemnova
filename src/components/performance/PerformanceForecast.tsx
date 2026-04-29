@@ -2,13 +2,23 @@ import React, { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Activity } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Activity, History } from 'lucide-react';
 import { useTeamPerformance } from '@/hooks/useTeamPerformance';
+import { useAuth } from '@/contexts/AuthContext';
 import { formatCurrency } from '@/lib/formatters';
 import { getDate, getDaysInMonth } from 'date-fns';
+import PerformanceHistoryPanel from './PerformanceHistoryPanel';
+
+const MANAGER_ROLES = ['admin', 'tenant_admin', 'founder', 'branch_manager'];
 
 const PerformanceForecast: React.FC = () => {
   const { data = [], isLoading } = useTeamPerformance();
+  const { roles, role } = useAuth();
+  const isManager = useMemo(() => {
+    const all = roles?.length ? roles : (role ? [role] : []);
+    return all.some(r => MANAGER_ROLES.includes(r as string));
+  }, [roles, role]);
 
   const rows = useMemo(() => {
     const today = new Date();
