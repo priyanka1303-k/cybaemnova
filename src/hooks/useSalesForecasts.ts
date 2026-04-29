@@ -39,24 +39,30 @@ export const useSalesForecasts = (periodType: 'monthly' | 'quarterly' = 'monthly
         // Get closures (deals) in this period — use correct column names
         const { data: closures } = await supabase
           .from('closures')
-          .select('id, amount, deal_probability, payment_status')
+          .select('id, amount, deal_probability, payment_status, payment_type, total_value')
           .eq('is_archived', false)
           .is('deleted_at', null)
           .gte('created_at', pStart.toISOString())
           .lte('created_at', pEnd.toISOString());
 
         const deals = closures || [];
+        // Effective value: recurring deals contribute their full contract value (total_value)
+        const effective = (d: any): number => {
+          const recurring = d.payment_type && ['monthly','quarterly','yearly','custom'].includes(d.payment_type);
+          if (recurring && Number(d.total_value || 0) > 0) return Number(d.total_value);
+          return Number(d.amount || 0);
+        };
         // payment_status: paid = won, pending/partial = open
         const wonDeals = deals.filter(d => d.payment_status === 'paid');
         const lostDeals: typeof deals = []; // closures don't have a 'lost' status — they only exist if won
         const openDeals = deals.filter(d => d.payment_status !== 'paid');
 
-        const pipelineValue = openDeals.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+        const pipelineValue = openDeals.reduce((sum, d) => sum + effective(d), 0);
         const expectedRevenue = openDeals.reduce((sum, d) => {
           const prob = Number(d.deal_probability) || 50;
-          return sum + ((Number(d.amount) || 0) * prob / 100);
+          return sum + (effective(d) * prob / 100);
         }, 0);
-        const achievementAmount = wonDeals.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+        const achievementAmount = wonDeals.reduce((sum, d) => sum + effective(d), 0);
         const avgProb = deals.length > 0
           ? deals.reduce((sum, d) => sum + (Number(d.deal_probability) || 0), 0) / deals.length
           : 0;

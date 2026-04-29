@@ -31,7 +31,7 @@ export const usePerformance = () => {
 
       const { data: todayClosures, error: todayError } = await supabase
         .from('closures')
-        .select('id, assigned_to, amount, payment_status, is_archived, created_at')
+        .select('id, assigned_to, amount, payment_status, is_archived, created_at, payment_type, total_value')
         .eq('is_archived', false)
         .gte('created_at', todayStart)
         .lte('created_at', todayEnd);
@@ -40,7 +40,7 @@ export const usePerformance = () => {
 
       const { data: monthlyClosures, error: monthlyError } = await supabase
         .from('closures')
-        .select('id, assigned_to, amount, payment_status, is_archived, created_at')
+        .select('id, assigned_to, amount, payment_status, is_archived, created_at, payment_type, total_value')
         .eq('is_archived', false)
         .gte('created_at', monthStart)
         .lte('created_at', monthEnd);
@@ -114,7 +114,7 @@ export const useMyPerformance = () => {
 
       const { data: todayClosures, error: todayError } = await supabase
         .from('closures')
-        .select('id, amount, payment_status, is_archived, created_at')
+        .select('id, amount, payment_status, is_archived, created_at, payment_type, total_value')
         .eq('assigned_to', userData.user.id)
         .eq('is_archived', false)
         .gte('created_at', todayStart)
@@ -124,7 +124,7 @@ export const useMyPerformance = () => {
 
       const { data: monthlyClosures, error: monthlyError } = await supabase
         .from('closures')
-        .select('id, amount, payment_status, is_archived, created_at')
+        .select('id, amount, payment_status, is_archived, created_at, payment_type, total_value')
         .eq('assigned_to', userData.user.id)
         .eq('is_archived', false)
         .gte('created_at', monthStart)
