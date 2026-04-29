@@ -31,6 +31,7 @@ import { AssetCoveragePanel } from '@/components/agreements/AssetCoveragePanel';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { FinancialsSidePanel } from '@/components/agreements/FinancialsSidePanel';
+import { EditAgreementModal } from '@/components/agreements/EditAgreementModal';
 
 const STATUSES = ['draft', 'sent', 'viewed', 'signed', 'active', 'expired', 'terminated'];
 
@@ -53,12 +54,11 @@ const AgreementBuilder: React.FC = () => {
   const { agreement, sections, isLoading, updateAgreement, updateSection } = useAgreement(id);
   const { profile: company } = useCompanyProfile();
 
-  const [editedBodies, setEditedBodies] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [exportDefault, setExportDefault] = useState<ExportFormat>('pdf');
-  const [editMode, setEditMode] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
   const [activeSection, setActiveSection] = useState<string | null>(null);
@@ -119,36 +119,21 @@ const AgreementBuilder: React.FC = () => {
     );
   }
 
-  const hasUnsaved = Object.keys(editedBodies).length > 0;
-
-  const handleSaveSection = async (sectionId: string) => {
-    const body = editedBodies[sectionId];
-    if (body === undefined) return;
+  const handleSaveSection = async (sectionId: string, body: string) => {
     setSavingId(sectionId);
     try {
       await updateSection.mutateAsync({ sectionId, body });
-      setEditedBodies(prev => {
-        const next = { ...prev };
-        delete next[sectionId];
-        return next;
-      });
     } finally {
       setSavingId(null);
     }
   };
 
-  const handleSaveAll = async () => {
-    for (const [sid, body] of Object.entries(editedBodies)) {
-      await updateSection.mutateAsync({ sectionId: sid, body });
-    }
-    setEditedBodies({});
-    toast({ title: 'All changes saved' });
+  const handleSaveAgreementPatch = async (patch: any) => {
+    await updateAgreement.mutateAsync(patch);
   };
 
-  const mergedSections = () => sections.map(s => editedBodies[s.id] !== undefined
-    ? { ...s, section_body: editedBodies[s.id] }
-    : s
-  );
+  const mergedSections = () => sections;
+
 
   const handleQuickExport = (fmt: ExportFormat) => {
     try {
@@ -220,18 +205,13 @@ const AgreementBuilder: React.FC = () => {
               </SelectContent>
             </Select>
             <Button
-              variant={editMode ? 'default' : 'outline'}
+              variant="default"
               size="sm"
-              onClick={() => setEditMode(v => !v)}
+              onClick={() => setEditOpen(true)}
             >
-              {editMode ? <Eye className="h-4 w-4 mr-1.5" /> : <Edit3 className="h-4 w-4 mr-1.5" />}
-              {editMode ? 'View' : 'Edit'}
+              <Edit3 className="h-4 w-4 mr-1.5" />
+              Edit
             </Button>
-            {editMode && hasUnsaved && (
-              <Button size="sm" onClick={handleSaveAll}>
-                <Save className="h-4 w-4 mr-1.5" /> Save all
-              </Button>
-            )}
             <Button variant="outline" size="sm" onClick={() => setShareOpen(true)}>
               <Share2 className="h-4 w-4 mr-1.5" /> Share
             </Button>
@@ -386,15 +366,7 @@ const AgreementBuilder: React.FC = () => {
                           <Lock className="h-3 w-3 text-muted-foreground" />
                         )}
                       </h2>
-                      <SectionBody
-                        section={s}
-                        edited={editedBodies[s.id]}
-                        editable={editMode && !s.is_locked}
-                        variables={variables}
-                        onChange={(body) => setEditedBodies(prev => ({ ...prev, [s.id]: body }))}
-                        onSave={() => handleSaveSection(s.id)}
-                        saving={savingId === s.id}
-                      />
+                      <SectionBody section={s} variables={variables} />
                     </section>
                   ))}
 
@@ -431,15 +403,7 @@ const AgreementBuilder: React.FC = () => {
                         <Badge variant="outline" className="text-[10px] font-mono">Annexure {String.fromCharCode(65 + idx)}</Badge>
                         {s.section_title}
                       </h2>
-                      <SectionBody
-                        section={s}
-                        edited={editedBodies[s.id]}
-                        editable={editMode && !s.is_locked}
-                        variables={variables}
-                        onChange={(body) => setEditedBodies(prev => ({ ...prev, [s.id]: body }))}
-                        onSave={() => handleSaveSection(s.id)}
-                        saving={savingId === s.id}
-                      />
+                      <SectionBody section={s} variables={variables} />
                     </section>
                   ))}
                 </div>
@@ -579,50 +543,29 @@ const AgreementBuilder: React.FC = () => {
         company={company}
         defaultFormat={exportDefault}
       />
+
+      <EditAgreementModal
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        agreement={agreement}
+        sections={sections}
+        variables={variables}
+        onSaveAgreement={handleSaveAgreementPatch}
+        onSaveSection={handleSaveSection}
+      />
     </MainLayout>
   );
 };
 
 const SectionBody: React.FC<{
   section: any;
-  edited: string | undefined;
-  editable: boolean;
   variables: Record<string, any>;
-  onChange: (body: string) => void;
-  onSave: () => void;
-  saving: boolean;
-}> = ({ section, edited, editable, variables, onChange, onSave, saving }) => {
-  const value = edited !== undefined ? edited : section.section_body;
-  const isEdited = edited !== undefined;
-
-  if (editable) {
-    return (
-      <div className="space-y-2">
-        <Textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          rows={Math.max(4, value.split('\n').length + 1)}
-          className="font-mono text-xs leading-relaxed border-primary/30 focus-visible:ring-primary/40 bg-primary/[0.02]"
-        />
-        {isEdited && (
-          <div className="flex justify-end">
-            <Button size="sm" onClick={onSave} disabled={saving}>
-              {saving ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Save className="h-3 w-3 mr-1" />}
-              Save section
-            </Button>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className="agreement-prose"
-      dangerouslySetInnerHTML={{ __html: bodyToHtml(renderTemplate(value, variables)) }}
-    />
-  );
-};
+}> = ({ section, variables }) => (
+  <div
+    className="agreement-prose"
+    dangerouslySetInnerHTML={{ __html: bodyToHtml(renderTemplate(section.section_body || '', variables)) }}
+  />
+);
 
 const SignatureBlock: React.FC<{ label: string; name: string; address?: string }> = ({ label, name, address }) => (
   <div className="space-y-3">

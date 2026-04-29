@@ -117,7 +117,7 @@ export function generateAgreementPdf(opts: {
   financials?: PdfFinancials;
 }) {
   const { agreement, sections, company, signers = [], pageSetup, financials } = opts;
-  const ps: PdfPageSetup = pageSetup || { size: 'A4', orientation: 'portrait', margins: { top: 20, right: 20, bottom: 20, left: 20 } };
+  const ps: PdfPageSetup = pageSetup || { size: 'A4', orientation: 'portrait', margins: { top: 22, right: 20, bottom: 22, left: 20 } };
   const dim = PDF_PAGE_DIMS[ps.size];
   const pageW = ps.orientation === 'landscape' ? dim.h : dim.w;
   const pageH = ps.orientation === 'landscape' ? dim.w : dim.h;
@@ -306,7 +306,10 @@ export function generateAgreementPdf(opts: {
   html, body { margin: 0; padding: 0; }
   body {
     font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-    color: #0f172a; line-height: 1.65; font-size: 10.5pt; background: #ffffff;
+    color: #0f172a; line-height: 1.7; font-size: 10.5pt; background: #ffffff;
+  }
+  .doc-body, .clause, .signature-block, .toc, .review-banner {
+    max-width: 170mm; margin-left: auto; margin-right: auto;
   }
   /* Running header/footer — sit INSIDE the @page margin box, fully aligned with content */
   .running-header {
@@ -410,7 +413,7 @@ export function generateAgreementPdf(opts: {
   }
   .toc ol { columns: 2; column-gap: 24px; padding-left: 18px; margin: 0; font-size: 9.5pt; color: #334155; }
   .toc li { margin-bottom: 4px; break-inside: avoid; }
-  .clause { margin-bottom: 22px; page-break-inside: avoid; }
+  .clause { margin-bottom: 24px; page-break-inside: avoid; }
   h2 {
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 12.5pt; color: #0f172a; font-weight: 700;
@@ -425,8 +428,14 @@ export function generateAgreementPdf(opts: {
     color: #fff; font-size: 9pt; font-weight: 700; border-radius: 4px;
     font-family: 'Inter', sans-serif;
   }
-  .body p { margin: 0 0 10px; text-align: justify; hyphens: auto; }
+  .body p { margin: 0 0 10px; text-align: justify; hyphens: auto; line-height: 1.7; }
   .body p:last-child { margin-bottom: 0; }
+  .body h1, .body h2, .body h3 {
+    font-family: 'Plus Jakarta Sans', sans-serif; color: #0f172a;
+    margin: 16px 0 8px; padding: 0; border: 0; display: block;
+  }
+  .body h1 { font-size: 13pt; font-weight: 700; }
+  .body h3 { font-size: 11pt; font-weight: 600; }
   .body ul, .body ol { padding-left: 22px; margin: 8px 0 10px; }
   .body li { margin-bottom: 5px; text-align: justify; }
   .body strong { color: #0f172a; }
