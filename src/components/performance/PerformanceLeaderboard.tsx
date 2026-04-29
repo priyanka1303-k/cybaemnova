@@ -119,6 +119,19 @@ const PerformanceLeaderboard: React.FC = () => {
       </CardContent>
     </Card>
   );
+
+  if (!isManager) return current;
+
+  return (
+    <Tabs defaultValue="current" className="space-y-3">
+      <TabsList>
+        <TabsTrigger value="current" className="gap-1.5"><Trophy className="h-3.5 w-3.5" />Current</TabsTrigger>
+        <TabsTrigger value="history" className="gap-1.5"><History className="h-3.5 w-3.5" />History</TabsTrigger>
+      </TabsList>
+      <TabsContent value="current">{current}</TabsContent>
+      <TabsContent value="history"><PerformanceHistoryPanel variant="leaderboard" /></TabsContent>
+    </Tabs>
+  );
 };
 
 export default PerformanceLeaderboard;
