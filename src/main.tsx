@@ -52,7 +52,9 @@ const clearPreviewServiceWorkerCache = async () => {
 clearPreviewServiceWorkerCache().finally(() => {
   createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
-      <App />
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
     </React.StrictMode>
   );
 });
