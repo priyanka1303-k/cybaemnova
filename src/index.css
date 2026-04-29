@@ -568,3 +568,26 @@
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
+.agreement-prose h1, .agreement-prose h2, .agreement-prose h3 {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: #0f172a;
+  margin: 1.2em 0 0.5em;
+  font-weight: 700;
+  text-align: left;
+}
+.agreement-prose h1 { font-size: 1.4em; }
+.agreement-prose h2 { font-size: 1.2em; }
+.agreement-prose h3 { font-size: 1.05em; }
+.agreement-prose blockquote {
+  border-left: 3px solid hsl(var(--primary));
+  padding: 0.4em 0.9em;
+  margin: 0.9em 0;
+  color: #475569;
+  background: hsl(var(--muted) / 0.4);
+  font-style: italic;
+}
+.agreement-prose hr {
+  border: 0;
+  border-top: 1px solid hsl(var(--border));
+  margin: 1.2em 0;
+}
