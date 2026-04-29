@@ -34310,6 +34310,12 @@ export type Database = {
         }
         Returns: string
       }
+      get_performance_history_months: {
+        Args: { _tenant_id?: string }
+        Returns: {
+          month_start: string
+        }[]
+      }
       get_plan_feature_limit: {
         Args: { _feature_key: string; _tenant_id: string }
         Returns: number
@@ -34347,6 +34353,23 @@ export type Database = {
           target_value: number
           today_deals: number
           today_revenue: number
+          user_id: string
+        }[]
+      }
+      get_team_performance_history: {
+        Args: { _month?: string; _tenant_id?: string }
+        Returns: {
+          achievement_percent: number
+          forecast_percent: number
+          forecast_revenue: number
+          monthly_deals: number
+          monthly_revenue: number
+          name: string
+          period_end: string
+          period_start: string
+          rank: number
+          status: string
+          target_value: number
           user_id: string
         }[]
       }
