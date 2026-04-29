@@ -24,6 +24,7 @@ export const CreateAgreementDialog: React.FC<Props> = ({ open, onOpenChange, tem
   const [step, setStep] = useState<'template' | 'details'>('template');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedTemplate, setSelectedTemplate] = useState<AgreementTemplate | null>(null);
+  const [isBlank, setIsBlank] = useState(false);
 
   // form state
   const [title, setTitle] = useState('');
