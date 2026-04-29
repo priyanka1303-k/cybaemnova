@@ -31,6 +31,7 @@ import { AssetCoveragePanel } from '@/components/agreements/AssetCoveragePanel';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { FinancialsSidePanel } from '@/components/agreements/FinancialsSidePanel';
+import { EditAgreementModal } from '@/components/agreements/EditAgreementModal';
 
 const STATUSES = ['draft', 'sent', 'viewed', 'signed', 'active', 'expired', 'terminated'];
 
