@@ -110,7 +110,7 @@ export const CreateAgreementDialog: React.FC<Props> = ({ open, onOpenChange, tem
                 <ChevronLeft className="h-4 w-4" />
               </Button>
             )}
-            {step === 'template' ? 'Choose Template' : `New: ${selectedTemplate?.template_name}`}
+            {step === 'template' ? 'Choose Template' : `New: ${isBlank ? 'Blank / Freeform Agreement' : selectedTemplate?.template_name}`}
           </DialogTitle>
         </DialogHeader>
 
