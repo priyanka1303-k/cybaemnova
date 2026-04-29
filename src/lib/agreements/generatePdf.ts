@@ -117,7 +117,7 @@ export function generateAgreementPdf(opts: {
   financials?: PdfFinancials;
 }) {
   const { agreement, sections, company, signers = [], pageSetup, financials } = opts;
-  const ps: PdfPageSetup = pageSetup || { size: 'A4', orientation: 'portrait', margins: { top: 20, right: 20, bottom: 20, left: 20 } };
+  const ps: PdfPageSetup = pageSetup || { size: 'A4', orientation: 'portrait', margins: { top: 22, right: 20, bottom: 22, left: 20 } };
   const dim = PDF_PAGE_DIMS[ps.size];
   const pageW = ps.orientation === 'landscape' ? dim.h : dim.w;
   const pageH = ps.orientation === 'landscape' ? dim.w : dim.h;
