@@ -68,6 +68,15 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
     return category === 'all' ? templates : templates.filter((t) => t.category === category);
   }, [templates, category]);
 
+  // Reset page when filter changes
+  useEffect(() => { setPage(1); }, [category]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredTemplates.length / PAGE_SIZE));
+  const pagedTemplates = useMemo(
+    () => filteredTemplates.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [filteredTemplates, page]
+  );
+
   const linkOptions = useMemo(() => {
     const list =
       linkKind === 'lead' ? (leads || []).map((l: any) => ({ id: l.id, label: l.name || l.contact_name || l.email, sub: l.company || l.email, value: l.estimated_value, email: l.email, phone: l.phone, address: l.address })) :
