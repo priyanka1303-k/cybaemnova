@@ -448,8 +448,8 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
             <div className="space-y-3">
               <h3 className="text-sm font-semibold">Review before creating draft</h3>
               <Card className="p-4 space-y-2">
-                <SummaryRow k="Template" v={tpl?.template_name} />
-                <SummaryRow k="Type" v={tpl?.category} />
+                <SummaryRow k="Template" v={isBlank ? 'Blank / Freeform' : tpl?.template_name} />
+                <SummaryRow k="Type" v={isBlank ? 'Custom' : tpl?.category} />
                 <SummaryRow k="Title" v={title} />
                 <SummaryRow k="Linked" v={linkKind === 'none' ? 'No CRM link' : `${linkKind} · ${linkOptions.find(o => o.id === linkedId)?.label || '—'}`} />
                 <SummaryRow k="Counterparty" v={`${counterpartyName}${counterpartyLegalName && counterpartyLegalName !== counterpartyName ? ` (${counterpartyLegalName})` : ''}`} />
