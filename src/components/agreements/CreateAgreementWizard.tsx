@@ -15,7 +15,7 @@ import { useClients } from '@/hooks/useClients';
 import { useClosures } from '@/hooks/useClosures';
 import {
   ChevronLeft, ChevronRight, Loader2, FileText, Link2,
-  Wand2, Edit3, Eye, CheckCircle2, Search,
+  Wand2, Edit3, Eye, CheckCircle2, Search, FilePlus2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
