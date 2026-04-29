@@ -44,6 +44,7 @@ export const CreateAgreementDialog: React.FC<Props> = ({ open, onOpenChange, tem
   const reset = () => {
     setStep('template');
     setSelectedTemplate(null);
+    setIsBlank(false);
     setTitle('');
     setCounterpartyName('');
     setCounterpartyLegalName('');
@@ -60,20 +61,31 @@ export const CreateAgreementDialog: React.FC<Props> = ({ open, onOpenChange, tem
 
   const handleSelectTemplate = (tpl: AgreementTemplate) => {
     setSelectedTemplate(tpl);
+    setIsBlank(false);
     setTitle(`${tpl.template_name} — ${new Date().toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}`);
     setStep('details');
   };
 
+  const handleSelectBlank = () => {
+    setSelectedTemplate(null);
+    setIsBlank(true);
+    setTitle(`Custom Agreement — ${new Date().toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}`);
+    setStep('details');
+  };
+
   const handleCreate = async () => {
-    if (!selectedTemplate) return;
-    const counterparty_type =
-      selectedTemplate.category === 'Vendor' ? 'vendor' :
-      selectedTemplate.category === 'Partnership' ? 'partner' :
-      selectedTemplate.category === 'Investor' ? 'investor' : 'client';
+    if (!isBlank && !selectedTemplate) return;
+    const counterparty_type = isBlank
+      ? 'client'
+      : (selectedTemplate!.category === 'Vendor' ? 'vendor' :
+         selectedTemplate!.category === 'Partnership' ? 'partner' :
+         selectedTemplate!.category === 'Investor' ? 'investor' : 'client');
 
     const result = await createAgreement.mutateAsync({
-      template_id: selectedTemplate.id,
-      title: title.trim() || selectedTemplate.template_name,
+      template_id: isBlank ? null : selectedTemplate!.id,
+      blank: isBlank,
+      agreement_type: isBlank ? 'custom' : undefined,
+      title: title.trim() || (isBlank ? 'Custom Agreement' : selectedTemplate!.template_name),
       counterparty_type,
       counterparty_name: counterpartyName.trim() || null,
       counterparty_legal_name: counterpartyLegalName.trim() || counterpartyName.trim() || null,
