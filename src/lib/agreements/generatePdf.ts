@@ -306,7 +306,10 @@ export function generateAgreementPdf(opts: {
   html, body { margin: 0; padding: 0; }
   body {
     font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-    color: #0f172a; line-height: 1.65; font-size: 10.5pt; background: #ffffff;
+    color: #0f172a; line-height: 1.7; font-size: 10.5pt; background: #ffffff;
+  }
+  .doc-body, .clause, .signature-block, .toc, .review-banner {
+    max-width: 170mm; margin-left: auto; margin-right: auto;
   }
   /* Running header/footer — sit INSIDE the @page margin box, fully aligned with content */
   .running-header {
