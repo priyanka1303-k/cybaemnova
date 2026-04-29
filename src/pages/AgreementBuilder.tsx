@@ -549,44 +549,13 @@ const AgreementBuilder: React.FC = () => {
 
 const SectionBody: React.FC<{
   section: any;
-  edited: string | undefined;
-  editable: boolean;
   variables: Record<string, any>;
-  onChange: (body: string) => void;
-  onSave: () => void;
-  saving: boolean;
-}> = ({ section, edited, editable, variables, onChange, onSave, saving }) => {
-  const value = edited !== undefined ? edited : section.section_body;
-  const isEdited = edited !== undefined;
-
-  if (editable) {
-    return (
-      <div className="space-y-2">
-        <Textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          rows={Math.max(4, value.split('\n').length + 1)}
-          className="font-mono text-xs leading-relaxed border-primary/30 focus-visible:ring-primary/40 bg-primary/[0.02]"
-        />
-        {isEdited && (
-          <div className="flex justify-end">
-            <Button size="sm" onClick={onSave} disabled={saving}>
-              {saving ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Save className="h-3 w-3 mr-1" />}
-              Save section
-            </Button>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className="agreement-prose"
-      dangerouslySetInnerHTML={{ __html: bodyToHtml(renderTemplate(value, variables)) }}
-    />
-  );
-};
+}> = ({ section, variables }) => (
+  <div
+    className="agreement-prose"
+    dangerouslySetInnerHTML={{ __html: bodyToHtml(renderTemplate(section.section_body || '', variables)) }}
+  />
+);
 
 const SignatureBlock: React.FC<{ label: string; name: string; address?: string }> = ({ label, name, address }) => (
   <div className="space-y-3">
