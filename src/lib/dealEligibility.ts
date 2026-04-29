@@ -18,7 +18,20 @@ export interface ClosureLike {
   assigned_to?: string | null;
   is_archived?: boolean | null;
   created_at?: string;
+  payment_type?: string | null;
+  total_value?: number | null;
 }
+
+/**
+ * Effective deal value used for targets/leaderboard/forecast.
+ * - Recurring deals (monthly/quarterly/yearly/custom) → full contract `total_value`
+ * - One-time / fallback → `amount`
+ */
+export const getEffectiveDealAmount = (c: ClosureLike): number => {
+  const recurring = c.payment_type && ['monthly', 'quarterly', 'yearly', 'custom'].includes(c.payment_type);
+  if (recurring && Number(c.total_value || 0) > 0) return Number(c.total_value);
+  return Number(c.amount || 0);
+};
 
 export interface MilestoneLike {
   closure_id: string;
