@@ -102,8 +102,8 @@ export const CreateAgreementDialog: React.FC<Props> = ({ open, onOpenChange, tem
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="max-w-3xl max-h-[90vh] p-0 flex flex-col gap-0 overflow-hidden">
+        <DialogHeader className="px-6 pt-6 pb-3 border-b shrink-0">
           <DialogTitle className="flex items-center gap-2">
             {step === 'details' && (
               <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setStep('template')}>
@@ -113,6 +113,8 @@ export const CreateAgreementDialog: React.FC<Props> = ({ open, onOpenChange, tem
             {step === 'template' ? 'Choose Template' : `New: ${isBlank ? 'Blank / Freeform Agreement' : selectedTemplate?.template_name}`}
           </DialogTitle>
         </DialogHeader>
+
+        <div className="flex-1 overflow-y-auto px-6 py-4 min-h-0">
 
         {step === 'template' ? (
           <div className="space-y-4">
@@ -207,9 +209,10 @@ export const CreateAgreementDialog: React.FC<Props> = ({ open, onOpenChange, tem
             </div>
           </div>
         )}
+        </div>
 
         {step === 'details' && (
-          <DialogFooter>
+          <DialogFooter className="px-6 py-3 border-t shrink-0 bg-background">
             <Button variant="outline" onClick={() => handleClose(false)}>Cancel</Button>
             <Button onClick={handleCreate} disabled={createAgreement.isPending || !counterpartyName.trim()}>
               {createAgreement.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
