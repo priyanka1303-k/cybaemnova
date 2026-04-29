@@ -10,8 +10,14 @@ export function renderTemplate(body: string, variables: Record<string, any>): st
 
 // Convert simple markdown-ish body to safe HTML for PDF rendering.
 // Supports: **bold**, headings via lines starting with #, lists with - or *, and tables in pipe format.
+// If the body already contains HTML produced by the rich-text editor (TipTap),
+// we pass it through directly so formatting is preserved verbatim.
 export function bodyToHtml(body: string): string {
   if (!body) return '';
+  // Detect rich HTML from the editor — pass through unchanged.
+  if (/<(p|h[1-6]|ul|ol|li|table|blockquote|strong|em|u|br|div|span)\b/i.test(body)) {
+    return body;
+  }
   const lines = body.split('\n');
   const out: string[] = [];
   let inList = false;
