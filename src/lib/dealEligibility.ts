@@ -54,7 +54,7 @@ export const getEligibleRevenue = (
   milestonesByClosure?: Map<string, MilestoneLike[]>
 ): number => {
   if (c.is_archived) return 0;
-  if (c.payment_status === 'paid') return Number(c.amount || 0);
+  if (c.payment_status === 'paid') return getEffectiveDealAmount(c);
   if (c.payment_status === 'partial') {
     const ms = milestonesByClosure?.get(c.id) || [];
     return ms.reduce((s, m) => s + Number(m.received_amount || 0), 0);
