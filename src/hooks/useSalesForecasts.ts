@@ -55,7 +55,7 @@ export const useSalesForecasts = (periodType: 'monthly' | 'quarterly' = 'monthly
         // Recurring deals = committed contract value (counts as won). One-time: paid = won.
         const wonDeals = deals.filter(d => d.payment_status === 'paid' || isRecurring(d));
         const lostDeals: typeof deals = [];
-        const openDeals = deals.filter(d => d.payment_status !== 'paid');
+        const openDeals = deals.filter(d => d.payment_status !== 'paid' && !isRecurring(d));
 
         const pipelineValue = openDeals.reduce((sum, d) => sum + effective(d), 0);
         const expectedRevenue = openDeals.reduce((sum, d) => {
