@@ -61,6 +61,10 @@ export const getEligibleRevenue = (
   milestonesByClosure?: Map<string, MilestoneLike[]>
 ): number => {
   if (c.is_archived) return 0;
+  // Recurring deals: full contract total_value counts regardless of payment_status
+  if (c.payment_type && ['monthly','quarterly','yearly','custom'].includes(c.payment_type) && Number(c.total_value || 0) > 0) {
+    return Number(c.total_value);
+  }
   if (c.payment_status === 'paid') return getEffectiveDealAmount(c);
   if (c.payment_status === 'partial') {
     const ms = milestonesByClosure?.get(c.id) || [];
