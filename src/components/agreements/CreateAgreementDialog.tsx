@@ -137,6 +137,23 @@ export const CreateAgreementDialog: React.FC<Props> = ({ open, onOpenChange, tem
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {/* Blank / Freeform option — always first */}
+              <Card
+                className="p-4 cursor-pointer border-dashed border-2 hover:border-primary hover:shadow-md transition bg-muted/30"
+                onClick={handleSelectBlank}
+              >
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <div className="flex items-center gap-2 font-semibold">
+                    <FilePlus2 className="h-4 w-4 text-primary" />
+                    Blank / Freeform
+                  </div>
+                  <Badge variant="outline" className="text-xs shrink-0">Custom</Badge>
+                </div>
+                <div className="text-xs text-muted-foreground line-clamp-2">
+                  Start from scratch — write your own legal & compliance agreement without a template.
+                </div>
+              </Card>
+
               {filteredTemplates.map(tpl => (
                 <Card
                   key={tpl.id}
