@@ -246,14 +246,34 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
                 ))}
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {filteredTemplates.map((t) => (
+                {/* Blank / Freeform — always visible at top */}
+                <Card
+                  className={cn(
+                    'p-4 cursor-pointer transition border-2 border-dashed bg-muted/30',
+                    isBlank ? 'border-primary shadow-md' : 'border-border hover:border-primary/40',
+                  )}
+                  onClick={() => { setIsBlank(true); setTpl(null); }}
+                >
+                  <div className="flex items-start justify-between gap-2 mb-1">
+                    <div className="flex items-center gap-2 font-semibold text-sm">
+                      <FilePlus2 className="h-4 w-4 text-primary" />
+                      Blank / Freeform
+                    </div>
+                    <Badge variant="outline" className="text-[10px] shrink-0">Custom</Badge>
+                  </div>
+                  <div className="text-xs text-muted-foreground line-clamp-2">
+                    Start from scratch — write your own legal & compliance agreement without a template.
+                  </div>
+                </Card>
+
+                {pagedTemplates.map((t) => (
                   <Card
                     key={t.id}
                     className={cn(
                       'p-4 cursor-pointer transition border-2',
-                      tpl?.id === t.id ? 'border-primary shadow-md' : 'border-transparent hover:border-primary/40',
+                      !isBlank && tpl?.id === t.id ? 'border-primary shadow-md' : 'border-transparent hover:border-primary/40',
                     )}
-                    onClick={() => setTpl(t)}
+                    onClick={() => { setTpl(t); setIsBlank(false); }}
                   >
                     <div className="flex items-start justify-between gap-2 mb-1">
                       <div className="font-semibold text-sm">{t.template_name}</div>
@@ -263,6 +283,47 @@ export const CreateAgreementWizard: React.FC<Props> = ({ open, onOpenChange, tem
                   </Card>
                 ))}
               </div>
+
+              {/* Pagination controls */}
+              {totalPages > 1 && (
+                <div className="flex items-center justify-between pt-2 border-t">
+                  <div className="text-xs text-muted-foreground">
+                    Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filteredTemplates.length)} of {filteredTemplates.length} templates
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      disabled={page === 1}
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                    </Button>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                      <Button
+                        key={p}
+                        type="button"
+                        variant={page === p ? 'default' : 'outline'}
+                        size="sm"
+                        className="h-8 w-8 p-0 text-xs"
+                        onClick={() => setPage(p)}
+                      >
+                        {p}
+                      </Button>
+                    ))}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      disabled={page === totalPages}
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
