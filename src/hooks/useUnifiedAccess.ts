@@ -110,20 +110,20 @@ export const useUnifiedAccess = () => {
 
       // CRUD+ action check on module
       if (action !== 'view' && !isAdmin) {
-        const hasAction = effectiveRoles.some(rk => {
-          const access = moduleAccess.find(m => m.role_key === rk && m.module_key === module);
-          if (!access) return false;
+        // Managers get full CRUD by default unless an explicit deny row exists
+        const explicitRow = moduleAccess.find(m => effectiveRoles.includes(m.role_key) && m.module_key === module);
+        const hasAction = explicitRow ? (() => {
           switch (action) {
-            case 'create': return access.can_create;
-            case 'edit': return access.can_edit;
-            case 'delete': return access.can_delete;
-            case 'approve': return access.can_approve;
-            case 'export': return access.can_export;
-            case 'bulk_update': return access.can_bulk_update;
-            case 'execute_ai': return access.can_execute_ai;
+            case 'create': return explicitRow.can_create;
+            case 'edit': return explicitRow.can_edit;
+            case 'delete': return explicitRow.can_delete;
+            case 'approve': return explicitRow.can_approve;
+            case 'export': return explicitRow.can_export;
+            case 'bulk_update': return explicitRow.can_bulk_update;
+            case 'execute_ai': return explicitRow.can_execute_ai;
             default: return false;
           }
-        });
+        })() : isManager; // fallback: managers allowed, others denied
         if (!hasAction) return { allowed: false, reason: 'no_role' };
       }
     }
