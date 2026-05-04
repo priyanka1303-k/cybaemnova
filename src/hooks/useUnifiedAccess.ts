@@ -5,16 +5,9 @@ import { useAccessControl } from '@/hooks/useAccessControl';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { useSubscriptionEnforcement } from '@/hooks/useSubscriptionEnforcement';
 import { useFeatureTrials } from '@/hooks/useFeatureTrials';
-import { isManagerRole, isFinanceRole } from '@/types/crm';
+import { isManagerRole, isFinanceRole, isAdminRole, FULL_ACCESS_ROLES, MANAGER_ROLES } from '@/types/crm';
 
 type Action = 'view' | 'create' | 'edit' | 'delete' | 'approve' | 'export' | 'bulk_update' | 'execute_ai';
-
-const FULL_ACCESS_ROLES = ['admin', 'tenant_admin', 'founder', 'super_admin'];
-const MANAGER_ROLES = [
-  ...FULL_ACCESS_ROLES,
-  'branch_manager', 'sales_manager', 'delivery_manager', 'hr_manager',
-  'purchase_manager', 'finance_manager', 'operations_manager', 'marketing_manager',
-];
 
 export interface AccessCheckResult {
   allowed: boolean;
