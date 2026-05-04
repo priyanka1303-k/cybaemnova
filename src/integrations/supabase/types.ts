@@ -7267,6 +7267,7 @@ export type Database = {
           id: string
           identifier: string
           otp_hash: string
+          salt: string | null
           verified: boolean | null
         }
         Insert: {
@@ -7275,6 +7276,7 @@ export type Database = {
           id?: string
           identifier: string
           otp_hash: string
+          salt?: string | null
           verified?: boolean | null
         }
         Update: {
@@ -7283,6 +7285,7 @@ export type Database = {
           id?: string
           identifier?: string
           otp_hash?: string
+          salt?: string | null
           verified?: boolean | null
         }
         Relationships: []
@@ -7370,6 +7373,53 @@ export type Database = {
             columns: ["service_id"]
             isOneToOne: false
             referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_sessions: {
+        Row: {
+          closure_id: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          identifier: string
+          ip_address: string | null
+          is_revoked: boolean
+          last_accessed_at: string
+          session_token: string
+          user_agent: string | null
+        }
+        Insert: {
+          closure_id?: string | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          identifier: string
+          ip_address?: string | null
+          is_revoked?: boolean
+          last_accessed_at?: string
+          session_token: string
+          user_agent?: string | null
+        }
+        Update: {
+          closure_id?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          identifier?: string
+          ip_address?: string | null
+          is_revoked?: boolean
+          last_accessed_at?: string
+          session_token?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_sessions_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: false
+            referencedRelation: "closures"
             referencedColumns: ["id"]
           },
         ]

@@ -18,7 +18,6 @@ const ClientLogin = () => {
   const [identifier, setIdentifier] = useState('');
   const [otp, setOtp] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [debugOtp, setDebugOtp] = useState<string | null>(null);
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +29,6 @@ const ClientLogin = () => {
 
     if (result.success) {
       setStep('otp');
-      setDebugOtp(result.debugOtp || null);
       toast({ title: 'OTP sent', description: 'Please check your mobile/email for the OTP' });
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
@@ -116,12 +114,6 @@ const ClientLogin = () => {
                 />
               </div>
               
-              {debugOtp && (
-                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-center">
-                  <p className="text-xs text-amber-600 mb-1">Test OTP (remove in production)</p>
-                  <p className="text-lg font-mono font-bold text-amber-800">{debugOtp}</p>
-                </div>
-              )}
 
               <Button type="submit" className="w-full h-12 text-lg" disabled={isLoading || otp.length !== 6}>
                 {isLoading ? (
@@ -138,7 +130,6 @@ const ClientLogin = () => {
                 onClick={() => {
                   setStep('identifier');
                   setOtp('');
-                  setDebugOtp(null);
                 }}
               >
                 Change mobile/email

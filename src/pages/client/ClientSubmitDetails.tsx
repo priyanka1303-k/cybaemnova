@@ -19,7 +19,7 @@ const TEMPLATES = [
 
 const ClientSubmitDetails = () => {
   const navigate = useNavigate();
-  const { clientData, identifier, isLoading: contextLoading, refreshData } = useClient();
+  const { clientData, identifier, sessionToken, isLoading: contextLoading, refreshData } = useClient();
   const { toast } = useToast();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -92,6 +92,7 @@ const ClientSubmitDetails = () => {
       const { data, error } = await supabase.functions.invoke('client-portal', {
         body: {
           identifier,
+          sessionToken,
           action: 'submit_details',
           data: {
             closure_id: clientData.id,
