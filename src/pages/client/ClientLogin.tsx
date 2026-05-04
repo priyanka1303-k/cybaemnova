@@ -18,7 +18,6 @@ const ClientLogin = () => {
   const [identifier, setIdentifier] = useState('');
   const [otp, setOtp] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [debugOtp, setDebugOtp] = useState<string | null>(null);
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +29,6 @@ const ClientLogin = () => {
 
     if (result.success) {
       setStep('otp');
-      setDebugOtp(result.debugOtp || null);
       toast({ title: 'OTP sent', description: 'Please check your mobile/email for the OTP' });
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
