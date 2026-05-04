@@ -232,6 +232,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   operations_manager: 'Operations Manager',
   operations_executive: 'Operations Executive',
   marketing_manager: 'Marketing Manager',
+  legal: 'Legal',
 };
 
 /** Roles visible to tenants — excludes platform-level super_admin */
