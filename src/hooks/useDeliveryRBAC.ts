@@ -1,17 +1,15 @@
 import { useAuth } from '@/contexts/AuthContext';
+import { isManagerRole, isAdminRole } from '@/types/crm';
 
 /** Roles that have engineer-level access (restricted view) */
 const ENGINEER_ROLES = ['delivery', 'technical_engineer', 'support_itsm'];
-
-/** Roles that have manager/admin-level access (full view) */
-const MANAGER_ROLES = ['admin', 'tenant_admin', 'founder', 'delivery_manager', 'operations_manager', 'branch_manager', 'project_manager'];
 
 export const useDeliveryRBAC = () => {
   const { user, role } = useAuth();
 
   const isEngineer = ENGINEER_ROLES.includes(role || '');
-  const isManager = MANAGER_ROLES.includes(role || '');
-  const isAdmin = ['admin', 'tenant_admin', 'founder'].includes(role || '');
+  const isManager = isManagerRole(role);
+  const isAdmin = isAdminRole(role);
 
   /** Whether financial fields (cost, pricing, revenue) should be hidden */
   const hideFinancials = isEngineer;

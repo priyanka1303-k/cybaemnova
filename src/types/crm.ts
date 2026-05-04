@@ -1,16 +1,42 @@
-export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'delivery_manager' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner' | 'tenant_admin' | 'lead_generator' | 'project_manager' | 'technical_engineer' | 'finance' | 'digital_marketing' | 'support_itsm' | 'hr_executive' | 'purchase_manager' | 'purchase_executive' | 'finance_manager' | 'accounts_executive' | 'operations_manager' | 'operations_executive' | 'marketing_manager';
+export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'delivery_manager' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner' | 'tenant_admin' | 'lead_generator' | 'project_manager' | 'technical_engineer' | 'finance' | 'digital_marketing' | 'support_itsm' | 'hr_executive' | 'purchase_manager' | 'purchase_executive' | 'finance_manager' | 'accounts_executive' | 'operations_manager' | 'operations_executive' | 'marketing_manager' | 'legal';
+
+/** Roles with full administrative access (tenant-wide super-user equivalents) */
+export const FULL_ACCESS_ROLES: readonly string[] = ['admin', 'tenant_admin', 'founder', 'super_admin'];
+
+/** Roles with manager-level access (tenant-scoped global view) */
+export const MANAGER_ROLES: readonly string[] = [
+  ...FULL_ACCESS_ROLES,
+  'branch_manager',
+  'sales_manager',
+  'delivery_manager',
+  'project_manager',
+  'marketing_manager',
+  'purchase_manager',
+  'finance_manager',
+  'operations_manager',
+];
+
+/** Roles that can view financial data (amounts, payments, revenue) */
+export const FINANCE_ROLES: readonly string[] = [
+  'admin', 'tenant_admin', 'founder', 'super_admin',
+  'accounts', 'finance', 'finance_manager', 'accounts_executive',
+];
 
 /** Helper: Check if a role belongs to the HR department */
 export const isHRRole = (role: AppRole | string | null): boolean =>
-  role === 'hr_executive' || role === 'admin' || role === 'tenant_admin' || role === 'founder';
+  !!role && (role === 'hr_executive' || role === 'hr_manager' || FULL_ACCESS_ROLES.includes(role));
+
+/** Helper: Check if a role has full admin access */
+export const isAdminRole = (role: AppRole | string | null): boolean =>
+  !!role && FULL_ACCESS_ROLES.includes(role);
 
 /** Helper: Check if a role has manager-level access */
 export const isManagerRole = (role: AppRole | string | null): boolean =>
-  role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'tenant_admin' || role === 'delivery_manager' || role === 'project_manager' || role === 'marketing_manager';
+  !!role && MANAGER_ROLES.includes(role);
 
 /** Helper: Check if a role can view financial data (amounts, payments, revenue) */
 export const isFinanceRole = (role: AppRole | string | null): boolean =>
-  role === 'admin' || role === 'tenant_admin' || role === 'founder' || role === 'accounts' || role === 'finance';
+  !!role && FINANCE_ROLES.includes(role);
 
 /** Helper: Check if a role belongs to the delivery/engineering department */
 export const isDeliveryDeptRole = (role: AppRole | string | null): boolean =>
@@ -22,7 +48,7 @@ export const isSupportRole = (role: AppRole | string | null): boolean =>
 
 /** Helper: Check if a role belongs to the Purchase department */
 export const isPurchaseRole = (role: AppRole | string | null): boolean =>
-  role === 'purchase_manager' || role === 'purchase_executive' || role === 'admin' || role === 'tenant_admin' || role === 'founder';
+  role === 'purchase_manager' || role === 'purchase_executive' || (!!role && FULL_ACCESS_ROLES.includes(role));
 
 export type LeadSource = 'google_ads' | 'meta' | 'telecalling' | 'whatsapp' | 'referral' | 'calling';
 
@@ -206,6 +232,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   operations_manager: 'Operations Manager',
   operations_executive: 'Operations Executive',
   marketing_manager: 'Marketing Manager',
+  legal: 'Legal',
 };
 
 /** Roles visible to tenants — excludes platform-level super_admin */
@@ -235,6 +262,7 @@ export const TENANT_ROLE_LABELS: Partial<Record<AppRole, string>> = {
   operations_manager: 'Operations Manager',
   operations_executive: 'Operations Executive',
   marketing_manager: 'Marketing Manager',
+  legal: 'Legal',
 };
 
 // Per-deal incentive removed — incentives are now target-based via the enterprise engine

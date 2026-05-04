@@ -71,13 +71,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const allRoles = Array.from(combinedRoles);
     setRoles(allRoles);
 
-    // Set primary role - prioritize super_admin
-    if (allRoles.includes('super_admin' as AppRole)) {
+    // Set primary role - prioritize super_admin, then admin/tenant_admin/founder, else first
+    if (allRoles.length === 0) {
+      setRole(null);
+    } else if (allRoles.includes('super_admin' as AppRole)) {
       setRole('super_admin' as AppRole);
-    } else if (allRoles.length > 0) {
-      // Use the first primary role as the display role
-      const primaryRole = primaryResult.data?.[0]?.role as AppRole;
-      setRole(primaryRole || allRoles[0]);
+    } else {
+      const adminLike = allRoles.find(r => ['admin', 'tenant_admin', 'founder'].includes(r as string));
+      const primaryFromDb = primaryResult.data?.[0]?.role as AppRole | undefined;
+      setRole(adminLike || primaryFromDb || allRoles[0]);
     }
 
     // Handle profile data

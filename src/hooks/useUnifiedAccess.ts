@@ -5,16 +5,9 @@ import { useAccessControl } from '@/hooks/useAccessControl';
 import { useFeatureAccess } from '@/hooks/useFeatureAccess';
 import { useSubscriptionEnforcement } from '@/hooks/useSubscriptionEnforcement';
 import { useFeatureTrials } from '@/hooks/useFeatureTrials';
-import { isManagerRole, isFinanceRole } from '@/types/crm';
+import { isManagerRole, isFinanceRole, isAdminRole, FULL_ACCESS_ROLES, MANAGER_ROLES } from '@/types/crm';
 
 type Action = 'view' | 'create' | 'edit' | 'delete' | 'approve' | 'export' | 'bulk_update' | 'execute_ai';
-
-const FULL_ACCESS_ROLES = ['admin', 'tenant_admin', 'founder', 'super_admin'];
-const MANAGER_ROLES = [
-  ...FULL_ACCESS_ROLES,
-  'branch_manager', 'sales_manager', 'delivery_manager', 'hr_manager',
-  'purchase_manager', 'finance_manager', 'operations_manager', 'marketing_manager',
-];
 
 export interface AccessCheckResult {
   allowed: boolean;
@@ -117,20 +110,20 @@ export const useUnifiedAccess = () => {
 
       // CRUD+ action check on module
       if (action !== 'view' && !isAdmin) {
-        const hasAction = effectiveRoles.some(rk => {
-          const access = moduleAccess.find(m => m.role_key === rk && m.module_key === module);
-          if (!access) return false;
+        // Managers get full CRUD by default unless an explicit deny row exists
+        const explicitRow = moduleAccess.find(m => effectiveRoles.includes(m.role_key) && m.module_key === module);
+        const hasAction = explicitRow ? (() => {
           switch (action) {
-            case 'create': return access.can_create;
-            case 'edit': return access.can_edit;
-            case 'delete': return access.can_delete;
-            case 'approve': return access.can_approve;
-            case 'export': return access.can_export;
-            case 'bulk_update': return access.can_bulk_update;
-            case 'execute_ai': return access.can_execute_ai;
+            case 'create': return explicitRow.can_create;
+            case 'edit': return explicitRow.can_edit;
+            case 'delete': return explicitRow.can_delete;
+            case 'approve': return explicitRow.can_approve;
+            case 'export': return explicitRow.can_export;
+            case 'bulk_update': return explicitRow.can_bulk_update;
+            case 'execute_ai': return explicitRow.can_execute_ai;
             default: return false;
           }
-        });
+        })() : isManager; // fallback: managers allowed, others denied
         if (!hasAction) return { allowed: false, reason: 'no_role' };
       }
     }
