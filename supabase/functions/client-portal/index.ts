@@ -5,6 +5,24 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+async function validateSession(supabase: any, sessionToken: string, identifier: string) {
+  if (!sessionToken || !identifier) return null;
+  const { data: session } = await supabase
+    .from('client_sessions')
+    .select('*')
+    .eq('session_token', sessionToken)
+    .eq('identifier', identifier)
+    .eq('is_revoked', false)
+    .gt('expires_at', new Date().toISOString())
+    .maybeSingle();
+  if (!session) return null;
+  await supabase
+    .from('client_sessions')
+    .update({ last_accessed_at: new Date().toISOString() })
+    .eq('id', session.id);
+  return session;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -15,35 +33,50 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const { identifier, action, data } = await req.json();
+    const { identifier, action, sessionToken, data } = await req.json();
 
-    if (action === 'get') {
-      // Get closure with all related data
-      const { data: closure, error } = await supabase
-        .from('closures')
-        .select('*, delivery_sla(*), client_details(*)')
-        .or(`client_email.eq.${identifier},mobile.eq.${identifier}`)
-        .maybeSingle();
-
-      if (error) throw error;
-
-      if (!closure) {
-        return new Response(
-          JSON.stringify({ error: 'Closure not found' }),
-          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
+    const session = await validateSession(supabase, sessionToken, identifier);
+    if (!session) {
       return new Response(
-        JSON.stringify({ closure }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify({ error: 'Invalid or expired session', code: 'SESSION_INVALID' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    if (action === 'submit_details') {
-      const { closure_id, ...detailsData } = data;
+    if (action === 'get') {
+      const { data: closure, error } = await supabase
+        .from('closures')
+        .select('*, delivery_sla(*), client_details(*)')
+        .eq('id', session.closure_id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!closure) {
+        return new Response(JSON.stringify({ error: 'Closure not found' }), {
+          status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
 
-      // Check if details already exist
+      // If logo_url is a storage path, sign it
+      if (closure.client_details?.logo_url && !closure.client_details.logo_url.startsWith('http')) {
+        const { data: signed } = await supabase.storage
+          .from('client-logos')
+          .createSignedUrl(closure.client_details.logo_url, 3600);
+        if (signed) closure.client_details.logo_url = signed.signedUrl;
+      }
+
+      return new Response(JSON.stringify({ closure }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (action === 'submit_details') {
+      const { closure_id, ...detailsData } = data ?? {};
+      if (closure_id !== session.closure_id) {
+        return new Response(JSON.stringify({ error: 'Forbidden' }), {
+          status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
       const { data: existing } = await supabase
         .from('client_details')
         .select('id')
@@ -51,51 +84,46 @@ Deno.serve(async (req) => {
         .maybeSingle();
 
       if (existing) {
-        // Update existing
         const { error } = await supabase
           .from('client_details')
-          .update({ 
-            ...detailsData, 
-            submitted_at: new Date().toISOString() 
-          })
+          .update({ ...detailsData, submitted_at: new Date().toISOString() })
           .eq('closure_id', closure_id);
-
         if (error) throw error;
       } else {
-        // Insert new
         const { error } = await supabase
           .from('client_details')
-          .insert({ 
-            closure_id, 
-            ...detailsData, 
-            submitted_at: new Date().toISOString() 
-          });
-
+          .insert({ closure_id, ...detailsData, submitted_at: new Date().toISOString() });
         if (error) throw error;
       }
 
-      // Update delivery_sla to mark details received
       await supabase
         .from('delivery_sla')
         .update({ details_received: true })
         .eq('closure_id', closure_id);
 
-      return new Response(
-        JSON.stringify({ success: true }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return new Response(JSON.stringify({ success: true }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
-    return new Response(
-      JSON.stringify({ error: 'Invalid action' }),
-      { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    if (action === 'logout') {
+      await supabase
+        .from('client_sessions')
+        .update({ is_revoked: true })
+        .eq('session_token', sessionToken);
+      return new Response(JSON.stringify({ success: true }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    return new Response(JSON.stringify({ error: 'Invalid action' }), {
+      status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   } catch (error: unknown) {
     console.error('Error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
-    return new Response(
-      JSON.stringify({ error: message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return new Response(JSON.stringify({ error: message }), {
+      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 });
