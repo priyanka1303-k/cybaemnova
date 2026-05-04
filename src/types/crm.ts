@@ -11,7 +11,6 @@ export const MANAGER_ROLES: readonly string[] = [
   'delivery_manager',
   'project_manager',
   'marketing_manager',
-  'hr_manager',
   'purchase_manager',
   'finance_manager',
   'operations_manager',
