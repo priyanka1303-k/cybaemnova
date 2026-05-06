@@ -785,7 +785,7 @@ const Sidebar: React.FC = () => {
     )}>
       {/* Collapse toggle */}
       <button
-        onClick={() => setCollapsed(!collapsed)}
+        onClick={() => { const next = !collapsed; setCollapsed(next); try { localStorage.setItem('sidebar.collapsed', next ? '1' : '0'); } catch {} }}
         className="absolute -right-3 top-7 z-50 w-6 h-6 rounded-full bg-card border border-border shadow-sm flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-card transition-all"
       >
         <ChevronRight className={cn('w-3 h-3 transition-transform', collapsed ? '' : 'rotate-180')} />
