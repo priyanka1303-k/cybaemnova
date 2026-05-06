@@ -48,6 +48,15 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
   const queryClient = useQueryClient();
   const isMobile = useIsMobile();
   const location = useLocation();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try { return localStorage.getItem('sidebar.collapsed') === '1'; } catch { return false; }
+  });
+
+  React.useEffect(() => {
+    const handler = (e: Event) => setSidebarCollapsed((e as CustomEvent).detail);
+    window.addEventListener('sidebar:collapsed', handler);
+    return () => window.removeEventListener('sidebar:collapsed', handler);
+  }, []);
 
   const handleRefresh = async () => {
     if (refreshing) return;
@@ -130,7 +139,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
   return (
     <div className="min-h-screen bg-background">
       <Sidebar />
-      <main className={`flex flex-col min-h-screen transition-all duration-300 ${isMobile ? 'ml-0' : 'ml-[260px]'}`}>
+      <main className={cn('flex flex-col min-h-screen transition-all duration-300', isMobile ? 'ml-0' : (sidebarCollapsed ? 'ml-16' : 'ml-[260px]'))}>
         <SubscriptionStatusBanner />
         <SocialReconnectBanner />
         
