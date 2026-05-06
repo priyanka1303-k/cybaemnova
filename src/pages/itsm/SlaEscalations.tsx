@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Shield, Plus, Trash2, Pencil, Zap, AlertTriangle, PlayCircle } from 'lucide-react';
+import { Shield, Plus, Trash2, Pencil, Zap, AlertTriangle, PlayCircle, Users } from 'lucide-react';
+import AssignmentPoolTab from '@/components/itsm/AssignmentPoolTab';
 import ItsmPageShell from '@/components/itsm/ItsmPageShell';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -203,6 +204,7 @@ const SlaEscalationsPage: React.FC = () => {
         <TabsList>
           <TabsTrigger value="policies"><Shield className="h-4 w-4 mr-1" />SLA Policies ({policies.length})</TabsTrigger>
           <TabsTrigger value="rules"><Zap className="h-4 w-4 mr-1" />Escalation Rules ({rules.length})</TabsTrigger>
+          <TabsTrigger value="pool"><Users className="h-4 w-4 mr-1" />Assignment Pool</TabsTrigger>
         </TabsList>
 
         <TabsContent value="policies" className="mt-4">
@@ -323,6 +325,10 @@ const SlaEscalationsPage: React.FC = () => {
               </TableBody>
             </Table>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="pool" className="mt-4">
+          <AssignmentPoolTab />
         </TabsContent>
       </Tabs>
 
