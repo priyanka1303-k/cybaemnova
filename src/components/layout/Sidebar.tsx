@@ -540,9 +540,9 @@ const Sidebar: React.FC = () => {
 
                 <div className="space-y-0.5">
                   {visibleGroups.map(group => {
-                    const visibleItems = group.items.filter(isItemVisible);
+                    const visibleItems = group.items.filter(i => isItemVisible(i) && matchesSearch(i));
                     if (visibleItems.length === 0) return null;
-                    const isOpen = openGroups.has(group.label);
+                    const isOpen = !!search.trim() || openGroups.has(group.label);
                     const hasActiveChild = visibleItems.some(i => isActive(i.path));
 
                     if (collapsed) {
