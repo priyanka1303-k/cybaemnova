@@ -142,6 +142,18 @@ const AgreementBuilder = lazy(() => import("./pages/AgreementBuilder"));
 const PublicAgreementView = lazy(() => import("./pages/PublicAgreementView"));
 const NotesPage = lazy(() => import("./pages/NotesPage"));
 
+// Customer Support Portal (multi-tenant)
+import { PortalProvider } from "@/contexts/SupportPortalContext";
+const SupportPortalLayout = lazy(() => import("./components/support-portal/SupportPortalLayout"));
+const SupportPortalLogin = lazy(() => import("./pages/support-portal/SupportPortalLogin"));
+const SupportPortalDashboard = lazy(() => import("./pages/support-portal/SupportPortalDashboard"));
+const SupportPortalTickets = lazy(() => import("./pages/support-portal/SupportPortalTickets"));
+const SupportPortalTicketDetail = lazy(() => import("./pages/support-portal/SupportPortalTicketDetail"));
+const SupportPortalNewTicket = lazy(() => import("./pages/support-portal/SupportPortalNewTicket"));
+const SupportPortalAssets = lazy(() => import("./pages/support-portal/SupportPortalAssets"));
+const SupportPortalAmc = lazy(() => import("./pages/support-portal/SupportPortalAmc"));
+const SupportPortalKnowledge = lazy(() => import("./pages/support-portal/SupportPortalKnowledge"));
+
 // ITSM stub pages (Stage 1 of ITSM redesign)
 const ItsmStubs = {
   SupportDeskDashboard: lazy(() => import("./pages/itsm/SupportDeskDashboard")),
@@ -232,7 +244,20 @@ const App = () => (
                     <Route path="/apply/:tenantId" element={<InternshipApply />} />
                     {/* Backward-compat */}
                     <Route path="/apply/internship" element={<InternshipApply />} />
-                    <Route path="/apply/internship/:tenantId" element={<InternshipApply />} />
+                   <Route path="/apply/internship/:tenantId" element={<InternshipApply />} />
+
+                    {/* Customer Support Portal — multi-tenant, slug-based, public */}
+                    <Route path="/support/:slug" element={<PortalProvider><Navigate to="dashboard" replace /></PortalProvider>} />
+                    <Route path="/support/:slug/login" element={<PortalProvider><SupportPortalLogin /></PortalProvider>} />
+                    <Route path="/support/:slug" element={<PortalProvider><SupportPortalLayout /></PortalProvider>}>
+                      <Route path="dashboard" element={<SupportPortalDashboard />} />
+                      <Route path="tickets" element={<SupportPortalTickets />} />
+                      <Route path="tickets/new" element={<SupportPortalNewTicket />} />
+                      <Route path="tickets/:id" element={<SupportPortalTicketDetail />} />
+                      <Route path="assets" element={<SupportPortalAssets />} />
+                      <Route path="amc" element={<SupportPortalAmc />} />
+                      <Route path="knowledge" element={<SupportPortalKnowledge />} />
+                    </Route>
 
                     {/* App routes — protected by role/module access */}
                     <Route path="/dashboard" element={<ProtectedRoute path="/dashboard"><Dashboard /></ProtectedRoute>} />
