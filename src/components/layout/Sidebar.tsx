@@ -287,6 +287,7 @@ const Sidebar: React.FC = () => {
   const isMobile = useIsMobile();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [search, setSearch] = useState('');
 
   // Translation map for nav labels
   const tLabel = (label: string): string => {
