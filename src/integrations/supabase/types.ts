@@ -34765,6 +34765,9 @@ export type Database = {
         | "operations_executive"
         | "marketing_manager"
         | "legal"
+        | "it_manager"
+        | "support_engineer"
+        | "field_engineer"
       approval_status: "pending" | "approved" | "rejected"
       asset_category:
         | "desktop"
@@ -35370,6 +35373,9 @@ export const Constants = {
         "operations_executive",
         "marketing_manager",
         "legal",
+        "it_manager",
+        "support_engineer",
+        "field_engineer",
       ],
       approval_status: ["pending", "approved", "rejected"],
       asset_category: [

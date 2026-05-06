@@ -142,6 +142,29 @@ const AgreementBuilder = lazy(() => import("./pages/AgreementBuilder"));
 const PublicAgreementView = lazy(() => import("./pages/PublicAgreementView"));
 const NotesPage = lazy(() => import("./pages/NotesPage"));
 
+// ITSM stub pages (Stage 1 of ITSM redesign)
+const ItsmStubs = {
+  SupportDeskDashboard: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.SupportDeskDashboard }))),
+  TicketsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.TicketsPage }))),
+  SlaEscalationsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.SlaEscalationsPage }))),
+  KnowledgeBasePage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.KnowledgeBasePage }))),
+  AnnouncementsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AnnouncementsPage }))),
+  AssetAllocationPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AssetAllocationPage }))),
+  InventoryPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.InventoryPage }))),
+  ProcurementRequestsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ProcurementRequestsPage }))),
+  AlertsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AlertsPage }))),
+  IncidentLogsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.IncidentLogsPage }))),
+  ServerHealthPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ServerHealthPage }))),
+  ServiceCatalogPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ServiceCatalogPage }))),
+  ChangeRequestsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ChangeRequestsPage }))),
+  ProblemManagementPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ProblemManagementPage }))),
+  MaintenanceSchedulePage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.MaintenanceSchedulePage }))),
+  TicketReportsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.TicketReportsPage }))),
+  SlaPerformancePage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.SlaPerformancePage }))),
+  EngineerProductivityPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.EngineerProductivityPage }))),
+  AssetReportsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AssetReportsPage }))),
+};
+
 // Eagerly loaded global components
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import ChatPanel from "./components/chat/ChatPanel";
@@ -349,6 +372,28 @@ const App = () => (
                     <Route path="/amc" element={<ProtectedRoute path="/amc"><AMCManagement /></ProtectedRoute>} />
                     <Route path="/it-operations" element={<ProtectedRoute path="/it-operations"><ITOperations /></ProtectedRoute>} />
                     <Route path="/visit-management" element={<ProtectedRoute path="/visit-management"><VisitManagement /></ProtectedRoute>} />
+
+                    {/* ITSM module — Stage 1 stubs */}
+                    <Route path="/itsm/support/dashboard" element={<ProtectedRoute path="/itsm/support/dashboard"><ItsmStubs.SupportDeskDashboard /></ProtectedRoute>} />
+                    <Route path="/itsm/support/tickets" element={<ProtectedRoute path="/itsm/support/tickets"><ItsmStubs.TicketsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/support/sla" element={<ProtectedRoute path="/itsm/support/sla"><ItsmStubs.SlaEscalationsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/support/knowledge-base" element={<ProtectedRoute path="/itsm/support/knowledge-base"><ItsmStubs.KnowledgeBasePage /></ProtectedRoute>} />
+                    <Route path="/itsm/support/announcements" element={<ProtectedRoute path="/itsm/support/announcements"><ItsmStubs.AnnouncementsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/assets/allocation" element={<ProtectedRoute path="/itsm/assets/allocation"><ItsmStubs.AssetAllocationPage /></ProtectedRoute>} />
+                    <Route path="/itsm/assets/inventory" element={<ProtectedRoute path="/itsm/assets/inventory"><ItsmStubs.InventoryPage /></ProtectedRoute>} />
+                    <Route path="/itsm/assets/procurement" element={<ProtectedRoute path="/itsm/assets/procurement"><ItsmStubs.ProcurementRequestsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/monitoring/alerts" element={<ProtectedRoute path="/itsm/monitoring/alerts"><ItsmStubs.AlertsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/monitoring/incidents" element={<ProtectedRoute path="/itsm/monitoring/incidents"><ItsmStubs.IncidentLogsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/monitoring/server-health" element={<ProtectedRoute path="/itsm/monitoring/server-health"><ItsmStubs.ServerHealthPage /></ProtectedRoute>} />
+                    <Route path="/itsm/service/catalog" element={<ProtectedRoute path="/itsm/service/catalog"><ItsmStubs.ServiceCatalogPage /></ProtectedRoute>} />
+                    <Route path="/itsm/service/changes" element={<ProtectedRoute path="/itsm/service/changes"><ItsmStubs.ChangeRequestsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/service/problems" element={<ProtectedRoute path="/itsm/service/problems"><ItsmStubs.ProblemManagementPage /></ProtectedRoute>} />
+                    <Route path="/itsm/service/maintenance" element={<ProtectedRoute path="/itsm/service/maintenance"><ItsmStubs.MaintenanceSchedulePage /></ProtectedRoute>} />
+                    <Route path="/itsm/analytics/tickets" element={<ProtectedRoute path="/itsm/analytics/tickets"><ItsmStubs.TicketReportsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/analytics/sla" element={<ProtectedRoute path="/itsm/analytics/sla"><ItsmStubs.SlaPerformancePage /></ProtectedRoute>} />
+                    <Route path="/itsm/analytics/engineers" element={<ProtectedRoute path="/itsm/analytics/engineers"><ItsmStubs.EngineerProductivityPage /></ProtectedRoute>} />
+                    <Route path="/itsm/analytics/assets" element={<ProtectedRoute path="/itsm/analytics/assets"><ItsmStubs.AssetReportsPage /></ProtectedRoute>} />
+
                     <Route path="/delivery-management" element={<ProtectedRoute path="/delivery-management"><DeliveryManagement /></ProtectedRoute>} />
 
                     {/* Founder routes */}
