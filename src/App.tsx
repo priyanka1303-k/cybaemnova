@@ -142,6 +142,29 @@ const AgreementBuilder = lazy(() => import("./pages/AgreementBuilder"));
 const PublicAgreementView = lazy(() => import("./pages/PublicAgreementView"));
 const NotesPage = lazy(() => import("./pages/NotesPage"));
 
+// ITSM stub pages (Stage 1 of ITSM redesign)
+const ItsmStubs = {
+  SupportDeskDashboard: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.SupportDeskDashboard }))),
+  TicketsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.TicketsPage }))),
+  SlaEscalationsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.SlaEscalationsPage }))),
+  KnowledgeBasePage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.KnowledgeBasePage }))),
+  AnnouncementsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AnnouncementsPage }))),
+  AssetAllocationPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AssetAllocationPage }))),
+  InventoryPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.InventoryPage }))),
+  ProcurementRequestsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ProcurementRequestsPage }))),
+  AlertsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AlertsPage }))),
+  IncidentLogsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.IncidentLogsPage }))),
+  ServerHealthPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ServerHealthPage }))),
+  ServiceCatalogPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ServiceCatalogPage }))),
+  ChangeRequestsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ChangeRequestsPage }))),
+  ProblemManagementPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ProblemManagementPage }))),
+  MaintenanceSchedulePage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.MaintenanceSchedulePage }))),
+  TicketReportsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.TicketReportsPage }))),
+  SlaPerformancePage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.SlaPerformancePage }))),
+  EngineerProductivityPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.EngineerProductivityPage }))),
+  AssetReportsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AssetReportsPage }))),
+};
+
 // Eagerly loaded global components
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import ChatPanel from "./components/chat/ChatPanel";
