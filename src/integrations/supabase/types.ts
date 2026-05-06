@@ -28864,69 +28864,111 @@ export type Database = {
       }
       support_tickets: {
         Row: {
+          amc_contract_id: string | null
+          asset_id: string | null
           assigned_to: string | null
+          category_id: string | null
           client_id: string | null
           closure_id: string | null
+          contact_person_email: string | null
+          contact_person_name: string | null
+          contact_person_phone: string | null
           created_at: string | null
           description: string | null
+          due_date: string | null
+          escalation_level: number
+          first_response_at: string | null
           id: string
+          is_archived: boolean
           priority: Database["public"]["Enums"]["ticket_priority"] | null
           raised_by: string
           raised_by_type: string | null
           resolution_notes: string | null
           resolved_at: string | null
           resolved_by: string | null
+          response_breached: boolean
+          response_sla_hours: number | null
           service_id: string | null
           sla_breached: boolean | null
           sla_deadline: string | null
           sla_hours: number | null
+          source: string
           status: Database["public"]["Enums"]["ticket_status"] | null
+          subcategory: string | null
           subject: string
           tenant_id: string | null
           ticket_number: string
           updated_at: string | null
         }
         Insert: {
+          amc_contract_id?: string | null
+          asset_id?: string | null
           assigned_to?: string | null
+          category_id?: string | null
           client_id?: string | null
           closure_id?: string | null
+          contact_person_email?: string | null
+          contact_person_name?: string | null
+          contact_person_phone?: string | null
           created_at?: string | null
           description?: string | null
+          due_date?: string | null
+          escalation_level?: number
+          first_response_at?: string | null
           id?: string
+          is_archived?: boolean
           priority?: Database["public"]["Enums"]["ticket_priority"] | null
           raised_by: string
           raised_by_type?: string | null
           resolution_notes?: string | null
           resolved_at?: string | null
           resolved_by?: string | null
+          response_breached?: boolean
+          response_sla_hours?: number | null
           service_id?: string | null
           sla_breached?: boolean | null
           sla_deadline?: string | null
           sla_hours?: number | null
+          source?: string
           status?: Database["public"]["Enums"]["ticket_status"] | null
+          subcategory?: string | null
           subject: string
           tenant_id?: string | null
           ticket_number: string
           updated_at?: string | null
         }
         Update: {
+          amc_contract_id?: string | null
+          asset_id?: string | null
           assigned_to?: string | null
+          category_id?: string | null
           client_id?: string | null
           closure_id?: string | null
+          contact_person_email?: string | null
+          contact_person_name?: string | null
+          contact_person_phone?: string | null
           created_at?: string | null
           description?: string | null
+          due_date?: string | null
+          escalation_level?: number
+          first_response_at?: string | null
           id?: string
+          is_archived?: boolean
           priority?: Database["public"]["Enums"]["ticket_priority"] | null
           raised_by?: string
           raised_by_type?: string | null
           resolution_notes?: string | null
           resolved_at?: string | null
           resolved_by?: string | null
+          response_breached?: boolean
+          response_sla_hours?: number | null
           service_id?: string | null
           sla_breached?: boolean | null
           sla_deadline?: string | null
           sla_hours?: number | null
+          source?: string
           status?: Database["public"]["Enums"]["ticket_status"] | null
+          subcategory?: string | null
           subject?: string
           tenant_id?: string | null
           ticket_number?: string
@@ -31007,6 +31049,135 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      ticket_assets: {
+        Row: {
+          asset_id: string
+          created_at: string
+          id: string
+          notes: string | null
+          tenant_id: string
+          ticket_id: string
+        }
+        Insert: {
+          asset_id: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          tenant_id?: string
+          ticket_id: string
+        }
+        Update: {
+          asset_id?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          tenant_id?: string
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_assets_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ticket_attachments: {
+        Row: {
+          created_at: string
+          file_name: string
+          file_path: string
+          file_size: number | null
+          id: string
+          mime_type: string | null
+          tenant_id: string
+          ticket_id: string
+          uploaded_by: string
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          file_path: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          tenant_id?: string
+          ticket_id: string
+          uploaded_by: string
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          file_path?: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          tenant_id?: string
+          ticket_id?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_attachments_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ticket_categories: {
+        Row: {
+          created_at: string
+          default_priority: Database["public"]["Enums"]["ticket_priority"]
+          default_response_hours: number
+          default_sla_hours: number
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          parent_id: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          default_priority?: Database["public"]["Enums"]["ticket_priority"]
+          default_response_hours?: number
+          default_sla_hours?: number
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          parent_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          default_priority?: Database["public"]["Enums"]["ticket_priority"]
+          default_response_hours?: number
+          default_sla_hours?: number
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          parent_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "ticket_categories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ticket_comments: {
         Row: {
@@ -35104,6 +35275,8 @@ export type Database = {
         | "waiting_customer"
         | "resolved"
         | "closed"
+        | "assigned"
+        | "on_hold"
       work_item_priority: "low" | "medium" | "high" | "critical"
       work_item_status:
         | "open"
@@ -35744,6 +35917,8 @@ export const Constants = {
         "waiting_customer",
         "resolved",
         "closed",
+        "assigned",
+        "on_hold",
       ],
       work_item_priority: ["low", "medium", "high", "critical"],
       work_item_status: [

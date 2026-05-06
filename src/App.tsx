@@ -145,7 +145,8 @@ const NotesPage = lazy(() => import("./pages/NotesPage"));
 // ITSM stub pages (Stage 1 of ITSM redesign)
 const ItsmStubs = {
   SupportDeskDashboard: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.SupportDeskDashboard }))),
-  TicketsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.TicketsPage }))),
+  TicketsPage: lazy(() => import("./pages/itsm/Tickets")),
+  TicketDetailPage: lazy(() => import("./pages/itsm/TicketDetail")),
   SlaEscalationsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.SlaEscalationsPage }))),
   KnowledgeBasePage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.KnowledgeBasePage }))),
   AnnouncementsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AnnouncementsPage }))),
@@ -376,6 +377,7 @@ const App = () => (
                     {/* ITSM module — Stage 1 stubs */}
                     <Route path="/itsm/support/dashboard" element={<ProtectedRoute path="/itsm/support/dashboard"><ItsmStubs.SupportDeskDashboard /></ProtectedRoute>} />
                     <Route path="/itsm/support/tickets" element={<ProtectedRoute path="/itsm/support/tickets"><ItsmStubs.TicketsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/support/tickets/:id" element={<ProtectedRoute path="/itsm/support/tickets"><ItsmStubs.TicketDetailPage /></ProtectedRoute>} />
                     <Route path="/itsm/support/sla" element={<ProtectedRoute path="/itsm/support/sla"><ItsmStubs.SlaEscalationsPage /></ProtectedRoute>} />
                     <Route path="/itsm/support/knowledge-base" element={<ProtectedRoute path="/itsm/support/knowledge-base"><ItsmStubs.KnowledgeBasePage /></ProtectedRoute>} />
                     <Route path="/itsm/support/announcements" element={<ProtectedRoute path="/itsm/support/announcements"><ItsmStubs.AnnouncementsPage /></ProtectedRoute>} />
