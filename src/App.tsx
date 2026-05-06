@@ -145,7 +145,8 @@ const NotesPage = lazy(() => import("./pages/NotesPage"));
 // ITSM stub pages (Stage 1 of ITSM redesign)
 const ItsmStubs = {
   SupportDeskDashboard: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.SupportDeskDashboard }))),
-  TicketsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.TicketsPage }))),
+  TicketsPage: lazy(() => import("./pages/itsm/Tickets")),
+  TicketDetailPage: lazy(() => import("./pages/itsm/TicketDetail")),
   SlaEscalationsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.SlaEscalationsPage }))),
   KnowledgeBasePage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.KnowledgeBasePage }))),
   AnnouncementsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AnnouncementsPage }))),
