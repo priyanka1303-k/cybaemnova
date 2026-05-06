@@ -87,6 +87,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     groupLabels: ['Purchase'],
     pathPrefixes: ['/purchase'],
     homePath: '/purchase',
+    roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'purchase_manager', 'purchase_executive'],
     accent: 'hsl(var(--primary))',
   },
   {
@@ -98,6 +99,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     groupLabels: ['Marketing'],
     pathPrefixes: ['/marketing'],
     homePath: '/marketing',
+    roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'marketing_manager', 'digital_marketing'],
     accent: 'hsl(var(--primary))',
   },
   {
