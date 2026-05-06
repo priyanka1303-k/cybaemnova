@@ -2,6 +2,7 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { LayoutDashboard, AlertTriangle, Clock, CheckCircle2, MapPin, Server, FileWarning, TrendingUp } from 'lucide-react';
 import ItsmPageShell from '@/components/itsm/ItsmPageShell';
+import CustomerPortalLinkCard from '@/components/itsm/CustomerPortalLinkCard';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -96,6 +97,8 @@ const SupportDeskDashboard: React.FC = () => {
       description="Live view of tickets, SLAs, visits and asset health"
       icon={<LayoutDashboard className="h-6 w-6 text-primary" />}
     >
+      <CustomerPortalLinkCard />
+
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {kpis.map(k => <KpiCard key={k.label} k={k} />)}
       </div>
