@@ -29,6 +29,7 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOwnershipAccess } from '@/hooks/useOwnershipAccess';
 import { useMyProjectMemberships } from '@/hooks/useMyProjectMemberships';
+import SeedDemoDataDialog from '@/components/projects/SeedDemoDataDialog';
 
 type ProjectScope = 'mine' | 'team' | 'all';
 
