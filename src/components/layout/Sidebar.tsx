@@ -156,6 +156,7 @@ const navGroups: NavGroup[] = [
       { path: '/itsm/support/tickets', label: 'Tickets', icon: ClipboardList, moduleKey: 'it_assets' },
       { path: '/itsm/support/sla', label: 'SLA & Escalations', icon: Shield, moduleKey: 'it_assets' },
       { path: '/visit-management', label: 'Field Visits', icon: CalendarCheck, moduleKey: 'it_assets' },
+      { path: '/itsm/field/my-visits', label: 'My Visits (Field)', icon: MapPin, moduleKey: 'it_assets' },
       { path: '/itsm/support/knowledge-base', label: 'Knowledge Base', icon: FileText, moduleKey: 'it_assets' },
       { path: '/itsm/support/announcements', label: 'Announcements', icon: Megaphone, moduleKey: 'it_assets' },
     ],
