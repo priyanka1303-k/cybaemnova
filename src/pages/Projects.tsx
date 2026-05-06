@@ -288,8 +288,9 @@ const Projects = () => {
                 </div>
                 <Button onClick={handleCreate} disabled={!newProject.project_name || !newProject.client_id || !newProject.project_manager_id || createProject.isPending} className="w-full">Create Project</Button>
               </div>
-            </DialogContent>
-          </Dialog>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         <Tabs defaultValue="projects" className="w-full">
