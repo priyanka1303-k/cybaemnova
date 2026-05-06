@@ -99,6 +99,7 @@ const ProspectReport = lazy(() => import("./pages/ProspectReport"));
 const Tasks = lazy(() => import("./pages/Tasks"));
 const TaskDetail = lazy(() => import("./pages/TaskDetail"));
 const Projects = lazy(() => import("./pages/Projects"));
+const TeamWorkload = lazy(() => import("./pages/TeamWorkload"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const TimeTracking = lazy(() => import("./pages/TimeTracking"));
 const Documents = lazy(() => import("./pages/Documents"));
@@ -276,6 +277,7 @@ const App = () => (
                     <Route path="/tasks/:id" element={<ProtectedRoute path="/tasks"><TaskDetail /></ProtectedRoute>} />
                     <Route path="/projects" element={<ProtectedRoute path="/projects"><Projects /></ProtectedRoute>} />
                     <Route path="/projects/:id" element={<ProtectedRoute path="/projects"><ProjectDetail /></ProtectedRoute>} />
+                    <Route path="/team-workload" element={<ProtectedRoute path="/team-workload"><TeamWorkload /></ProtectedRoute>} />
                     <Route path="/time-tracking" element={<ProtectedRoute path="/time-tracking"><TimeTracking /></ProtectedRoute>} />
                     <Route path="/my-time-tracker" element={<ProtectedRoute path="/my-time-tracker"><MyTimeTracker /></ProtectedRoute>} />
                     <Route path="/notifications" element={<ProtectedRoute path="/notifications"><NotificationCenter /></ProtectedRoute>} />
