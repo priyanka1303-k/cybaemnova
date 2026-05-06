@@ -416,9 +416,20 @@ const Projects = () => {
                                 </p>
                               </div>
                             </div>
-                            <Badge variant={statusCfg.variant} className="gap-1 shrink-0 text-[10px]">
-                              {statusCfg.icon} {project.status.replace('_', ' ')}
-                            </Badge>
+                            <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
+                              {isMine(project) && (
+                                <Badge variant="outline" className="text-[9px] h-4 border-primary/40 text-primary">Mine</Badge>
+                              )}
+                              {project.priority === 'high' || project.priority === 'critical' ? (
+                                <Badge variant="outline" className="text-[9px] h-4 border-destructive/40 text-destructive">High Priority</Badge>
+                              ) : null}
+                              {project.end_date && new Date(project.end_date) < new Date() && project.status !== 'completed' && project.status !== 'cancelled' && (
+                                <Badge variant="outline" className="text-[9px] h-4 border-amber-500/40 text-amber-600">Overdue</Badge>
+                              )}
+                              <Badge variant={statusCfg.variant} className="gap-1 text-[10px]">
+                                {statusCfg.icon} {project.status.replace('_', ' ')}
+                              </Badge>
+                            </div>
                           </div>
 
                           {/* Meta */}
