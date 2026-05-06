@@ -150,12 +150,49 @@ export const useTimeEntries = (filters?: TimeEntryFilters) => {
   const stopTimer = useMutation({
     mutationFn: async (id: string) => {
       const now = new Date();
+
+      // Fetch entry to detect runaway timers (forgotten/left running for many hours)
+      const { data: existing } = await supabase
+        .from('time_entries')
+        .select('start_time, entry_date, user_id')
+        .eq('id', id)
+        .single();
+
+      let endTime = now;
+      let manualReason: string | null = null;
+      let isManual = false;
+
+      if (existing?.start_time) {
+        const start = new Date(existing.start_time);
+        const elapsedMs = now.getTime() - start.getTime();
+        const EIGHT_HOURS_MS = 8 * 60 * 60 * 1000;
+
+        // If timer was left running > 8h, cap at 8h and mark as manual with auto-reason
+        if (elapsedMs > EIGHT_HOURS_MS) {
+          endTime = new Date(start.getTime() + EIGHT_HOURS_MS);
+          isManual = true;
+          manualReason = `Auto-capped at 8h (timer left running for ${Math.round(elapsedMs / 3_600_000)}h)`;
+        }
+
+        // Also ensure end_time stays within the same calendar day as entry_date to avoid 24h-per-day guard
+        if (existing.entry_date) {
+          const dayEnd = new Date(`${existing.entry_date}T23:59:00`);
+          if (endTime > dayEnd) endTime = dayEnd;
+        }
+      }
+
+      const updates: Record<string, unknown> = {
+        end_time: endTime.toISOString(),
+        is_running: false,
+      };
+      if (isManual) {
+        updates.is_manual = true;
+        updates.manual_reason = manualReason;
+      }
+
       const { data, error } = await supabase
         .from('time_entries')
-        .update({
-          end_time: now.toISOString(),
-          is_running: false,
-        })
+        .update(updates)
         .eq('id', id)
         .select()
         .single();
