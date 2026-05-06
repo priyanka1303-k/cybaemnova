@@ -14,8 +14,8 @@ export interface WorkspaceDef {
   name: string;
   short: string;
   description: string;
-  category: WorkspaceCategory;
-  gradient: string;
+  category?: WorkspaceCategory;
+  gradient?: string;
   icon: LucideIcon;
   /** Sidebar group labels (must match navGroups[].label in Sidebar.tsx) included in this workspace */
   groupLabels: string[];
