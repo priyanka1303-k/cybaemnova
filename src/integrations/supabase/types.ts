@@ -12434,6 +12434,57 @@ export type Database = {
           },
         ]
       }
+      escalation_rules: {
+        Row: {
+          bump_priority: boolean
+          created_at: string
+          created_by: string | null
+          escalation_level: number
+          id: string
+          is_active: boolean
+          name: string
+          notify_role: string | null
+          notify_user_ids: string[] | null
+          priority: string | null
+          tenant_id: string
+          threshold_percent: number
+          trigger_type: string
+          updated_at: string
+        }
+        Insert: {
+          bump_priority?: boolean
+          created_at?: string
+          created_by?: string | null
+          escalation_level?: number
+          id?: string
+          is_active?: boolean
+          name: string
+          notify_role?: string | null
+          notify_user_ids?: string[] | null
+          priority?: string | null
+          tenant_id: string
+          threshold_percent?: number
+          trigger_type?: string
+          updated_at?: string
+        }
+        Update: {
+          bump_priority?: boolean
+          created_at?: string
+          created_by?: string | null
+          escalation_level?: number
+          id?: string
+          is_active?: boolean
+          name?: string
+          notify_role?: string | null
+          notify_user_ids?: string[] | null
+          priority?: string | null
+          tenant_id?: string
+          threshold_percent?: number
+          trigger_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       exchange_rate_cache: {
         Row: {
           base_currency: string
@@ -28114,6 +28165,62 @@ export type Database = {
           },
         ]
       }
+      sla_policies: {
+        Row: {
+          business_hours_only: boolean
+          category_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          priority: string
+          resolution_hours: number
+          response_hours: number
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          business_hours_only?: boolean
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          priority: string
+          resolution_hours?: number
+          response_hours?: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          business_hours_only?: boolean
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          priority?: string
+          resolution_hours?: number
+          response_hours?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sla_policies_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "ticket_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       social_accounts: {
         Row: {
           access_token: string | null
@@ -31220,6 +31327,64 @@ export type Database = {
           },
           {
             foreignKeyName: "ticket_comments_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ticket_sla_logs: {
+        Row: {
+          created_at: string
+          details: Json | null
+          escalation_level: number | null
+          event_type: string
+          id: string
+          policy_id: string | null
+          rule_id: string | null
+          tenant_id: string
+          ticket_id: string
+        }
+        Insert: {
+          created_at?: string
+          details?: Json | null
+          escalation_level?: number | null
+          event_type: string
+          id?: string
+          policy_id?: string | null
+          rule_id?: string | null
+          tenant_id: string
+          ticket_id: string
+        }
+        Update: {
+          created_at?: string
+          details?: Json | null
+          escalation_level?: number | null
+          event_type?: string
+          id?: string
+          policy_id?: string | null
+          rule_id?: string | null
+          tenant_id?: string
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_sla_logs_policy_id_fkey"
+            columns: ["policy_id"]
+            isOneToOne: false
+            referencedRelation: "sla_policies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_sla_logs_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "escalation_rules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_sla_logs_ticket_id_fkey"
             columns: ["ticket_id"]
             isOneToOne: false
             referencedRelation: "support_tickets"
@@ -34770,6 +34935,7 @@ export type Database = {
           status: string
         }[]
       }
+      scan_ticket_sla_breaches: { Args: never; Returns: Json }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       sign_agreement_via_token: {
