@@ -7,11 +7,15 @@ export type WorkspaceKey =
   | 'crm' | 'projects' | 'itsm' | 'hrms' | 'purchase'
   | 'marketing' | 'finance' | 'legal' | 'intelligence' | 'admin' | 'personal';
 
+export type WorkspaceCategory = 'Sales & CRM' | 'Operations' | 'People' | 'Finance & Legal' | 'Intelligence' | 'Workspace';
+
 export interface WorkspaceDef {
   key: WorkspaceKey;
   name: string;
   short: string;
   description: string;
+  category: WorkspaceCategory;
+  gradient: string;
   icon: LucideIcon;
   /** Sidebar group labels (must match navGroups[].label in Sidebar.tsx) included in this workspace */
   groupLabels: string[];
