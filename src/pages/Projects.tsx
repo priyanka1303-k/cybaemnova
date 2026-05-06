@@ -316,6 +316,31 @@ const Projects = () => {
               })}
             </div>
 
+            {/* Scope tabs: My Work / Team Work / All */}
+            <div className="flex items-center gap-1.5 mb-2">
+              {([
+                { key: 'mine' as ProjectScope, label: 'My Work', count: myCount },
+                { key: 'team' as ProjectScope, label: 'Team Work', count: undefined },
+                ...(canViewAllData ? [{ key: 'all' as ProjectScope, label: 'All Projects', count: projects.length }] : []),
+              ]).map(s => (
+                <button
+                  key={s.key}
+                  onClick={() => setScope(s.key)}
+                  className={cn(
+                    'px-3 py-1.5 text-xs rounded-md border transition-colors flex items-center gap-1.5',
+                    scope === s.key
+                      ? 'bg-primary text-primary-foreground border-primary'
+                      : 'bg-card text-foreground/70 border-border hover:bg-muted'
+                  )}
+                >
+                  {s.label}
+                  {s.count !== undefined && (
+                    <span className={cn('text-[10px] px-1.5 rounded', scope === s.key ? 'bg-primary-foreground/20' : 'bg-muted')}>{s.count}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+
             <UnifiedListToolbar filters={filters} filterConfigs={filterConfigs} searchPlaceholder="Search projects..." module="projects" showSavedViews />
 
             {/* Bulk Actions */}
