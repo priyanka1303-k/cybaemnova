@@ -114,75 +114,64 @@ const DeliveryManagement: React.FC = () => {
     );
   }
 
+  const activeGroup = GROUPS.find((g) => g.items.some((it) => it.key === view)) || GROUPS[0];
+
   return (
     <MainLayout allowedRoles={['admin', 'tenant_admin', 'founder', 'delivery', 'delivery_manager', 'operations_manager', 'operations_executive', 'project_manager', 'technical_engineer', 'support_itsm']}>
-      <div className="flex gap-4 -mt-2">
-        {/* Workflow nav */}
-        <aside className="hidden md:block w-56 shrink-0">
-          <div className="sticky top-2 bg-card border rounded-xl p-2">
-            <ScrollArea className="max-h-[calc(100vh-140px)] pr-1">
-              <div className="space-y-3">
-                {GROUPS.map((g) => (
-                  <div key={g.label}>
-                    <div className="px-2 mb-1 flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                      <g.icon className="w-3 h-3" />
-                      {g.label}
-                    </div>
-                    <div className="space-y-0.5">
-                      {g.items.map((it) => {
-                        const active = view === it.key;
-                        return (
-                          <button
-                            key={it.key}
-                            onClick={() => setView(it.key)}
-                            className={cn(
-                              'w-full flex items-center gap-2 px-2 py-1.5 text-xs rounded-md transition-colors text-left',
-                              active
-                                ? 'bg-primary/10 text-primary font-medium'
-                                : 'text-foreground/70 hover:bg-muted hover:text-foreground',
-                            )}
-                          >
-                            <it.icon className="w-3.5 h-3.5 shrink-0" />
-                            <span className="truncate">{it.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </ScrollArea>
-          </div>
-        </aside>
-
-        {/* Main content */}
-        <div className="flex-1 min-w-0">
-          {/* Mobile group selector */}
-          <div className="md:hidden mb-3 -mx-1">
-            <ScrollArea className="w-full">
-              <div className="flex gap-1.5 px-1 pb-1">
-                {GROUPS.flatMap(g => g.items).map(it => {
-                  const active = view === it.key;
-                  return (
-                    <button
-                      key={it.key}
-                      onClick={() => setView(it.key)}
-                      className={cn(
-                        'flex items-center gap-1 px-2.5 py-1.5 text-[11px] rounded-full whitespace-nowrap border',
-                        active ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-foreground/70 border-border'
-                      )}
-                    >
-                      <it.icon className="w-3 h-3" />
-                      {it.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </ScrollArea>
-          </div>
-
-          <ViewRenderer view={view} canManage={canManage} navigate={navigate} setView={setView} />
+      <div className="-mt-2">
+        {/* Group selector (chips) */}
+        <div className="mb-2 -mx-1">
+          <ScrollArea className="w-full">
+            <div className="flex gap-1.5 px-1 pb-1">
+              {GROUPS.map((g) => {
+                const active = activeGroup.label === g.label;
+                return (
+                  <button
+                    key={g.label}
+                    onClick={() => setView(g.items[0].key)}
+                    className={cn(
+                      'flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider rounded-full whitespace-nowrap border transition-colors',
+                      active
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-card text-muted-foreground border-border hover:bg-muted'
+                    )}
+                  >
+                    <g.icon className="w-3 h-3" />
+                    {g.label}
+                  </button>
+                );
+              })}
+            </div>
+          </ScrollArea>
         </div>
+
+        {/* Tabs for active group */}
+        <div className="mb-4 border-b">
+          <ScrollArea className="w-full">
+            <div className="flex gap-1 pb-px">
+              {activeGroup.items.map((it) => {
+                const active = view === it.key;
+                return (
+                  <button
+                    key={it.key}
+                    onClick={() => setView(it.key)}
+                    className={cn(
+                      'flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap border-b-2 -mb-px transition-colors',
+                      active
+                        ? 'border-primary text-primary font-medium'
+                        : 'border-transparent text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    <it.icon className="w-3.5 h-3.5" />
+                    {it.label}
+                  </button>
+                );
+              })}
+            </div>
+          </ScrollArea>
+        </div>
+
+        <ViewRenderer view={view} canManage={canManage} navigate={navigate} setView={setView} />
       </div>
     </MainLayout>
   );
