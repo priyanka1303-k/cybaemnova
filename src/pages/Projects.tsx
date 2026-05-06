@@ -204,10 +204,12 @@ const Projects = () => {
             <h1 className="page-header">Projects</h1>
             <p className="page-subtitle">Manage projects, delivery, and resource allocation</p>
           </div>
-          <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm"><Plus className="h-3.5 w-3.5 mr-1.5" /> New Project</Button>
-            </DialogTrigger>
+          <div className="flex items-center gap-2">
+            <SeedDemoDataDialog />
+            <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm"><Plus className="h-3.5 w-3.5 mr-1.5" /> New Project</Button>
+              </DialogTrigger>
             <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
               <DialogHeader><DialogTitle>Create New Project</DialogTitle></DialogHeader>
               <div className="space-y-4">
