@@ -1,0 +1,333 @@
+// Customer Support Portal API — multi-tenant.
+// All actions are tenant-scoped via slug; sessions are opaque tokens.
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+}
+
+async function sha256(text: string) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function hashPassword(password: string, salt: string) {
+  return sha256(`${salt}:${password}`);
+}
+
+function randomToken(len = 48) {
+  const arr = new Uint8Array(len);
+  crypto.getRandomValues(arr);
+  return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function getTenantBySlug(supabase: any, slug: string) {
+  const { data } = await supabase
+    .from('tenants')
+    .select('id, name, slug, logo_url, settings')
+    .eq('slug', slug)
+    .maybeSingle();
+  return data;
+}
+
+async function authSession(supabase: any, sessionToken: string | undefined, tenantId: string) {
+  if (!sessionToken) return null;
+  const { data: session } = await supabase
+    .from('portal_sessions')
+    .select('*, portal_users!inner(*)')
+    .eq('session_token', sessionToken)
+    .eq('tenant_id', tenantId)
+    .eq('is_revoked', false)
+    .gt('expires_at', new Date().toISOString())
+    .maybeSingle();
+  if (!session) return null;
+  await supabase
+    .from('portal_sessions')
+    .update({ last_accessed_at: new Date().toISOString() })
+    .eq('id', session.id);
+  return session;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  try {
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+    );
+
+    const body = await req.json();
+    const { action, slug, sessionToken, payload } = body || {};
+    if (!action || !slug) return json({ error: 'Missing action or slug' }, 400);
+
+    const tenant = await getTenantBySlug(supabase, slug);
+    if (!tenant) return json({ error: 'Tenant not found' }, 404);
+
+    // Public actions
+    if (action === 'tenant_branding') {
+      return json({
+        tenant: {
+          id: tenant.id,
+          name: tenant.name,
+          slug: tenant.slug,
+          logo_url: tenant.logo_url,
+          theme: (tenant.settings as any)?.theme || null,
+        },
+      });
+    }
+
+    if (action === 'register') {
+      const { email, password, full_name, phone } = payload || {};
+      if (!email || !password || !full_name) return json({ error: 'Missing fields' }, 400);
+      if (password.length < 8) return json({ error: 'Password must be at least 8 characters' }, 400);
+
+      // Find or create the client (company) by email/phone match
+      let clientId: string | null = null;
+      const { data: existingClient } = await supabase
+        .from('clients')
+        .select('id')
+        .eq('tenant_id', tenant.id)
+        .or(`email.eq.${email},mobile.eq.${phone || ''}`)
+        .maybeSingle();
+      if (existingClient) clientId = existingClient.id;
+
+      const salt = randomToken(16);
+      const password_hash = await hashPassword(password, salt);
+
+      const { data: created, error } = await supabase
+        .from('portal_users')
+        .insert({
+          tenant_id: tenant.id,
+          client_id: clientId,
+          full_name,
+          email: email.toLowerCase(),
+          phone: phone || null,
+          password_hash,
+          password_salt: salt,
+          role: 'customer',
+          is_verified: true, // simple flow; can wire OTP later
+        })
+        .select()
+        .single();
+
+      if (error) {
+        if (String(error.message).includes('duplicate')) return json({ error: 'Email already registered' }, 409);
+        return json({ error: error.message }, 500);
+      }
+
+      const token = randomToken();
+      const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      await supabase.from('portal_sessions').insert({
+        portal_user_id: created.id,
+        tenant_id: tenant.id,
+        session_token: token,
+        expires_at: expires,
+      });
+
+      return json({ token, user: { id: created.id, email: created.email, full_name: created.full_name, role: created.role } });
+    }
+
+    if (action === 'login') {
+      const { email, password } = payload || {};
+      if (!email || !password) return json({ error: 'Missing email or password' }, 400);
+
+      const { data: user } = await supabase
+        .from('portal_users')
+        .select('*')
+        .eq('tenant_id', tenant.id)
+        .eq('email', String(email).toLowerCase())
+        .eq('is_active', true)
+        .maybeSingle();
+
+      if (!user) return json({ error: 'Invalid credentials' }, 401);
+      const hash = await hashPassword(password, user.password_salt);
+      if (hash !== user.password_hash) return json({ error: 'Invalid credentials' }, 401);
+
+      const token = randomToken();
+      const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      await supabase.from('portal_sessions').insert({
+        portal_user_id: user.id,
+        tenant_id: tenant.id,
+        session_token: token,
+        expires_at: expires,
+      });
+      await supabase.from('portal_users').update({ last_login_at: new Date().toISOString() }).eq('id', user.id);
+
+      return json({ token, user: { id: user.id, email: user.email, full_name: user.full_name, role: user.role, client_id: user.client_id } });
+    }
+
+    if (action === 'logout') {
+      if (sessionToken) await supabase.from('portal_sessions').update({ is_revoked: true }).eq('session_token', sessionToken);
+      return json({ ok: true });
+    }
+
+    // === Authenticated actions below ===
+    const session = await authSession(supabase, sessionToken, tenant.id);
+    if (!session) return json({ error: 'Unauthorized' }, 401);
+    const user = session.portal_users;
+    const clientFilter = user.client_id;
+
+    if (action === 'me') {
+      let client = null;
+      if (clientFilter) {
+        const { data } = await supabase.from('clients').select('id, business_name, email, mobile').eq('id', clientFilter).maybeSingle();
+        client = data;
+      }
+      return json({
+        user: { id: user.id, email: user.email, full_name: user.full_name, role: user.role, client_id: user.client_id },
+        client,
+        tenant: { id: tenant.id, name: tenant.name, slug: tenant.slug, logo_url: tenant.logo_url, theme: (tenant.settings as any)?.theme || null },
+      });
+    }
+
+    if (action === 'dashboard') {
+      const baseTickets = supabase
+        .from('support_tickets')
+        .select('id, ticket_number, subject, status, priority, sla_breached, created_at, updated_at')
+        .eq('tenant_id', tenant.id)
+        .eq('is_archived', false);
+
+      // company_admin sees all tickets for the same client; customer sees only own
+      const ticketsQuery = user.role === 'company_admin' && clientFilter
+        ? baseTickets.eq('client_id', clientFilter)
+        : baseTickets.eq('raised_by', user.id);
+
+      const { data: tickets } = await ticketsQuery.order('created_at', { ascending: false }).limit(100);
+
+      const [assets, amc, visits] = await Promise.all([
+        clientFilter
+          ? supabase.from('assets').select('id, asset_tag, asset_type, brand, model, status, warranty_expiry').eq('tenant_id', tenant.id).eq('assigned_client_id', clientFilter).is('deleted_at', null)
+          : Promise.resolve({ data: [] }),
+        clientFilter
+          ? supabase.from('amc_contracts').select('id, contract_number, title, start_date, end_date, status').eq('tenant_id', tenant.id).eq('client_id', clientFilter).is('deleted_at', null)
+          : Promise.resolve({ data: [] }),
+        clientFilter
+          ? supabase.from('field_service_visits').select('id, visit_title, visit_date, status, scheduled_time').eq('tenant_id', tenant.id).eq('client_id', clientFilter).gte('visit_date', new Date().toISOString().slice(0, 10)).order('visit_date').limit(20)
+          : Promise.resolve({ data: [] }),
+      ]);
+
+      return json({
+        tickets: tickets || [],
+        assets: assets.data || [],
+        amc: amc.data || [],
+        visits: visits.data || [],
+      });
+    }
+
+    if (action === 'ticket_get') {
+      const id = payload?.id;
+      if (!id) return json({ error: 'id required' }, 400);
+      const { data: ticket } = await supabase
+        .from('support_tickets')
+        .select('*')
+        .eq('id', id)
+        .eq('tenant_id', tenant.id)
+        .maybeSingle();
+      if (!ticket) return json({ error: 'Not found' }, 404);
+      // Authorize
+      if (user.role !== 'company_admin' && ticket.raised_by !== user.id) return json({ error: 'Forbidden' }, 403);
+      if (clientFilter && ticket.client_id && ticket.client_id !== clientFilter) return json({ error: 'Forbidden' }, 403);
+
+      const [comments, attachments] = await Promise.all([
+        supabase.from('ticket_comments').select('id, content, created_at, author_id, is_internal').eq('ticket_id', id).eq('is_internal', false).order('created_at'),
+        supabase.from('ticket_attachments').select('id, file_name, file_path, mime_type, created_at').eq('ticket_id', id).order('created_at'),
+      ]);
+
+      return json({ ticket, comments: comments.data || [], attachments: attachments.data || [] });
+    }
+
+    if (action === 'ticket_create') {
+      const { subject, description, priority, category_id, asset_id } = payload || {};
+      if (!subject) return json({ error: 'subject required' }, 400);
+
+      // ticket number
+      const tn = `TKT-${Date.now().toString(36).toUpperCase()}`;
+      const { data: cat } = category_id
+        ? await supabase.from('ticket_categories').select('default_sla_hours, default_response_hours, default_priority').eq('id', category_id).maybeSingle()
+        : { data: null } as any;
+
+      const slaHours = cat?.default_sla_hours ?? 24;
+      const responseHours = cat?.default_response_hours ?? 4;
+      const finalPriority = priority || cat?.default_priority || 'medium';
+
+      const sla_deadline = new Date(Date.now() + slaHours * 3600 * 1000).toISOString();
+
+      const { data: created, error } = await supabase
+        .from('support_tickets')
+        .insert({
+          tenant_id: tenant.id,
+          ticket_number: tn,
+          subject,
+          description: description || null,
+          priority: finalPriority,
+          status: 'open',
+          client_id: clientFilter,
+          category_id: category_id || null,
+          asset_id: asset_id || null,
+          sla_hours: slaHours,
+          response_sla_hours: responseHours,
+          sla_deadline,
+          raised_by: user.id,
+          raised_by_type: 'customer',
+          source: 'portal',
+          contact_person_name: user.full_name,
+          contact_person_email: user.email,
+          contact_person_phone: user.phone,
+        })
+        .select()
+        .single();
+      if (error) return json({ error: error.message }, 500);
+      return json({ ticket: created });
+    }
+
+    if (action === 'ticket_comment') {
+      const { ticket_id, content } = payload || {};
+      if (!ticket_id || !content) return json({ error: 'ticket_id and content required' }, 400);
+      const { data: ticket } = await supabase.from('support_tickets').select('id, raised_by, client_id').eq('id', ticket_id).eq('tenant_id', tenant.id).maybeSingle();
+      if (!ticket) return json({ error: 'Not found' }, 404);
+      if (user.role !== 'company_admin' && ticket.raised_by !== user.id) return json({ error: 'Forbidden' }, 403);
+      if (clientFilter && ticket.client_id && ticket.client_id !== clientFilter) return json({ error: 'Forbidden' }, 403);
+      const { error } = await supabase.from('ticket_comments').insert({
+        ticket_id,
+        tenant_id: tenant.id,
+        author_id: user.id,
+        content,
+        is_internal: false,
+      });
+      if (error) return json({ error: error.message }, 500);
+      return json({ ok: true });
+    }
+
+    if (action === 'categories') {
+      const { data } = await supabase.from('ticket_categories').select('id, name, default_priority').eq('tenant_id', tenant.id);
+      return json({ categories: data || [] });
+    }
+
+    if (action === 'knowledge_list') {
+      const search = payload?.search?.toString().trim();
+      let q = supabase
+        .from('knowledge_articles')
+        .select('id, title, slug, category, content, tags, views_count, created_at')
+        .eq('tenant_id', tenant.id)
+        .eq('status', 'published')
+        .in('visibility', ['public', 'customers'])
+        .order('views_count', { ascending: false })
+        .limit(50);
+      if (search) q = q.ilike('title', `%${search}%`);
+      const { data } = await q;
+      return json({ articles: data || [] });
+    }
+
+    return json({ error: 'Unknown action' }, 400);
+  } catch (e) {
+    return json({ error: String(e) }, 500);
+  }
+});
