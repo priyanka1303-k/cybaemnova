@@ -204,6 +204,7 @@ const SlaEscalationsPage: React.FC = () => {
         <TabsList>
           <TabsTrigger value="policies"><Shield className="h-4 w-4 mr-1" />SLA Policies ({policies.length})</TabsTrigger>
           <TabsTrigger value="rules"><Zap className="h-4 w-4 mr-1" />Escalation Rules ({rules.length})</TabsTrigger>
+          <TabsTrigger value="pool"><Users className="h-4 w-4 mr-1" />Assignment Pool</TabsTrigger>
         </TabsList>
 
         <TabsContent value="policies" className="mt-4">
