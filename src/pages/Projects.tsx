@@ -26,10 +26,19 @@ import ProjectCategoryManager from '@/components/projects/ProjectCategoryManager
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthContext';
+import { useOwnershipAccess } from '@/hooks/useOwnershipAccess';
+import { useMyProjectMemberships } from '@/hooks/useMyProjectMemberships';
+
+type ProjectScope = 'mine' | 'team' | 'all';
 
 const Projects = () => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { canViewAllData } = useOwnershipAccess();
+  const { projectIds: myMemberProjectIds } = useMyProjectMemberships();
+  const [scope, setScope] = useState<ProjectScope>(canViewAllData ? 'all' : 'mine');
   const [assignedUserIds, setAssignedUserIds] = useState<string[]>([]);
   const [selectedProjectIds, setSelectedProjectIds] = useState<string[]>([]);
   const [bulkCategoryId, setBulkCategoryId] = useState('');
