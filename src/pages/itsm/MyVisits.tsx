@@ -230,7 +230,7 @@ const MyVisits: React.FC = () => {
             </div>
             <div>
               <Label className="text-xs mb-1 block">Customer Signature</Label>
-              <SignaturePad onSave={(url) => setSignatureUrl(url)} initialSignature={signatureUrl || undefined} />
+              <SignaturePad onSave={(url) => setSignatureUrl(url)} />
             </div>
           </div>
           <DialogFooter>
