@@ -32,13 +32,15 @@ import { MobileBottomNav } from '@/components/mobile/MobileBottomNav';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Separator } from '@/components/ui/separator';
 import SocialReconnectBanner from '@/components/layout/SocialReconnectBanner';
+import { WorkspaceProvider } from '@/contexts/WorkspaceContext';
+import { AppLauncherButton, AppLauncherDialog } from '@/components/layout/AppLauncher';
 
 interface MainLayoutProps {
   children: React.ReactNode;
   allowedRoles?: AppRole[];
 }
 
-const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
+const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
   const { user, role, roles: authRoles, isActive, lifecycleState, loading } = useAuth();
   const { helpModalOpen, setHelpModalOpen } = useKeyboardShortcuts();
   const [plannerOpen, setPlannerOpen] = useState(false);
@@ -152,6 +154,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
 
             {/* Right side - Actions */}
             <div className="flex items-center gap-1.5">
+              <AppLauncherButton />
               <GlobalSearchTrigger />
 
               <TooltipProvider delayDuration={300}>
@@ -257,10 +260,17 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
         <GlobalSearchDialog />
         <KeyboardShortcutsHelp open={helpModalOpen} onOpenChange={setHelpModalOpen} />
         <DailyActionPlanner asSheet isOpen={plannerOpen} onOpenChange={setPlannerOpen} />
+        <AppLauncherDialog />
         <MobileBottomNav />
       </main>
     </div>
   );
 };
+
+const MainLayout: React.FC<MainLayoutProps> = (props) => (
+  <WorkspaceProvider>
+    <MainLayoutInner {...props} />
+  </WorkspaceProvider>
+);
 
 export default MainLayout;
