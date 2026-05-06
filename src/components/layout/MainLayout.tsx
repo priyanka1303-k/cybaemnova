@@ -139,7 +139,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
   return (
     <div className="min-h-screen bg-background">
       <Sidebar />
-      <main className={`flex flex-col min-h-screen transition-all duration-300 ${isMobile ? 'ml-0' : 'ml-[260px]'}`}>
+      <main className={cn('flex flex-col min-h-screen transition-all duration-300', isMobile ? 'ml-0' : (sidebarCollapsed ? 'ml-16' : 'ml-[260px]'))}>
         <SubscriptionStatusBanner />
         <SocialReconnectBanner />
         
