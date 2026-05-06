@@ -39,6 +39,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     groupLabels: ['Workspace', 'Activities', 'Sales Operations', 'Performance', 'Analytics'],
     pathPrefixes: ['/leads', '/closures', '/clients', '/calling', '/meetings', '/sales', '/lead-funnel', '/prospect-intelligence', '/targets', '/performance', '/incentives', '/documentation'],
     homePath: '/dashboard',
+    roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'sales_manager', 'sales_executive', 'branch_manager', 'lead_partner', 'lead_generator'],
     accent: 'hsl(var(--primary))',
   },
   {
@@ -50,6 +51,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     groupLabels: ['Projects'],
     pathPrefixes: ['/projects', '/delivery', '/delivery-management', '/tasks', '/team-workload'],
     homePath: '/projects',
+    roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'project_manager', 'technical_engineer', 'delivery', 'delivery_manager', 'operations_manager'],
     accent: 'hsl(var(--primary))',
   },
   {
@@ -61,6 +63,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     groupLabels: ['Support Desk', 'Asset Management', 'Monitoring & Ops', 'Service Management', 'ITSM Analytics'],
     pathPrefixes: ['/itsm', '/assets', '/amc', '/it-operations', '/visit-management'],
     homePath: '/itsm/support/dashboard',
+    roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'support_itsm', 'support_engineer', 'field_engineer', 'it_manager', 'operations_manager'],
     accent: 'hsl(var(--primary))',
   },
   {
@@ -84,6 +87,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     groupLabels: ['Purchase'],
     pathPrefixes: ['/purchase'],
     homePath: '/purchase',
+    roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'purchase_manager', 'purchase_executive'],
     accent: 'hsl(var(--primary))',
   },
   {
@@ -95,6 +99,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     groupLabels: ['Marketing'],
     pathPrefixes: ['/marketing'],
     homePath: '/marketing',
+    roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'marketing_manager', 'digital_marketing'],
     accent: 'hsl(var(--primary))',
   },
   {
@@ -130,6 +135,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     groupLabels: ['Intelligence'],
     pathPrefixes: ['/ai-research', '/ai-prospects', '/reports', '/investor', '/sales/forecasting'],
     homePath: '/ai-research',
+    roles: ['admin', 'tenant_admin', 'founder', 'super_admin'],
     accent: 'hsl(var(--primary))',
   },
   {
@@ -141,6 +147,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     groupLabels: ['Administration'],
     pathPrefixes: ['/settings', '/team-directory', '/branches', '/templates', '/integration-center', '/automations', '/access-governance', '/audit-logs', '/support'],
     homePath: '/settings',
+    roles: ['admin', 'tenant_admin', 'founder', 'super_admin'],
     accent: 'hsl(var(--primary))',
   },
   {
