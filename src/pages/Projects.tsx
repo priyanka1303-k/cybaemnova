@@ -29,6 +29,7 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOwnershipAccess } from '@/hooks/useOwnershipAccess';
 import { useMyProjectMemberships } from '@/hooks/useMyProjectMemberships';
+import SeedDemoDataDialog from '@/components/projects/SeedDemoDataDialog';
 
 type ProjectScope = 'mine' | 'team' | 'all';
 
@@ -203,10 +204,12 @@ const Projects = () => {
             <h1 className="page-header">Projects</h1>
             <p className="page-subtitle">Manage projects, delivery, and resource allocation</p>
           </div>
-          <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm"><Plus className="h-3.5 w-3.5 mr-1.5" /> New Project</Button>
-            </DialogTrigger>
+          <div className="flex items-center gap-2">
+            <SeedDemoDataDialog />
+            <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm"><Plus className="h-3.5 w-3.5 mr-1.5" /> New Project</Button>
+              </DialogTrigger>
             <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
               <DialogHeader><DialogTitle>Create New Project</DialogTitle></DialogHeader>
               <div className="space-y-4">
@@ -285,8 +288,9 @@ const Projects = () => {
                 </div>
                 <Button onClick={handleCreate} disabled={!newProject.project_name || !newProject.client_id || !newProject.project_manager_id || createProject.isPending} className="w-full">Create Project</Button>
               </div>
-            </DialogContent>
-          </Dialog>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         <Tabs defaultValue="projects" className="w-full">
