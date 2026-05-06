@@ -96,6 +96,8 @@ const SupportDeskDashboard: React.FC = () => {
       description="Live view of tickets, SLAs, visits and asset health"
       icon={<LayoutDashboard className="h-6 w-6 text-primary" />}
     >
+      <CustomerPortalLinkCard />
+
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {kpis.map(k => <KpiCard key={k.label} k={k} />)}
       </div>
