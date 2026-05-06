@@ -162,7 +162,7 @@ const ItsmStubs = {
   MaintenanceSchedulePage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.MaintenanceSchedulePage }))),
   TicketReportsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.TicketReportsPage }))),
   SlaPerformancePage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.SlaPerformancePage }))),
-  EngineerProductivityPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.EngineerProductivityPage }))),
+  EngineerProductivityPage: lazy(() => import("./pages/itsm/EngineerProductivity")),
   AssetReportsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AssetReportsPage }))),
 };
 
