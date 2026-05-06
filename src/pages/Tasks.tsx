@@ -89,13 +89,22 @@ const Tasks = () => {
     setSmartFilterType(prev => prev === type ? null : type);
   });
 
+  const isMyTask = useCallback((t: any) => {
+    if (!user) return false;
+    return t.owner_id === user.id || t.assigned_by === user.id;
+  }, [user]);
+
   const filteredTasks = useMemo(() => {
     let data = filters.filterData(tasks as any[]) as any[];
+    if (scope === 'mine') data = data.filter(isMyTask);
+    else if (scope === 'team') data = data.filter((t: any) => !isMyTask(t));
     if (smartFilterType === 'overdue') data = data.filter((t: any) => t.status === 'overdue' || (t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done'));
     else if (smartFilterType === 'today') { const today = new Date().toISOString().split('T')[0]; data = data.filter((t: any) => t.due_date?.startsWith(today)); }
     else if (smartFilterType === 'high_priority') data = data.filter((t: any) => t.priority === 'urgent' || t.priority === 'high');
     return data;
-  }, [tasks, filters, smartFilterType]);
+  }, [tasks, filters, smartFilterType, scope, isMyTask]);
+
+  const myTaskCount = useMemo(() => (tasks as any[]).filter(isMyTask).length, [tasks, isMyTask]);
 
   const filterConfigs: FilterConfig[] = useMemo(() => [
     { field: 'status', label: 'Status', type: 'multiselect', options: [
