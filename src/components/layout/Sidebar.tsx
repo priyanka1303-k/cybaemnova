@@ -327,7 +327,7 @@ const defaultNavByRole: Record<string, string[]> = {
   operations_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/tasks', '/time-tracking', '/delivery-management', '/team-directory'],
   it_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/team-directory', '/clients', '/assets', '/amc', '/it-operations', '/visit-management', '/itsm/support/dashboard', '/itsm/support/tickets', '/itsm/support/sla', '/itsm/support/knowledge-base', '/itsm/support/announcements', '/itsm/assets/allocation', '/itsm/assets/inventory', '/itsm/assets/procurement', '/itsm/monitoring/alerts', '/itsm/monitoring/incidents', '/itsm/monitoring/server-health', '/itsm/service/catalog', '/itsm/service/changes', '/itsm/service/problems', '/itsm/service/maintenance', '/itsm/analytics/tickets', '/itsm/analytics/sla', '/itsm/analytics/engineers', '/itsm/analytics/assets', '/itsm/field/my-visits'],
   support_engineer: ['/dashboard', '/my-tasks', '/my-time-tracker', '/itsm/support/dashboard', '/itsm/support/tickets', '/itsm/support/knowledge-base', '/itsm/field/my-visits', '/visit-management', '/assets', '/team-directory'],
-  field_engineer: ['/dashboard', '/my-tasks', '/my-time-tracker', '/visit-management', '/itsm/support/tickets', '/itsm/support/knowledge-base', '/assets', '/team-directory'],
+  field_engineer: ['/dashboard', '/my-tasks', '/my-time-tracker', '/itsm/field/my-visits', '/visit-management', '/itsm/support/tickets', '/itsm/support/knowledge-base', '/assets', '/team-directory'],
 };
 
 const Sidebar: React.FC = () => {
