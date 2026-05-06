@@ -127,7 +127,7 @@ Write a personalized, professional introduction email (HTML, ~120-180 words) wit
 - Warm greeting using contact name
 - One sentence acknowledging their context (extracted from notes — never quote raw notes)
 - A relevant solution pitch tailored to their industry/needs
-- A concise, confident CTA inviting a quick conversation (avoid slow-sounding phrases like "Would you be open to a brief call next week to explore how we can contribute to your growth?"). Instead use direct, professional language like "Are you available for a quick 10-minute call this week?" or "Can we schedule a brief call to discuss your needs?"
+- A concise, confident CTA inviting a quick conversation at the prospect's convenience. Instead of suggesting a fixed timeframe like "this week," use phrases like "Let me know a time that works for you" or "I’d be happy to connect whenever you’re free"
 - Polished grammar, no marketing fluff, no emojis
 Do NOT include a signature, salutation block, or unsubscribe — those are appended automatically.`;
 
