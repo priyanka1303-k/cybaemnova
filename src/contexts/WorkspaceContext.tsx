@@ -40,6 +40,41 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }).map(ws => ws.key);
   }, [userRoles, isAdmin]);
 
+  // Map a user role to the most relevant workspace
+  const ROLE_TO_WORKSPACE: Record<string, WorkspaceKey> = {
+    support_itsm: 'itsm',
+    support_engineer: 'itsm',
+    field_engineer: 'itsm',
+    it_manager: 'itsm',
+    operations_manager: 'itsm',
+    hr_executive: 'hrms',
+    purchase_manager: 'purchase',
+    purchase_executive: 'purchase',
+    digital_marketing: 'marketing',
+    marketing_manager: 'marketing',
+    finance: 'finance',
+    finance_manager: 'finance',
+    accounts_executive: 'finance',
+    legal: 'legal',
+    project_manager: 'projects',
+    technical_engineer: 'projects',
+    delivery: 'projects',
+    delivery_manager: 'projects',
+    sales_executive: 'crm',
+    sales_manager: 'crm',
+    branch_manager: 'crm',
+    lead_partner: 'crm',
+    lead_generator: 'crm',
+  };
+
+  const defaultWorkspaceFromRole = useMemo<WorkspaceKey>(() => {
+    for (const r of userRoles) {
+      const ws = ROLE_TO_WORKSPACE[r];
+      if (ws && availableKeys.includes(ws)) return ws;
+    }
+    return 'personal';
+  }, [userRoles, availableKeys]);
+
   const detectedFromPath = getWorkspaceFromPath(location.pathname);
 
   const [current, setCurrentState] = useState<WorkspaceKey>(() => {
@@ -49,6 +84,20 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     } catch {}
     return detectedFromPath;
   });
+
+  // When roles load and no workspace was previously stored, switch to the role's default workspace
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(LS_CURRENT);
+      if (stored) return;
+    } catch {}
+    if (userRoles.length === 0) return;
+    if (defaultWorkspaceFromRole && defaultWorkspaceFromRole !== current) {
+      setCurrentState(defaultWorkspaceFromRole);
+      try { localStorage.setItem(LS_CURRENT, defaultWorkspaceFromRole); } catch {}
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userRoles.join('|'), defaultWorkspaceFromRole]);
 
   const [recent, setRecent] = useState<WorkspaceKey[]>(() => {
     try { return JSON.parse(localStorage.getItem(LS_RECENT) || '[]'); } catch { return []; }
