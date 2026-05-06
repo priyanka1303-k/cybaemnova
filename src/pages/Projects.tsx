@@ -74,9 +74,23 @@ const Projects = () => {
     },
   });
 
+  const isMine = useCallback((p: any) => {
+    if (!user) return false;
+    return p.project_manager_id === user.id || p.created_by === user.id || myMemberProjectIds.has(p.id);
+  }, [user, myMemberProjectIds]);
+
   const filteredProjects = useMemo(() => {
-    return filters.filterData(projects as any[]) as any[];
-  }, [projects, filters]);
+    let list = filters.filterData(projects as any[]) as any[];
+    if (scope === 'mine') {
+      list = list.filter(isMine);
+    } else if (scope === 'team') {
+      // Team Work: drop projects where current user is the only stakeholder
+      list = list.filter((p: any) => !isMine(p) || (p.assigned_user_count ?? 0) > 1 || p.project_manager_id !== user?.id);
+    }
+    return list;
+  }, [projects, filters, scope, isMine, user]);
+
+  const myCount = useMemo(() => (projects as any[]).filter(isMine).length, [projects, isMine]);
 
   const filterConfigs: FilterConfig[] = useMemo(() => [
     { field: 'status', label: 'Status', type: 'multiselect', options: [
