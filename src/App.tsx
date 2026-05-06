@@ -372,6 +372,28 @@ const App = () => (
                     <Route path="/amc" element={<ProtectedRoute path="/amc"><AMCManagement /></ProtectedRoute>} />
                     <Route path="/it-operations" element={<ProtectedRoute path="/it-operations"><ITOperations /></ProtectedRoute>} />
                     <Route path="/visit-management" element={<ProtectedRoute path="/visit-management"><VisitManagement /></ProtectedRoute>} />
+
+                    {/* ITSM module — Stage 1 stubs */}
+                    <Route path="/itsm/support/dashboard" element={<ProtectedRoute path="/itsm/support/dashboard"><ItsmStubs.SupportDeskDashboard /></ProtectedRoute>} />
+                    <Route path="/itsm/support/tickets" element={<ProtectedRoute path="/itsm/support/tickets"><ItsmStubs.TicketsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/support/sla" element={<ProtectedRoute path="/itsm/support/sla"><ItsmStubs.SlaEscalationsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/support/knowledge-base" element={<ProtectedRoute path="/itsm/support/knowledge-base"><ItsmStubs.KnowledgeBasePage /></ProtectedRoute>} />
+                    <Route path="/itsm/support/announcements" element={<ProtectedRoute path="/itsm/support/announcements"><ItsmStubs.AnnouncementsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/assets/allocation" element={<ProtectedRoute path="/itsm/assets/allocation"><ItsmStubs.AssetAllocationPage /></ProtectedRoute>} />
+                    <Route path="/itsm/assets/inventory" element={<ProtectedRoute path="/itsm/assets/inventory"><ItsmStubs.InventoryPage /></ProtectedRoute>} />
+                    <Route path="/itsm/assets/procurement" element={<ProtectedRoute path="/itsm/assets/procurement"><ItsmStubs.ProcurementRequestsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/monitoring/alerts" element={<ProtectedRoute path="/itsm/monitoring/alerts"><ItsmStubs.AlertsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/monitoring/incidents" element={<ProtectedRoute path="/itsm/monitoring/incidents"><ItsmStubs.IncidentLogsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/monitoring/server-health" element={<ProtectedRoute path="/itsm/monitoring/server-health"><ItsmStubs.ServerHealthPage /></ProtectedRoute>} />
+                    <Route path="/itsm/service/catalog" element={<ProtectedRoute path="/itsm/service/catalog"><ItsmStubs.ServiceCatalogPage /></ProtectedRoute>} />
+                    <Route path="/itsm/service/changes" element={<ProtectedRoute path="/itsm/service/changes"><ItsmStubs.ChangeRequestsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/service/problems" element={<ProtectedRoute path="/itsm/service/problems"><ItsmStubs.ProblemManagementPage /></ProtectedRoute>} />
+                    <Route path="/itsm/service/maintenance" element={<ProtectedRoute path="/itsm/service/maintenance"><ItsmStubs.MaintenanceSchedulePage /></ProtectedRoute>} />
+                    <Route path="/itsm/analytics/tickets" element={<ProtectedRoute path="/itsm/analytics/tickets"><ItsmStubs.TicketReportsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/analytics/sla" element={<ProtectedRoute path="/itsm/analytics/sla"><ItsmStubs.SlaPerformancePage /></ProtectedRoute>} />
+                    <Route path="/itsm/analytics/engineers" element={<ProtectedRoute path="/itsm/analytics/engineers"><ItsmStubs.EngineerProductivityPage /></ProtectedRoute>} />
+                    <Route path="/itsm/analytics/assets" element={<ProtectedRoute path="/itsm/analytics/assets"><ItsmStubs.AssetReportsPage /></ProtectedRoute>} />
+
                     <Route path="/delivery-management" element={<ProtectedRoute path="/delivery-management"><DeliveryManagement /></ProtectedRoute>} />
 
                     {/* Founder routes */}
