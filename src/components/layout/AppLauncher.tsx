@@ -3,14 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import {
-  LayoutGrid, Search, Star, Clock, X, Plus, ArrowRight, Pin,
+  LayoutGrid, Search, Star, Clock, X, ArrowRight, Pin,
   UserPlus, Ticket, FolderPlus, Users as UsersIcon, Sparkles,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { WORKSPACES, getWorkspace, WorkspaceKey, WorkspaceCategory } from '@/lib/workspaces';
 
-// Visual metadata per workspace (gradient + category) — kept here to avoid editing each entry
 const META: Record<WorkspaceKey, { category: WorkspaceCategory; gradient: string }> = {
   crm:          { category: 'Sales & CRM',    gradient: 'from-violet-500 to-fuchsia-500' },
   marketing:    { category: 'Sales & CRM',    gradient: 'from-pink-500 to-rose-500' },
@@ -45,7 +44,7 @@ export const AppLauncherButton: React.FC = () => {
           <Button
             variant="ghost"
             size="icon"
-            className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground hover:bg-primary/5"
+            className="h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-primary/5"
             onClick={() => setLauncherOpen(true)}
             aria-label="Open app launcher"
           >
@@ -76,7 +75,6 @@ export const AppLauncherDialog: React.FC = () => {
     );
   }, [apps, query]);
 
-  // Group by category
   const grouped = useMemo(() => {
     const map = new Map<WorkspaceCategory, typeof apps>();
     for (const a of filtered) {
@@ -92,7 +90,7 @@ export const AppLauncherDialog: React.FC = () => {
   useEffect(() => {
     if (launcherOpen) {
       setQuery('');
-      setTimeout(() => inputRef.current?.focus(), 80);
+      setTimeout(() => inputRef.current?.focus(), 50);
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -128,42 +126,36 @@ export const AppLauncherDialog: React.FC = () => {
       aria-modal="true"
       aria-label="App launcher"
     >
-      {/* Backdrop with blur */}
+      {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-background/70 backdrop-blur-2xl"
+        className="absolute inset-0 bg-background/80 backdrop-blur-xl"
         onClick={() => setLauncherOpen(false)}
       />
 
-      {/* Decorative gradient orbs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-[500px] h-[500px] rounded-full bg-gradient-to-br from-primary/20 to-fuchsia-500/10 blur-3xl" />
-        <div className="absolute -bottom-40 -right-40 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-sky-500/15 to-emerald-500/10 blur-3xl" />
-      </div>
-
       {/* Content */}
       <div className="relative h-full w-full flex flex-col animate-scale-in">
-        {/* Top bar */}
-        <div className="flex items-center justify-between px-6 lg:px-10 py-5 border-b border-border/40 bg-background/40 backdrop-blur-xl">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-fuchsia-500 flex items-center justify-center shadow-lg shadow-primary/30">
-              <LayoutGrid className="w-5 h-5 text-white" />
+        {/* Header */}
+        <div className="flex items-center justify-between px-4 lg:px-6 py-3 border-b border-border/40 bg-background/50 backdrop-blur-xl shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-fuchsia-500 flex items-center justify-center shadow-md shadow-primary/20">
+              <LayoutGrid className="w-4 h-4 text-white" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-foreground leading-tight">Workspace Launcher</h1>
-              <p className="text-xs text-muted-foreground">Switch apps, search, jump anywhere</p>
+              <h1 className="text-sm font-bold text-foreground leading-none">Workspace Launcher</h1>
+              <p className="text-[10px] text-muted-foreground mt-0.5">Switch apps, search, jump anywhere</p>
             </div>
           </div>
-          <Button variant="ghost" size="icon" className="h-10 w-10 rounded-lg" onClick={() => setLauncherOpen(false)}>
+          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => setLauncherOpen(false)}>
             <X className="w-4 h-4" />
           </Button>
         </div>
 
-        {/* Body — 3 columns */}
-        <div className="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-[260px_1fr_300px] gap-0">
-          {/* LEFT: navigation */}
-          <aside className="hidden lg:flex flex-col border-r border-border/40 bg-background/30 backdrop-blur-xl px-5 py-6 overflow-y-auto">
+        {/* Body */}
+        <div className="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-[200px_1fr_240px] gap-0">
+          {/* LEFT: Categories + Favorites + Recent */}
+          <aside className="hidden lg:flex flex-col border-r border-border/40 bg-background/30 backdrop-blur-xl px-3 py-4 overflow-y-auto">
             <SidebarSection title="Categories" icon={LayoutGrid}>
-              <ul className="space-y-1">
+              <ul className="space-y-0.5">
                 {CATEGORY_ORDER.map(cat => {
                   const count = apps.filter(a => META[a.key]?.category === cat).length;
                   if (count === 0) return null;
@@ -175,10 +167,10 @@ export const AppLauncherDialog: React.FC = () => {
                           e.preventDefault();
                           document.getElementById(`cat-${cat}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         }}
-                        className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                        className="flex items-center justify-between px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                       >
                         <span>{cat}</span>
-                        <span className="text-[10px] text-muted-foreground/70 bg-muted/60 px-1.5 py-0.5 rounded">{count}</span>
+                        <span className="text-[10px] text-muted-foreground/60 bg-muted/60 px-1 py-[1px] rounded">{count}</span>
                       </a>
                     </li>
                   );
@@ -187,8 +179,8 @@ export const AppLauncherDialog: React.FC = () => {
             </SidebarSection>
 
             {favApps.length > 0 && (
-              <SidebarSection title="Favorites" icon={Star} className="mt-6">
-                <ul className="space-y-1">
+              <SidebarSection title="Favorites" icon={Star} className="mt-4">
+                <ul className="space-y-0.5">
                   {favApps.map(a => (
                     <MiniAppRow key={a.key} app={a} onClick={() => open(a.key)} />
                   ))}
@@ -197,8 +189,8 @@ export const AppLauncherDialog: React.FC = () => {
             )}
 
             {recentApps.length > 0 && (
-              <SidebarSection title="Recent" icon={Clock} className="mt-6">
-                <ul className="space-y-1">
+              <SidebarSection title="Recent" icon={Clock} className="mt-4">
+                <ul className="space-y-0.5">
                   {recentApps.map(a => (
                     <MiniAppRow key={a.key} app={a} onClick={() => open(a.key)} />
                   ))}
@@ -207,40 +199,40 @@ export const AppLauncherDialog: React.FC = () => {
             )}
           </aside>
 
-          {/* CENTER: apps grid */}
-          <main className="overflow-y-auto px-6 lg:px-10 py-6">
+          {/* CENTER: Grid */}
+          <main className="overflow-y-auto px-4 lg:px-6 py-4">
             {/* Search */}
-            <div className="relative mb-6">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+            <div className="relative mb-4">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 ref={inputRef}
                 value={query}
                 onChange={e => setQuery(e.target.value)}
-                placeholder="Search apps, pages, records, people..."
-                className="w-full h-14 pl-12 pr-28 rounded-2xl bg-card border border-border/60 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/40 placeholder:text-muted-foreground/70"
+                placeholder="Search apps, pages, records..."
+                className="w-full h-10 pl-9 pr-16 rounded-xl bg-card border border-border/60 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/30 placeholder:text-muted-foreground/60"
               />
-              <kbd className="absolute right-4 top-1/2 -translate-y-1/2 hidden sm:inline-flex h-6 items-center gap-1 rounded border border-border bg-muted px-2 text-[10px] font-mono text-muted-foreground">
+              <kbd className="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:inline-flex h-5 items-center gap-0.5 rounded border border-border bg-muted px-1.5 text-[10px] font-mono text-muted-foreground">
                 ESC
               </kbd>
             </div>
 
             {grouped.length === 0 ? (
-              <div className="text-center py-20">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-muted/50 flex items-center justify-center">
-                  <Search className="w-7 h-7 text-muted-foreground" />
+              <div className="text-center py-12">
+                <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-muted/50 flex items-center justify-center">
+                  <Search className="w-5 h-5 text-muted-foreground" />
                 </div>
-                <p className="text-base font-medium text-foreground">No apps found</p>
-                <p className="text-sm text-muted-foreground mt-1">Try a different search term.</p>
+                <p className="text-sm font-medium text-foreground">No apps found</p>
+                <p className="text-xs text-muted-foreground mt-1">Try a different search term.</p>
               </div>
             ) : (
-              <div className="space-y-8">
+              <div className="space-y-5">
                 {grouped.map(({ category, items }) => (
                   <section key={category} id={`cat-${category}`}>
-                    <div className="flex items-center justify-between mb-3">
-                      <h2 className="text-[11px] font-bold tracking-[0.12em] uppercase text-muted-foreground">{category}</h2>
-                      <div className="flex-1 ml-4 h-px bg-gradient-to-r from-border/60 to-transparent" />
+                    <div className="flex items-center gap-2 mb-2">
+                      <h2 className="text-[10px] font-bold tracking-[0.1em] uppercase text-muted-foreground">{category}</h2>
+                      <div className="flex-1 h-px bg-gradient-to-r from-border/50 to-transparent" />
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5">
                       {items.map(a => (
                         <AppCard
                           key={a.key}
@@ -258,37 +250,37 @@ export const AppLauncherDialog: React.FC = () => {
             )}
           </main>
 
-          {/* RIGHT: quick actions / activity */}
-          <aside className="hidden lg:flex flex-col border-l border-border/40 bg-background/30 backdrop-blur-xl px-5 py-6 overflow-y-auto">
+          {/* RIGHT: Quick Actions */}
+          <aside className="hidden lg:flex flex-col border-l border-border/40 bg-background/30 backdrop-blur-xl px-3 py-4 overflow-y-auto">
             <SidebarSection title="Quick Actions" icon={Sparkles}>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {QUICK_ACTIONS.map(qa => {
                   const Icon = qa.icon;
                   return (
                     <button
                       key={qa.label}
                       onClick={() => { setLauncherOpen(false); navigate(qa.path); }}
-                      className="w-full group flex items-center gap-3 p-2.5 rounded-xl border border-border/60 bg-card hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5 transition-all text-left"
+                      className="w-full group flex items-center gap-2 p-2 rounded-lg border border-border/50 bg-card hover:border-primary/30 hover:shadow-sm transition-all text-left"
                     >
-                      <div className={cn('w-9 h-9 rounded-lg bg-gradient-to-br flex items-center justify-center text-white shadow-sm', qa.gradient)}>
-                        <Icon className="w-4 h-4" />
+                      <div className={cn('w-7 h-7 rounded-md bg-gradient-to-br flex items-center justify-center text-white shadow-sm flex-shrink-0', qa.gradient)}>
+                        <Icon className="w-3.5 h-3.5" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-semibold text-foreground">{qa.label}</div>
-                        <div className="text-[11px] text-muted-foreground">Create instantly</div>
+                        <div className="text-xs font-semibold text-foreground truncate">{qa.label}</div>
+                        <div className="text-[10px] text-muted-foreground">Create instantly</div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
                     </button>
                   );
                 })}
               </div>
             </SidebarSection>
 
-            <SidebarSection title="Tips" icon={Pin} className="mt-6">
-              <div className="rounded-xl p-4 bg-gradient-to-br from-primary/10 via-fuchsia-500/5 to-transparent border border-primary/20">
-                <p className="text-xs font-semibold text-foreground mb-1">Pro tip</p>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Press <kbd className="px-1 py-0.5 rounded bg-muted text-[10px] font-mono">⌘ .</kbd> anywhere to toggle the launcher. Star apps to pin them to favorites.
+            <SidebarSection title="Tips" icon={Pin} className="mt-4">
+              <div className="rounded-lg p-3 bg-gradient-to-br from-primary/10 via-fuchsia-500/5 to-transparent border border-primary/15">
+                <p className="text-[10px] font-semibold text-foreground mb-1">Pro tip</p>
+                <p className="text-[10px] text-muted-foreground leading-relaxed">
+                  Press <kbd className="px-1 py-[1px] rounded bg-muted text-[9px] font-mono">⌘ .</kbd> anywhere to toggle the launcher. Star apps to pin them.
                 </p>
               </div>
             </SidebarSection>
@@ -296,9 +288,9 @@ export const AppLauncherDialog: React.FC = () => {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-6 lg:px-10 py-2.5 border-t border-border/40 bg-background/40 backdrop-blur-xl text-[11px] text-muted-foreground">
+        <div className="flex items-center justify-between px-4 lg:px-6 py-2 border-t border-border/40 bg-background/50 backdrop-blur-xl text-[10px] text-muted-foreground shrink-0">
           <span>{apps.length} apps available</span>
-          <span className="hidden sm:inline">⌘ . to toggle • ESC to close</span>
+          <span className="hidden sm:inline">⌘ . toggle • ESC close</span>
         </div>
       </div>
     </div>
@@ -307,9 +299,9 @@ export const AppLauncherDialog: React.FC = () => {
 
 const SidebarSection: React.FC<{ title: string; icon?: React.ComponentType<{ className?: string }>; className?: string; children: React.ReactNode }> = ({ title, icon: Icon, className, children }) => (
   <div className={className}>
-    <div className="flex items-center gap-1.5 mb-2 px-1">
+    <div className="flex items-center gap-1 mb-1.5 px-1">
       {Icon && <Icon className="w-3 h-3 text-muted-foreground" />}
-      <h3 className="text-[10px] font-bold tracking-[0.12em] uppercase text-muted-foreground">{title}</h3>
+      <h3 className="text-[10px] font-bold tracking-[0.1em] uppercase text-muted-foreground">{title}</h3>
     </div>
     {children}
   </div>
@@ -322,12 +314,12 @@ const MiniAppRow: React.FC<{ app: typeof WORKSPACES[number]; onClick: () => void
     <li>
       <button
         onClick={onClick}
-        className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-muted/50 group text-left transition-colors"
+        className="w-full flex items-center gap-2 px-1.5 py-1 rounded-md hover:bg-muted/50 group text-left transition-colors"
       >
-        <div className={cn('w-7 h-7 rounded-md bg-gradient-to-br flex items-center justify-center text-white flex-shrink-0', meta?.gradient ?? 'from-primary to-fuchsia-500')}>
-          <Icon className="w-3.5 h-3.5" />
+        <div className={cn('w-5 h-5 rounded-[4px] bg-gradient-to-br flex items-center justify-center text-white flex-shrink-0', meta?.gradient ?? 'from-primary to-fuchsia-500')}>
+          <Icon className="w-3 h-3" />
         </div>
-        <span className="text-sm text-foreground truncate">{app.name}</span>
+        <span className="text-xs text-foreground truncate">{app.name}</span>
       </button>
     </li>
   );
@@ -351,48 +343,48 @@ const AppCard: React.FC<AppCardProps> = ({ app, isCurrent, isFavorite, onOpen, o
       onClick={onOpen}
       onKeyDown={(e) => { if (e.key === 'Enter') onOpen(); }}
       className={cn(
-        'group relative overflow-hidden rounded-2xl border bg-card p-5 cursor-pointer transition-all duration-200',
-        'hover:shadow-2xl hover:-translate-y-1 hover:border-primary/40',
-        isCurrent ? 'border-primary/60 ring-1 ring-primary/30' : 'border-border/60'
+        'group relative overflow-hidden rounded-xl border bg-card p-3 cursor-pointer transition-all duration-150',
+        'hover:shadow-lg hover:-translate-y-0.5 hover:border-primary/30',
+        isCurrent ? 'border-primary/50 ring-1 ring-primary/20' : 'border-border/50'
       )}
     >
-      {/* Gradient glow */}
+      {/* Subtle glow */}
       <div className={cn(
-        'absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gradient-to-br opacity-20 blur-2xl transition-opacity group-hover:opacity-40',
+        'absolute -top-8 -right-8 w-24 h-24 rounded-full bg-gradient-to-br opacity-10 blur-xl transition-opacity group-hover:opacity-25',
         meta?.gradient ?? 'from-primary to-fuchsia-500'
       )} />
 
-      <div className="relative flex items-start justify-between mb-4">
+      <div className="relative flex items-start justify-between mb-2">
         <div className={cn(
-          'w-12 h-12 rounded-xl bg-gradient-to-br flex items-center justify-center text-white shadow-lg transition-transform group-hover:scale-110',
+          'w-9 h-9 rounded-lg bg-gradient-to-br flex items-center justify-center text-white shadow-md transition-transform group-hover:scale-105',
           meta?.gradient ?? 'from-primary to-fuchsia-500'
         )}>
-          <Icon className="w-6 h-6" />
+          <Icon className="w-4 h-4" />
         </div>
         <button
           onClick={(e) => { e.stopPropagation(); onFav(); }}
           className={cn(
-            'p-1.5 rounded-lg transition-all hover:bg-muted',
+            'p-1 rounded-md transition-all hover:bg-muted',
             isFavorite ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
           )}
           aria-label="Toggle favorite"
         >
-          <Star className={cn('w-4 h-4', isFavorite ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground')} />
+          <Star className={cn('w-3.5 h-3.5', isFavorite ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground')} />
         </button>
       </div>
 
       <div className="relative">
-        <div className="flex items-center gap-2 mb-1">
-          <h3 className="text-base font-bold text-foreground">{app.name}</h3>
+        <div className="flex items-center gap-1.5 mb-0.5">
+          <h3 className="text-sm font-bold text-foreground truncate">{app.name}</h3>
           {isCurrent && (
-            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/15 text-primary">Active</span>
+            <span className="text-[8px] font-bold uppercase tracking-wider px-1 py-[1px] rounded bg-primary/15 text-primary shrink-0">Active</span>
           )}
         </div>
-        <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 mb-4">{app.description}</p>
+        <p className="text-[10px] text-muted-foreground leading-snug line-clamp-2 mb-2">{app.description}</p>
 
-        <div className="flex items-center justify-between pt-3 border-t border-border/50">
-          <span className="text-[11px] text-muted-foreground">{app.short}</span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex items-center justify-between pt-2 border-t border-border/40">
+          <span className="text-[10px] text-muted-foreground">{app.short}</span>
+          <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
             Open <ArrowRight className="w-3 h-3" />
           </span>
         </div>
