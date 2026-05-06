@@ -1,0 +1,169 @@
+import {
+  LayoutDashboard, Users, Headphones, Megaphone, ShoppingCart, FolderKanban,
+  UserPlus, Brain, Shield, Cog, type LucideIcon, Briefcase, Sparkles,
+} from 'lucide-react';
+
+export type WorkspaceKey =
+  | 'crm' | 'projects' | 'itsm' | 'hrms' | 'purchase'
+  | 'marketing' | 'finance' | 'legal' | 'intelligence' | 'admin' | 'personal';
+
+export interface WorkspaceDef {
+  key: WorkspaceKey;
+  name: string;
+  short: string;
+  description: string;
+  icon: LucideIcon;
+  /** Sidebar group labels (must match navGroups[].label in Sidebar.tsx) included in this workspace */
+  groupLabels: string[];
+  /** URL prefixes used for auto-detecting the active workspace from the current route */
+  pathPrefixes: string[];
+  /** Default landing route */
+  homePath: string;
+  /** Roles that gate this workspace. Empty = visible to all (subject to item-level checks) */
+  roles?: string[];
+  /** Brand color (semantic token name suffix or HSL) */
+  accent: string;
+}
+
+export const WORKSPACES: WorkspaceDef[] = [
+  {
+    key: 'crm',
+    name: 'CRM',
+    short: 'Sales',
+    description: 'Leads, deals, clients & sales ops',
+    icon: Users,
+    groupLabels: ['Workspace', 'Activities', 'Sales Operations', 'Performance', 'Analytics'],
+    pathPrefixes: ['/leads', '/closures', '/clients', '/calling', '/meetings', '/sales', '/lead-funnel', '/prospect-intelligence', '/targets', '/performance', '/incentives', '/documentation'],
+    homePath: '/dashboard',
+    accent: 'hsl(var(--primary))',
+  },
+  {
+    key: 'projects',
+    name: 'Projects',
+    short: 'Delivery',
+    description: 'Projects, tasks & delivery',
+    icon: FolderKanban,
+    groupLabels: ['Projects'],
+    pathPrefixes: ['/projects', '/delivery', '/delivery-management', '/tasks', '/team-workload'],
+    homePath: '/projects',
+    accent: 'hsl(var(--primary))',
+  },
+  {
+    key: 'itsm',
+    name: 'ITSM',
+    short: 'IT Service',
+    description: 'Tickets, assets, SLA & field ops',
+    icon: Headphones,
+    groupLabels: ['Support Desk', 'Asset Management', 'Monitoring & Ops', 'Service Management', 'ITSM Analytics'],
+    pathPrefixes: ['/itsm', '/assets', '/amc', '/it-operations', '/visit-management'],
+    homePath: '/itsm/support/dashboard',
+    accent: 'hsl(var(--primary))',
+  },
+  {
+    key: 'hrms',
+    name: 'HRMS',
+    short: 'People',
+    description: 'Recruitment, employees & onboarding',
+    icon: UserPlus,
+    groupLabels: ['HR & People'],
+    pathPrefixes: ['/hr'],
+    homePath: '/hr',
+    roles: ['admin', 'tenant_admin', 'founder', 'hr_executive'],
+    accent: 'hsl(var(--primary))',
+  },
+  {
+    key: 'purchase',
+    name: 'Purchase',
+    short: 'Procurement',
+    description: 'Vendors, POs & requests',
+    icon: ShoppingCart,
+    groupLabels: ['Purchase'],
+    pathPrefixes: ['/purchase'],
+    homePath: '/purchase',
+    accent: 'hsl(var(--primary))',
+  },
+  {
+    key: 'marketing',
+    name: 'Marketing',
+    short: 'Growth',
+    description: 'Campaigns, content & lead gen',
+    icon: Megaphone,
+    groupLabels: ['Marketing'],
+    pathPrefixes: ['/marketing'],
+    homePath: '/marketing',
+    accent: 'hsl(var(--primary))',
+  },
+  {
+    key: 'finance',
+    name: 'Finance',
+    short: 'Billing',
+    description: 'Billing, payments & incentives',
+    icon: Briefcase,
+    groupLabels: [],
+    pathPrefixes: ['/billing'],
+    homePath: '/billing',
+    roles: ['admin', 'tenant_admin', 'founder', 'finance', 'finance_manager', 'accounts_executive'],
+    accent: 'hsl(var(--primary))',
+  },
+  {
+    key: 'legal',
+    name: 'Legal',
+    short: 'Compliance',
+    description: 'Agreements & compliance',
+    icon: Shield,
+    groupLabels: ['Legal & Compliance'],
+    pathPrefixes: ['/agreements', '/compliance'],
+    homePath: '/agreements',
+    roles: ['admin', 'tenant_admin', 'founder', 'legal'],
+    accent: 'hsl(var(--primary))',
+  },
+  {
+    key: 'intelligence',
+    name: 'Intelligence',
+    short: 'AI & Reports',
+    description: 'AI insights, research & analytics',
+    icon: Brain,
+    groupLabels: ['Intelligence'],
+    pathPrefixes: ['/ai-research', '/ai-prospects', '/reports', '/investor', '/sales/forecasting'],
+    homePath: '/ai-research',
+    accent: 'hsl(var(--primary))',
+  },
+  {
+    key: 'admin',
+    name: 'Admin',
+    short: 'Workspace',
+    description: 'Settings, team & governance',
+    icon: Cog,
+    groupLabels: ['Administration'],
+    pathPrefixes: ['/settings', '/team-directory', '/branches', '/templates', '/integration-center', '/automations', '/access-governance', '/audit-logs', '/support'],
+    homePath: '/settings',
+    accent: 'hsl(var(--primary))',
+  },
+  {
+    key: 'personal',
+    name: 'My Workspace',
+    short: 'Personal',
+    description: 'Dashboard, tasks, time & notes',
+    icon: LayoutDashboard,
+    groupLabels: ['My Tasks', 'Notes', 'Time Tracker'],
+    pathPrefixes: ['/dashboard', '/my-tasks', '/my-time-tracker', '/notes', '/notifications', '/profile', '/time-tracking'],
+    homePath: '/dashboard',
+    accent: 'hsl(var(--primary))',
+  },
+];
+
+export const getWorkspaceFromPath = (pathname: string): WorkspaceKey => {
+  // Find best (longest prefix) match
+  let best: { key: WorkspaceKey; len: number } | null = null;
+  for (const ws of WORKSPACES) {
+    for (const p of ws.pathPrefixes) {
+      if (pathname === p || pathname.startsWith(p + '/') || pathname.startsWith(p + '?')) {
+        if (!best || p.length > best.len) best = { key: ws.key, len: p.length };
+      }
+    }
+  }
+  return best?.key ?? 'personal';
+};
+
+export const getWorkspace = (key: WorkspaceKey): WorkspaceDef =>
+  WORKSPACES.find(w => w.key === key) ?? WORKSPACES[WORKSPACES.length - 1];
