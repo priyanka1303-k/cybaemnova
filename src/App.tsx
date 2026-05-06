@@ -142,6 +142,18 @@ const AgreementBuilder = lazy(() => import("./pages/AgreementBuilder"));
 const PublicAgreementView = lazy(() => import("./pages/PublicAgreementView"));
 const NotesPage = lazy(() => import("./pages/NotesPage"));
 
+// Customer Support Portal (multi-tenant)
+import { PortalProvider } from "@/contexts/SupportPortalContext";
+const SupportPortalLayout = lazy(() => import("./components/support-portal/SupportPortalLayout"));
+const SupportPortalLogin = lazy(() => import("./pages/support-portal/SupportPortalLogin"));
+const SupportPortalDashboard = lazy(() => import("./pages/support-portal/SupportPortalDashboard"));
+const SupportPortalTickets = lazy(() => import("./pages/support-portal/SupportPortalTickets"));
+const SupportPortalTicketDetail = lazy(() => import("./pages/support-portal/SupportPortalTicketDetail"));
+const SupportPortalNewTicket = lazy(() => import("./pages/support-portal/SupportPortalNewTicket"));
+const SupportPortalAssets = lazy(() => import("./pages/support-portal/SupportPortalAssets"));
+const SupportPortalAmc = lazy(() => import("./pages/support-portal/SupportPortalAmc"));
+const SupportPortalKnowledge = lazy(() => import("./pages/support-portal/SupportPortalKnowledge"));
+
 // ITSM stub pages (Stage 1 of ITSM redesign)
 const ItsmStubs = {
   SupportDeskDashboard: lazy(() => import("./pages/itsm/SupportDeskDashboard")),
