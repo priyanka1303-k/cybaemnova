@@ -25,6 +25,8 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useTranslation } from 'react-i18next';
+import { useWorkspace, useCurrentWorkspaceDef } from '@/contexts/WorkspaceContext';
+import { LayoutGrid } from 'lucide-react';
 
 interface NavItem {
   path: string;
@@ -339,8 +341,12 @@ const Sidebar: React.FC = () => {
   const { hasPlanModuleAccess, hasAddon } = useUnifiedAccess();
   const isMobile = useIsMobile();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem('sidebar.collapsed') === '1'; } catch { return false; }
+  });
   const [search, setSearch] = useState('');
+  const { setLauncherOpen } = useWorkspace();
+  const currentWorkspace = useCurrentWorkspaceDef();
 
   // Translation map for nav labels
   const tLabel = (label: string): string => {
@@ -518,17 +524,29 @@ const Sidebar: React.FC = () => {
     return group.items.some(isItemVisible);
   };
 
-  // Group nav groups by section, filtering by plan access + item visibility
+  // Filter to only the active workspace's groups (+ always include personal groups)
+  const personalGroupLabels = ['My Tasks', 'Notes', 'Time Tracker'];
+  const workspaceGroupLabels = new Set<string>([
+    ...currentWorkspace.groupLabels,
+    ...personalGroupLabels,
+  ]);
+
   const sections = Object.entries(sectionLabels).map(([key, label]) => ({
     key,
     label,
-    groups: navGroups.filter(g => g.section === key && isGroupAccessible(g)),
+    groups: navGroups.filter(g =>
+      g.section === key &&
+      workspaceGroupLabels.has(g.label) &&
+      isGroupAccessible(g)
+    ),
   })).filter(s => s.groups.some(g => g.items.some(isItemVisible)));
+
+  const WorkspaceIcon = currentWorkspace.icon;
 
   const sidebarContent = (
     <div className="flex flex-col h-full">
       {/* Brand */}
-      <div className="flex-shrink-0 px-4 pt-5 pb-4">
+      <div className="flex-shrink-0 px-4 pt-5 pb-3">
         <Link to="/" className="flex items-center gap-3">
           <img src={logoIcon} alt="Cybaem Tech" className="w-9 h-9 object-contain" />
           {!collapsed && (
@@ -543,6 +561,31 @@ const Sidebar: React.FC = () => {
             <ModeSwitcher />
           </div>
         )}
+      </div>
+
+      {/* Active workspace switcher */}
+      <div className="px-3 pb-3">
+        <button
+          onClick={() => setLauncherOpen(true)}
+          className={cn(
+            'w-full flex items-center gap-2.5 rounded-lg border border-sidebar-border/60 bg-sidebar-accent/30 hover:bg-sidebar-accent/60 transition-colors group',
+            collapsed ? 'p-2 justify-center' : 'px-3 py-2.5'
+          )}
+          title={`${currentWorkspace.name} Workspace — switch app`}
+        >
+          <div className="w-7 h-7 rounded-md bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center text-primary flex-shrink-0">
+            <WorkspaceIcon className="w-4 h-4" />
+          </div>
+          {!collapsed && (
+            <>
+              <div className="flex-1 min-w-0 text-left">
+                <p className="text-[11px] font-bold text-sidebar-foreground leading-tight truncate">{currentWorkspace.name} Workspace</p>
+                <p className="text-[10px] text-sidebar-foreground/50 leading-tight truncate">Click to switch app</p>
+              </div>
+              <LayoutGrid className="w-3.5 h-3.5 text-sidebar-foreground/40 group-hover:text-sidebar-foreground/70 flex-shrink-0" />
+            </>
+          )}
+        </button>
       </div>
 
       {/* Dashboard */}
@@ -742,7 +785,7 @@ const Sidebar: React.FC = () => {
     )}>
       {/* Collapse toggle */}
       <button
-        onClick={() => setCollapsed(!collapsed)}
+        onClick={() => { const next = !collapsed; setCollapsed(next); try { localStorage.setItem('sidebar.collapsed', next ? '1' : '0'); } catch {} }}
         className="absolute -right-3 top-7 z-50 w-6 h-6 rounded-full bg-card border border-border shadow-sm flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-card transition-all"
       >
         <ChevronRight className={cn('w-3 h-3 transition-transform', collapsed ? '' : 'rotate-180')} />
