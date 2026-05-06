@@ -240,6 +240,28 @@ const Tasks = () => {
           })}
         </div>
 
+        {/* Scope tabs */}
+        <div className="flex items-center gap-1.5 mb-2">
+          {([
+            { key: 'mine' as TaskScope, label: 'My Tasks', count: myTaskCount },
+            { key: 'team' as TaskScope, label: 'Team Tasks', count: undefined },
+            ...(canViewAllData ? [{ key: 'all' as TaskScope, label: 'All Tasks', count: tasks.length }] : []),
+          ]).map(s => (
+            <button
+              key={s.key}
+              onClick={() => setScope(s.key)}
+              className={cn(
+                'px-3 py-1.5 text-xs rounded-md border transition-colors flex items-center gap-1.5',
+                scope === s.key ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-foreground/70 border-border hover:bg-muted'
+              )}
+            >
+              {s.label}
+              {s.count !== undefined && (
+                <span className={cn('text-[10px] px-1.5 rounded', scope === s.key ? 'bg-primary-foreground/20' : 'bg-muted')}>{s.count}</span>
+              )}
+            </button>
+          ))}
+        </div>
         <SmartFilterBar filters={smartFilters} />
 
         <UnifiedListToolbar filters={filters} filterConfigs={filterConfigs} searchPlaceholder="Search tasks..." module="tasks" showSavedViews />
