@@ -26,10 +26,19 @@ import ProjectCategoryManager from '@/components/projects/ProjectCategoryManager
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthContext';
+import { useOwnershipAccess } from '@/hooks/useOwnershipAccess';
+import { useMyProjectMemberships } from '@/hooks/useMyProjectMemberships';
+
+type ProjectScope = 'mine' | 'team' | 'all';
 
 const Projects = () => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { canViewAllData } = useOwnershipAccess();
+  const { projectIds: myMemberProjectIds } = useMyProjectMemberships();
+  const [scope, setScope] = useState<ProjectScope>(canViewAllData ? 'all' : 'mine');
   const [assignedUserIds, setAssignedUserIds] = useState<string[]>([]);
   const [selectedProjectIds, setSelectedProjectIds] = useState<string[]>([]);
   const [bulkCategoryId, setBulkCategoryId] = useState('');
@@ -65,9 +74,23 @@ const Projects = () => {
     },
   });
 
+  const isMine = useCallback((p: any) => {
+    if (!user) return false;
+    return p.project_manager_id === user.id || p.created_by === user.id || myMemberProjectIds.has(p.id);
+  }, [user, myMemberProjectIds]);
+
   const filteredProjects = useMemo(() => {
-    return filters.filterData(projects as any[]) as any[];
-  }, [projects, filters]);
+    let list = filters.filterData(projects as any[]) as any[];
+    if (scope === 'mine') {
+      list = list.filter(isMine);
+    } else if (scope === 'team') {
+      // Team Work: drop projects where current user is the only stakeholder
+      list = list.filter((p: any) => !isMine(p) || (p.assigned_user_count ?? 0) > 1 || p.project_manager_id !== user?.id);
+    }
+    return list;
+  }, [projects, filters, scope, isMine, user]);
+
+  const myCount = useMemo(() => (projects as any[]).filter(isMine).length, [projects, isMine]);
 
   const filterConfigs: FilterConfig[] = useMemo(() => [
     { field: 'status', label: 'Status', type: 'multiselect', options: [
@@ -293,6 +316,31 @@ const Projects = () => {
               })}
             </div>
 
+            {/* Scope tabs: My Work / Team Work / All */}
+            <div className="flex items-center gap-1.5 mb-2">
+              {([
+                { key: 'mine' as ProjectScope, label: 'My Work', count: myCount },
+                { key: 'team' as ProjectScope, label: 'Team Work', count: undefined },
+                ...(canViewAllData ? [{ key: 'all' as ProjectScope, label: 'All Projects', count: projects.length }] : []),
+              ]).map(s => (
+                <button
+                  key={s.key}
+                  onClick={() => setScope(s.key)}
+                  className={cn(
+                    'px-3 py-1.5 text-xs rounded-md border transition-colors flex items-center gap-1.5',
+                    scope === s.key
+                      ? 'bg-primary text-primary-foreground border-primary'
+                      : 'bg-card text-foreground/70 border-border hover:bg-muted'
+                  )}
+                >
+                  {s.label}
+                  {s.count !== undefined && (
+                    <span className={cn('text-[10px] px-1.5 rounded', scope === s.key ? 'bg-primary-foreground/20' : 'bg-muted')}>{s.count}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+
             <UnifiedListToolbar filters={filters} filterConfigs={filterConfigs} searchPlaceholder="Search projects..." module="projects" showSavedViews />
 
             {/* Bulk Actions */}
@@ -368,9 +416,20 @@ const Projects = () => {
                                 </p>
                               </div>
                             </div>
-                            <Badge variant={statusCfg.variant} className="gap-1 shrink-0 text-[10px]">
-                              {statusCfg.icon} {project.status.replace('_', ' ')}
-                            </Badge>
+                            <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
+                              {isMine(project) && (
+                                <Badge variant="outline" className="text-[9px] h-4 border-primary/40 text-primary">Mine</Badge>
+                              )}
+                              {project.priority === 'high' || project.priority === 'critical' ? (
+                                <Badge variant="outline" className="text-[9px] h-4 border-destructive/40 text-destructive">High Priority</Badge>
+                              ) : null}
+                              {project.end_date && new Date(project.end_date) < new Date() && project.status !== 'completed' && project.status !== 'cancelled' && (
+                                <Badge variant="outline" className="text-[9px] h-4 border-amber-500/40 text-amber-600">Overdue</Badge>
+                              )}
+                              <Badge variant={statusCfg.variant} className="gap-1 text-[10px]">
+                                {statusCfg.icon} {project.status.replace('_', ' ')}
+                              </Badge>
+                            </div>
                           </div>
 
                           {/* Meta */}

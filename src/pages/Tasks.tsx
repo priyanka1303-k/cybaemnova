@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
@@ -25,9 +25,16 @@ import { Plus, CheckCircle2, Clock, AlertTriangle, ListTodo, Calendar, FolderOpe
 import { format } from 'date-fns';
 import { useBulkDelete } from '@/hooks/useBulkDelete';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthContext';
+import { useOwnershipAccess } from '@/hooks/useOwnershipAccess';
+
+type TaskScope = 'mine' | 'team' | 'all';
 
 const Tasks = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { canViewAllData } = useOwnershipAccess();
+  const [scope, setScope] = useState<TaskScope>(canViewAllData ? 'all' : 'mine');
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('kanban');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
@@ -82,13 +89,22 @@ const Tasks = () => {
     setSmartFilterType(prev => prev === type ? null : type);
   });
 
+  const isMyTask = useCallback((t: any) => {
+    if (!user) return false;
+    return t.owner_id === user.id || t.assigned_by === user.id;
+  }, [user]);
+
   const filteredTasks = useMemo(() => {
     let data = filters.filterData(tasks as any[]) as any[];
+    if (scope === 'mine') data = data.filter(isMyTask);
+    else if (scope === 'team') data = data.filter((t: any) => !isMyTask(t));
     if (smartFilterType === 'overdue') data = data.filter((t: any) => t.status === 'overdue' || (t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done'));
     else if (smartFilterType === 'today') { const today = new Date().toISOString().split('T')[0]; data = data.filter((t: any) => t.due_date?.startsWith(today)); }
     else if (smartFilterType === 'high_priority') data = data.filter((t: any) => t.priority === 'urgent' || t.priority === 'high');
     return data;
-  }, [tasks, filters, smartFilterType]);
+  }, [tasks, filters, smartFilterType, scope, isMyTask]);
+
+  const myTaskCount = useMemo(() => (tasks as any[]).filter(isMyTask).length, [tasks, isMyTask]);
 
   const filterConfigs: FilterConfig[] = useMemo(() => [
     { field: 'status', label: 'Status', type: 'multiselect', options: [
@@ -224,6 +240,28 @@ const Tasks = () => {
           })}
         </div>
 
+        {/* Scope tabs */}
+        <div className="flex items-center gap-1.5 mb-2">
+          {([
+            { key: 'mine' as TaskScope, label: 'My Tasks', count: myTaskCount },
+            { key: 'team' as TaskScope, label: 'Team Tasks', count: undefined },
+            ...(canViewAllData ? [{ key: 'all' as TaskScope, label: 'All Tasks', count: tasks.length }] : []),
+          ]).map(s => (
+            <button
+              key={s.key}
+              onClick={() => setScope(s.key)}
+              className={cn(
+                'px-3 py-1.5 text-xs rounded-md border transition-colors flex items-center gap-1.5',
+                scope === s.key ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-foreground/70 border-border hover:bg-muted'
+              )}
+            >
+              {s.label}
+              {s.count !== undefined && (
+                <span className={cn('text-[10px] px-1.5 rounded', scope === s.key ? 'bg-primary-foreground/20' : 'bg-muted')}>{s.count}</span>
+              )}
+            </button>
+          ))}
+        </div>
         <SmartFilterBar filters={smartFilters} />
 
         <UnifiedListToolbar filters={filters} filterConfigs={filterConfigs} searchPlaceholder="Search tasks..." module="tasks" showSavedViews />
