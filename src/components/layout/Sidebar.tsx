@@ -8,7 +8,8 @@ import {
   FolderOpen, Headphones, Brain, Zap, CreditCard, FolderKanban, Timer,
   ChevronDown, ChevronRight, Menu, X, Shield, Megaphone, UserPlus, Briefcase, ClipboardCheck, Contact,
   ShoppingCart, Package, Store, Workflow, Bell, PieChart, Server, Wifi, HardDrive, Activity, QrCode,
-  Layers, Cog, CalendarDays as CalendarIcon, CalendarCheck, NotebookPen, Share2, Inbox, Radar, type LucideIcon
+  Layers, Cog, CalendarDays as CalendarIcon, CalendarCheck, NotebookPen, Share2, Inbox, Radar,
+  Search, Trophy, Crosshair, Mail, LineChart, type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUnifiedAccess } from '@/hooks/useUnifiedAccess';
@@ -41,26 +42,57 @@ interface NavGroup {
 
 const navGroups: NavGroup[] = [
   {
-    label: 'Sales',
-    icon: TrendingUp,
-    section: 'core',
+    label: 'Workspace',
+    icon: Crosshair,
+    section: 'sales',
     items: [
-      { path: '/prospect-intelligence', label: 'Prospects Hub', icon: Brain, moduleKey: 'calling_tracker' },
-      { path: '/lead-discovery', label: 'Lead Discovery', icon: Radar, moduleKey: 'calling_tracker' },
-      { path: '/calling', label: 'Calling Tracker', icon: PhoneCall, moduleKey: 'calling_tracker' },
+      { path: '/prospect-intelligence', label: 'Prospects', icon: Crosshair, moduleKey: 'calling_tracker' },
       { path: '/leads', label: 'Leads', icon: Users, moduleKey: 'leads' },
-      { path: '/lead-funnel', label: 'Lead Funnel', icon: TrendingUp, moduleKey: 'leads' },
       { path: '/closures', label: 'Deals', icon: Handshake, moduleKey: 'deals' },
       { path: '/clients', label: 'Clients', icon: UserCircle, moduleKey: 'clients' },
-      { path: '/sales/tasks', label: 'Sales Tasks', icon: CheckSquare, moduleKey: 'leads' },
+    ],
+  },
+  {
+    label: 'Activities',
+    icon: PhoneCall,
+    section: 'sales',
+    items: [
+      { path: '/calling', label: 'Calls', icon: PhoneCall, moduleKey: 'calling_tracker' },
       { path: '/meetings', label: 'Meetings', icon: CalendarIcon, moduleKey: 'leads' },
-      { path: '/sales/quotation-workflow', label: 'Quotation Workflow', icon: FileText, moduleKey: 'leads' },
-      { path: '/sales/proposal-builder', label: 'Proposal Builder', icon: FileText, moduleKey: 'leads' },
-      { path: '/sales/drip-sequences', label: 'Drip Sequences', icon: MessageSquare, moduleKey: 'leads' },
-      { path: '/sales/email-performance', label: 'Email Performance', icon: BarChart3, moduleKey: 'leads' },
+      { path: '/sales/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'leads' },
+      { path: '/sales/drip-sequences', label: 'Sequences', icon: MessageSquare, moduleKey: 'leads' },
+    ],
+  },
+  {
+    label: 'Sales Operations',
+    icon: FileText,
+    section: 'sales',
+    items: [
+      { path: '/sales/quotation-workflow', label: 'Quotations', icon: FileText, moduleKey: 'leads' },
+      { path: '/sales/proposal-builder', label: 'Proposals', icon: FileText, moduleKey: 'leads' },
+      { path: '/lead-funnel', label: 'Funnel & Pipeline', icon: TrendingUp, moduleKey: 'leads' },
       { path: '/documentation', label: 'Documentation', icon: FolderOpen, moduleKey: 'leads' },
-      { path: '/performance', label: 'Performance', icon: TrendingUp, moduleKey: 'targets' },
+    ],
+  },
+  {
+    label: 'Performance',
+    icon: Trophy,
+    section: 'sales',
+    items: [
+      { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, moduleKey: 'dashboard' },
+      { path: '/targets', label: 'Targets', icon: Target, moduleKey: 'targets' },
+      { path: '/performance', label: 'Leaderboard', icon: Trophy, moduleKey: 'targets' },
       { path: '/incentives', label: 'Incentives', icon: Award, moduleKey: 'incentives' },
+    ],
+  },
+  {
+    label: 'Analytics',
+    icon: LineChart,
+    section: 'sales',
+    items: [
+      { path: '/sales/email-performance', label: 'Email Performance', icon: Mail, moduleKey: 'leads' },
+      { path: '/sales/forecasting', label: 'Forecasting', icon: TrendingUp, moduleKey: 'leads' },
+      { path: '/reports', label: 'Reports', icon: BarChart3, moduleKey: 'reports' },
     ],
   },
   {
@@ -211,6 +243,7 @@ const navGroups: NavGroup[] = [
 ];
 
 const sectionLabels: Record<string, string> = {
+  sales: 'SALES',
   core: 'CORE',
   operations: 'OPERATIONS',
   people: 'PEOPLE',
@@ -254,6 +287,7 @@ const Sidebar: React.FC = () => {
   const isMobile = useIsMobile();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [search, setSearch] = useState('');
 
   // Translation map for nav labels
   const tLabel = (label: string): string => {
@@ -389,8 +423,17 @@ const Sidebar: React.FC = () => {
 
   const activeGroups = getGroupsWithActiveRoute();
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => {
+    try {
+      const stored = localStorage.getItem('sidebar.openGroups');
+      if (stored) {
+        const arr = JSON.parse(stored) as string[];
+        const set = new Set(arr);
+        activeGroups.forEach(g => set.add(g));
+        return set;
+      }
+    } catch {}
     const initial = new Set(activeGroups);
-    if (initial.size === 0) initial.add('Sales');
+    if (initial.size === 0) initial.add('Workspace');
     return initial;
   });
 
@@ -399,6 +442,7 @@ const Sidebar: React.FC = () => {
       const next = new Set(prev);
       if (next.has(label)) next.delete(label);
       else next.add(label);
+      try { localStorage.setItem('sidebar.openGroups', JSON.stringify(Array.from(next))); } catch {}
       return next;
     });
   };
@@ -458,11 +502,28 @@ const Sidebar: React.FC = () => {
         </Link>
       </div>
 
+      {/* Sidebar Search */}
+      {!collapsed && (
+        <div className="px-3 pb-2">
+          <div className="relative">
+            <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-sidebar-foreground/40" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search menu..."
+              className="w-full h-8 pl-7 pr-2 text-xs rounded-md bg-sidebar-accent/30 border border-sidebar-border/50 text-sidebar-foreground placeholder:text-sidebar-foreground/40 focus:outline-none focus:ring-1 focus:ring-sidebar-primary/50"
+            />
+          </div>
+        </div>
+      )}
+
       {/* Scrollable Navigation */}
       <ScrollArea className="flex-1 px-3">
         <nav className="py-1 space-y-4">
           {sections.map(section => {
-            const visibleGroups = section.groups.filter(g => g.items.some(isItemVisible));
+            const matchesSearch = (item: NavItem) => !search.trim() || tLabel(item.label).toLowerCase().includes(search.trim().toLowerCase());
+            const visibleGroups = section.groups.filter(g => g.items.some(i => isItemVisible(i) && matchesSearch(i)));
             if (visibleGroups.length === 0) return null;
 
             return (
@@ -479,9 +540,9 @@ const Sidebar: React.FC = () => {
 
                 <div className="space-y-0.5">
                   {visibleGroups.map(group => {
-                    const visibleItems = group.items.filter(isItemVisible);
+                    const visibleItems = group.items.filter(i => isItemVisible(i) && matchesSearch(i));
                     if (visibleItems.length === 0) return null;
-                    const isOpen = openGroups.has(group.label);
+                    const isOpen = !!search.trim() || openGroups.has(group.label);
                     const hasActiveChild = visibleItems.some(i => isActive(i.path));
 
                     if (collapsed) {
