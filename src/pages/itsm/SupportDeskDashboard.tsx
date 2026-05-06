@@ -2,6 +2,7 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { LayoutDashboard, AlertTriangle, Clock, CheckCircle2, MapPin, Server, FileWarning, TrendingUp } from 'lucide-react';
 import ItsmPageShell from '@/components/itsm/ItsmPageShell';
+import CustomerPortalLinkCard from '@/components/itsm/CustomerPortalLinkCard';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
