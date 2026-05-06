@@ -502,11 +502,28 @@ const Sidebar: React.FC = () => {
         </Link>
       </div>
 
+      {/* Sidebar Search */}
+      {!collapsed && (
+        <div className="px-3 pb-2">
+          <div className="relative">
+            <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-sidebar-foreground/40" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search menu..."
+              className="w-full h-8 pl-7 pr-2 text-xs rounded-md bg-sidebar-accent/30 border border-sidebar-border/50 text-sidebar-foreground placeholder:text-sidebar-foreground/40 focus:outline-none focus:ring-1 focus:ring-sidebar-primary/50"
+            />
+          </div>
+        </div>
+      )}
+
       {/* Scrollable Navigation */}
       <ScrollArea className="flex-1 px-3">
         <nav className="py-1 space-y-4">
           {sections.map(section => {
-            const visibleGroups = section.groups.filter(g => g.items.some(isItemVisible));
+            const matchesSearch = (item: NavItem) => !search.trim() || tLabel(item.label).toLowerCase().includes(search.trim().toLowerCase());
+            const visibleGroups = section.groups.filter(g => g.items.some(i => isItemVisible(i) && matchesSearch(i)));
             if (visibleGroups.length === 0) return null;
 
             return (
