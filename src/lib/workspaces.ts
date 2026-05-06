@@ -135,6 +135,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     groupLabels: ['Intelligence'],
     pathPrefixes: ['/ai-research', '/ai-prospects', '/reports', '/investor', '/sales/forecasting'],
     homePath: '/ai-research',
+    roles: ['admin', 'tenant_admin', 'founder', 'super_admin'],
     accent: 'hsl(var(--primary))',
   },
   {
@@ -146,6 +147,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     groupLabels: ['Administration'],
     pathPrefixes: ['/settings', '/team-directory', '/branches', '/templates', '/integration-center', '/automations', '/access-governance', '/audit-logs', '/support'],
     homePath: '/settings',
+    roles: ['admin', 'tenant_admin', 'founder', 'super_admin'],
     accent: 'hsl(var(--primary))',
   },
   {
