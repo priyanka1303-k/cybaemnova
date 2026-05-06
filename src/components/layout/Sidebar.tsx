@@ -127,6 +127,7 @@ const navGroups: NavGroup[] = [
       { path: '/delivery-management?view=overview', label: 'Overview', icon: LayoutDashboard, moduleKey: 'delivery' },
       { path: '/projects', label: 'Active Projects', icon: FolderKanban, moduleKey: 'delivery' },
       { path: '/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'delivery' },
+      { path: '/team-workload', label: 'Team Workload', icon: Users, moduleKey: 'delivery' },
       { path: '/delivery-management?view=delivery', label: 'Delivery', icon: ClipboardList, moduleKey: 'delivery' },
       { path: '/delivery-management?view=utilization', label: 'Resources', icon: Users, moduleKey: 'delivery' },
       { path: '/delivery-management?view=discussions', label: 'Collaboration', icon: MessageSquare, moduleKey: 'delivery' },
