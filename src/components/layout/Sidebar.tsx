@@ -127,6 +127,7 @@ const navGroups: NavGroup[] = [
       { path: '/delivery-management?view=overview', label: 'Overview', icon: LayoutDashboard, moduleKey: 'delivery' },
       { path: '/projects', label: 'Active Projects', icon: FolderKanban, moduleKey: 'delivery' },
       { path: '/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'delivery' },
+      { path: '/team-workload', label: 'Team Workload', icon: Users, moduleKey: 'delivery' },
       { path: '/delivery-management?view=delivery', label: 'Delivery', icon: ClipboardList, moduleKey: 'delivery' },
       { path: '/delivery-management?view=utilization', label: 'Resources', icon: Users, moduleKey: 'delivery' },
       { path: '/delivery-management?view=discussions', label: 'Collaboration', icon: MessageSquare, moduleKey: 'delivery' },
@@ -257,14 +258,14 @@ const allNavItems: NavItem[] = navGroups.flatMap(g => g.items);
 
 const defaultNavByRole: Record<string, string[]> = {
   admin: ['/dashboard', '/my-tasks', '/my-time-tracker', ...allNavItems.map(i => i.path), '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline'],
-  branch_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/leads', '/closures', '/delivery', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory'],
+  branch_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/leads', '/closures', '/delivery', '/projects', '/tasks', '/team-workload', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory'],
   delivery: ['/dashboard', '/my-tasks', '/my-time-tracker', '/delivery', '/delivery-management', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory'],
-  delivery_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/delivery', '/delivery-management', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory', '/documents'],
+  delivery_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/delivery', '/delivery-management', '/projects', '/tasks', '/team-workload', '/time-tracking', '/reports/utilization', '/team-directory', '/documents'],
   sales_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/leads', '/closures', '/sales/tasks', '/sales/quotation-workflow', '/sales/proposal-builder', '/tasks', '/time-tracking', '/team-directory', '/incentives', '/performance', '/documentation'],
   sales_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/leads', '/closures', '/sales/tasks', '/sales/quotation-workflow', '/sales/proposal-builder', '/sales/forecasting', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory', '/documentation'],
   client: ['/dashboard'],
   lead_partner: ['/dashboard', '/my-tasks', '/my-time-tracker', '/leads', '/prospect-intelligence', '/calling'],
-  project_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/time-tracking', '/delivery', '/delivery-management', '/reports/utilization', '/clients', '/team-directory', '/documents', '/support'],
+  project_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/team-workload', '/time-tracking', '/delivery', '/delivery-management', '/reports/utilization', '/clients', '/team-directory', '/documents', '/support'],
   technical_engineer: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/time-tracking', '/delivery', '/delivery-management', '/reports/utilization', '/team-directory', '/support'],
   finance: ['/dashboard', '/my-tasks', '/my-time-tracker', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
   finance_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
@@ -275,7 +276,7 @@ const defaultNavByRole: Record<string, string[]> = {
   hr_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline', '/hr/activities', '/time-tracking', '/team-directory'],
   purchase_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/purchase/tasks', '/purchase/time-tracking', '/time-tracking', '/team-directory'],
   purchase_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/purchase', '/purchase/requests', '/purchase/orders', '/purchase/vendors', '/purchase/tasks', '/purchase/time-tracking', '/time-tracking', '/team-directory'],
-  operations_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/time-tracking', '/delivery', '/delivery-management', '/team-directory'],
+  operations_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/team-workload', '/time-tracking', '/delivery', '/delivery-management', '/team-directory'],
   operations_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/tasks', '/time-tracking', '/delivery-management', '/team-directory'],
 };
 
