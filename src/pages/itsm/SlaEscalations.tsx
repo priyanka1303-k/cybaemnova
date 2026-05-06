@@ -326,6 +326,10 @@ const SlaEscalationsPage: React.FC = () => {
             </Table>
           </Card>
         </TabsContent>
+
+        <TabsContent value="pool" className="mt-4">
+          <AssignmentPoolTab />
+        </TabsContent>
       </Tabs>
 
       <PolicyDialog open={policyDialog.open} onClose={() => setPolicyDialog({ open: false })} policy={policyDialog.policy} />
