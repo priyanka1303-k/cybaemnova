@@ -5939,6 +5939,72 @@ export type Database = {
         }
         Relationships: []
       }
+      change_requests: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          asset_ids: string[] | null
+          change_type: string
+          cr_number: string
+          created_at: string
+          description: string | null
+          id: string
+          impact: string | null
+          related_ticket_ids: string[] | null
+          requested_by: string | null
+          risk_level: string
+          rollback_plan: string | null
+          scheduled_end: string | null
+          scheduled_start: string | null
+          status: string
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          asset_ids?: string[] | null
+          change_type?: string
+          cr_number: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          impact?: string | null
+          related_ticket_ids?: string[] | null
+          requested_by?: string | null
+          risk_level?: string
+          rollback_plan?: string | null
+          scheduled_end?: string | null
+          scheduled_start?: string | null
+          status?: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          asset_ids?: string[] | null
+          change_type?: string
+          cr_number?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          impact?: string | null
+          related_ticket_ids?: string[] | null
+          requested_by?: string | null
+          risk_level?: string
+          rollback_plan?: string | null
+          scheduled_end?: string | null
+          scheduled_start?: string | null
+          status?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       chat_actions: {
         Row: {
           action_data: Json | null
@@ -17555,6 +17621,47 @@ export type Database = {
           },
         ]
       }
+      itsm_assignment_pool: {
+        Row: {
+          assignment_count: number
+          category_id: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          last_assigned_at: string | null
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          assignment_count?: number
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_assigned_at?: string | null
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          assignment_count?: number
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_assigned_at?: string | null
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "itsm_assignment_pool_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "ticket_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_opening_assignments: {
         Row: {
           assigned_at: string
@@ -17731,6 +17838,60 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      knowledge_articles: {
+        Row: {
+          category: string | null
+          content: string
+          created_at: string
+          created_by: string | null
+          helpful_count: number
+          id: string
+          published_at: string | null
+          slug: string | null
+          status: string
+          tags: string[] | null
+          tenant_id: string
+          title: string
+          updated_at: string
+          views_count: number
+          visibility: string
+        }
+        Insert: {
+          category?: string | null
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          helpful_count?: number
+          id?: string
+          published_at?: string | null
+          slug?: string | null
+          status?: string
+          tags?: string[] | null
+          tenant_id: string
+          title: string
+          updated_at?: string
+          views_count?: number
+          visibility?: string
+        }
+        Update: {
+          category?: string | null
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          helpful_count?: number
+          id?: string
+          published_at?: string | null
+          slug?: string | null
+          status?: string
+          tags?: string[] | null
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+          views_count?: number
+          visibility?: string
+        }
+        Relationships: []
       }
       lead_assignment_tracker: {
         Row: {
@@ -22015,6 +22176,63 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      problem_records: {
+        Row: {
+          assigned_to: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          priority: string
+          problem_number: string
+          related_ticket_ids: string[] | null
+          resolution: string | null
+          resolved_at: string | null
+          root_cause: string | null
+          status: string
+          tenant_id: string
+          title: string
+          updated_at: string
+          workaround: string | null
+        }
+        Insert: {
+          assigned_to?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          priority?: string
+          problem_number: string
+          related_ticket_ids?: string[] | null
+          resolution?: string | null
+          resolved_at?: string | null
+          root_cause?: string | null
+          status?: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+          workaround?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          priority?: string
+          problem_number?: string
+          related_ticket_ids?: string[] | null
+          resolution?: string | null
+          resolved_at?: string | null
+          root_cause?: string | null
+          status?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+          workaround?: string | null
+        }
+        Relationships: []
       }
       procurement_inventory: {
         Row: {
