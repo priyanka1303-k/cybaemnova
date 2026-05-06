@@ -25,7 +25,7 @@ const DEFAULT_SETTINGS: Partial<ProspectAutomationSettings> = {
   notes_ai_email_enabled: false,
   notes_ai_prompt_override: null,
   email_subject: 'Introduction – {{company_name}}',
-  email_body: `<p>Hi {{contact_name}},</p><p>Thank you for connecting with us.</p><p>We are <strong>{{company_name}}</strong>, providing IT services including digital marketing, cloud, cybersecurity, and more.</p><p>Looking forward to working with you.</p><p>Regards,<br/>{{company_name}} Team</p>`,
+  email_body: `<p>Hi {{contact_name}},</p><p>Thanks for reaching out to {{company_name}}.</p><p>We specialize in IT services — digital marketing, cloud solutions, cybersecurity, and more — and have helped businesses similar to yours scale faster and operate more securely.</p><p>I'd love to understand your priorities and see how we can help. Are you available for a quick 10-minute call this week?</p><p>Best,<br/>{{sender_name}}</p>`,
 };
 
 export const useProspectAutomation = () => {
