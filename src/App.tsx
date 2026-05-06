@@ -244,7 +244,20 @@ const App = () => (
                     <Route path="/apply/:tenantId" element={<InternshipApply />} />
                     {/* Backward-compat */}
                     <Route path="/apply/internship" element={<InternshipApply />} />
-                    <Route path="/apply/internship/:tenantId" element={<InternshipApply />} />
+                   <Route path="/apply/internship/:tenantId" element={<InternshipApply />} />
+
+                    {/* Customer Support Portal — multi-tenant, slug-based, public */}
+                    <Route path="/support/:slug" element={<PortalProvider><Navigate to="dashboard" replace /></PortalProvider>} />
+                    <Route path="/support/:slug/login" element={<PortalProvider><SupportPortalLogin /></PortalProvider>} />
+                    <Route path="/support/:slug" element={<PortalProvider><SupportPortalLayout /></PortalProvider>}>
+                      <Route path="dashboard" element={<SupportPortalDashboard />} />
+                      <Route path="tickets" element={<SupportPortalTickets />} />
+                      <Route path="tickets/new" element={<SupportPortalNewTicket />} />
+                      <Route path="tickets/:id" element={<SupportPortalTicketDetail />} />
+                      <Route path="assets" element={<SupportPortalAssets />} />
+                      <Route path="amc" element={<SupportPortalAmc />} />
+                      <Route path="knowledge" element={<SupportPortalKnowledge />} />
+                    </Route>
 
                     {/* App routes — protected by role/module access */}
                     <Route path="/dashboard" element={<ProtectedRoute path="/dashboard"><Dashboard /></ProtectedRoute>} />
