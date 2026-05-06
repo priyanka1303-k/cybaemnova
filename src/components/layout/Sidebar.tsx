@@ -243,6 +243,7 @@ const navGroups: NavGroup[] = [
 ];
 
 const sectionLabels: Record<string, string> = {
+  sales: 'SALES',
   core: 'CORE',
   operations: 'OPERATIONS',
   people: 'PEOPLE',
