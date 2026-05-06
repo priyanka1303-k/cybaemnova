@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Shield, Plus, Trash2, Pencil, Zap, AlertTriangle, PlayCircle } from 'lucide-react';
+import { Shield, Plus, Trash2, Pencil, Zap, AlertTriangle, PlayCircle, Users } from 'lucide-react';
+import AssignmentPoolTab from '@/components/itsm/AssignmentPoolTab';
 import ItsmPageShell from '@/components/itsm/ItsmPageShell';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
