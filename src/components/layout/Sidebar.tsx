@@ -42,26 +42,57 @@ interface NavGroup {
 
 const navGroups: NavGroup[] = [
   {
-    label: 'Sales',
-    icon: TrendingUp,
-    section: 'core',
+    label: 'Workspace',
+    icon: Crosshair,
+    section: 'sales',
     items: [
-      { path: '/prospect-intelligence', label: 'Prospects Hub', icon: Brain, moduleKey: 'calling_tracker' },
-      { path: '/lead-discovery', label: 'Lead Discovery', icon: Radar, moduleKey: 'calling_tracker' },
-      { path: '/calling', label: 'Calling Tracker', icon: PhoneCall, moduleKey: 'calling_tracker' },
+      { path: '/prospect-intelligence', label: 'Prospects', icon: Crosshair, moduleKey: 'calling_tracker' },
       { path: '/leads', label: 'Leads', icon: Users, moduleKey: 'leads' },
-      { path: '/lead-funnel', label: 'Lead Funnel', icon: TrendingUp, moduleKey: 'leads' },
       { path: '/closures', label: 'Deals', icon: Handshake, moduleKey: 'deals' },
       { path: '/clients', label: 'Clients', icon: UserCircle, moduleKey: 'clients' },
-      { path: '/sales/tasks', label: 'Sales Tasks', icon: CheckSquare, moduleKey: 'leads' },
+    ],
+  },
+  {
+    label: 'Activities',
+    icon: PhoneCall,
+    section: 'sales',
+    items: [
+      { path: '/calling', label: 'Calls', icon: PhoneCall, moduleKey: 'calling_tracker' },
       { path: '/meetings', label: 'Meetings', icon: CalendarIcon, moduleKey: 'leads' },
-      { path: '/sales/quotation-workflow', label: 'Quotation Workflow', icon: FileText, moduleKey: 'leads' },
-      { path: '/sales/proposal-builder', label: 'Proposal Builder', icon: FileText, moduleKey: 'leads' },
-      { path: '/sales/drip-sequences', label: 'Drip Sequences', icon: MessageSquare, moduleKey: 'leads' },
-      { path: '/sales/email-performance', label: 'Email Performance', icon: BarChart3, moduleKey: 'leads' },
+      { path: '/sales/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'leads' },
+      { path: '/sales/drip-sequences', label: 'Sequences', icon: MessageSquare, moduleKey: 'leads' },
+    ],
+  },
+  {
+    label: 'Sales Operations',
+    icon: FileText,
+    section: 'sales',
+    items: [
+      { path: '/sales/quotation-workflow', label: 'Quotations', icon: FileText, moduleKey: 'leads' },
+      { path: '/sales/proposal-builder', label: 'Proposals', icon: FileText, moduleKey: 'leads' },
+      { path: '/lead-funnel', label: 'Funnel & Pipeline', icon: TrendingUp, moduleKey: 'leads' },
       { path: '/documentation', label: 'Documentation', icon: FolderOpen, moduleKey: 'leads' },
-      { path: '/performance', label: 'Performance', icon: TrendingUp, moduleKey: 'targets' },
+    ],
+  },
+  {
+    label: 'Performance',
+    icon: Trophy,
+    section: 'sales',
+    items: [
+      { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, moduleKey: 'dashboard' },
+      { path: '/targets', label: 'Targets', icon: Target, moduleKey: 'targets' },
+      { path: '/performance', label: 'Leaderboard', icon: Trophy, moduleKey: 'targets' },
       { path: '/incentives', label: 'Incentives', icon: Award, moduleKey: 'incentives' },
+    ],
+  },
+  {
+    label: 'Analytics',
+    icon: LineChart,
+    section: 'sales',
+    items: [
+      { path: '/sales/email-performance', label: 'Email Performance', icon: Mail, moduleKey: 'leads' },
+      { path: '/sales/forecasting', label: 'Forecasting', icon: TrendingUp, moduleKey: 'leads' },
+      { path: '/reports', label: 'Reports', icon: BarChart3, moduleKey: 'reports' },
     ],
   },
   {
