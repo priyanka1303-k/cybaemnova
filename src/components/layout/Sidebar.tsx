@@ -341,8 +341,12 @@ const Sidebar: React.FC = () => {
   const { hasPlanModuleAccess, hasAddon } = useUnifiedAccess();
   const isMobile = useIsMobile();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem('sidebar.collapsed') === '1'; } catch { return false; }
+  });
   const [search, setSearch] = useState('');
+  const { setLauncherOpen } = useWorkspace();
+  const currentWorkspace = useCurrentWorkspaceDef();
 
   // Translation map for nav labels
   const tLabel = (label: string): string => {
