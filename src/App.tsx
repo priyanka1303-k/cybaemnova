@@ -148,7 +148,7 @@ const ItsmStubs = {
   TicketsPage: lazy(() => import("./pages/itsm/Tickets")),
   TicketDetailPage: lazy(() => import("./pages/itsm/TicketDetail")),
   SlaEscalationsPage: lazy(() => import("./pages/itsm/SlaEscalations")),
-  KnowledgeBasePage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.KnowledgeBasePage }))),
+  KnowledgeBasePage: lazy(() => import("./pages/itsm/KnowledgeBase")),
   AnnouncementsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AnnouncementsPage }))),
   AssetAllocationPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AssetAllocationPage }))),
   InventoryPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.InventoryPage }))),
