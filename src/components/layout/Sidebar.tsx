@@ -423,8 +423,17 @@ const Sidebar: React.FC = () => {
 
   const activeGroups = getGroupsWithActiveRoute();
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => {
+    try {
+      const stored = localStorage.getItem('sidebar.openGroups');
+      if (stored) {
+        const arr = JSON.parse(stored) as string[];
+        const set = new Set(arr);
+        activeGroups.forEach(g => set.add(g));
+        return set;
+      }
+    } catch {}
     const initial = new Set(activeGroups);
-    if (initial.size === 0) initial.add('Sales');
+    if (initial.size === 0) initial.add('Workspace');
     return initial;
   });
 
@@ -433,6 +442,7 @@ const Sidebar: React.FC = () => {
       const next = new Set(prev);
       if (next.has(label)) next.delete(label);
       else next.add(label);
+      try { localStorage.setItem('sidebar.openGroups', JSON.stringify(Array.from(next))); } catch {}
       return next;
     });
   };
