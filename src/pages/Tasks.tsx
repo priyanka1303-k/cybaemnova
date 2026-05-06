@@ -25,9 +25,16 @@ import { Plus, CheckCircle2, Clock, AlertTriangle, ListTodo, Calendar, FolderOpe
 import { format } from 'date-fns';
 import { useBulkDelete } from '@/hooks/useBulkDelete';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthContext';
+import { useOwnershipAccess } from '@/hooks/useOwnershipAccess';
+
+type TaskScope = 'mine' | 'team' | 'all';
 
 const Tasks = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { canViewAllData } = useOwnershipAccess();
+  const [scope, setScope] = useState<TaskScope>(canViewAllData ? 'all' : 'mine');
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('kanban');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [smartFilterType, setSmartFilterType] = useState<string | null>(null);
