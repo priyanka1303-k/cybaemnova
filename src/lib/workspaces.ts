@@ -63,7 +63,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     groupLabels: ['Support Desk', 'Asset Management', 'Monitoring & Ops', 'Service Management', 'ITSM Analytics'],
     pathPrefixes: ['/itsm', '/assets', '/amc', '/it-operations', '/visit-management'],
     homePath: '/itsm/support/dashboard',
-    roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'support_itsm', 'support_engineer', 'field_engineer', 'it_manager', 'operations_manager'],
+    roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'support_itsm', 'support_engineer', 'technical_engineer', 'field_engineer', 'it_manager', 'operations_manager'],
     accent: 'hsl(var(--primary))',
   },
   {

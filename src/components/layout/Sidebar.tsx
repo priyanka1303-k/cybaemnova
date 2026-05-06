@@ -315,7 +315,7 @@ const defaultNavByRole: Record<string, string[]> = {
   client: ['/dashboard'],
   lead_partner: ['/dashboard', '/my-tasks', '/my-time-tracker', '/leads', '/prospect-intelligence', '/calling'],
   project_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/team-workload', '/time-tracking', '/delivery', '/delivery-management', '/reports/utilization', '/clients', '/team-directory', '/documents', '/support'],
-  technical_engineer: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/time-tracking', '/delivery', '/delivery-management', '/reports/utilization', '/team-directory', '/support'],
+  technical_engineer: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/time-tracking', '/delivery', '/delivery-management', '/reports/utilization', '/team-directory', '/support', '/assets', '/amc', '/it-operations', '/visit-management', '/itsm/support/dashboard', '/itsm/support/tickets', '/itsm/support/sla', '/itsm/support/knowledge-base', '/itsm/support/announcements', '/itsm/assets/allocation', '/itsm/assets/inventory', '/itsm/assets/procurement', '/itsm/monitoring/alerts', '/itsm/monitoring/incidents', '/itsm/monitoring/server-health', '/itsm/service/catalog', '/itsm/service/changes', '/itsm/service/problems', '/itsm/service/maintenance', '/itsm/analytics/tickets', '/itsm/analytics/sla', '/itsm/analytics/engineers', '/itsm/analytics/assets', '/itsm/field/my-visits'],
   finance: ['/dashboard', '/my-tasks', '/my-time-tracker', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
   finance_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing'],
   accounts_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/closures', '/incentives', '/clients', '/team-directory', '/billing'],
@@ -420,7 +420,7 @@ const Sidebar: React.FC = () => {
   const isPurchaseRole = hasAnyRole('purchase_manager', 'purchase_executive', 'admin', 'tenant_admin', 'founder');
   const isMarketingRole = hasAnyRole('digital_marketing', 'marketing_manager', 'admin', 'tenant_admin', 'founder');
   const isSalesRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'branch_manager', 'lead_partner');
-  const isITRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'support_itsm');
+  const isITRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'super_admin', 'support_itsm', 'support_engineer', 'technical_engineer', 'field_engineer', 'it_manager', 'operations_manager');
 
   const isItemVisible = (item: NavItem): boolean => {
     // Admins see everything
