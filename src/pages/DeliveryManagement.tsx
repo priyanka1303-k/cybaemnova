@@ -356,19 +356,19 @@ const Placeholder: React.FC<{ icon: React.ElementType; title: string; descriptio
 /* ---------- Project Overview Dashboard ---------- */
 const ProjectOverviewDashboard: React.FC<{ onNavigate: (k: string) => void }> = ({ onNavigate }) => {
   const filterState = useDeliveryFilters();
-  const { stats, isLoading } = useDeliveryDashboard(filterState.filters);
+  const { kpis: stats, isLoading } = useDeliveryDashboard(filterState.filters as any);
 
   const kpis = useMemo(() => ([
     { label: 'Active Projects', value: stats?.activeProjects ?? 0, icon: FolderKanban, color: 'text-primary', bg: 'bg-primary/10', click: () => onNavigate('projects') },
     { label: 'Delayed Projects', value: stats?.delayedProjects ?? 0, icon: AlertTriangle, color: 'text-destructive', bg: 'bg-destructive/10', click: () => onNavigate('health') },
-    { label: 'Completed Tasks', value: stats?.completedTasks ?? 0, icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-500/10', click: () => onNavigate('tasks') },
-    { label: 'SLA Breaches', value: stats?.slaBreaches ?? 0, icon: Shield, color: 'text-amber-600', bg: 'bg-amber-500/10', click: () => onNavigate('sla') },
-    { label: 'Team Utilization', value: `${stats?.teamUtilization ?? 0}%`, icon: Users, color: 'text-indigo-600', bg: 'bg-indigo-500/10', click: () => onNavigate('utilization') },
+    { label: 'Completed Tasks', value: (stats?.totalTasks ?? 0) - (stats?.overdueTasks ?? 0), icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-500/10', click: () => onNavigate('tasks') },
+    { label: 'SLA Compliance', value: `${stats?.slaCompliancePercent ?? 0}%`, icon: Shield, color: 'text-amber-600', bg: 'bg-amber-500/10', click: () => onNavigate('sla') },
+    { label: 'Team Utilization', value: `${stats?.teamUtilizationPercent ?? 0}%`, icon: Users, color: 'text-indigo-600', bg: 'bg-indigo-500/10', click: () => onNavigate('utilization') },
   ]), [stats, onNavigate]);
 
-  const progressData = stats?.projectProgress || [];
-  const workloadData = stats?.workloadDistribution || [];
-  const trendData = stats?.deliveryTrend || [];
+  const progressData = (stats?.statusDistribution || []).map((s: any) => ({ name: s.status, progress: s.count }));
+  const workloadData = (stats?.statusDistribution || []).map((s: any) => ({ name: s.status, value: s.count }));
+  const trendData = (stats?.upcomingDeadlines || []).map((d: any) => ({ period: d.project_name?.slice(0, 10) || '', delivered: 0, delayed: 1 }));
 
   const chartColors = ['hsl(var(--primary))', 'hsl(262, 83%, 58%)', 'hsl(199, 89%, 48%)', 'hsl(142, 71%, 45%)', 'hsl(38, 92%, 50%)'];
 
