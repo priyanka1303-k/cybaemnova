@@ -1,0 +1,325 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
+import { useTenantFilter } from '@/hooks/useTenantFilter';
+import { useItsmRole } from '@/hooks/useItsmRole';
+
+export type TicketPriority = 'low' | 'medium' | 'high' | 'critical';
+export type TicketStatus =
+  | 'open'
+  | 'assigned'
+  | 'in_progress'
+  | 'waiting_customer'
+  | 'on_hold'
+  | 'resolved'
+  | 'closed';
+
+export const TICKET_STATUSES: TicketStatus[] = [
+  'open', 'assigned', 'in_progress', 'waiting_customer', 'on_hold', 'resolved', 'closed',
+];
+
+export const TICKET_PRIORITIES: TicketPriority[] = ['low', 'medium', 'high', 'critical'];
+
+export const STATUS_LABEL: Record<TicketStatus, string> = {
+  open: 'Open',
+  assigned: 'Assigned',
+  in_progress: 'In Progress',
+  waiting_customer: 'Waiting for Client',
+  on_hold: 'On Hold',
+  resolved: 'Resolved',
+  closed: 'Closed',
+};
+
+export const PRIORITY_LABEL: Record<TicketPriority, string> = {
+  low: 'Low', medium: 'Medium', high: 'High', critical: 'Critical',
+};
+
+export interface Ticket {
+  id: string;
+  ticket_number: string;
+  subject: string;
+  description: string | null;
+  client_id: string | null;
+  category_id: string | null;
+  subcategory: string | null;
+  contact_person_name: string | null;
+  contact_person_phone: string | null;
+  contact_person_email: string | null;
+  priority: TicketPriority;
+  status: TicketStatus;
+  assigned_to: string | null;
+  raised_by: string;
+  sla_hours: number;
+  sla_deadline: string | null;
+  sla_breached: boolean;
+  response_sla_hours: number;
+  response_breached: boolean;
+  first_response_at: string | null;
+  escalation_level: number;
+  asset_id: string | null;
+  amc_contract_id: string | null;
+  source: string;
+  due_date: string | null;
+  resolved_at: string | null;
+  resolution_notes: string | null;
+  is_archived: boolean;
+  tenant_id: string;
+  created_at: string;
+  updated_at: string;
+  client?: { business_name: string } | null;
+  assignee?: { full_name: string } | null;
+}
+
+export const useTickets = (filters?: {
+  status?: TicketStatus[];
+  priority?: TicketPriority[];
+  search?: string;
+  assignedTo?: string;
+}) => {
+  const { user } = useAuth();
+  const { tenantId } = useTenantFilter();
+  const { scope } = useItsmRole();
+
+  return useQuery({
+    queryKey: ['itsm-tickets', tenantId, filters, scope, user?.id],
+    queryFn: async () => {
+      let q = supabase
+        .from('support_tickets')
+        .select('*, client:clients(business_name)')
+        .eq('is_archived', false)
+        .order('created_at', { ascending: false });
+
+      if (scope === 'mine' && user?.id) {
+        q = q.or(`assigned_to.eq.${user.id},raised_by.eq.${user.id}`);
+      }
+      if (filters?.status?.length) q = q.in('status', filters.status);
+      if (filters?.priority?.length) q = q.in('priority', filters.priority);
+      if (filters?.assignedTo) q = q.eq('assigned_to', filters.assignedTo);
+      if (filters?.search) {
+        q = q.or(`subject.ilike.%${filters.search}%,ticket_number.ilike.%${filters.search}%`);
+      }
+
+      const { data, error } = await q;
+      if (error) throw error;
+      return data as unknown as Ticket[];
+    },
+    enabled: !!tenantId && !!user?.id,
+  });
+};
+
+export const useTicket = (id: string | undefined) => {
+  return useQuery({
+    queryKey: ['itsm-ticket', id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('support_tickets')
+        .select('*, client:clients(business_name)')
+        .eq('id', id!)
+        .maybeSingle();
+      if (error) throw error;
+      return data as unknown as Ticket | null;
+    },
+    enabled: !!id,
+  });
+};
+
+export const useCreateTicket = () => {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const { user, role } = useAuth();
+  const { tenantId } = useTenantFilter();
+
+  return useMutation({
+    mutationFn: async (input: Partial<Ticket>) => {
+      const payload = {
+        subject: input.subject || 'Untitled',
+        description: input.description ?? null,
+        client_id: input.client_id ?? null,
+        category_id: input.category_id ?? null,
+        subcategory: input.subcategory ?? null,
+        contact_person_name: input.contact_person_name ?? null,
+        contact_person_phone: input.contact_person_phone ?? null,
+        contact_person_email: input.contact_person_email ?? null,
+        priority: input.priority || 'medium',
+        status: input.status || 'open',
+        assigned_to: input.assigned_to ?? null,
+        sla_hours: input.sla_hours ?? 24,
+        response_sla_hours: input.response_sla_hours ?? 4,
+        asset_id: input.asset_id ?? null,
+        amc_contract_id: input.amc_contract_id ?? null,
+        source: input.source || 'web',
+        due_date: input.due_date ?? null,
+        ticket_number: `TKT-${Date.now().toString().slice(-8)}`,
+        raised_by: user!.id,
+        raised_by_type: role === 'client' ? 'client' : 'staff',
+        tenant_id: tenantId!,
+      };
+      const { data, error } = await supabase
+        .from('support_tickets')
+        .insert(payload as any)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['itsm-tickets'] });
+      toast({ title: 'Ticket created' });
+    },
+    onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
+  });
+};
+
+export const useUpdateTicket = () => {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const { user } = useAuth();
+
+  return useMutation({
+    mutationFn: async ({ id, ...updates }: Partial<Ticket> & { id: string }) => {
+      const patch: Record<string, unknown> = { ...updates };
+      if (updates.status === 'resolved' && !updates.resolved_at) {
+        patch.resolved_at = new Date().toISOString();
+        patch.resolved_by = user?.id;
+      }
+      const { data, error } = await supabase
+        .from('support_tickets')
+        .update(patch as any)
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (_d, vars) => {
+      qc.invalidateQueries({ queryKey: ['itsm-tickets'] });
+      qc.invalidateQueries({ queryKey: ['itsm-ticket', vars.id] });
+      toast({ title: 'Ticket updated' });
+    },
+    onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
+  });
+};
+
+export const useTicketComments = (ticketId: string | undefined) => {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const { user } = useAuth();
+  const { tenantId } = useTenantFilter();
+
+  const list = useQuery({
+    queryKey: ['itsm-ticket-comments', ticketId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('ticket_comments')
+        .select('*')
+        .eq('ticket_id', ticketId!)
+        .order('created_at');
+      if (error) throw error;
+      return data as any[];
+    },
+    enabled: !!ticketId,
+  });
+
+  const add = useMutation({
+    mutationFn: async ({ content, isInternal }: { content: string; isInternal?: boolean }) => {
+      const { data, error } = await supabase
+        .from('ticket_comments')
+        .insert({
+          ticket_id: ticketId!,
+          author_id: user!.id,
+          tenant_id: tenantId!,
+          content,
+          is_internal: !!isInternal,
+        } as any)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['itsm-ticket-comments', ticketId] });
+    },
+    onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
+  });
+
+  return { ...list, add };
+};
+
+export const useTicketAttachments = (ticketId: string | undefined) => {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const { user } = useAuth();
+  const { tenantId } = useTenantFilter();
+
+  const list = useQuery({
+    queryKey: ['itsm-ticket-attachments', ticketId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('ticket_attachments')
+        .select('*')
+        .eq('ticket_id', ticketId!)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data as any[];
+    },
+    enabled: !!ticketId,
+  });
+
+  const upload = useMutation({
+    mutationFn: async (file: File) => {
+      const path = `${tenantId}/${ticketId}/${Date.now()}-${file.name}`;
+      const up = await supabase.storage.from('ticket-attachments').upload(path, file, { upsert: false });
+      if (up.error) throw up.error;
+      const { error } = await supabase.from('ticket_attachments').insert({
+        ticket_id: ticketId!,
+        tenant_id: tenantId!,
+        uploaded_by: user!.id,
+        file_name: file.name,
+        file_path: path,
+        file_size: file.size,
+        mime_type: file.type,
+      } as any);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['itsm-ticket-attachments', ticketId] });
+      toast({ title: 'Attachment uploaded' });
+    },
+    onError: (e: Error) => toast({ title: 'Upload failed', description: e.message, variant: 'destructive' }),
+  });
+
+  return { ...list, upload };
+};
+
+export const useLinkedAssets = (ticketId: string | undefined) => {
+  return useQuery({
+    queryKey: ['itsm-ticket-assets', ticketId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('ticket_assets')
+        .select('*, asset:assets(id, name, asset_tag, category, status)')
+        .eq('ticket_id', ticketId!);
+      if (error) throw error;
+      return data as any[];
+    },
+    enabled: !!ticketId,
+  });
+};
+
+export const PRIORITY_COLORS: Record<TicketPriority, string> = {
+  low: 'bg-blue-500/10 text-blue-700 border-blue-200',
+  medium: 'bg-amber-500/10 text-amber-700 border-amber-200',
+  high: 'bg-orange-500/10 text-orange-700 border-orange-200',
+  critical: 'bg-red-500/10 text-red-700 border-red-200',
+};
+
+export const STATUS_COLORS: Record<TicketStatus, string> = {
+  open: 'bg-slate-500/10 text-slate-700 border-slate-200',
+  assigned: 'bg-indigo-500/10 text-indigo-700 border-indigo-200',
+  in_progress: 'bg-blue-500/10 text-blue-700 border-blue-200',
+  waiting_customer: 'bg-purple-500/10 text-purple-700 border-purple-200',
+  on_hold: 'bg-amber-500/10 text-amber-700 border-amber-200',
+  resolved: 'bg-emerald-500/10 text-emerald-700 border-emerald-200',
+  closed: 'bg-zinc-500/10 text-zinc-700 border-zinc-200',
+};
