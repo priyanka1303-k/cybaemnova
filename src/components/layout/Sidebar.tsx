@@ -120,16 +120,55 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: 'Projects',
+    label: 'Workspace',
     icon: FolderKanban,
-    section: 'core',
+    section: 'projects',
     items: [
-      { path: '/delivery-management', label: 'Project Management', icon: Zap, moduleKey: 'delivery' },
-      { path: '/projects', label: 'All Projects', icon: FolderKanban, moduleKey: 'delivery' },
+      { path: '/delivery-management?view=overview', label: 'Overview', icon: LayoutDashboard, moduleKey: 'delivery' },
+      { path: '/projects', label: 'Active Projects', icon: FolderKanban, moduleKey: 'delivery' },
+      { path: '/delivery-management?view=board', label: 'Kanban Board', icon: Layers, moduleKey: 'delivery' },
+      { path: '/delivery-management?view=calendar', label: 'Calendar', icon: CalendarIcon, moduleKey: 'delivery' },
+    ],
+  },
+  {
+    label: 'Execution',
+    icon: CheckSquare,
+    section: 'projects',
+    items: [
       { path: '/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'delivery' },
-      { path: '/delivery', label: 'SLA Tracking', icon: Clock, moduleKey: 'delivery' },
-      { path: '/reports/utilization', label: 'Utilization', icon: BarChart3, moduleKey: 'delivery' },
-      { path: '/documents', label: 'Documents', icon: FolderOpen, moduleKey: 'settings' },
+      { path: '/delivery-management?view=sprints', label: 'Milestones / Sprints', icon: Zap, moduleKey: 'delivery' },
+      { path: '/delivery-management?view=delivery', label: 'Delivery Tracking', icon: ClipboardList, moduleKey: 'delivery' },
+      { path: '/delivery', label: 'SLA & Escalations', icon: Shield, moduleKey: 'delivery' },
+    ],
+  },
+  {
+    label: 'Resources',
+    icon: Users,
+    section: 'projects',
+    items: [
+      { path: '/reports/utilization', label: 'Team Utilization', icon: BarChart3, moduleKey: 'delivery' },
+      { path: '/delivery-management?view=workload', label: 'Workload', icon: Activity, moduleKey: 'delivery' },
+      { path: '/time-tracking', label: 'Time Tracking', icon: Timer, moduleKey: 'delivery' },
+    ],
+  },
+  {
+    label: 'Collaboration',
+    icon: MessageSquare,
+    section: 'projects',
+    items: [
+      { path: '/delivery-management?view=discussions', label: 'Discussions', icon: MessageSquare, moduleKey: 'delivery' },
+      { path: '/documents', label: 'Files & Documentation', icon: FolderOpen, moduleKey: 'settings' },
+      { path: '/notes/shared_with_me', label: 'Shared Notes', icon: NotebookPen, moduleKey: 'dashboard' },
+    ],
+  },
+  {
+    label: 'Project Analytics',
+    icon: PieChart,
+    section: 'projects',
+    items: [
+      { path: '/delivery-management?view=health', label: 'Project Health', icon: Activity, moduleKey: 'delivery' },
+      { path: '/delivery-management?view=delivery-reports', label: 'Delivery Reports', icon: BarChart3, moduleKey: 'delivery' },
+      { path: '/delivery-management?view=productivity', label: 'Productivity', icon: TrendingUp, moduleKey: 'delivery' },
     ],
   },
   {
