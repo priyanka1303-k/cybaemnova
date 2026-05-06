@@ -426,7 +426,11 @@ const ITVisitsTab: React.FC = () => {
       assigned_user_id: visit.assigned_user_id || '',
       engineer_ids: (visit.assigned_engineers || []).map(e => e.id),
       visit_date: visit.visit_date.split('T')[0],
-      scheduled_time: visit.scheduled_time || '',
+      scheduled_time: visit.scheduled_time
+        ? (visit.scheduled_time.includes('T')
+            ? format(new Date(visit.scheduled_time), 'HH:mm')
+            : visit.scheduled_time)
+        : '',
       end_time: '',
       expected_duration: visit.expected_duration || '',
       location: visit.location || '',
