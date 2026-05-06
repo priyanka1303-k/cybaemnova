@@ -270,22 +270,8 @@ const AssetsTab: React.FC<{ ticketId: string; primaryAssetId: string | null }> =
 };
 
 const VisitsTab: React.FC<{ ticketId: string }> = ({ ticketId }) => {
-  // Visits-ticket linking is finalised in Stage 4; for now fetch visits and show none if unsupported.
-  const { data: visits = [] } = useQuery({
-    queryKey: ['itsm-ticket-visits', ticketId],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('it_visits').select('*').eq('ticket_id', ticketId).order('scheduled_date', { ascending: false });
-      if (error) return [];
-      return data || [];
-    },
-  });
-  return visits.length === 0
-    ? <Card className="p-6 text-center text-sm text-muted-foreground">No field visits linked yet. Visit linking is enabled in the Field Visits module.</Card>
-    : (
-      <div className="space-y-2">{visits.map((v: any) => (
-        <Card key={v.id} className="p-3"><div className="text-sm font-medium">{v.purpose || 'Visit'}</div><div className="text-xs text-muted-foreground">{v.scheduled_date ? format(new Date(v.scheduled_date), 'PPp') : '—'}</div></Card>
-      ))}</div>
-    );
+  // Visit-ticket linking is wired in Stage 4 of the ITSM redesign.
+  return <Card className="p-6 text-center text-sm text-muted-foreground">No field visits linked yet. Visit linking is enabled in Stage 4 of the ITSM redesign.</Card>;
 };
 
 const SlaTab: React.FC<{ ticket: any }> = ({ ticket }) => {
