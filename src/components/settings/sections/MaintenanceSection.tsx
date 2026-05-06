@@ -39,16 +39,39 @@ const MaintenanceSection: React.FC = () => {
   const handleRebuild = async () => {
     setIsRebuilding(true);
     try {
-      // Invalidate and refetch ALL queries — pulls fresh data from backend
-      await queryClient.invalidateQueries();
-      await queryClient.refetchQueries({ type: 'active' });
+      // 1) Invalidate query cache
+      queryClient.clear();
+
+      // 2) Unregister service workers (PWA can serve stale assets on hosted)
+      if ('serviceWorker' in navigator) {
+        try {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister()));
+        } catch {}
+      }
+
+      // 3) Purge browser caches (Cache Storage)
+      if ('caches' in window) {
+        try {
+          const names = await caches.keys();
+          await Promise.all(names.map((n) => caches.delete(n)));
+        } catch {}
+      }
+
       const now = Date.now().toString();
       localStorage.setItem(LAST_REBUILD_KEY, now);
       setLastRebuild('Just now');
-      toast({ title: 'Data refreshed', description: 'Latest data has been pulled from the backend.' });
+
+      toast({ title: 'Pulling latest version…', description: 'Reloading the app with fresh assets.' });
+
+      // 4) Hard reload with cache-bust query so hosted CDN serves a fresh index.html
+      setTimeout(() => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('_v', Date.now().toString());
+        window.location.replace(url.toString());
+      }, 600);
     } catch (e: any) {
       toast({ title: 'Refresh failed', description: e.message ?? 'Unknown error', variant: 'destructive' });
-    } finally {
       setIsRebuilding(false);
     }
   };
