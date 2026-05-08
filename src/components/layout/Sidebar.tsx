@@ -8,7 +8,7 @@ import {
   FolderOpen, Headphones, Brain, Zap, CreditCard, FolderKanban, Timer,
   ChevronDown, ChevronRight, Menu, X, Shield, Megaphone, UserPlus, Briefcase, ClipboardCheck, Contact,
   ShoppingCart, Package, Store, Workflow, Bell, PieChart, Server, Wifi, HardDrive, Activity, QrCode,
-  Layers, Cog, CalendarDays as CalendarIcon, CalendarCheck, NotebookPen, Share2, Inbox, Radar,
+  Layers, Cog, CalendarDays as CalendarIcon, CalendarCheck, NotebookPen, Share2, Inbox, Radar, Receipt, Wallet, BookOpen,
   Search, Trophy, Crosshair, Mail, LineChart, MapPin, type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -85,11 +85,13 @@ const navGroups: NavGroup[] = [
     icon: CreditCard,
     section: 'sales',
     items: [
-      { path: '/finance', label: 'Dashboard', icon: LayoutDashboard, moduleKey: 'leads' },
-      { path: '/sales/quotation-workflow', label: 'Quotations', icon: FileText, moduleKey: 'leads' },
-      { path: '/finance/sales-orders', label: 'Sales Orders', icon: ShoppingCart, moduleKey: 'leads' },
-      { path: '/finance/invoices', label: 'Invoices', icon: FileText, moduleKey: 'leads' },
-      { path: '/finance/payments', label: 'Payments', icon: CreditCard, moduleKey: 'leads' },
+      { path: '/finance', label: 'Dashboard', icon: LayoutDashboard, moduleKey: 'finance' },
+      { path: '/sales/quotation-workflow', label: 'Quotations', icon: FileText, moduleKey: 'finance' },
+      { path: '/finance/sales-orders', label: 'Sales Orders', icon: ShoppingCart, moduleKey: 'finance' },
+      { path: '/finance/invoices', label: 'Invoices', icon: Receipt, moduleKey: 'finance' },
+      { path: '/finance/payments', label: 'Payments', icon: Wallet, moduleKey: 'finance' },
+      { path: '/finance/reports', label: 'Reports', icon: BarChart3, moduleKey: 'finance' },
+      { path: '/finance/ledger', label: 'Customer Ledger', icon: BookOpen, moduleKey: 'finance' },
     ],
   },
   {
