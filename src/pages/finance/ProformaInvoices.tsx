@@ -12,8 +12,62 @@ import StatusChip from '@/components/finance/ui/StatusChip';
 import KPIWidget from '@/components/finance/ui/KPIWidget';
 import PageHeader from '@/components/finance/ui/PageHeader';
 import { fmtINR } from '@/lib/finance/format';
+import DocumentPreviewAction from '@/components/finance/print/DocumentPreviewAction';
 
 const STATUSES = ['draft', 'sent', 'accepted', 'converted', 'expired'];
+
+function toPrintProps(r: any) {
+  const items = Array.isArray(r.items) && r.items.length
+    ? r.items.map((i: any) => ({
+        item_name: i.item_name || i.name || 'Item',
+        description: i.description,
+        hsn_sac_code: i.hsn_sac_code,
+        quantity: Number(i.quantity ?? 1),
+        unit: i.unit,
+        rate: Number(i.rate ?? i.unit_price ?? 0),
+        discount_percent: Number(i.discount_percent ?? 0),
+        tax_rate: Number(i.tax_rate ?? 0),
+        total: Number(i.total ?? i.amount ?? 0),
+      }))
+    : [{
+        item_name: 'Proforma amount',
+        quantity: 1,
+        rate: Number(r.subtotal || r.total_amount || 0),
+        tax_rate: 0,
+        total: Number(r.subtotal || r.total_amount || 0),
+      }];
+  return {
+    docType: 'proforma',
+    docId: r.id,
+    docNumber: r.proforma_number,
+    recipientEmail: r.customer_email,
+    totalLabel: `${r.currency || 'INR'} ${Number(r.total_amount || 0).toFixed(2)}`,
+    items,
+    header: {
+      doc_label: 'PROFORMA INVOICE',
+      doc_number: r.proforma_number,
+      doc_date: r.issue_date,
+      validity_label: 'Valid Till',
+      validity_value: r.valid_until,
+      status: r.status,
+      business_name: r.customer_name,
+      contact_email: r.customer_email,
+      billing_address: r.billing_address,
+      client_gstin: r.customer_gstin,
+      notes: r.notes,
+      is_inter_state: false,
+    },
+    totals: {
+      subtotal: Number(r.subtotal || 0),
+      discount_amount: 0,
+      taxable_amount: Number(r.subtotal || 0),
+      cgst_amount: Number(r.tax_amount || 0) / 2,
+      sgst_amount: Number(r.tax_amount || 0) / 2,
+      igst_amount: 0,
+      total_amount: Number(r.total_amount || 0),
+    },
+  };
+}
 
 function Editor({ open, onClose, initial }: { open: boolean; onClose: () => void; initial?: any }) {
   const today = format(new Date(), 'yyyy-MM-dd');
@@ -88,6 +142,7 @@ export default function ProformaInvoices() {
     { key: 'status', header: 'Status', cell: r => <StatusChip status={r.status} /> },
     { key: 'act', header: '', align: 'right', cell: r => (
       <div className="flex justify-end gap-1" onClick={e => e.stopPropagation()}>
+        <DocumentPreviewAction {...toPrintProps(r)} />
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEdit(r); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => confirm('Delete?') && del.mutate(r.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
       </div>

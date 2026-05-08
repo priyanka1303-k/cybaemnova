@@ -15,8 +15,56 @@ import StatusChip from '@/components/finance/ui/StatusChip';
 import KPIWidget from '@/components/finance/ui/KPIWidget';
 import PageHeader from '@/components/finance/ui/PageHeader';
 import { fmtINR } from '@/lib/finance/format';
+import DocumentPreviewAction from '@/components/finance/print/DocumentPreviewAction';
 
 const CYCLES = ['weekly', 'monthly', 'quarterly', 'half_yearly', 'yearly', 'custom'];
+
+function subToPrintProps(r: any, plan?: any) {
+  const qty = Number(r.quantity || 1);
+  const rate = Number(r.unit_price || 0);
+  const subtotal = qty * rate;
+  const taxRate = Number(plan?.tax_rate ?? 0);
+  const tax = subtotal * (taxRate / 100);
+  return {
+    docType: 'subscription',
+    docId: r.id,
+    docNumber: r.subscription_number,
+    recipientEmail: r.customer_email,
+    totalLabel: `${r.currency || 'INR'} ${(subtotal + tax).toFixed(2)}`,
+    items: [{
+      item_name: plan?.name || 'Subscription',
+      description: plan?.description,
+      hsn_sac_code: plan?.hsn_sac_code,
+      quantity: qty,
+      unit: 'cycle',
+      rate,
+      tax_rate: taxRate,
+      total: subtotal,
+    }],
+    header: {
+      doc_label: 'SUBSCRIPTION',
+      doc_number: r.subscription_number,
+      doc_date: r.start_date,
+      validity_label: 'Next Billing',
+      validity_value: r.next_billing_date,
+      status: r.status,
+      business_name: r.customer_name,
+      contact_email: r.customer_email,
+      client_gstin: r.customer_gstin,
+      is_inter_state: false,
+      notes: `Billing cycle: ${(r.billing_cycle || '').replace('_', ' ')}`,
+    },
+    totals: {
+      subtotal,
+      discount_amount: 0,
+      taxable_amount: subtotal,
+      cgst_amount: tax / 2,
+      sgst_amount: tax / 2,
+      igst_amount: 0,
+      total_amount: subtotal + tax,
+    },
+  };
+}
 
 function PlanEditor({ open, onClose, initial }: { open: boolean; onClose: () => void; initial?: any }) {
   const [form, setForm] = useState<any>(initial || { name: '', price: 0, billing_cycle: 'monthly', currency: 'INR', trial_days: 0, tax_rate: 18, is_active: true });
@@ -173,6 +221,7 @@ export default function Subscriptions() {
     { key: 'status', header: 'Status', cell: r => <StatusChip status={r.status} /> },
     { key: 'act', header: '', align: 'right', cell: r => (
       <div className="flex justify-end gap-1" onClick={e => e.stopPropagation()}>
+        <DocumentPreviewAction {...subToPrintProps(r, plans.find((p: any) => p.id === r.plan_id))} />
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditSub(r); setSubOpen(true); }}><Pencil className="h-4 w-4" /></Button>
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => confirm('Delete?') && delSub.mutate(r.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
       </div>
