@@ -61,6 +61,14 @@ const FinanceInvoiceEditor = lazy(() => import("./pages/finance/InvoiceEditor"))
 const FinancePayments = lazy(() => import("./pages/finance/Payments"));
 const FinancialReports = lazy(() => import("./pages/finance/FinancialReports"));
 const CustomerLedger = lazy(() => import("./pages/finance/CustomerLedger"));
+const FinanceSubscriptions = lazy(() => import("./pages/finance/Subscriptions"));
+const FinanceRecurring = lazy(() => import("./pages/finance/RecurringBilling"));
+const FinanceProforma = lazy(() => import("./pages/finance/ProformaInvoices"));
+const FinanceCreditNotes = lazy(() => import("./pages/finance/CreditNotes"));
+const FinanceExpenses = lazy(() => import("./pages/finance/Expenses"));
+const FinanceTax = lazy(() => import("./pages/finance/TaxManagement"));
+const FinancePortalAdmin = lazy(() => import("./pages/finance/CustomerPortalAdmin"));
+const PublicCustomerPortal = lazy(() => import("./pages/portal/CustomerPortal"));
 const TelephonySettings = lazy(() => import("./pages/TelephonySettings"));
 const Billing = lazy(() => import("./pages/Billing"));
 const ManageAddons = lazy(() => import("./pages/ManageAddons"));
