@@ -9,28 +9,43 @@ import { downloadElementAsPdf, exportElementToPdf } from '@/lib/finance/pdfEngin
 import { logDocumentAction, type DocumentActionType } from '@/lib/finance/documentAudit';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { useBrands } from '@/hooks/useDocumentTemplates';
+import { useCompanyProfile, resolveCompanyAddress } from '@/hooks/useCompanyProfile';
 import type { InvoiceBrand } from '@/components/finance/print/InvoicePrintFrame';
 
+/**
+ * Unified brand resolver for ALL finance document templates.
+ * Priority: finance Brand record (per-brand overrides) → tenant_organization_profile (SSOT company master).
+ * This guarantees every print/PDF/email template shows the same company name,
+ * logo, address, GSTIN, signatory and brand colors.
+ */
 export function useBrandForPrint(): InvoiceBrand {
   const { data: brands = [] } = useBrands();
+  const { profile } = useCompanyProfile();
   const b = brands.find(x => x.is_default) ?? brands[0];
-  return useMemo(() => ({
-    name: b?.name || 'Your Company',
-    legalName: b?.legal_name || undefined,
-    address: typeof b?.address === 'object' && b?.address
+
+  return useMemo(() => {
+    const bank = (b?.bank_details as Record<string, unknown> | undefined) ?? {};
+    const brandAddress = typeof b?.address === 'object' && b?.address
       ? Object.values(b.address).filter(Boolean).join(', ')
-      : undefined,
-    gstin: b?.gst_number || undefined,
-    pan: b?.pan_number || undefined,
-    logoUrl: b?.logo_url || undefined,
-    signatureUrl: b?.signature_url || undefined,
-    upiId: b?.upi_id || undefined,
-    bankName: (b?.bank_details as Record<string, unknown> | undefined)?.bank_name as string | undefined,
-    bankAccount: (b?.bank_details as Record<string, unknown> | undefined)?.account_number as string | undefined,
-    bankIfsc: (b?.bank_details as Record<string, unknown> | undefined)?.ifsc as string | undefined,
-    primaryColor: b?.color_primary || '#4F46E5',
-    footerText: b?.footer_text || undefined,
-  }), [b]);
+      : undefined;
+    return {
+      name: b?.name || profile?.company_name || 'Your Company',
+      legalName: b?.legal_name || profile?.legal_name || undefined,
+      address: brandAddress || resolveCompanyAddress(profile) || undefined,
+      email: profile?.primary_email || undefined,
+      phone: profile?.primary_phone || undefined,
+      gstin: b?.gst_number || profile?.gst_number || profile?.tax_id || undefined,
+      pan: b?.pan_number || profile?.pan_number || undefined,
+      logoUrl: b?.logo_url || profile?.logo_url || undefined,
+      signatureUrl: b?.signature_url || profile?.signature_image_url || undefined,
+      upiId: b?.upi_id || undefined,
+      bankName: (bank.bank_name as string) || undefined,
+      bankAccount: (bank.account_number as string) || undefined,
+      bankIfsc: (bank.ifsc as string) || undefined,
+      primaryColor: b?.color_primary || profile?.brand_color_primary || '#4F46E5',
+      footerText: b?.footer_text || (profile?.website ? `${profile.company_name} · ${profile.website}` : undefined),
+    };
+  }, [b, profile]);
 }
 
 interface Options {
