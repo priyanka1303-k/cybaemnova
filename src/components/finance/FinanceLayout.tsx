@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, FileText, ShoppingCart, Receipt, Wallet } from 'lucide-react';
+import { LayoutDashboard, FileText, ShoppingCart, Receipt, Wallet, BarChart3, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const tabs = [
@@ -7,6 +7,8 @@ const tabs = [
   { to: '/finance/sales-orders', label: 'Sales Orders', icon: ShoppingCart },
   { to: '/finance/invoices', label: 'Invoices', icon: Receipt },
   { to: '/finance/payments', label: 'Payments', icon: Wallet },
+  { to: '/finance/reports', label: 'Reports', icon: BarChart3 },
+  { to: '/finance/ledger', label: 'Customer Ledger', icon: BookOpen },
   { to: '/sales/quotation-workflow', label: 'Quotations', icon: FileText },
 ];
 

@@ -59,6 +59,8 @@ const FinanceSalesOrderEditor = lazy(() => import("./pages/finance/SalesOrderEdi
 const FinanceInvoices = lazy(() => import("./pages/finance/Invoices"));
 const FinanceInvoiceEditor = lazy(() => import("./pages/finance/InvoiceEditor"));
 const FinancePayments = lazy(() => import("./pages/finance/Payments"));
+const FinancialReports = lazy(() => import("./pages/finance/FinancialReports"));
+const CustomerLedger = lazy(() => import("./pages/finance/CustomerLedger"));
 const TelephonySettings = lazy(() => import("./pages/TelephonySettings"));
 const Billing = lazy(() => import("./pages/Billing"));
 const ManageAddons = lazy(() => import("./pages/ManageAddons"));
@@ -287,6 +289,8 @@ const App = () => (
                       <Route path="invoices" element={<FinanceInvoices />} />
                       <Route path="invoices/:id" element={<FinanceInvoiceEditor />} />
                       <Route path="payments" element={<FinancePayments />} />
+                      <Route path="reports" element={<FinancialReports />} />
+                      <Route path="ledger" element={<CustomerLedger />} />
                     </Route>
                     <Route path="/settings/telephony" element={<ProtectedRoute path="/settings/telephony"><TelephonySettings /></ProtectedRoute>} />
                     <Route path="/lead-funnel" element={<ProtectedRoute path="/lead-funnel"><LeadFunnel /></ProtectedRoute>} />
