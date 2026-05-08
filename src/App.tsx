@@ -317,6 +317,7 @@ const App = () => (
                       <Route path="templates" element={<FinanceTemplates />} />
                       <Route path="templates/:docType/:id" element={<FinanceTemplateBuilder />} />
                       <Route path="brands" element={<FinanceBrands />} />
+                      <Route path="trash" element={<FinanceTrash />} />
                     </Route>
                     <Route path="/portal/:token" element={<PublicCustomerPortal />} />
                     <Route path="/settings/telephony" element={<ProtectedRoute path="/settings/telephony"><TelephonySettings /></ProtectedRoute>} />
