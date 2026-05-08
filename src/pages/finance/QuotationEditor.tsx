@@ -365,6 +365,58 @@ export default function QuotationEditor() {
           </Button>
         </>}
       />
+
+      <PrintPreviewModal
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+        title={`Preview · ${docNumber}`}
+        busy={busy}
+        onPrint={handlers.onPrint}
+        onDownloadPdf={handlers.onDownloadPdf}
+        onEmail={handlers.onEmail}
+        onWhatsApp={handlers.onWhatsApp}
+      >
+        <DocumentPrintFrame
+          innerRef={printRef}
+          header={{
+            doc_label: 'QUOTATION',
+            doc_number: docNumber,
+            doc_date: (data as any)?.created_at || (data as any)?.issue_date,
+            validity_label: 'Valid Till', validity_value: header.valid_till || undefined,
+            status: header.status,
+            is_inter_state: isInterState,
+            business_name: header.business_name,
+            contact_person: header.contact_person, contact_email: header.contact_email,
+            billing_address: header.client_address, client_gstin: header.client_tax_id,
+            client_state: header.client_country,
+            notes: header.client_notes, terms_conditions: header.terms_conditions,
+          }}
+          items={items.map(it => ({ ...it, ...calcLine(it as any, isInterState) }))}
+          totals={totals}
+          brand={brand}
+        />
+      </PrintPreviewModal>
+
+      <div className="hidden print:block" aria-hidden>
+        <DocumentPrintFrame
+          header={{
+            doc_label: 'QUOTATION',
+            doc_number: docNumber,
+            doc_date: (data as any)?.created_at,
+            validity_label: 'Valid Till', validity_value: header.valid_till || undefined,
+            status: header.status,
+            is_inter_state: isInterState,
+            business_name: header.business_name,
+            contact_person: header.contact_person, contact_email: header.contact_email,
+            billing_address: header.client_address, client_gstin: header.client_tax_id,
+            client_state: header.client_country,
+            notes: header.client_notes, terms_conditions: header.terms_conditions,
+          }}
+          items={items.map(it => ({ ...it, ...calcLine(it as any, isInterState) }))}
+          totals={totals}
+          brand={brand}
+        />
+      </div>
     </div>
   );
 }
