@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { LayoutDashboard, FileText, ShoppingCart, Receipt, Wallet, BarChart3, BookOpen, Repeat, RefreshCw, FileCheck, FileMinus, CreditCard, Percent, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import MainLayout from '@/components/layout/MainLayout';
 
 const tabs = [
   { to: '/finance', label: 'Dashboard', icon: LayoutDashboard, end: true },
