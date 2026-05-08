@@ -81,7 +81,17 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: 'Performance',
+    label: 'Finance & Billing',
+    icon: CreditCard,
+    section: 'sales',
+    items: [
+      { path: '/finance', label: 'Dashboard', icon: LayoutDashboard, moduleKey: 'leads' },
+      { path: '/sales/quotation-workflow', label: 'Quotations', icon: FileText, moduleKey: 'leads' },
+      { path: '/finance/sales-orders', label: 'Sales Orders', icon: ShoppingCart, moduleKey: 'leads' },
+      { path: '/finance/invoices', label: 'Invoices', icon: FileText, moduleKey: 'leads' },
+      { path: '/finance/payments', label: 'Payments', icon: CreditCard, moduleKey: 'leads' },
+    ],
+  },
     icon: Trophy,
     section: 'sales',
     items: [
