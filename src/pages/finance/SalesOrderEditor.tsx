@@ -13,6 +13,11 @@ import { supabase } from '@/integrations/supabase/client';
 import FinanceCard from '@/components/finance/ui/FinanceCard';
 import FloatingActionBar from '@/components/finance/ui/FloatingActionBar';
 import StatusChip from '@/components/finance/ui/StatusChip';
+import DocumentActionToolbar from '@/components/finance/ui/DocumentActionToolbar';
+import PrintPreviewModal from '@/components/finance/ui/PrintPreviewModal';
+import DocumentPrintFrame from '@/components/finance/print/DocumentPrintFrame';
+import { useBrandForPrint, useDocumentPrint } from '@/hooks/useDocumentPrint';
+import { useSoftDelete, useRestoreDocuments } from '@/hooks/useFinanceSoftDelete';
 import { fmtINR } from '@/lib/finance/format';
 
 const blankItem = (pos: number): SalesOrderItem => ({
@@ -128,10 +133,27 @@ export default function SalesOrderEditor() {
     if (id) navigate(`/finance/invoices/new?from_so=${id}`);
   };
 
+  const isDeleted = !!(data?.order as any)?.deleted_at;
+  const docNumber = (data?.order as any)?.so_number || 'DRAFT';
+  const brand = useBrandForPrint();
+  const softDelete = useSoftDelete('sales_orders');
+  const restore = useRestoreDocuments('sales_orders');
+  const { printRef, previewOpen, setPreviewOpen, busy, handlers } = useDocumentPrint({
+    docType: 'sales_order', docId: isNew ? undefined : id, docNumber,
+    recipientEmail: header.contact_email, totalLabel: fmtINR(totals.total_amount),
+  });
+
+  const handleSoftDelete = async () => {
+    if (!id || isNew) return;
+    const reason = window.prompt('Optional reason (kept for audit):') ?? undefined;
+    await softDelete.mutateAsync({ ids: [id], reason });
+    navigate('/finance/sales-orders');
+  };
+
   return (
-    <div className="space-y-4 pb-24">
+    <div className="space-y-4 pb-24 screen-only">
       <div className="sticky top-0 z-20 -mx-4 md:-mx-6 px-4 md:px-6 py-3 bg-[hsl(var(--finance-glass))] backdrop-blur-xl border-b border-[hsl(var(--finance-glass-border))]">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3 min-w-0">
             <Button variant="ghost" size="sm" onClick={() => navigate('/finance/sales-orders')}>
               <ArrowLeft className="h-4 w-4 mr-1.5" /> Back
@@ -140,16 +162,35 @@ export default function SalesOrderEditor() {
             <div className="flex items-center gap-2 min-w-0">
               <ShoppingCart className="h-4 w-4 text-muted-foreground shrink-0" />
               <h1 className="text-base font-semibold truncate">
-                {isNew ? 'New Sales Order' : (data?.order as any)?.so_number || 'Sales Order'}
+                {isNew ? 'New Sales Order' : docNumber}
               </h1>
               <StatusChip status={header.status} />
+              {isDeleted && <span className="text-[11px] font-semibold uppercase tracking-wider text-destructive">In Trash</span>}
             </div>
           </div>
-          {!isNew && data?.order.status !== 'cancelled' && (
-            <Button variant="outline" size="sm" onClick={convertToInvoice}>
-              <Receipt className="h-4 w-4 mr-1.5" /> Convert to Invoice
-            </Button>
-          )}
+          <div className="flex items-center gap-2">
+            {!isNew && (
+              <DocumentActionToolbar
+                isBusy={busy}
+                isDeleted={isDeleted}
+                permissions={{ canHardDelete: false }}
+                onPreview={handlers.onPreview}
+                onPrint={handlers.onPrint}
+                onDownloadPdf={handlers.onDownloadPdf}
+                onEmail={handlers.onEmail}
+                onWhatsApp={handlers.onWhatsApp}
+                onShare={handlers.onShare}
+                onDuplicate={() => navigate('/finance/sales-orders/new')}
+                onSoftDelete={handleSoftDelete}
+                onRestore={() => restore.mutate([id!])}
+              />
+            )}
+            {!isNew && data?.order.status !== 'cancelled' && (
+              <Button variant="outline" size="sm" onClick={convertToInvoice}>
+                <Receipt className="h-4 w-4 mr-1.5" /> Convert to Invoice
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -262,6 +303,56 @@ export default function SalesOrderEditor() {
           </Button>
         </>}
       />
+
+      <PrintPreviewModal
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+        title={`Preview · ${docNumber}`}
+        busy={busy}
+        onPrint={handlers.onPrint}
+        onDownloadPdf={handlers.onDownloadPdf}
+        onEmail={handlers.onEmail}
+        onWhatsApp={handlers.onWhatsApp}
+      >
+        <DocumentPrintFrame
+          innerRef={printRef}
+          header={{
+            doc_label: 'SALES ORDER',
+            doc_number: docNumber,
+            doc_date: (data?.order as any)?.order_date || (data?.order as any)?.created_at,
+            validity_label: 'Expected Delivery', validity_value: header.expected_delivery || undefined,
+            status: header.status,
+            is_inter_state: isInterState,
+            business_name: header.business_name,
+            contact_person: header.contact_person, contact_email: header.contact_email,
+            billing_address: header.billing_address, client_gstin: header.client_gstin,
+            client_state: header.client_state, place_of_supply: header.place_of_supply,
+            notes: header.notes, terms_conditions: header.terms_conditions,
+          }}
+          items={items.map(it => ({ ...it, ...calcLine(it as any, isInterState) }))}
+          totals={totals}
+          brand={brand}
+        />
+      </PrintPreviewModal>
+
+      <div className="hidden print:block" aria-hidden>
+        <DocumentPrintFrame
+          header={{
+            doc_label: 'SALES ORDER', doc_number: docNumber,
+            doc_date: (data?.order as any)?.created_at,
+            validity_label: 'Expected Delivery', validity_value: header.expected_delivery || undefined,
+            status: header.status, is_inter_state: isInterState,
+            business_name: header.business_name,
+            contact_person: header.contact_person, contact_email: header.contact_email,
+            billing_address: header.billing_address, client_gstin: header.client_gstin,
+            client_state: header.client_state, place_of_supply: header.place_of_supply,
+            notes: header.notes, terms_conditions: header.terms_conditions,
+          }}
+          items={items.map(it => ({ ...it, ...calcLine(it as any, isInterState) }))}
+          totals={totals}
+          brand={brand}
+        />
+      </div>
     </div>
   );
 }
