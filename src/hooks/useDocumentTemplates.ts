@@ -59,7 +59,7 @@ export function useBrands() {
         .order('is_default', { ascending: false })
         .order('created_at', { ascending: false });
       if (error) throw error;
-      return data as DocumentBrand[];
+      return data as unknown as DocumentBrand[];
     },
   });
 }
@@ -72,10 +72,10 @@ export function useUpsertBrand() {
       if (!tenantId) throw new Error('No tenant');
       const payload = { ...brand, tenant_id: tenantId };
       const { data, error } = brand.id
-        ? await supabase.from('document_brands').update(payload).eq('id', brand.id).select().single()
-        : await supabase.from('document_brands').insert(payload).select().single();
+        ? await supabase.from('document_brands').update(payload as never).eq('id', brand.id).select().single()
+        : await supabase.from('document_brands').insert(payload as never).select().single();
       if (error) throw error;
-      return data as DocumentBrand;
+      return data as unknown as DocumentBrand;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['document_brands'] });
@@ -110,7 +110,7 @@ export function useTemplates(docType?: FinanceDocType) {
       if (docType) q = q.eq('doc_type', docType);
       const { data, error } = await q.order('updated_at', { ascending: false });
       if (error) throw error;
-      return data as DocumentTemplate[];
+      return data as unknown as DocumentTemplate[];
     },
   });
 }
@@ -122,7 +122,7 @@ export function useTemplate(id?: string) {
     queryFn: async () => {
       const { data, error } = await supabase.from('document_templates').select('*').eq('id', id!).single();
       if (error) throw error;
-      return data as DocumentTemplate;
+      return data as unknown as DocumentTemplate;
     },
   });
 }
@@ -135,10 +135,10 @@ export function useUpsertTemplate() {
       if (!tenantId) throw new Error('No tenant');
       const payload = { ...tpl, tenant_id: tenantId };
       const { data, error } = tpl.id
-        ? await supabase.from('document_templates').update(payload).eq('id', tpl.id).select().single()
-        : await supabase.from('document_templates').insert(payload).select().single();
+        ? await supabase.from('document_templates').update(payload as never).eq('id', tpl.id).select().single()
+        : await supabase.from('document_templates').insert(payload as never).select().single();
       if (error) throw error;
-      return data as DocumentTemplate;
+      return data as unknown as DocumentTemplate;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['document_templates'] });
