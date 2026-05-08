@@ -287,6 +287,7 @@ const navGroups: NavGroup[] = [
       { path: '/audit-logs', label: 'Audit Logs', icon: FileText, moduleKey: 'audit_logs' },
       { path: '/support', label: 'Support', icon: Headphones, moduleKey: 'settings' },
       { path: '/settings', label: 'Settings', icon: Settings, moduleKey: 'settings' },
+      { path: '/settings/telephony', label: 'Telephony (PBX)', icon: PhoneCall, moduleKey: 'settings' },
       { path: '/billing', label: 'Billing', icon: CreditCard, moduleKey: 'settings' },
       { path: '/billing/addons', label: 'Add-ons', icon: Package, moduleKey: 'settings' },
       { path: '/billing/recurring', label: 'Recurring Billing', icon: RefreshCw, moduleKey: 'settings' },
