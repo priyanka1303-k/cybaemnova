@@ -8910,6 +8910,9 @@ export type Database = {
           credit_note_number: string
           currency: string
           customer_name: string
+          deleted_at: string | null
+          deleted_by: string | null
+          deletion_reason: string | null
           id: string
           invoice_id: string | null
           issue_date: string
@@ -8928,6 +8931,9 @@ export type Database = {
           credit_note_number: string
           currency?: string
           customer_name: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
           id?: string
           invoice_id?: string | null
           issue_date?: string
@@ -8946,6 +8952,9 @@ export type Database = {
           credit_note_number?: string
           currency?: string
           customer_name?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
           id?: string
           invoice_id?: string | null
           issue_date?: string
@@ -11063,6 +11072,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      document_action_log: {
+        Row: {
+          action: string
+          created_at: string
+          doc_id: string
+          doc_type: string
+          id: string
+          metadata: Json
+          performed_by: string | null
+          tenant_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          doc_id: string
+          doc_type: string
+          id?: string
+          metadata?: Json
+          performed_by?: string | null
+          tenant_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          doc_id?: string
+          doc_type?: string
+          id?: string
+          metadata?: Json
+          performed_by?: string | null
+          tenant_id?: string
+        }
+        Relationships: []
       }
       document_brands: {
         Row: {
@@ -14822,6 +14864,9 @@ export type Database = {
           created_at: string
           created_by: string
           currency: string | null
+          deleted_at: string | null
+          deleted_by: string | null
+          deletion_reason: string | null
           discount_amount: number
           due_date: string | null
           id: string
@@ -14866,6 +14911,9 @@ export type Database = {
           created_at?: string
           created_by: string
           currency?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
           discount_amount?: number
           due_date?: string | null
           id?: string
@@ -14910,6 +14958,9 @@ export type Database = {
           created_at?: string
           created_by?: string
           currency?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
           discount_amount?: number
           due_date?: string | null
           id?: string
@@ -24200,6 +24251,9 @@ export type Database = {
           created_at: string | null
           created_by: string
           currency: string | null
+          deleted_at: string | null
+          deleted_by: string | null
+          deletion_reason: string | null
           discount_amount: number | null
           id: string
           line_items: Json | null
@@ -24232,6 +24286,9 @@ export type Database = {
           created_at?: string | null
           created_by: string
           currency?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
           discount_amount?: number | null
           id?: string
           line_items?: Json | null
@@ -24264,6 +24321,9 @@ export type Database = {
           created_at?: string | null
           created_by?: string
           currency?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
           discount_amount?: number | null
           id?: string
           line_items?: Json | null
@@ -27455,6 +27515,9 @@ export type Database = {
           currency: string | null
           current_stage_entered_at: string | null
           current_version: number | null
+          deleted_at: string | null
+          deleted_by: string | null
+          deletion_reason: string | null
           discount_amount: number | null
           discount_approved: boolean | null
           discount_approved_at: string | null
@@ -27524,6 +27587,9 @@ export type Database = {
           currency?: string | null
           current_stage_entered_at?: string | null
           current_version?: number | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
           discount_amount?: number | null
           discount_approved?: boolean | null
           discount_approved_at?: string | null
@@ -27593,6 +27659,9 @@ export type Database = {
           currency?: string | null
           current_stage_entered_at?: string | null
           current_version?: number | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
           discount_amount?: number | null
           discount_approved?: boolean | null
           discount_approved_at?: string | null
@@ -29024,6 +29093,9 @@ export type Database = {
           created_at: string
           created_by: string
           currency: string | null
+          deleted_at: string | null
+          deleted_by: string | null
+          deletion_reason: string | null
           discount_amount: number
           expected_delivery: string | null
           id: string
@@ -29057,6 +29129,9 @@ export type Database = {
           created_at?: string
           created_by: string
           currency?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
           discount_amount?: number
           expected_delivery?: string | null
           id?: string
@@ -29090,6 +29165,9 @@ export type Database = {
           created_at?: string
           created_by?: string
           currency?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deletion_reason?: string | null
           discount_amount?: number
           expected_delivery?: string | null
           id?: string
@@ -36972,6 +37050,7 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
         Returns: boolean
       }
+      can_hard_delete_finance: { Args: { _uid: string }; Returns: boolean }
       can_manage_automations: {
         Args: { p_scope: string; p_scope_id?: string; p_user_id: string }
         Returns: boolean
