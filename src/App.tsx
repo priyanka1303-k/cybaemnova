@@ -68,6 +68,8 @@ const FinanceCreditNotes = lazy(() => import("./pages/finance/CreditNotes"));
 const FinanceExpenses = lazy(() => import("./pages/finance/Expenses"));
 const FinanceTax = lazy(() => import("./pages/finance/TaxManagement"));
 const FinancePortalAdmin = lazy(() => import("./pages/finance/CustomerPortalAdmin"));
+const FinanceQuotations = lazy(() => import("./pages/finance/Quotations"));
+const FinanceQuotationEditor = lazy(() => import("./pages/finance/QuotationEditor"));
 const PublicCustomerPortal = lazy(() => import("./pages/portal/CustomerPortal"));
 const TelephonySettings = lazy(() => import("./pages/TelephonySettings"));
 const Billing = lazy(() => import("./pages/Billing"));
@@ -292,6 +294,8 @@ const App = () => (
                     <Route path="/calls/intelligence" element={<ProtectedRoute path="/calls/intelligence"><VoiceIntelligence /></ProtectedRoute>} />
                     <Route path="/finance" element={<ProtectedRoute path="/finance"><FinanceLayout /></ProtectedRoute>}>
                       <Route index element={<FinanceDashboard />} />
+                      <Route path="quotations" element={<FinanceQuotations />} />
+                      <Route path="quotations/:id" element={<FinanceQuotationEditor />} />
                       <Route path="sales-orders" element={<FinanceSalesOrders />} />
                       <Route path="sales-orders/:id" element={<FinanceSalesOrderEditor />} />
                       <Route path="invoices" element={<FinanceInvoices />} />
