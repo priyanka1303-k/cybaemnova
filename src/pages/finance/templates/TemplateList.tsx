@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DOC_TYPES, DOC_THEMES, type FinanceDocType } from '@/lib/finance/docTypes';
 import { useTemplates, useUpsertTemplate, useDeleteTemplate } from '@/hooks/useDocumentTemplates';
+import { getStarterBlocks } from '@/lib/finance/starterTemplates';
 
 export default function TemplateList() {
   const navigate = useNavigate();
@@ -30,12 +31,13 @@ export default function TemplateList() {
     [templates, search]
   );
 
-  const handleCreate = async (form: { name: string; doc_type: FinanceDocType; theme: string }) => {
+  const handleCreate = async (form: { name: string; doc_type: FinanceDocType; theme: string; preset: 'blank' | 'starter' }) => {
+    const blocks = form.preset === 'starter' ? getStarterBlocks(form.doc_type) : [];
     const created = await upsert.mutateAsync({
       name: form.name,
       doc_type: form.doc_type,
       theme: form.theme,
-      layout_json: { blocks: [] },
+      layout_json: { blocks },
       status: 'draft',
     });
     setCreateOpen(false);
@@ -184,11 +186,12 @@ function CreateTemplateDialog({
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  onCreate: (form: { name: string; doc_type: FinanceDocType; theme: string }) => void;
+  onCreate: (form: { name: string; doc_type: FinanceDocType; theme: string; preset: 'blank' | 'starter' }) => void;
 }) {
   const [name, setName] = useState('');
   const [docType, setDocType] = useState<FinanceDocType>('tax_invoice');
   const [theme, setTheme] = useState<string>('modern_saas');
+  const [preset, setPreset] = useState<'blank' | 'starter'>('starter');
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -237,20 +240,27 @@ function CreateTemplateDialog({
               </Select>
             </div>
           </div>
-          <Tabs defaultValue="blank">
-            <TabsList className="grid grid-cols-3 w-full">
-              <TabsTrigger value="blank">Blank</TabsTrigger>
-              <TabsTrigger value="starter">Starter</TabsTrigger>
-              <TabsTrigger value="ai">AI suggest</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-muted-foreground">Starting point</label>
+            <Tabs value={preset} onValueChange={(v) => setPreset(v as 'blank' | 'starter')}>
+              <TabsList className="grid grid-cols-2 w-full">
+                <TabsTrigger value="starter">Starter layout</TabsTrigger>
+                <TabsTrigger value="blank">Blank canvas</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <p className="text-[11px] text-muted-foreground mt-1">
+              {preset === 'starter'
+                ? 'Includes premium header, customer block, items, totals, payment, signature and footer.'
+                : 'Start from an empty canvas and add blocks manually.'}
+            </p>
+          </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button disabled={!name.trim()} onClick={() => onCreate({ name: name.trim(), doc_type: docType, theme })}>
-            Create & open builder
+          <Button disabled={!name.trim()} onClick={() => onCreate({ name: name.trim(), doc_type: docType, theme, preset })}>
+            Create &amp; open builder
           </Button>
         </DialogFooter>
       </DialogContent>

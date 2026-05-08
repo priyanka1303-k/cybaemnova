@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Save, Eye, Smartphone, Monitor, Printer, Plus, GripVertical, Trash2, Sparkles, Code2 } from 'lucide-react';
+import { ArrowLeft, Save, Eye, Smartphone, Monitor, Printer, Plus, GripVertical, Trash2, Sparkles, Code2, Download } from 'lucide-react';
+import { downloadElementAsPdf } from '@/lib/finance/pdfEngine';
+import { toast } from 'sonner';
 import PageHeader from '@/components/finance/ui/PageHeader';
 import FinanceCard from '@/components/finance/ui/FinanceCard';
 import StatusChip from '@/components/finance/ui/StatusChip';
@@ -76,7 +78,25 @@ export default function TemplateBuilder() {
   const [status, setStatus] = useState<'draft' | 'published' | 'archived'>('draft');
   const [blocks, setBlocks] = useState<Block[]>(DEFAULT_BLOCKS);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile' | 'print'>('desktop');
+  const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile' | 'print'>('print');
+  const [exporting, setExporting] = useState(false);
+  const previewRef = useRef<HTMLDivElement>(null);
+
+  const handleExportPdf = async () => {
+    if (!previewRef.current) return;
+    setExporting(true);
+    try {
+      await downloadElementAsPdf(previewRef.current, {
+        filename: `${name || 'template'}-${docType}`,
+        watermark: status === 'draft' ? 'DRAFT' : undefined,
+      });
+      toast.success('PDF exported');
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   useEffect(() => {
     if (tpl) {
@@ -144,6 +164,9 @@ export default function TemplateBuilder() {
               <ArrowLeft className="h-4 w-4" /> Back
             </Button>
             <StatusChip status={status} />
+            <Button variant="outline" size="sm" onClick={handleExportPdf} disabled={exporting} className="gap-1.5">
+              <Download className="h-4 w-4" /> {exporting ? 'Exporting…' : 'Export PDF'}
+            </Button>
             <Button onClick={handleSave} disabled={upsert.isPending} className="gap-1.5">
               <Save className="h-4 w-4" /> Save
             </Button>
@@ -258,6 +281,7 @@ export default function TemplateBuilder() {
 
           <div className="bg-muted/30 rounded-xl p-4 md:p-8 overflow-auto" style={{ minHeight: '60vh' }}>
             <div
+              ref={previewRef}
               className="mx-auto bg-white shadow-lg rounded-md transition-all"
               style={{
                 width: previewMode === 'mobile' ? 375 : previewMode === 'print' ? 794 : '100%',
