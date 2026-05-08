@@ -5926,6 +5926,89 @@ export type Database = {
           },
         ]
       }
+      call_queue_members: {
+        Row: {
+          created_at: string
+          extension: string
+          id: string
+          is_paused: boolean
+          priority: number
+          queue_id: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          extension: string
+          id?: string
+          is_paused?: boolean
+          priority?: number
+          queue_id: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          extension?: string
+          id?: string
+          is_paused?: boolean
+          priority?: number
+          queue_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_queue_members_queue_id_fkey"
+            columns: ["queue_id"]
+            isOneToOne: false
+            referencedRelation: "call_queues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      call_queues: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          max_wait_seconds: number
+          name: string
+          retry: number
+          strategy: Database["public"]["Enums"]["queue_strategy"]
+          tenant_id: string
+          timeout: number
+          updated_at: string
+          wrapuptime: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          max_wait_seconds?: number
+          name: string
+          retry?: number
+          strategy?: Database["public"]["Enums"]["queue_strategy"]
+          tenant_id: string
+          timeout?: number
+          updated_at?: string
+          wrapuptime?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          max_wait_seconds?: number
+          name?: string
+          retry?: number
+          strategy?: Database["public"]["Enums"]["queue_strategy"]
+          tenant_id?: string
+          timeout?: number
+          updated_at?: string
+          wrapuptime?: number
+        }
+        Relationships: []
+      }
       call_recordings: {
         Row: {
           call_id: string
@@ -17812,6 +17895,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      ivr_flows: {
+        Row: {
+          created_at: string
+          description: string | null
+          flow_data: Json
+          id: string
+          is_active: boolean
+          is_default: boolean
+          name: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          flow_data?: Json
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          name: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          flow_data?: Json
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          name?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       job_opening_assignments: {
         Row: {
@@ -33606,6 +33725,57 @@ export type Database = {
           },
         ]
       }
+      voicemails: {
+        Row: {
+          audio_path: string | null
+          call_id: string | null
+          caller_name: string | null
+          caller_number: string | null
+          created_at: string
+          duration_seconds: number
+          extension: string
+          id: string
+          is_archived: boolean
+          is_listened: boolean
+          lead_id: string | null
+          received_at: string
+          tenant_id: string
+          transcription: string | null
+        }
+        Insert: {
+          audio_path?: string | null
+          call_id?: string | null
+          caller_name?: string | null
+          caller_number?: string | null
+          created_at?: string
+          duration_seconds?: number
+          extension: string
+          id?: string
+          is_archived?: boolean
+          is_listened?: boolean
+          lead_id?: string | null
+          received_at?: string
+          tenant_id: string
+          transcription?: string | null
+        }
+        Update: {
+          audio_path?: string | null
+          call_id?: string | null
+          caller_name?: string | null
+          caller_number?: string | null
+          created_at?: string
+          duration_seconds?: number
+          extension?: string
+          id?: string
+          is_archived?: boolean
+          is_listened?: boolean
+          lead_id?: string | null
+          received_at?: string
+          tenant_id?: string
+          transcription?: string | null
+        }
+        Relationships: []
+      }
       webhook_delivery_logs: {
         Row: {
           attempt_number: number
@@ -35983,6 +36153,13 @@ export type Database = {
         | "proposal_sent"
         | "requirement_received"
         | "nurturing"
+      queue_strategy:
+        | "ringall"
+        | "rrmemory"
+        | "leastrecent"
+        | "fewestcalls"
+        | "random"
+        | "linear"
       quotation_approval_status:
         | "draft"
         | "pending_approval"
@@ -36627,6 +36804,14 @@ export const Constants = {
         "proposal_sent",
         "requirement_received",
         "nurturing",
+      ],
+      queue_strategy: [
+        "ringall",
+        "rrmemory",
+        "leastrecent",
+        "fewestcalls",
+        "random",
+        "linear",
       ],
       quotation_approval_status: [
         "draft",

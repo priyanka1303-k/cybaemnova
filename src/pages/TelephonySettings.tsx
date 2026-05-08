@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Trash2, Copy, Eye, EyeOff } from 'lucide-react';
+import TelephonyAdvancedTabs from '@/components/telephony/TelephonyAdvancedTabs';
 
 interface Pbx {
   id?: string;
@@ -220,6 +221,8 @@ export default function TelephonySettings() {
           Configure each extension on Asterisk (PJSIP endpoint) using the same extension number and SIP password shown here. The display name and outbound caller ID can be set per extension.
         </p>
       </Card>
+
+      <TelephonyAdvancedTabs />
     </div>
     </MainLayout>
   );
