@@ -92,6 +92,8 @@ const navGroups: NavGroup[] = [
       { path: '/finance/payments', label: 'Payments', icon: CreditCard, moduleKey: 'leads' },
     ],
   },
+  {
+    label: 'Performance',
     icon: Trophy,
     section: 'sales',
     items: [
