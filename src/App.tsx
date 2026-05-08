@@ -68,6 +68,9 @@ const FinanceCreditNotes = lazy(() => import("./pages/finance/CreditNotes"));
 const FinanceExpenses = lazy(() => import("./pages/finance/Expenses"));
 const FinanceTax = lazy(() => import("./pages/finance/TaxManagement"));
 const FinancePortalAdmin = lazy(() => import("./pages/finance/CustomerPortalAdmin"));
+const FinanceTemplates = lazy(() => import("./pages/finance/templates/TemplateList"));
+const FinanceBrands = lazy(() => import("./pages/finance/templates/BrandManager"));
+const FinanceTemplateBuilder = lazy(() => import("./pages/finance/templates/TemplateBuilder"));
 const FinanceQuotations = lazy(() => import("./pages/finance/Quotations"));
 const FinanceQuotationEditor = lazy(() => import("./pages/finance/QuotationEditor"));
 const PublicCustomerPortal = lazy(() => import("./pages/portal/CustomerPortal"));
@@ -310,6 +313,9 @@ const App = () => (
                       <Route path="expenses" element={<FinanceExpenses />} />
                       <Route path="tax" element={<FinanceTax />} />
                       <Route path="portal" element={<FinancePortalAdmin />} />
+                      <Route path="templates" element={<FinanceTemplates />} />
+                      <Route path="templates/:docType/:id" element={<FinanceTemplateBuilder />} />
+                      <Route path="brands" element={<FinanceBrands />} />
                     </Route>
                     <Route path="/portal/:token" element={<PublicCustomerPortal />} />
                     <Route path="/settings/telephony" element={<ProtectedRoute path="/settings/telephony"><TelephonySettings /></ProtectedRoute>} />

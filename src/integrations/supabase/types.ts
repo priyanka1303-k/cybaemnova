@@ -11064,6 +11064,78 @@ export type Database = {
           },
         ]
       }
+      document_brands: {
+        Row: {
+          address: Json | null
+          bank_details: Json | null
+          color_accent: string | null
+          color_primary: string | null
+          created_at: string
+          created_by: string | null
+          currency: string | null
+          font_family: string | null
+          footer_text: string | null
+          gst_number: string | null
+          id: string
+          is_default: boolean | null
+          legal_name: string | null
+          logo_url: string | null
+          name: string
+          pan_number: string | null
+          region: string | null
+          signature_url: string | null
+          tenant_id: string
+          updated_at: string
+          upi_id: string | null
+        }
+        Insert: {
+          address?: Json | null
+          bank_details?: Json | null
+          color_accent?: string | null
+          color_primary?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          font_family?: string | null
+          footer_text?: string | null
+          gst_number?: string | null
+          id?: string
+          is_default?: boolean | null
+          legal_name?: string | null
+          logo_url?: string | null
+          name: string
+          pan_number?: string | null
+          region?: string | null
+          signature_url?: string | null
+          tenant_id: string
+          updated_at?: string
+          upi_id?: string | null
+        }
+        Update: {
+          address?: Json | null
+          bank_details?: Json | null
+          color_accent?: string | null
+          color_primary?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          font_family?: string | null
+          footer_text?: string | null
+          gst_number?: string | null
+          id?: string
+          is_default?: boolean | null
+          legal_name?: string | null
+          logo_url?: string | null
+          name?: string
+          pan_number?: string | null
+          region?: string | null
+          signature_url?: string | null
+          tenant_id?: string
+          updated_at?: string
+          upi_id?: string | null
+        }
+        Relationships: []
+      }
       document_esign: {
         Row: {
           created_at: string | null
@@ -11140,6 +11212,53 @@ export type Database = {
           },
         ]
       }
+      document_events: {
+        Row: {
+          actor_email: string | null
+          actor_id: string | null
+          created_at: string
+          event_type: string
+          id: string
+          instance_id: string
+          ip_address: string | null
+          metadata: Json | null
+          tenant_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          event_type: string
+          id?: string
+          instance_id: string
+          ip_address?: string | null
+          metadata?: Json | null
+          tenant_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          instance_id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          tenant_id?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_events_instance_id_fkey"
+            columns: ["instance_id"]
+            isOneToOne: false
+            referencedRelation: "document_instances"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_folders: {
         Row: {
           created_at: string | null
@@ -11188,6 +11307,143 @@ export type Database = {
             columns: ["parent_folder_id"]
             isOneToOne: false
             referencedRelation: "document_folders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_instances: {
+        Row: {
+          brand_id: string | null
+          created_at: string
+          created_by: string | null
+          data_snapshot: Json | null
+          doc_number: string | null
+          doc_type: Database["public"]["Enums"]["finance_doc_type"]
+          expires_at: string | null
+          id: string
+          paid_at: string | null
+          pdf_url: string | null
+          rendered_html: string | null
+          sent_at: string | null
+          share_token: string | null
+          signed_at: string | null
+          source_id: string | null
+          source_table: string | null
+          status: Database["public"]["Enums"]["doc_instance_status"]
+          template_id: string | null
+          tenant_id: string
+          updated_at: string
+          viewed_at: string | null
+        }
+        Insert: {
+          brand_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_snapshot?: Json | null
+          doc_number?: string | null
+          doc_type: Database["public"]["Enums"]["finance_doc_type"]
+          expires_at?: string | null
+          id?: string
+          paid_at?: string | null
+          pdf_url?: string | null
+          rendered_html?: string | null
+          sent_at?: string | null
+          share_token?: string | null
+          signed_at?: string | null
+          source_id?: string | null
+          source_table?: string | null
+          status?: Database["public"]["Enums"]["doc_instance_status"]
+          template_id?: string | null
+          tenant_id: string
+          updated_at?: string
+          viewed_at?: string | null
+        }
+        Update: {
+          brand_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_snapshot?: Json | null
+          doc_number?: string | null
+          doc_type?: Database["public"]["Enums"]["finance_doc_type"]
+          expires_at?: string | null
+          id?: string
+          paid_at?: string | null
+          pdf_url?: string | null
+          rendered_html?: string | null
+          sent_at?: string | null
+          share_token?: string | null
+          signed_at?: string | null
+          source_id?: string | null
+          source_table?: string | null
+          status?: Database["public"]["Enums"]["doc_instance_status"]
+          template_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+          viewed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_instances_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "document_brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_instances_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "document_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_share_links: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          instance_id: string
+          is_active: boolean
+          max_views: number | null
+          password_hash: string | null
+          tenant_id: string
+          token: string
+          view_count: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          instance_id: string
+          is_active?: boolean
+          max_views?: number | null
+          password_hash?: string | null
+          tenant_id: string
+          token: string
+          view_count?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          instance_id?: string
+          is_active?: boolean
+          max_views?: number | null
+          password_hash?: string | null
+          tenant_id?: string
+          token?: string
+          view_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_share_links_instance_id_fkey"
+            columns: ["instance_id"]
+            isOneToOne: false
+            referencedRelation: "document_instances"
             referencedColumns: ["id"]
           },
         ]
@@ -11258,6 +11514,168 @@ export type Database = {
             columns: ["document_id"]
             isOneToOne: false
             referencedRelation: "documentation"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_signatures: {
+        Row: {
+          id: string
+          instance_id: string
+          ip_address: string | null
+          otp_verified: boolean | null
+          signature_data: string
+          signature_type: string | null
+          signed_at: string
+          signer_email: string | null
+          signer_name: string | null
+          signer_role: string
+          tenant_id: string
+        }
+        Insert: {
+          id?: string
+          instance_id: string
+          ip_address?: string | null
+          otp_verified?: boolean | null
+          signature_data: string
+          signature_type?: string | null
+          signed_at?: string
+          signer_email?: string | null
+          signer_name?: string | null
+          signer_role: string
+          tenant_id: string
+        }
+        Update: {
+          id?: string
+          instance_id?: string
+          ip_address?: string | null
+          otp_verified?: boolean | null
+          signature_data?: string
+          signature_type?: string | null
+          signed_at?: string
+          signer_email?: string | null
+          signer_name?: string | null
+          signer_role?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_signatures_instance_id_fkey"
+            columns: ["instance_id"]
+            isOneToOne: false
+            referencedRelation: "document_instances"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_template_versions: {
+        Row: {
+          changelog: string | null
+          created_at: string
+          created_by: string | null
+          css_overrides: string | null
+          id: string
+          layout_json: Json
+          template_id: string
+          tenant_id: string
+          version: number
+        }
+        Insert: {
+          changelog?: string | null
+          created_at?: string
+          created_by?: string | null
+          css_overrides?: string | null
+          id?: string
+          layout_json: Json
+          template_id: string
+          tenant_id: string
+          version: number
+        }
+        Update: {
+          changelog?: string | null
+          created_at?: string
+          created_by?: string | null
+          css_overrides?: string | null
+          id?: string
+          layout_json?: Json
+          template_id?: string
+          tenant_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_template_versions_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "document_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_templates: {
+        Row: {
+          brand_id: string | null
+          created_at: string
+          created_by: string | null
+          css_overrides: string | null
+          description: string | null
+          doc_type: Database["public"]["Enums"]["finance_doc_type"]
+          id: string
+          is_default: boolean
+          layout_json: Json
+          locale: string
+          name: string
+          preview_url: string | null
+          status: Database["public"]["Enums"]["doc_template_status"]
+          tenant_id: string
+          theme: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          brand_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          css_overrides?: string | null
+          description?: string | null
+          doc_type: Database["public"]["Enums"]["finance_doc_type"]
+          id?: string
+          is_default?: boolean
+          layout_json?: Json
+          locale?: string
+          name: string
+          preview_url?: string | null
+          status?: Database["public"]["Enums"]["doc_template_status"]
+          tenant_id: string
+          theme?: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          brand_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          css_overrides?: string | null
+          description?: string | null
+          doc_type?: Database["public"]["Enums"]["finance_doc_type"]
+          id?: string
+          is_default?: boolean
+          layout_json?: Json
+          locale?: string
+          name?: string
+          preview_url?: string | null
+          status?: Database["public"]["Enums"]["doc_template_status"]
+          tenant_id?: string
+          theme?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_templates_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "document_brands"
             referencedColumns: ["id"]
           },
         ]
@@ -37356,6 +37774,18 @@ export type Database = {
         | "closed_lost"
         | "on_hold"
       density_mode: "compact" | "comfortable"
+      doc_instance_status:
+        | "draft"
+        | "review"
+        | "approved"
+        | "sent"
+        | "viewed"
+        | "signed"
+        | "paid"
+        | "completed"
+        | "cancelled"
+        | "expired"
+      doc_template_status: "draft" | "published" | "archived"
       email_queue_status:
         | "queued"
         | "processing"
@@ -37371,6 +37801,24 @@ export type Database = {
         | "stale"
       entity_status: "active" | "archived" | "locked" | "sync_failed"
       escalation_contact_type: "internal" | "external"
+      finance_doc_type:
+        | "quotation"
+        | "proforma_invoice"
+        | "sales_order"
+        | "tax_invoice"
+        | "gst_invoice"
+        | "subscription_invoice"
+        | "amc_invoice"
+        | "credit_note"
+        | "debit_note"
+        | "payment_receipt"
+        | "delivery_challan"
+        | "purchase_order"
+        | "vendor_bill"
+        | "customer_statement"
+        | "revenue_report"
+        | "expense_report"
+        | "tax_summary_report"
       font_size: "small" | "medium" | "large"
       incentive_payout_status:
         | "calculated"
@@ -37996,6 +38444,19 @@ export const Constants = {
         "on_hold",
       ],
       density_mode: ["compact", "comfortable"],
+      doc_instance_status: [
+        "draft",
+        "review",
+        "approved",
+        "sent",
+        "viewed",
+        "signed",
+        "paid",
+        "completed",
+        "cancelled",
+        "expired",
+      ],
+      doc_template_status: ["draft", "published", "archived"],
       email_queue_status: [
         "queued",
         "processing",
@@ -38013,6 +38474,25 @@ export const Constants = {
       ],
       entity_status: ["active", "archived", "locked", "sync_failed"],
       escalation_contact_type: ["internal", "external"],
+      finance_doc_type: [
+        "quotation",
+        "proforma_invoice",
+        "sales_order",
+        "tax_invoice",
+        "gst_invoice",
+        "subscription_invoice",
+        "amc_invoice",
+        "credit_note",
+        "debit_note",
+        "payment_receipt",
+        "delivery_challan",
+        "purchase_order",
+        "vendor_bill",
+        "customer_statement",
+        "revenue_report",
+        "expense_report",
+        "tax_summary_report",
+      ],
       font_size: ["small", "medium", "large"],
       incentive_payout_status: [
         "calculated",
