@@ -52,6 +52,13 @@ const Calls = lazy(() => import("./pages/Calls"));
 const CallRecordings = lazy(() => import("./pages/CallRecordings"));
 const ContactCenterMonitor = lazy(() => import("./pages/ContactCenterMonitor"));
 const VoiceIntelligence = lazy(() => import("./pages/VoiceIntelligence"));
+const FinanceLayout = lazy(() => import("./components/finance/FinanceLayout"));
+const FinanceDashboard = lazy(() => import("./pages/finance/FinanceDashboard"));
+const FinanceSalesOrders = lazy(() => import("./pages/finance/SalesOrders"));
+const FinanceSalesOrderEditor = lazy(() => import("./pages/finance/SalesOrderEditor"));
+const FinanceInvoices = lazy(() => import("./pages/finance/Invoices"));
+const FinanceInvoiceEditor = lazy(() => import("./pages/finance/InvoiceEditor"));
+const FinancePayments = lazy(() => import("./pages/finance/Payments"));
 const TelephonySettings = lazy(() => import("./pages/TelephonySettings"));
 const Billing = lazy(() => import("./pages/Billing"));
 const ManageAddons = lazy(() => import("./pages/ManageAddons"));
@@ -273,6 +280,14 @@ const App = () => (
                     <Route path="/calls/recordings" element={<ProtectedRoute path="/calls/recordings"><CallRecordings /></ProtectedRoute>} />
                     <Route path="/calls/monitor" element={<ProtectedRoute path="/calls/monitor"><ContactCenterMonitor /></ProtectedRoute>} />
                     <Route path="/calls/intelligence" element={<ProtectedRoute path="/calls/intelligence"><VoiceIntelligence /></ProtectedRoute>} />
+                    <Route path="/finance" element={<ProtectedRoute path="/finance"><FinanceLayout /></ProtectedRoute>}>
+                      <Route index element={<FinanceDashboard />} />
+                      <Route path="sales-orders" element={<FinanceSalesOrders />} />
+                      <Route path="sales-orders/:id" element={<FinanceSalesOrderEditor />} />
+                      <Route path="invoices" element={<FinanceInvoices />} />
+                      <Route path="invoices/:id" element={<FinanceInvoiceEditor />} />
+                      <Route path="payments" element={<FinancePayments />} />
+                    </Route>
                     <Route path="/settings/telephony" element={<ProtectedRoute path="/settings/telephony"><TelephonySettings /></ProtectedRoute>} />
                     <Route path="/lead-funnel" element={<ProtectedRoute path="/lead-funnel"><LeadFunnel /></ProtectedRoute>} />
                     <Route path="/delivery" element={<ProtectedRoute path="/delivery"><Delivery /></ProtectedRoute>} />

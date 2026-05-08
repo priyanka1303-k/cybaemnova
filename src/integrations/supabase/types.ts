@@ -14066,6 +14066,274 @@ export type Database = {
           },
         ]
       }
+      gst_invoice_items: {
+        Row: {
+          cgst_amount: number
+          created_at: string
+          description: string | null
+          discount_percent: number
+          hsn_sac_code: string | null
+          id: string
+          igst_amount: number
+          invoice_id: string
+          item_name: string
+          position: number
+          quantity: number
+          rate: number
+          sgst_amount: number
+          tax_rate: number
+          taxable_amount: number
+          total: number
+          unit: string | null
+        }
+        Insert: {
+          cgst_amount?: number
+          created_at?: string
+          description?: string | null
+          discount_percent?: number
+          hsn_sac_code?: string | null
+          id?: string
+          igst_amount?: number
+          invoice_id: string
+          item_name: string
+          position?: number
+          quantity?: number
+          rate?: number
+          sgst_amount?: number
+          tax_rate?: number
+          taxable_amount?: number
+          total?: number
+          unit?: string | null
+        }
+        Update: {
+          cgst_amount?: number
+          created_at?: string
+          description?: string | null
+          discount_percent?: number
+          hsn_sac_code?: string | null
+          id?: string
+          igst_amount?: number
+          invoice_id?: string
+          item_name?: string
+          position?: number
+          quantity?: number
+          rate?: number
+          sgst_amount?: number
+          tax_rate?: number
+          taxable_amount?: number
+          total?: number
+          unit?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gst_invoice_items_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "gst_invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gst_invoice_payments: {
+        Row: {
+          amount: number
+          bank_name: string | null
+          created_at: string
+          id: string
+          invoice_id: string
+          method: string
+          notes: string | null
+          payment_date: string
+          recorded_by: string
+          reference_number: string | null
+          tenant_id: string
+        }
+        Insert: {
+          amount: number
+          bank_name?: string | null
+          created_at?: string
+          id?: string
+          invoice_id: string
+          method?: string
+          notes?: string | null
+          payment_date?: string
+          recorded_by: string
+          reference_number?: string | null
+          tenant_id: string
+        }
+        Update: {
+          amount?: number
+          bank_name?: string | null
+          created_at?: string
+          id?: string
+          invoice_id?: string
+          method?: string
+          notes?: string | null
+          payment_date?: string
+          recorded_by?: string
+          reference_number?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gst_invoice_payments_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "gst_invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gst_invoices: {
+        Row: {
+          amount_due: number
+          amount_paid: number
+          billing_address: string | null
+          business_name: string
+          cgst_amount: number
+          client_gstin: string | null
+          client_id: string | null
+          client_state: string | null
+          closure_id: string | null
+          contact_email: string | null
+          contact_person: string | null
+          contact_phone: string | null
+          created_at: string
+          created_by: string
+          currency: string | null
+          discount_amount: number
+          due_date: string | null
+          id: string
+          igst_amount: number
+          invoice_date: string
+          invoice_number: string
+          invoice_type: string
+          is_inter_state: boolean
+          notes: string | null
+          owner_id: string | null
+          paid_at: string | null
+          place_of_supply: string | null
+          quotation_id: string | null
+          round_off: number
+          sales_order_id: string | null
+          sent_at: string | null
+          sgst_amount: number
+          shipping_address: string | null
+          status: string
+          subtotal: number
+          supplier_gstin: string | null
+          supplier_state: string | null
+          taxable_amount: number
+          tenant_id: string
+          terms_conditions: string | null
+          total_amount: number
+          updated_at: string
+        }
+        Insert: {
+          amount_due?: number
+          amount_paid?: number
+          billing_address?: string | null
+          business_name: string
+          cgst_amount?: number
+          client_gstin?: string | null
+          client_id?: string | null
+          client_state?: string | null
+          closure_id?: string | null
+          contact_email?: string | null
+          contact_person?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          created_by: string
+          currency?: string | null
+          discount_amount?: number
+          due_date?: string | null
+          id?: string
+          igst_amount?: number
+          invoice_date?: string
+          invoice_number: string
+          invoice_type?: string
+          is_inter_state?: boolean
+          notes?: string | null
+          owner_id?: string | null
+          paid_at?: string | null
+          place_of_supply?: string | null
+          quotation_id?: string | null
+          round_off?: number
+          sales_order_id?: string | null
+          sent_at?: string | null
+          sgst_amount?: number
+          shipping_address?: string | null
+          status?: string
+          subtotal?: number
+          supplier_gstin?: string | null
+          supplier_state?: string | null
+          taxable_amount?: number
+          tenant_id: string
+          terms_conditions?: string | null
+          total_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          amount_due?: number
+          amount_paid?: number
+          billing_address?: string | null
+          business_name?: string
+          cgst_amount?: number
+          client_gstin?: string | null
+          client_id?: string | null
+          client_state?: string | null
+          closure_id?: string | null
+          contact_email?: string | null
+          contact_person?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          created_by?: string
+          currency?: string | null
+          discount_amount?: number
+          due_date?: string | null
+          id?: string
+          igst_amount?: number
+          invoice_date?: string
+          invoice_number?: string
+          invoice_type?: string
+          is_inter_state?: boolean
+          notes?: string | null
+          owner_id?: string | null
+          paid_at?: string | null
+          place_of_supply?: string | null
+          quotation_id?: string | null
+          round_off?: number
+          sales_order_id?: string | null
+          sent_at?: string | null
+          sgst_amount?: number
+          shipping_address?: string | null
+          status?: string
+          subtotal?: number
+          supplier_gstin?: string | null
+          supplier_state?: string | null
+          taxable_amount?: number
+          tenant_id?: string
+          terms_conditions?: string | null
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gst_invoices_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "quotations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gst_invoices_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hr_activities: {
         Row: {
           activity_type: string
@@ -27989,6 +28257,178 @@ export type Database = {
         }
         Relationships: []
       }
+      sales_order_items: {
+        Row: {
+          created_at: string
+          description: string | null
+          discount_percent: number
+          hsn_sac_code: string | null
+          id: string
+          item_name: string
+          position: number
+          quantity: number
+          rate: number
+          sales_order_id: string
+          tax_amount: number
+          tax_rate: number
+          taxable_amount: number
+          total: number
+          unit: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          discount_percent?: number
+          hsn_sac_code?: string | null
+          id?: string
+          item_name: string
+          position?: number
+          quantity?: number
+          rate?: number
+          sales_order_id: string
+          tax_amount?: number
+          tax_rate?: number
+          taxable_amount?: number
+          total?: number
+          unit?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          discount_percent?: number
+          hsn_sac_code?: string | null
+          id?: string
+          item_name?: string
+          position?: number
+          quantity?: number
+          rate?: number
+          sales_order_id?: string
+          tax_amount?: number
+          tax_rate?: number
+          taxable_amount?: number
+          total?: number
+          unit?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_order_items_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_orders: {
+        Row: {
+          billing_address: string | null
+          business_name: string
+          cgst_amount: number
+          client_gstin: string | null
+          client_id: string | null
+          client_state: string | null
+          closure_id: string | null
+          contact_email: string | null
+          contact_person: string | null
+          contact_phone: string | null
+          created_at: string
+          created_by: string
+          currency: string | null
+          discount_amount: number
+          expected_delivery: string | null
+          id: string
+          igst_amount: number
+          notes: string | null
+          owner_id: string | null
+          place_of_supply: string | null
+          quotation_id: string | null
+          sgst_amount: number
+          shipping_address: string | null
+          so_number: string
+          status: string
+          subtotal: number
+          taxable_amount: number
+          tenant_id: string
+          terms_conditions: string | null
+          total_amount: number
+          updated_at: string
+        }
+        Insert: {
+          billing_address?: string | null
+          business_name: string
+          cgst_amount?: number
+          client_gstin?: string | null
+          client_id?: string | null
+          client_state?: string | null
+          closure_id?: string | null
+          contact_email?: string | null
+          contact_person?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          created_by: string
+          currency?: string | null
+          discount_amount?: number
+          expected_delivery?: string | null
+          id?: string
+          igst_amount?: number
+          notes?: string | null
+          owner_id?: string | null
+          place_of_supply?: string | null
+          quotation_id?: string | null
+          sgst_amount?: number
+          shipping_address?: string | null
+          so_number: string
+          status?: string
+          subtotal?: number
+          taxable_amount?: number
+          tenant_id: string
+          terms_conditions?: string | null
+          total_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          billing_address?: string | null
+          business_name?: string
+          cgst_amount?: number
+          client_gstin?: string | null
+          client_id?: string | null
+          client_state?: string | null
+          closure_id?: string | null
+          contact_email?: string | null
+          contact_person?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          created_by?: string
+          currency?: string | null
+          discount_amount?: number
+          expected_delivery?: string | null
+          id?: string
+          igst_amount?: number
+          notes?: string | null
+          owner_id?: string | null
+          place_of_supply?: string | null
+          quotation_id?: string | null
+          sgst_amount?: number
+          shipping_address?: string | null
+          so_number?: string
+          status?: string
+          subtotal?: number
+          taxable_amount?: number
+          tenant_id?: string
+          terms_conditions?: string | null
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_orders_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "quotations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sales_proposals: {
         Row: {
           about_company: string | null
@@ -36060,6 +36500,7 @@ export type Database = {
         Args: { p_entity_type: string; p_field_key: string; p_user_id: string }
         Returns: boolean
       }
+      is_finance_staff: { Args: { _uid: string }; Returns: boolean }
       is_manager_role: { Args: { _user_id: string }; Returns: boolean }
       is_project_manager: {
         Args: { _project_id: string; _user_id: string }
