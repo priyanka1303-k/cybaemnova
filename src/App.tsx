@@ -299,7 +299,15 @@ const App = () => (
                       <Route path="payments" element={<FinancePayments />} />
                       <Route path="reports" element={<FinancialReports />} />
                       <Route path="ledger" element={<CustomerLedger />} />
+                      <Route path="subscriptions" element={<FinanceSubscriptions />} />
+                      <Route path="recurring" element={<FinanceRecurring />} />
+                      <Route path="proforma" element={<FinanceProforma />} />
+                      <Route path="credit-notes" element={<FinanceCreditNotes />} />
+                      <Route path="expenses" element={<FinanceExpenses />} />
+                      <Route path="tax" element={<FinanceTax />} />
+                      <Route path="portal" element={<FinancePortalAdmin />} />
                     </Route>
+                    <Route path="/portal/:token" element={<PublicCustomerPortal />} />
                     <Route path="/settings/telephony" element={<ProtectedRoute path="/settings/telephony"><TelephonySettings /></ProtectedRoute>} />
                     <Route path="/lead-funnel" element={<ProtectedRoute path="/lead-funnel"><LeadFunnel /></ProtectedRoute>} />
                     <Route path="/delivery" element={<ProtectedRoute path="/delivery"><Delivery /></ProtectedRoute>} />
