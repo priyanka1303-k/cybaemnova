@@ -50,6 +50,7 @@ const AuditLogs = lazy(() => import("./pages/AuditLogs"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Calls = lazy(() => import("./pages/Calls"));
 const CallRecordings = lazy(() => import("./pages/CallRecordings"));
+const ContactCenterMonitor = lazy(() => import("./pages/ContactCenterMonitor"));
 const TelephonySettings = lazy(() => import("./pages/TelephonySettings"));
 const Billing = lazy(() => import("./pages/Billing"));
 const ManageAddons = lazy(() => import("./pages/ManageAddons"));
