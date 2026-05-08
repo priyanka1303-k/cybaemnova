@@ -5,7 +5,7 @@ import MainLayout from '@/components/layout/MainLayout';
 
 const tabs = [
   { to: '/finance', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/sales/quotation-workflow', label: 'Quotations', icon: FileText },
+  { to: '/finance/quotations', label: 'Quotations', icon: FileText },
   { to: '/finance/proforma', label: 'Proforma', icon: FileCheck },
   { to: '/finance/sales-orders', label: 'Sales Orders', icon: ShoppingCart },
   { to: '/finance/invoices', label: 'Invoices', icon: Receipt },
