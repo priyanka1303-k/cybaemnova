@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import MainLayout from '@/components/layout/MainLayout';
 import AIInsightDrawer from './ui/AIInsightDrawer';
 import { Badge } from '@/components/ui/badge';
+import { PrintStyleProvider } from '@/lib/finance/printStyles';
 
 interface Tab {
   to: string;
@@ -55,9 +56,10 @@ export default function FinanceLayout() {
 
   return (
     <MainLayout>
+      <PrintStyleProvider />
       <div className="flex flex-col min-h-[calc(100vh-3.5rem)]">
         {/* Glass Top Bar */}
-        <header className="sticky top-0 z-20 border-b border-[hsl(var(--finance-glass-border))] bg-[hsl(var(--finance-glass))] backdrop-blur-xl">
+        <header className="screen-only sticky top-0 z-20 border-b border-[hsl(var(--finance-glass-border))] bg-[hsl(var(--finance-glass))] backdrop-blur-xl">
           <div className="px-4 md:px-6 py-3 md:py-4 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">

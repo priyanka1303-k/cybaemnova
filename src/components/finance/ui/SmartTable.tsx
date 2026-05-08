@@ -1,6 +1,7 @@
 import { ReactNode, useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Search, SlidersHorizontal, Download, X, Inbox } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -30,12 +31,16 @@ interface Props<T> {
   filterChips?: { label: string; value: string; count?: number }[];
   activeChip?: string;
   onChipChange?: (value: string) => void;
+  selectable?: boolean;
+  selectedIds?: string[];
+  onSelectionChange?: (ids: string[]) => void;
 }
 
 export default function SmartTable<T>({
   rows, columns, loading, searchKeys = [], onRowClick,
   emptyTitle = 'Nothing here yet', emptyHint = 'Create your first record to get started.',
   toolbarLeft, toolbarRight, rowKey, filterChips, activeChip, onChipChange,
+  selectable, selectedIds, onSelectionChange,
 }: Props<T>) {
   const [q, setQ] = useState('');
   const [sortKey, setSortKey] = useState<string | null>(null);
@@ -129,6 +134,19 @@ export default function SmartTable<T>({
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-muted/30 border-b border-border/60">
+              {selectable && (
+                <th className="w-10 px-3 py-2.5">
+                  <Checkbox
+                    checked={filtered.length > 0 && filtered.every(r => selectedIds?.includes(rowKey(r)))}
+                    onCheckedChange={(v) => {
+                      if (!onSelectionChange) return;
+                      if (v) onSelectionChange(Array.from(new Set([...(selectedIds ?? []), ...filtered.map(rowKey)])));
+                      else onSelectionChange((selectedIds ?? []).filter(id => !filtered.some(r => rowKey(r) === id)));
+                    }}
+                    aria-label="Select all"
+                  />
+                </th>
+              )}
               {columns.map(c => (
                 <th
                   key={c.key}
@@ -156,6 +174,7 @@ export default function SmartTable<T>({
           <tbody>
             {loading && Array.from({ length: 6 }).map((_, i) => (
               <tr key={`sk-${i}`} className="border-b border-border/40">
+                {selectable && <td className="px-3 py-3.5"><Skeleton className="h-4 w-4" /></td>}
                 {columns.map((c, ci) => (
                   <td key={ci} className={cn('px-4 py-3.5', c.align === 'right' && 'text-right')}>
                     <Skeleton className={cn('h-4', ci === 0 ? 'w-32' : 'w-20', c.align === 'right' && 'ml-auto')} />
@@ -165,7 +184,7 @@ export default function SmartTable<T>({
             ))}
             {!loading && filtered.length === 0 && (
               <tr>
-                <td colSpan={columns.length} className="text-center py-16 px-4">
+                <td colSpan={columns.length + (selectable ? 1 : 0)} className="text-center py-16 px-4">
                   <div className="mx-auto h-12 w-12 rounded-full bg-muted flex items-center justify-center mb-3">
                     <Inbox className="h-5 w-5 text-muted-foreground" />
                   </div>
@@ -174,30 +193,48 @@ export default function SmartTable<T>({
                 </td>
               </tr>
             )}
-            {!loading && filtered.map(row => (
-              <tr
-                key={rowKey(row)}
-                onClick={() => onRowClick?.(row)}
-                className={cn(
-                  'border-b border-border/40 transition-colors',
-                  onRowClick && 'cursor-pointer hover:bg-muted/40'
-                )}
-              >
-                {columns.map(c => (
-                  <td
-                    key={c.key}
-                    className={cn(
-                      'px-4 py-3 align-middle',
-                      c.align === 'right' && 'text-right',
-                      c.align === 'center' && 'text-center',
-                      c.className
-                    )}
-                  >
-                    {c.cell(row)}
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {!loading && filtered.map(row => {
+              const id = rowKey(row);
+              const checked = selectedIds?.includes(id);
+              return (
+                <tr
+                  key={id}
+                  onClick={() => onRowClick?.(row)}
+                  className={cn(
+                    'border-b border-border/40 transition-colors',
+                    onRowClick && 'cursor-pointer hover:bg-muted/40',
+                    checked && 'bg-primary/5'
+                  )}
+                >
+                  {selectable && (
+                    <td className="px-3 py-3 align-middle" onClick={(e) => e.stopPropagation()}>
+                      <Checkbox
+                        checked={checked}
+                        onCheckedChange={(v) => {
+                          if (!onSelectionChange) return;
+                          if (v) onSelectionChange([...(selectedIds ?? []), id]);
+                          else onSelectionChange((selectedIds ?? []).filter(x => x !== id));
+                        }}
+                        aria-label="Select row"
+                      />
+                    </td>
+                  )}
+                  {columns.map(c => (
+                    <td
+                      key={c.key}
+                      className={cn(
+                        'px-4 py-3 align-middle',
+                        c.align === 'right' && 'text-right',
+                        c.align === 'center' && 'text-center',
+                        c.className
+                      )}
+                    >
+                      {c.cell(row)}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

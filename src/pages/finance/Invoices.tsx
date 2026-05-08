@@ -1,19 +1,23 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Plus, FileText, Send, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Plus, FileText, Send, CheckCircle2, AlertTriangle, Trash2 } from 'lucide-react';
 import { useGstInvoices } from '@/hooks/useGstInvoices';
 import { format } from 'date-fns';
 import SmartTable, { SmartColumn } from '@/components/finance/ui/SmartTable';
 import StatusChip from '@/components/finance/ui/StatusChip';
 import KPIWidget from '@/components/finance/ui/KPIWidget';
 import PageHeader from '@/components/finance/ui/PageHeader';
+import BulkActionBar from '@/components/finance/ui/BulkActionBar';
+import { useSoftDelete } from '@/hooks/useFinanceSoftDelete';
 import { fmtINR } from '@/lib/finance/format';
 
 export default function Invoices() {
   const navigate = useNavigate();
   const { data: invoices = [], isLoading } = useGstInvoices();
   const [chip, setChip] = useState('all');
+  const [selected, setSelected] = useState<string[]>([]);
+  const softDelete = useSoftDelete('gst_invoices');
 
   const stats = useMemo(() => {
     const total = invoices.reduce((s, i) => s + Number(i.total_amount || 0), 0);
@@ -98,6 +102,14 @@ export default function Invoices() {
         emptyHint="Create your first GST invoice to start billing customers."
         activeChip={chip}
         onChipChange={setChip}
+        selectable
+        selectedIds={selected}
+        onSelectionChange={setSelected}
+        toolbarRight={
+          <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={() => navigate('/finance/trash')}>
+            <Trash2 className="h-3.5 w-3.5" /> Trash
+          </Button>
+        }
         filterChips={[
           { label: 'All', value: 'all', count: counts.all },
           { label: 'Draft', value: 'draft', count: counts.draft },
@@ -106,6 +118,18 @@ export default function Invoices() {
           { label: 'Paid', value: 'paid', count: counts.paid },
           { label: 'Overdue', value: 'overdue', count: counts.overdue },
         ]}
+      />
+
+      <BulkActionBar
+        count={selected.length}
+        busy={softDelete.isPending}
+        onClear={() => setSelected([])}
+        onPrint={() => window.print()}
+        onDelete={async () => {
+          if (!window.confirm(`Move ${selected.length} invoice(s) to Trash? Recoverable for 30 days.`)) return;
+          await softDelete.mutateAsync({ ids: selected });
+          setSelected([]);
+        }}
       />
     </div>
   );
