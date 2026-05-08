@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DOC_TYPES, DOC_THEMES, type FinanceDocType } from '@/lib/finance/docTypes';
 import { useTemplates, useUpsertTemplate, useDeleteTemplate } from '@/hooks/useDocumentTemplates';
+import { getStarterBlocks } from '@/lib/finance/starterTemplates';
 
 export default function TemplateList() {
   const navigate = useNavigate();
