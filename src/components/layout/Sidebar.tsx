@@ -546,6 +546,7 @@ const Sidebar: React.FC = () => {
 
   // Filter to only the active workspace's groups (+ always include personal groups)
   const personalGroupLabels = ['My Tasks', 'Notes', 'Time Tracker'];
+  const isSearchingMenu = search.trim().length > 0;
   const workspaceGroupLabels = new Set<string>([
     ...currentWorkspace.groupLabels,
     ...personalGroupLabels,
@@ -556,7 +557,7 @@ const Sidebar: React.FC = () => {
     label,
     groups: navGroups.filter(g =>
       g.section === key &&
-      workspaceGroupLabels.has(g.label) &&
+      (isSearchingMenu || workspaceGroupLabels.has(g.label)) &&
       isGroupAccessible(g)
     ),
   })).filter(s => s.groups.some(g => g.items.some(isItemVisible)));
