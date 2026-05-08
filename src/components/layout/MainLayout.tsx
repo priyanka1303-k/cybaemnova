@@ -272,6 +272,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
         <DailyActionPlanner asSheet isOpen={plannerOpen} onOpenChange={setPlannerOpen} />
         <AppLauncherDialog />
         <MobileBottomNav />
+        <FloatingDialer />
       </main>
     </div>
   );
