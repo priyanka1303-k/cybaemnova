@@ -203,8 +203,8 @@ export default function InvoiceEditor() {
               <Wallet className="h-4 w-4 mr-2" /> Record Payment
             </Button>
           )}
-          {!locked && <Button variant="outline" onClick={() => handleSave('draft')} disabled={save.isPending}>Save Draft</Button>}
-          {!locked && <Button onClick={() => handleSave('sent')} disabled={save.isPending}>Save & Send</Button>}
+          {!locked && <Button variant="outline" onClick={() => handleSave('draft')} disabled={save.isPending}>{isNew ? 'Save Draft' : 'Update'}</Button>}
+          {!locked && <Button onClick={() => handleSave(isNew ? 'sent' : (data?.invoice.status || 'sent'))} disabled={save.isPending}>{isNew ? 'Save & Send' : 'Update & Save'}</Button>}
         </div>
       </div>
 
