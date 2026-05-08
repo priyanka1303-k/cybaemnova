@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Save, Eye, Smartphone, Monitor, Printer, Plus, GripVertical, Trash2, Sparkles, Code2 } from 'lucide-react';
+import { ArrowLeft, Save, Eye, Smartphone, Monitor, Printer, Plus, GripVertical, Trash2, Sparkles, Code2, Download } from 'lucide-react';
+import { downloadElementAsPdf } from '@/lib/finance/pdfEngine';
+import { toast } from 'sonner';
 import PageHeader from '@/components/finance/ui/PageHeader';
 import FinanceCard from '@/components/finance/ui/FinanceCard';
 import StatusChip from '@/components/finance/ui/StatusChip';
