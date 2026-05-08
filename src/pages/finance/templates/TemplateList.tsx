@@ -186,11 +186,12 @@ function CreateTemplateDialog({
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  onCreate: (form: { name: string; doc_type: FinanceDocType; theme: string }) => void;
+  onCreate: (form: { name: string; doc_type: FinanceDocType; theme: string; preset: 'blank' | 'starter' }) => void;
 }) {
   const [name, setName] = useState('');
   const [docType, setDocType] = useState<FinanceDocType>('tax_invoice');
   const [theme, setTheme] = useState<string>('modern_saas');
+  const [preset, setPreset] = useState<'blank' | 'starter'>('starter');
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -239,20 +240,27 @@ function CreateTemplateDialog({
               </Select>
             </div>
           </div>
-          <Tabs defaultValue="blank">
-            <TabsList className="grid grid-cols-3 w-full">
-              <TabsTrigger value="blank">Blank</TabsTrigger>
-              <TabsTrigger value="starter">Starter</TabsTrigger>
-              <TabsTrigger value="ai">AI suggest</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-muted-foreground">Starting point</label>
+            <Tabs value={preset} onValueChange={(v) => setPreset(v as 'blank' | 'starter')}>
+              <TabsList className="grid grid-cols-2 w-full">
+                <TabsTrigger value="starter">Starter layout</TabsTrigger>
+                <TabsTrigger value="blank">Blank canvas</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <p className="text-[11px] text-muted-foreground mt-1">
+              {preset === 'starter'
+                ? 'Includes premium header, customer block, items, totals, payment, signature and footer.'
+                : 'Start from an empty canvas and add blocks manually.'}
+            </p>
+          </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button disabled={!name.trim()} onClick={() => onCreate({ name: name.trim(), doc_type: docType, theme })}>
-            Create & open builder
+          <Button disabled={!name.trim()} onClick={() => onCreate({ name: name.trim(), doc_type: docType, theme, preset })}>
+            Create &amp; open builder
           </Button>
         </DialogFooter>
       </DialogContent>
