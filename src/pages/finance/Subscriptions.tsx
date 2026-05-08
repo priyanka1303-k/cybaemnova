@@ -221,6 +221,7 @@ export default function Subscriptions() {
     { key: 'status', header: 'Status', cell: r => <StatusChip status={r.status} /> },
     { key: 'act', header: '', align: 'right', cell: r => (
       <div className="flex justify-end gap-1" onClick={e => e.stopPropagation()}>
+        <DocumentPreviewAction {...subToPrintProps(r, plans.find((p: any) => p.id === r.plan_id))} />
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditSub(r); setSubOpen(true); }}><Pencil className="h-4 w-4" /></Button>
         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => confirm('Delete?') && delSub.mutate(r.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
       </div>
