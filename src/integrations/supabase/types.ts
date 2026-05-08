@@ -21592,6 +21592,8 @@ export type Database = {
       }
       pbx_settings: {
         Row: {
+          ami_bridge_secret: string | null
+          ami_bridge_url: string | null
           auto_record: boolean
           consent_required: boolean
           created_at: string
@@ -21609,6 +21611,8 @@ export type Database = {
           webhook_secret: string
         }
         Insert: {
+          ami_bridge_secret?: string | null
+          ami_bridge_url?: string | null
           auto_record?: boolean
           consent_required?: boolean
           created_at?: string
@@ -21626,6 +21630,8 @@ export type Database = {
           webhook_secret?: string
         }
         Update: {
+          ami_bridge_secret?: string | null
+          ami_bridge_url?: string | null
           auto_record?: boolean
           consent_required?: boolean
           created_at?: string
