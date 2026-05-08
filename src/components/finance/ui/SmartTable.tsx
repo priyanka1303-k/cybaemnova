@@ -31,12 +31,16 @@ interface Props<T> {
   filterChips?: { label: string; value: string; count?: number }[];
   activeChip?: string;
   onChipChange?: (value: string) => void;
+  selectable?: boolean;
+  selectedIds?: string[];
+  onSelectionChange?: (ids: string[]) => void;
 }
 
 export default function SmartTable<T>({
   rows, columns, loading, searchKeys = [], onRowClick,
   emptyTitle = 'Nothing here yet', emptyHint = 'Create your first record to get started.',
   toolbarLeft, toolbarRight, rowKey, filterChips, activeChip, onChipChange,
+  selectable, selectedIds, onSelectionChange,
 }: Props<T>) {
   const [q, setQ] = useState('');
   const [sortKey, setSortKey] = useState<string | null>(null);
