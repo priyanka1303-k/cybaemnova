@@ -61,6 +61,14 @@ const FinanceInvoiceEditor = lazy(() => import("./pages/finance/InvoiceEditor"))
 const FinancePayments = lazy(() => import("./pages/finance/Payments"));
 const FinancialReports = lazy(() => import("./pages/finance/FinancialReports"));
 const CustomerLedger = lazy(() => import("./pages/finance/CustomerLedger"));
+const FinanceSubscriptions = lazy(() => import("./pages/finance/Subscriptions"));
+const FinanceRecurring = lazy(() => import("./pages/finance/RecurringBilling"));
+const FinanceProforma = lazy(() => import("./pages/finance/ProformaInvoices"));
+const FinanceCreditNotes = lazy(() => import("./pages/finance/CreditNotes"));
+const FinanceExpenses = lazy(() => import("./pages/finance/Expenses"));
+const FinanceTax = lazy(() => import("./pages/finance/TaxManagement"));
+const FinancePortalAdmin = lazy(() => import("./pages/finance/CustomerPortalAdmin"));
+const PublicCustomerPortal = lazy(() => import("./pages/portal/CustomerPortal"));
 const TelephonySettings = lazy(() => import("./pages/TelephonySettings"));
 const Billing = lazy(() => import("./pages/Billing"));
 const ManageAddons = lazy(() => import("./pages/ManageAddons"));
@@ -291,7 +299,15 @@ const App = () => (
                       <Route path="payments" element={<FinancePayments />} />
                       <Route path="reports" element={<FinancialReports />} />
                       <Route path="ledger" element={<CustomerLedger />} />
+                      <Route path="subscriptions" element={<FinanceSubscriptions />} />
+                      <Route path="recurring" element={<FinanceRecurring />} />
+                      <Route path="proforma" element={<FinanceProforma />} />
+                      <Route path="credit-notes" element={<FinanceCreditNotes />} />
+                      <Route path="expenses" element={<FinanceExpenses />} />
+                      <Route path="tax" element={<FinanceTax />} />
+                      <Route path="portal" element={<FinancePortalAdmin />} />
                     </Route>
+                    <Route path="/portal/:token" element={<PublicCustomerPortal />} />
                     <Route path="/settings/telephony" element={<ProtectedRoute path="/settings/telephony"><TelephonySettings /></ProtectedRoute>} />
                     <Route path="/lead-funnel" element={<ProtectedRoute path="/lead-funnel"><LeadFunnel /></ProtectedRoute>} />
                     <Route path="/delivery" element={<ProtectedRoute path="/delivery"><Delivery /></ProtectedRoute>} />

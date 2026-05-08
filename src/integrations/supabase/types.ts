@@ -8902,6 +8902,63 @@ export type Database = {
         }
         Relationships: []
       }
+      credit_notes: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          credit_note_number: string
+          currency: string
+          customer_name: string
+          id: string
+          invoice_id: string | null
+          issue_date: string
+          notes: string | null
+          reason: string | null
+          status: string
+          tax_amount: number
+          tenant_id: string
+          total_amount: number
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          credit_note_number: string
+          currency?: string
+          customer_name: string
+          id?: string
+          invoice_id?: string | null
+          issue_date?: string
+          notes?: string | null
+          reason?: string | null
+          status?: string
+          tax_amount?: number
+          tenant_id: string
+          total_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          credit_note_number?: string
+          currency?: string
+          customer_name?: string
+          id?: string
+          invoice_id?: string | null
+          issue_date?: string
+          notes?: string | null
+          reason?: string | null
+          status?: string
+          tax_amount?: number
+          tenant_id?: string
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       crm_notification_settings: {
         Row: {
           created_at: string
@@ -9200,6 +9257,45 @@ export type Database = {
           role_type?: string
           tenant_id?: string | null
           updated_at?: string | null
+        }
+        Relationships: []
+      }
+      customer_portal_tokens: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          customer_email: string
+          customer_name: string | null
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          last_accessed_at: string | null
+          tenant_id: string
+          token: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          customer_email: string
+          customer_name?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          last_accessed_at?: string | null
+          tenant_id: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          customer_email?: string
+          customer_name?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          last_accessed_at?: string | null
+          tenant_id?: string
+          token?: string
         }
         Relationships: []
       }
@@ -13023,6 +13119,113 @@ export type Database = {
           tenant_id?: string | null
         }
         Relationships: []
+      }
+      expense_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          tenant_id?: string
+        }
+        Relationships: []
+      }
+      expenses: {
+        Row: {
+          amount: number
+          approved_at: string | null
+          approved_by: string | null
+          attachment_url: string | null
+          category_id: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          description: string | null
+          expense_date: string
+          expense_number: string
+          id: string
+          notes: string | null
+          payment_method: string | null
+          reference_number: string | null
+          status: string
+          tax_amount: number
+          tenant_id: string
+          total_amount: number
+          updated_at: string
+          vendor_name: string | null
+        }
+        Insert: {
+          amount?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          attachment_url?: string | null
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          expense_date?: string
+          expense_number: string
+          id?: string
+          notes?: string | null
+          payment_method?: string | null
+          reference_number?: string | null
+          status?: string
+          tax_amount?: number
+          tenant_id: string
+          total_amount?: number
+          updated_at?: string
+          vendor_name?: string | null
+        }
+        Update: {
+          amount?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          attachment_url?: string | null
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          expense_date?: string
+          expense_number?: string
+          id?: string
+          notes?: string | null
+          payment_method?: string | null
+          reference_number?: string | null
+          status?: string
+          tax_amount?: number
+          tenant_id?: string
+          total_amount?: number
+          updated_at?: string
+          vendor_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expenses_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "expense_categories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       extension_skills: {
         Row: {
@@ -27278,6 +27481,75 @@ export type Database = {
           },
         ]
       }
+      recurring_schedules: {
+        Row: {
+          amount: number
+          billing_address: string | null
+          billing_cycle: string
+          created_at: string
+          created_by: string | null
+          customer_email: string | null
+          customer_gstin: string | null
+          customer_name: string
+          end_date: string | null
+          id: string
+          last_invoice_id: string | null
+          name: string
+          next_run_date: string
+          occurrences_done: number
+          occurrences_limit: number | null
+          start_date: string
+          status: string
+          template_data: Json
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          billing_address?: string | null
+          billing_cycle?: string
+          created_at?: string
+          created_by?: string | null
+          customer_email?: string | null
+          customer_gstin?: string | null
+          customer_name: string
+          end_date?: string | null
+          id?: string
+          last_invoice_id?: string | null
+          name: string
+          next_run_date: string
+          occurrences_done?: number
+          occurrences_limit?: number | null
+          start_date?: string
+          status?: string
+          template_data?: Json
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          billing_address?: string | null
+          billing_cycle?: string
+          created_at?: string
+          created_by?: string | null
+          customer_email?: string | null
+          customer_gstin?: string | null
+          customer_name?: string
+          end_date?: string | null
+          id?: string
+          last_invoice_id?: string | null
+          name?: string
+          next_run_date?: string
+          occurrences_done?: number
+          occurrences_limit?: number | null
+          start_date?: string
+          status?: string
+          template_data?: Json
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       reference_tracking: {
         Row: {
           conversion_rate: number | null
@@ -30355,6 +30627,63 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_plans: {
+        Row: {
+          billing_cycle: string
+          created_at: string
+          created_by: string | null
+          currency: string
+          description: string | null
+          features: Json
+          hsn_sac_code: string | null
+          id: string
+          interval_days: number | null
+          is_active: boolean
+          name: string
+          price: number
+          tax_rate: number
+          tenant_id: string
+          trial_days: number
+          updated_at: string
+        }
+        Insert: {
+          billing_cycle?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          features?: Json
+          hsn_sac_code?: string | null
+          id?: string
+          interval_days?: number | null
+          is_active?: boolean
+          name: string
+          price?: number
+          tax_rate?: number
+          tenant_id: string
+          trial_days?: number
+          updated_at?: string
+        }
+        Update: {
+          billing_cycle?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          features?: Json
+          hsn_sac_code?: string | null
+          id?: string
+          interval_days?: number | null
+          is_active?: boolean
+          name?: string
+          price?: number
+          tax_rate?: number
+          tenant_id?: string
+          trial_days?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       subscription_usage: {
         Row: {
           active_users: number | null
@@ -30387,6 +30716,92 @@ export type Database = {
           tenant_id?: string
         }
         Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          billing_address: string | null
+          billing_cycle: string
+          cancellation_reason: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          customer_email: string | null
+          customer_gstin: string | null
+          customer_name: string
+          end_date: string | null
+          id: string
+          last_invoice_date: string | null
+          next_billing_date: string
+          notes: string | null
+          plan_id: string | null
+          quantity: number
+          start_date: string
+          status: string
+          subscription_number: string
+          tenant_id: string
+          trial_ends_on: string | null
+          unit_price: number
+          updated_at: string
+        }
+        Insert: {
+          billing_address?: string | null
+          billing_cycle?: string
+          cancellation_reason?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          customer_email?: string | null
+          customer_gstin?: string | null
+          customer_name: string
+          end_date?: string | null
+          id?: string
+          last_invoice_date?: string | null
+          next_billing_date: string
+          notes?: string | null
+          plan_id?: string | null
+          quantity?: number
+          start_date?: string
+          status?: string
+          subscription_number: string
+          tenant_id: string
+          trial_ends_on?: string | null
+          unit_price?: number
+          updated_at?: string
+        }
+        Update: {
+          billing_address?: string | null
+          billing_cycle?: string
+          cancellation_reason?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          customer_email?: string | null
+          customer_gstin?: string | null
+          customer_name?: string
+          end_date?: string | null
+          id?: string
+          last_invoice_date?: string | null
+          next_billing_date?: string
+          notes?: string | null
+          plan_id?: string | null
+          quantity?: number
+          start_date?: string
+          status?: string
+          subscription_number?: string
+          tenant_id?: string
+          trial_ends_on?: string | null
+          unit_price?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       subtasks: {
         Row: {
@@ -31370,6 +31785,57 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      tax_rates: {
+        Row: {
+          cgst_rate: number | null
+          created_at: string
+          description: string | null
+          hsn_sac_code: string | null
+          id: string
+          igst_rate: number | null
+          is_active: boolean
+          is_default: boolean
+          name: string
+          rate: number
+          region: string | null
+          sgst_rate: number | null
+          tax_type: string
+          tenant_id: string
+        }
+        Insert: {
+          cgst_rate?: number | null
+          created_at?: string
+          description?: string | null
+          hsn_sac_code?: string | null
+          id?: string
+          igst_rate?: number | null
+          is_active?: boolean
+          is_default?: boolean
+          name: string
+          rate?: number
+          region?: string | null
+          sgst_rate?: number | null
+          tax_type?: string
+          tenant_id: string
+        }
+        Update: {
+          cgst_rate?: number | null
+          created_at?: string
+          description?: string | null
+          hsn_sac_code?: string | null
+          id?: string
+          igst_rate?: number | null
+          is_active?: boolean
+          is_default?: boolean
+          name?: string
+          rate?: number
+          region?: string | null
+          sgst_rate?: number | null
+          tax_type?: string
+          tenant_id?: string
+        }
+        Relationships: []
       }
       team_incentive_distribution: {
         Row: {

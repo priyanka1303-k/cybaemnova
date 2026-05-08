@@ -1,15 +1,22 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, FileText, ShoppingCart, Receipt, Wallet, BarChart3, BookOpen } from 'lucide-react';
+import { LayoutDashboard, FileText, ShoppingCart, Receipt, Wallet, BarChart3, BookOpen, Repeat, RefreshCw, FileCheck, FileMinus, CreditCard, Percent, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const tabs = [
   { to: '/finance', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/sales/quotation-workflow', label: 'Quotations', icon: FileText },
+  { to: '/finance/proforma', label: 'Proforma', icon: FileCheck },
   { to: '/finance/sales-orders', label: 'Sales Orders', icon: ShoppingCart },
   { to: '/finance/invoices', label: 'Invoices', icon: Receipt },
+  { to: '/finance/recurring', label: 'Recurring', icon: RefreshCw },
+  { to: '/finance/subscriptions', label: 'Subscriptions', icon: Repeat },
   { to: '/finance/payments', label: 'Payments', icon: Wallet },
+  { to: '/finance/credit-notes', label: 'Credit Notes', icon: FileMinus },
+  { to: '/finance/expenses', label: 'Expenses', icon: CreditCard },
+  { to: '/finance/tax', label: 'Tax', icon: Percent },
+  { to: '/finance/ledger', label: 'Ledger', icon: BookOpen },
   { to: '/finance/reports', label: 'Reports', icon: BarChart3 },
-  { to: '/finance/ledger', label: 'Customer Ledger', icon: BookOpen },
-  { to: '/sales/quotation-workflow', label: 'Quotations', icon: FileText },
+  { to: '/finance/portal', label: 'Customer Portal', icon: Users },
 ];
 
 export default function FinanceLayout() {

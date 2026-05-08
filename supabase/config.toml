@@ -155,3 +155,9 @@ verify_jwt = false
 
 [functions.score-application]
 verify_jwt = false
+
+[functions.customer-portal-fetch]
+verify_jwt = false
+
+[functions.billing-recurring-run]
+verify_jwt = false
