@@ -154,14 +154,23 @@ export default function SmartTable<T>({
             </tr>
           </thead>
           <tbody>
-            {loading && (
-              <tr><td colSpan={columns.length} className="text-center py-16 text-muted-foreground text-sm">Loading…</td></tr>
-            )}
+            {loading && Array.from({ length: 6 }).map((_, i) => (
+              <tr key={`sk-${i}`} className="border-b border-border/40">
+                {columns.map((c, ci) => (
+                  <td key={ci} className={cn('px-4 py-3.5', c.align === 'right' && 'text-right')}>
+                    <Skeleton className={cn('h-4', ci === 0 ? 'w-32' : 'w-20', c.align === 'right' && 'ml-auto')} />
+                  </td>
+                ))}
+              </tr>
+            ))}
             {!loading && filtered.length === 0 && (
               <tr>
-                <td colSpan={columns.length} className="text-center py-16">
-                  <div className="text-sm font-medium text-foreground">{emptyTitle}</div>
-                  <div className="text-xs text-muted-foreground mt-1">{emptyHint}</div>
+                <td colSpan={columns.length} className="text-center py-16 px-4">
+                  <div className="mx-auto h-12 w-12 rounded-full bg-muted flex items-center justify-center mb-3">
+                    <Inbox className="h-5 w-5 text-muted-foreground" />
+                  </div>
+                  <div className="text-sm font-semibold text-foreground">{emptyTitle}</div>
+                  <div className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">{emptyHint}</div>
                 </td>
               </tr>
             )}
