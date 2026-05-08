@@ -56,17 +56,17 @@ export default function FinanceLayout() {
       <div className="flex flex-col min-h-[calc(100vh-3.5rem)]">
         {/* Glass Top Bar */}
         <header className="sticky top-0 z-20 border-b border-[hsl(var(--finance-glass-border))] bg-[hsl(var(--finance-glass))] backdrop-blur-xl">
-          <div className="px-6 py-4 flex items-center justify-between gap-4">
+          <div className="px-4 md:px-6 py-3 md:py-4 flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
                 <Sparkles className="h-3 w-3 text-[hsl(var(--finance-ai))]" />
                 <span className="font-medium">Finance & Billing</span>
                 <span>/</span>
                 <span className="font-semibold text-foreground">{breadcrumb}</span>
               </div>
-              <h1 className="text-2xl font-bold tracking-tight mt-1">{breadcrumb}</h1>
+              <h1 className="text-xl md:text-2xl font-bold tracking-tight mt-0.5 md:mt-1 truncate">{breadcrumb}</h1>
             </div>
-            <div className="hidden md:flex items-center gap-2">
+            <div className="hidden lg:flex items-center gap-2 shrink-0">
               <button className="h-9 inline-flex items-center gap-2 px-3 rounded-lg border bg-background/60 text-sm text-muted-foreground hover:text-foreground hover:bg-background transition-colors">
                 <Search className="h-3.5 w-3.5" />
                 <span>Search invoices, quotes…</span>
@@ -80,10 +80,30 @@ export default function FinanceLayout() {
               </Badge>
             </div>
           </div>
+
+          {/* Mobile horizontal nav (under header) */}
+          <nav className="md:hidden flex gap-1 border-t border-border/60 px-3 py-2 overflow-x-auto scrollbar-none">
+            {tabs.map(t => (
+              <NavLink
+                key={t.to}
+                to={t.to}
+                end={t.end}
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors shrink-0',
+                    isActive ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'
+                  )
+                }
+              >
+                <t.icon className="h-3.5 w-3.5" />
+                {t.label}
+              </NavLink>
+            ))}
+          </nav>
         </header>
 
         {/* Body: icon rail + content */}
-        <div className="flex flex-1">
+        <div className="flex flex-1 min-h-0">
           <TooltipProvider delayDuration={150}>
             <aside className="hidden md:flex flex-col w-14 hover:w-56 transition-all duration-300 group/rail border-r bg-[hsl(var(--finance-rail-bg))] py-3 shrink-0 overflow-hidden">
               {orderedGroups.map((group) => {
@@ -102,9 +122,9 @@ export default function FinanceLayout() {
                             end={t.end}
                             className={({ isActive }) =>
                               cn(
-                                'flex items-center gap-3 mx-2 my-0.5 h-9 px-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap',
+                                'flex items-center gap-3 mx-2 my-0.5 h-9 px-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap relative',
                                 isActive
-                                  ? 'bg-primary/10 text-primary shadow-sm'
+                                  ? 'bg-primary/10 text-primary shadow-sm before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-0.5 before:bg-primary before:rounded-r'
                                   : 'text-muted-foreground hover:bg-background hover:text-foreground'
                               )
                             }
@@ -115,7 +135,7 @@ export default function FinanceLayout() {
                             </span>
                           </NavLink>
                         </TooltipTrigger>
-                        <TooltipContent side="right" className="md:hidden group-hover/rail:hidden">
+                        <TooltipContent side="right" className="group-hover/rail:hidden">
                           {t.label}
                         </TooltipContent>
                       </Tooltip>
@@ -125,26 +145,6 @@ export default function FinanceLayout() {
               })}
             </aside>
           </TooltipProvider>
-
-          {/* Mobile horizontal nav */}
-          <nav className="md:hidden sticky top-[5.5rem] z-10 flex gap-1 border-b bg-background/95 backdrop-blur px-3 py-2 overflow-x-auto">
-            {tabs.map(t => (
-              <NavLink
-                key={t.to}
-                to={t.to}
-                end={t.end}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors',
-                    isActive ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'
-                  )
-                }
-              >
-                <t.icon className="h-3.5 w-3.5" />
-                {t.label}
-              </NavLink>
-            ))}
-          </nav>
 
           <main className="flex-1 min-w-0 p-4 md:p-6 lg:p-8">
             <Outlet />
