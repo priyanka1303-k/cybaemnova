@@ -1,15 +1,17 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, RotateCcw, FileText, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useCreditNotes, useSaveCreditNote, useDeleteCreditNote } from '@/hooks/useFinanceModules';
 import { format } from 'date-fns';
+import SmartTable, { SmartColumn } from '@/components/finance/ui/SmartTable';
+import StatusChip from '@/components/finance/ui/StatusChip';
+import KPIWidget from '@/components/finance/ui/KPIWidget';
+import PageHeader from '@/components/finance/ui/PageHeader';
+import { fmtINR } from '@/lib/finance/format';
 
 const STATUSES = ['draft', 'issued', 'applied', 'cancelled'];
 
@@ -53,38 +55,69 @@ function Editor({ open, onClose, initial }: { open: boolean; onClose: () => void
 export default function CreditNotes() {
   const [open, setOpen] = useState(false);
   const [edit, setEdit] = useState<any>(null);
-  const { data = [] } = useCreditNotes();
+  const { data = [], isLoading } = useCreditNotes();
   const del = useDeleteCreditNote();
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Credit Notes</h2>
-        <Button onClick={() => { setEdit(null); setOpen(true); }}><Plus className="h-4 w-4 mr-1" />New Credit Note</Button>
+  const [chip, setChip] = useState('all');
+
+  const stats = useMemo(() => {
+    const total = data.reduce((s, c) => s + Number(c.total_amount || 0), 0);
+    const applied = data.filter(c => c.status === 'applied').reduce((s, c) => s + Number(c.total_amount), 0);
+    const issued = data.filter(c => c.status === 'issued').length;
+    return { total, applied, issued, count: data.length };
+  }, [data]);
+
+  const counts = useMemo(() => ({
+    all: data.length,
+    ...Object.fromEntries(STATUSES.map(s => [s, data.filter(d => d.status === s).length])),
+  }), [data]);
+
+  const filtered = chip === 'all' ? data : data.filter(d => d.status === chip);
+
+  const columns: SmartColumn<any>[] = [
+    { key: 'num', header: 'Number', cell: r => <span className="font-mono text-[13px] font-semibold">{r.credit_note_number}</span> },
+    { key: 'customer', header: 'Customer', cell: r => <span className="font-medium">{r.customer_name}</span> },
+    { key: 'date', header: 'Date', cell: r => <span className="text-muted-foreground">{format(new Date(r.issue_date), 'dd MMM yyyy')}</span> },
+    { key: 'total', header: 'Total', align: 'right', cell: r => <span className="font-semibold tabular-nums text-[hsl(var(--finance-overdue))]">−{r.currency} {Number(r.total_amount).toFixed(2)}</span> },
+    { key: 'reason', header: 'Reason', cell: r => <span className="text-sm text-muted-foreground max-w-xs truncate block">{r.reason || '—'}</span> },
+    { key: 'status', header: 'Status', cell: r => <StatusChip status={r.status} /> },
+    { key: 'act', header: '', align: 'right', cell: r => (
+      <div className="flex justify-end gap-1" onClick={e => e.stopPropagation()}>
+        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEdit(r); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
+        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => confirm('Delete?') && del.mutate(r.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
       </div>
-      <Card>
-        <CardContent className="pt-6">
-          <Table>
-            <TableHeader><TableRow><TableHead>#</TableHead><TableHead>Customer</TableHead><TableHead>Date</TableHead><TableHead>Total</TableHead><TableHead>Reason</TableHead><TableHead>Status</TableHead><TableHead></TableHead></TableRow></TableHeader>
-            <TableBody>
-              {data.map(c => (
-                <TableRow key={c.id}>
-                  <TableCell className="font-mono text-xs">{c.credit_note_number}</TableCell>
-                  <TableCell>{c.customer_name}</TableCell>
-                  <TableCell>{c.issue_date}</TableCell>
-                  <TableCell>{c.currency} {Number(c.total_amount).toFixed(2)}</TableCell>
-                  <TableCell className="max-w-xs truncate">{c.reason}</TableCell>
-                  <TableCell><Badge variant="secondary">{c.status}</Badge></TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" onClick={() => { setEdit(c); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
-                    <Button variant="ghost" size="icon" onClick={() => confirm('Delete?') && del.mutate(c.id)}><Trash2 className="h-4 w-4" /></Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {data.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No credit notes yet</TableCell></TableRow>}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+    )},
+  ];
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Credit Notes"
+        subtitle="Returns, refunds and adjustments against issued invoices."
+        actions={<Button className="h-9" onClick={() => { setEdit(null); setOpen(true); }}><Plus className="h-4 w-4 mr-1.5" /> New Credit Note</Button>}
+        kpis={
+          <>
+            <KPIWidget label="Credit Issued" value={stats.total} format={v => fmtINR(v, { compact: true })} icon={RotateCcw} accent="overdue" />
+            <KPIWidget label="Applied" value={stats.applied} format={v => fmtINR(v, { compact: true })} icon={CheckCircle2} accent="collected" />
+            <KPIWidget label="Pending" value={stats.issued} format={v => v.toString()} icon={AlertCircle} accent="pending" />
+            <KPIWidget label="Total Notes" value={stats.count} format={v => v.toString()} icon={FileText} accent="ai" />
+          </>
+        }
+      />
+      <SmartTable
+        rows={filtered}
+        loading={isLoading}
+        rowKey={(r: any) => r.id}
+        columns={columns}
+        searchKeys={['credit_note_number', 'customer_name', 'reason'] as any}
+        emptyTitle="No credit notes"
+        emptyHint="Issue a credit note to refund or adjust an invoice."
+        activeChip={chip}
+        onChipChange={setChip}
+        filterChips={[
+          { label: 'All', value: 'all', count: counts.all },
+          ...STATUSES.map(s => ({ label: s.charAt(0).toUpperCase() + s.slice(1), value: s, count: counts[s] || 0 })),
+        ]}
+      />
       {open && <Editor open={open} onClose={() => setOpen(false)} initial={edit} />}
     </div>
   );

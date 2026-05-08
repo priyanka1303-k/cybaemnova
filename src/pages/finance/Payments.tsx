@@ -1,11 +1,15 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
-import { Card } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
+import { format } from 'date-fns';
+import { Wallet, Receipt, TrendingUp, Calendar } from 'lucide-react';
+import SmartTable, { SmartColumn } from '@/components/finance/ui/SmartTable';
+import KPIWidget from '@/components/finance/ui/KPIWidget';
+import PageHeader from '@/components/finance/ui/PageHeader';
+import { fmtINR } from '@/lib/finance/format';
 
 export default function Payments() {
   const { tenantId } = useTenantFilter();
@@ -25,45 +29,58 @@ export default function Payments() {
     enabled: !!tenantId,
   });
 
-  const total = payments.reduce((s: number, p: any) => s + Number(p.amount || 0), 0);
+  const stats = useMemo(() => {
+    const total = payments.reduce((s: number, p: any) => s + Number(p.amount || 0), 0);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+    const thisMonth = payments.filter((p: any) => new Date(p.payment_date) >= monthStart).reduce((s: number, p: any) => s + Number(p.amount), 0);
+    const thisWeek = payments.filter((p: any) => (today.getTime() - new Date(p.payment_date).getTime()) <= 7 * 86400000).reduce((s: number, p: any) => s + Number(p.amount), 0);
+    return { total, thisMonth, thisWeek, count: payments.length };
+  }, [payments]);
+
+  const flat = payments.map((p: any) => ({
+    ...p,
+    invoice_number: p.invoice?.invoice_number,
+    business_name: p.invoice?.business_name,
+  }));
+
+  const columns: SmartColumn<any>[] = [
+    { key: 'date', header: 'Date', sortable: true, accessor: r => r.payment_date,
+      cell: r => <span className="font-medium">{format(new Date(r.payment_date), 'dd MMM yyyy')}</span> },
+    { key: 'invoice', header: 'Invoice', cell: r => <span className="font-mono text-[13px]">{r.invoice_number || '—'}</span> },
+    { key: 'customer', header: 'Customer', cell: r => <span>{r.business_name || '—'}</span> },
+    { key: 'method', header: 'Method',
+      cell: r => <Badge variant="secondary" className="capitalize text-[11px]">{r.method?.replace('_', ' ')}</Badge> },
+    { key: 'ref', header: 'Reference', cell: r => <span className="text-sm text-muted-foreground">{r.reference_number || '—'}</span> },
+    { key: 'amount', header: 'Amount', align: 'right', sortable: true, accessor: r => Number(r.amount),
+      cell: r => <span className="font-semibold tabular-nums text-[hsl(var(--finance-collected))]">{fmtINR(r.amount)}</span> },
+  ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-xl font-semibold">Payments Received</h2>
-          <p className="text-sm text-muted-foreground">{payments.length} payment{payments.length !== 1 ? 's' : ''} · ₹{total.toLocaleString('en-IN')}</p>
-        </div>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Payments Received"
+        subtitle={`${payments.length} payment${payments.length !== 1 ? 's' : ''} · ${fmtINR(stats.total)} collected`}
+        kpis={
+          <>
+            <KPIWidget label="Total Collected" value={stats.total} format={v => fmtINR(v, { compact: true })} icon={Wallet} accent="collected" />
+            <KPIWidget label="This Month" value={stats.thisMonth} format={v => fmtINR(v, { compact: true })} icon={Calendar} accent="revenue" />
+            <KPIWidget label="Last 7 Days" value={stats.thisWeek} format={v => fmtINR(v, { compact: true })} icon={TrendingUp} accent="ai" />
+            <KPIWidget label="Transactions" value={stats.count} format={v => v.toString()} icon={Receipt} accent="pending" />
+          </>
+        }
+      />
 
-      <Card>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Invoice</TableHead>
-              <TableHead>Customer</TableHead>
-              <TableHead>Method</TableHead>
-              <TableHead>Reference</TableHead>
-              <TableHead className="text-right">Amount</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading && <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>}
-            {!isLoading && payments.length === 0 && <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No payments recorded yet</TableCell></TableRow>}
-            {payments.map((p: any) => (
-              <TableRow key={p.id} className="cursor-pointer" onClick={() => navigate(`/finance/invoices/${p.invoice_id}`)}>
-                <TableCell>{format(new Date(p.payment_date), 'dd MMM yyyy')}</TableCell>
-                <TableCell className="font-mono text-sm">{p.invoice?.invoice_number || '—'}</TableCell>
-                <TableCell>{p.invoice?.business_name || '—'}</TableCell>
-                <TableCell><Badge variant="secondary" className="capitalize">{p.method.replace('_', ' ')}</Badge></TableCell>
-                <TableCell className="text-sm">{p.reference_number || '-'}</TableCell>
-                <TableCell className="text-right font-semibold">₹{Number(p.amount).toLocaleString('en-IN')}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Card>
+      <SmartTable
+        rows={flat}
+        loading={isLoading}
+        rowKey={(r: any) => r.id}
+        columns={columns}
+        searchKeys={['invoice_number', 'business_name', 'reference_number'] as any}
+        onRowClick={(r: any) => navigate(`/finance/invoices/${r.invoice_id}`)}
+        emptyTitle="No payments recorded yet"
+        emptyHint="Payments appear here once recorded against invoices."
+      />
     </div>
   );
 }

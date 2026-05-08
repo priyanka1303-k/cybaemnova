@@ -1,15 +1,17 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, FileText, CheckCircle2, ArrowRight, Wallet } from 'lucide-react';
 import { useProformaInvoices, useSaveProforma, useDeleteProforma } from '@/hooks/useFinanceModules';
 import { format } from 'date-fns';
+import SmartTable, { SmartColumn } from '@/components/finance/ui/SmartTable';
+import StatusChip from '@/components/finance/ui/StatusChip';
+import KPIWidget from '@/components/finance/ui/KPIWidget';
+import PageHeader from '@/components/finance/ui/PageHeader';
+import { fmtINR } from '@/lib/finance/format';
 
 const STATUSES = ['draft', 'sent', 'accepted', 'converted', 'expired'];
 
@@ -59,39 +61,69 @@ function Editor({ open, onClose, initial }: { open: boolean; onClose: () => void
 export default function ProformaInvoices() {
   const [open, setOpen] = useState(false);
   const [edit, setEdit] = useState<any>(null);
-  const { data = [] } = useProformaInvoices();
+  const { data = [], isLoading } = useProformaInvoices();
   const del = useDeleteProforma();
+  const [chip, setChip] = useState('all');
+
+  const stats = useMemo(() => {
+    const total = data.reduce((s, p) => s + Number(p.total_amount || 0), 0);
+    const advance = data.reduce((s, p) => s + Number(p.advance_required || 0), 0);
+    const converted = data.filter(p => p.status === 'converted').length;
+    return { total, advance, converted, count: data.length };
+  }, [data]);
+
+  const counts = useMemo(() => ({
+    all: data.length,
+    ...Object.fromEntries(STATUSES.map(s => [s, data.filter(d => d.status === s).length])),
+  }), [data]);
+
+  const filtered = chip === 'all' ? data : data.filter(d => d.status === chip);
+
+  const columns: SmartColumn<any>[] = [
+    { key: 'num', header: 'Number', cell: r => <span className="font-mono text-[13px] font-semibold">{r.proforma_number}</span> },
+    { key: 'customer', header: 'Customer', cell: r => <span className="font-medium">{r.customer_name}</span> },
+    { key: 'date', header: 'Date', cell: r => <span className="text-muted-foreground">{format(new Date(r.issue_date), 'dd MMM yyyy')}</span> },
+    { key: 'total', header: 'Total', align: 'right', cell: r => <span className="font-semibold tabular-nums">{r.currency} {Number(r.total_amount).toFixed(2)}</span> },
+    { key: 'adv', header: 'Advance', align: 'right', cell: r => <span className="tabular-nums text-muted-foreground">{r.currency} {Number(r.advance_required).toFixed(2)}</span> },
+    { key: 'status', header: 'Status', cell: r => <StatusChip status={r.status} /> },
+    { key: 'act', header: '', align: 'right', cell: r => (
+      <div className="flex justify-end gap-1" onClick={e => e.stopPropagation()}>
+        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEdit(r); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
+        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => confirm('Delete?') && del.mutate(r.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+      </div>
+    )},
+  ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Proforma Invoices</h2>
-        <Button onClick={() => { setEdit(null); setOpen(true); }}><Plus className="h-4 w-4 mr-1" />New Proforma</Button>
-      </div>
-      <Card>
-        <CardContent className="pt-6">
-          <Table>
-            <TableHeader><TableRow><TableHead>#</TableHead><TableHead>Customer</TableHead><TableHead>Date</TableHead><TableHead>Total</TableHead><TableHead>Advance</TableHead><TableHead>Status</TableHead><TableHead></TableHead></TableRow></TableHeader>
-            <TableBody>
-              {data.map(p => (
-                <TableRow key={p.id}>
-                  <TableCell className="font-mono text-xs">{p.proforma_number}</TableCell>
-                  <TableCell>{p.customer_name}</TableCell>
-                  <TableCell>{p.issue_date}</TableCell>
-                  <TableCell>{p.currency} {Number(p.total_amount).toFixed(2)}</TableCell>
-                  <TableCell>{p.currency} {Number(p.advance_required).toFixed(2)}</TableCell>
-                  <TableCell><Badge variant="secondary">{p.status}</Badge></TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" onClick={() => { setEdit(p); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
-                    <Button variant="ghost" size="icon" onClick={() => confirm('Delete?') && del.mutate(p.id)}><Trash2 className="h-4 w-4" /></Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {data.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No proforma invoices yet</TableCell></TableRow>}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+    <div className="space-y-5">
+      <PageHeader
+        title="Proforma Invoices"
+        subtitle="Quote-style documents requiring advance payment before fulfilment."
+        actions={<Button className="h-9" onClick={() => { setEdit(null); setOpen(true); }}><Plus className="h-4 w-4 mr-1.5" /> New Proforma</Button>}
+        kpis={
+          <>
+            <KPIWidget label="Total Value" value={stats.total} format={v => fmtINR(v, { compact: true })} icon={FileText} accent="revenue" />
+            <KPIWidget label="Advances Due" value={stats.advance} format={v => fmtINR(v, { compact: true })} icon={Wallet} accent="pending" />
+            <KPIWidget label="Converted" value={stats.converted} format={v => v.toString()} icon={ArrowRight} accent="collected" />
+            <KPIWidget label="Active" value={stats.count} format={v => v.toString()} icon={CheckCircle2} accent="ai" />
+          </>
+        }
+      />
+      <SmartTable
+        rows={filtered}
+        loading={isLoading}
+        rowKey={(r: any) => r.id}
+        columns={columns}
+        searchKeys={['proforma_number', 'customer_name'] as any}
+        emptyTitle="No proforma invoices"
+        emptyHint="Send a proforma to lock in advance payments."
+        activeChip={chip}
+        onChipChange={setChip}
+        filterChips={[
+          { label: 'All', value: 'all', count: counts.all },
+          ...STATUSES.map(s => ({ label: s.charAt(0).toUpperCase() + s.slice(1), value: s, count: counts[s] || 0 })),
+        ]}
+      />
       {open && <Editor open={open} onClose={() => setOpen(false)} initial={edit} />}
     </div>
   );
