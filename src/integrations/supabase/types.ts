@@ -549,6 +549,63 @@ export type Database = {
           },
         ]
       }
+      agent_presence: {
+        Row: {
+          current_call_id: string | null
+          extension: string
+          id: string
+          last_seen_at: string
+          status: string
+          tenant_id: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          current_call_id?: string | null
+          extension: string
+          id?: string
+          last_seen_at?: string
+          status?: string
+          tenant_id: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          current_call_id?: string | null
+          extension?: string
+          id?: string
+          last_seen_at?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      agent_skills: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          tenant_id?: string
+        }
+        Relationships: []
+      }
       agent_versions: {
         Row: {
           changelog: string | null
@@ -5972,7 +6029,10 @@ export type Database = {
           is_active: boolean
           max_wait_seconds: number
           name: string
+          overflow_queue_id: string | null
+          required_skill_id: string | null
           retry: number
+          sla_seconds: number
           strategy: Database["public"]["Enums"]["queue_strategy"]
           tenant_id: string
           timeout: number
@@ -5986,7 +6046,10 @@ export type Database = {
           is_active?: boolean
           max_wait_seconds?: number
           name: string
+          overflow_queue_id?: string | null
+          required_skill_id?: string | null
           retry?: number
+          sla_seconds?: number
           strategy?: Database["public"]["Enums"]["queue_strategy"]
           tenant_id: string
           timeout?: number
@@ -6000,14 +6063,32 @@ export type Database = {
           is_active?: boolean
           max_wait_seconds?: number
           name?: string
+          overflow_queue_id?: string | null
+          required_skill_id?: string | null
           retry?: number
+          sla_seconds?: number
           strategy?: Database["public"]["Enums"]["queue_strategy"]
           tenant_id?: string
           timeout?: number
           updated_at?: string
           wrapuptime?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "call_queues_overflow_queue_id_fkey"
+            columns: ["overflow_queue_id"]
+            isOneToOne: false
+            referencedRelation: "call_queues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "call_queues_required_skill_id_fkey"
+            columns: ["required_skill_id"]
+            isOneToOne: false
+            referencedRelation: "agent_skills"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       call_recordings: {
         Row: {
@@ -6080,6 +6161,7 @@ export type Database = {
           answered_at: string | null
           client_id: string | null
           created_at: string
+          current_agent_extension: string | null
           deal_id: string | null
           direction: Database["public"]["Enums"]["telephony_direction"]
           duration_seconds: number
@@ -6091,6 +6173,8 @@ export type Database = {
           lead_id: string | null
           notes: string | null
           pbx_call_id: string | null
+          queue_id: string | null
+          sla_breached: boolean
           started_at: string
           status: Database["public"]["Enums"]["telephony_call_status"]
           tenant_id: string
@@ -6098,12 +6182,14 @@ export type Database = {
           to_extension: string | null
           to_number: string | null
           updated_at: string
+          wait_time_seconds: number | null
         }
         Insert: {
           agent_user_id?: string | null
           answered_at?: string | null
           client_id?: string | null
           created_at?: string
+          current_agent_extension?: string | null
           deal_id?: string | null
           direction: Database["public"]["Enums"]["telephony_direction"]
           duration_seconds?: number
@@ -6115,6 +6201,8 @@ export type Database = {
           lead_id?: string | null
           notes?: string | null
           pbx_call_id?: string | null
+          queue_id?: string | null
+          sla_breached?: boolean
           started_at?: string
           status?: Database["public"]["Enums"]["telephony_call_status"]
           tenant_id: string
@@ -6122,12 +6210,14 @@ export type Database = {
           to_extension?: string | null
           to_number?: string | null
           updated_at?: string
+          wait_time_seconds?: number | null
         }
         Update: {
           agent_user_id?: string | null
           answered_at?: string | null
           client_id?: string | null
           created_at?: string
+          current_agent_extension?: string | null
           deal_id?: string | null
           direction?: Database["public"]["Enums"]["telephony_direction"]
           duration_seconds?: number
@@ -6139,6 +6229,8 @@ export type Database = {
           lead_id?: string | null
           notes?: string | null
           pbx_call_id?: string | null
+          queue_id?: string | null
+          sla_breached?: boolean
           started_at?: string
           status?: Database["public"]["Enums"]["telephony_call_status"]
           tenant_id?: string
@@ -6146,8 +6238,17 @@ export type Database = {
           to_extension?: string | null
           to_number?: string | null
           updated_at?: string
+          wait_time_seconds?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "calls_queue_id_fkey"
+            columns: ["queue_id"]
+            isOneToOne: false
+            referencedRelation: "call_queues"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       captcha_settings: {
         Row: {
@@ -12841,6 +12942,41 @@ export type Database = {
           tenant_id?: string | null
         }
         Relationships: []
+      }
+      extension_skills: {
+        Row: {
+          created_at: string
+          extension: string
+          id: string
+          proficiency: number
+          skill_id: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          extension: string
+          id?: string
+          proficiency?: number
+          skill_id: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          extension?: string
+          id?: string
+          proficiency?: number
+          skill_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extension_skills_skill_id_fkey"
+            columns: ["skill_id"]
+            isOneToOne: false
+            referencedRelation: "agent_skills"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       external_invoice_status: {
         Row: {
@@ -27245,6 +27381,80 @@ export type Database = {
         }
         Relationships: []
       }
+      ring_group_members: {
+        Row: {
+          created_at: string
+          extension: string
+          id: string
+          ring_group_id: string
+          ring_order: number
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          extension: string
+          id?: string
+          ring_group_id: string
+          ring_order?: number
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          extension?: string
+          id?: string
+          ring_group_id?: string
+          ring_order?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ring_group_members_ring_group_id_fkey"
+            columns: ["ring_group_id"]
+            isOneToOne: false
+            referencedRelation: "ring_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ring_groups: {
+        Row: {
+          created_at: string
+          description: string | null
+          fallback_extension: string | null
+          id: string
+          is_active: boolean
+          name: string
+          ring_seconds: number
+          strategy: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          fallback_extension?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          ring_seconds?: number
+          strategy?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          fallback_extension?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          ring_seconds?: number
+          strategy?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       role_ai_access: {
         Row: {
           capability_key: string
@@ -29776,6 +29986,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      supervisor_actions: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          payload: Json | null
+          result: string | null
+          supervisor_id: string
+          target_call_id: string | null
+          target_extension: string | null
+          tenant_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          payload?: Json | null
+          result?: string | null
+          supervisor_id: string
+          target_call_id?: string | null
+          target_extension?: string | null
+          tenant_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          payload?: Json | null
+          result?: string | null
+          supervisor_id?: string
+          target_call_id?: string | null
+          target_extension?: string | null
+          tenant_id?: string
+        }
+        Relationships: []
       }
       support_tickets: {
         Row: {
