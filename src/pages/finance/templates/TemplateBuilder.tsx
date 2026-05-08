@@ -78,7 +78,25 @@ export default function TemplateBuilder() {
   const [status, setStatus] = useState<'draft' | 'published' | 'archived'>('draft');
   const [blocks, setBlocks] = useState<Block[]>(DEFAULT_BLOCKS);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile' | 'print'>('desktop');
+  const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile' | 'print'>('print');
+  const [exporting, setExporting] = useState(false);
+  const previewRef = useRef<HTMLDivElement>(null);
+
+  const handleExportPdf = async () => {
+    if (!previewRef.current) return;
+    setExporting(true);
+    try {
+      await downloadElementAsPdf(previewRef.current, {
+        filename: `${name || 'template'}-${docType}`,
+        watermark: status === 'draft' ? 'DRAFT' : undefined,
+      });
+      toast.success('PDF exported');
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   useEffect(() => {
     if (tpl) {
