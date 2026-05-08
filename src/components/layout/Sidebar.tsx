@@ -59,7 +59,7 @@ const navGroups: NavGroup[] = [
     icon: PhoneCall,
     section: 'sales',
     items: [
-      { path: '/calling', label: 'Calls', icon: PhoneCall, moduleKey: 'calling_tracker' },
+      { path: '/calling', '/calls', label: 'Calls', icon: PhoneCall, moduleKey: 'calling_tracker' },
       { path: '/calls', label: 'Cloud Telephony', icon: PhoneCall, moduleKey: 'calling_tracker' },
       { path: '/meetings', label: 'Meetings', icon: CalendarIcon, moduleKey: 'leads' },
       { path: '/sales/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'leads' },
@@ -308,11 +308,11 @@ const allNavItems: NavItem[] = navGroups.flatMap(g => g.items);
 
 const defaultNavByRole: Record<string, string[]> = {
   admin: ['/dashboard', '/my-tasks', '/my-time-tracker', ...allNavItems.map(i => i.path), '/hr', '/hr/openings', '/hr/candidates', '/hr/interviews', '/hr/offers', '/hr/onboarding', '/hr/employees', '/hr/pipeline'],
-  branch_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/leads', '/closures', '/delivery', '/projects', '/tasks', '/team-workload', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory'],
+  branch_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/calls', '/leads', '/closures', '/delivery', '/projects', '/tasks', '/team-workload', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory'],
   delivery: ['/dashboard', '/my-tasks', '/my-time-tracker', '/delivery', '/delivery-management', '/projects', '/tasks', '/time-tracking', '/reports/utilization', '/team-directory'],
   delivery_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/delivery', '/delivery-management', '/projects', '/tasks', '/team-workload', '/time-tracking', '/reports/utilization', '/team-directory', '/documents'],
-  sales_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/leads', '/closures', '/sales/tasks', '/sales/quotation-workflow', '/sales/proposal-builder', '/tasks', '/time-tracking', '/team-directory', '/incentives', '/performance', '/documentation'],
-  sales_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/leads', '/closures', '/sales/tasks', '/sales/quotation-workflow', '/sales/proposal-builder', '/sales/forecasting', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory', '/documentation'],
+  sales_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/calls', '/leads', '/closures', '/sales/tasks', '/sales/quotation-workflow', '/sales/proposal-builder', '/tasks', '/time-tracking', '/team-directory', '/incentives', '/performance', '/documentation'],
+  sales_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/calls', '/leads', '/closures', '/sales/tasks', '/sales/quotation-workflow', '/sales/proposal-builder', '/sales/forecasting', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory', '/documentation'],
   client: ['/dashboard'],
   lead_partner: ['/dashboard', '/my-tasks', '/my-time-tracker', '/leads', '/prospect-intelligence', '/calling'],
   project_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/team-workload', '/time-tracking', '/delivery', '/delivery-management', '/reports/utilization', '/clients', '/team-directory', '/documents', '/support'],
@@ -435,7 +435,7 @@ const Sidebar: React.FC = () => {
 
     // Lead partner: strict whitelist
     if (hasAnyRole('lead_partner') && !hasAnyRole('sales_executive', 'sales_manager', 'branch_manager')) {
-      return ['/dashboard', '/leads', '/prospect-intelligence', '/calling', '/my-tasks', '/my-time-tracker'].includes(item.path);
+      return ['/dashboard', '/leads', '/prospect-intelligence', '/calling', '/calls', '/my-tasks', '/my-time-tracker'].includes(item.path);
     }
 
     // --- Department-specific gates FIRST (these are role-restricted regardless of plan) ---
