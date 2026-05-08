@@ -47,7 +47,6 @@ export default function TemplateList() {
       <PageHeader
         title="Document Templates"
         subtitle="Design premium, white-label templates for every finance document"
-        icon={FileText}
         actions={
           <Button onClick={() => setCreateOpen(true)} className="gap-2">
             <Plus className="h-4 w-4" /> New Template
