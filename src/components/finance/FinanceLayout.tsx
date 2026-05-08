@@ -7,7 +7,6 @@ import {
 import { cn } from '@/lib/utils';
 import MainLayout from '@/components/layout/MainLayout';
 import AIInsightDrawer from './ui/AIInsightDrawer';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
 
 interface Tab {
@@ -105,54 +104,10 @@ export default function FinanceLayout() {
           </nav>
         </header>
 
-        {/* Body: icon rail + content */}
-        <div className="flex flex-1 min-h-0">
-          <TooltipProvider delayDuration={150}>
-            <aside className="hidden md:flex flex-col w-14 hover:w-56 transition-all duration-300 group/rail border-r bg-[hsl(var(--finance-rail-bg))] py-3 shrink-0 overflow-hidden">
-              {orderedGroups.map((group) => {
-                const groupTabs = tabs.filter(t => t.group === group);
-                if (!groupTabs.length) return null;
-                return (
-                  <div key={group} className="mb-3">
-                    <p className="px-4 text-[10px] uppercase tracking-wider font-bold text-muted-foreground/70 mb-1 opacity-0 group-hover/rail:opacity-100 transition-opacity h-3">
-                      {groupLabels[group]}
-                    </p>
-                    {groupTabs.map((t) => (
-                      <Tooltip key={t.to}>
-                        <TooltipTrigger asChild>
-                          <NavLink
-                            to={t.to}
-                            end={t.end}
-                            className={({ isActive }) =>
-                              cn(
-                                'flex items-center gap-3 mx-2 my-0.5 h-9 px-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap relative',
-                                isActive
-                                  ? 'bg-primary/10 text-primary shadow-sm before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-0.5 before:bg-primary before:rounded-r'
-                                  : 'text-muted-foreground hover:bg-background hover:text-foreground'
-                              )
-                            }
-                          >
-                            <t.icon className="h-4 w-4 shrink-0" />
-                            <span className="opacity-0 group-hover/rail:opacity-100 transition-opacity">
-                              {t.label}
-                            </span>
-                          </NavLink>
-                        </TooltipTrigger>
-                        <TooltipContent side="right" className="group-hover/rail:hidden">
-                          {t.label}
-                        </TooltipContent>
-                      </Tooltip>
-                    ))}
-                  </div>
-                );
-              })}
-            </aside>
-          </TooltipProvider>
-
-          <main className="flex-1 min-w-0 p-4 md:p-6 lg:p-8">
-            <Outlet />
-          </main>
-        </div>
+        {/* Body: content only — finance navigation lives in the main app sidebar */}
+        <main className="flex-1 min-w-0 p-4 md:p-6 lg:p-8">
+          <Outlet />
+        </main>
 
         <AIInsightDrawer />
       </div>
