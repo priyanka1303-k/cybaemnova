@@ -16,6 +16,8 @@ export default function Invoices() {
   const navigate = useNavigate();
   const { data: invoices = [], isLoading } = useGstInvoices();
   const [chip, setChip] = useState('all');
+  const [selected, setSelected] = useState<string[]>([]);
+  const softDelete = useSoftDelete('gst_invoices');
 
   const stats = useMemo(() => {
     const total = invoices.reduce((s, i) => s + Number(i.total_amount || 0), 0);
