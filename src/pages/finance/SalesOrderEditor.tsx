@@ -13,6 +13,11 @@ import { supabase } from '@/integrations/supabase/client';
 import FinanceCard from '@/components/finance/ui/FinanceCard';
 import FloatingActionBar from '@/components/finance/ui/FloatingActionBar';
 import StatusChip from '@/components/finance/ui/StatusChip';
+import DocumentActionToolbar from '@/components/finance/ui/DocumentActionToolbar';
+import PrintPreviewModal from '@/components/finance/ui/PrintPreviewModal';
+import DocumentPrintFrame from '@/components/finance/print/DocumentPrintFrame';
+import { useBrandForPrint, useDocumentPrint } from '@/hooks/useDocumentPrint';
+import { useSoftDelete, useRestoreDocuments } from '@/hooks/useFinanceSoftDelete';
 import { fmtINR } from '@/lib/finance/format';
 
 const blankItem = (pos: number): SalesOrderItem => ({
