@@ -221,5 +221,6 @@ export default function TelephonySettings() {
         </p>
       </Card>
     </div>
+    </MainLayout>
   );
 }
