@@ -10,11 +10,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Trash2, Plus, ArrowLeft, Wallet, Printer } from 'lucide-react';
+import { Trash2, Plus, ArrowLeft, Wallet, Printer, Send, Save } from 'lucide-react';
 import { useGstInvoice, useSaveGstInvoice, useRecordPayment, type GstInvoiceItem } from '@/hooks/useGstInvoices';
 import { calcDocTotals, calcLine, GST_RATES } from '@/lib/finance/gstCalc';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
+import StatusChip from '@/components/finance/ui/StatusChip';
+import FinanceCard from '@/components/finance/ui/FinanceCard';
+import FloatingActionBar from '@/components/finance/ui/FloatingActionBar';
+import { fmtINR } from '@/lib/finance/format';
 
 const blankItem = (pos: number): GstInvoiceItem => ({
   position: pos, item_name: '', hsn_sac_code: '', quantity: 1, unit: 'Nos',
