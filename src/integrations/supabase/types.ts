@@ -5798,6 +5798,60 @@ export type Database = {
           },
         ]
       }
+      call_ai_automations: {
+        Row: {
+          automation_type: string
+          call_id: string
+          created_at: string
+          id: string
+          payload: Json | null
+          recording_id: string | null
+          status: string
+          target_id: string | null
+          target_table: string | null
+          tenant_id: string
+        }
+        Insert: {
+          automation_type: string
+          call_id: string
+          created_at?: string
+          id?: string
+          payload?: Json | null
+          recording_id?: string | null
+          status?: string
+          target_id?: string | null
+          target_table?: string | null
+          tenant_id: string
+        }
+        Update: {
+          automation_type?: string
+          call_id?: string
+          created_at?: string
+          id?: string
+          payload?: Json | null
+          recording_id?: string | null
+          status?: string
+          target_id?: string | null
+          target_table?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_ai_automations_call_id_fkey"
+            columns: ["call_id"]
+            isOneToOne: false
+            referencedRelation: "calls"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "call_ai_automations_recording_id_fkey"
+            columns: ["recording_id"]
+            isOneToOne: false
+            referencedRelation: "call_recordings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       call_events: {
         Row: {
           call_id: string
@@ -6092,56 +6146,83 @@ export type Database = {
       }
       call_recordings: {
         Row: {
+          action_items: Json | null
+          agent_score: number | null
+          analyzed_at: string | null
           call_id: string
           consent_given: boolean | null
           created_at: string
+          csat_score: number | null
           duration_seconds: number | null
+          follow_up_text: string | null
           id: string
           keywords: string[] | null
+          language: string | null
           mime_type: string | null
+          quality_score: number | null
           recording_status: string
           retention_until: string | null
+          search_tsv: unknown
           sentiment: string | null
           size_bytes: number | null
           storage_path: string
           summary: string | null
           tenant_id: string
+          transcript_segments: Json | null
           transcription: string | null
           transcription_status: string | null
         }
         Insert: {
+          action_items?: Json | null
+          agent_score?: number | null
+          analyzed_at?: string | null
           call_id: string
           consent_given?: boolean | null
           created_at?: string
+          csat_score?: number | null
           duration_seconds?: number | null
+          follow_up_text?: string | null
           id?: string
           keywords?: string[] | null
+          language?: string | null
           mime_type?: string | null
+          quality_score?: number | null
           recording_status?: string
           retention_until?: string | null
+          search_tsv?: unknown
           sentiment?: string | null
           size_bytes?: number | null
           storage_path: string
           summary?: string | null
           tenant_id: string
+          transcript_segments?: Json | null
           transcription?: string | null
           transcription_status?: string | null
         }
         Update: {
+          action_items?: Json | null
+          agent_score?: number | null
+          analyzed_at?: string | null
           call_id?: string
           consent_given?: boolean | null
           created_at?: string
+          csat_score?: number | null
           duration_seconds?: number | null
+          follow_up_text?: string | null
           id?: string
           keywords?: string[] | null
+          language?: string | null
           mime_type?: string | null
+          quality_score?: number | null
           recording_status?: string
           retention_until?: string | null
+          search_tsv?: unknown
           sentiment?: string | null
           size_bytes?: number | null
           storage_path?: string
           summary?: string | null
           tenant_id?: string
+          transcript_segments?: Json | null
           transcription?: string | null
           transcription_status?: string | null
         }
