@@ -198,9 +198,96 @@ export default function InvoiceEditor() {
   const isPaid = data?.invoice.status === 'paid';
   const isCancelled = data?.invoice.status === 'cancelled';
   const locked = isPaid || isCancelled;
+  const isDeleted = !!(data?.invoice as any)?.deleted_at;
+
+  // Brand for printable preview (default brand or first available)
+  const defaultBrand = brands.find(b => b.is_default) ?? brands[0];
+  const brandData = useMemo(() => ({
+    name: defaultBrand?.name || 'Your Company',
+    legalName: defaultBrand?.legal_name || undefined,
+    address: typeof defaultBrand?.address === 'object' && defaultBrand?.address
+      ? Object.values(defaultBrand.address).filter(Boolean).join(', ')
+      : undefined,
+    gstin: defaultBrand?.gst_number || header.supplier_gstin || undefined,
+    pan: defaultBrand?.pan_number || undefined,
+    logoUrl: defaultBrand?.logo_url || undefined,
+    signatureUrl: defaultBrand?.signature_url || undefined,
+    upiId: defaultBrand?.upi_id || undefined,
+    bankName: (defaultBrand?.bank_details as any)?.bank_name || undefined,
+    bankAccount: (defaultBrand?.bank_details as any)?.account_number || undefined,
+    bankIfsc: (defaultBrand?.bank_details as any)?.ifsc || undefined,
+    primaryColor: defaultBrand?.color_primary || '#4F46E5',
+    footerText: defaultBrand?.footer_text || undefined,
+  }), [defaultBrand, header.supplier_gstin]);
+
+  const printDocNumber = data?.invoice.invoice_number || 'DRAFT';
+  const filename = `${printDocNumber.replace(/[^a-z0-9-]/gi, '_')}.pdf`;
+
+  const audit = (action: Parameters<typeof logDocumentAction>[0]['action']) => {
+    if (!tenantId || !id || isNew) return;
+    logDocumentAction({ tenantId, docType: 'tax_invoice', docId: id, action });
+  };
+
+  const handlePrint = () => {
+    setPreviewOpen(true);
+    setTimeout(() => { window.print(); audit('print'); }, 350);
+  };
+  const handleDownloadPdf = async () => {
+    if (!printRef.current) { setPreviewOpen(true); toast.info('Opening preview…'); return; }
+    setBusy(true);
+    try {
+      await downloadElementAsPdf(printRef.current, { filename });
+      audit('pdf_download');
+      toast.success('PDF downloaded');
+    } catch (e) { toast.error((e as Error).message); }
+    finally { setBusy(false); }
+  };
+  const handleEmail = async () => {
+    if (!header.contact_email) { toast.error('Add a customer email first'); return; }
+    if (!printRef.current) { setPreviewOpen(true); toast.info('Open preview, then click Email again'); return; }
+    setBusy(true);
+    try {
+      const blob = await exportElementToPdf(printRef.current, { filename });
+      const url = URL.createObjectURL(blob);
+      const subject = encodeURIComponent(`Invoice ${printDocNumber}`);
+      const body = encodeURIComponent(`Hi,\n\nPlease find attached invoice ${printDocNumber} for ${fmtINR(totals.total_amount)}.\n\nThank you.`);
+      window.open(`mailto:${header.contact_email}?subject=${subject}&body=${body}`, '_blank');
+      // Also offer the PDF for manual attach
+      const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      audit('email');
+    } catch (e) { toast.error((e as Error).message); }
+    finally { setBusy(false); }
+  };
+  const handleWhatsApp = () => {
+    const text = encodeURIComponent(`Hi, sharing invoice ${printDocNumber} for ${fmtINR(totals.total_amount)}.`);
+    window.open(`https://wa.me/?text=${text}`, '_blank');
+    audit('whatsapp');
+  };
+  const handleShare = async () => {
+    const url = window.location.href;
+    try { await navigator.clipboard.writeText(url); toast.success('Link copied'); audit('share_link'); }
+    catch { toast.error('Could not copy link'); }
+  };
+  const handleSoftDelete = async () => {
+    if (!id || isNew) return;
+    const reason = window.prompt('Optional reason for deletion (kept for audit):') ?? undefined;
+    await softDelete.mutateAsync({ ids: [id], reason });
+    navigate('/finance/invoices');
+  };
+  const handleRestore = async () => {
+    if (!id || isNew) return;
+    await restore.mutateAsync([id]);
+  };
+  const handleDuplicate = () => {
+    if (!data) return;
+    sessionStorage.setItem('__invoice_duplicate__', JSON.stringify({ header, items, isInterState }));
+    navigate('/finance/invoices/new');
+    audit('duplicate');
+  };
 
   return (
-    <div className="space-y-4 max-w-[1400px] mx-auto pb-24">
+    <div className="space-y-4 max-w-[1400px] mx-auto pb-24 screen-only">
       {/* Top bar */}
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div className="flex items-center gap-3">
@@ -217,17 +304,27 @@ export default function InvoiceEditor() {
                 <span className="text-xs text-muted-foreground">
                   Created {format(new Date(data.invoice.invoice_date), 'dd MMM yyyy')}
                 </span>
+                {isDeleted && <span className="text-[11px] font-semibold uppercase tracking-wider text-destructive">In Trash</span>}
               </div>
             )}
           </div>
         </div>
-        <div className="flex gap-2">
-          {!isNew && (
-            <Button variant="outline" size="sm" onClick={() => window.print()}>
-              <Printer className="h-4 w-4 mr-1.5" /> Print
-            </Button>
-          )}
-        </div>
+        {!isNew && (
+          <DocumentActionToolbar
+            isBusy={busy}
+            isDeleted={isDeleted}
+            permissions={{ canHardDelete: false, canDelete: !locked }}
+            onPreview={() => setPreviewOpen(true)}
+            onPrint={handlePrint}
+            onDownloadPdf={handleDownloadPdf}
+            onEmail={handleEmail}
+            onWhatsApp={handleWhatsApp}
+            onShare={handleShare}
+            onDuplicate={handleDuplicate}
+            onSoftDelete={handleSoftDelete}
+            onRestore={handleRestore}
+          />
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5">
