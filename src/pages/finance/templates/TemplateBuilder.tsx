@@ -164,6 +164,9 @@ export default function TemplateBuilder() {
               <ArrowLeft className="h-4 w-4" /> Back
             </Button>
             <StatusChip status={status} />
+            <Button variant="outline" size="sm" onClick={handleExportPdf} disabled={exporting} className="gap-1.5">
+              <Download className="h-4 w-4" /> {exporting ? 'Exporting…' : 'Export PDF'}
+            </Button>
             <Button onClick={handleSave} disabled={upsert.isPending} className="gap-1.5">
               <Save className="h-4 w-4" /> Save
             </Button>
@@ -278,6 +281,7 @@ export default function TemplateBuilder() {
 
           <div className="bg-muted/30 rounded-xl p-4 md:p-8 overflow-auto" style={{ minHeight: '60vh' }}>
             <div
+              ref={previewRef}
               className="mx-auto bg-white shadow-lg rounded-md transition-all"
               style={{
                 width: previewMode === 'mobile' ? 375 : previewMode === 'print' ? 794 : '100%',
