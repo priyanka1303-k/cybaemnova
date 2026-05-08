@@ -149,11 +149,29 @@ export default function QuotationEditor() {
     if (id) navigate(`/finance/sales-orders/new?from_quotation=${id}`);
   };
 
+  const isDeleted = !!(data as any)?.deleted_at;
+  const docNumber = (data as any)?.quote_number || 'DRAFT';
+  const brand = useBrandForPrint();
+  const softDelete = useSoftDelete('quotations');
+  const restore = useRestoreDocuments('quotations');
+  const { printRef, previewOpen, setPreviewOpen, busy, handlers } = useDocumentPrint({
+    docType: 'quotation', docId: isNew ? undefined : id, docNumber,
+    recipientEmail: header.contact_email, totalLabel: fmtINR(totals.total_amount),
+  });
+
+  const handleSoftDelete = async () => {
+    if (!id || isNew) return;
+    const reason = window.prompt('Optional reason (kept for audit):') ?? undefined;
+    await softDelete.mutateAsync({ ids: [id], reason });
+    navigate('/finance/quotations');
+  };
+  const handleDuplicate = () => navigate('/finance/quotations/new');
+
   return (
-    <div className="space-y-4 pb-24">
+    <div className="space-y-4 pb-24 screen-only">
       {/* Sticky header */}
       <div className="sticky top-0 z-20 -mx-4 md:-mx-6 px-4 md:px-6 py-3 bg-[hsl(var(--finance-glass))] backdrop-blur-xl border-b border-[hsl(var(--finance-glass-border))]">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3 min-w-0">
             <Button variant="ghost" size="sm" onClick={() => navigate('/finance/quotations')}>
               <ArrowLeft className="h-4 w-4 mr-1.5" /> Back
@@ -162,16 +180,35 @@ export default function QuotationEditor() {
             <div className="flex items-center gap-2 min-w-0">
               <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
               <h1 className="text-base font-semibold truncate">
-                {isNew ? 'New Quotation' : (data as any)?.quote_number || 'Quotation'}
+                {isNew ? 'New Quotation' : docNumber}
               </h1>
               <StatusChip status={header.status} />
+              {isDeleted && <span className="text-[11px] font-semibold uppercase tracking-wider text-destructive">In Trash</span>}
             </div>
           </div>
-          {!isNew && (
-            <Button variant="outline" size="sm" onClick={convertToSO}>
-              <ShoppingCart className="h-4 w-4 mr-1.5" /> Convert to SO
-            </Button>
-          )}
+          <div className="flex items-center gap-2">
+            {!isNew && (
+              <DocumentActionToolbar
+                isBusy={busy}
+                isDeleted={isDeleted}
+                permissions={{ canHardDelete: false }}
+                onPreview={handlers.onPreview}
+                onPrint={handlers.onPrint}
+                onDownloadPdf={handlers.onDownloadPdf}
+                onEmail={handlers.onEmail}
+                onWhatsApp={handlers.onWhatsApp}
+                onShare={handlers.onShare}
+                onDuplicate={handleDuplicate}
+                onSoftDelete={handleSoftDelete}
+                onRestore={() => restore.mutate([id!])}
+              />
+            )}
+            {!isNew && (
+              <Button variant="outline" size="sm" onClick={convertToSO}>
+                <ShoppingCart className="h-4 w-4 mr-1.5" /> Convert to SO
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
