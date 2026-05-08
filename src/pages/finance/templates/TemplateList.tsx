@@ -31,12 +31,13 @@ export default function TemplateList() {
     [templates, search]
   );
 
-  const handleCreate = async (form: { name: string; doc_type: FinanceDocType; theme: string }) => {
+  const handleCreate = async (form: { name: string; doc_type: FinanceDocType; theme: string; preset: 'blank' | 'starter' }) => {
+    const blocks = form.preset === 'starter' ? getStarterBlocks(form.doc_type) : [];
     const created = await upsert.mutateAsync({
       name: form.name,
       doc_type: form.doc_type,
       theme: form.theme,
-      layout_json: { blocks: [] },
+      layout_json: { blocks },
       status: 'draft',
     });
     setCreateOpen(false);
