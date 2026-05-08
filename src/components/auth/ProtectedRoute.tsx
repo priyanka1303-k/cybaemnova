@@ -122,6 +122,11 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, path, require
   // Not logged in → redirect to auth, preserving where the user was trying to go
   if (!user) return <Navigate to="/auth" replace state={{ from: location }} />;
 
+  // Wait for roles to hydrate before guarding role-restricted routes.
+  // Without this, direct navigation to Finance can bounce to Dashboard
+  // while AuthContext is still fetching user_roles/custom roles.
+  if (!role && authRoles.length === 0) return null;
+
   // Universal routes — always accessible when logged in
   if (universalRoutes.includes(path)) return <>{children}</>;
 
