@@ -5741,6 +5741,41 @@ export type Database = {
           },
         ]
       }
+      call_events: {
+        Row: {
+          call_id: string
+          created_at: string
+          event_payload: Json | null
+          event_type: string
+          id: string
+          tenant_id: string
+        }
+        Insert: {
+          call_id: string
+          created_at?: string
+          event_payload?: Json | null
+          event_type: string
+          id?: string
+          tenant_id: string
+        }
+        Update: {
+          call_id?: string
+          created_at?: string
+          event_payload?: Json | null
+          event_type?: string
+          id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_events_call_id_fkey"
+            columns: ["call_id"]
+            isOneToOne: false
+            referencedRelation: "calls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       call_lists: {
         Row: {
           assigned_team_id: string | null
@@ -5890,6 +5925,122 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      call_recordings: {
+        Row: {
+          call_id: string
+          created_at: string
+          duration_seconds: number | null
+          id: string
+          mime_type: string | null
+          size_bytes: number | null
+          storage_path: string
+          tenant_id: string
+        }
+        Insert: {
+          call_id: string
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          mime_type?: string | null
+          size_bytes?: number | null
+          storage_path: string
+          tenant_id: string
+        }
+        Update: {
+          call_id?: string
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          mime_type?: string | null
+          size_bytes?: number | null
+          storage_path?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_recordings_call_id_fkey"
+            columns: ["call_id"]
+            isOneToOne: false
+            referencedRelation: "calls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      calls: {
+        Row: {
+          agent_user_id: string | null
+          answered_at: string | null
+          client_id: string | null
+          created_at: string
+          deal_id: string | null
+          direction: Database["public"]["Enums"]["telephony_direction"]
+          duration_seconds: number
+          ended_at: string | null
+          from_extension: string | null
+          from_number: string | null
+          hangup_cause: string | null
+          id: string
+          lead_id: string | null
+          notes: string | null
+          pbx_call_id: string | null
+          started_at: string
+          status: Database["public"]["Enums"]["telephony_call_status"]
+          tenant_id: string
+          ticket_id: string | null
+          to_extension: string | null
+          to_number: string | null
+          updated_at: string
+        }
+        Insert: {
+          agent_user_id?: string | null
+          answered_at?: string | null
+          client_id?: string | null
+          created_at?: string
+          deal_id?: string | null
+          direction: Database["public"]["Enums"]["telephony_direction"]
+          duration_seconds?: number
+          ended_at?: string | null
+          from_extension?: string | null
+          from_number?: string | null
+          hangup_cause?: string | null
+          id?: string
+          lead_id?: string | null
+          notes?: string | null
+          pbx_call_id?: string | null
+          started_at?: string
+          status?: Database["public"]["Enums"]["telephony_call_status"]
+          tenant_id: string
+          ticket_id?: string | null
+          to_extension?: string | null
+          to_number?: string | null
+          updated_at?: string
+        }
+        Update: {
+          agent_user_id?: string | null
+          answered_at?: string | null
+          client_id?: string | null
+          created_at?: string
+          deal_id?: string | null
+          direction?: Database["public"]["Enums"]["telephony_direction"]
+          duration_seconds?: number
+          ended_at?: string | null
+          from_extension?: string | null
+          from_number?: string | null
+          hangup_cause?: string | null
+          id?: string
+          lead_id?: string | null
+          notes?: string | null
+          pbx_call_id?: string | null
+          started_at?: string
+          status?: Database["public"]["Enums"]["telephony_call_status"]
+          tenant_id?: string
+          ticket_id?: string | null
+          to_extension?: string | null
+          to_number?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       captcha_settings: {
         Row: {
@@ -21160,6 +21311,45 @@ export type Database = {
           },
         ]
       }
+      pbx_settings: {
+        Row: {
+          created_at: string
+          default_outbound_caller_id: string | null
+          enabled: boolean
+          id: string
+          pbx_host: string | null
+          sip_domain: string | null
+          sip_wss_url: string | null
+          tenant_id: string
+          updated_at: string
+          webhook_secret: string
+        }
+        Insert: {
+          created_at?: string
+          default_outbound_caller_id?: string | null
+          enabled?: boolean
+          id?: string
+          pbx_host?: string | null
+          sip_domain?: string | null
+          sip_wss_url?: string | null
+          tenant_id: string
+          updated_at?: string
+          webhook_secret?: string
+        }
+        Update: {
+          created_at?: string
+          default_outbound_caller_id?: string | null
+          enabled?: boolean
+          id?: string
+          pbx_host?: string | null
+          sip_domain?: string | null
+          sip_wss_url?: string | null
+          tenant_id?: string
+          updated_at?: string
+          webhook_secret?: string
+        }
+        Relationships: []
+      }
       performance_targets: {
         Row: {
           created_at: string
@@ -28434,6 +28624,45 @@ export type Database = {
         }
         Relationships: []
       }
+      sip_extensions: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          extension: string
+          id: string
+          is_active: boolean
+          outbound_caller_id: string | null
+          sip_password: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          extension: string
+          id?: string
+          is_active?: boolean
+          outbound_caller_id?: string | null
+          sip_password: string
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          extension?: string
+          id?: string
+          is_active?: boolean
+          outbound_caller_id?: string | null
+          sip_password?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       sla_alerts: {
         Row: {
           acknowledged_at: string | null
@@ -34354,6 +34583,42 @@ export type Database = {
       }
     }
     Views: {
+      pbx_settings_public: {
+        Row: {
+          created_at: string | null
+          default_outbound_caller_id: string | null
+          enabled: boolean | null
+          id: string | null
+          pbx_host: string | null
+          sip_domain: string | null
+          sip_wss_url: string | null
+          tenant_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          default_outbound_caller_id?: string | null
+          enabled?: boolean | null
+          id?: string | null
+          pbx_host?: string | null
+          sip_domain?: string | null
+          sip_wss_url?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          default_outbound_caller_id?: string | null
+          enabled?: boolean | null
+          id?: string | null
+          pbx_host?: string | null
+          sip_domain?: string | null
+          sip_wss_url?: string | null
+          tenant_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       performance_leaderboard: {
         Row: {
           avatar_url: string | null
@@ -35778,6 +36043,17 @@ export type Database = {
       task_priority: "low" | "medium" | "high" | "urgent"
       task_status: "open" | "in_progress" | "done" | "overdue" | "cancelled"
       team_distribution_type: "equal" | "performance_weighted" | "custom"
+      telephony_call_status:
+        | "ringing"
+        | "in_progress"
+        | "completed"
+        | "missed"
+        | "failed"
+        | "voicemail"
+        | "busy"
+        | "no_answer"
+        | "canceled"
+      telephony_direction: "inbound" | "outbound" | "internal"
       template_type:
         | "deal_closed"
         | "payment_received"
@@ -36417,6 +36693,18 @@ export const Constants = {
       task_priority: ["low", "medium", "high", "urgent"],
       task_status: ["open", "in_progress", "done", "overdue", "cancelled"],
       team_distribution_type: ["equal", "performance_weighted", "custom"],
+      telephony_call_status: [
+        "ringing",
+        "in_progress",
+        "completed",
+        "missed",
+        "failed",
+        "voicemail",
+        "busy",
+        "no_answer",
+        "canceled",
+      ],
+      telephony_direction: ["inbound", "outbound", "internal"],
       template_type: [
         "deal_closed",
         "payment_received",

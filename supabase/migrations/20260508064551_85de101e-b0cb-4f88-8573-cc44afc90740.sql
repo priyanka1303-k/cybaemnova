@@ -1,0 +1,1 @@
+ALTER VIEW public.pbx_settings_public SET (security_invoker = true);

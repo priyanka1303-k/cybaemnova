@@ -29,6 +29,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { VoiceCommandButton } from '@/components/voice/VoiceCommandButton';
 import { DailyActionPlanner } from '@/components/planner/DailyActionPlanner';
 import { MobileBottomNav } from '@/components/mobile/MobileBottomNav';
+import { FloatingDialer } from '@/components/telephony/FloatingDialer';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Separator } from '@/components/ui/separator';
 import SocialReconnectBanner from '@/components/layout/SocialReconnectBanner';
@@ -271,6 +272,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
         <DailyActionPlanner asSheet isOpen={plannerOpen} onOpenChange={setPlannerOpen} />
         <AppLauncherDialog />
         <MobileBottomNav />
+        <FloatingDialer />
       </main>
     </div>
   );
