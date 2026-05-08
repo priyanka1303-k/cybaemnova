@@ -1,71 +1,112 @@
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus } from 'lucide-react';
+import { Plus, FileText, Send, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { useGstInvoices } from '@/hooks/useGstInvoices';
 import { format } from 'date-fns';
-
-const statusColor: Record<string, string> = {
-  draft: 'bg-slate-200 text-slate-700',
-  sent: 'bg-blue-100 text-blue-800',
-  partial: 'bg-amber-100 text-amber-800',
-  paid: 'bg-emerald-100 text-emerald-800',
-  overdue: 'bg-red-100 text-red-800',
-  cancelled: 'bg-zinc-200 text-zinc-700',
-};
+import SmartTable, { SmartColumn } from '@/components/finance/ui/SmartTable';
+import StatusChip from '@/components/finance/ui/StatusChip';
+import KPIWidget from '@/components/finance/ui/KPIWidget';
+import PageHeader from '@/components/finance/ui/PageHeader';
+import { fmtINR } from '@/lib/finance/format';
 
 export default function Invoices() {
   const navigate = useNavigate();
   const { data: invoices = [], isLoading } = useGstInvoices();
+  const [chip, setChip] = useState('all');
+
+  const stats = useMemo(() => {
+    const total = invoices.reduce((s, i) => s + Number(i.total_amount || 0), 0);
+    const collected = invoices.reduce((s, i) => s + Number(i.amount_paid || 0), 0);
+    const overdueRows = invoices.filter(i => i.status === 'overdue' || (i.due_date && new Date(i.due_date) < new Date() && Number(i.amount_due) > 0));
+    const overdue = overdueRows.reduce((s, i) => s + Number(i.amount_due || 0), 0);
+    const draft = invoices.filter(i => i.status === 'draft').length;
+    return { total, collected, overdue, overdueCount: overdueRows.length, draft };
+  }, [invoices]);
+
+  const counts = useMemo(() => ({
+    all: invoices.length,
+    draft: invoices.filter(i => i.status === 'draft').length,
+    sent: invoices.filter(i => i.status === 'sent').length,
+    partial: invoices.filter(i => i.status === 'partial').length,
+    paid: invoices.filter(i => i.status === 'paid').length,
+    overdue: invoices.filter(i => i.status === 'overdue').length,
+  }), [invoices]);
+
+  const filtered = chip === 'all' ? invoices : invoices.filter(i => i.status === chip);
+
+  const columns: SmartColumn<any>[] = [
+    {
+      key: 'number', header: 'Invoice', sortable: true, accessor: r => r.invoice_number,
+      cell: r => (
+        <div>
+          <div className="font-mono text-[13px] font-semibold text-foreground">{r.invoice_number}</div>
+          <div className="text-[11px] text-muted-foreground capitalize">{r.invoice_type?.replace('_', ' ')}</div>
+        </div>
+      ),
+    },
+    {
+      key: 'customer', header: 'Customer', sortable: true, accessor: r => r.business_name,
+      cell: r => (
+        <div>
+          <div className="font-medium text-foreground">{r.business_name}</div>
+          {r.contact_person && <div className="text-xs text-muted-foreground">{r.contact_person}</div>}
+        </div>
+      ),
+    },
+    { key: 'date', header: 'Date', sortable: true, accessor: r => r.invoice_date,
+      cell: r => <span className="text-muted-foreground">{format(new Date(r.invoice_date), 'dd MMM yyyy')}</span> },
+    { key: 'due', header: 'Due',
+      cell: r => r.due_date ? <span className="text-muted-foreground">{format(new Date(r.due_date), 'dd MMM yyyy')}</span> : '—' },
+    { key: 'status', header: 'Status', cell: r => <StatusChip status={r.status} /> },
+    { key: 'total', header: 'Total', align: 'right', sortable: true, accessor: r => Number(r.total_amount),
+      cell: r => <span className="font-semibold tabular-nums">{fmtINR(r.total_amount)}</span> },
+    { key: 'due_amt', header: 'Balance', align: 'right', sortable: true, accessor: r => Number(r.amount_due),
+      cell: r => Number(r.amount_due) > 0
+        ? <span className="font-semibold tabular-nums text-[hsl(var(--finance-overdue))]">{fmtINR(r.amount_due)}</span>
+        : <span className="text-muted-foreground tabular-nums">—</span> },
+  ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-xl font-semibold">GST Invoices</h2>
-          <p className="text-sm text-muted-foreground">{invoices.length} invoice{invoices.length !== 1 ? 's' : ''}</p>
-        </div>
-        <Button onClick={() => navigate('/finance/invoices/new')}>
-          <Plus className="h-4 w-4 mr-2" /> New Invoice
-        </Button>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Invoices"
+        subtitle={`${invoices.length} invoice${invoices.length !== 1 ? 's' : ''} · ${fmtINR(stats.total)} billed`}
+        actions={
+          <Button onClick={() => navigate('/finance/invoices/new')} className="h-9 shadow-sm">
+            <Plus className="h-4 w-4 mr-1.5" /> New Invoice
+          </Button>
+        }
+        kpis={
+          <>
+            <KPIWidget label="Total Billed" value={stats.total} format={v => fmtINR(v, { compact: true })} icon={FileText} accent="revenue" />
+            <KPIWidget label="Collected" value={stats.collected} format={v => fmtINR(v, { compact: true })} icon={CheckCircle2} accent="collected" />
+            <KPIWidget label="Overdue" value={stats.overdue} format={v => fmtINR(v, { compact: true })} subtitle={`${stats.overdueCount} invoices`} icon={AlertTriangle} accent="overdue" />
+            <KPIWidget label="Drafts" value={stats.draft} format={v => v.toString()} icon={Send} accent="pending" />
+          </>
+        }
+      />
 
-      <Card>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Invoice #</TableHead>
-              <TableHead>Customer</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Due</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Total</TableHead>
-              <TableHead className="text-right">Due Amount</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading && (
-              <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
-            )}
-            {!isLoading && invoices.length === 0 && (
-              <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">No invoices yet</TableCell></TableRow>
-            )}
-            {invoices.map(i => (
-              <TableRow key={i.id} className="cursor-pointer" onClick={() => navigate(`/finance/invoices/${i.id}`)}>
-                <TableCell className="font-mono text-sm">{i.invoice_number}</TableCell>
-                <TableCell>{i.business_name}</TableCell>
-                <TableCell>{format(new Date(i.invoice_date), 'dd MMM yyyy')}</TableCell>
-                <TableCell>{i.due_date ? format(new Date(i.due_date), 'dd MMM') : '-'}</TableCell>
-                <TableCell><Badge className={statusColor[i.status] || ''} variant="secondary">{i.status}</Badge></TableCell>
-                <TableCell className="text-right font-semibold">₹{Number(i.total_amount).toLocaleString('en-IN')}</TableCell>
-                <TableCell className="text-right text-amber-700">₹{Number(i.amount_due).toLocaleString('en-IN')}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Card>
+      <SmartTable
+        rows={filtered}
+        loading={isLoading}
+        rowKey={(r: any) => r.id}
+        columns={columns}
+        searchKeys={['invoice_number', 'business_name', 'contact_person'] as any}
+        onRowClick={(r: any) => navigate(`/finance/invoices/${r.id}`)}
+        emptyTitle="No invoices yet"
+        emptyHint="Create your first GST invoice to start billing customers."
+        activeChip={chip}
+        onChipChange={setChip}
+        filterChips={[
+          { label: 'All', value: 'all', count: counts.all },
+          { label: 'Draft', value: 'draft', count: counts.draft },
+          { label: 'Sent', value: 'sent', count: counts.sent },
+          { label: 'Partial', value: 'partial', count: counts.partial },
+          { label: 'Paid', value: 'paid', count: counts.paid },
+          { label: 'Overdue', value: 'overdue', count: counts.overdue },
+        ]}
+      />
     </div>
   );
 }
