@@ -1,27 +1,22 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Pencil, Trash2, RefreshCw, Loader2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, RefreshCw, Loader2, Users, TrendingUp, Calendar, Repeat } from 'lucide-react';
 import { useSubscriptionPlans, useSaveSubscriptionPlan, useDeleteSubscriptionPlan, useSubscriptions, useSaveSubscription, useDeleteSubscription } from '@/hooks/useFinanceModules';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { format, addDays, addMonths, addWeeks } from 'date-fns';
+import { format } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import SmartTable, { SmartColumn } from '@/components/finance/ui/SmartTable';
+import StatusChip from '@/components/finance/ui/StatusChip';
+import KPIWidget from '@/components/finance/ui/KPIWidget';
+import PageHeader from '@/components/finance/ui/PageHeader';
+import { fmtINR } from '@/lib/finance/format';
 
 const CYCLES = ['weekly', 'monthly', 'quarterly', 'half_yearly', 'yearly', 'custom'];
-const STATUS_COLORS: Record<string, string> = {
-  trial: 'bg-blue-100 text-blue-700',
-  active: 'bg-green-100 text-green-700',
-  paused: 'bg-yellow-100 text-yellow-700',
-  cancelled: 'bg-red-100 text-red-700',
-  expired: 'bg-gray-100 text-gray-700',
-};
 
 function PlanEditor({ open, onClose, initial }: { open: boolean; onClose: () => void; initial?: any }) {
   const [form, setForm] = useState<any>(initial || { name: '', price: 0, billing_cycle: 'monthly', currency: 'INR', trial_days: 0, tax_rate: 18, is_active: true });
@@ -52,17 +47,6 @@ function PlanEditor({ open, onClose, initial }: { open: boolean; onClose: () => 
       </DialogContent>
     </Dialog>
   );
-}
-
-function nextDate(start: Date, cycle: string): Date {
-  switch (cycle) {
-    case 'weekly': return addWeeks(start, 1);
-    case 'monthly': return addMonths(start, 1);
-    case 'quarterly': return addMonths(start, 3);
-    case 'half_yearly': return addMonths(start, 6);
-    case 'yearly': return addMonths(start, 12);
-    default: return addDays(start, 30);
-  }
 }
 
 function SubEditor({ open, onClose, plans, initial }: { open: boolean; onClose: () => void; plans: any[]; initial?: any }) {
@@ -120,19 +104,44 @@ function SubEditor({ open, onClose, plans, initial }: { open: boolean; onClose: 
   );
 }
 
+const cycleToMonths = (c: string) => ({ weekly: 0.25, monthly: 1, quarterly: 3, half_yearly: 6, yearly: 12 } as any)[c] ?? 1;
+
 export default function Subscriptions() {
   const [tab, setTab] = useState('subs');
   const [planOpen, setPlanOpen] = useState(false);
   const [subOpen, setSubOpen] = useState(false);
   const [editPlan, setEditPlan] = useState<any>(null);
   const [editSub, setEditSub] = useState<any>(null);
+  const [chip, setChip] = useState('all');
   const { toast } = useToast();
   const [running, setRunning] = useState(false);
 
-  const { data: plans = [] } = useSubscriptionPlans();
-  const { data: subs = [] } = useSubscriptions();
+  const { data: plans = [], isLoading: pLoading } = useSubscriptionPlans();
+  const { data: subs = [], isLoading: sLoading } = useSubscriptions();
   const delPlan = useDeleteSubscriptionPlan();
   const delSub = useDeleteSubscription();
+
+  const stats = useMemo(() => {
+    const active = subs.filter((s: any) => s.status === 'active');
+    const mrr = active.reduce((sum: number, s: any) => {
+      const months = cycleToMonths(s.billing_cycle);
+      return sum + (Number(s.unit_price) * Number(s.quantity)) / months;
+    }, 0);
+    const arr = mrr * 12;
+    const churned = subs.filter((s: any) => s.status === 'cancelled').length;
+    const churnRate = subs.length ? (churned / subs.length) * 100 : 0;
+    return { mrr, arr, active: active.length, churnRate };
+  }, [subs]);
+
+  const counts = useMemo(() => ({
+    all: subs.length,
+    active: subs.filter((s: any) => s.status === 'active').length,
+    trial: subs.filter((s: any) => s.status === 'trial').length,
+    paused: subs.filter((s: any) => s.status === 'paused').length,
+    cancelled: subs.filter((s: any) => s.status === 'cancelled').length,
+  }), [subs]);
+
+  const filteredSubs = chip === 'all' ? subs : subs.filter((s: any) => s.status === chip);
 
   const runNow = async () => {
     setRunning(true);
@@ -145,83 +154,112 @@ export default function Subscriptions() {
     } finally { setRunning(false); }
   };
 
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Subscription Billing</h2>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={runNow} disabled={running}>
-            {running ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-1" />}
-            Run Billing Now
-          </Button>
-        </div>
+  const subColumns: SmartColumn<any>[] = [
+    { key: 'num', header: 'Subscription', cell: r => (
+      <div>
+        <div className="font-mono text-[13px] font-semibold">{r.subscription_number}</div>
+        <div className="text-[11px] text-muted-foreground">{plans.find((p: any) => p.id === r.plan_id)?.name || '—'}</div>
       </div>
+    )},
+    { key: 'customer', header: 'Customer', cell: r => (
+      <div>
+        <div className="font-medium">{r.customer_name}</div>
+        {r.customer_email && <div className="text-xs text-muted-foreground">{r.customer_email}</div>}
+      </div>
+    )},
+    { key: 'cycle', header: 'Cycle', cell: r => <span className="capitalize text-sm">{r.billing_cycle?.replace('_', ' ')}</span> },
+    { key: 'amount', header: 'Amount', align: 'right', cell: r => <span className="font-semibold tabular-nums">{r.currency} {(Number(r.quantity) * Number(r.unit_price)).toFixed(2)}</span> },
+    { key: 'next', header: 'Next Billing', cell: r => <span className="text-muted-foreground">{r.next_billing_date ? format(new Date(r.next_billing_date), 'dd MMM yyyy') : '—'}</span> },
+    { key: 'status', header: 'Status', cell: r => <StatusChip status={r.status} /> },
+    { key: 'act', header: '', align: 'right', cell: r => (
+      <div className="flex justify-end gap-1" onClick={e => e.stopPropagation()}>
+        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditSub(r); setSubOpen(true); }}><Pencil className="h-4 w-4" /></Button>
+        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => confirm('Delete?') && delSub.mutate(r.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+      </div>
+    )},
+  ];
+
+  const planColumns: SmartColumn<any>[] = [
+    { key: 'name', header: 'Plan', cell: r => <span className="font-semibold">{r.name}</span> },
+    { key: 'cycle', header: 'Cycle', cell: r => <span className="capitalize text-sm">{r.billing_cycle?.replace('_', ' ')}</span> },
+    { key: 'price', header: 'Price', align: 'right', cell: r => <span className="font-semibold tabular-nums">{r.currency} {Number(r.price).toFixed(2)}</span> },
+    { key: 'trial', header: 'Trial', cell: r => <span className="text-muted-foreground">{r.trial_days}d</span> },
+    { key: 'tax', header: 'Tax', cell: r => <span className="text-muted-foreground">{r.tax_rate}%</span> },
+    { key: 'active', header: 'Status', cell: r => <StatusChip status={r.is_active ? 'active' : 'paused'} /> },
+    { key: 'act', header: '', align: 'right', cell: r => (
+      <div className="flex justify-end gap-1" onClick={e => e.stopPropagation()}>
+        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditPlan(r); setPlanOpen(true); }}><Pencil className="h-4 w-4" /></Button>
+        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => confirm('Delete?') && delPlan.mutate(r.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+      </div>
+    )},
+  ];
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Subscriptions"
+        subtitle="Recurring revenue with MRR, ARR and churn metrics."
+        actions={
+          <>
+            <Button variant="outline" className="h-9" onClick={runNow} disabled={running}>
+              {running ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-1.5" />}
+              Run Billing
+            </Button>
+            <Button className="h-9" onClick={() => { setEditSub(null); setSubOpen(true); }}>
+              <Plus className="h-4 w-4 mr-1.5" /> New Subscription
+            </Button>
+          </>
+        }
+        kpis={
+          <>
+            <KPIWidget label="MRR" value={stats.mrr} format={v => fmtINR(v, { compact: true })} icon={Repeat} accent="revenue" />
+            <KPIWidget label="ARR" value={stats.arr} format={v => fmtINR(v, { compact: true })} icon={TrendingUp} accent="collected" />
+            <KPIWidget label="Active" value={stats.active} format={v => v.toString()} icon={Users} accent="ai" />
+            <KPIWidget label="Churn Rate" value={stats.churnRate} format={v => `${v.toFixed(1)}%`} icon={Calendar} accent="overdue" />
+          </>
+        }
+      />
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="subs">Subscriptions ({subs.length})</TabsTrigger>
           <TabsTrigger value="plans">Plans ({plans.length})</TabsTrigger>
         </TabsList>
-        <TabsContent value="subs">
-          <Card>
-            <CardHeader className="flex-row items-center justify-between">
-              <CardTitle>Active Subscriptions</CardTitle>
-              <Button onClick={() => { setEditSub(null); setSubOpen(true); }}><Plus className="h-4 w-4 mr-1" />New Subscription</Button>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader><TableRow><TableHead>#</TableHead><TableHead>Customer</TableHead><TableHead>Plan</TableHead><TableHead>Cycle</TableHead><TableHead>Amount</TableHead><TableHead>Next Billing</TableHead><TableHead>Status</TableHead><TableHead></TableHead></TableRow></TableHeader>
-                <TableBody>
-                  {subs.map(s => (
-                    <TableRow key={s.id}>
-                      <TableCell className="font-mono text-xs">{s.subscription_number}</TableCell>
-                      <TableCell>{s.customer_name}</TableCell>
-                      <TableCell>{plans.find(p => p.id === s.plan_id)?.name || '—'}</TableCell>
-                      <TableCell>{s.billing_cycle}</TableCell>
-                      <TableCell>{s.currency} {(s.quantity * s.unit_price).toFixed(2)}</TableCell>
-                      <TableCell>{s.next_billing_date}</TableCell>
-                      <TableCell><Badge className={STATUS_COLORS[s.status]}>{s.status}</Badge></TableCell>
-                      <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" onClick={() => { setEditSub(s); setSubOpen(true); }}><Pencil className="h-4 w-4" /></Button>
-                        <Button variant="ghost" size="icon" onClick={() => confirm('Delete?') && delSub.mutate(s.id)}><Trash2 className="h-4 w-4" /></Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                  {subs.length === 0 && <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-8">No subscriptions yet</TableCell></TableRow>}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+        <TabsContent value="subs" className="mt-4">
+          <SmartTable
+            rows={filteredSubs}
+            loading={sLoading}
+            rowKey={(r: any) => r.id}
+            columns={subColumns}
+            searchKeys={['subscription_number', 'customer_name', 'customer_email'] as any}
+            emptyTitle="No subscriptions yet"
+            emptyHint="Create your first subscription to start recurring billing."
+            activeChip={chip}
+            onChipChange={setChip}
+            filterChips={[
+              { label: 'All', value: 'all', count: counts.all },
+              { label: 'Active', value: 'active', count: counts.active },
+              { label: 'Trial', value: 'trial', count: counts.trial },
+              { label: 'Paused', value: 'paused', count: counts.paused },
+              { label: 'Cancelled', value: 'cancelled', count: counts.cancelled },
+            ]}
+          />
         </TabsContent>
-        <TabsContent value="plans">
-          <Card>
-            <CardHeader className="flex-row items-center justify-between">
-              <CardTitle>Subscription Plans</CardTitle>
-              <Button onClick={() => { setEditPlan(null); setPlanOpen(true); }}><Plus className="h-4 w-4 mr-1" />New Plan</Button>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Cycle</TableHead><TableHead>Price</TableHead><TableHead>Trial</TableHead><TableHead>Tax %</TableHead><TableHead>Active</TableHead><TableHead></TableHead></TableRow></TableHeader>
-                <TableBody>
-                  {plans.map(p => (
-                    <TableRow key={p.id}>
-                      <TableCell className="font-medium">{p.name}</TableCell>
-                      <TableCell>{p.billing_cycle}</TableCell>
-                      <TableCell>{p.currency} {Number(p.price).toFixed(2)}</TableCell>
-                      <TableCell>{p.trial_days}d</TableCell>
-                      <TableCell>{p.tax_rate}%</TableCell>
-                      <TableCell>{p.is_active ? 'Yes' : 'No'}</TableCell>
-                      <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" onClick={() => { setEditPlan(p); setPlanOpen(true); }}><Pencil className="h-4 w-4" /></Button>
-                        <Button variant="ghost" size="icon" onClick={() => confirm('Delete?') && delPlan.mutate(p.id)}><Trash2 className="h-4 w-4" /></Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                  {plans.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No plans yet</TableCell></TableRow>}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+        <TabsContent value="plans" className="mt-4">
+          <SmartTable
+            rows={plans}
+            loading={pLoading}
+            rowKey={(r: any) => r.id}
+            columns={planColumns}
+            searchKeys={['name'] as any}
+            emptyTitle="No plans yet"
+            emptyHint="Define a subscription plan to assign to customers."
+            toolbarRight={
+              <Button size="sm" className="h-9" onClick={() => { setEditPlan(null); setPlanOpen(true); }}>
+                <Plus className="h-4 w-4 mr-1.5" /> New Plan
+              </Button>
+            }
+          />
         </TabsContent>
       </Tabs>
 

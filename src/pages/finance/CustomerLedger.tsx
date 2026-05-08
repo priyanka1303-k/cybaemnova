@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { Download, Printer } from 'lucide-react';
+import { Download, Printer, BookOpen, ArrowUpRight, ArrowDownRight, Scale } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { format, parseISO, subMonths, startOfMonth, endOfMonth } from 'date-fns';
+import SmartTable, { SmartColumn } from '@/components/finance/ui/SmartTable';
+import KPIWidget from '@/components/finance/ui/KPIWidget';
+import PageHeader from '@/components/finance/ui/PageHeader';
+import FinanceCard from '@/components/finance/ui/FinanceCard';
+import { fmtINR } from '@/lib/finance/format';
+import { Badge } from '@/components/ui/badge';
 
-const inr = (n: number) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
-
-type Row = { date: string; type: 'invoice' | 'payment'; ref: string; description: string; debit: number; credit: number; balance: number };
+type Row = { id: string; date: string; type: 'invoice' | 'payment'; ref: string; description: string; debit: number; credit: number; balance: number };
 
 export default function CustomerLedger() {
   const [customers, setCustomers] = useState<{ name: string; invoiceCount: number; outstanding: number }[]>([]);
@@ -22,7 +23,6 @@ export default function CustomerLedger() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // Load customer list (distinct from invoices)
   useEffect(() => {
     (async () => {
       const { data } = await (supabase as any).from('gst_invoices').select('business_name, amount_due').limit(2000);
@@ -44,7 +44,6 @@ export default function CustomerLedger() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Load ledger rows
   useEffect(() => {
     if (!selected) return;
     (async () => {
@@ -65,16 +64,16 @@ export default function CustomerLedger() {
 
       const events: Row[] = [];
       (invs || []).forEach((i: any) => events.push({
-        date: i.invoice_date, type: 'invoice', ref: i.invoice_number,
+        id: `inv-${i.id}`, date: i.invoice_date, type: 'invoice', ref: i.invoice_number,
         description: `Invoice ${i.invoice_number}`,
         debit: Number(i.total_amount || 0), credit: 0, balance: 0,
       }));
       (pays || []).forEach((p: any) => {
         const inv = (invs || []).find((i: any) => i.id === p.invoice_id);
         events.push({
-          date: p.payment_date, type: 'payment',
+          id: `pay-${p.id}`, date: p.payment_date, type: 'payment',
           ref: p.reference_number || p.id.slice(0, 8),
-          description: `Payment received via ${p.method?.replace('_', ' ')} • Inv ${inv?.invoice_number || ''}`,
+          description: `Payment via ${p.method?.replace('_', ' ')} · Inv ${inv?.invoice_number || ''}`,
           debit: 0, credit: Number(p.amount || 0), balance: 0,
         });
       });
@@ -102,21 +101,36 @@ export default function CustomerLedger() {
     URL.revokeObjectURL(url);
   };
 
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold">Customer Ledger</h2>
-          <p className="text-sm text-muted-foreground">Statement of account · debits, credits, running balance</p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => window.print()}><Printer className="h-4 w-4 mr-1" /> Print</Button>
-          <Button variant="outline" size="sm" onClick={exportCsv}><Download className="h-4 w-4 mr-1" /> Export</Button>
-        </div>
-      </div>
+  const columns: SmartColumn<Row>[] = [
+    { key: 'date', header: 'Date', cell: r => <span className="whitespace-nowrap font-medium">{format(parseISO(r.date), 'dd MMM yyyy')}</span> },
+    { key: 'type', header: 'Type', cell: r => (
+      <Badge variant="outline" className={`text-[11px] capitalize ${r.type === 'invoice' ? 'bg-primary/10 text-primary border-primary/20' : 'bg-success/10 text-success border-success/20'}`}>
+        {r.type === 'invoice' ? <ArrowUpRight className="h-3 w-3 mr-0.5" /> : <ArrowDownRight className="h-3 w-3 mr-0.5" />}
+        {r.type}
+      </Badge>
+    )},
+    { key: 'ref', header: 'Reference', cell: r => <span className="font-mono text-xs">{r.ref}</span> },
+    { key: 'desc', header: 'Description', cell: r => <span className="text-sm text-muted-foreground">{r.description}</span> },
+    { key: 'debit', header: 'Debit', align: 'right', cell: r => r.debit ? <span className="tabular-nums">{fmtINR(r.debit)}</span> : <span className="text-muted-foreground/40">—</span> },
+    { key: 'credit', header: 'Credit', align: 'right', cell: r => r.credit ? <span className="tabular-nums text-[hsl(var(--finance-collected))]">{fmtINR(r.credit)}</span> : <span className="text-muted-foreground/40">—</span> },
+    { key: 'bal', header: 'Balance', align: 'right', cell: r => <span className={`font-semibold tabular-nums ${r.balance > 0 ? 'text-[hsl(var(--finance-overdue))]' : 'text-foreground'}`}>{fmtINR(r.balance)}</span> },
+  ];
 
-      <Card>
-        <CardContent className="pt-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Customer Ledger"
+        subtitle="Statement of account · debits, credits and running balance"
+        actions={
+          <>
+            <Button variant="outline" size="sm" className="h-9" onClick={() => window.print()}><Printer className="h-4 w-4 mr-1.5" /> Print</Button>
+            <Button variant="outline" size="sm" className="h-9" onClick={exportCsv}><Download className="h-4 w-4 mr-1.5" /> Export CSV</Button>
+          </>
+        }
+      />
+
+      <FinanceCard className="p-5">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div className="md:col-span-2">
             <Label>Customer</Label>
             <Select value={selected} onValueChange={setSelected}>
@@ -124,7 +138,7 @@ export default function CustomerLedger() {
               <SelectContent>
                 {customers.map(c => (
                   <SelectItem key={c.name} value={c.name}>
-                    {c.name} {c.outstanding > 0 ? `· ${inr(c.outstanding)} due` : ''}
+                    {c.name} {c.outstanding > 0 ? `· ${fmtINR(c.outstanding)} due` : ''}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -132,50 +146,24 @@ export default function CustomerLedger() {
           </div>
           <div><Label>From</Label><Input type="date" value={from} onChange={e => setFrom(e.target.value)} /></div>
           <div><Label>To</Label><Input type="date" value={to} onChange={e => setTo(e.target.value)} /></div>
-        </CardContent>
-      </Card>
+        </div>
+      </FinanceCard>
 
-      <div className="grid grid-cols-3 gap-3">
-        <Card><CardContent className="pt-4"><p className="text-xs text-muted-foreground">Total Invoiced</p><p className="text-xl font-bold">{inr(totals.debit)}</p></CardContent></Card>
-        <Card><CardContent className="pt-4"><p className="text-xs text-muted-foreground">Total Paid</p><p className="text-xl font-bold text-emerald-700">{inr(totals.credit)}</p></CardContent></Card>
-        <Card><CardContent className="pt-4"><p className="text-xs text-muted-foreground">Closing Balance</p><p className={`text-xl font-bold ${totals.balance > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>{inr(totals.balance)}</p></CardContent></Card>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <KPIWidget label="Total Invoiced" value={totals.debit} format={v => fmtINR(v, { compact: true })} icon={ArrowUpRight} accent="revenue" />
+        <KPIWidget label="Total Paid" value={totals.credit} format={v => fmtINR(v, { compact: true })} icon={ArrowDownRight} accent="collected" />
+        <KPIWidget label="Closing Balance" value={Math.abs(totals.balance)} format={v => fmtINR(v, { compact: true })} subtitle={totals.balance > 0 ? 'Customer owes' : totals.balance < 0 ? 'Credit balance' : 'Settled'} icon={Scale} accent={totals.balance > 0 ? 'overdue' : 'collected'} />
       </div>
 
-      <Card>
-        <CardHeader><CardTitle>Statement of Account</CardTitle></CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Reference</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead className="text-right">Debit</TableHead>
-                <TableHead className="text-right">Credit</TableHead>
-                <TableHead className="text-right">Balance</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading && <TableRow><TableCell colSpan={7} className="text-center py-6 text-muted-foreground">Loading...</TableCell></TableRow>}
-              {!loading && !rows.length && <TableRow><TableCell colSpan={7} className="text-center py-6 text-muted-foreground">No transactions in range</TableCell></TableRow>}
-              {rows.map((r, idx) => (
-                <TableRow key={idx}>
-                  <TableCell className="whitespace-nowrap">{format(parseISO(r.date), 'dd MMM yyyy')}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className={r.type === 'invoice' ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800'}>{r.type}</Badge>
-                  </TableCell>
-                  <TableCell className="font-mono text-xs">{r.ref}</TableCell>
-                  <TableCell className="text-sm">{r.description}</TableCell>
-                  <TableCell className="text-right">{r.debit ? inr(r.debit) : '-'}</TableCell>
-                  <TableCell className="text-right text-emerald-700">{r.credit ? inr(r.credit) : '-'}</TableCell>
-                  <TableCell className={`text-right font-semibold ${r.balance > 0 ? 'text-amber-700' : ''}`}>{inr(r.balance)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      <SmartTable
+        rows={rows}
+        loading={loading}
+        rowKey={r => r.id}
+        columns={columns}
+        searchKeys={['ref', 'description'] as any}
+        emptyTitle="No transactions in this range"
+        emptyHint="Adjust the date filters or pick another customer."
+      />
     </div>
   );
 }
