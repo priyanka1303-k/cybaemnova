@@ -59,7 +59,7 @@ const navGroups: NavGroup[] = [
     icon: PhoneCall,
     section: 'sales',
     items: [
-      { path: '/calling', '/calls', label: 'Calls', icon: PhoneCall, moduleKey: 'calling_tracker' },
+      { path: '/calling', label: 'Calls', icon: PhoneCall, moduleKey: 'calling_tracker' },
       { path: '/calls', label: 'Cloud Telephony', icon: PhoneCall, moduleKey: 'calling_tracker' },
       { path: '/meetings', label: 'Meetings', icon: CalendarIcon, moduleKey: 'leads' },
       { path: '/sales/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'leads' },
