@@ -44,6 +44,13 @@ export default function InvoiceEditor() {
   const save = useSaveGstInvoice();
   const recordPay = useRecordPayment();
   const [payOpen, setPayOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const printRef = useRef<HTMLDivElement>(null);
+  const { data: brands = [] } = useBrands();
+  const { tenantId } = useTenantFilter();
+  const softDelete = useSoftDelete('gst_invoices');
+  const restore = useRestoreDocuments('gst_invoices');
   const [payment, setPayment] = useState({ amount: 0, payment_date: format(new Date(), 'yyyy-MM-dd'), method: 'bank_transfer', reference_number: '', bank_name: '', notes: '' });
 
   const [header, setHeader] = useState({
