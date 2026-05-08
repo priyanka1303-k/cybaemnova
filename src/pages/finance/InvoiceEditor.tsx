@@ -535,6 +535,35 @@ export default function InvoiceEditor() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <PrintPreviewModal
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+        title={`Preview · ${printDocNumber}`}
+        busy={busy}
+        onPrint={handlePrint}
+        onDownloadPdf={handleDownloadPdf}
+        onEmail={handleEmail}
+        onWhatsApp={handleWhatsApp}
+      >
+        <InvoicePrintFrame
+          innerRef={printRef}
+          data={{ ...header, invoice_number: data?.invoice.invoice_number, is_inter_state: isInterState, amount_paid: data?.invoice.amount_paid, amount_due: data?.invoice.amount_due }}
+          items={items.map(it => ({ ...it, ...calcLine(it, isInterState) }))}
+          totals={totals}
+          brand={brandData}
+        />
+      </PrintPreviewModal>
+
+      {/* Hidden print frame ensures @media print and PDF capture work without opening modal */}
+      <div className="hidden print:block" aria-hidden>
+        <InvoicePrintFrame
+          data={{ ...header, invoice_number: data?.invoice.invoice_number, is_inter_state: isInterState, amount_paid: data?.invoice.amount_paid, amount_due: data?.invoice.amount_due }}
+          items={items.map(it => ({ ...it, ...calcLine(it, isInterState) }))}
+          totals={totals}
+          brand={brandData}
+        />
+      </div>
     </div>
   );
 }
