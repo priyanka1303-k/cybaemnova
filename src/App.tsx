@@ -313,6 +313,9 @@ const App = () => (
                       <Route path="expenses" element={<FinanceExpenses />} />
                       <Route path="tax" element={<FinanceTax />} />
                       <Route path="portal" element={<FinancePortalAdmin />} />
+                      <Route path="templates" element={<FinanceTemplates />} />
+                      <Route path="templates/:docType/:id" element={<FinanceTemplateBuilder />} />
+                      <Route path="brands" element={<FinanceBrands />} />
                     </Route>
                     <Route path="/portal/:token" element={<PublicCustomerPortal />} />
                     <Route path="/settings/telephony" element={<ProtectedRoute path="/settings/telephony"><TelephonySettings /></ProtectedRoute>} />
