@@ -186,161 +186,213 @@ export default function InvoiceEditor() {
   const locked = isPaid || isCancelled;
 
   return (
-    <div className="space-y-4 max-w-6xl mx-auto">
-      <div className="flex justify-between items-center">
+    <div className="space-y-4 max-w-[1400px] mx-auto pb-24">
+      {/* Top bar */}
+      <div className="flex flex-wrap justify-between items-center gap-3">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" onClick={() => navigate('/finance/invoices')}>
-            <ArrowLeft className="h-4 w-4 mr-2" /> Back
+          <Button variant="ghost" size="sm" onClick={() => navigate('/finance/invoices')}>
+            <ArrowLeft className="h-4 w-4 mr-1.5" /> Invoices
           </Button>
-          {data?.invoice && (
-            <Badge variant="secondary" className="capitalize">{data.invoice.status}</Badge>
-          )}
+          <div>
+            <h1 className="text-lg font-semibold tracking-tight">
+              {isNew ? 'New Invoice' : data?.invoice.invoice_number || 'Invoice'}
+            </h1>
+            {data?.invoice && (
+              <div className="flex items-center gap-2 mt-0.5">
+                <StatusChip status={data.invoice.status} />
+                <span className="text-xs text-muted-foreground">
+                  Created {format(new Date(data.invoice.invoice_date), 'dd MMM yyyy')}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
         <div className="flex gap-2">
           {!isNew && (
-            <Button variant="outline" onClick={() => window.print()}>
-              <Printer className="h-4 w-4 mr-2" /> Print
+            <Button variant="outline" size="sm" onClick={() => window.print()}>
+              <Printer className="h-4 w-4 mr-1.5" /> Print
             </Button>
           )}
-          {!isNew && !isPaid && !isCancelled && (
-            <Button variant="outline" onClick={() => { setPayment(p => ({ ...p, amount: data?.invoice.amount_due || 0 })); setPayOpen(true); }}>
-              <Wallet className="h-4 w-4 mr-2" /> Record Payment
-            </Button>
-          )}
-          {!locked && <Button variant="outline" onClick={() => handleSave('draft')} disabled={save.isPending}>{isNew ? 'Save Draft' : 'Update'}</Button>}
-          {!locked && <Button onClick={() => handleSave(isNew ? 'sent' : (data?.invoice.status || 'sent'))} disabled={save.isPending}>{isNew ? 'Save & Send' : 'Update & Save'}</Button>}
         </div>
       </div>
 
-      <Card>
-        <CardHeader><CardTitle>Invoice Details</CardTitle></CardHeader>
-        <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div><Label>Invoice Type</Label>
-            <Select value={header.invoice_type} onValueChange={v => setHeader({ ...header, invoice_type: v })}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="tax_invoice">Tax Invoice</SelectItem>
-                <SelectItem value="proforma">Proforma Invoice</SelectItem>
-                <SelectItem value="credit_note">Credit Note</SelectItem>
-                <SelectItem value="export">Export Invoice</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div><Label>Invoice Date</Label><Input type="date" value={header.invoice_date} onChange={e => setHeader({ ...header, invoice_date: e.target.value })} /></div>
-          <div><Label>Due Date</Label><Input type="date" value={header.due_date} onChange={e => setHeader({ ...header, due_date: e.target.value })} /></div>
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5">
+        {/* Left: Form */}
+        <div className="space-y-4 min-w-0">
+          <FinanceCard className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Invoice Details</h3>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div><Label>Invoice Type</Label>
+                <Select value={header.invoice_type} onValueChange={v => setHeader({ ...header, invoice_type: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="tax_invoice">Tax Invoice</SelectItem>
+                    <SelectItem value="proforma">Proforma Invoice</SelectItem>
+                    <SelectItem value="credit_note">Credit Note</SelectItem>
+                    <SelectItem value="export">Export Invoice</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div><Label>Invoice Date</Label><Input type="date" value={header.invoice_date} onChange={e => setHeader({ ...header, invoice_date: e.target.value })} /></div>
+              <div><Label>Due Date</Label><Input type="date" value={header.due_date} onChange={e => setHeader({ ...header, due_date: e.target.value })} /></div>
+            </div>
+          </FinanceCard>
 
-      <Card>
-        <CardHeader><CardTitle>Bill To</CardTitle></CardHeader>
-        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div><Label>Business Name *</Label><Input value={header.business_name} onChange={e => setHeader({ ...header, business_name: e.target.value })} /></div>
-          <div><Label>Contact Person</Label><Input value={header.contact_person} onChange={e => setHeader({ ...header, contact_person: e.target.value })} /></div>
-          <div><Label>Email</Label><Input type="email" value={header.contact_email} onChange={e => setHeader({ ...header, contact_email: e.target.value })} /></div>
-          <div><Label>Client GSTIN</Label><Input value={header.client_gstin} onChange={e => setHeader({ ...header, client_gstin: e.target.value.toUpperCase() })} /></div>
-          <div><Label>Client State</Label><Input value={header.client_state} onChange={e => setHeader({ ...header, client_state: e.target.value })} /></div>
-          <div><Label>Place of Supply</Label><Input value={header.place_of_supply} onChange={e => setHeader({ ...header, place_of_supply: e.target.value })} /></div>
-          <div className="md:col-span-2"><Label>Billing Address</Label><Textarea rows={2} value={header.billing_address} onChange={e => setHeader({ ...header, billing_address: e.target.value })} /></div>
-          <div className="flex items-center gap-3 md:col-span-2">
-            <Switch checked={isInterState} onCheckedChange={setIsInterState} id="igst" />
-            <Label htmlFor="igst">Inter-state supply (IGST)</Label>
-          </div>
-        </CardContent>
-      </Card>
+          <FinanceCard className="p-5">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">Bill To</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><Label>Business Name *</Label><Input value={header.business_name} onChange={e => setHeader({ ...header, business_name: e.target.value })} /></div>
+              <div><Label>Contact Person</Label><Input value={header.contact_person} onChange={e => setHeader({ ...header, contact_person: e.target.value })} /></div>
+              <div><Label>Email</Label><Input type="email" value={header.contact_email} onChange={e => setHeader({ ...header, contact_email: e.target.value })} /></div>
+              <div><Label>Client GSTIN</Label><Input value={header.client_gstin} onChange={e => setHeader({ ...header, client_gstin: e.target.value.toUpperCase() })} /></div>
+              <div><Label>Client State</Label><Input value={header.client_state} onChange={e => setHeader({ ...header, client_state: e.target.value })} /></div>
+              <div><Label>Place of Supply</Label><Input value={header.place_of_supply} onChange={e => setHeader({ ...header, place_of_supply: e.target.value })} /></div>
+              <div className="md:col-span-2"><Label>Billing Address</Label><Textarea rows={2} value={header.billing_address} onChange={e => setHeader({ ...header, billing_address: e.target.value })} /></div>
+              <div className="flex items-center gap-3 md:col-span-2 p-3 rounded-lg bg-muted/40">
+                <Switch checked={isInterState} onCheckedChange={setIsInterState} id="igst" />
+                <Label htmlFor="igst" className="cursor-pointer">Inter-state supply (apply IGST instead of CGST/SGST)</Label>
+              </div>
+            </div>
+          </FinanceCard>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Line Items</CardTitle>
-          {!locked && <Button size="sm" variant="outline" onClick={() => setItems([...items, blankItem(items.length + 1)])}>
-            <Plus className="h-4 w-4 mr-1" /> Add Item
-          </Button>}
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="min-w-[200px]">Item</TableHead>
-                <TableHead>HSN/SAC</TableHead>
-                <TableHead>Qty</TableHead>
-                <TableHead>Rate</TableHead>
-                <TableHead>Disc %</TableHead>
-                <TableHead>GST %</TableHead>
-                <TableHead className="text-right">Total</TableHead>
-                {!locked && <TableHead></TableHead>}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((it, idx) => {
-                const c = calcLine(it, isInterState);
-                return (
-                  <TableRow key={idx}>
-                    <TableCell><Input disabled={locked} value={it.item_name} onChange={e => updateItem(idx, { item_name: e.target.value })} /></TableCell>
-                    <TableCell><Input disabled={locked} className="w-24" value={it.hsn_sac_code || ''} onChange={e => updateItem(idx, { hsn_sac_code: e.target.value })} /></TableCell>
-                    <TableCell><Input disabled={locked} className="w-20" type="number" value={it.quantity} onChange={e => updateItem(idx, { quantity: Number(e.target.value) })} /></TableCell>
-                    <TableCell><Input disabled={locked} className="w-28" type="number" value={it.rate} onChange={e => updateItem(idx, { rate: Number(e.target.value) })} /></TableCell>
-                    <TableCell><Input disabled={locked} className="w-20" type="number" value={it.discount_percent} onChange={e => updateItem(idx, { discount_percent: Number(e.target.value) })} /></TableCell>
-                    <TableCell>
-                      <Select disabled={locked} value={String(it.tax_rate)} onValueChange={v => updateItem(idx, { tax_rate: Number(v) })}>
-                        <SelectTrigger className="w-20"><SelectValue /></SelectTrigger>
-                        <SelectContent>{GST_RATES.map(r => <SelectItem key={r} value={String(r)}>{r}%</SelectItem>)}</SelectContent>
-                      </Select>
-                    </TableCell>
-                    <TableCell className="text-right font-medium">₹{c.total.toLocaleString('en-IN')}</TableCell>
-                    {!locked && <TableCell>
-                      <Button size="icon" variant="ghost" onClick={() => setItems(items.filter((_, i) => i !== idx))}>
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button>
-                    </TableCell>}
+          <FinanceCard className="p-5">
+            <div className="flex flex-row items-center justify-between mb-4">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Line Items</h3>
+              {!locked && <Button size="sm" variant="outline" onClick={() => setItems([...items, blankItem(items.length + 1)])}>
+                <Plus className="h-4 w-4 mr-1" /> Add Item
+              </Button>}
+            </div>
+            <div className="overflow-x-auto -mx-2">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent border-b border-border/60">
+                    <TableHead className="min-w-[200px] text-[11px] uppercase tracking-wider">Item</TableHead>
+                    <TableHead className="text-[11px] uppercase tracking-wider">HSN/SAC</TableHead>
+                    <TableHead className="text-[11px] uppercase tracking-wider">Qty</TableHead>
+                    <TableHead className="text-[11px] uppercase tracking-wider">Rate</TableHead>
+                    <TableHead className="text-[11px] uppercase tracking-wider">Disc %</TableHead>
+                    <TableHead className="text-[11px] uppercase tracking-wider">GST %</TableHead>
+                    <TableHead className="text-right text-[11px] uppercase tracking-wider">Total</TableHead>
+                    {!locked && <TableHead></TableHead>}
                   </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+                </TableHeader>
+                <TableBody>
+                  {items.map((it, idx) => {
+                    const c = calcLine(it, isInterState);
+                    return (
+                      <TableRow key={idx} className="border-b border-border/30">
+                        <TableCell><Input disabled={locked} value={it.item_name} onChange={e => updateItem(idx, { item_name: e.target.value })} /></TableCell>
+                        <TableCell><Input disabled={locked} className="w-24" value={it.hsn_sac_code || ''} onChange={e => updateItem(idx, { hsn_sac_code: e.target.value })} /></TableCell>
+                        <TableCell><Input disabled={locked} className="w-20" type="number" value={it.quantity} onChange={e => updateItem(idx, { quantity: Number(e.target.value) })} /></TableCell>
+                        <TableCell><Input disabled={locked} className="w-28" type="number" value={it.rate} onChange={e => updateItem(idx, { rate: Number(e.target.value) })} /></TableCell>
+                        <TableCell><Input disabled={locked} className="w-20" type="number" value={it.discount_percent} onChange={e => updateItem(idx, { discount_percent: Number(e.target.value) })} /></TableCell>
+                        <TableCell>
+                          <Select disabled={locked} value={String(it.tax_rate)} onValueChange={v => updateItem(idx, { tax_rate: Number(v) })}>
+                            <SelectTrigger className="w-20"><SelectValue /></SelectTrigger>
+                            <SelectContent>{GST_RATES.map(r => <SelectItem key={r} value={String(r)}>{r}%</SelectItem>)}</SelectContent>
+                          </Select>
+                        </TableCell>
+                        <TableCell className="text-right font-semibold tabular-nums">{fmtINR(c.total)}</TableCell>
+                        {!locked && <TableCell>
+                          <Button size="icon" variant="ghost" onClick={() => setItems(items.filter((_, i) => i !== idx))}>
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </TableCell>}
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </FinanceCard>
 
-          <div className="mt-4 flex justify-end">
-            <div className="w-full md:w-80 space-y-1 text-sm">
-              <div className="flex justify-between"><span>Subtotal</span><span>₹{totals.subtotal.toLocaleString('en-IN')}</span></div>
-              <div className="flex justify-between text-muted-foreground"><span>Discount</span><span>-₹{totals.discount_amount.toLocaleString('en-IN')}</span></div>
-              <div className="flex justify-between"><span>Taxable</span><span>₹{totals.taxable_amount.toLocaleString('en-IN')}</span></div>
+          {data?.payments && data.payments.length > 0 && (
+            <FinanceCard className="p-5">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">Payment History</h3>
+              <Table>
+                <TableHeader><TableRow className="border-b border-border/60"><TableHead className="text-[11px] uppercase tracking-wider">Date</TableHead><TableHead className="text-[11px] uppercase tracking-wider">Method</TableHead><TableHead className="text-[11px] uppercase tracking-wider">Reference</TableHead><TableHead className="text-right text-[11px] uppercase tracking-wider">Amount</TableHead></TableRow></TableHeader>
+                <TableBody>
+                  {data.payments.map((p: any) => (
+                    <TableRow key={p.id} className="border-b border-border/30">
+                      <TableCell>{format(new Date(p.payment_date), 'dd MMM yyyy')}</TableCell>
+                      <TableCell className="capitalize">{p.method.replace('_', ' ')}</TableCell>
+                      <TableCell>{p.reference_number || '-'}</TableCell>
+                      <TableCell className="text-right font-semibold tabular-nums text-[hsl(var(--finance-collected))]">{fmtINR(p.amount)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </FinanceCard>
+          )}
+        </div>
+
+        {/* Right: Sticky summary */}
+        <div className="lg:sticky lg:top-4 self-start space-y-4">
+          <FinanceCard variant="glass" className="p-5">
+            <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Grand Total</div>
+            <div className="text-3xl font-bold tracking-tight mt-1 tabular-nums">{fmtINR(totals.total_amount)}</div>
+            {data?.invoice && Number(data.invoice.amount_due) > 0 && (
+              <div className="text-xs text-[hsl(var(--finance-overdue))] mt-1 font-medium">
+                {fmtINR(data.invoice.amount_due)} outstanding
+              </div>
+            )}
+            <div className="h-px bg-border/60 my-4" />
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between text-muted-foreground"><span>Subtotal</span><span className="tabular-nums">{fmtINR(totals.subtotal)}</span></div>
+              <div className="flex justify-between text-muted-foreground"><span>Discount</span><span className="tabular-nums">−{fmtINR(totals.discount_amount)}</span></div>
+              <div className="flex justify-between"><span>Taxable</span><span className="tabular-nums font-medium">{fmtINR(totals.taxable_amount)}</span></div>
               {isInterState ? (
-                <div className="flex justify-between"><span>IGST</span><span>₹{totals.igst_amount.toLocaleString('en-IN')}</span></div>
+                <div className="flex justify-between text-muted-foreground"><span>IGST</span><span className="tabular-nums">{fmtINR(totals.igst_amount)}</span></div>
               ) : (
                 <>
-                  <div className="flex justify-between"><span>CGST</span><span>₹{totals.cgst_amount.toLocaleString('en-IN')}</span></div>
-                  <div className="flex justify-between"><span>SGST</span><span>₹{totals.sgst_amount.toLocaleString('en-IN')}</span></div>
+                  <div className="flex justify-between text-muted-foreground"><span>CGST</span><span className="tabular-nums">{fmtINR(totals.cgst_amount)}</span></div>
+                  <div className="flex justify-between text-muted-foreground"><span>SGST</span><span className="tabular-nums">{fmtINR(totals.sgst_amount)}</span></div>
                 </>
               )}
-              <div className="flex justify-between font-bold text-base pt-2 border-t"><span>Total</span><span>₹{totals.total_amount.toLocaleString('en-IN')}</span></div>
               {data?.invoice && (
                 <>
-                  <div className="flex justify-between text-emerald-700"><span>Paid</span><span>₹{Number(data.invoice.amount_paid).toLocaleString('en-IN')}</span></div>
-                  <div className="flex justify-between text-amber-700 font-medium"><span>Due</span><span>₹{Number(data.invoice.amount_due).toLocaleString('en-IN')}</span></div>
+                  <div className="h-px bg-border/60 my-2" />
+                  <div className="flex justify-between text-[hsl(var(--finance-collected))] font-medium"><span>Paid</span><span className="tabular-nums">{fmtINR(data.invoice.amount_paid)}</span></div>
+                  <div className="flex justify-between text-[hsl(var(--finance-overdue))] font-semibold"><span>Balance Due</span><span className="tabular-nums">{fmtINR(data.invoice.amount_due)}</span></div>
                 </>
               )}
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </FinanceCard>
 
-      {data?.payments && data.payments.length > 0 && (
-        <Card>
-          <CardHeader><CardTitle>Payment History</CardTitle></CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader><TableRow><TableHead>Date</TableHead><TableHead>Method</TableHead><TableHead>Reference</TableHead><TableHead className="text-right">Amount</TableHead></TableRow></TableHeader>
-              <TableBody>
-                {data.payments.map((p: any) => (
-                  <TableRow key={p.id}>
-                    <TableCell>{format(new Date(p.payment_date), 'dd MMM yyyy')}</TableCell>
-                    <TableCell className="capitalize">{p.method.replace('_', ' ')}</TableCell>
-                    <TableCell>{p.reference_number || '-'}</TableCell>
-                    <TableCell className="text-right font-semibold">₹{Number(p.amount).toLocaleString('en-IN')}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+          {!isNew && !isPaid && !isCancelled && (
+            <Button className="w-full" variant="outline" onClick={() => { setPayment(p => ({ ...p, amount: data?.invoice.amount_due || 0 })); setPayOpen(true); }}>
+              <Wallet className="h-4 w-4 mr-1.5" /> Record Payment
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Floating action bar */}
+      {!locked && (
+        <FloatingActionBar
+          left={
+            <>
+              <span className="text-muted-foreground">Total</span>
+              <span className="font-bold tabular-nums text-base">{fmtINR(totals.total_amount)}</span>
+              <span className="text-muted-foreground">·</span>
+              <span className="text-muted-foreground">{items.length} item{items.length !== 1 ? 's' : ''}</span>
+            </>
+          }
+          right={
+            <>
+              <Button variant="outline" size="sm" onClick={() => handleSave('draft')} disabled={save.isPending}>
+                <Save className="h-4 w-4 mr-1.5" /> {isNew ? 'Save Draft' : 'Update'}
+              </Button>
+              <Button size="sm" onClick={() => handleSave(isNew ? 'sent' : (data?.invoice.status || 'sent'))} disabled={save.isPending}>
+                <Send className="h-4 w-4 mr-1.5" /> {isNew ? 'Save & Send' : 'Save & Send'}
+              </Button>
+            </>
+          }
+        />
       )}
 
       <Dialog open={payOpen} onOpenChange={setPayOpen}>
