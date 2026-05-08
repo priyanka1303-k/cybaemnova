@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import MainLayout from '@/components/layout/MainLayout';
 import AIInsightDrawer from './ui/AIInsightDrawer';
 import { Badge } from '@/components/ui/badge';
+import { PrintStyleProvider } from '@/lib/finance/printStyles';
 
 interface Tab {
   to: string;
