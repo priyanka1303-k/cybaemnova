@@ -15,7 +15,7 @@ interface Tab {
   label: string;
   icon: typeof LayoutDashboard;
   end?: boolean;
-  group: 'overview' | 'sales' | 'recurring' | 'money' | 'insights' | 'portal';
+  group: 'overview' | 'sales' | 'recurring' | 'money' | 'insights' | 'portal' | 'documents';
 }
 
 const tabs: Tab[] = [
@@ -32,6 +32,8 @@ const tabs: Tab[] = [
   { to: '/finance/ledger', label: 'Ledger', icon: BookOpen, group: 'money' },
   { to: '/finance/reports', label: 'Reports', icon: BarChart3, group: 'insights' },
   { to: '/finance/tax', label: 'Tax Center', icon: Percent, group: 'insights' },
+  { to: '/finance/templates', label: 'Templates', icon: LayoutTemplate, group: 'documents' },
+  { to: '/finance/brands', label: 'Brands', icon: Palette, group: 'documents' },
   { to: '/finance/portal', label: 'Customer Portal', icon: Users, group: 'portal' },
 ];
 
@@ -41,10 +43,11 @@ const groupLabels: Record<Tab['group'], string> = {
   recurring: 'Recurring',
   money: 'Money',
   insights: 'Insights',
+  documents: 'Documents',
   portal: 'Portal',
 };
 
-const orderedGroups: Tab['group'][] = ['overview', 'sales', 'recurring', 'money', 'insights', 'portal'];
+const orderedGroups: Tab['group'][] = ['overview', 'sales', 'recurring', 'money', 'insights', 'documents', 'portal'];
 
 export default function FinanceLayout() {
   const { pathname } = useLocation();
