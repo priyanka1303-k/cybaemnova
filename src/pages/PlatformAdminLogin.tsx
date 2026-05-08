@@ -154,7 +154,18 @@ const PlatformAdminLogin: React.FC = () => {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="sa-signup-password">Password</Label>
-                    <Input id="sa-signup-password" type="password" placeholder="Min 8 characters" value={signupForm.password} onChange={(e) => setSignupForm({ ...signupForm, password: e.target.value })} required />
+                    <div className="relative">
+                      <Input id="sa-signup-password" type={showSignupPassword ? 'text' : 'password'} placeholder="Min 8 characters" value={signupForm.password} onChange={(e) => setSignupForm({ ...signupForm, password: e.target.value })} required className="pr-10" />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-0 top-0 h-full px-3"
+                        onClick={() => setShowSignupPassword(!showSignupPassword)}
+                      >
+                        {showSignupPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </Button>
+                    </div>
                   </div>
                   <Button type="submit" className="w-full" variant="destructive" disabled={isSubmitting}>
                     {isSubmitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Creating...</> : 'Create Super Admin Account'}
