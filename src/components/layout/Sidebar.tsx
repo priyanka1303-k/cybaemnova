@@ -61,6 +61,7 @@ const navGroups: NavGroup[] = [
     items: [
       { path: '/calling', label: 'Calls', icon: PhoneCall, moduleKey: 'calling_tracker' },
       { path: '/calls', label: 'Cloud Telephony', icon: PhoneCall, moduleKey: 'calling_tracker' },
+      { path: '/calls/recordings', label: 'Call Recordings', icon: PhoneCall, moduleKey: 'calling_tracker' },
       { path: '/meetings', label: 'Meetings', icon: CalendarIcon, moduleKey: 'leads' },
       { path: '/sales/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'leads' },
       { path: '/sales/drip-sequences', label: 'Sequences', icon: MessageSquare, moduleKey: 'leads' },
