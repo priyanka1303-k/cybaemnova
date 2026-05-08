@@ -102,6 +102,14 @@ export default function Invoices() {
         emptyHint="Create your first GST invoice to start billing customers."
         activeChip={chip}
         onChipChange={setChip}
+        selectable
+        selectedIds={selected}
+        onSelectionChange={setSelected}
+        toolbarRight={
+          <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={() => navigate('/finance/trash')}>
+            <Trash2 className="h-3.5 w-3.5" /> Trash
+          </Button>
+        }
         filterChips={[
           { label: 'All', value: 'all', count: counts.all },
           { label: 'Draft', value: 'draft', count: counts.draft },
@@ -110,6 +118,18 @@ export default function Invoices() {
           { label: 'Paid', value: 'paid', count: counts.paid },
           { label: 'Overdue', value: 'overdue', count: counts.overdue },
         ]}
+      />
+
+      <BulkActionBar
+        count={selected.length}
+        busy={softDelete.isPending}
+        onClear={() => setSelected([])}
+        onPrint={() => window.print()}
+        onDelete={async () => {
+          if (!window.confirm(`Move ${selected.length} invoice(s) to Trash? Recoverable for 30 days.`)) return;
+          await softDelete.mutateAsync({ ids: selected });
+          setSelected([]);
+        }}
       />
     </div>
   );
