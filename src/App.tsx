@@ -48,6 +48,8 @@ const InvestorDashboard = lazy(() => import("./pages/InvestorDashboard"));
 const Branches = lazy(() => import("./pages/Branches"));
 const AuditLogs = lazy(() => import("./pages/AuditLogs"));
 const Settings = lazy(() => import("./pages/Settings"));
+const Calls = lazy(() => import("./pages/Calls"));
+const TelephonySettings = lazy(() => import("./pages/TelephonySettings"));
 const Billing = lazy(() => import("./pages/Billing"));
 const ManageAddons = lazy(() => import("./pages/ManageAddons"));
 const SuperAdminDashboard = lazy(() => import("./pages/SuperAdminDashboard"));
