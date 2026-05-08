@@ -2,7 +2,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, FileText, ShoppingCart, Receipt, Wallet, BarChart3,
   BookOpen, Repeat, RefreshCw, FileCheck, FileMinus, CreditCard, Percent, Users,
-  Sparkles, Calendar, Search,
+  Sparkles, Calendar, Search, Palette, LayoutTemplate,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import MainLayout from '@/components/layout/MainLayout';
