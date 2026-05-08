@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Loader2, Building2 } from 'lucide-react';
+import { Loader2, Building2, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 
 const SupportPortalLogin: React.FC = () => {
@@ -15,6 +15,7 @@ const SupportPortalLogin: React.FC = () => {
   const [tab, setTab] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -77,7 +78,18 @@ const SupportPortalLogin: React.FC = () => {
               </div>
               <div>
                 <Label>Password</Label>
-                <Input required type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={8} placeholder="At least 8 characters" />
+                <div className="relative">
+                  <Input required type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} minLength={8} placeholder="At least 8 characters" className="pr-10" />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-0 top-0 h-full px-3"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
+                </div>
               </div>
               <Button type="submit" className="w-full" disabled={submitting}>
                 {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
