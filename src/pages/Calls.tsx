@@ -132,5 +132,6 @@ export default function CallsPage() {
         </table>
       </Card>
     </div>
+    </MainLayout>
   );
 }
