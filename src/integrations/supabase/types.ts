@@ -6012,33 +6012,57 @@ export type Database = {
       call_recordings: {
         Row: {
           call_id: string
+          consent_given: boolean | null
           created_at: string
           duration_seconds: number | null
           id: string
+          keywords: string[] | null
           mime_type: string | null
+          recording_status: string
+          retention_until: string | null
+          sentiment: string | null
           size_bytes: number | null
           storage_path: string
+          summary: string | null
           tenant_id: string
+          transcription: string | null
+          transcription_status: string | null
         }
         Insert: {
           call_id: string
+          consent_given?: boolean | null
           created_at?: string
           duration_seconds?: number | null
           id?: string
+          keywords?: string[] | null
           mime_type?: string | null
+          recording_status?: string
+          retention_until?: string | null
+          sentiment?: string | null
           size_bytes?: number | null
           storage_path: string
+          summary?: string | null
           tenant_id: string
+          transcription?: string | null
+          transcription_status?: string | null
         }
         Update: {
           call_id?: string
+          consent_given?: boolean | null
           created_at?: string
           duration_seconds?: number | null
           id?: string
+          keywords?: string[] | null
           mime_type?: string | null
+          recording_status?: string
+          retention_until?: string | null
+          sentiment?: string | null
           size_bytes?: number | null
           storage_path?: string
+          summary?: string | null
           tenant_id?: string
+          transcription?: string | null
+          transcription_status?: string | null
         }
         Relationships: [
           {
@@ -21432,37 +21456,52 @@ export type Database = {
       }
       pbx_settings: {
         Row: {
+          auto_record: boolean
+          consent_required: boolean
           created_at: string
           default_outbound_caller_id: string | null
           enabled: boolean
           id: string
           pbx_host: string | null
+          record_internal: boolean
+          recording_retention_days: number
           sip_domain: string | null
           sip_wss_url: string | null
+          storage_backend: string
           tenant_id: string
           updated_at: string
           webhook_secret: string
         }
         Insert: {
+          auto_record?: boolean
+          consent_required?: boolean
           created_at?: string
           default_outbound_caller_id?: string | null
           enabled?: boolean
           id?: string
           pbx_host?: string | null
+          record_internal?: boolean
+          recording_retention_days?: number
           sip_domain?: string | null
           sip_wss_url?: string | null
+          storage_backend?: string
           tenant_id: string
           updated_at?: string
           webhook_secret?: string
         }
         Update: {
+          auto_record?: boolean
+          consent_required?: boolean
           created_at?: string
           default_outbound_caller_id?: string | null
           enabled?: boolean
           id?: string
           pbx_host?: string | null
+          record_internal?: boolean
+          recording_retention_days?: number
           sip_domain?: string | null
           sip_wss_url?: string | null
+          storage_backend?: string
           tenant_id?: string
           updated_at?: string
           webhook_secret?: string
@@ -26642,6 +26681,47 @@ export type Database = {
           window_start?: string
         }
         Relationships: []
+      }
+      recording_access_logs: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          ip_address: string | null
+          recording_id: string
+          tenant_id: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          recording_id: string
+          tenant_id: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          recording_id?: string
+          tenant_id?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recording_access_logs_recording_id_fkey"
+            columns: ["recording_id"]
+            isOneToOne: false
+            referencedRelation: "call_recordings"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       recurring_commissions: {
         Row: {
@@ -34755,35 +34835,50 @@ export type Database = {
     Views: {
       pbx_settings_public: {
         Row: {
+          auto_record: boolean | null
+          consent_required: boolean | null
           created_at: string | null
           default_outbound_caller_id: string | null
           enabled: boolean | null
           id: string | null
           pbx_host: string | null
+          record_internal: boolean | null
+          recording_retention_days: number | null
           sip_domain: string | null
           sip_wss_url: string | null
+          storage_backend: string | null
           tenant_id: string | null
           updated_at: string | null
         }
         Insert: {
+          auto_record?: boolean | null
+          consent_required?: boolean | null
           created_at?: string | null
           default_outbound_caller_id?: string | null
           enabled?: boolean | null
           id?: string | null
           pbx_host?: string | null
+          record_internal?: boolean | null
+          recording_retention_days?: number | null
           sip_domain?: string | null
           sip_wss_url?: string | null
+          storage_backend?: string | null
           tenant_id?: string | null
           updated_at?: string | null
         }
         Update: {
+          auto_record?: boolean | null
+          consent_required?: boolean | null
           created_at?: string | null
           default_outbound_caller_id?: string | null
           enabled?: boolean | null
           id?: string | null
           pbx_host?: string | null
+          record_internal?: boolean | null
+          recording_retention_days?: number | null
           sip_domain?: string | null
           sip_wss_url?: string | null
+          storage_backend?: string | null
           tenant_id?: string | null
           updated_at?: string | null
         }
@@ -35319,6 +35414,7 @@ export type Database = {
       }
       check_tenant_user_limit: { Args: { _tenant_id: string }; Returns: Json }
       check_trial_expiry_and_grace: { Args: never; Returns: undefined }
+      cleanup_expired_recordings: { Args: never; Returns: number }
       convert_ai_prospect_to_lead: {
         Args: {
           p_business_name: string
