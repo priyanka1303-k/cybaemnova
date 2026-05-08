@@ -303,6 +303,56 @@ export default function SalesOrderEditor() {
           </Button>
         </>}
       />
+
+      <PrintPreviewModal
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+        title={`Preview · ${docNumber}`}
+        busy={busy}
+        onPrint={handlers.onPrint}
+        onDownloadPdf={handlers.onDownloadPdf}
+        onEmail={handlers.onEmail}
+        onWhatsApp={handlers.onWhatsApp}
+      >
+        <DocumentPrintFrame
+          innerRef={printRef}
+          header={{
+            doc_label: 'SALES ORDER',
+            doc_number: docNumber,
+            doc_date: (data?.order as any)?.order_date || (data?.order as any)?.created_at,
+            validity_label: 'Expected Delivery', validity_value: header.expected_delivery || undefined,
+            status: header.status,
+            is_inter_state: isInterState,
+            business_name: header.business_name,
+            contact_person: header.contact_person, contact_email: header.contact_email,
+            billing_address: header.billing_address, client_gstin: header.client_gstin,
+            client_state: header.client_state, place_of_supply: header.place_of_supply,
+            notes: header.notes, terms_conditions: header.terms_conditions,
+          }}
+          items={items.map(it => ({ ...it, ...calcLine(it as any, isInterState) }))}
+          totals={totals}
+          brand={brand}
+        />
+      </PrintPreviewModal>
+
+      <div className="hidden print:block" aria-hidden>
+        <DocumentPrintFrame
+          header={{
+            doc_label: 'SALES ORDER', doc_number: docNumber,
+            doc_date: (data?.order as any)?.created_at,
+            validity_label: 'Expected Delivery', validity_value: header.expected_delivery || undefined,
+            status: header.status, is_inter_state: isInterState,
+            business_name: header.business_name,
+            contact_person: header.contact_person, contact_email: header.contact_email,
+            billing_address: header.billing_address, client_gstin: header.client_gstin,
+            client_state: header.client_state, place_of_supply: header.place_of_supply,
+            notes: header.notes, terms_conditions: header.terms_conditions,
+          }}
+          items={items.map(it => ({ ...it, ...calcLine(it as any, isInterState) }))}
+          totals={totals}
+          brand={brand}
+        />
+      </div>
     </div>
   );
 }
