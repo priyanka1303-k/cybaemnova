@@ -50,6 +50,7 @@ const AuditLogs = lazy(() => import("./pages/AuditLogs"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Calls = lazy(() => import("./pages/Calls"));
 const CallRecordings = lazy(() => import("./pages/CallRecordings"));
+const ContactCenterMonitor = lazy(() => import("./pages/ContactCenterMonitor"));
 const TelephonySettings = lazy(() => import("./pages/TelephonySettings"));
 const Billing = lazy(() => import("./pages/Billing"));
 const ManageAddons = lazy(() => import("./pages/ManageAddons"));
@@ -269,6 +270,7 @@ const App = () => (
                     <Route path="/meetings" element={<ProtectedRoute path="/meetings"><Meetings /></ProtectedRoute>} />
                     <Route path="/calls" element={<ProtectedRoute path="/calls"><Calls /></ProtectedRoute>} />
                     <Route path="/calls/recordings" element={<ProtectedRoute path="/calls/recordings"><CallRecordings /></ProtectedRoute>} />
+                    <Route path="/calls/monitor" element={<ProtectedRoute path="/calls/monitor"><ContactCenterMonitor /></ProtectedRoute>} />
                     <Route path="/settings/telephony" element={<ProtectedRoute path="/settings/telephony"><TelephonySettings /></ProtectedRoute>} />
                     <Route path="/lead-funnel" element={<ProtectedRoute path="/lead-funnel"><LeadFunnel /></ProtectedRoute>} />
                     <Route path="/delivery" element={<ProtectedRoute path="/delivery"><Delivery /></ProtectedRoute>} />
