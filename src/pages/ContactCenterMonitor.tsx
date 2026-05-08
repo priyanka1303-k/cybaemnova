@@ -58,7 +58,7 @@ export default function ContactCenterMonitor() {
     setLoading(true);
     const [callsRes, presRes, qRes, profRes] = await Promise.all([
       supabase.from('calls').select('id, direction, from_number, to_number, status, started_at, current_agent_extension, queue_id, wait_time_seconds, sla_breached, duration_seconds')
-        .eq('tenant_id', tenantId).in('status', ['ringing', 'in_progress', 'queued']).order('started_at', { ascending: false }).limit(50),
+        .eq('tenant_id', tenantId).in('status', ['ringing', 'in_progress']).order('started_at', { ascending: false }).limit(50),
       supabase.from('agent_presence').select('extension, user_id, status, last_seen_at, current_call_id').eq('tenant_id', tenantId),
       supabase.from('call_queues').select('id, name, sla_seconds').eq('tenant_id', tenantId),
       supabase.from('profiles').select('id, full_name').eq('tenant_id', tenantId),
