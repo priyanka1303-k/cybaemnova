@@ -139,8 +139,8 @@ export default function SalesOrderEditor() {
               <Receipt className="h-4 w-4 mr-2" /> Convert to Invoice
             </Button>
           )}
-          <Button variant="outline" onClick={() => handleSave('draft')} disabled={save.isPending}>Save Draft</Button>
-          <Button onClick={() => handleSave('approved')} disabled={save.isPending}>Approve & Save</Button>
+          <Button variant="outline" onClick={() => handleSave('draft')} disabled={save.isPending}>{isNew ? 'Save Draft' : 'Update Draft'}</Button>
+          <Button onClick={() => handleSave('approved')} disabled={save.isPending}>{isNew ? 'Approve & Save' : 'Update & Approve'}</Button>
         </div>
       </div>
 
