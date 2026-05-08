@@ -14,8 +14,63 @@ import StatusChip from '@/components/finance/ui/StatusChip';
 import KPIWidget from '@/components/finance/ui/KPIWidget';
 import PageHeader from '@/components/finance/ui/PageHeader';
 import { fmtINR } from '@/lib/finance/format';
+import DocumentPreviewAction from '@/components/finance/print/DocumentPreviewAction';
 
 const CYCLES = ['weekly', 'monthly', 'quarterly', 'half_yearly', 'yearly'];
+
+function recurringToPrintProps(r: any) {
+  const td = (r.template_data || {}) as any;
+  const lineItems = Array.isArray(td.items) && td.items.length
+    ? td.items.map((i: any) => ({
+        item_name: i.item_name || i.name || 'Item',
+        description: i.description,
+        hsn_sac_code: i.hsn_sac_code,
+        quantity: Number(i.quantity ?? 1),
+        unit: i.unit,
+        rate: Number(i.rate ?? i.unit_price ?? 0),
+        tax_rate: Number(i.tax_rate ?? 0),
+        total: Number(i.total ?? i.amount ?? 0),
+      }))
+    : [{
+        item_name: r.name || 'Recurring charge',
+        quantity: 1,
+        rate: Number(r.amount || 0),
+        tax_rate: 0,
+        total: Number(r.amount || 0),
+      }];
+  return {
+    docType: 'recurring_schedule',
+    docId: r.id,
+    docNumber: r.name,
+    recipientEmail: r.customer_email,
+    totalLabel: `${td.currency || 'INR'} ${Number(r.amount || 0).toFixed(2)}`,
+    items: lineItems,
+    header: {
+      doc_label: 'RECURRING SCHEDULE',
+      doc_number: r.name,
+      doc_date: r.start_date,
+      validity_label: 'Next Run',
+      validity_value: r.next_run_date,
+      status: r.status,
+      business_name: r.customer_name,
+      contact_email: r.customer_email,
+      billing_address: r.billing_address,
+      client_gstin: r.customer_gstin,
+      is_inter_state: false,
+      notes: td.notes,
+      terms_conditions: td.terms,
+    },
+    totals: {
+      subtotal: Number(r.amount || 0),
+      discount_amount: 0,
+      taxable_amount: Number(r.amount || 0),
+      cgst_amount: 0,
+      sgst_amount: 0,
+      igst_amount: 0,
+      total_amount: Number(r.amount || 0),
+    },
+  };
+}
 
 function ScheduleEditor({ open, onClose, initial }: { open: boolean; onClose: () => void; initial?: any }) {
   const today = format(new Date(), 'yyyy-MM-dd');
