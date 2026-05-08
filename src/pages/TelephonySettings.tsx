@@ -104,6 +104,7 @@ export default function TelephonySettings() {
   const webhookUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/asterisk-webhook`;
 
   return (
+    <MainLayout>
     <div className="p-6 space-y-6 max-w-5xl">
       <div>
         <h1 className="text-2xl font-bold">Cloud Telephony</h1>
