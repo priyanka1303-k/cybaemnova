@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Plus, FileText, Send, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Plus, FileText, Send, CheckCircle2, AlertTriangle, Trash2 } from 'lucide-react';
 import { useGstInvoices } from '@/hooks/useGstInvoices';
 import { format } from 'date-fns';
 import SmartTable, { SmartColumn } from '@/components/finance/ui/SmartTable';
 import StatusChip from '@/components/finance/ui/StatusChip';
 import KPIWidget from '@/components/finance/ui/KPIWidget';
 import PageHeader from '@/components/finance/ui/PageHeader';
+import BulkActionBar from '@/components/finance/ui/BulkActionBar';
+import { useSoftDelete } from '@/hooks/useFinanceSoftDelete';
 import { fmtINR } from '@/lib/finance/format';
 
 export default function Invoices() {
