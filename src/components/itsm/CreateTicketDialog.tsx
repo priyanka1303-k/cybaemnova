@@ -8,20 +8,37 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useCreateTicket, TICKET_PRIORITIES, PRIORITY_LABEL, TicketPriority } from '@/hooks/useItsmTickets';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useTicketCategories } from '@/hooks/useTicketCategories';
 
 interface Props { open: boolean; onOpenChange: (v: boolean) => void; }
 
 const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
   const create = useCreateTicket();
+  const { parents, childrenOf } = useTicketCategories();
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<TicketPriority>('medium');
+  const [categoryId, setCategoryId] = useState<string>('');
+  const [subcategoryId, setSubcategoryId] = useState<string>('');
   const [clientId, setClientId] = useState<string>('');
   const [assetId, setAssetId] = useState<string>('');
   const [assignedTo, setAssignedTo] = useState<string>('');
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [slaHours, setSlaHours] = useState(24);
+
+  const subs = categoryId ? childrenOf(categoryId) : [];
+  const selectedCat = parents.find((p) => p.id === categoryId);
+  const selectedSub = subs.find((s) => s.id === subcategoryId);
+
+  // Apply category/subcategory defaults to priority + SLA
+  React.useEffect(() => {
+    const src = selectedSub || selectedCat;
+    if (src) {
+      setPriority(src.default_priority as TicketPriority);
+      setSlaHours(src.default_sla_hours);
+    }
+  }, [categoryId, subcategoryId]);
 
   const { data: clients = [] } = useQuery({
     queryKey: ['itsm-clients-mini'],
