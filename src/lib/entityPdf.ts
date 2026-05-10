@@ -76,11 +76,23 @@ function drawFooter(doc: jsPDF) {
   }
 }
 
-export function downloadLeadPDF(lead: any) {
+export async function downloadLeadPDF(lead: any) {
   const doc = new jsPDF();
-  drawHeader(doc, `Lead #${lead.lead_number ?? ''}`, lead.business_name || lead.contact_person || 'Lead Record');
+  const brand = await getActiveBrand();
+  if (brand) {
+    await applyBrandHeader(doc, brand);
+  } else {
+    drawHeader(doc, `Lead #${lead.lead_number ?? ''}`, lead.business_name || lead.contact_person || 'Lead Record');
+  }
 
-  let y = 38;
+  let y = brand ? 26 : 38;
+  if (brand) {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+    doc.text(`Lead #${lead.lead_number ?? ''}`, 14, y); y += 5;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...BRAND.muted);
+    doc.text(lead.business_name || lead.contact_person || 'Lead Record', 14, y);
+    doc.setTextColor(...BRAND.text); y += 6;
+  }
   y = drawSection(doc, 'Contact', [
     { label: 'Contact Person', value: lead.contact_person },
     { label: 'Business Name', value: lead.business_name },
@@ -116,15 +128,27 @@ export function downloadLeadPDF(lead: any) {
     { label: 'Updated At', value: lead.updated_at ? new Date(lead.updated_at).toLocaleString() : '' },
   ], y);
 
-  drawFooter(doc);
+  if (brand) applyBrandFooter(doc, brand); else drawFooter(doc);
   doc.save(`Lead_${lead.lead_number || lead.id}.pdf`);
 }
 
-export function downloadProspectPDF(prospect: any) {
+export async function downloadProspectPDF(prospect: any) {
   const doc = new jsPDF();
-  drawHeader(doc, `Prospect ${prospect.prospect_number ? '#' + prospect.prospect_number : ''}`, prospect.business_name || prospect.contact_person || 'Prospect Record');
+  const brand = await getActiveBrand();
+  if (brand) {
+    await applyBrandHeader(doc, brand);
+  } else {
+    drawHeader(doc, `Prospect ${prospect.prospect_number ? '#' + prospect.prospect_number : ''}`, prospect.business_name || prospect.contact_person || 'Prospect Record');
+  }
 
-  let y = 38;
+  let y = brand ? 26 : 38;
+  if (brand) {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+    doc.text(`Prospect ${prospect.prospect_number ? '#' + prospect.prospect_number : ''}`, 14, y); y += 5;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...BRAND.muted);
+    doc.text(prospect.business_name || prospect.contact_person || 'Prospect Record', 14, y);
+    doc.setTextColor(...BRAND.text); y += 6;
+  }
   y = drawSection(doc, 'Contact', [
     { label: 'Business Name', value: prospect.business_name },
     { label: 'Contact Person', value: prospect.contact_person },
@@ -159,6 +183,6 @@ export function downloadProspectPDF(prospect: any) {
     { label: 'Updated At', value: prospect.updated_at ? new Date(prospect.updated_at).toLocaleString() : '' },
   ], y);
 
-  drawFooter(doc);
+  if (brand) applyBrandFooter(doc, brand); else drawFooter(doc);
   doc.save(`Prospect_${prospect.prospect_number || prospect.id}.pdf`);
 }
