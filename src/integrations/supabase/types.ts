@@ -14593,6 +14593,8 @@ export type Database = {
           scheduled_time: string | null
           status: string
           tenant_id: string
+          travel_distance_m: number | null
+          travel_duration_min: number | null
           updated_at: string
           visit_date: string
           visit_images: Json | null
@@ -14640,6 +14642,8 @@ export type Database = {
           scheduled_time?: string | null
           status?: string
           tenant_id: string
+          travel_distance_m?: number | null
+          travel_duration_min?: number | null
           updated_at?: string
           visit_date: string
           visit_images?: Json | null
@@ -14687,6 +14691,8 @@ export type Database = {
           scheduled_time?: string | null
           status?: string
           tenant_id?: string
+          travel_distance_m?: number | null
+          travel_duration_min?: number | null
           updated_at?: string
           visit_date?: string
           visit_images?: Json | null
@@ -21829,6 +21835,7 @@ export type Database = {
       }
       mobile_approvals: {
         Row: {
+          approval_type: string | null
           approver_id: string | null
           created_at: string
           decided_at: string | null
@@ -21837,6 +21844,7 @@ export type Database = {
           due_at: string | null
           id: string
           payload: Json
+          policy_notes: string | null
           related_ticket_id: string | null
           request_type: string
           requester_id: string
@@ -21846,6 +21854,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          approval_type?: string | null
           approver_id?: string | null
           created_at?: string
           decided_at?: string | null
@@ -21854,6 +21863,7 @@ export type Database = {
           due_at?: string | null
           id?: string
           payload?: Json
+          policy_notes?: string | null
           related_ticket_id?: string | null
           request_type: string
           requester_id: string
@@ -21863,6 +21873,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          approval_type?: string | null
           approver_id?: string | null
           created_at?: string
           decided_at?: string | null
@@ -21871,6 +21882,7 @@ export type Database = {
           due_at?: string | null
           id?: string
           payload?: Json
+          policy_notes?: string | null
           related_ticket_id?: string | null
           request_type?: string
           requester_id?: string
@@ -21878,6 +21890,87 @@ export type Database = {
           tenant_id?: string
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      mobile_audit_log: {
+        Row: {
+          action: string
+          created_at: string
+          entity_id: string | null
+          entity_type: string | null
+          id: string
+          ip: string | null
+          metadata: Json | null
+          tenant_id: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          ip?: string | null
+          metadata?: Json | null
+          tenant_id: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          ip?: string | null
+          metadata?: Json | null
+          tenant_id?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mobile_devices: {
+        Row: {
+          app_version: string | null
+          created_at: string
+          device_fingerprint: string
+          device_label: string | null
+          id: string
+          last_seen_at: string | null
+          platform: string | null
+          tenant_id: string
+          trusted: boolean | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          app_version?: string | null
+          created_at?: string
+          device_fingerprint: string
+          device_label?: string | null
+          id?: string
+          last_seen_at?: string | null
+          platform?: string | null
+          tenant_id: string
+          trusted?: boolean | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          app_version?: string | null
+          created_at?: string
+          device_fingerprint?: string
+          device_label?: string | null
+          id?: string
+          last_seen_at?: string | null
+          platform?: string | null
+          tenant_id?: string
+          trusted?: boolean | null
+          user_agent?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -33469,6 +33562,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      tech_chat_attachments: {
+        Row: {
+          created_at: string
+          duration_seconds: number | null
+          file_name: string | null
+          file_size_bytes: number | null
+          file_type: string | null
+          file_url: string
+          id: string
+          message_id: string | null
+          tenant_id: string
+          thread_id: string | null
+          uploader_id: string
+        }
+        Insert: {
+          created_at?: string
+          duration_seconds?: number | null
+          file_name?: string | null
+          file_size_bytes?: number | null
+          file_type?: string | null
+          file_url: string
+          id?: string
+          message_id?: string | null
+          tenant_id: string
+          thread_id?: string | null
+          uploader_id: string
+        }
+        Update: {
+          created_at?: string
+          duration_seconds?: number | null
+          file_name?: string | null
+          file_size_bytes?: number | null
+          file_type?: string | null
+          file_url?: string
+          id?: string
+          message_id?: string | null
+          tenant_id?: string
+          thread_id?: string | null
+          uploader_id?: string
+        }
+        Relationships: []
       }
       tech_chat_messages: {
         Row: {
