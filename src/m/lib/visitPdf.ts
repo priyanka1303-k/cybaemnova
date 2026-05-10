@@ -119,8 +119,12 @@ export async function generateVisitPdf(d: VisitPdfData): Promise<Blob> {
     pdf.setDrawColor(180); pdf.line(M, y + 18, M + 80, y + 18);
   }
   y += 28;
-  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(110);
-  pdf.text(`Generated ${new Date().toLocaleString()} · Cybaem Nova ITSM`, M, 290);
+  if (brand) {
+    applyBrandFooter(pdf, brand);
+  } else {
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(110);
+    pdf.text(`Generated ${new Date().toLocaleString()} · Cybaem Nova ITSM`, M, 290);
+  }
 
   return pdf.output('blob');
 }
