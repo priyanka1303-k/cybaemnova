@@ -8557,6 +8557,164 @@ export type Database = {
           },
         ]
       }
+      cmdb_ci_health: {
+        Row: {
+          ci_id: string
+          created_at: string
+          details: Json | null
+          health_score: number
+          id: string
+          last_check_at: string
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          ci_id: string
+          created_at?: string
+          details?: Json | null
+          health_score?: number
+          id?: string
+          last_check_at?: string
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          ci_id?: string
+          created_at?: string
+          details?: Json | null
+          health_score?: number
+          id?: string
+          last_check_at?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cmdb_ci_health_ci_id_fkey"
+            columns: ["ci_id"]
+            isOneToOne: false
+            referencedRelation: "cmdb_configuration_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cmdb_configuration_items: {
+        Row: {
+          asset_id: string | null
+          ci_type: string
+          created_at: string
+          created_by: string | null
+          criticality: string
+          description: string | null
+          environment: string
+          hostname: string | null
+          id: string
+          ip_address: string | null
+          lifecycle_status: string
+          location: string | null
+          metadata: Json | null
+          model: string | null
+          name: string
+          owner_id: string | null
+          serial_number: string | null
+          tenant_id: string
+          updated_at: string
+          vendor: string | null
+        }
+        Insert: {
+          asset_id?: string | null
+          ci_type: string
+          created_at?: string
+          created_by?: string | null
+          criticality?: string
+          description?: string | null
+          environment?: string
+          hostname?: string | null
+          id?: string
+          ip_address?: string | null
+          lifecycle_status?: string
+          location?: string | null
+          metadata?: Json | null
+          model?: string | null
+          name: string
+          owner_id?: string | null
+          serial_number?: string | null
+          tenant_id: string
+          updated_at?: string
+          vendor?: string | null
+        }
+        Update: {
+          asset_id?: string | null
+          ci_type?: string
+          created_at?: string
+          created_by?: string | null
+          criticality?: string
+          description?: string | null
+          environment?: string
+          hostname?: string | null
+          id?: string
+          ip_address?: string | null
+          lifecycle_status?: string
+          location?: string | null
+          metadata?: Json | null
+          model?: string | null
+          name?: string
+          owner_id?: string | null
+          serial_number?: string | null
+          tenant_id?: string
+          updated_at?: string
+          vendor?: string | null
+        }
+        Relationships: []
+      }
+      cmdb_relationships: {
+        Row: {
+          child_ci_id: string
+          created_at: string
+          id: string
+          notes: string | null
+          parent_ci_id: string
+          relationship_type: string
+          tenant_id: string
+        }
+        Insert: {
+          child_ci_id: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          parent_ci_id: string
+          relationship_type?: string
+          tenant_id: string
+        }
+        Update: {
+          child_ci_id?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          parent_ci_id?: string
+          relationship_type?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cmdb_relationships_child_ci_id_fkey"
+            columns: ["child_ci_id"]
+            isOneToOne: false
+            referencedRelation: "cmdb_configuration_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cmdb_relationships_parent_ci_id_fkey"
+            columns: ["parent_ci_id"]
+            isOneToOne: false
+            referencedRelation: "cmdb_configuration_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       commission_records: {
         Row: {
           adjustment_reason: string | null
@@ -20890,6 +21048,66 @@ export type Database = {
           },
         ]
       }
+      maintenance_windows: {
+        Row: {
+          actual_end: string | null
+          actual_start: string | null
+          asset_ids: string[] | null
+          assigned_to: string | null
+          ci_ids: string[] | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          notes: string | null
+          scheduled_end: string
+          scheduled_start: string
+          status: string
+          tenant_id: string
+          title: string
+          updated_at: string
+          window_type: string
+        }
+        Insert: {
+          actual_end?: string | null
+          actual_start?: string | null
+          asset_ids?: string[] | null
+          assigned_to?: string | null
+          ci_ids?: string[] | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          notes?: string | null
+          scheduled_end: string
+          scheduled_start: string
+          status?: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+          window_type?: string
+        }
+        Update: {
+          actual_end?: string | null
+          actual_start?: string | null
+          asset_ids?: string[] | null
+          assigned_to?: string | null
+          ci_ids?: string[] | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          notes?: string | null
+          scheduled_end?: string
+          scheduled_start?: string
+          status?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+          window_type?: string
+        }
+        Relationships: []
+      }
       marketing_campaigns: {
         Row: {
           budget: number | null
@@ -29738,6 +29956,60 @@ export type Database = {
           },
         ]
       }
+      service_catalog_items: {
+        Row: {
+          approver_role: string | null
+          category: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          display_order: number
+          form_schema: Json | null
+          icon: string | null
+          id: string
+          is_active: boolean
+          name: string
+          requires_approval: boolean
+          sla_hours: number
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          approver_role?: string | null
+          category: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          display_order?: number
+          form_schema?: Json | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          requires_approval?: boolean
+          sla_hours?: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          approver_role?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          display_order?: number
+          form_schema?: Json | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          requires_approval?: boolean
+          sla_hours?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       service_performance: {
         Row: {
           actual_revenue: number | null
@@ -37464,6 +37736,7 @@ export type Database = {
         Returns: boolean
       }
       is_finance_staff: { Args: { _uid: string }; Returns: boolean }
+      is_itsm_manager: { Args: { _user_id: string }; Returns: boolean }
       is_manager_role: { Args: { _user_id: string }; Returns: boolean }
       is_project_manager: {
         Args: { _project_id: string; _user_id: string }
