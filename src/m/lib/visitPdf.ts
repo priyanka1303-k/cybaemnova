@@ -39,18 +39,26 @@ export async function generateVisitPdf(d: VisitPdfData): Promise<Blob> {
   const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
   const W = 210; const M = 18;
   let y = M;
+  const brand = await getActiveBrand();
 
-  // Header band
-  pdf.setFillColor(67, 56, 202); // indigo-700
-  pdf.rect(0, 0, W, 22, 'F');
-  pdf.setTextColor(255);
-  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(14);
-  pdf.text('Field Service Work Order', M, 10);
-  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9);
-  pdf.text(`Visit ID: ${d.visitId.slice(0, 8).toUpperCase()}`, M, 16);
-  pdf.text(new Date().toLocaleDateString(), W - M, 16, { align: 'right' });
-
-  y = 30; pdf.setTextColor(20);
+  if (brand) {
+    await applyBrandHeader(pdf, brand);
+    pdf.setTextColor(255);
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8);
+    pdf.text(`Visit ${d.visitId.slice(0, 8).toUpperCase()}`, W - M, 11, { align: 'right' });
+    y = 24;
+  } else {
+    pdf.setFillColor(67, 56, 202);
+    pdf.rect(0, 0, W, 22, 'F');
+    pdf.setTextColor(255);
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(14);
+    pdf.text('Field Service Work Order', M, 10);
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9);
+    pdf.text(`Visit ID: ${d.visitId.slice(0, 8).toUpperCase()}`, M, 16);
+    pdf.text(new Date().toLocaleDateString(), W - M, 16, { align: 'right' });
+    y = 30;
+  }
+  pdf.setTextColor(20);
 
   pdf.setFont('helvetica', 'bold'); pdf.setFontSize(12);
   pdf.text(d.title || 'Visit', M, y); y += 6;
