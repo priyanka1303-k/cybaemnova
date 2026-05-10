@@ -1,9 +1,14 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Home, Ticket, MapPin, ScanLine, User, WifiOff, RefreshCw, Bell, Bot } from 'lucide-react';
+import { Home, Ticket, MapPin, ScanLine, User, WifiOff, RefreshCw, Bell, Bot, Sun, Moon } from 'lucide-react';
 import { useOnlineStatus } from '@/m/hooks/useOnlineStatus';
 import { Button } from '@/components/ui/button';
 import { useEffect } from 'react';
 import { startSyncEngine } from '@/m/offline/syncQueue';
+import { useIdleTimeout } from '@/m/hooks/useIdleTimeout';
+import { IdleLockOverlay } from '@/m/components/IdleLockOverlay';
+import { useThemeToggle } from '@/m/hooks/useThemeToggle';
+import { registerDevice } from '@/m/lib/device';
+import { logMobileAudit } from '@/m/lib/audit';
 
 const tabs = [
   { to: '/m/dashboard', icon: Home, label: 'Home' },
@@ -16,12 +21,17 @@ const tabs = [
 export default function MobileShell() {
   const { online, pending } = useOnlineStatus();
   const nav = useNavigate();
+  const { locked, unlock } = useIdleTimeout(10 * 60 * 1000);
+  const { theme, toggle } = useThemeToggle();
 
-  useEffect(() => { startSyncEngine(); }, []);
+  useEffect(() => {
+    startSyncEngine();
+    registerDevice();
+    logMobileAudit({ action: 'auth.mobile_session_start' });
+  }, []);
 
   return (
     <div className="min-h-screen bg-muted/30 flex flex-col max-w-[640px] mx-auto">
-      {/* Top bar */}
       <header className="sticky top-0 z-40 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-4 py-3 flex items-center gap-3 shadow-lg">
         <div className="size-8 rounded-lg bg-white/20 grid place-items-center font-bold">T</div>
         <div className="flex-1">
@@ -30,6 +40,9 @@ export default function MobileShell() {
             {online ? 'Online' : 'Offline'} {pending > 0 && `· ${pending} pending`}
           </div>
         </div>
+        <Button size="icon" variant="ghost" className="text-white hover:bg-white/10 h-9 w-9" onClick={toggle} aria-label="Toggle theme">
+          {theme === 'dark' ? <Sun className="size-5"/> : <Moon className="size-5"/>}
+        </Button>
         <Button size="icon" variant="ghost" className="text-white hover:bg-white/10 h-9 w-9" onClick={() => nav('/m/approvals')}>
           <Bell className="size-5"/>
         </Button>
@@ -49,10 +62,8 @@ export default function MobileShell() {
         </div>
       )}
 
-      {/* Content */}
       <main className="flex-1 pb-20"><Outlet/></main>
 
-      {/* Bottom nav */}
       <nav className="fixed bottom-0 left-0 right-0 bg-background border-t border-border max-w-[640px] mx-auto z-40">
         <div className="grid grid-cols-5">
           {tabs.map((t) => (
@@ -66,6 +77,8 @@ export default function MobileShell() {
           ))}
         </div>
       </nav>
+
+      {locked && <IdleLockOverlay onUnlock={unlock}/>}
     </div>
   );
 }

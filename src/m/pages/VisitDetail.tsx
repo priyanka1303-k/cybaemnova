@@ -75,7 +75,18 @@ export default function MVisitDetail() {
       const p = await getPos();
       const blob = await dataUrlToBlob(signature);
       const sigUrl = user ? await uploadTechnicianFile(user.id, blob, `signature-${v.id}.png`) : '';
+      // Travel distance: from check-in to check-out coords
+      const inLat = (v as any).check_in_lat, inLng = (v as any).check_in_lng;
+      const distM = (inLat != null && inLng != null)
+        ? Math.round(Math.sqrt((p.coords.latitude - inLat) ** 2 + (p.coords.longitude - inLng) ** 2) * 111000) : null;
+      const durMin = v.check_in_time ? Math.round((Date.now() - new Date(v.check_in_time).getTime()) / 60000) : null;
       await checkOut.mutateAsync({ id: v.id, lat: p.coords.latitude, lng: p.coords.longitude, summary, signatureUrl: sigUrl });
+      if (distM != null || durMin != null) {
+        await supabase.from('field_service_visits').update({
+          ...(distM != null ? { travel_distance_m: distM } : {}),
+          ...(durMin != null ? { travel_duration_min: durMin } : {}),
+        } as any).eq('id', v.id);
+      }
       toast({ title: 'Visit completed' });
       nav('/m/visits');
     } catch (e: any) { toast({ title: 'Error', description: e.message, variant: 'destructive' }); }
