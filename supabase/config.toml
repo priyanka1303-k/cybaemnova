@@ -161,3 +161,6 @@ verify_jwt = false
 
 [functions.billing-recurring-run]
 verify_jwt = false
+
+[functions.resolve-brand]
+verify_jwt = false
