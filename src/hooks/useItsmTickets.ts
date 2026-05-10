@@ -138,6 +138,7 @@ export const useCreateTicket = () => {
         client_id: input.client_id ?? null,
         category_id: input.category_id ?? null,
         subcategory: input.subcategory ?? null,
+        subcategory_id: (input as any).subcategory_id ?? null,
         contact_person_name: input.contact_person_name ?? null,
         contact_person_phone: input.contact_person_phone ?? null,
         contact_person_email: input.contact_person_email ?? null,
