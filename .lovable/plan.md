@@ -1,52 +1,82 @@
-## ITSM Activation — Phase 1 (Foundations)
+## ITSM Category & Subcategory Management — Phase 2
 
-You picked "Activate what already exists first" + the existing stack. This plan turns the current stub-heavy ITSM into a fully wired Phase-1 module. Phases 2–4 (Change/Problem/Release deepening, Customer Portal, AI Ops, Monitoring connectors) come next, each as its own focused build.
+Build a complete Category/Subcategory master with SLA, auto-assignment, escalation, and reporting — wired into the existing `support_tickets` flow.
 
-### Audit summary (what you actually have today)
+### 1. Database (single migration)
 
-Real, working pages: `SupportDeskDashboard`, `Tickets`, `TicketDetail`, `SlaEscalations`, `KnowledgeBase`, `ChangeRequests`, `ProblemManagement`, `EngineerProductivity`, `MyVisits`.
-Real hooks/tables: `support_tickets`, `ticket_comments`, `sla_policies`, `escalation_rules`, `service_requests`, `clients`, `delivery_teams`, plus `scan_ticket_sla_breaches` RPC.
-Stub-only (renders "Coming in next stage"): Announcements, Asset Allocation, Inventory, Procurement Requests, Alerts, Incident Logs, Server Health, Service Catalog, Maintenance Schedule, Ticket Reports, SLA Performance, Asset Reports.
+New tables (all tenant-scoped, RLS on, `SET search_path = public` on functions):
 
-Most of the "missing" modules either exist elsewhere in the app (Assets, Procurement, Reports) or have backing tables but no UI.
+- **`ticket_categories`** — name, code (unique per tenant), description, department_id, team_id, default_priority, default_sla_hours, color, icon, display_order, is_active, auto_assign_rules (jsonb), escalation_matrix (jsonb)
+- **`ticket_subcategories`** — name, code, category_id, default_assignee_id, default_team_id, sla_hours, severity, workflow_key, requires_approval, is_active, description, dynamic_fields (jsonb)
+- **`category_sla_mapping`** — category_id, subcategory_id (nullable), priority, response_sla_minutes, resolution_sla_minutes, business_hours_only
+- **`category_assignment_rules`** — category_id, subcategory_id, condition (jsonb), assignee_id/team_id, priority_override, weight (for round-robin), is_active
+- **`category_escalation_matrix`** — category_id, subcategory_id, level (1-5), trigger_after_minutes, escalate_to_user_id/role, notify_channels (jsonb), is_active
+- **`ticket_templates`** — category_id, subcategory_id, name, default_subject, default_description, default_priority, custom_fields (jsonb)
 
-### Phase 1 scope (this round)
+Extend `support_tickets`:
+- Add `category_id uuid`, `subcategory_id uuid`, `response_due_at timestamptz`, `resolution_due_at timestamptz`, `first_response_at timestamptz`, `escalation_level int default 0`
 
-1. **ITSM Operations Dashboard upgrade** — replace stub with real KPIs from `support_tickets` + `service_requests` + SLA RPC: open / critical / breached / MTTR / engineer workload / today's queue. Realtime via Supabase channel on `support_tickets`.
-2. **Service Catalog + Service Requests UI** — new `ServiceCatalog` page (browseable categories, request templates) backed by existing `service_requests` table; "Raise Request" dialog with dynamic fields; approval status column.
-3. **CMDB foundation** — new tables `cmdb_configuration_items`, `cmdb_relationships`, `cmdb_ci_health` with RLS and tenant isolation. Page at `/itsm/cmdb` with list + detail + dependency graph (simple force layout, no new deps — use existing `recharts`/SVG). Link CIs from ticket detail.
-4. **Maintenance Schedule** — table `maintenance_windows` (linked to CIs/assets) + calendar/list page replacing the stub.
-5. **Monitoring Alerts shell** — `monitoring_alerts` table + ingest edge function `monitor-alert-ingest` (already have `monitor-ingest`, will reuse) + Alerts page replacing the stub. Auto-create incident on critical alert.
-6. **AI hooks (Lovable AI)** — single edge function `itsm-ai-assist` (Gemini 3 Flash) used for: ticket categorization, suggested KB article, draft RCA. Surfaced as a side panel button on `TicketDetail` and `ProblemManagement`.
-7. **Reports stubs → real** — wire `TicketReports`, `SlaPerformance`, `AssetReports` to live aggregates over existing tables (charts only, no new tables).
-8. **Cleanup** — remove duplicate Asset/Procurement stubs and link those sidebar entries to the existing Asset Management & Procurement modules instead of dead stubs.
+Trigger `apply_category_defaults()` on INSERT/UPDATE of support_tickets:
+- If category set and priority/sla null → fill from category/subcategory
+- Compute response_due_at / resolution_due_at from SLA mapping
+- If assigned_to null → resolve via assignment_rules (simple round-robin / first-active)
 
-### Out of scope this round (queued for Phase 2+)
+RLS: `tenant_id` isolation + `has_role(...)` for write (admin, it_manager, support_engineer); read for all authenticated tenant members.
 
-Change/Problem/Release deep workflows (CAB voting, RCA templates, release calendar), full Customer Portal rebuild, external monitoring integrations (Zabbix/Grafana/etc.), MSP per-customer SLA billing, security ops module. The current ChangeRequests / ProblemManagement pages stay as-is until Phase 2.
+Seed: ~11 categories with their subcategories from the spec (idempotent `ON CONFLICT DO NOTHING` via insert tool, after migration approved).
+
+### 2. Hooks (`src/hooks/`)
+
+- `useTicketCategories.ts` — list/create/update/delete + tree (categories + nested subs)
+- `useTicketSubcategories.ts` — CRUD scoped by category
+- `useCategoryAutomation.ts` — sla mappings, assignment rules, escalation matrix CRUD
+- `useTicketTemplates.ts` — template CRUD + apply
+
+All use `useTenantFilter` and React Query patterns matching existing hooks.
+
+### 3. UI Pages (`src/pages/itsm/admin/`)
+
+- **`CategoryManagement.tsx`** — Two-pane layout: left = category tree with color/icon/priority badges; right = detail tabs (Overview, Subcategories, SLA, Assignment, Escalation, Templates)
+- **`CategoryReports.tsx`** — Recharts: tickets by category (bar), subcategory trends (line), SLA breach % per category (donut), top 10 incidents
+
+Dialogs:
+- `CategoryDialog.tsx`, `SubcategoryDialog.tsx`, `SlaMappingDialog.tsx`, `AssignmentRuleDialog.tsx`, `EscalationLevelDialog.tsx`
+
+### 4. Wire into existing ticket flow
+
+Update `CreateTicketDialog.tsx`:
+- Add Category selector (searchable) → cascades to Subcategory selector
+- On selection: auto-fill priority, SLA hours, assignee (preview from rules), and any template fields
+- Render dynamic fields from subcategory `dynamic_fields` jsonb
+
+Update `TicketDetail.tsx`:
+- Show category/subcategory badges with color
+- Show response SLA + resolution SLA countdowns
+- Show current escalation level
+
+### 5. Routes (`src/App.tsx`)
+
+- `/itsm/admin/categories` → CategoryManagement
+- `/itsm/reports/categories` → CategoryReports
+
+Sidebar: add "Ticket Categories" under ITSM → Admin (admin/it_manager only via existing role gate).
+
+### 6. Edge function (lightweight)
+
+`itsm-category-escalation` — invoked by existing `check-sla-alerts` cron. Scans tickets where `now() > response_due_at + level*trigger_minutes`, bumps `escalation_level`, inserts notification rows. No new cron — reuse the SLA scanner.
+
+### 7. Out of scope (future-ready, stubs only)
+
+- Chatbot/WhatsApp ticketing → schema supports (channel field exists)
+- Email parser → not implemented
+- AI classification → button stub calls existing `itsm-ai-assist` with new mode `classify_category`
 
 ### Technical notes
 
-- DB: one migration adds `cmdb_configuration_items`, `cmdb_relationships`, `cmdb_ci_health`, `maintenance_windows`, `monitoring_alerts`, `service_catalog_items`. All carry `tenant_id` UUID + RLS using existing `useTenantFilter`/`has_role` patterns. Triggers: `set_updated_at`, alert→incident on `severity='critical'`.
-- Hooks: `useCmdbItems`, `useMaintenanceWindows`, `useMonitoringAlerts`, `useServiceCatalog`, `useItsmDashboardKpis`. Pattern matches existing `useSupportTickets`/`useSlaEngine`.
-- Realtime: enable on `support_tickets` and `monitoring_alerts` via `ALTER PUBLICATION supabase_realtime`.
-- AI: edge function uses `LOVABLE_API_KEY` + `google/gemini-3-flash-preview`. No external keys.
-- RBAC: reuse `useItsmRole` (already segments super admin / IT manager / engineer / client). Restrict CMDB writes to `isItManager`, alerts read to all ITSM, AI assist to `isItManager + isSupportEngineer`.
-- UI: follow project tokens (Indigo / Electric Purple / Deep Navy, Plus Jakarta Sans). Use `MainLayout` + `ItsmPageShell`. No new color classes.
+- All amounts/durations in integers (minutes)
+- Color stored as token name (e.g., `indigo`, `purple`) → mapped to HSL via existing semantic tokens
+- No new npm deps
+- Realtime on `ticket_categories` for live admin updates
+- ~1 migration, 1 data-seed insert, 1 edge function update, ~10 new files, 2 edited files
 
-### Files (high level)
-
-Migration: 1 file (`supabase/migrations/<ts>_itsm_phase1.sql`).
-Edge functions: `supabase/functions/itsm-ai-assist/index.ts`, extend existing `monitor-ingest`.
-New pages: `Cmdb.tsx`, `CmdbDetail.tsx`, `ServiceCatalog.tsx`, `MaintenanceSchedule.tsx`, `MonitoringAlerts.tsx`, `TicketReports.tsx`, `SlaPerformance.tsx`, `AssetReports.tsx`, `ItsmDashboard.tsx` (replaces stub).
-New hooks: `useCmdbItems.ts`, `useMaintenanceWindows.ts`, `useMonitoringAlerts.ts`, `useServiceCatalog.ts`, `useItsmDashboardKpis.ts`, `useItsmAiAssist.ts`.
-New components: `cmdb/CiDependencyGraph.tsx`, `cmdb/CiForm.tsx`, `service-catalog/RaiseRequestDialog.tsx`, `monitoring/AlertCard.tsx`, `ai/ItsmAiPanel.tsx`.
-Edits: `src/App.tsx` (route bindings), `src/pages/itsm/ItsmStubs.tsx` (remove activated stubs).
-
-### Estimated size
-
-~12 new files + 1 migration + 1 edge function. After approval I'll ship it as one connected change, then we move to Phase 2.
-
-### Confirmation needed
-
-Reply "go" to start Phase 1, or tell me to drop/swap items (e.g. "skip CMDB this round" or "do Customer Portal first").
+Confirm "go" to start.
