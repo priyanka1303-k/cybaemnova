@@ -1,0 +1,14 @@
+{
+  "name": "Cybaem Technician",
+  "short_name": "Technician",
+  "description": "ITSM technician mobile app — tickets, visits, approvals, offline-ready.",
+  "start_url": "/m/dashboard",
+  "scope": "/m/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/favicon.ico", "sizes": "64x64", "type": "image/x-icon" }
+  ]
+}
