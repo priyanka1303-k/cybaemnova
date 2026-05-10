@@ -10,6 +10,7 @@ import { AppModeProvider } from "@/contexts/AppModeContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { GlobalSearchProvider } from "@/contexts/GlobalSearchContext";
 import { TenantProvider } from "@/contexts/TenantContext";
+import { BrandProvider } from "@/contexts/BrandContext";
 import ConsentGate from "@/components/auth/ConsentGate";
 import CookieConsentBanner from "@/components/compliance/CookieConsentBanner";
 
@@ -271,6 +272,7 @@ const App = () => (
         <AppModeProvider>
           <ClientProvider>
             <TenantProvider>
+              <BrandProvider>
               <GlobalSearchProvider>
                 <TooltipProvider>
                   <Toaster />
@@ -565,7 +567,8 @@ const App = () => (
                 </BrowserRouter>
               </TooltipProvider>
             </GlobalSearchProvider>
-          </TenantProvider>
+              </BrandProvider>
+            </TenantProvider>
         </ClientProvider>
       </AppModeProvider>
     </ThemeProvider>

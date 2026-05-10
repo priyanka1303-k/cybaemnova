@@ -633,3 +633,25 @@
   border-top: 1px solid hsl(var(--border));
   margin: 1.2em 0;
 }
+
+/* ===== White-Label Brand Tokens (set by BrandProvider at runtime) ===== */
+:root {
+  --brand-primary: var(--primary);
+  --brand-secondary: var(--secondary);
+  --brand-accent: var(--accent);
+  --brand-radius: 0.5rem;
+  --brand-font: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.brand-bg-primary { background-color: hsl(var(--brand-primary)); }
+.brand-bg-secondary { background-color: hsl(var(--brand-secondary)); }
+.brand-bg-accent { background-color: hsl(var(--brand-accent)); }
+.brand-text-primary { color: hsl(var(--brand-primary)); }
+.brand-text-secondary { color: hsl(var(--brand-secondary)); }
+.brand-text-accent { color: hsl(var(--brand-accent)); }
+.brand-border-primary { border-color: hsl(var(--brand-primary)); }
+.brand-gradient { background-image: linear-gradient(135deg, hsl(var(--brand-primary)), hsl(var(--brand-secondary))); }
+.brand-radius { border-radius: var(--brand-radius); }
+.brand-font { font-family: var(--brand-font); }
+.brand-scope {
+  font-family: var(--brand-font);
+}

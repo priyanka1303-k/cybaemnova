@@ -8,11 +8,13 @@ import { Label } from '@/components/ui/label';
 import { Loader2, ArrowRight } from 'lucide-react';
 import logoIcon from '@/assets/logo-icon.png';
 import { useToast } from '@/hooks/use-toast';
+import { useResolvedBrand } from '@/contexts/BrandContext';
 
 const ClientLogin = () => {
   const navigate = useNavigate();
   const { sendOtp, login, isLoading: contextLoading } = useClient();
   const { toast } = useToast();
+  const { brand } = useResolvedBrand();
   
   const [step, setStep] = useState<'identifier' | 'otp'>('identifier');
   const [identifier, setIdentifier] = useState('');
@@ -59,15 +61,26 @@ const ClientLogin = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 p-4">
-      <Card className="w-full max-w-md shadow-xl">
+    <div
+      className="min-h-screen flex items-center justify-center p-4 brand-scope"
+      style={
+        brand?.login_bg_url
+          ? { backgroundImage: `url(${brand.login_bg_url})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+          : { background: 'linear-gradient(135deg, hsl(var(--brand-primary) / 0.08), hsl(var(--brand-secondary) / 0.08))' }
+      }
+    >
+      <Card className="w-full max-w-md shadow-xl backdrop-blur-sm bg-background/95">
         <CardHeader className="text-center pb-2">
-           <a href="/"><img src={logoIcon} alt="Cybaem Tech" className="w-16 h-16 mx-auto mb-4 cursor-pointer" /></a>
-          <CardTitle className="text-2xl">Client Portal</CardTitle>
+          {brand?.logo_url ? (
+            <img src={brand.logo_url} alt={brand.name} className="h-16 mx-auto mb-4 object-contain" />
+          ) : (
+            <a href="/"><img src={logoIcon} alt="Cybaem Tech" className="w-16 h-16 mx-auto mb-4 cursor-pointer" /></a>
+          )}
+          <CardTitle className="text-2xl">{brand?.name ? `${brand.name} Portal` : 'Client Portal'}</CardTitle>
           <CardDescription>
-            {step === 'identifier' 
-              ? 'Enter your registered mobile number or email' 
-              : 'Enter the OTP sent to you'}
+            {brand?.welcome_text ?? (step === 'identifier'
+              ? 'Enter your registered mobile number or email'
+              : 'Enter the OTP sent to you')}
           </CardDescription>
         </CardHeader>
         <CardContent>
