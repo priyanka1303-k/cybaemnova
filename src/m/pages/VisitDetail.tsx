@@ -134,7 +134,15 @@ export default function MVisitDetail() {
         </>
       )}
 
-      {completed && <div className="text-center text-sm text-emerald-700 bg-emerald-50 rounded-lg p-3">Visit completed</div>}
+      {completed && (
+        <>
+          <div className="text-center text-sm text-emerald-700 bg-emerald-50 rounded-lg p-3">Visit completed</div>
+          <Button variant="outline" className="w-full" onClick={downloadPdf}><FileDown className="size-4 mr-2"/>Download work order PDF</Button>
+        </>
+      )}
+      {(v as any).check_in_within_geofence === false && (
+        <div className="text-xs text-amber-700 bg-amber-50 rounded-lg p-2 flex items-center gap-1"><ShieldAlert className="size-3.5"/>Check-in was outside the site geofence</div>
+      )}
     </div>
   );
 }
