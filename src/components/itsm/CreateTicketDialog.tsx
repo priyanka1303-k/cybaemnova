@@ -70,6 +70,7 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
   const reset = () => {
     setSubject(''); setDescription(''); setPriority('medium'); setClientId(''); setAssetId('');
     setAssignedTo(''); setContactName(''); setContactPhone(''); setSlaHours(24);
+    setCategoryId(''); setSubcategoryId('');
   };
 
   const submit = async () => {
@@ -80,12 +81,14 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
       priority,
       client_id: clientId || null,
       asset_id: assetId || null,
+      category_id: categoryId || null,
+      subcategory_id: subcategoryId || null,
       assigned_to: assignedTo || null,
       contact_person_name: contactName || null,
       contact_person_phone: contactPhone || null,
       sla_hours: slaHours,
       status: assignedTo ? 'assigned' : 'open',
-    });
+    } as any);
     reset();
     onOpenChange(false);
   };
