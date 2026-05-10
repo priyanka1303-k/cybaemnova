@@ -4052,6 +4052,44 @@ export type Database = {
         }
         Relationships: []
       }
+      alert_acknowledgements: {
+        Row: {
+          action: string
+          alert_id: string
+          created_at: string
+          id: string
+          notes: string | null
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          alert_id: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          alert_id?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alert_acknowledgements_alert_id_fkey"
+            columns: ["alert_id"]
+            isOneToOne: false
+            referencedRelation: "it_alerts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       amc_contracts: {
         Row: {
           auto_renew: boolean | null
@@ -14524,6 +14562,7 @@ export type Database = {
           check_in_lat: number | null
           check_in_lng: number | null
           check_in_time: string | null
+          check_in_within_geofence: boolean | null
           check_out_lat: number | null
           check_out_lng: number | null
           check_out_time: string | null
@@ -14537,6 +14576,9 @@ export type Database = {
           deal_id: string | null
           distance_km: number | null
           expected_duration: string | null
+          geofence_lat: number | null
+          geofence_lng: number | null
+          geofence_radius_m: number | null
           id: string
           instructions: string | null
           issue_resolved: boolean | null
@@ -14567,6 +14609,7 @@ export type Database = {
           check_in_lat?: number | null
           check_in_lng?: number | null
           check_in_time?: string | null
+          check_in_within_geofence?: boolean | null
           check_out_lat?: number | null
           check_out_lng?: number | null
           check_out_time?: string | null
@@ -14580,6 +14623,9 @@ export type Database = {
           deal_id?: string | null
           distance_km?: number | null
           expected_duration?: string | null
+          geofence_lat?: number | null
+          geofence_lng?: number | null
+          geofence_radius_m?: number | null
           id?: string
           instructions?: string | null
           issue_resolved?: boolean | null
@@ -14610,6 +14656,7 @@ export type Database = {
           check_in_lat?: number | null
           check_in_lng?: number | null
           check_in_time?: string | null
+          check_in_within_geofence?: boolean | null
           check_out_lat?: number | null
           check_out_lng?: number | null
           check_out_time?: string | null
@@ -14623,6 +14670,9 @@ export type Database = {
           deal_id?: string | null
           distance_km?: number | null
           expected_duration?: string | null
+          geofence_lat?: number | null
+          geofence_lng?: number | null
+          geofence_radius_m?: number | null
           id?: string
           instructions?: string | null
           issue_resolved?: boolean | null
@@ -36551,6 +36601,45 @@ export type Database = {
           received_at?: string
           tenant_id?: string
           transcription?: string | null
+        }
+        Relationships: []
+      }
+      webauthn_credentials: {
+        Row: {
+          counter: number
+          created_at: string
+          credential_id: string
+          device_label: string | null
+          id: string
+          last_used_at: string | null
+          public_key: string
+          tenant_id: string
+          transports: string[] | null
+          user_id: string
+        }
+        Insert: {
+          counter?: number
+          created_at?: string
+          credential_id: string
+          device_label?: string | null
+          id?: string
+          last_used_at?: string | null
+          public_key: string
+          tenant_id: string
+          transports?: string[] | null
+          user_id: string
+        }
+        Update: {
+          counter?: number
+          created_at?: string
+          credential_id?: string
+          device_label?: string | null
+          id?: string
+          last_used_at?: string | null
+          public_key?: string
+          tenant_id?: string
+          transports?: string[] | null
+          user_id?: string
         }
         Relationships: []
       }
