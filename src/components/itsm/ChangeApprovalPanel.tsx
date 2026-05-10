@@ -57,7 +57,7 @@ export const ChangeApprovalPanel: React.FC<Props> = ({ changeRequestId, status }
           <div><Label className="text-xs">Users Affected</Label><Input type="number" value={r.user_count_affected ?? 0} onChange={e => setRisk({ ...r, user_count_affected: Number(e.target.value) })} /></div>
           <div><Label className="text-xs">Downtime (min)</Label><Input type="number" value={r.downtime_required_minutes ?? 0} onChange={e => setRisk({ ...r, downtime_required_minutes: Number(e.target.value) })} /></div>
         </div>
-        <Button size="sm" variant="outline" onClick={() => saveRisk.mutate({ ...(riskRow || {}), ...r })}>Save Risk Assessment</Button>
+        <Button size="sm" variant="outline" onClick={() => saveRisk.mutate({ ...((riskRow as any) || {}), ...r })}>Save Risk Assessment</Button>
       </Card>
 
       <Card className="p-4 space-y-3">
