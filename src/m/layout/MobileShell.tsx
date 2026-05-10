@@ -9,6 +9,7 @@ import { IdleLockOverlay } from '@/m/components/IdleLockOverlay';
 import { useThemeToggle } from '@/m/hooks/useThemeToggle';
 import { registerDevice } from '@/m/lib/device';
 import { logMobileAudit } from '@/m/lib/audit';
+import { useResolvedBrand } from '@/contexts/BrandContext';
 
 const tabs = [
   { to: '/m/dashboard', icon: Home, label: 'Home' },
@@ -23,6 +24,7 @@ export default function MobileShell() {
   const nav = useNavigate();
   const { locked, unlock } = useIdleTimeout(10 * 60 * 1000);
   const { theme, toggle } = useThemeToggle();
+  const { brand } = useResolvedBrand();
 
   useEffect(() => {
     startSyncEngine();
@@ -31,11 +33,22 @@ export default function MobileShell() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-muted/30 flex flex-col max-w-[640px] mx-auto">
-      <header className="sticky top-0 z-40 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-4 py-3 flex items-center gap-3 shadow-lg">
-        <div className="size-8 rounded-lg bg-white/20 grid place-items-center font-bold">T</div>
+    <div className="min-h-screen bg-muted/30 flex flex-col max-w-[640px] mx-auto brand-scope">
+      <header
+        className="sticky top-0 z-40 text-white px-4 py-3 flex items-center gap-3 shadow-lg"
+        style={{
+          background: brand
+            ? `linear-gradient(135deg, ${brand.primary_color}, ${brand.secondary_color})`
+            : undefined,
+        }}
+      >
+        {brand?.logo_url ? (
+          <img src={brand.logo_url} alt="" className="size-8 rounded-lg bg-white/20 p-1 object-contain" />
+        ) : (
+          <div className="size-8 rounded-lg bg-white/20 grid place-items-center font-bold">{brand?.name?.[0] || 'T'}</div>
+        )}
         <div className="flex-1">
-          <div className="text-sm font-semibold leading-tight">Technician</div>
+          <div className="text-sm font-semibold leading-tight">{brand?.name || 'Technician'}</div>
           <div className="text-[11px] opacity-80 leading-tight">
             {online ? 'Online' : 'Offline'} {pending > 0 && `· ${pending} pending`}
           </div>
