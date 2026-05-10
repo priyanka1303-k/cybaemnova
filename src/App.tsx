@@ -567,7 +567,8 @@ const App = () => (
                 </BrowserRouter>
               </TooltipProvider>
             </GlobalSearchProvider>
-          </TenantProvider>
+              </BrandProvider>
+            </TenantProvider>
         </ClientProvider>
       </AppModeProvider>
     </ThemeProvider>
