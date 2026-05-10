@@ -1,4 +1,6 @@
 import jsPDF from 'jspdf';
+import { getActiveBrand } from '@/lib/branding/getActiveBrand';
+import { applyBrandHeader, applyBrandFooter } from '@/lib/branding/brandedPdf';
 
 export interface VisitPdfData {
   visitId: string;
