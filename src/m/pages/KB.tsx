@@ -12,7 +12,7 @@ export default function MKB() {
     queryKey: ['m', 'kb'],
     queryFn: async () => {
       if (!navigator.onLine) return getCached('kb_articles');
-      const { data, error } = await supabase.from('knowledge_base_articles').select('id, title, content, tags, status').eq('status', 'published').limit(200);
+      const { data, error } = await supabase.from('knowledge_articles').select('id, title, content, tags, status').limit(200);
       if (error) return getCached('kb_articles');
       await cacheRows('kb_articles', (data || []) as any[]);
       return data || [];

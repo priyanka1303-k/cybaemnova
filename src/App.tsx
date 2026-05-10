@@ -17,6 +17,20 @@ import CookieConsentBanner from "@/components/compliance/CookieConsentBanner";
 import Home from "./pages/public/Home";
 import Auth from "./pages/Auth";
 
+// Technician Mobile PWA
+const MobileShell = lazy(() => import("./m/layout/MobileShell"));
+const MDashboard = lazy(() => import("./m/pages/Dashboard"));
+const MTickets = lazy(() => import("./m/pages/Tickets"));
+const MTicketDetail = lazy(() => import("./m/pages/TicketDetail"));
+const MNewTicket = lazy(() => import("./m/pages/NewTicket"));
+const MVisits = lazy(() => import("./m/pages/Visits"));
+const MVisitDetail = lazy(() => import("./m/pages/VisitDetail"));
+const MScan = lazy(() => import("./m/pages/Scan"));
+const MApprovals = lazy(() => import("./m/pages/Approvals"));
+const MKB = lazy(() => import("./m/pages/KB"));
+const MChat = lazy(() => import("./m/pages/Chat"));
+const MMe = lazy(() => import("./m/pages/Me"));
+
 // Lazy-loaded public pages
 const Product = lazy(() => import("./pages/public/Product"));
 const Features = lazy(() => import("./pages/public/Features"));
@@ -513,6 +527,22 @@ const App = () => (
 
                     {/* Public agreement viewer (token-based, no auth) */}
                     <Route path="/agreement/view/:token" element={<PublicAgreementView />} />
+
+                    {/* Technician Mobile PWA */}
+                    <Route path="/m" element={<ProtectedRoute path="/m"><MobileShell /></ProtectedRoute>}>
+                      <Route index element={<Navigate to="/m/dashboard" replace />} />
+                      <Route path="dashboard" element={<MDashboard />} />
+                      <Route path="tickets" element={<MTickets />} />
+                      <Route path="tickets/new" element={<MNewTicket />} />
+                      <Route path="tickets/:id" element={<MTicketDetail />} />
+                      <Route path="visits" element={<MVisits />} />
+                      <Route path="visits/:id" element={<MVisitDetail />} />
+                      <Route path="scan" element={<MScan />} />
+                      <Route path="approvals" element={<MApprovals />} />
+                      <Route path="kb" element={<MKB />} />
+                      <Route path="chat" element={<MChat />} />
+                      <Route path="me" element={<MMe />} />
+                    </Route>
 
                     <Route path="*" element={<NotFound />} />
                   </Routes>
