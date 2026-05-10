@@ -66,9 +66,10 @@ export const useSubmitApproval = (changeRequestId: string) => {
   return useMutation({
     mutationFn: async ({ decision, comments }: { decision: 'approved' | 'rejected' | 'abstain'; comments?: string }) => {
       const { data: existing } = await supabase.from('change_approvals' as any).select('id').eq('change_request_id', changeRequestId).eq('approver_id', user?.id).maybeSingle();
+      const existingRow = existing as any;
       const payload: any = { decision, comments, decided_at: new Date().toISOString() };
-      if (existing?.id) {
-        const { error } = await supabase.from('change_approvals' as any).update(payload).eq('id', existing.id);
+      if (existingRow?.id) {
+        const { error } = await supabase.from('change_approvals' as any).update(payload).eq('id', existingRow.id);
         if (error) throw error;
       } else {
         const { error } = await supabase.from('change_approvals' as any).insert({ ...payload, tenant_id: tenantId, change_request_id: changeRequestId, approver_id: user?.id });
