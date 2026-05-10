@@ -21777,6 +21777,60 @@ export type Database = {
           },
         ]
       }
+      mobile_approvals: {
+        Row: {
+          approver_id: string | null
+          created_at: string
+          decided_at: string | null
+          decision_reason: string | null
+          description: string | null
+          due_at: string | null
+          id: string
+          payload: Json
+          related_ticket_id: string | null
+          request_type: string
+          requester_id: string
+          status: string
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          approver_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decision_reason?: string | null
+          description?: string | null
+          due_at?: string | null
+          id?: string
+          payload?: Json
+          related_ticket_id?: string | null
+          request_type: string
+          requester_id: string
+          status?: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          approver_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decision_reason?: string | null
+          description?: string | null
+          due_at?: string | null
+          id?: string
+          payload?: Json
+          related_ticket_id?: string | null
+          request_type?: string
+          requester_id?: string
+          status?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       modules_master: {
         Row: {
           category: string
@@ -27296,6 +27350,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          is_active: boolean
+          last_seen_at: string
+          p256dh: string
+          platform: string | null
+          tenant_id: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          is_active?: boolean
+          last_seen_at?: string
+          p256dh: string
+          platform?: string | null
+          tenant_id: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          is_active?: boolean
+          last_seen_at?: string
+          p256dh?: string
+          platform?: string | null
+          tenant_id?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       quotation_acceptance_audit: {
         Row: {
@@ -33324,6 +33420,134 @@ export type Database = {
           },
         ]
       }
+      tech_chat_messages: {
+        Row: {
+          attachments: Json
+          body: string | null
+          created_at: string
+          id: string
+          sender_id: string
+          tenant_id: string
+          thread_id: string
+          voice_note_url: string | null
+        }
+        Insert: {
+          attachments?: Json
+          body?: string | null
+          created_at?: string
+          id?: string
+          sender_id: string
+          tenant_id: string
+          thread_id: string
+          voice_note_url?: string | null
+        }
+        Update: {
+          attachments?: Json
+          body?: string | null
+          created_at?: string
+          id?: string
+          sender_id?: string
+          tenant_id?: string
+          thread_id?: string
+          voice_note_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tech_chat_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "tech_chat_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tech_chat_threads: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          is_group: boolean
+          last_message_at: string
+          participant_ids: string[]
+          related_ticket_id: string | null
+          tenant_id: string
+          title: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          is_group?: boolean
+          last_message_at?: string
+          participant_ids?: string[]
+          related_ticket_id?: string | null
+          tenant_id: string
+          title?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          is_group?: boolean
+          last_message_at?: string
+          participant_ids?: string[]
+          related_ticket_id?: string | null
+          tenant_id?: string
+          title?: string | null
+        }
+        Relationships: []
+      }
+      technician_attendance: {
+        Row: {
+          attendance_date: string
+          check_in_at: string | null
+          check_in_lat: number | null
+          check_in_lng: number | null
+          check_out_at: string | null
+          check_out_lat: number | null
+          check_out_lng: number | null
+          created_at: string
+          id: string
+          notes: string | null
+          tenant_id: string
+          updated_at: string
+          user_id: string
+          work_minutes: number | null
+        }
+        Insert: {
+          attendance_date?: string
+          check_in_at?: string | null
+          check_in_lat?: number | null
+          check_in_lng?: number | null
+          check_out_at?: string | null
+          check_out_lat?: number | null
+          check_out_lng?: number | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+          work_minutes?: number | null
+        }
+        Update: {
+          attendance_date?: string
+          check_in_at?: string | null
+          check_in_lat?: number | null
+          check_in_lng?: number | null
+          check_out_at?: string | null
+          check_out_lat?: number | null
+          check_out_lng?: number | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+          work_minutes?: number | null
+        }
+        Relationships: []
+      }
       temporary_role_assignments: {
         Row: {
           created_at: string | null
@@ -38230,6 +38454,7 @@ export type Database = {
         Args: { _team_id: string; _user_id: string }
         Returns: boolean
       }
+      is_tech_manager: { Args: { _uid: string }; Returns: boolean }
       is_tenant_member: {
         Args: { _tenant_id: string; _user_id: string }
         Returns: boolean
