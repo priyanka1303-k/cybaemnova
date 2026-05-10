@@ -84,11 +84,10 @@ export default function MTicketDetail() {
       const url = await uploadTechnicianFile(user.id, file, file.name);
       await supabase.from('ticket_attachments').insert({
         ticket_id: ticket.id, tenant_id: ticket.tenant_id,
-        file_url: url, file_name: file.name, file_type: file.type || kind,
-        file_size_bytes: file.size, uploaded_by: user.id,
-        ...(durationSec ? { duration_seconds: durationSec } : {}),
+        file_path: url, file_name: file.name, mime_type: file.type || kind,
+        file_size: file.size, uploaded_by: user.id,
       } as any);
-      await logMobileAudit({ action: 'ticket.attachment_added', entityType: 'ticket', entityId: ticket.id, metadata: { kind, name: file.name } });
+      await logMobileAudit({ action: 'ticket.attachment_added', entityType: 'ticket', entityId: ticket.id, metadata: { kind, name: file.name, durationSec } });
       qc.invalidateQueries({ queryKey: ['m', 'ticket-attachments', id] });
       toast({ title: 'Attachment uploaded' });
     } catch (e: any) { toast({ title: 'Upload failed', description: e.message, variant: 'destructive' }); }
@@ -182,11 +181,10 @@ export default function MTicketDetail() {
         {attachments.length > 0 && (
           <div className="space-y-1 mt-2">
             {attachments.map((a: any) => (
-              <a key={a.id} href={a.file_url} target="_blank" rel="noreferrer"
+              <a key={a.id} href={a.file_path} target="_blank" rel="noreferrer"
                  className="flex items-center gap-2 text-xs px-2 py-1.5 rounded bg-muted hover:bg-muted/80">
-                {fileIcon(a.file_type || '')}
+                {fileIcon(a.mime_type || '')}
                 <span className="flex-1 truncate">{a.file_name || 'file'}</span>
-                {a.duration_seconds && <span className="text-muted-foreground">{Math.round(a.duration_seconds)}s</span>}
               </a>
             ))}
           </div>
