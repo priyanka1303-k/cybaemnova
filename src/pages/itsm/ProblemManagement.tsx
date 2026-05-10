@@ -98,6 +98,13 @@ const ProblemManagement: React.FC = () => {
             <div><Label>Root Cause</Label><Textarea rows={2} value={editing?.root_cause ?? ''} onChange={e => setEditing({ ...editing, root_cause: e.target.value })} /></div>
             <div><Label>Workaround</Label><Textarea rows={2} value={editing?.workaround ?? ''} onChange={e => setEditing({ ...editing, workaround: e.target.value })} /></div>
             <div><Label>Resolution</Label><Textarea rows={2} value={editing?.resolution ?? ''} onChange={e => setEditing({ ...editing, resolution: e.target.value })} /></div>
+            {editing?.status === 'known_error' && (
+              <div className="rounded-md bg-primary/5 border border-primary/20 p-3 text-xs">
+                {editing?.known_error_id
+                  ? <>Linked to KEDB entry. Manage it in <a href="/itsm/known-errors" className="underline font-medium">Known Errors</a>.</>
+                  : <>Saving with status <b>known_error</b> will automatically create a KEDB record.</>}
+              </div>
+            )}
             {editing?.title && (
               <AiAssistPanel
                 subject={editing.title}

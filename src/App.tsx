@@ -209,6 +209,11 @@ const ItsmStubs = {
   CmdbDetailPage: lazy(() => import("./pages/itsm/CmdbDetail")),
   CategoryManagementPage: lazy(() => import("./pages/itsm/admin/CategoryManagement")),
   CategoryReportsPage: lazy(() => import("./pages/itsm/admin/CategoryReports")),
+  ChangeCalendarPage: lazy(() => import("./pages/itsm/ChangeCalendar")),
+  KnownErrorsPage: lazy(() => import("./pages/itsm/KnownErrors")),
+  ReleasesPage: lazy(() => import("./pages/itsm/Releases")),
+  ReleaseDetailPage: lazy(() => import("./pages/itsm/ReleaseDetail")),
+  ChangeProblemReportsPage: lazy(() => import("./pages/itsm/ChangeProblemReports")),
 };
 
 // Eagerly loaded global components
@@ -477,6 +482,11 @@ const App = () => (
                     <Route path="/itsm/service/catalog" element={<ProtectedRoute path="/itsm/service/catalog"><ItsmStubs.ServiceCatalogPage /></ProtectedRoute>} />
                     <Route path="/itsm/service/changes" element={<ProtectedRoute path="/itsm/service/changes"><ItsmStubs.ChangeRequestsPage /></ProtectedRoute>} />
                     <Route path="/itsm/service/problems" element={<ProtectedRoute path="/itsm/service/problems"><ItsmStubs.ProblemManagementPage /></ProtectedRoute>} />
+                    <Route path="/itsm/service/change-calendar" element={<ProtectedRoute path="/itsm/service/changes"><ItsmStubs.ChangeCalendarPage /></ProtectedRoute>} />
+                    <Route path="/itsm/known-errors" element={<ProtectedRoute path="/itsm/service/problems"><ItsmStubs.KnownErrorsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/releases" element={<ProtectedRoute path="/itsm/service/changes"><ItsmStubs.ReleasesPage /></ProtectedRoute>} />
+                    <Route path="/itsm/releases/:id" element={<ProtectedRoute path="/itsm/service/changes"><ItsmStubs.ReleaseDetailPage /></ProtectedRoute>} />
+                    <Route path="/itsm/reports/change-problem" element={<ProtectedRoute path="/itsm/service/changes"><ItsmStubs.ChangeProblemReportsPage /></ProtectedRoute>} />
                     <Route path="/itsm/service/maintenance" element={<ProtectedRoute path="/itsm/service/maintenance"><ItsmStubs.MaintenanceSchedulePage /></ProtectedRoute>} />
                     <Route path="/itsm/analytics/tickets" element={<ProtectedRoute path="/itsm/analytics/tickets"><ItsmStubs.TicketReportsPage /></ProtectedRoute>} />
                     <Route path="/itsm/analytics/sla" element={<ProtectedRoute path="/itsm/analytics/sla"><ItsmStubs.SlaPerformancePage /></ProtectedRoute>} />

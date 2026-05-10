@@ -16,12 +16,30 @@ import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useItsmRole } from '@/hooks/useItsmRole';
+import { ChangeApprovalPanel } from '@/components/itsm/ChangeApprovalPanel';
+import { useReleases } from '@/hooks/useReleases';
 
 const RISK_COLORS: Record<string, string> = {
   low: 'bg-green-500/10 text-green-600 border-green-500/20',
   medium: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
   high: 'bg-orange-500/10 text-orange-600 border-orange-500/20',
   critical: 'bg-red-500/10 text-red-600 border-red-500/20',
+};
+
+const ReleasePicker: React.FC<{ value?: string; onChange: (v: string | null) => void }> = ({ value, onChange }) => {
+  const { data: releases = [] } = useReleases();
+  return (
+    <div>
+      <Label>Link to Release (optional)</Label>
+      <Select value={value || 'none'} onValueChange={v => onChange(v === 'none' ? null : v)}>
+        <SelectTrigger><SelectValue placeholder="Select a release…" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="none">— None —</SelectItem>
+          {(releases as any[]).map(r => <SelectItem key={r.id} value={r.id}>{r.release_number} · {r.name}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </div>
+  );
 };
 
 const ChangeRequests: React.FC = () => {
@@ -137,6 +155,8 @@ const ChangeRequests: React.FC = () => {
             </div>
             <div><Label>Impact</Label><Textarea rows={2} value={editing?.impact ?? ''} onChange={e => setEditing({ ...editing, impact: e.target.value })} /></div>
             <div><Label>Rollback Plan</Label><Textarea rows={2} value={editing?.rollback_plan ?? ''} onChange={e => setEditing({ ...editing, rollback_plan: e.target.value })} /></div>
+            <ReleasePicker value={editing?.release_id} onChange={v => setEditing({ ...editing, release_id: v })} />
+            {editing?.id && <ChangeApprovalPanel changeRequestId={editing.id} status={editing.status} />}
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
