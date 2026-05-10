@@ -2,6 +2,8 @@
  * entityPdf.ts — Generates branded single-record PDFs for Leads and Prospects.
  */
 import jsPDF from 'jspdf';
+import { getActiveBrand } from './branding/getActiveBrand';
+import { applyBrandHeader, applyBrandFooter } from './branding/brandedPdf';
 
 type Row = { label: string; value: string | number | null | undefined };
 
