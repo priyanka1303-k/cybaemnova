@@ -18,6 +18,7 @@ import { ArrowLeft, AlertTriangle, Paperclip, MessageSquare, Activity, Package, 
 import { format, formatDistanceToNow } from 'date-fns';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { AiAssistPanel } from '@/components/itsm/AiAssistPanel';
 
 const TicketDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
