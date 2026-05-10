@@ -212,6 +212,7 @@ const ItsmStubs = {
   InventoryPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.InventoryPage }))),
   ProcurementRequestsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ProcurementRequestsPage }))),
   AlertsPage: lazy(() => import("./pages/itsm/MonitoringAlerts")),
+  BrandingAdminPage: lazy(() => import("./pages/itsm/admin/BrandingAdmin")),
   IncidentLogsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.IncidentLogsPage }))),
   ServerHealthPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ServerHealthPage }))),
   ServiceCatalogPage: lazy(() => import("./pages/itsm/ServiceCatalog")),
@@ -515,6 +516,7 @@ const App = () => (
                     <Route path="/itsm/cmdb" element={<ProtectedRoute path="/itsm/cmdb"><ItsmStubs.CmdbPage /></ProtectedRoute>} />
                     <Route path="/itsm/cmdb/:id" element={<ProtectedRoute path="/itsm/cmdb"><ItsmStubs.CmdbDetailPage /></ProtectedRoute>} />
                     <Route path="/itsm/admin/categories" element={<ProtectedRoute path="/itsm/admin/categories"><ItsmStubs.CategoryManagementPage /></ProtectedRoute>} />
+                    <Route path="/itsm/admin/branding" element={<ProtectedRoute path="/itsm/admin/branding"><ItsmStubs.BrandingAdminPage /></ProtectedRoute>} />
                     <Route path="/itsm/analytics/categories" element={<ProtectedRoute path="/itsm/analytics/categories"><ItsmStubs.CategoryReportsPage /></ProtectedRoute>} />
 
                     <Route path="/delivery-management" element={<ProtectedRoute path="/delivery-management"><DeliveryManagement /></ProtectedRoute>} />

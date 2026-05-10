@@ -7444,6 +7444,237 @@ export type Database = {
           },
         ]
       }
+      client_brand_assets: {
+        Row: {
+          brand_id: string
+          created_at: string
+          id: string
+          kind: string
+          mime: string | null
+          public_url: string
+          size_bytes: number | null
+          storage_path: string
+          tenant_id: string
+        }
+        Insert: {
+          brand_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          mime?: string | null
+          public_url: string
+          size_bytes?: number | null
+          storage_path: string
+          tenant_id: string
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          mime?: string | null
+          public_url?: string
+          size_bytes?: number | null
+          storage_path?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_brand_assets_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "client_brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_brand_domains: {
+        Row: {
+          brand_id: string
+          created_at: string
+          dns_status: string
+          domain: string
+          id: string
+          ssl_status: string
+          tenant_id: string
+          type: string
+          updated_at: string
+          verification_token: string
+          verified_at: string | null
+        }
+        Insert: {
+          brand_id: string
+          created_at?: string
+          dns_status?: string
+          domain: string
+          id?: string
+          ssl_status?: string
+          tenant_id: string
+          type?: string
+          updated_at?: string
+          verification_token?: string
+          verified_at?: string | null
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          dns_status?: string
+          domain?: string
+          id?: string
+          ssl_status?: string
+          tenant_id?: string
+          type?: string
+          updated_at?: string
+          verification_token?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_brand_domains_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "client_brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_brand_email_templates: {
+        Row: {
+          brand_id: string
+          created_at: string
+          html_body: string
+          id: string
+          is_active: boolean
+          signature_html: string | null
+          subject: string
+          template_key: string
+          tenant_id: string
+          updated_at: string
+          variables: Json
+        }
+        Insert: {
+          brand_id: string
+          created_at?: string
+          html_body: string
+          id?: string
+          is_active?: boolean
+          signature_html?: string | null
+          subject: string
+          template_key: string
+          tenant_id: string
+          updated_at?: string
+          variables?: Json
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          html_body?: string
+          id?: string
+          is_active?: boolean
+          signature_html?: string | null
+          subject?: string
+          template_key?: string
+          tenant_id?: string
+          updated_at?: string
+          variables?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_brand_email_templates_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "client_brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_brands: {
+        Row: {
+          accent_color: string
+          address: string | null
+          button_radius: string
+          client_id: string | null
+          created_at: string
+          created_by: string | null
+          favicon_url: string | null
+          font_family: string
+          footer_text: string | null
+          id: string
+          is_active: boolean
+          is_default: boolean
+          login_bg_url: string | null
+          logo_url: string | null
+          name: string
+          primary_color: string
+          secondary_color: string
+          sidebar_style: string
+          slug: string
+          social_links: Json
+          support_email: string | null
+          support_phone: string | null
+          tenant_id: string
+          theme_mode: string
+          updated_at: string
+          welcome_text: string | null
+        }
+        Insert: {
+          accent_color?: string
+          address?: string | null
+          button_radius?: string
+          client_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          favicon_url?: string | null
+          font_family?: string
+          footer_text?: string | null
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          login_bg_url?: string | null
+          logo_url?: string | null
+          name: string
+          primary_color?: string
+          secondary_color?: string
+          sidebar_style?: string
+          slug: string
+          social_links?: Json
+          support_email?: string | null
+          support_phone?: string | null
+          tenant_id: string
+          theme_mode?: string
+          updated_at?: string
+          welcome_text?: string | null
+        }
+        Update: {
+          accent_color?: string
+          address?: string | null
+          button_radius?: string
+          client_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          favicon_url?: string | null
+          font_family?: string
+          footer_text?: string | null
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          login_bg_url?: string | null
+          logo_url?: string | null
+          name?: string
+          primary_color?: string
+          secondary_color?: string
+          sidebar_style?: string
+          slug?: string
+          social_links?: Json
+          support_email?: string | null
+          support_phone?: string | null
+          tenant_id?: string
+          theme_mode?: string
+          updated_at?: string
+          welcome_text?: string | null
+        }
+        Relationships: []
+      }
       client_contacts: {
         Row: {
           client_id: string

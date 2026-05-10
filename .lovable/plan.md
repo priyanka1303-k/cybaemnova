@@ -1,78 +1,70 @@
-# Technician Mobile PWA — Phase 1
+# White Label Branding for Customer Portal
 
-A mobile-first technician web app at `/m/*` (installable to home screen), reusing existing auth, RLS, tenants, tickets, assets, and AI infrastructure.
+This is a large scope (18 areas). I'll deliver it in 3 build phases so each one ships a working, testable slice instead of one giant unverifiable change.
 
-## Heads-up on PWA in Lovable
-Service workers don't run inside the Lovable editor preview — install + offline behavior only activates on the **published** URL (or after "Add to Home Screen"). I'll guard SW registration so it never runs in the iframe preview.
+---
 
-## Architecture
+## Phase A — Branding Engine + MSP Admin Panel (this build)
 
-```text
-/m                       → Technician shell (bottom nav, top bar, offline indicator)
-  /dashboard             → My day: assigned, SLA, visits, approvals
-  /tickets               → List (filter: mine/team/all)
-  /tickets/:id           → Detail, timeline, notes, attachments, signature
-  /tickets/new           → Quick create (camera + voice + AI categorize)
-  /visits                → Today's field visits + check-in/out
-  /visits/:id            → Geo check-in, signature, photo proof, complete
-  /scan                  → Camera QR/barcode → asset detail or link to ticket
-  /approvals             → Pending approvals (1-tap approve/reject + reason)
-  /kb                    → Knowledge base (cached)
-  /chat                  → Internal threads
-  /me                    → Profile, attendance, sync status
-```
+**Database** (new tables, all `tenant_id` scoped + RLS via `useTenantFilter` rules and `has_role`):
 
-## Modules (Phase 1)
+- `client_brands` — id, tenant_id, client_id, name, slug, logo_url, favicon_url, login_bg_url, primary_color, secondary_color, accent_color, font_family, theme_mode (light/dark/auto), button_radius, sidebar_style, footer_text, support_email, support_phone, address, social_links jsonb, is_active, is_default
+- `client_brand_domains` — id, brand_id, tenant_id, domain, type (custom/subdomain), verification_token, dns_status (pending/verified/failed), ssl_status, verified_at
+- `client_brand_email_templates` — id, brand_id, tenant_id, key (ticket_created, ticket_updated, sla_breach, password_reset, invoice, approval), subject, html_body, variables jsonb, signature_html, is_active
+- `client_brand_assets` — id, brand_id, tenant_id, kind (logo/favicon/login_bg/banner/watermark), storage_path, public_url, mime, size_bytes
+- Storage bucket `client-branding` (public read, tenant-folder write via RLS)
 
-### 1. Mobile shell + install
-- `src/m/layout/MobileShell.tsx` — sticky top bar, bottom nav (5 tabs), offline banner, sync badge.
-- `public/manifest.json` (standalone, brand colors, icons) + apple-touch icons.
-- `vite-plugin-pwa` with `devOptions.enabled=false` and iframe/preview guard in `main.tsx`.
-- Workbox: `NetworkFirst` for HTML, runtime cache for `/rest/v1/` GETs (1h), `navigateFallbackDenylist: [/^\/~oauth/, /^\/(?!m).*/]`.
+**Edge function**: `resolve-brand` — accepts host/clientId/tenantId, returns brand + theme JSON for unauthenticated portal load (cached).
 
-### 2. Dashboard + Tickets + Field Visits + QR scan
-- Hooks: reuse `useItsmTickets`, `useTicketCategories`, `useAssets`, plus new `useTechnicianDashboard`, `useFieldVisits`, `useAssetScan`.
-- New table `field_visits` (tenant_id, ticket_id, technician_id, asset_id, scheduled_at, checked_in_at/lat/lng, checked_out_at/lat/lng, signature_url, photo_urls[], summary, status).
-- QR scan via `@zxing/browser` (no native deps).
-- Camera capture using `<input type="file" accept="image/*" capture>`.
-- Voice notes via `MediaRecorder` → upload to `technician-uploads` bucket.
+**MSP Admin Panel** at `/itsm/admin/branding`:
+- List of client brands (search, filter, active toggle)
+- Brand editor dialog with tabs: Identity • Theme • Domains • Email Templates • Login Page • Preview
+- Logo / favicon / login-bg uploader → storage bucket
+- Color pickers + live theme preview iframe
+- Domain manager: add custom domain, show DNS records (CNAME / TXT verification token), "Check DNS" action
+- Email template editor (Monaco/textarea) with variable picker and live HTML preview
+- Brand compliance checker (contrast ratios, missing assets) + AI palette suggest button (Lovable AI Gateway, gemini-2.5-flash)
 
-### 3. Offline + sync queue
-- `src/m/offline/db.ts` — IndexedDB (`idb`) stores: `tickets`, `visits`, `kb_articles`, `mutations`.
-- `src/m/offline/syncQueue.ts` — queue mutations (create/update ticket, check-in/out, complete visit), retry with backoff, conflict resolution (server-wins with local backup snapshot).
-- `useOfflineQuery` wrapper — read from IDB first, then network, write-through.
-- Online/offline indicator in shell; `navigator.onLine` + ping probe.
+**Access**: Founder, Admin, Tenant Admin only (per Analytics Access Policy pattern).
 
-### 4. Push + Approvals + Signature/Photo proof
-- New table `push_subscriptions` (tenant_id, user_id, endpoint, p256dh, auth, user_agent).
-- Edge function `send-push` (Web Push via VAPID keys stored as secrets) — triggered on ticket assign / SLA breach / approval needed via DB triggers + `pg_net` (or invoked from existing hooks).
-- New table `mobile_approvals` (tenant_id, request_type, requester_id, approver_id, payload, status, decided_at, reason).
-- `SignaturePad.tsx` — canvas, exports PNG → uploads to bucket → stored on visit/ticket.
-- Photo proof: multi-image picker, EXIF-stripped, compressed client-side.
+---
 
-### 5. AI assistant + KB + Chat
-- Edge function `technician-ai-assist` (Lovable AI, `google/gemini-2.5-flash`):
-  - `categorize` (title+desc → category/subcategory/priority)
-  - `suggest_resolution` (ticket context + similar resolved tickets → steps)
-  - `summarize` (timeline → 3-line summary)
-  - `voice_to_ticket` (transcript → structured ticket draft)
-- Web Speech API for voice capture (fallback to file upload).
-- KB: reuse existing knowledge_base tables; add IDB cache + offline search by title/tags.
-- Chat: new tables `tech_chat_threads` + `tech_chat_messages` (tenant-scoped, RLS), Supabase Realtime channel per thread.
+## Phase B — Dynamic Theme Loader across portals (next build)
 
-## Database (single migration)
-- `field_visits`, `push_subscriptions`, `mobile_approvals`, `tech_chat_threads`, `tech_chat_messages`, `technician_attendance`.
-- RLS: tenant_id + (own rows OR manager role via `isManagerRole` helper).
-- Storage bucket `technician-uploads` (private, signed URLs).
-- Triggers: on ticket assign → enqueue push; on SLA breach → enqueue push; on visit checkout → set ticket status `pending_review`.
+- `useResolvedBrand()` hook + `BrandProvider` that injects CSS variables on `:root` from resolved brand
+- Apply to: customer portal login, forgot-password, portal dashboard, ticket portal, KB, reports, notifications
+- Domain → brand resolution at app boot (Host header → `client_brand_domains` → brand)
+- Fallback chain: domain → tenant default brand → platform default
+- Dark/light mode toggle wired to brand `theme_mode`
 
-## Secrets needed
-- `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (for Web Push) — I'll request these after migration approval.
+---
 
-## What stays for Phase 2
-- Biometric auth (WebAuthn), MFA enforcement on /m, advanced geo-fencing zones, monitoring alert ack from mobile, attendance reports dashboard, dark mode polish, PDF work-order export from mobile.
+## Phase C — Branded Outputs (final build)
 
-## Files (estimated)
-- 1 migration, 1 edge function (+ extend ai-assist), ~14 new components, ~6 new hooks, manifest + vite config update, ~2 edits to App.tsx and main.tsx.
+- PDF branding (jsPDF): inject brand logo/colors/footer/watermark into ticket, AMC, SLA, audit, invoice, service report PDFs (extend existing `pdf-generation-engine`)
+- Branded transactional emails: route `send-transactional-email` through `client_brand_email_templates` lookup by tenant+key with fallback to defaults
+- Mobile PWA `/m` branding: read brand from `useResolvedBrand`, apply to splash/manifest/colors at runtime (manifest cannot be per-user, but in-app theme + logo + name can)
+- Tenant isolation hardening + security scan
 
-Approve to proceed and I'll run the migration first, then implement the UI in one pass.
+---
+
+## Technical Notes
+
+- All tables use `tenant_id uuid` + RLS using `useTenantFilter` patterns and `has_role(auth.uid(), 'admin'|'tenant_admin'|'founder')` for write
+- Storage policies: public read on `client-branding`, write restricted to tenant admin role
+- No client-side admin checks — all enforced in RLS
+- AI palette generation uses Lovable AI Gateway (no user API key required)
+- Custom domain SSL is documented via existing Lovable custom-domain flow; `client_brand_domains.dns_status` is informational
+
+---
+
+## Phase A deliverables (this build)
+
+1. Migration for the 4 brand tables + storage bucket + RLS
+2. `supabase/functions/resolve-brand/index.ts`
+3. `src/hooks/useBranding.ts` (CRUD + queries)
+4. `src/pages/itsm/admin/BrandingAdmin.tsx` (list)
+5. `src/components/branding/*` — BrandEditorDialog, IdentityTab, ThemeTab, DomainsTab, EmailTemplatesTab, LoginPageTab, BrandPreview, AssetUploader, ColorPaletteAI
+6. Sidebar entry + route in `src/App.tsx`
+
+Phases B and C will follow once you approve Phase A output.
