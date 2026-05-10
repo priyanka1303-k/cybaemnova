@@ -212,6 +212,7 @@ const ItsmStubs = {
   InventoryPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.InventoryPage }))),
   ProcurementRequestsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ProcurementRequestsPage }))),
   AlertsPage: lazy(() => import("./pages/itsm/MonitoringAlerts")),
+  BrandingAdminPage: lazy(() => import("./pages/itsm/admin/BrandingAdmin")),
   IncidentLogsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.IncidentLogsPage }))),
   ServerHealthPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ServerHealthPage }))),
   ServiceCatalogPage: lazy(() => import("./pages/itsm/ServiceCatalog")),
