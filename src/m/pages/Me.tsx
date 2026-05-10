@@ -89,6 +89,9 @@ export default function MMe() {
       </Card>
 
       <Button variant="outline" className="w-full" onClick={() => nav('/m/kb')}>Knowledge base <ArrowUpRight className="size-4 ml-1"/></Button>
+      <Button variant="outline" className="w-full" onClick={() => nav('/m/alerts')}>Monitoring alerts <ArrowUpRight className="size-4 ml-1"/></Button>
+      <Button variant="outline" className="w-full" onClick={() => nav('/m/biometric')}>Biometric quick unlock <ArrowUpRight className="size-4 ml-1"/></Button>
+      <Button variant="outline" className="w-full" onClick={() => nav('/m/push')}>Push notifications <ArrowUpRight className="size-4 ml-1"/></Button>
       <Button variant="outline" className="w-full" onClick={() => nav('/dashboard')}>Switch to desktop view</Button>
       <Button variant="ghost" className="w-full text-destructive" onClick={() => signOut()}>Sign out</Button>
     </div>

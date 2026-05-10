@@ -30,6 +30,10 @@ const MApprovals = lazy(() => import("./m/pages/Approvals"));
 const MKB = lazy(() => import("./m/pages/KB"));
 const MChat = lazy(() => import("./m/pages/Chat"));
 const MMe = lazy(() => import("./m/pages/Me"));
+const MAlerts = lazy(() => import("./m/pages/Alerts"));
+const MBiometric = lazy(() => import("./m/pages/Biometric"));
+const MPushSettings = lazy(() => import("./m/pages/PushSettings"));
+const AttendanceReports = lazy(() => import("./pages/itsm/AttendanceReports"));
 
 // Lazy-loaded public pages
 const Product = lazy(() => import("./pages/public/Product"));
@@ -506,6 +510,7 @@ const App = () => (
                     <Route path="/itsm/analytics/sla" element={<ProtectedRoute path="/itsm/analytics/sla"><ItsmStubs.SlaPerformancePage /></ProtectedRoute>} />
                     <Route path="/itsm/analytics/engineers" element={<ProtectedRoute path="/itsm/analytics/engineers"><ItsmStubs.EngineerProductivityPage /></ProtectedRoute>} />
                     <Route path="/itsm/analytics/assets" element={<ProtectedRoute path="/itsm/analytics/assets"><ItsmStubs.AssetReportsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/analytics/attendance" element={<ProtectedRoute path="/itsm/analytics/engineers"><AttendanceReports /></ProtectedRoute>} />
                     <Route path="/itsm/field/my-visits" element={<ProtectedRoute path="/itsm/field/my-visits"><ItsmStubs.MyVisitsPage /></ProtectedRoute>} />
                     <Route path="/itsm/cmdb" element={<ProtectedRoute path="/itsm/cmdb"><ItsmStubs.CmdbPage /></ProtectedRoute>} />
                     <Route path="/itsm/cmdb/:id" element={<ProtectedRoute path="/itsm/cmdb"><ItsmStubs.CmdbDetailPage /></ProtectedRoute>} />
@@ -542,6 +547,9 @@ const App = () => (
                       <Route path="kb" element={<MKB />} />
                       <Route path="chat" element={<MChat />} />
                       <Route path="me" element={<MMe />} />
+                      <Route path="alerts" element={<MAlerts />} />
+                      <Route path="biometric" element={<MBiometric />} />
+                      <Route path="push" element={<MPushSettings />} />
                     </Route>
 
                     <Route path="*" element={<NotFound />} />

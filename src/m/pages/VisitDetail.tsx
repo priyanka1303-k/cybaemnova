@@ -4,13 +4,15 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, MapPin, LogIn, LogOut, Camera } from 'lucide-react';
+import { ArrowLeft, MapPin, LogIn, LogOut, Camera, FileDown, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import { SignaturePad } from '@/m/components/SignaturePad';
 import { useCheckInVisit, useCheckOutVisit } from '@/m/hooks/useTechnicianData';
 import { uploadTechnicianFile, dataUrlToBlob } from '@/m/lib/upload';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { withinGeofence } from '@/m/lib/geofence';
+import { downloadVisitPdf } from '@/m/lib/visitPdf';
 
 const getPos = () => new Promise<GeolocationPosition>((res, rej) =>
   navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 10000 }));
@@ -38,9 +40,33 @@ export default function MVisitDetail() {
   const doCheckIn = async () => {
     try {
       const p = await getPos();
+      const fence = withinGeofence(p.coords.latitude, p.coords.longitude, (v as any).geofence_lat, (v as any).geofence_lng, (v as any).geofence_radius_m);
+      if (!fence.ok) {
+        const proceed = window.confirm(`You appear to be ${fence.distance} m from the site (allowed ${(v as any).geofence_radius_m ?? 200} m). Check in anyway?`);
+        if (!proceed) return;
+      }
       await checkIn.mutateAsync({ id: v.id, lat: p.coords.latitude, lng: p.coords.longitude });
-      toast({ title: 'Checked in' });
+      await supabase.from('field_service_visits').update({ check_in_within_geofence: fence.ok } as any).eq('id', v.id);
+      toast({ title: fence.ok ? 'Checked in (on-site)' : `Checked in (off-site, ${fence.distance} m)` });
     } catch (e: any) { toast({ title: 'Location needed', description: e.message, variant: 'destructive' }); }
+  };
+
+  const downloadPdf = async () => {
+    await downloadVisitPdf({
+      visitId: v.id,
+      title: v.visit_title || 'Visit',
+      clientName: undefined,
+      location: v.location || undefined,
+      visitDate: v.visit_date,
+      checkIn: v.check_in_time || undefined,
+      checkOut: v.check_out_time || undefined,
+      problem: v.problem_description || undefined,
+      workSummary: v.work_done_summary || summary,
+      partsUsed: v.parts_used || undefined,
+      photoUrls: photos,
+      withinGeofence: (v as any).check_in_within_geofence ?? null,
+      distanceM: null,
+    });
   };
 
   const doCheckOut = async () => {
@@ -108,7 +134,15 @@ export default function MVisitDetail() {
         </>
       )}
 
-      {completed && <div className="text-center text-sm text-emerald-700 bg-emerald-50 rounded-lg p-3">Visit completed</div>}
+      {completed && (
+        <>
+          <div className="text-center text-sm text-emerald-700 bg-emerald-50 rounded-lg p-3">Visit completed</div>
+          <Button variant="outline" className="w-full" onClick={downloadPdf}><FileDown className="size-4 mr-2"/>Download work order PDF</Button>
+        </>
+      )}
+      {(v as any).check_in_within_geofence === false && (
+        <div className="text-xs text-amber-700 bg-amber-50 rounded-lg p-2 flex items-center gap-1"><ShieldAlert className="size-3.5"/>Check-in was outside the site geofence</div>
+      )}
     </div>
   );
 }
