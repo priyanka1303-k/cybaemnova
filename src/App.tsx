@@ -30,6 +30,10 @@ const MApprovals = lazy(() => import("./m/pages/Approvals"));
 const MKB = lazy(() => import("./m/pages/KB"));
 const MChat = lazy(() => import("./m/pages/Chat"));
 const MMe = lazy(() => import("./m/pages/Me"));
+const MAlerts = lazy(() => import("./m/pages/Alerts"));
+const MBiometric = lazy(() => import("./m/pages/Biometric"));
+const MPushSettings = lazy(() => import("./m/pages/PushSettings"));
+const AttendanceReports = lazy(() => import("./pages/itsm/AttendanceReports"));
 
 // Lazy-loaded public pages
 const Product = lazy(() => import("./pages/public/Product"));
@@ -542,6 +546,9 @@ const App = () => (
                       <Route path="kb" element={<MKB />} />
                       <Route path="chat" element={<MChat />} />
                       <Route path="me" element={<MMe />} />
+                      <Route path="alerts" element={<MAlerts />} />
+                      <Route path="biometric" element={<MBiometric />} />
+                      <Route path="push" element={<MPushSettings />} />
                     </Route>
 
                     <Route path="*" element={<NotFound />} />

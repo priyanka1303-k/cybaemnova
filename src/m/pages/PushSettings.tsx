@@ -52,9 +52,10 @@ export default function MPushSettings() {
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') throw new Error('Notification permission denied');
       const reg = await navigator.serviceWorker.ready;
+      const keyBytes = urlBase64ToUint8Array(vapidKey.trim());
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidKey.trim()),
+        applicationServerKey: keyBytes.buffer.slice(keyBytes.byteOffset, keyBytes.byteOffset + keyBytes.byteLength) as ArrayBuffer,
       });
       const json = sub.toJSON() as any;
       await supabase.from('push_subscriptions').upsert({
