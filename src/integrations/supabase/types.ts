@@ -6379,25 +6379,110 @@ export type Database = {
         }
         Relationships: []
       }
+      change_advisory_board: {
+        Row: {
+          created_at: string
+          expertise: string | null
+          id: string
+          is_active: boolean | null
+          role: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expertise?: string | null
+          id?: string
+          is_active?: boolean | null
+          role?: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expertise?: string | null
+          id?: string
+          is_active?: boolean | null
+          role?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      change_approvals: {
+        Row: {
+          approval_role: string | null
+          approver_id: string
+          change_request_id: string
+          comments: string | null
+          created_at: string
+          decided_at: string | null
+          decision: string
+          id: string
+          tenant_id: string
+        }
+        Insert: {
+          approval_role?: string | null
+          approver_id: string
+          change_request_id: string
+          comments?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decision?: string
+          id?: string
+          tenant_id: string
+        }
+        Update: {
+          approval_role?: string | null
+          approver_id?: string
+          change_request_id?: string
+          comments?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decision?: string
+          id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "change_approvals_change_request_id_fkey"
+            columns: ["change_request_id"]
+            isOneToOne: false
+            referencedRelation: "change_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       change_requests: {
         Row: {
           approved_at: string | null
           approved_by: string | null
           asset_ids: string[] | null
+          business_justification: string | null
+          cab_required: boolean | null
+          change_category: string | null
           change_type: string
+          communication_plan: string | null
           cr_number: string
           created_at: string
           description: string | null
           id: string
           impact: string | null
+          implementation_plan: string | null
+          implemented_at: string | null
+          implementer_id: string | null
+          post_review_notes: string | null
           related_ticket_ids: string[] | null
+          release_id: string | null
           requested_by: string | null
           risk_level: string
+          risk_score: number | null
           rollback_plan: string | null
           scheduled_end: string | null
           scheduled_start: string | null
           status: string
           tenant_id: string
+          test_plan: string | null
           title: string
           updated_at: string
         }
@@ -6405,20 +6490,31 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           asset_ids?: string[] | null
+          business_justification?: string | null
+          cab_required?: boolean | null
+          change_category?: string | null
           change_type?: string
+          communication_plan?: string | null
           cr_number: string
           created_at?: string
           description?: string | null
           id?: string
           impact?: string | null
+          implementation_plan?: string | null
+          implemented_at?: string | null
+          implementer_id?: string | null
+          post_review_notes?: string | null
           related_ticket_ids?: string[] | null
+          release_id?: string | null
           requested_by?: string | null
           risk_level?: string
+          risk_score?: number | null
           rollback_plan?: string | null
           scheduled_end?: string | null
           scheduled_start?: string | null
           status?: string
           tenant_id: string
+          test_plan?: string | null
           title: string
           updated_at?: string
         }
@@ -6426,24 +6522,96 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           asset_ids?: string[] | null
+          business_justification?: string | null
+          cab_required?: boolean | null
+          change_category?: string | null
           change_type?: string
+          communication_plan?: string | null
           cr_number?: string
           created_at?: string
           description?: string | null
           id?: string
           impact?: string | null
+          implementation_plan?: string | null
+          implemented_at?: string | null
+          implementer_id?: string | null
+          post_review_notes?: string | null
           related_ticket_ids?: string[] | null
+          release_id?: string | null
           requested_by?: string | null
           risk_level?: string
+          risk_score?: number | null
           rollback_plan?: string | null
           scheduled_end?: string | null
           scheduled_start?: string | null
           status?: string
           tenant_id?: string
+          test_plan?: string | null
           title?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "fk_cr_release"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      change_risk_assessments: {
+        Row: {
+          assessed_by: string | null
+          business_impact: number | null
+          change_request_id: string
+          computed_score: number | null
+          created_at: string
+          downtime_required_minutes: number | null
+          id: string
+          notes: string | null
+          rollback_difficulty: number | null
+          technical_complexity: number | null
+          tenant_id: string
+          user_count_affected: number | null
+        }
+        Insert: {
+          assessed_by?: string | null
+          business_impact?: number | null
+          change_request_id: string
+          computed_score?: number | null
+          created_at?: string
+          downtime_required_minutes?: number | null
+          id?: string
+          notes?: string | null
+          rollback_difficulty?: number | null
+          technical_complexity?: number | null
+          tenant_id: string
+          user_count_affected?: number | null
+        }
+        Update: {
+          assessed_by?: string | null
+          business_impact?: number | null
+          change_request_id?: string
+          computed_score?: number | null
+          created_at?: string
+          downtime_required_minutes?: number | null
+          id?: string
+          notes?: string | null
+          rollback_difficulty?: number | null
+          technical_complexity?: number | null
+          tenant_id?: string
+          user_count_affected?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "change_risk_assessments_change_request_id_fkey"
+            columns: ["change_request_id"]
+            isOneToOne: false
+            referencedRelation: "change_requests"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       chat_actions: {
         Row: {
@@ -19502,6 +19670,71 @@ export type Database = {
         }
         Relationships: []
       }
+      known_errors: {
+        Row: {
+          affected_ci_ids: string[] | null
+          category: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          ke_number: string
+          permanent_fix: string | null
+          problem_id: string | null
+          published_to_kb: boolean | null
+          status: string
+          symptoms: string | null
+          tenant_id: string
+          title: string
+          updated_at: string
+          workaround: string | null
+        }
+        Insert: {
+          affected_ci_ids?: string[] | null
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          ke_number: string
+          permanent_fix?: string | null
+          problem_id?: string | null
+          published_to_kb?: boolean | null
+          status?: string
+          symptoms?: string | null
+          tenant_id: string
+          title: string
+          updated_at?: string
+          workaround?: string | null
+        }
+        Update: {
+          affected_ci_ids?: string[] | null
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          ke_number?: string
+          permanent_fix?: string | null
+          problem_id?: string | null
+          published_to_kb?: boolean | null
+          status?: string
+          symptoms?: string | null
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+          workaround?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "known_errors_problem_id_fkey"
+            columns: ["problem_id"]
+            isOneToOne: false
+            referencedRelation: "problem_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lead_assignment_tracker: {
         Row: {
           id: string
@@ -24071,12 +24304,17 @@ export type Database = {
       problem_records: {
         Row: {
           assigned_to: string | null
+          category: string | null
           created_at: string
           created_by: string | null
           description: string | null
+          five_whys: Json | null
           id: string
+          impact: string | null
+          known_error_id: string | null
           priority: string
           problem_number: string
+          rca_completed_at: string | null
           related_ticket_ids: string[] | null
           resolution: string | null
           resolved_at: string | null
@@ -24085,16 +24323,22 @@ export type Database = {
           tenant_id: string
           title: string
           updated_at: string
+          urgency: string | null
           workaround: string | null
         }
         Insert: {
           assigned_to?: string | null
+          category?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
+          five_whys?: Json | null
           id?: string
+          impact?: string | null
+          known_error_id?: string | null
           priority?: string
           problem_number: string
+          rca_completed_at?: string | null
           related_ticket_ids?: string[] | null
           resolution?: string | null
           resolved_at?: string | null
@@ -24103,16 +24347,22 @@ export type Database = {
           tenant_id: string
           title: string
           updated_at?: string
+          urgency?: string | null
           workaround?: string | null
         }
         Update: {
           assigned_to?: string | null
+          category?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
+          five_whys?: Json | null
           id?: string
+          impact?: string | null
+          known_error_id?: string | null
           priority?: string
           problem_number?: string
+          rca_completed_at?: string | null
           related_ticket_ids?: string[] | null
           resolution?: string | null
           resolved_at?: string | null
@@ -24121,6 +24371,7 @@ export type Database = {
           tenant_id?: string
           title?: string
           updated_at?: string
+          urgency?: string | null
           workaround?: string | null
         }
         Relationships: []
@@ -28466,6 +28717,107 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      release_deployments: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          deployer_id: string | null
+          environment: string
+          id: string
+          notes: string | null
+          release_id: string
+          started_at: string | null
+          status: string
+          tenant_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          deployer_id?: string | null
+          environment?: string
+          id?: string
+          notes?: string | null
+          release_id: string
+          started_at?: string | null
+          status?: string
+          tenant_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          deployer_id?: string | null
+          environment?: string
+          id?: string
+          notes?: string | null
+          release_id?: string
+          started_at?: string | null
+          status?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "release_deployments_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      releases: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          deployed_at: string | null
+          description: string | null
+          id: string
+          name: string
+          release_manager_id: string | null
+          release_notes: string | null
+          release_number: string
+          release_type: string
+          rollback_plan: string | null
+          scheduled_at: string | null
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          deployed_at?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          release_manager_id?: string | null
+          release_notes?: string | null
+          release_number: string
+          release_type?: string
+          rollback_plan?: string | null
+          scheduled_at?: string | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          deployed_at?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          release_manager_id?: string | null
+          release_notes?: string | null
+          release_number?: string
+          release_type?: string
+          rollback_plan?: string | null
+          scheduled_at?: string | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       renewal_blocks: {
         Row: {
