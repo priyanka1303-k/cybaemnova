@@ -108,6 +108,30 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
           </div>
 
           <div className="space-y-1.5">
+            <Label>Category</Label>
+            <Select value={categoryId} onValueChange={(v) => { setCategoryId(v); setSubcategoryId(''); }}>
+              <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
+              <SelectContent>
+                {parents.filter((p) => p.is_active).map((p) => (
+                  <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Subcategory</Label>
+            <Select value={subcategoryId} onValueChange={setSubcategoryId} disabled={!categoryId || subs.length === 0}>
+              <SelectTrigger><SelectValue placeholder={categoryId ? 'Select subcategory' : 'Pick a category first'} /></SelectTrigger>
+              <SelectContent>
+                {subs.filter((s) => s.is_active).map((s) => (
+                  <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-1.5">
             <Label>Priority</Label>
             <Select value={priority} onValueChange={(v) => setPriority(v as TicketPriority)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
