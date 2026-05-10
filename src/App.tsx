@@ -207,6 +207,8 @@ const ItsmStubs = {
   MyVisitsPage: lazy(() => import("./pages/itsm/MyVisits")),
   CmdbPage: lazy(() => import("./pages/itsm/Cmdb")),
   CmdbDetailPage: lazy(() => import("./pages/itsm/CmdbDetail")),
+  CategoryManagementPage: lazy(() => import("./pages/itsm/admin/CategoryManagement")),
+  CategoryReportsPage: lazy(() => import("./pages/itsm/admin/CategoryReports")),
 };
 
 // Eagerly loaded global components
