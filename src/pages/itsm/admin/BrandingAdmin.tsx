@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Search, Pencil, Trash2, Globe, Palette } from 'lucide-react';
 import { BrandEditorDialog } from '@/components/branding/BrandEditorDialog';
-import { ItsmPageShell } from '@/components/itsm/ItsmPageShell';
+import ItsmPageShell from '@/components/itsm/ItsmPageShell';
 
 export default function BrandingAdmin() {
   const { data: brands = [], isLoading } = useClientBrands();
