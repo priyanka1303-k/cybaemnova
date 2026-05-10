@@ -193,18 +193,20 @@ const ItsmStubs = {
   AssetAllocationPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AssetAllocationPage }))),
   InventoryPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.InventoryPage }))),
   ProcurementRequestsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ProcurementRequestsPage }))),
-  AlertsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AlertsPage }))),
+  AlertsPage: lazy(() => import("./pages/itsm/MonitoringAlerts")),
   IncidentLogsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.IncidentLogsPage }))),
   ServerHealthPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ServerHealthPage }))),
-  ServiceCatalogPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ServiceCatalogPage }))),
+  ServiceCatalogPage: lazy(() => import("./pages/itsm/ServiceCatalog")),
   ChangeRequestsPage: lazy(() => import("./pages/itsm/ChangeRequests")),
   ProblemManagementPage: lazy(() => import("./pages/itsm/ProblemManagement")),
-  MaintenanceSchedulePage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.MaintenanceSchedulePage }))),
-  TicketReportsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.TicketReportsPage }))),
-  SlaPerformancePage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.SlaPerformancePage }))),
+  MaintenanceSchedulePage: lazy(() => import("./pages/itsm/MaintenanceSchedule")),
+  TicketReportsPage: lazy(() => import("./pages/itsm/TicketReports")),
+  SlaPerformancePage: lazy(() => import("./pages/itsm/SlaPerformance")),
   EngineerProductivityPage: lazy(() => import("./pages/itsm/EngineerProductivity")),
-  AssetReportsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AssetReportsPage }))),
+  AssetReportsPage: lazy(() => import("./pages/itsm/AssetReports")),
   MyVisitsPage: lazy(() => import("./pages/itsm/MyVisits")),
+  CmdbPage: lazy(() => import("./pages/itsm/Cmdb")),
+  CmdbDetailPage: lazy(() => import("./pages/itsm/CmdbDetail")),
 };
 
 // Eagerly loaded global components
@@ -479,6 +481,8 @@ const App = () => (
                     <Route path="/itsm/analytics/engineers" element={<ProtectedRoute path="/itsm/analytics/engineers"><ItsmStubs.EngineerProductivityPage /></ProtectedRoute>} />
                     <Route path="/itsm/analytics/assets" element={<ProtectedRoute path="/itsm/analytics/assets"><ItsmStubs.AssetReportsPage /></ProtectedRoute>} />
                     <Route path="/itsm/field/my-visits" element={<ProtectedRoute path="/itsm/field/my-visits"><ItsmStubs.MyVisitsPage /></ProtectedRoute>} />
+                    <Route path="/itsm/cmdb" element={<ProtectedRoute path="/itsm/cmdb"><ItsmStubs.CmdbPage /></ProtectedRoute>} />
+                    <Route path="/itsm/cmdb/:id" element={<ProtectedRoute path="/itsm/cmdb"><ItsmStubs.CmdbDetailPage /></ProtectedRoute>} />
 
                     <Route path="/delivery-management" element={<ProtectedRoute path="/delivery-management"><DeliveryManagement /></ProtectedRoute>} />
 

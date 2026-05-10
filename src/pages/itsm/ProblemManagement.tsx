@@ -16,6 +16,7 @@ import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useItsmRole } from '@/hooks/useItsmRole';
+import { AiAssistPanel } from '@/components/itsm/AiAssistPanel';
 
 const ProblemManagement: React.FC = () => {
   const { tenantId } = useTenantFilter();
@@ -97,6 +98,15 @@ const ProblemManagement: React.FC = () => {
             <div><Label>Root Cause</Label><Textarea rows={2} value={editing?.root_cause ?? ''} onChange={e => setEditing({ ...editing, root_cause: e.target.value })} /></div>
             <div><Label>Workaround</Label><Textarea rows={2} value={editing?.workaround ?? ''} onChange={e => setEditing({ ...editing, workaround: e.target.value })} /></div>
             <div><Label>Resolution</Label><Textarea rows={2} value={editing?.resolution ?? ''} onChange={e => setEditing({ ...editing, resolution: e.target.value })} /></div>
+            {editing?.title && (
+              <AiAssistPanel
+                subject={editing.title}
+                description={editing.description || ''}
+                context={`Priority:${editing.priority} Status:${editing.status} RootCause:${editing.root_cause || 'unknown'}`}
+                modes={['rca', 'resolve', 'kb_suggest']}
+                title="AI Problem Analyst"
+              />
+            )}
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>

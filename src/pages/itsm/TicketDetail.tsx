@@ -18,6 +18,7 @@ import { ArrowLeft, AlertTriangle, Paperclip, MessageSquare, Activity, Package, 
 import { format, formatDistanceToNow } from 'date-fns';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { AiAssistPanel } from '@/components/itsm/AiAssistPanel';
 
 const TicketDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -139,6 +140,12 @@ const TicketDetail: React.FC = () => {
               {ticket.due_date && <Field label="Due"><div className="text-xs">{format(new Date(ticket.due_date), 'PPp')}</div></Field>}
               {ticket.resolved_at && <Field label="Resolved"><div className="text-xs">{format(new Date(ticket.resolved_at), 'PPp')}</div></Field>}
             </Card>
+            <AiAssistPanel
+              subject={ticket.subject}
+              description={ticket.description || ''}
+              context={`Status:${ticket.status} Priority:${ticket.priority} Client:${ticket.client?.business_name || ''}`}
+              modes={['categorize', 'resolve', 'kb_suggest']}
+            />
           </div>
         </div>
       </div>
