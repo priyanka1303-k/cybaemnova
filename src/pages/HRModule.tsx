@@ -39,10 +39,12 @@ import { cn } from '@/lib/utils';
 import CandidateImportDialog from '@/components/hr/CandidateImportDialog';
 import CandidateExportDialog from '@/components/hr/CandidateExportDialog';
 import HRApplicationsTab from '@/components/hr/HRApplicationsTab';
+import HRClientSubmissionsTab from '@/components/hr/HRClientSubmissionsTab';
+import HRReportExportDialog from '@/components/hr/HRReportExportDialog';
 
 const routeToTab: Record<string, string> = {
   '/hr': 'dashboard', '/hr/openings': 'openings', '/hr/candidates': 'candidates',
-  '/hr/applications': 'applications',
+  '/hr/applications': 'applications', '/hr/submissions': 'submissions',
   '/hr/interviews': 'interviews', '/hr/offers': 'offers', '/hr/onboarding': 'onboarding',
   '/hr/employees': 'employees', '/hr/pipeline': 'pipeline', '/hr/activities': 'activities',
   '/hr/reports': 'reports',
