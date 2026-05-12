@@ -16,11 +16,11 @@ export interface PipelineStage {
 export const PIPELINE_STAGES: PipelineStage[] = [
   { id: 'applied', label: 'Applied', statuses: ['application_received'], color: 'border-t-blue-500' },
   { id: 'screening', label: 'Screening', statuses: ['resume_screening', 'candidate_sourcing'], color: 'border-t-purple-500' },
-  { id: 'interview', label: 'Interview', statuses: ['interview_scheduled', 'interview_completed'], color: 'border-t-amber-500' },
-  { id: 'technical', label: 'Technical Round', statuses: ['technical_round'], color: 'border-t-violet-500' },
-  { id: 'hr_round', label: 'HR Round', statuses: ['hr_round'], color: 'border-t-pink-500' },
-  { id: 'offer', label: 'Offer', statuses: ['candidate_selected', 'offer_sent'], color: 'border-t-indigo-500' },
-  { id: 'hired', label: 'Hired', statuses: ['offer_accepted', 'onboarding_in_progress', 'onboarding_completed'], color: 'border-t-green-500' },
+  { id: 'shortlisted', label: 'Shortlisted', statuses: ['candidate_selected'], color: 'border-t-cyan-500' },
+  { id: 'interview', label: 'Interview', statuses: ['interview_scheduled', 'interview_completed', 'technical_round'], color: 'border-t-amber-500' },
+  { id: 'client_round', label: 'Client Round', statuses: ['hr_round'], color: 'border-t-violet-500' },
+  { id: 'offered', label: 'Offered', statuses: ['offer_sent'], color: 'border-t-indigo-500' },
+  { id: 'joined', label: 'Joined', statuses: ['offer_accepted', 'onboarding_in_progress', 'onboarding_completed'], color: 'border-t-green-500' },
   { id: 'rejected', label: 'Rejected', statuses: ['rejected'], color: 'border-t-red-500' },
 ];
 
@@ -28,11 +28,11 @@ export const PIPELINE_STAGES: PipelineStage[] = [
 const stageToStatus: Record<string, HRStatus> = {
   applied: 'application_received',
   screening: 'resume_screening',
+  shortlisted: 'candidate_selected',
   interview: 'interview_scheduled',
-  technical: 'technical_round',
-  hr_round: 'hr_round',
-  offer: 'candidate_selected',
-  hired: 'offer_accepted',
+  client_round: 'hr_round',
+  offered: 'offer_sent',
+  joined: 'offer_accepted',
   rejected: 'rejected',
 };
 

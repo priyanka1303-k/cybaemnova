@@ -16562,6 +16562,60 @@ export type Database = {
           },
         ]
       }
+      hr_candidate_duplicates: {
+        Row: {
+          created_at: string
+          duplicate_candidate_id: string
+          id: string
+          match_type: string
+          primary_candidate_id: string
+          resolved_at: string | null
+          resolved_by: string | null
+          similarity_score: number | null
+          status: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          duplicate_candidate_id: string
+          id?: string
+          match_type: string
+          primary_candidate_id: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          similarity_score?: number | null
+          status?: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          duplicate_candidate_id?: string
+          id?: string
+          match_type?: string
+          primary_candidate_id?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          similarity_score?: number | null
+          status?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_candidate_duplicates_duplicate_candidate_id_fkey"
+            columns: ["duplicate_candidate_id"]
+            isOneToOne: false
+            referencedRelation: "hr_candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_candidate_duplicates_primary_candidate_id_fkey"
+            columns: ["primary_candidate_id"]
+            isOneToOne: false
+            referencedRelation: "hr_candidates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hr_candidate_notes: {
         Row: {
           candidate_id: string
@@ -16600,11 +16654,46 @@ export type Database = {
           },
         ]
       }
+      hr_candidate_stages: {
+        Row: {
+          color: string | null
+          created_at: string
+          display_order: number
+          id: string
+          is_terminal: boolean
+          label: string
+          stage_key: string
+          tenant_id: string | null
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_terminal?: boolean
+          label: string
+          stage_key: string
+          tenant_id?: string | null
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_terminal?: boolean
+          label?: string
+          stage_key?: string
+          tenant_id?: string | null
+        }
+        Relationships: []
+      }
       hr_candidates: {
         Row: {
           application_id: string | null
+          client_id: string | null
           created_at: string
           created_by: string | null
+          current_salary: number | null
           education: string | null
           email: string | null
           expected_salary: number | null
@@ -16620,27 +16709,34 @@ export type Database = {
           linkedin_url: string | null
           location: string | null
           notice_period: string | null
+          notice_period_days: number | null
           offer_amount: number | null
           offer_date: string | null
           offer_letter_url: string | null
           parsed_resume_data: Json | null
           phone: string | null
+          preferred_locations: string[] | null
           present_company: string | null
           present_role: string | null
           rating: number | null
+          recruiter_id: string | null
           recruitment_status: string
           rejection_reason: string | null
           remarks: string | null
           resume_url: string | null
           skills: string | null
+          skills_tags: string[] | null
           source: string | null
+          source_detail: string | null
           tenant_id: string
           updated_at: string
         }
         Insert: {
           application_id?: string | null
+          client_id?: string | null
           created_at?: string
           created_by?: string | null
+          current_salary?: number | null
           education?: string | null
           email?: string | null
           expected_salary?: number | null
@@ -16656,27 +16752,34 @@ export type Database = {
           linkedin_url?: string | null
           location?: string | null
           notice_period?: string | null
+          notice_period_days?: number | null
           offer_amount?: number | null
           offer_date?: string | null
           offer_letter_url?: string | null
           parsed_resume_data?: Json | null
           phone?: string | null
+          preferred_locations?: string[] | null
           present_company?: string | null
           present_role?: string | null
           rating?: number | null
+          recruiter_id?: string | null
           recruitment_status?: string
           rejection_reason?: string | null
           remarks?: string | null
           resume_url?: string | null
           skills?: string | null
+          skills_tags?: string[] | null
           source?: string | null
+          source_detail?: string | null
           tenant_id: string
           updated_at?: string
         }
         Update: {
           application_id?: string | null
+          client_id?: string | null
           created_at?: string
           created_by?: string | null
+          current_salary?: number | null
           education?: string | null
           email?: string | null
           expected_salary?: number | null
@@ -16692,20 +16795,25 @@ export type Database = {
           linkedin_url?: string | null
           location?: string | null
           notice_period?: string | null
+          notice_period_days?: number | null
           offer_amount?: number | null
           offer_date?: string | null
           offer_letter_url?: string | null
           parsed_resume_data?: Json | null
           phone?: string | null
+          preferred_locations?: string[] | null
           present_company?: string | null
           present_role?: string | null
           rating?: number | null
+          recruiter_id?: string | null
           recruitment_status?: string
           rejection_reason?: string | null
           remarks?: string | null
           resume_url?: string | null
           skills?: string | null
+          skills_tags?: string[] | null
           source?: string | null
+          source_detail?: string | null
           tenant_id?: string
           updated_at?: string
         }
@@ -16750,6 +16858,74 @@ export type Database = {
             columns: ["job_opening_id"]
             isOneToOne: false
             referencedRelation: "job_openings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_client_submissions: {
+        Row: {
+          application_id: string | null
+          candidate_id: string
+          client_id: string | null
+          client_name: string
+          created_at: string
+          created_by: string | null
+          feedback: string | null
+          id: string
+          job_opening_id: string | null
+          recruiter_id: string | null
+          remarks: string | null
+          rounds_completed: number
+          selection_status: string | null
+          status: string
+          submission_date: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          application_id?: string | null
+          candidate_id: string
+          client_id?: string | null
+          client_name: string
+          created_at?: string
+          created_by?: string | null
+          feedback?: string | null
+          id?: string
+          job_opening_id?: string | null
+          recruiter_id?: string | null
+          remarks?: string | null
+          rounds_completed?: number
+          selection_status?: string | null
+          status?: string
+          submission_date?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string | null
+          candidate_id?: string
+          client_id?: string | null
+          client_name?: string
+          created_at?: string
+          created_by?: string | null
+          feedback?: string | null
+          id?: string
+          job_opening_id?: string | null
+          recruiter_id?: string | null
+          remarks?: string | null
+          rounds_completed?: number
+          selection_status?: string | null
+          status?: string
+          submission_date?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_client_submissions_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "hr_candidates"
             referencedColumns: ["id"]
           },
         ]
@@ -16888,6 +17064,7 @@ export type Database = {
           comments: string | null
           communication: number | null
           created_at: string
+          created_by: string | null
           culture_fit: number | null
           id: string
           interview_date: string | null
@@ -16895,8 +17072,12 @@ export type Database = {
           interviewer_id: string | null
           interviewer_name: string
           job_opening_id: string | null
+          notes: string | null
           overall_rating: number | null
+          panelist_id: string | null
+          panelist_name: string | null
           problem_solving: number | null
+          rating: number | null
           recommendation: string
           round_type: string
           strengths: string | null
@@ -16910,6 +17091,7 @@ export type Database = {
           comments?: string | null
           communication?: number | null
           created_at?: string
+          created_by?: string | null
           culture_fit?: number | null
           id?: string
           interview_date?: string | null
@@ -16917,8 +17099,12 @@ export type Database = {
           interviewer_id?: string | null
           interviewer_name: string
           job_opening_id?: string | null
+          notes?: string | null
           overall_rating?: number | null
+          panelist_id?: string | null
+          panelist_name?: string | null
           problem_solving?: number | null
+          rating?: number | null
           recommendation?: string
           round_type?: string
           strengths?: string | null
@@ -16932,6 +17118,7 @@ export type Database = {
           comments?: string | null
           communication?: number | null
           created_at?: string
+          created_by?: string | null
           culture_fit?: number | null
           id?: string
           interview_date?: string | null
@@ -16939,8 +17126,12 @@ export type Database = {
           interviewer_id?: string | null
           interviewer_name?: string
           job_opening_id?: string | null
+          notes?: string | null
           overall_rating?: number | null
+          panelist_id?: string | null
+          panelist_name?: string | null
           problem_solving?: number | null
+          rating?: number | null
           recommendation?: string
           round_type?: string
           strengths?: string | null
@@ -37986,6 +38177,19 @@ export type Database = {
       }
     }
     Views: {
+      hr_recruiter_performance: {
+        Row: {
+          candidates_sourced: number | null
+          conversion_rate: number | null
+          interviews: number | null
+          joined: number | null
+          offers: number | null
+          recruiter_id: string | null
+          rejected: number | null
+          tenant_id: string | null
+        }
+        Relationships: []
+      }
       pbx_settings_public: {
         Row: {
           auto_record: boolean | null
