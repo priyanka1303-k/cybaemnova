@@ -56,6 +56,7 @@ const HRModule: React.FC = () => {
   const navigate = useNavigate();
   const initialTab = routeToTab[location.pathname] || 'dashboard';
   const [tab, setTab] = useState(initialTab);
+  const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
     const t = routeToTab[location.pathname];
@@ -71,9 +72,14 @@ const HRModule: React.FC = () => {
   return (
     <MainLayout>
       <div className="space-y-5">
-        <div>
-          <h1 className="page-header">HR & Recruitment</h1>
-          <p className="text-sm text-muted-foreground">Manage hiring pipeline, onboarding, and employee records</p>
+        <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div>
+            <h1 className="page-header">HR & Recruitment</h1>
+            <p className="text-sm text-muted-foreground">Manage hiring pipeline, onboarding, client submissions, and employee records</p>
+          </div>
+          <Button size="sm" variant="outline" onClick={() => setExportOpen(true)}>
+            <Download className="w-3.5 h-3.5 mr-1.5" />Export Report
+          </Button>
         </div>
         <Tabs value={tab} onValueChange={handleTabChange}>
           <div className="overflow-x-auto -mx-1 px-1">
@@ -82,6 +88,7 @@ const HRModule: React.FC = () => {
               <TabsTrigger value="openings" className="text-xs px-3">Job Openings</TabsTrigger>
               <TabsTrigger value="candidates" className="text-xs px-3">Candidates</TabsTrigger>
               <TabsTrigger value="applications" className="text-xs px-3">Applications</TabsTrigger>
+              <TabsTrigger value="submissions" className="text-xs px-3">Client Submissions</TabsTrigger>
               <TabsTrigger value="interviews" className="text-xs px-3">Interviews</TabsTrigger>
               <TabsTrigger value="offers" className="text-xs px-3">Offers</TabsTrigger>
               <TabsTrigger value="onboarding" className="text-xs px-3">Onboarding</TabsTrigger>
@@ -95,6 +102,7 @@ const HRModule: React.FC = () => {
           <TabsContent value="openings"><JobOpeningsTabWrapper /></TabsContent>
           <TabsContent value="candidates"><CandidatesTable /></TabsContent>
           <TabsContent value="applications"><HRApplicationsTab /></TabsContent>
+          <TabsContent value="submissions"><HRClientSubmissionsTab /></TabsContent>
           <TabsContent value="interviews"><InterviewsTab /></TabsContent>
           <TabsContent value="offers"><OfferLetterManager /></TabsContent>
           <TabsContent value="onboarding"><EnhancedOnboardingModule /></TabsContent>
@@ -103,6 +111,7 @@ const HRModule: React.FC = () => {
           <TabsContent value="pipeline"><PipelineTab /></TabsContent>
           <TabsContent value="reports"><HRReportingTab /></TabsContent>
         </Tabs>
+        <HRReportExportDialog open={exportOpen} onOpenChange={setExportOpen} />
       </div>
     </MainLayout>
   );
