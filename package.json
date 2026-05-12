@@ -83,6 +83,7 @@
     "idb": "^8.0.3",
     "input-otp": "^1.4.2",
     "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.7",
     "jssip": "^3.13.8",
     "lowlight": "^3.3.0",
     "lucide-react": "^0.462.0",
