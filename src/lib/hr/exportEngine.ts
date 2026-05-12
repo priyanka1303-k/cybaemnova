@@ -57,7 +57,10 @@ export const exportData = async (opts: ExportOptions): Promise<void> => {
     const brand = await getActiveBrand();
     let startY = 90;
     if (brand) {
-      applyBrandHeader(doc, brand, opts.title || opts.filename);
+      await applyBrandHeader(doc, brand);
+      doc.setFontSize(12);
+      doc.setTextColor(40);
+      doc.text(opts.title || opts.filename, 40, 35);
     } else {
       doc.setFontSize(14);
       doc.text(opts.title || opts.filename, 40, 40);
@@ -71,9 +74,10 @@ export const exportData = async (opts: ExportOptions): Promise<void> => {
       head: [opts.columns.map(c => c.label)],
       body: opts.rows.map(r => opts.columns.map(c => sanitize(r[c.key]))),
       styles: { fontSize: 8, cellPadding: 4 },
-      headStyles: brand
-        ? { fillColor: hexToRgb(brand.colors?.primary) || [99, 102, 241], textColor: 255 }
-        : { fillColor: [99, 102, 241], textColor: 255 },
+      headStyles: {
+        fillColor: hexToRgb(brand?.primary_color) || [99, 102, 241],
+        textColor: 255,
+      },
       alternateRowStyles: { fillColor: [248, 250, 252] },
       margin: { top: startY, left: 40, right: 40, bottom: 50 },
     });
