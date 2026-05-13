@@ -110,6 +110,17 @@ const CostSheetsTab: React.FC = () => {
                         }}><XCircle className="h-4 w-4 text-destructive" /></Button>
                       </>
                     )}
+                    {s.status === 'approved' && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="gap-1"
+                        disabled={convert.isPending}
+                        onClick={() => { if (confirm('Create a draft quotation from this cost sheet?')) convert.mutate(s.id); }}
+                      >
+                        <FileText className="h-4 w-4" /> To Quotation
+                      </Button>
+                    )}
                     <Button variant="ghost" size="icon" onClick={() => { if (confirm('Archive this cost sheet?')) del.mutate(s.id); }}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
