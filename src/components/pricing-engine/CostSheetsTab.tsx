@@ -5,8 +5,9 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Edit, Search, CheckCircle2, XCircle, Trash2 } from 'lucide-react';
+import { Plus, Edit, Search, CheckCircle2, XCircle, Trash2, FileText } from 'lucide-react';
 import { useCostSheets, useCostSheetStatusTransition, useDeleteCostSheet, type CostSheetStatus } from '@/hooks/useCostSheets';
+import { useConvertCostSheetToQuotation } from '@/hooks/useConvertCostSheet';
 import CostSheetEditor from './CostSheetEditor';
 
 const formatCurrency = (n: number, c = 'INR') =>
@@ -31,7 +32,7 @@ const CostSheetsTab: React.FC = () => {
   });
   const transition = useCostSheetStatusTransition();
   const del = useDeleteCostSheet();
-
+  const convert = useConvertCostSheetToQuotation();
   const filtered = sheets.filter(s =>
     !search || s.title.toLowerCase().includes(search.toLowerCase())
   );
@@ -108,6 +109,17 @@ const CostSheetsTab: React.FC = () => {
                           if (reason) transition.mutate({ id: s.id, status: 'rejected', rejection_reason: reason });
                         }}><XCircle className="h-4 w-4 text-destructive" /></Button>
                       </>
+                    )}
+                    {s.status === 'approved' && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="gap-1"
+                        disabled={convert.isPending}
+                        onClick={() => { if (confirm('Create a draft quotation from this cost sheet?')) convert.mutate(s.id); }}
+                      >
+                        <FileText className="h-4 w-4" /> To Quotation
+                      </Button>
                     )}
                     <Button variant="ghost" size="icon" onClick={() => { if (confirm('Archive this cost sheet?')) del.mutate(s.id); }}>
                       <Trash2 className="h-4 w-4" />

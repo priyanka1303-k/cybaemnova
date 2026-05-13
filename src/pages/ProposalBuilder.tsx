@@ -33,6 +33,8 @@ import ProposalApprovalWorkflow from '@/components/proposals/ProposalApprovalWor
 import ProposalESignature from '@/components/proposals/ProposalESignature';
 import ProposalMultiCurrency from '@/components/proposals/ProposalMultiCurrency';
 import ProposalDiscountMargin from '@/components/proposals/ProposalDiscountMargin';
+import InsertCostSheetDialog from '@/components/pricing-engine/InsertCostSheetDialog';
+import { Sparkles } from 'lucide-react';
 import ProposalAuditLog from '@/components/proposals/ProposalAuditLog';
 import ProposalDetailView from '@/components/proposals/ProposalDetailView';
 
@@ -156,6 +158,7 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
   const [lineItems, setLineItems] = useState<EnhancedLineItem[]>(content.line_items || []);
   const [discountAmount, setDiscountAmount] = useState(content.discount_amount || 0);
   const [activeTab, setActiveTab] = useState('details');
+  const [insertCostSheetOpen, setInsertCostSheetOpen] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [proposalType, setProposalType] = useState<'fixed_price' | 'time_material'>(content.proposal_type || 'fixed_price');
   const [tmResources, setTmResources] = useState<TMResource[]>(content.tm_resources || []);
@@ -469,6 +472,13 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                     )}
 
                     {/* Line Items / T&M Resources */}
+                    {!isTM && (
+                      <div className="flex justify-end">
+                        <Button type="button" variant="outline" size="sm" className="gap-1" onClick={() => setInsertCostSheetOpen(true)}>
+                          <Sparkles className="h-3.5 w-3.5" /> Insert from Cost Sheet
+                        </Button>
+                      </div>
+                    )}
                     {isTM ? (
                       <TMResourceEditor resources={tmResources} onResourcesChange={setTmResources} currency={form.currency} billingType={billingType} onBillingTypeChange={setBillingType} paymentFrequency={paymentFrequency} onPaymentFrequencyChange={setPaymentFrequency} engagementNotes={engagementNotes} onEngagementNotesChange={setEngagementNotes} assumptions={assumptions} onAssumptionsChange={setAssumptions} discountAmount={tmDiscountAmount} onDiscountAmountChange={setTmDiscountAmount} taxRate={tmTaxRate} onTaxRateChange={setTmTaxRate} />
                     ) : (
@@ -695,6 +705,20 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
           </div>
         </ScrollArea>
       )}
+      <InsertCostSheetDialog
+        open={insertCostSheetOpen}
+        onOpenChange={setInsertCostSheetOpen}
+        onInsert={({ lineItems: items, discountAmount: disc, taxPercent, currency: cur, title: sheetTitle }) => {
+          setLineItems(items);
+          setDiscountAmount(disc);
+          setForm(p => ({
+            ...p,
+            currency: cur,
+            taxRate: String(taxPercent),
+            title: p.title || sheetTitle,
+          }));
+        }}
+      />
     </div>
   );
 };
