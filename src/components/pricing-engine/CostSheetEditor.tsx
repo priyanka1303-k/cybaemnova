@@ -218,6 +218,20 @@ const CostSheetEditor: React.FC<Props> = ({ open, onOpenChange, costSheetId, ini
         };
       }),
     });
+    // snapshot version
+    try {
+      await saveVersion.mutateAsync({
+        cost_sheet_id: id,
+        total_cost: calc.totals.total_cost,
+        subtotal: calc.totals.subtotal,
+        recommended_price: calc.totals.recommended_price,
+        final_price: calc.totals.final_price,
+        margin_percent: calc.totals.margin_percent,
+        pricing_mode: pricingMode,
+        snapshot: { items: calc.lines, totals: calc.totals, discount, tax },
+        note: newStatus ? `Saved as ${newStatus}` : null,
+      } as any);
+    } catch {/* non-blocking */}
     return id;
   };
 
