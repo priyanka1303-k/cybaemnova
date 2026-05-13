@@ -1,4 +1,5 @@
 import React from 'react';
+import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Calculator, Library, Gauge, History } from 'lucide-react';
 import CostSheetsTab from '@/components/pricing-engine/CostSheetsTab';
@@ -7,6 +8,7 @@ import MarginRulesTab from '@/components/pricing-engine/MarginRulesTab';
 
 const CostingPricingEngine: React.FC = () => {
   return (
+    <MainLayout>
     <div className="container mx-auto py-6 space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Costing & Pricing Engine</h1>
@@ -24,6 +26,7 @@ const CostingPricingEngine: React.FC = () => {
         <TabsContent value="rules"><MarginRulesTab /></TabsContent>
       </Tabs>
     </div>
+    </MainLayout>
   );
 };
 
