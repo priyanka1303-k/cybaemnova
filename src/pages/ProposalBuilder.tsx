@@ -158,6 +158,7 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
   const [lineItems, setLineItems] = useState<EnhancedLineItem[]>(content.line_items || []);
   const [discountAmount, setDiscountAmount] = useState(content.discount_amount || 0);
   const [activeTab, setActiveTab] = useState('details');
+  const [insertCostSheetOpen, setInsertCostSheetOpen] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [proposalType, setProposalType] = useState<'fixed_price' | 'time_material'>(content.proposal_type || 'fixed_price');
   const [tmResources, setTmResources] = useState<TMResource[]>(content.tm_resources || []);
