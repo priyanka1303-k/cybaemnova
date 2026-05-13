@@ -8,17 +8,22 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Plus, Trash2, Sparkles, History, Send, CheckCircle2, FileText } from 'lucide-react';
+import { Plus, Trash2, Sparkles, History, Send, CheckCircle2, FileText, LineChart, GitBranch } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   CATEGORY_LABELS, CATEGORY_ORDER, computeCostSheet, type PricingCategory,
 } from '@/lib/pricing/costEngine';
+import {
+  PRICING_MODE_LABELS, PRICING_MODE_DESCRIPTIONS, PRICING_MODE_MULTIPLIERS, applyPricingMode, type PricingMode,
+} from '@/lib/pricing/pricingModes';
 import { useCostSheet, useSaveCostSheet, useCostSheetStatusTransition } from '@/hooks/useCostSheets';
 import { useCostSheetItems, useReplaceCostSheetItems, type CostSheetItem } from '@/hooks/useCostSheetItems';
 import { usePricingLibrary } from '@/hooks/usePricingLibrary';
 import { useApplicableMarginRule } from '@/hooks/useMarginRules';
 import { useHistoricalPricing, useSaveRecommendation } from '@/hooks/usePricingRecommendations';
 import { useAIPricing } from '@/hooks/useAIPricing';
+import { useMarketBenchmarks } from '@/hooks/useMarketBenchmarks';
+import { usePricingVersions, useSavePricingVersion } from '@/hooks/usePricingVersions';
 import MarginGauge from './MarginGauge';
 
 interface Props {
