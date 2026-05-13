@@ -5,10 +5,11 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Edit, Search, CheckCircle2, XCircle, Trash2, FileText } from 'lucide-react';
+import { Plus, Edit, Search, CheckCircle2, XCircle, Trash2, FileText, Sparkles } from 'lucide-react';
 import { useCostSheets, useCostSheetStatusTransition, useDeleteCostSheet, type CostSheetStatus } from '@/hooks/useCostSheets';
 import { useConvertCostSheetToQuotation } from '@/hooks/useConvertCostSheet';
 import CostSheetEditor from './CostSheetEditor';
+import CPQWizard from './CPQWizard';
 
 const formatCurrency = (n: number, c = 'INR') =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: c, maximumFractionDigits: 0 }).format(n || 0);
@@ -26,6 +27,7 @@ const CostSheetsTab: React.FC = () => {
   const [search, setSearch] = useState('');
   const [editorId, setEditorId] = useState<string | undefined>();
   const [editorOpen, setEditorOpen] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(false);
 
   const { data: sheets = [], isLoading } = useCostSheets({
     status: statusFilter === 'all' ? undefined : statusFilter,
@@ -71,7 +73,10 @@ const CostSheetsTab: React.FC = () => {
             <SelectItem value="converted">Converted</SelectItem>
           </SelectContent>
         </Select>
-        <Button onClick={() => open()}><Plus className="h-4 w-4 mr-2" /> New Cost Sheet</Button>
+        <Button variant="default" className="gap-2" onClick={() => setWizardOpen(true)}>
+          <Sparkles className="h-4 w-4" /> Smart CPQ Wizard
+        </Button>
+        <Button variant="outline" onClick={() => open()}><Plus className="h-4 w-4 mr-2" /> New Cost Sheet</Button>
       </div>
 
       <Card>
@@ -133,6 +138,7 @@ const CostSheetsTab: React.FC = () => {
       </Card>
 
       <CostSheetEditor open={editorOpen} onOpenChange={setEditorOpen} costSheetId={editorId} />
+      <CPQWizard open={wizardOpen} onOpenChange={setWizardOpen} />
     </div>
   );
 };
