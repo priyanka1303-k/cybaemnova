@@ -187,12 +187,16 @@ const CPQWizard: React.FC<Props> = ({ open, onOpenChange }) => {
     if (!id) return;
     // Create draft proposal linked to cost sheet
     try {
+      const { data: userData } = await supabase.auth.getUser();
+      const uid = userData.user?.id;
+      if (!uid) throw new Error('Not authenticated');
       const { data: prop, error } = await (supabase as any)
         .from('proposals')
         .insert({
           tenant_id: tenantId,
+          created_by: uid,
           title: title || 'CPQ Proposal',
-          amount: calc.totals.final_price,
+          amount: Math.round(calc.totals.final_price),
           currency,
           subtotal: calc.totals.subtotal,
           tax_amount: calc.totals.tax_amount,
