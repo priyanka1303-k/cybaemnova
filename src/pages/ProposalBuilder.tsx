@@ -33,6 +33,8 @@ import ProposalApprovalWorkflow from '@/components/proposals/ProposalApprovalWor
 import ProposalESignature from '@/components/proposals/ProposalESignature';
 import ProposalMultiCurrency from '@/components/proposals/ProposalMultiCurrency';
 import ProposalDiscountMargin from '@/components/proposals/ProposalDiscountMargin';
+import InsertCostSheetDialog from '@/components/pricing-engine/InsertCostSheetDialog';
+import { Sparkles } from 'lucide-react';
 import ProposalAuditLog from '@/components/proposals/ProposalAuditLog';
 import ProposalDetailView from '@/components/proposals/ProposalDetailView';
 
