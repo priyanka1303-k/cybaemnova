@@ -9416,6 +9416,189 @@ export type Database = {
           },
         ]
       }
+      cost_sheet_items: {
+        Row: {
+          category: Database["public"]["Enums"]["pricing_category"]
+          cost_sheet_id: string
+          created_at: string
+          description: string
+          id: string
+          library_item_id: string | null
+          line_cost: number
+          line_price: number
+          markup_percent: number
+          notes: string | null
+          quantity: number
+          sort_order: number
+          tenant_id: string
+          unit: string
+          unit_cost: number
+          updated_at: string
+        }
+        Insert: {
+          category: Database["public"]["Enums"]["pricing_category"]
+          cost_sheet_id: string
+          created_at?: string
+          description: string
+          id?: string
+          library_item_id?: string | null
+          line_cost?: number
+          line_price?: number
+          markup_percent?: number
+          notes?: string | null
+          quantity?: number
+          sort_order?: number
+          tenant_id: string
+          unit?: string
+          unit_cost?: number
+          updated_at?: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["pricing_category"]
+          cost_sheet_id?: string
+          created_at?: string
+          description?: string
+          id?: string
+          library_item_id?: string | null
+          line_cost?: number
+          line_price?: number
+          markup_percent?: number
+          notes?: string | null
+          quantity?: number
+          sort_order?: number
+          tenant_id?: string
+          unit?: string
+          unit_cost?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cost_sheet_items_cost_sheet_id_fkey"
+            columns: ["cost_sheet_id"]
+            isOneToOne: false
+            referencedRelation: "cost_sheets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cost_sheet_items_library_item_id_fkey"
+            columns: ["library_item_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_library"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cost_sheets: {
+        Row: {
+          approval_required: boolean
+          approved_at: string | null
+          approved_by: string | null
+          client_id: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          customer_size: string | null
+          deleted_at: string | null
+          discount_amount: number
+          discount_percent: number
+          final_price: number
+          id: string
+          industry: string | null
+          margin_percent: number
+          notes: string | null
+          proposal_id: string | null
+          quotation_id: string | null
+          recommended_price: number
+          region: string | null
+          rejection_reason: string | null
+          service_category_id: string | null
+          sheet_number: string | null
+          source_id: string | null
+          source_type: Database["public"]["Enums"]["cost_sheet_source"]
+          status: Database["public"]["Enums"]["cost_sheet_status"]
+          subtotal: number
+          tax_amount: number
+          tax_percent: number
+          tenant_id: string
+          title: string
+          total_cost: number
+          total_markup: number
+          updated_at: string
+        }
+        Insert: {
+          approval_required?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
+          client_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          customer_size?: string | null
+          deleted_at?: string | null
+          discount_amount?: number
+          discount_percent?: number
+          final_price?: number
+          id?: string
+          industry?: string | null
+          margin_percent?: number
+          notes?: string | null
+          proposal_id?: string | null
+          quotation_id?: string | null
+          recommended_price?: number
+          region?: string | null
+          rejection_reason?: string | null
+          service_category_id?: string | null
+          sheet_number?: string | null
+          source_id?: string | null
+          source_type?: Database["public"]["Enums"]["cost_sheet_source"]
+          status?: Database["public"]["Enums"]["cost_sheet_status"]
+          subtotal?: number
+          tax_amount?: number
+          tax_percent?: number
+          tenant_id: string
+          title: string
+          total_cost?: number
+          total_markup?: number
+          updated_at?: string
+        }
+        Update: {
+          approval_required?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
+          client_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          customer_size?: string | null
+          deleted_at?: string | null
+          discount_amount?: number
+          discount_percent?: number
+          final_price?: number
+          id?: string
+          industry?: string | null
+          margin_percent?: number
+          notes?: string | null
+          proposal_id?: string | null
+          quotation_id?: string | null
+          recommended_price?: number
+          region?: string | null
+          rejection_reason?: string | null
+          service_category_id?: string | null
+          sheet_number?: string | null
+          source_id?: string | null
+          source_type?: Database["public"]["Enums"]["cost_sheet_source"]
+          status?: Database["public"]["Enums"]["cost_sheet_status"]
+          subtotal?: number
+          tax_amount?: number
+          tax_percent?: number
+          tenant_id?: string
+          title?: string
+          total_cost?: number
+          total_markup?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       countries_master: {
         Row: {
           country_name: string
@@ -21819,6 +22002,54 @@ export type Database = {
         }
         Relationships: []
       }
+      margin_rules: {
+        Row: {
+          approval_role: string
+          created_at: string
+          created_by: string | null
+          id: string
+          industry: string | null
+          is_active: boolean
+          min_margin_percent: number
+          notes: string | null
+          recommended_margin_percent: number
+          requires_approval_below: number
+          service_category_id: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          approval_role?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          industry?: string | null
+          is_active?: boolean
+          min_margin_percent?: number
+          notes?: string | null
+          recommended_margin_percent?: number
+          requires_approval_below?: number
+          service_category_id?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          approval_role?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          industry?: string | null
+          is_active?: boolean
+          min_margin_percent?: number
+          notes?: string | null
+          recommended_margin_percent?: number
+          requires_approval_below?: number
+          service_category_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       marketing_campaigns: {
         Row: {
           budget: number | null
@@ -24920,6 +25151,119 @@ export type Database = {
           },
         ]
       }
+      pricing_library: {
+        Row: {
+          category: Database["public"]["Enums"]["pricing_category"]
+          created_at: string
+          created_by: string | null
+          currency: string
+          default_cost: number
+          default_markup_percent: number
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          notes: string | null
+          tenant_id: string
+          unit: string
+          updated_at: string
+          vendor: string | null
+        }
+        Insert: {
+          category: Database["public"]["Enums"]["pricing_category"]
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          default_cost?: number
+          default_markup_percent?: number
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          notes?: string | null
+          tenant_id: string
+          unit?: string
+          updated_at?: string
+          vendor?: string | null
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["pricing_category"]
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          default_cost?: number
+          default_markup_percent?: number
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          notes?: string | null
+          tenant_id?: string
+          unit?: string
+          updated_at?: string
+          vendor?: string | null
+        }
+        Relationships: []
+      }
+      pricing_recommendations: {
+        Row: {
+          avg_won_price: number | null
+          confidence_percent: number | null
+          cost_sheet_id: string | null
+          created_at: string
+          id: string
+          metadata: Json | null
+          price_max: number | null
+          price_min: number | null
+          reasoning: string | null
+          recommended_price: number
+          similar_deals_count: number | null
+          source: Database["public"]["Enums"]["pricing_recommendation_source"]
+          tenant_id: string
+          win_rate: number | null
+        }
+        Insert: {
+          avg_won_price?: number | null
+          confidence_percent?: number | null
+          cost_sheet_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          price_max?: number | null
+          price_min?: number | null
+          reasoning?: string | null
+          recommended_price?: number
+          similar_deals_count?: number | null
+          source: Database["public"]["Enums"]["pricing_recommendation_source"]
+          tenant_id: string
+          win_rate?: number | null
+        }
+        Update: {
+          avg_won_price?: number | null
+          confidence_percent?: number | null
+          cost_sheet_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          price_max?: number | null
+          price_min?: number | null
+          reasoning?: string | null
+          recommended_price?: number
+          similar_deals_count?: number | null
+          source?: Database["public"]["Enums"]["pricing_recommendation_source"]
+          tenant_id?: string
+          win_rate?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pricing_recommendations_cost_sheet_id_fkey"
+            columns: ["cost_sheet_id"]
+            isOneToOne: false
+            referencedRelation: "cost_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       problem_records: {
         Row: {
           assigned_to: string | null
@@ -25881,6 +26225,44 @@ export type Database = {
             columns: ["proposal_id"]
             isOneToOne: false
             referencedRelation: "sales_proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposal_cost_mapping: {
+        Row: {
+          cost_sheet_id: string
+          created_at: string
+          id: string
+          mapping_type: string
+          proposal_id: string
+          section_id: string | null
+          tenant_id: string
+        }
+        Insert: {
+          cost_sheet_id: string
+          created_at?: string
+          id?: string
+          mapping_type?: string
+          proposal_id: string
+          section_id?: string | null
+          tenant_id: string
+        }
+        Update: {
+          cost_sheet_id?: string
+          created_at?: string
+          id?: string
+          mapping_type?: string
+          proposal_id?: string
+          section_id?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_cost_mapping_cost_sheet_id_fkey"
+            columns: ["cost_sheet_id"]
+            isOneToOne: false
+            referencedRelation: "cost_sheets"
             referencedColumns: ["id"]
           },
         ]
@@ -38672,6 +39054,7 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
         Returns: boolean
       }
+      can_edit_pricing: { Args: { _user_id: string }; Returns: boolean }
       can_hard_delete_finance: { Args: { _uid: string }; Returns: boolean }
       can_manage_automations: {
         Args: { p_scope: string; p_scope_id?: string; p_user_id: string }
@@ -39088,6 +39471,7 @@ export type Database = {
       is_finance_staff: { Args: { _uid: string }; Returns: boolean }
       is_itsm_manager: { Args: { _user_id: string }; Returns: boolean }
       is_manager_role: { Args: { _user_id: string }; Returns: boolean }
+      is_pricing_manager: { Args: { _user_id: string }; Returns: boolean }
       is_project_manager: {
         Args: { _project_id: string; _user_id: string }
         Returns: boolean
@@ -39452,6 +39836,13 @@ export type Database = {
         | "sulekha"
         | "linkedin"
         | "job_portals"
+      cost_sheet_source: "lead" | "prospect" | "deal" | "manual"
+      cost_sheet_status:
+        | "draft"
+        | "pending_approval"
+        | "approved"
+        | "rejected"
+        | "converted"
       custom_field_type:
         | "text"
         | "number"
@@ -39599,6 +39990,17 @@ export type Database = {
         | "custom"
       performance_status: "green" | "amber" | "red"
       pip_status: "active" | "completed" | "extended" | "exit_approved"
+      pricing_category:
+        | "manpower"
+        | "hardware"
+        | "software"
+        | "cloud"
+        | "support"
+        | "amc"
+        | "licensing"
+        | "travel"
+        | "other"
+      pricing_recommendation_source: "historical" | "ai" | "market"
       project_access_level: "view" | "edit" | "manage"
       project_billable_type: "fixed" | "time_and_material"
       project_status:
@@ -40119,6 +40521,14 @@ export const Constants = {
         "linkedin",
         "job_portals",
       ],
+      cost_sheet_source: ["lead", "prospect", "deal", "manual"],
+      cost_sheet_status: [
+        "draft",
+        "pending_approval",
+        "approved",
+        "rejected",
+        "converted",
+      ],
       custom_field_type: [
         "text",
         "number",
@@ -40279,6 +40689,18 @@ export const Constants = {
       ],
       performance_status: ["green", "amber", "red"],
       pip_status: ["active", "completed", "extended", "exit_approved"],
+      pricing_category: [
+        "manpower",
+        "hardware",
+        "software",
+        "cloud",
+        "support",
+        "amc",
+        "licensing",
+        "travel",
+        "other",
+      ],
+      pricing_recommendation_source: ["historical", "ai", "market"],
       project_access_level: ["view", "edit", "manage"],
       project_billable_type: ["fixed", "time_and_material"],
       project_status: [
