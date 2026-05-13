@@ -5,8 +5,9 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Edit, Search, CheckCircle2, XCircle, Trash2 } from 'lucide-react';
+import { Plus, Edit, Search, CheckCircle2, XCircle, Trash2, FileText } from 'lucide-react';
 import { useCostSheets, useCostSheetStatusTransition, useDeleteCostSheet, type CostSheetStatus } from '@/hooks/useCostSheets';
+import { useConvertCostSheetToQuotation } from '@/hooks/useConvertCostSheet';
 import CostSheetEditor from './CostSheetEditor';
 
 const formatCurrency = (n: number, c = 'INR') =>
