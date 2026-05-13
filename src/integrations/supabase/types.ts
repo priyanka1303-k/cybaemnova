@@ -22050,6 +22050,63 @@ export type Database = {
         }
         Relationships: []
       }
+      market_benchmarks: {
+        Row: {
+          competitive_price: number
+          created_at: string
+          created_by: string | null
+          currency: string
+          customer_size: string | null
+          id: string
+          industry: string | null
+          market_avg_price: number
+          market_max_price: number
+          market_min_price: number
+          notes: string | null
+          region: string | null
+          service_category_id: string | null
+          source: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          competitive_price?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          customer_size?: string | null
+          id?: string
+          industry?: string | null
+          market_avg_price?: number
+          market_max_price?: number
+          market_min_price?: number
+          notes?: string | null
+          region?: string | null
+          service_category_id?: string | null
+          source?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          competitive_price?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          customer_size?: string | null
+          id?: string
+          industry?: string | null
+          market_avg_price?: number
+          market_max_price?: number
+          market_min_price?: number
+          notes?: string | null
+          region?: string | null
+          service_category_id?: string | null
+          source?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       marketing_campaigns: {
         Row: {
           budget: number | null
@@ -25257,6 +25314,65 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "pricing_recommendations_cost_sheet_id_fkey"
+            columns: ["cost_sheet_id"]
+            isOneToOne: false
+            referencedRelation: "cost_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pricing_versions: {
+        Row: {
+          cost_sheet_id: string
+          created_at: string
+          created_by: string | null
+          final_price: number
+          id: string
+          margin_percent: number
+          note: string | null
+          pricing_mode: string | null
+          recommended_price: number
+          snapshot: Json | null
+          subtotal: number
+          tenant_id: string
+          total_cost: number
+          version_number: number
+        }
+        Insert: {
+          cost_sheet_id: string
+          created_at?: string
+          created_by?: string | null
+          final_price?: number
+          id?: string
+          margin_percent?: number
+          note?: string | null
+          pricing_mode?: string | null
+          recommended_price?: number
+          snapshot?: Json | null
+          subtotal?: number
+          tenant_id: string
+          total_cost?: number
+          version_number: number
+        }
+        Update: {
+          cost_sheet_id?: string
+          created_at?: string
+          created_by?: string | null
+          final_price?: number
+          id?: string
+          margin_percent?: number
+          note?: string | null
+          pricing_mode?: string | null
+          recommended_price?: number
+          snapshot?: Json | null
+          subtotal?: number
+          tenant_id?: string
+          total_cost?: number
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pricing_versions_cost_sheet_id_fkey"
             columns: ["cost_sheet_id"]
             isOneToOne: false
             referencedRelation: "cost_sheets"
