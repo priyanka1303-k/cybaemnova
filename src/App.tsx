@@ -172,6 +172,7 @@ const SalesForecasting = lazy(() => import("./pages/SalesForecasting"));
 const EmailDripSequences = lazy(() => import("./pages/EmailDripSequences"));
 const RecurringBilling = lazy(() => import("./pages/RecurringBilling"));
 const ProposalBuilder = lazy(() => import("./pages/ProposalBuilder"));
+const CostingPricingEngine = lazy(() => import("./pages/CostingPricingEngine"));
 const AssetManagement = lazy(() => import("./pages/AssetManagement"));
 const AssetDetail = lazy(() => import("./pages/AssetDetail"));
 const AMCManagement = lazy(() => import("./pages/AMCManagement"));
