@@ -76,6 +76,7 @@ const navGroups: NavGroup[] = [
     items: [
       { path: '/sales/quotation-workflow', label: 'Quotations', icon: FileText, moduleKey: 'leads' },
       { path: '/sales/proposal-builder', label: 'Proposals', icon: FileText, moduleKey: 'leads' },
+      { path: '/sales/pricing-engine', label: 'Pricing Engine', icon: TrendingUp, moduleKey: 'leads' },
       { path: '/lead-funnel', label: 'Funnel & Pipeline', icon: TrendingUp, moduleKey: 'leads' },
       { path: '/documentation', label: 'Documentation', icon: FolderOpen, moduleKey: 'leads' },
     ],

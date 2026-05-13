@@ -172,6 +172,7 @@ const SalesForecasting = lazy(() => import("./pages/SalesForecasting"));
 const EmailDripSequences = lazy(() => import("./pages/EmailDripSequences"));
 const RecurringBilling = lazy(() => import("./pages/RecurringBilling"));
 const ProposalBuilder = lazy(() => import("./pages/ProposalBuilder"));
+const CostingPricingEngine = lazy(() => import("./pages/CostingPricingEngine"));
 const AssetManagement = lazy(() => import("./pages/AssetManagement"));
 const AssetDetail = lazy(() => import("./pages/AssetDetail"));
 const AMCManagement = lazy(() => import("./pages/AMCManagement"));
@@ -433,6 +434,7 @@ const App = () => (
                     <Route path="/sales/email-performance" element={<ProtectedRoute path="/sales/email-performance"><EmailPerformanceDashboard /></ProtectedRoute>} />
                     <Route path="/billing/recurring" element={<ProtectedRoute path="/billing/recurring"><RecurringBilling /></ProtectedRoute>} />
                     <Route path="/sales/proposal-builder" element={<ProtectedRoute path="/sales/proposal-builder"><ProposalBuilder /></ProtectedRoute>} />
+                    <Route path="/sales/pricing-engine" element={<ProtectedRoute path="/sales/pricing-engine"><CostingPricingEngine /></ProtectedRoute>} />
                     <Route path="/agreements" element={<ProtectedRoute path="/agreements" requiredRoles={['admin', 'super_admin', 'tenant_admin', 'founder', 'legal']}><AgreementsDashboard /></ProtectedRoute>} />
                     <Route path="/agreements/list" element={<ProtectedRoute path="/agreements" requiredRoles={['admin', 'super_admin', 'tenant_admin', 'founder', 'legal']}><Agreements /></ProtectedRoute>} />
                     <Route path="/agreements/:id" element={<ProtectedRoute path="/agreements" requiredRoles={['admin', 'super_admin', 'tenant_admin', 'founder', 'legal']}><AgreementBuilder /></ProtectedRoute>} />
