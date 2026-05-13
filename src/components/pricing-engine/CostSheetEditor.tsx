@@ -8,17 +8,22 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Plus, Trash2, Sparkles, History, Send, CheckCircle2, FileText } from 'lucide-react';
+import { Plus, Trash2, Sparkles, History, Send, CheckCircle2, FileText, LineChart, GitBranch } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   CATEGORY_LABELS, CATEGORY_ORDER, computeCostSheet, type PricingCategory,
 } from '@/lib/pricing/costEngine';
+import {
+  PRICING_MODE_LABELS, PRICING_MODE_DESCRIPTIONS, PRICING_MODE_MULTIPLIERS, applyPricingMode, type PricingMode,
+} from '@/lib/pricing/pricingModes';
 import { useCostSheet, useSaveCostSheet, useCostSheetStatusTransition } from '@/hooks/useCostSheets';
 import { useCostSheetItems, useReplaceCostSheetItems, type CostSheetItem } from '@/hooks/useCostSheetItems';
 import { usePricingLibrary } from '@/hooks/usePricingLibrary';
 import { useApplicableMarginRule } from '@/hooks/useMarginRules';
 import { useHistoricalPricing, useSaveRecommendation } from '@/hooks/usePricingRecommendations';
 import { useAIPricing } from '@/hooks/useAIPricing';
+import { useMarketBenchmarks } from '@/hooks/useMarketBenchmarks';
+import { usePricingVersions, useSavePricingVersion } from '@/hooks/usePricingVersions';
 import MarginGauge from './MarginGauge';
 
 interface Props {
@@ -43,8 +48,11 @@ const CostSheetEditor: React.FC<Props> = ({ open, onOpenChange, costSheetId, ini
   const { data: library = [] } = usePricingLibrary();
   const aiPricing = useAIPricing();
   const saveRec = useSaveRecommendation();
+  const saveVersion = useSavePricingVersion();
+  const { data: versions = [] } = usePricingVersions(costSheetId);
 
   // form state
+  const [pricingMode, setPricingMode] = useState<PricingMode | null>(null);
   const [title, setTitle] = useState('');
   const [industry, setIndustry] = useState('');
   const [region, setRegion] = useState('');
@@ -66,6 +74,8 @@ const CostSheetEditor: React.FC<Props> = ({ open, onOpenChange, costSheetId, ini
     industry: industry || null,
     region: region || null,
   });
+  const { data: benchmarks = [] } = useMarketBenchmarks({ industry: industry || null, region: region || null });
+  const benchmark = benchmarks[0];
 
   // hydrate
   useEffect(() => {
@@ -208,6 +218,20 @@ const CostSheetEditor: React.FC<Props> = ({ open, onOpenChange, costSheetId, ini
         };
       }),
     });
+    // snapshot version
+    try {
+      await saveVersion.mutateAsync({
+        cost_sheet_id: id,
+        total_cost: calc.totals.total_cost,
+        subtotal: calc.totals.subtotal,
+        recommended_price: calc.totals.recommended_price,
+        final_price: calc.totals.final_price,
+        margin_percent: calc.totals.margin_percent,
+        pricing_mode: pricingMode,
+        snapshot: { items: calc.lines, totals: calc.totals, discount, tax },
+        note: newStatus ? `Saved as ${newStatus}` : null,
+      } as any);
+    } catch {/* non-blocking */}
     return id;
   };
 
@@ -402,6 +426,53 @@ const CostSheetEditor: React.FC<Props> = ({ open, onOpenChange, costSheetId, ini
                 <div className="text-xs text-muted-foreground">{historical.data.won_count} won deals · {historical.data.win_rate.toFixed(0)}% win rate</div>
                 <div className="text-sm">Avg <span className="font-medium tabular-nums">{formatCurrency(historical.data.avg, currency)}</span></div>
                 <div className="text-xs text-muted-foreground tabular-nums">Range {formatCurrency(historical.data.min, currency)} – {formatCurrency(historical.data.max, currency)}</div>
+              </Card>
+            )}
+
+            <Card className="p-3 space-y-2">
+              <div className="text-xs font-medium flex items-center gap-1"><Sparkles className="h-3 w-3" /> Pricing Modes</div>
+              <div className="grid grid-cols-2 gap-1">
+                {(Object.keys(PRICING_MODE_LABELS) as PricingMode[]).map(m => (
+                  <Button
+                    key={m}
+                    type="button"
+                    size="sm"
+                    variant={pricingMode === m ? 'default' : 'outline'}
+                    className="text-xs h-auto py-1.5 flex flex-col items-start"
+                    onClick={() => {
+                      setPricingMode(m);
+                      setFinalOverride(applyPricingMode(calc.totals.recommended_price, m));
+                    }}
+                    title={PRICING_MODE_DESCRIPTIONS[m]}
+                  >
+                    <span>{PRICING_MODE_LABELS[m]}</span>
+                    <span className="text-[10px] opacity-70">×{PRICING_MODE_MULTIPLIERS[m]}</span>
+                  </Button>
+                ))}
+              </div>
+            </Card>
+
+            {benchmark && (
+              <Card className="p-3 space-y-1">
+                <div className="text-xs font-medium flex items-center gap-1"><LineChart className="h-3 w-3" /> Market Intel</div>
+                <div className="text-xs text-muted-foreground">{benchmark.industry || 'All industries'}{benchmark.region ? ` · ${benchmark.region}` : ''}</div>
+                <div className="text-xs flex justify-between"><span>Market avg</span><span className="tabular-nums font-medium">{formatCurrency(Number(benchmark.market_avg_price), currency)}</span></div>
+                <div className="text-xs flex justify-between text-muted-foreground"><span>Range</span><span className="tabular-nums">{formatCurrency(Number(benchmark.market_min_price), currency)} – {formatCurrency(Number(benchmark.market_max_price), currency)}</span></div>
+                <div className="text-xs flex justify-between"><span>Competitive bid</span><span className="tabular-nums">{formatCurrency(Number(benchmark.competitive_price), currency)}</span></div>
+              </Card>
+            )}
+
+            {versions.length > 0 && (
+              <Card className="p-3 space-y-1">
+                <div className="text-xs font-medium flex items-center gap-1"><GitBranch className="h-3 w-3" /> Versions ({versions.length})</div>
+                <div className="max-h-24 overflow-auto space-y-1">
+                  {versions.slice(0, 5).map(v => (
+                    <div key={v.id} className="text-[11px] flex justify-between gap-2">
+                      <span className="text-muted-foreground">v{v.version_number} · {new Date(v.created_at).toLocaleDateString()}</span>
+                      <span className="tabular-nums">{formatCurrency(Number(v.final_price), currency)} · {Number(v.margin_percent).toFixed(0)}%</span>
+                    </div>
+                  ))}
+                </div>
               </Card>
             )}
 
