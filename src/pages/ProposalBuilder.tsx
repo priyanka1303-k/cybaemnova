@@ -670,6 +670,13 @@ const ProposalBuilderView: React.FC<BuilderProps> = ({
                 )}
 
                 {/* Line Items / T&M Resources */}
+                {!isTM && (
+                  <div className="flex justify-end">
+                    <Button type="button" variant="outline" size="sm" className="gap-1" onClick={() => setInsertCostSheetOpen(true)}>
+                      <Sparkles className="h-3.5 w-3.5" /> Insert from Cost Sheet
+                    </Button>
+                  </div>
+                )}
                 {isTM ? (
                   <TMResourceEditor resources={tmResources} onResourcesChange={setTmResources} currency={form.currency} billingType={billingType} onBillingTypeChange={setBillingType} paymentFrequency={paymentFrequency} onPaymentFrequencyChange={setPaymentFrequency} engagementNotes={engagementNotes} onEngagementNotesChange={setEngagementNotes} assumptions={assumptions} onAssumptionsChange={setAssumptions} discountAmount={tmDiscountAmount} onDiscountAmountChange={setTmDiscountAmount} taxRate={tmTaxRate} onTaxRateChange={setTmTaxRate} />
                 ) : (
