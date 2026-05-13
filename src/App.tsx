@@ -409,8 +409,9 @@ const App = () => (
                     <Route path="/prospect-analytics" element={<ProtectedRoute path="/prospect-analytics"><ProspectAnalytics /></ProtectedRoute>} />
                     <Route path="/prospect-report" element={<ProtectedRoute path="/prospect-report"><ProspectReport /></ProtectedRoute>} />
                     <Route path="/tasks" element={<ProtectedRoute path="/tasks"><Tasks /></ProtectedRoute>} />
-                    <Route path="/sales/tasks" element={<ProtectedRoute path="/sales/tasks"><SalesTasks /></ProtectedRoute>} />
-                    <Route path="/sales/quotation-workflow" element={<ProtectedRoute path="/sales/quotation-workflow"><QuotationWorkflowDashboard /></ProtectedRoute>} />
+                     <Route path="/sales" element={<Navigate to="/sales/pricing-engine" replace />} />
+                     <Route path="/sales/tasks" element={<ProtectedRoute path="/sales/tasks"><SalesTasks /></ProtectedRoute>} />
+                     <Route path="/sales/quotation-workflow" element={<ProtectedRoute path="/sales/quotation-workflow"><QuotationWorkflowDashboard /></ProtectedRoute>} />
                     <Route path="/my-tasks" element={<ProtectedRoute path="/my-tasks"><MyTasks /></ProtectedRoute>} />
                     <Route path="/tasks/:id" element={<ProtectedRoute path="/tasks"><TaskDetail /></ProtectedRoute>} />
                     <Route path="/projects" element={<ProtectedRoute path="/projects"><Projects /></ProtectedRoute>} />
