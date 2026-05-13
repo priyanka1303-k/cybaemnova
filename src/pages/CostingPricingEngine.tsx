@@ -26,6 +26,7 @@ const CostingPricingEngine: React.FC = () => {
         <TabsContent value="rules"><MarginRulesTab /></TabsContent>
       </Tabs>
     </div>
+    </MainLayout>
   );
 };
 
