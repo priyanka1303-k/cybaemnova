@@ -72,7 +72,6 @@ export const useConvertCostSheetToQuotation = () => {
         discount_amount,
         discount_percent: Number(sheet.discount_percent) || 0,
         tax_amount,
-        tax_percent: Number(sheet.tax_percent) || 0,
         total_amount,
         currency: sheet.currency,
         internal_notes: `Generated from cost sheet ${sheet.sheet_number || sheet.id}. Margin: ${Number(sheet.margin_percent).toFixed(1)}%`,
