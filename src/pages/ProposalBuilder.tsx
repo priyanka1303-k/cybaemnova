@@ -896,20 +896,6 @@ const ProposalBuilder: React.FC = () => {
           </Card>
         )}
       </div>
-      <InsertCostSheetDialog
-        open={insertCostSheetOpen}
-        onOpenChange={setInsertCostSheetOpen}
-        onInsert={({ lineItems: items, discountAmount: disc, taxPercent, currency: cur, title: sheetTitle }) => {
-          setLineItems(items);
-          setDiscountAmount(disc);
-          setForm(p => ({
-            ...p,
-            currency: cur,
-            taxRate: String(taxPercent),
-            title: p.title || sheetTitle,
-          }));
-        }}
-      />
     </MainLayout>
   );
 };
