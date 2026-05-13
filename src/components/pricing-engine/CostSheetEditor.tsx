@@ -429,6 +429,53 @@ const CostSheetEditor: React.FC<Props> = ({ open, onOpenChange, costSheetId, ini
               </Card>
             )}
 
+            <Card className="p-3 space-y-2">
+              <div className="text-xs font-medium flex items-center gap-1"><Sparkles className="h-3 w-3" /> Pricing Modes</div>
+              <div className="grid grid-cols-2 gap-1">
+                {(Object.keys(PRICING_MODE_LABELS) as PricingMode[]).map(m => (
+                  <Button
+                    key={m}
+                    type="button"
+                    size="sm"
+                    variant={pricingMode === m ? 'default' : 'outline'}
+                    className="text-xs h-auto py-1.5 flex flex-col items-start"
+                    onClick={() => {
+                      setPricingMode(m);
+                      setFinalOverride(applyPricingMode(calc.totals.recommended_price, m));
+                    }}
+                    title={PRICING_MODE_DESCRIPTIONS[m]}
+                  >
+                    <span>{PRICING_MODE_LABELS[m]}</span>
+                    <span className="text-[10px] opacity-70">×{PRICING_MODE_MULTIPLIERS[m]}</span>
+                  </Button>
+                ))}
+              </div>
+            </Card>
+
+            {benchmark && (
+              <Card className="p-3 space-y-1">
+                <div className="text-xs font-medium flex items-center gap-1"><LineChart className="h-3 w-3" /> Market Intel</div>
+                <div className="text-xs text-muted-foreground">{benchmark.industry || 'All industries'}{benchmark.region ? ` · ${benchmark.region}` : ''}</div>
+                <div className="text-xs flex justify-between"><span>Market avg</span><span className="tabular-nums font-medium">{formatCurrency(Number(benchmark.market_avg_price), currency)}</span></div>
+                <div className="text-xs flex justify-between text-muted-foreground"><span>Range</span><span className="tabular-nums">{formatCurrency(Number(benchmark.market_min_price), currency)} – {formatCurrency(Number(benchmark.market_max_price), currency)}</span></div>
+                <div className="text-xs flex justify-between"><span>Competitive bid</span><span className="tabular-nums">{formatCurrency(Number(benchmark.competitive_price), currency)}</span></div>
+              </Card>
+            )}
+
+            {versions.length > 0 && (
+              <Card className="p-3 space-y-1">
+                <div className="text-xs font-medium flex items-center gap-1"><GitBranch className="h-3 w-3" /> Versions ({versions.length})</div>
+                <div className="max-h-24 overflow-auto space-y-1">
+                  {versions.slice(0, 5).map(v => (
+                    <div key={v.id} className="text-[11px] flex justify-between gap-2">
+                      <span className="text-muted-foreground">v{v.version_number} · {new Date(v.created_at).toLocaleDateString()}</span>
+                      <span className="tabular-nums">{formatCurrency(Number(v.final_price), currency)} · {Number(v.margin_percent).toFixed(0)}%</span>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )}
+
             <Button variant="outline" className="w-full" onClick={handleAISuggest} disabled={aiPricing.isLoading}>
               <Sparkles className="h-4 w-4 mr-2" /> {aiPricing.isLoading ? 'Analyzing…' : 'AI Pricing Suggestion'}
             </Button>
