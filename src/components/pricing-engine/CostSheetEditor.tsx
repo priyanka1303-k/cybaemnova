@@ -74,6 +74,8 @@ const CostSheetEditor: React.FC<Props> = ({ open, onOpenChange, costSheetId, ini
     industry: industry || null,
     region: region || null,
   });
+  const { data: benchmarks = [] } = useMarketBenchmarks({ industry: industry || null, region: region || null });
+  const benchmark = benchmarks[0];
 
   // hydrate
   useEffect(() => {
