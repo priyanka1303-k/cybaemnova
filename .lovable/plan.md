@@ -1,73 +1,104 @@
-## HR & Recruitment Module — Enterprise ATS Upgrade
+# Intelligent Sales Costing & Pricing Engine
 
-Enhance the existing HR & Recruitment workspace in place. No new module, no route changes. Work is split into DB additions, shared hooks/components, and tab-by-tab UI upgrades.
+Build a costing/pricing workspace that pulls requirements from Leads/Prospects/Deals, computes cost → margin → recommended price, integrates with Quotations & Proposals, and enforces margin-based approvals. Reuses existing `useAIPricing`, `usePricingGuardrails`, `useTaxRules`, and `quotationCalculations.ts`.
 
----
+## 1. Database (single migration)
 
-### 1. Database (single migration)
+New tables (all tenant-scoped, RLS via `useTenantFilter` + `has_role`):
 
-New tables (all `tenant_id` scoped, RLS via `has_role` for admin/hr_manager + recruiter-owns-record):
+- **`pricing_library`** — reusable cost catalog
+  - `category` enum: `manpower | hardware | software | cloud | support | amc | licensing | travel | other`
+  - `name`, `unit` (hour/month/license/unit), `default_cost`, `default_markup_percent`, `currency`, `vendor`, `notes`, `is_active`
+- **`cost_sheets`** — main workspace record
+  - `source_type` (lead/prospect/deal/manual), `source_id`, `client_id`, `service_category_id`, `industry`, `region`, `customer_size`
+  - `currency`, `total_cost`, `total_markup`, `margin_percent`, `tax_percent`, `discount_percent`, `recommended_price`, `final_price`
+  - `status` (`draft|pending_approval|approved|rejected|converted`), `approval_required`, `approved_by`, `approved_at`, `rejection_reason`
+  - `quotation_id` nullable, `proposal_id` nullable
+- **`cost_sheet_items`** — line items
+  - `cost_sheet_id`, `library_item_id` nullable, `category`, `description`, `quantity`, `unit_cost`, `markup_percent`, `line_cost`, `line_price`, `notes`
+- **`margin_rules`** — thresholds
+  - `service_category_id` nullable, `industry` nullable, `min_margin_percent`, `recommended_margin_percent`, `requires_approval_below`, `approval_role`, `is_active`
+- **`pricing_recommendations`** — AI/historical suggestions cache
+  - `cost_sheet_id`, `source` (`historical|ai|market`), `recommended_price`, `confidence_percent`, `reasoning`, `similar_deals_count`, `avg_won_price`, `win_rate`
+- **`proposal_cost_mapping`** — link cost-sheet sections to proposal sections
+  - `cost_sheet_id`, `proposal_id`, `section_id` nullable, `mapping_type` (`pricing_table|scope_pricing|summary`)
 
-- `client_submissions` — candidate_id, application_id, client_id, client_name, recruiter_id, submission_date, status (submitted/under_review/shortlisted/rejected/selected), feedback, remarks, rounds_completed
-- `interview_feedback` — interview_id, candidate_id, panelist_id, round_type (hr/technical/client), rating (1-5), strengths, weaknesses, recommendation (hire/no_hire/maybe), notes
-- `recruiter_performance` (view) — aggregated per recruiter: candidates_sourced, submissions, interviews, offers, joins, conversion %
-- `candidate_stages` (lookup) — stage_key, label, order, color (seed Applied→Joined/Rejected)
-- `candidate_duplicates` — primary_candidate_id, duplicate_candidate_id, match_type (mobile/email/resume), similarity_score, status (pending/merged/dismissed)
+Reuse existing `service_pricing_guardrails` for min/max guards.
 
-Extend `hr_candidates` (only if columns missing): `current_salary`, `expected_salary`, `notice_period_days`, `preferred_locations text[]`, `skills_tags text[]`, `source_detail`.
+## 2. Hooks
 
-### 2. Shared utilities
+- `useCostSheets.ts` — list/get/create/update/delete + status transitions
+- `useCostSheetItems.ts` — CRUD line items with auto-recalc
+- `usePricingLibrary.ts` — catalog CRUD, search by category
+- `useMarginRules.ts` — CRUD + `getApplicableRule(serviceId, industry)`
+- `usePricingRecommendations.ts` — fetch historical (won deals same industry/category/region) + AI (reuse `useAIPricing`)
+- `useCostSheetCalculations.ts` — pure calc helper (sum costs, apply markup, discount, tax → recommended/final)
 
-- `src/hooks/useClientSubmissions.ts` — CRUD + list by application/candidate
-- `src/hooks/useInterviewFeedback.ts` — CRUD + aggregated rating
-- `src/hooks/useRecruiterPerformance.ts` — fetch view
-- `src/hooks/useCandidateDuplicates.ts` — detect (mobile/email exact, fuzzy name) + merge
-- `src/lib/hr/exportEngine.ts` — Excel/CSV/PDF export with filter dimensions
-- `src/lib/hr/resumeParser.ts` — wraps existing `parse-resume` edge function, maps to candidate fields
+## 3. Calculation engine (`src/lib/pricing/costEngine.ts`)
 
-### 3. Tab enhancements (existing `src/pages/HRRecruitment.tsx` + `src/components/hr/*`)
+Sequence (mirrors quotation engine):
+1. Line cost = qty × unit_cost
+2. Line price = line_cost × (1 + markup%)
+3. Total cost = Σ line_cost; Total price = Σ line_price
+4. Apply overall discount % → after_discount
+5. Apply tax % (via `useTaxRules`) → grand_total
+6. Margin % = (grand_total − total_cost) / grand_total × 100
+7. Flag `approval_required` if margin < `margin_rules.requires_approval_below`
 
-**Dashboard** — KPI cards (Open positions, Pipeline, Interviews today, Offers pending, Joining this month) + charts (hiring trend line, recruiter bar, source pie, joining ratio donut) using recharts.
+## 4. UI — new module under Sales
 
-**Candidates** — Profile card grid + list toggle, sticky filter bar (Job, Client, Recruiter, Status, Stage, Source, Skills, Experience, Notice period, Salary range, Location), Quick Preview drawer with resume embed, skills tags, salary fields. Reuse `useHRCandidates`.
+Route `/sales/pricing-engine` (sidebar entry under Sales group).
 
-**Applications** — Table with columns Candidate / Position / Recruiter / Stage / Client Submission / Interview Progress. Bulk select toolbar: assign recruiter, change stage, export. Inline client-submission badge with popover.
+**`CostingPricingEngine.tsx`** — tabs:
+- **Cost Sheets** — list with filters (source, status, margin, client), KPI cards (Draft/Pending/Approved/Avg Margin), bulk approve.
+- **Pricing Library** — catalog grid grouped by category, inline edit, import from CSV.
+- **Margin Rules** — table editor (service × industry × min/recommended/approval role).
+- **Recommendations** — historical-won table + AI-suggested prices for current draft sheets.
 
-**Pipeline** — Replace existing `CandidatePipelineKanban` stages with the 8-stage spec (Applied, Screening, Shortlisted, Interview, Client Round, Offered, Joined, Rejected). Drag-drop already wired; add quick-action menu (assign recruiter, schedule interview, submit to client, reject) on each card.
+**`CostSheetEditor.tsx`** (drawer/page):
+- Header: source picker (Lead/Prospect/Deal autocomplete) → auto-fills client/industry/region/service.
+- Left: 8 category accordions (Manpower, Hardware, Software, Cloud, Support, AMC, Licensing, Travel) with "Add from library" + free-form rows.
+- Right: live summary panel — Total Cost, Markup, Discount, Tax, Recommended Price, **Margin gauge** (red < min, amber < recommended, green ≥ recommended), Guardrail badge, AI Suggestion card with Accept button, Historical comparison ("12 similar deals avg ₹X, win rate 68%").
+- Footer: Save Draft · Request Approval · Convert to Quotation · Convert to Proposal Section.
 
-**Interviews** — Add Calendar view (month/week) alongside list. Panel assignment multi-select. Feedback dialog (round type, 1-5 rating, recommendation, notes) writing to `interview_feedback`. Average rating badge per candidate.
+**`MarginApprovalDialog.tsx`** — manager-only; approve/reject with notes; writes audit row.
 
-**Reports** — Export builder: pick dimension (Candidate / Recruitment), sub-grouping (skills, experience, notice / post, recruiter, client, source, interview), date filter (applied/interview/joining), format (xlsx/csv/pdf). Preview row count, then download via `exportEngine`.
+**Integration buttons** in existing `Quotations.tsx` and proposal workspace: "Import from Cost Sheet" → pulls items into quotation line items via `quotationCalculations`.
 
-**Offers / Onboarding / Employees / HR Tasks / Job Openings** — leave existing logic intact; only minor UI polish (sticky headers, consistent badge styles) if low-risk.
+## 5. Approval workflow
 
-### 4. Cross-cutting
+- On submit, if `margin_percent < margin_rules.requires_approval_below` → status `pending_approval`, notify role from `approval_role` via existing `moduleNotifications`.
+- Approved sheets unlock "Convert to Quotation/Proposal".
+- Rejected sheets return to draft with reason visible.
 
-- **Duplicate detection**: `useCandidateDuplicates` runs on candidate create/update (client side check) → `DuplicateWarningDialog` (reuse existing) → option to merge or proceed.
-- **Resume parser**: "Parse Resume" button on candidate create/edit dialog; uploads to storage, calls `parse-resume`, prefills form.
-- **Role-based access**: Use `useUnifiedAccess` + `has_role`. Admin/HR Manager see all tenant records (RLS); recruiter sees own (`assigned_to = auth.uid()` or created_by). Implemented in RLS policies + `useHRCandidates` filter pass-through.
-- **Automation**: Extend existing `check-reminders` edge function to cover interview T-1h and offer T-24h reminders writing to notifications.
+## 6. AI & Market Rate
 
-### 5. UI/UX
+- Reuse `ai-pricing-advisor` edge function via `useAIPricing.getRecommendation` — feed service, industry, region, deal_size, currency.
+- Historical query: SELECT from `deals` (status='won') joined with `quotations` filtered by same `service_category_id` + industry/region; aggregate avg/min/max/win-rate.
+- Both surface as cards in editor + persisted to `pricing_recommendations`.
 
-Sticky filter rails, saved-search chips (localStorage per tab), candidate quick-preview Sheet, Plus Jakarta Sans, Indigo/Purple/Navy palette, mobile responsive (filters collapse to bottom-sheet).
+## 7. Files to create
 
----
+- `supabase/migrations/<ts>_pricing_engine.sql` (5 tables + RLS + indexes)
+- `src/hooks/useCostSheets.ts`, `useCostSheetItems.ts`, `usePricingLibrary.ts`, `useMarginRules.ts`, `usePricingRecommendations.ts`
+- `src/lib/pricing/costEngine.ts`
+- `src/pages/CostingPricingEngine.tsx`
+- `src/components/pricing-engine/CostSheetEditor.tsx`, `CostSheetList.tsx`, `PricingLibraryTab.tsx`, `MarginRulesTab.tsx`, `RecommendationsTab.tsx`, `MarginGauge.tsx`, `MarginApprovalDialog.tsx`, `ImportFromCostSheetDialog.tsx`
 
-### Technical notes
+## 8. Files to edit
 
-- Pipeline stages are stored as `recruitment_status` enum on `hr_candidates`; map the 8 spec stages onto existing enum (`application_received → Applied`, `resume_screening → Screening`, `candidate_selected → Shortlisted`, etc.). Keep enum unchanged to avoid breaking other code; map labels in `PIPELINE_STAGES` constant.
-- Client submission status is separate from candidate stage — surfaced as a column/badge.
-- Export PDF uses existing branded PDF helpers (`getActiveBrand` + `applyBrandHeader/Footer`).
-- All new tables get tenant-scoped RLS using `tenant_id = get_user_tenant_id()` with role gates via `has_role(auth.uid(), 'admin'|'tenant_admin'|'founder'|'hr_manager')` for write; recruiters can read/write rows where `recruiter_id = auth.uid()`.
-- No changes to routes — all enhancements live in existing `HRRecruitment` page and its child components.
+- `src/App.tsx` — add `/sales/pricing-engine` route
+- `src/components/layout/Sidebar.tsx` — add nav entry under Sales
+- `src/integrations/supabase/types.ts` — auto-regen after migration
+- `src/pages/finance/Quotations.tsx` — "Import from Cost Sheet" action
+- proposal workspace — same import action
 
-### Delivery order
+## Technical notes
 
-1. Migration (tables + RLS + seed stages + extend hr_candidates)
-2. Shared hooks + export engine
-3. Pipeline + Applications upgrades (highest visible value)
-4. Candidates filters + preview drawer + duplicate/parser wiring
-5. Interviews calendar + feedback
-6. Reports export builder
-7. Dashboard KPIs + charts
+- All amounts stored as integers (paise/cents) per project finance rule.
+- Tenant isolation via `useTenantFilter` on every query.
+- Soft-delete via `deleted_at` on cost_sheets.
+- Optimistic updates via `useOptimisticMutation`.
+- Access: Sales/Founder/Admin can create; manager-role required for approval (via `isManagerRole`); finance masking respected on revenue display.
+
+Confirm to proceed with the migration.
