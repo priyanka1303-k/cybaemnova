@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,9 +6,11 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Plus, Edit, Trash2 } from 'lucide-react';
+import { Plus, Edit, Trash2, Download, Upload } from 'lucide-react';
+import { toast } from 'sonner';
 import { usePricingLibrary, useSavePricingLibraryItem, useDeletePricingLibraryItem, type PricingLibraryItem } from '@/hooks/usePricingLibrary';
 import { CATEGORY_LABELS, CATEGORY_ORDER, type PricingCategory } from '@/lib/pricing/costEngine';
+import { exportLibraryToCsv, parseLibraryCsv, downloadCsv } from '@/lib/pricing/csvIO';
 
 const blank: Partial<PricingLibraryItem> = {
   category: 'manpower', name: '', unit: 'unit', default_cost: 0, default_markup_percent: 20, currency: 'INR', is_active: true,
@@ -20,6 +22,7 @@ const PricingLibraryTab: React.FC = () => {
   const del = useDeletePricingLibraryItem();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Partial<PricingLibraryItem>>(blank);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const edit = (it?: PricingLibraryItem) => { setDraft(it ?? blank); setOpen(true); };
   const submit = async () => {
@@ -27,11 +30,68 @@ const PricingLibraryTab: React.FC = () => {
     setOpen(false);
   };
 
+  const handleExport = () => {
+    if (!items.length) { toast.error('Library is empty'); return; }
+    const csv = exportLibraryToCsv(items.map(i => ({
+      category: i.category, name: i.name, description: i.description ?? '',
+      unit: i.unit, default_cost: Number(i.default_cost),
+      default_markup_percent: Number(i.default_markup_percent),
+      currency: i.currency, vendor: i.vendor ?? '',
+    })));
+    downloadCsv(`pricing-library-${new Date().toISOString().slice(0, 10)}.csv`, csv);
+  };
+
+  const handleImport = async (file: File) => {
+    try {
+      const text = await file.text();
+      const rows = parseLibraryCsv(text);
+      if (!rows.length) { toast.error('No rows found'); return; }
+      let ok = 0, fail = 0;
+      for (const r of rows) {
+        if (!r.name || !r.category) { fail++; continue; }
+        try {
+          await save.mutateAsync({ payload: {
+            category: r.category as PricingCategory,
+            name: r.name,
+            description: r.description || null,
+            unit: r.unit || 'unit',
+            default_cost: Number(r.default_cost) || 0,
+            default_markup_percent: Number(r.default_markup_percent) || 0,
+            currency: r.currency || 'INR',
+            vendor: r.vendor || null,
+            is_active: true,
+          } as any });
+          ok++;
+        } catch { fail++; }
+      }
+      toast.success(`Imported ${ok} item${ok !== 1 ? 's' : ''}${fail ? ` · ${fail} failed` : ''}`);
+    } catch (e: any) {
+      toast.error(`Import failed: ${e.message}`);
+    } finally {
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <p className="text-sm text-muted-foreground">Reusable cost catalog grouped by category.</p>
-        <Button onClick={() => edit()}><Plus className="h-4 w-4 mr-2" /> New Item</Button>
+      <div className="flex justify-between items-center flex-wrap gap-2">
+        <p className="text-sm text-muted-foreground">Reusable cost catalog grouped by category. Import or export as CSV.</p>
+        <div className="flex gap-2">
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".csv,text/csv"
+            className="hidden"
+            onChange={e => { const f = e.target.files?.[0]; if (f) handleImport(f); }}
+          />
+          <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
+            <Upload className="h-4 w-4 mr-2" /> Import CSV
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleExport}>
+            <Download className="h-4 w-4 mr-2" /> Export CSV
+          </Button>
+          <Button onClick={() => edit()}><Plus className="h-4 w-4 mr-2" /> New Item</Button>
+        </div>
       </div>
 
       {CATEGORY_ORDER.map(cat => {
