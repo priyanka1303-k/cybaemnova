@@ -48,8 +48,11 @@ const CostSheetEditor: React.FC<Props> = ({ open, onOpenChange, costSheetId, ini
   const { data: library = [] } = usePricingLibrary();
   const aiPricing = useAIPricing();
   const saveRec = useSaveRecommendation();
+  const saveVersion = useSavePricingVersion();
+  const { data: versions = [] } = usePricingVersions(costSheetId);
 
   // form state
+  const [pricingMode, setPricingMode] = useState<PricingMode | null>(null);
   const [title, setTitle] = useState('');
   const [industry, setIndustry] = useState('');
   const [region, setRegion] = useState('');
