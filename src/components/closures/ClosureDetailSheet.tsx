@@ -252,7 +252,6 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                     dealAmount={closure.amount}
                     calcMode={closure.amount_calc_mode || 'manual'}
                     currency={closure.currency}
-                    hideFinance={hideFinance}
                   />
                 </>
               )}
