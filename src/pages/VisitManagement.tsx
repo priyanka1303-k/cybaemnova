@@ -4,7 +4,7 @@ import ITVisitsTab from '@/components/it-operations/ITVisitsTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   LayoutDashboard, ListChecks, ClipboardCheck, BarChart3,
-  CalendarDays, Activity, MapPinned, Sparkles, GitBranch, Smartphone, Workflow, Trophy, Bot, Inbox, ShieldAlert, Route, Star, Coins, ShieldCheck,
+  CalendarDays, Activity, MapPinned, Sparkles, GitBranch, Smartphone, Workflow, Trophy, Bot, Inbox, ShieldAlert, Route, Star, Coins, ShieldCheck, Repeat,
 } from 'lucide-react';
 import ModuleFilterBar, { ModuleType } from '@/components/field-ops/ModuleFilterBar';
 import EnterpriseVisitDashboard from '@/components/field-ops/EnterpriseVisitDashboard';
@@ -25,6 +25,7 @@ import VisitRoutePlanner from '@/components/field-ops/VisitRoutePlanner';
 import VisitCSATCenter from '@/components/field-ops/VisitCSATCenter';
 import VisitCostCenter from '@/components/field-ops/VisitCostCenter';
 import VisitComplianceCenter from '@/components/field-ops/VisitComplianceCenter';
+import VisitRecurrenceCenter from '@/components/field-ops/VisitRecurrenceCenter';
 import { useFieldService, type FieldServiceVisit } from '@/hooks/useFieldService';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
@@ -127,6 +128,9 @@ const VisitManagement: React.FC = () => {
             <TabsTrigger value="compliance" className="text-xs gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5" /> Compliance
             </TabsTrigger>
+            <TabsTrigger value="recurrence" className="text-xs gap-1.5">
+              <Repeat className="h-3.5 w-3.5" /> Recurrence
+            </TabsTrigger>
             <TabsTrigger value="team" className="text-xs gap-1.5">
               <Trophy className="h-3.5 w-3.5" /> Team
             </TabsTrigger>
@@ -193,6 +197,10 @@ const VisitManagement: React.FC = () => {
 
           <TabsContent value="compliance" className="mt-4">
             <VisitComplianceCenter onOpenVisit={setSelected} />
+          </TabsContent>
+
+          <TabsContent value="recurrence" className="mt-4">
+            <VisitRecurrenceCenter onOpenVisit={setSelected} />
           </TabsContent>
 
           <TabsContent value="team" className="mt-4">
