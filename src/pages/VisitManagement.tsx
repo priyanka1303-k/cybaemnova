@@ -4,7 +4,7 @@ import ITVisitsTab from '@/components/it-operations/ITVisitsTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   LayoutDashboard, ListChecks, ClipboardCheck, BarChart3,
-  CalendarDays, Activity, MapPinned, Sparkles, GitBranch, Smartphone, Workflow, Trophy, Bot,
+  CalendarDays, Activity, MapPinned, Sparkles, GitBranch, Smartphone, Workflow, Trophy, Bot, Inbox,
 } from 'lucide-react';
 import ModuleFilterBar, { ModuleType } from '@/components/field-ops/ModuleFilterBar';
 import EnterpriseVisitDashboard from '@/components/field-ops/EnterpriseVisitDashboard';
@@ -19,6 +19,7 @@ import MobileVisitConsole from '@/components/field-ops/MobileVisitConsole';
 import VisitWorkflowEngine from '@/components/field-ops/VisitWorkflowEngine';
 import VisitTeamPerformance from '@/components/field-ops/VisitTeamPerformance';
 import VisitAIAssistant from '@/components/field-ops/VisitAIAssistant';
+import VisitInbox from '@/components/field-ops/VisitInbox';
 import { useFieldService, type FieldServiceVisit } from '@/hooks/useFieldService';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
@@ -82,6 +83,9 @@ const VisitManagement: React.FC = () => {
             <TabsTrigger value="dashboard" className="text-xs gap-1.5">
               <LayoutDashboard className="h-3.5 w-3.5" /> Overview
             </TabsTrigger>
+            <TabsTrigger value="inbox" className="text-xs gap-1.5">
+              <Inbox className="h-3.5 w-3.5" /> Inbox
+            </TabsTrigger>
             <TabsTrigger value="calendar" className="text-xs gap-1.5">
               <CalendarDays className="h-3.5 w-3.5" /> Calendar
             </TabsTrigger>
@@ -121,6 +125,10 @@ const VisitManagement: React.FC = () => {
               currentUserId={user?.id}
               onOpenVisit={setSelected}
             />
+          </TabsContent>
+
+          <TabsContent value="inbox" className="mt-4">
+            <VisitInbox onOpenVisit={setSelected} />
           </TabsContent>
 
           <TabsContent value="calendar" className="mt-4">
