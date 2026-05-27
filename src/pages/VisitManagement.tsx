@@ -4,7 +4,7 @@ import ITVisitsTab from '@/components/it-operations/ITVisitsTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   LayoutDashboard, ListChecks, ClipboardCheck, BarChart3,
-  CalendarDays, Activity, MapPinned, Sparkles, GitBranch,
+  CalendarDays, Activity, MapPinned, Sparkles, GitBranch, Smartphone,
 } from 'lucide-react';
 import ModuleFilterBar, { ModuleType } from '@/components/field-ops/ModuleFilterBar';
 import EnterpriseVisitDashboard from '@/components/field-ops/EnterpriseVisitDashboard';
@@ -15,6 +15,7 @@ import CreateVisitButton from '@/components/field-ops/CreateVisitButton';
 import EnterpriseVisitDrawer from '@/components/field-ops/EnterpriseVisitDrawer';
 import VisitCalendar from '@/components/field-ops/VisitCalendar';
 import VisitTimeline from '@/components/field-ops/VisitTimeline';
+import MobileVisitConsole from '@/components/field-ops/MobileVisitConsole';
 import { useFieldService, type FieldServiceVisit } from '@/hooks/useFieldService';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
@@ -84,6 +85,9 @@ const VisitManagement: React.FC = () => {
             <TabsTrigger value="timeline" className="text-xs gap-1.5">
               <GitBranch className="h-3.5 w-3.5" /> Timeline
             </TabsTrigger>
+            <TabsTrigger value="mobile" className="text-xs gap-1.5">
+              <Smartphone className="h-3.5 w-3.5" /> Field Console
+            </TabsTrigger>
             <TabsTrigger value="visits" className="text-xs gap-1.5">
               <ListChecks className="h-3.5 w-3.5" /> All Visits
             </TabsTrigger>
@@ -113,6 +117,10 @@ const VisitManagement: React.FC = () => {
 
           <TabsContent value="timeline" className="mt-4">
             <VisitTimeline onOpenVisit={setSelected} />
+          </TabsContent>
+
+          <TabsContent value="mobile" className="mt-4">
+            <MobileVisitConsole onOpenVisit={setSelected} />
           </TabsContent>
 
           <TabsContent value="visits" className="mt-4">
