@@ -33,7 +33,7 @@ import { FloatingDialer } from '@/components/telephony/FloatingDialer';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Separator } from '@/components/ui/separator';
 import SocialReconnectBanner from '@/components/layout/SocialReconnectBanner';
-import { WorkspaceProvider } from '@/contexts/WorkspaceContext';
+import { WorkspaceProvider, useCurrentWorkspaceDef } from '@/contexts/WorkspaceContext';
 import { AppLauncherButton, AppLauncherDialog } from '@/components/layout/AppLauncher';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 
@@ -50,6 +50,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
   const queryClient = useQueryClient();
   const isMobile = useIsMobile();
   const location = useLocation();
+  const currentWorkspace = useCurrentWorkspaceDef();
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
     try { return localStorage.getItem('sidebar.collapsed') === '1'; } catch { return false; }
   });
@@ -147,12 +148,24 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
         
         {/* Modern Top Bar */}
         <header className={cn(
-          'flex-shrink-0 sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border/50',
+          'flex-shrink-0 sticky top-0 z-40 bg-background/70 backdrop-blur-xl border-b border-border/50 shadow-sm',
           isMobile ? 'px-3 py-2 pl-14' : 'px-6 py-3'
         )}>
           <div className="flex items-center justify-between">
-            {/* Left side - Lifecycle warning or spacer */}
+            {/* Left side - Workspace breadcrumb + lifecycle warning */}
             <div className="flex items-center gap-3 min-w-0 flex-1">
+              {!isMobile && (
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className="h-2 w-2 rounded-full flex-shrink-0"
+                    style={{ backgroundColor: currentWorkspace.accent, boxShadow: `0 0 0 3px color-mix(in hsl, ${currentWorkspace.accent} 20%, transparent)` }}
+                    aria-hidden
+                  />
+                  <span className="text-xs font-semibold text-foreground truncate">{currentWorkspace.name}</span>
+                  <ChevronRight className="h-3 w-3 text-muted-foreground/50 flex-shrink-0" />
+                  <span className="text-xs text-muted-foreground truncate">{currentWorkspace.description}</span>
+                </div>
+              )}
               {lifecycleWarning ? (
                 <div className="flex items-center gap-2">
                   {lifecycleWarning.icon && <lifecycleWarning.icon className="h-4 w-4 text-warning flex-shrink-0" />}
@@ -162,6 +175,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                 </div>
               ) : null}
             </div>
+
 
             {/* Right side - Actions */}
             <div className="flex items-center gap-1.5">
