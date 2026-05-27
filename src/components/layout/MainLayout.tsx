@@ -50,6 +50,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
   const queryClient = useQueryClient();
   const isMobile = useIsMobile();
   const location = useLocation();
+  const currentWorkspace = useCurrentWorkspaceDef();
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
     try { return localStorage.getItem('sidebar.collapsed') === '1'; } catch { return false; }
   });
