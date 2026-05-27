@@ -33,7 +33,7 @@ import { FloatingDialer } from '@/components/telephony/FloatingDialer';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Separator } from '@/components/ui/separator';
 import SocialReconnectBanner from '@/components/layout/SocialReconnectBanner';
-import { WorkspaceProvider } from '@/contexts/WorkspaceContext';
+import { WorkspaceProvider, useCurrentWorkspaceDef } from '@/contexts/WorkspaceContext';
 import { AppLauncherButton, AppLauncherDialog } from '@/components/layout/AppLauncher';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 
