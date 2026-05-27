@@ -1,90 +1,60 @@
-## Customer Classification & Meeting Intelligence System
+# Cybaem Nova — Enterprise UI/UX Redesign Plan
 
-A large, multi-area feature spanning DB schema, hooks, UI panels across Prospects/Leads/Deals/Clients, and an upgraded Meeting workspace. Presenting a plan before implementation.
+**Direction:** Dual theme — Notion Warm (light) + Indigo/Purple Enterprise (dark). Workspace-accent color system layered on top. Space Grotesk + DM Sans typography (kept).
 
-### Scope
+**Approach:** Phased, one phase per turn. Each phase ships polished, regression-safe work. Frontend/presentation only unless noted.
 
-**1. Customer Classification (centralized)**
-- New table `customer_classifications` with `entity_type` (prospect|lead|deal|client) + `entity_id` + tenant_id
-- Fields: `customer_size`, `revenue_potential`, `relationship_status`, `industry_type`, `support_priority`
-- Reusable `<ClassificationPanel entityType entityId />` component (read+edit) embedded in Prospect / Lead / Deal / Client detail sheets
-- Color-coded badges (e.g. Platinum = gold, Enterprise = indigo)
+---
 
-**2. Meeting Intelligence**
-- Extend existing `meetings` table with: `objective`, `agenda`, `conclusion`, `engagement_score_weight`
-- New tables:
-  - `meeting_participants` — name, role, company, email, phone, participant_type (internal/client/vendor/external), user_id (nullable)
-  - `meeting_notes` — discussion notes (rich text + author + timestamp, threaded)
-  - `meeting_mom` — point_type (discussion|decision|risk|concern|commitment), content, owner
-  - `meeting_actions` — title, assigned_user_id, due_date, priority, status; auto-creates row in `tasks` via trigger
-  - `meeting_attachments` — file_name, file_url, size, uploaded_by
-- Link to: prospect, lead, deal, proposal, project, ticket via existing `entity_type` + `entity_id`
+## Phase 1 — Foundation tokens (next turn)
+Build the design-token backbone everything else depends on.
+- Expand `index.css`:
+  - Light: keep Notion Warm canvas, refine surfaces, add `--surface-1/2/3`, `--ring-glow`, gradient tokens (`--gradient-primary`, `--gradient-mesh`, `--gradient-kpi-*`).
+  - Dark: new Indigo/Purple palette — bg `#0B0B1A`, surface `#12122A`, primary `#6366F1` (Indigo 500), accent `#A855F7` (Purple 500), ink `#E6E6F2`. Rich shadows with indigo glow.
+  - Workspace accent tokens: `--ws-crm` (blue), `--ws-sales` (indigo), `--ws-itsm` (orange), `--ws-hrms` (green), `--ws-recruit` (purple), `--ws-finance` (emerald), `--ws-projects` (cyan), `--ws-intelligence` (violet).
+  - Shadow scale (sm→2xl) + colored glow shadows.
+  - Radius scale, motion timing tokens.
+- `tailwind.config.ts`: expose new tokens (workspace colors, gradients via `backgroundImage`, glow shadows).
+- Add `<ThemeProvider>` + theme toggle (already partially present — wire to header).
+- No component changes yet beyond theme toggle.
 
-**3. Meeting Workspace UI**
-- New `MeetingWorkspaceDialog` with tabs: Overview · Agenda · Participants · Notes · MOM · Action Items · Attachments
-- Replaces current simple meeting create/edit
-- Timeline view of all meetings for an entity in `EntityMeetingsPanel`
+## Phase 2 — Global shell polish
+- Header: floating glass header, workspace breadcrumb chip (color-coded), refined ⌘K search, notification bell with unread dot, theme toggle, user menu.
+- Sidebar: per-workspace accent stripe + icon tint, collapsed mini variant polish, hover/active glow, favorites & recent sections, notification badges on items.
+- Workspace switcher launcher (⌘.): redesign as Raycast-style grid with accent color tiles.
 
-**4. CRM Linkage**
-- "Meetings" tab added to Prospect / Lead / Deal / Client detail views
-- Each meeting references parent entity for filtering
+## Phase 3 — KPI cards + Dashboard hierarchy
+- New `<KpiCard>` variant: gradient bg by tone, trend chip, mini sparkline (recharts), icon tile, hover lift.
+- Refactor `KPICard.tsx` + `incentives/v2/KPI.tsx` to share the new component.
+- `UnifiedDashboard` hierarchy: hero KPI row (4 cards) → primary charts (revenue, pipeline) → secondary widgets grid → activity/AI rail.
+- Add `<SectionHeader>` with title, subtitle, action slot.
 
-**5. Relationship Intelligence**
-- DB view `v_customer_engagement` computing per-entity:
-  - meeting_count (last 90d)
-  - follow_up_completion_rate
-  - engagement_score (weighted: meetings + completed actions − overdue actions)
-- Surfaced on classification panel + entity dashboards
+## Phase 4 — Charts & visual analytics pass
+- Standard recharts theme (axis, grid, tooltip) using tokens.
+- Reusable: `<LineTrend>`, `<BarCompare>`, `<DonutBreakdown>`, `<FunnelChart>`, `<Heatmap>`.
+- Apply to CRM/ITSM/HR/Finance dashboards.
 
-**6. AI-Ready Structure**
-- `meeting_mom.ai_generated` flag + `meeting_notes.raw_transcript` column (no AI calls yet, just schema scaffolding)
+## Phase 5 — Tables & list UX
+- Sticky headers, density toggle, saved views chip bar, row hover quick-actions, inline status chips, empty states.
+- View switcher: Table / Kanban / Calendar / Timeline where applicable.
 
-**7. Dashboard & Reporting**
-- New `RelationshipIntelligenceDashboard` widget on main dashboard:
-  - Meetings scheduled (this week / month)
-  - Pending follow-ups (count + by owner)
-  - Key accounts list (relationship_status = Key Account / Strategic)
-  - Top engaged customers
+## Phase 6 — Command bar + AI surface
+- ⌘K palette: groups (Navigate / Create / AI / Recent), keyboard hints, AI suggestion section.
+- Floating AI assistant dock (collapsible) with contextual cards.
 
-### Technical Details
+## Phase 7 — Workspace dashboards (CRM → ITSM → HR → Finance → Projects)
+- One workspace per turn. Each gets dedicated hero, pipeline visual, KPIs, activity feed, AI insights, color identity.
 
-- All tables: tenant-scoped RLS via `useTenantFilter` pattern + `has_role`-based admin overrides
-- Soft delete via `deleted_at`
-- GRANTs added for `authenticated` + `service_role` (no anon)
-- Trigger `trg_meeting_action_to_task` auto-inserts task row on action creation
-- Trigger `trg_recalc_engagement` updates a denormalized score on `customer_classifications`
-- Indexes on `(tenant_id, entity_type, entity_id)` for all classification + meeting lookups
-- Reuses existing `MultiSelect`, `Tabs`, `Dialog`, `tenantUsers` filtering (excluding deleted users — already established pattern)
+## Phase 8 — Mobile responsive pass
+- Bottom nav polish, card views, touch targets, mobile dashboard variants.
 
-### Files to Create
+## Phase 9 — Micro-interactions & polish
+- Skeleton loaders, page transitions, hover/focus states audit, motion timing consistency, empty-state illustrations.
 
-- `supabase/migrations/<ts>_classification_meeting_intel.sql`
-- `src/hooks/useCustomerClassification.ts`
-- `src/hooks/useMeetingWorkspace.ts` (participants, notes, mom, actions, attachments)
-- `src/hooks/useEngagementMetrics.ts`
-- `src/components/classification/ClassificationPanel.tsx`
-- `src/components/classification/ClassificationBadges.tsx`
-- `src/components/meetings/MeetingWorkspaceDialog.tsx`
-- `src/components/meetings/tabs/AgendaTab.tsx`
-- `src/components/meetings/tabs/ParticipantsTab.tsx`
-- `src/components/meetings/tabs/NotesTab.tsx`
-- `src/components/meetings/tabs/MOMTab.tsx`
-- `src/components/meetings/tabs/ActionItemsTab.tsx`
-- `src/components/meetings/tabs/AttachmentsTab.tsx`
-- `src/components/meetings/EntityMeetingsPanel.tsx`
-- `src/components/dashboard/RelationshipIntelligenceWidget.tsx`
+---
 
-### Files to Edit
-
-- `src/components/clients/ClientDetailSheet.tsx` — add Classification + Meetings tabs
-- Equivalent Prospect / Lead / Deal detail sheets — add same two tabs
-- `src/pages/Meetings.tsx` — wire new workspace dialog
-- `src/pages/Dashboard.tsx` — add intelligence widget
-
-### Out of Scope (this round)
-
-- Actual AI summarization calls (schema-ready only)
-- Email/WhatsApp escalation pipelines for overdue actions (uses existing notification framework hooks only)
-- Migration of historical `meetings` rows to new participant table (kept backward compatible via legacy `participants` jsonb)
-
-Approve to proceed and I'll execute everything in one shot (migration → hooks → components → wiring).
+## Guardrails
+- Never hardcode colors in components — semantic tokens only.
+- No business logic changes; presentation only unless user explicitly requests.
+- Each phase is independently shippable, no broken intermediate states.
+- Preserve existing memory rules (tenant isolation, RLS, A4 document constraints, etc.).
