@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useTenant } from '@/contexts/TenantContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { isAdminRole, isManagerRole } from '@/types/crm';
 
 export type VisitType = 'installation' | 'support' | 'maintenance' | 'demo' | 'inspection';
 export type VisitPriority = 'low' | 'medium' | 'high' | 'critical';
@@ -77,14 +78,17 @@ export interface FieldServiceVisit {
 export const useFieldService = () => {
   const queryClient = useQueryClient();
   const { tenant } = useTenant();
-  const { user } = useAuth();
+  const { user, role, roles } = useAuth();
+  const effectiveRoles = (roles?.length ? roles : (role ? [role] : [])) as string[];
+  const canViewTeamVisits = effectiveRoles.some(r => isAdminRole(r) || isManagerRole(r));
 
   const { data: visits = [], isLoading } = useQuery({
-    queryKey: ['field-service-visits'],
+    queryKey: ['field-service-visits', tenant?.id, user?.id, canViewTeamVisits],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('field_service_visits')
         .select('*')
+        .eq('tenant_id', tenant!.id)
         .order('visit_date', { ascending: false });
       if (error) throw error;
 
@@ -133,7 +137,7 @@ export const useFieldService = () => {
         assignmentMap.set(a.visit_id, list);
       });
 
-      return (data || []).map(v => ({
+      const enriched = (data || []).map(v => ({
         ...v,
         client_name: v.client_id ? clientMap.get(v.client_id) : undefined,
         engineer_name: v.assigned_user_id ? userMap.get(v.assigned_user_id) : undefined,
@@ -144,8 +148,14 @@ export const useFieldService = () => {
         assigned_engineers: assignmentMap.get(v.id) || [],
         location_name: (v as any).client_location_id ? locationMap.get((v as any).client_location_id) : undefined,
       })) as unknown as FieldServiceVisit[];
+
+      if (canViewTeamVisits) return enriched;
+      return enriched.filter(v =>
+        v.assigned_user_id === user?.id ||
+        (v.assigned_engineers || []).some(e => e.id === user?.id)
+      );
     },
-    enabled: !!tenant,
+    enabled: !!tenant && !!user,
   });
 
   // Helper: log visit history
