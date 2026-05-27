@@ -127,6 +127,10 @@ const VisitManagement: React.FC = () => {
             />
           </TabsContent>
 
+          <TabsContent value="inbox" className="mt-4">
+            <VisitInbox onOpenVisit={setSelected} />
+          </TabsContent>
+
           <TabsContent value="calendar" className="mt-4">
             <VisitCalendar onOpenVisit={setSelected} />
           </TabsContent>
