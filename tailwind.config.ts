@@ -178,7 +178,11 @@ export default {
   			md: 'var(--shadow-md)',
   			lg: 'var(--shadow-lg)',
   			xl: 'var(--shadow-xl)',
-  			'2xl': 'var(--shadow-2xl)'
+  			'2xl': 'var(--shadow-2xl)',
+  			'glow-primary': 'var(--shadow-glow-primary)',
+  			'glow-accent': 'var(--shadow-glow-accent)',
+  			'glow-success': 'var(--shadow-glow-success)',
+  			elevated: 'var(--shadow-elevated)'
   		}
   	}
   },
