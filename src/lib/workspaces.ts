@@ -84,7 +84,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     short: 'Procurement',
     description: 'Vendors, POs & requests',
     icon: ShoppingCart,
-    groupLabels: ['Purchase'],
+    groupLabels: ['Purchase', 'Field Operations'],
     pathPrefixes: ['/purchase'],
     homePath: '/purchase',
     roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'purchase_manager', 'purchase_executive'],
