@@ -124,7 +124,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     pathPrefixes: ['/agreements', '/compliance'],
     homePath: '/agreements',
     roles: ['admin', 'tenant_admin', 'founder', 'legal'],
-    accent: 'hsl(var(--primary))',
+    accent: 'hsl(var(--ws-sales))',
   },
   {
     key: 'intelligence',
