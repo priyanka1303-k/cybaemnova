@@ -40,7 +40,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     pathPrefixes: ['/leads', '/closures', '/clients', '/calling', '/meetings', '/sales', '/lead-funnel', '/prospect-intelligence', '/targets', '/performance', '/incentives', '/documentation'],
     homePath: '/dashboard',
     roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'sales_manager', 'sales_executive', 'branch_manager', 'lead_partner', 'lead_generator'],
-    accent: 'hsl(var(--primary))',
+    accent: 'hsl(var(--ws-crm))',
   },
   {
     key: 'projects',
