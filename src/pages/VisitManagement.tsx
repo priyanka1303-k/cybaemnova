@@ -4,7 +4,7 @@ import ITVisitsTab from '@/components/it-operations/ITVisitsTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   LayoutDashboard, ListChecks, ClipboardCheck, BarChart3,
-  CalendarDays, Activity, MapPinned, Sparkles, GitBranch, Smartphone, Workflow, Trophy, Bot, Inbox, ShieldAlert,
+  CalendarDays, Activity, MapPinned, Sparkles, GitBranch, Smartphone, Workflow, Trophy, Bot, Inbox, ShieldAlert, Route,
 } from 'lucide-react';
 import ModuleFilterBar, { ModuleType } from '@/components/field-ops/ModuleFilterBar';
 import EnterpriseVisitDashboard from '@/components/field-ops/EnterpriseVisitDashboard';
@@ -21,6 +21,7 @@ import VisitTeamPerformance from '@/components/field-ops/VisitTeamPerformance';
 import VisitAIAssistant from '@/components/field-ops/VisitAIAssistant';
 import VisitInbox from '@/components/field-ops/VisitInbox';
 import VisitSLACenter from '@/components/field-ops/VisitSLACenter';
+import VisitRoutePlanner from '@/components/field-ops/VisitRoutePlanner';
 import { useFieldService, type FieldServiceVisit } from '@/hooks/useFieldService';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
@@ -93,6 +94,9 @@ const VisitManagement: React.FC = () => {
             <TabsTrigger value="timeline" className="text-xs gap-1.5">
               <GitBranch className="h-3.5 w-3.5" /> Timeline
             </TabsTrigger>
+            <TabsTrigger value="route" className="text-xs gap-1.5">
+              <Route className="h-3.5 w-3.5" /> Route
+            </TabsTrigger>
             <TabsTrigger value="mobile" className="text-xs gap-1.5">
               <Smartphone className="h-3.5 w-3.5" /> Field Console
             </TabsTrigger>
@@ -141,6 +145,10 @@ const VisitManagement: React.FC = () => {
 
           <TabsContent value="timeline" className="mt-4">
             <VisitTimeline onOpenVisit={setSelected} />
+          </TabsContent>
+
+          <TabsContent value="route" className="mt-4">
+            <VisitRoutePlanner onOpenVisit={setSelected} />
           </TabsContent>
 
           <TabsContent value="mobile" className="mt-4">
