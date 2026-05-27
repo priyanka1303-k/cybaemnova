@@ -176,13 +176,9 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
             <TabsContent value="classification" className="mt-4">
               <ClassificationPanel entityType="lead" entityId={lead.id} />
             </TabsContent>
-            <TabsContent value="classification" className="mt-4">
-              <ClassificationPanel entityType="lead" entityId={lead.id} />
-            </TabsContent>
             <TabsContent value="meetings" className="mt-4">
               <EntityMeetingsPanel entityType="lead" entityId={lead.id} entityName={lead.business_name} />
             </TabsContent>
-            </div>
 
             <TabsContent value="quotation" className="mt-4">
               <InterestedLeadQuotationPanel lead={lead} />
