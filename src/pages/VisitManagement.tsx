@@ -142,6 +142,7 @@ const VisitManagement: React.FC = () => {
               <Bot className="h-3.5 w-3.5" /> AI Copilot
             </TabsTrigger>
           </TabsList>
+          </div>
 
           <TabsContent value="dashboard" className="mt-4">
             <EnterpriseVisitDashboard
