@@ -98,6 +98,7 @@ const VisitManagement: React.FC = () => {
               moduleFilter={moduleFilter}
               scope={scope}
               currentUserId={user?.id}
+              onOpenVisit={setSelected}
             />
           </TabsContent>
 
