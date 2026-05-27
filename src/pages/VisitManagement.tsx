@@ -109,6 +109,9 @@ const VisitManagement: React.FC = () => {
             <TabsTrigger value="analytics" className="text-xs gap-1.5">
               <BarChart3 className="h-3.5 w-3.5" /> Analytics
             </TabsTrigger>
+            <TabsTrigger value="copilot" className="text-xs gap-1.5">
+              <Bot className="h-3.5 w-3.5" /> AI Copilot
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="dashboard" className="mt-4">
