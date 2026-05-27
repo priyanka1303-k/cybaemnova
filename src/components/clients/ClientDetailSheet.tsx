@@ -6,6 +6,8 @@ import LinkedAgreementsPanel from '@/components/agreements/LinkedAgreementsPanel
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Building2, Phone, Mail, MapPin, TrendingUp, Calendar } from 'lucide-react';
 import { formatPhone, formatCurrency, formatDate } from '@/lib/formatters';
+import ClassificationPanel from '@/components/classification/ClassificationPanel';
+import EntityMeetingsPanel from '@/components/meetings/EntityMeetingsPanel';
 import EntityChatPanel from '@/components/chat/EntityChatPanel';
 
 interface ClientDetailSheetProps {
@@ -33,10 +35,20 @@ const ClientDetailSheet: React.FC<ClientDetailSheetProps> = ({ client, open, onO
         </SheetHeader>
 
         <Tabs defaultValue="details">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="details">Details</TabsTrigger>
+            <TabsTrigger value="classification">Classify</TabsTrigger>
+            <TabsTrigger value="meetings">Meetings</TabsTrigger>
             <TabsTrigger value="chat">Chat</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="classification" className="mt-4">
+            <ClassificationPanel entityType="client" entityId={client.id} />
+          </TabsContent>
+
+          <TabsContent value="meetings" className="mt-4">
+            <EntityMeetingsPanel entityType="client" entityId={client.id} entityName={client.business_name} />
+          </TabsContent>
 
           <TabsContent value="details" className="space-y-4 mt-4">
             <Card>
