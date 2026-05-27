@@ -175,6 +175,10 @@ const VisitManagement: React.FC = () => {
             <VisitSLACenter onOpenVisit={setSelected} />
           </TabsContent>
 
+          <TabsContent value="csat" className="mt-4">
+            <VisitCSATCenter onOpenVisit={setSelected} />
+          </TabsContent>
+
           <TabsContent value="team" className="mt-4">
             <VisitTeamPerformance onOpenVisit={setSelected} />
           </TabsContent>
