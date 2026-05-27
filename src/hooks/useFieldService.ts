@@ -20,6 +20,18 @@ export interface FieldServiceVisit {
   deal_id: string | null;
   lead_id: string | null;
   amc_contract_id: string | null;
+  project_id: string | null;
+  ticket_id: string | null;
+  candidate_id: string | null;
+  vendor_id: string | null;
+  module_type: string | null;
+  reference_id: string | null;
+  reference_label: string | null;
+  approval_status: 'pending' | 'approved' | 'rejected' | 'escalated';
+  approved_by: string | null;
+  approved_at: string | null;
+  approval_notes: string | null;
+  requires_approval: boolean;
   assigned_user_id: string | null;
   assigned_by: string | null;
   created_by: string | null;
@@ -58,7 +70,9 @@ export interface FieldServiceVisit {
   assigned_by_name?: string;
   assigned_engineers?: { id: string; name: string }[];
   location_name?: string;
+  approver_name?: string;
 }
+
 
 export const useFieldService = () => {
   const queryClient = useQueryClient();
