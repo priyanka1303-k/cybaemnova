@@ -147,6 +147,10 @@ const VisitManagement: React.FC = () => {
             <VisitTimeline onOpenVisit={setSelected} />
           </TabsContent>
 
+          <TabsContent value="route" className="mt-4">
+            <VisitRoutePlanner onOpenVisit={setSelected} />
+          </TabsContent>
+
           <TabsContent value="mobile" className="mt-4">
             <MobileVisitConsole onOpenVisit={setSelected} />
           </TabsContent>
