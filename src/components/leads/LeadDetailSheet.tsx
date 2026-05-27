@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import ClassificationPanel from '@/components/classification/ClassificationPanel';
+import EntityMeetingsPanel from '@/components/meetings/EntityMeetingsPanel';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -174,11 +176,12 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
             <TabsContent value="classification" className="mt-4">
               <ClassificationPanel entityType="lead" entityId={lead.id} />
             </TabsContent>
+            <TabsContent value="classification" className="mt-4">
+              <ClassificationPanel entityType="lead" entityId={lead.id} />
+            </TabsContent>
             <TabsContent value="meetings" className="mt-4">
               <EntityMeetingsPanel entityType="lead" entityId={lead.id} entityName={lead.business_name} />
             </TabsContent>
-            <div style={{ display: 'none' }}>
-              <div>
             </div>
 
             <TabsContent value="quotation" className="mt-4">
