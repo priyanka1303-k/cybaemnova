@@ -15,10 +15,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   MapPin, Calendar, Clock, User, CheckCircle2, AlertCircle,
-  Truck, Wrench, ArrowRight, Plus, Loader2,
+  Truck, Wrench, ArrowRight, Plus, Loader2, Pencil, Users,
 } from 'lucide-react';
 import { formatDate, formatDateTime } from '@/lib/formatters';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Checkbox } from '@/components/ui/checkbox';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 
 interface EntityVisitsPanelProps {
@@ -87,6 +89,25 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState<QuickVisitForm>(emptyForm);
   const [isCreating, setIsCreating] = useState(false);
+  const [editVisit, setEditVisit] = useState<any | null>(null);
+  const [editForm, setEditForm] = useState<any>({});
+  const [editAssignees, setEditAssignees] = useState<string[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Tenant users for multi-assignment picker
+  const { data: tenantUsers = [] } = useQuery({
+    queryKey: ['tenant-users-for-visits', tenant?.id],
+    queryFn: async () => {
+      if (!tenant?.id) return [];
+      const { data } = await supabase
+        .from('profiles')
+        .select('id, full_name, email')
+        .eq('tenant_id', tenant.id)
+        .order('full_name');
+      return data || [];
+    },
+    enabled: !!tenant?.id,
+  });
 
   const { data: visits = [], isLoading } = useQuery({
     queryKey: ['entity-visits', entityType, entityId, tenant?.id],
@@ -161,6 +182,81 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
     }
   };
 
+  const openEdit = async (visit: any) => {
+    setEditVisit(visit);
+    setEditForm({
+      visit_title: visit.visit_title || '',
+      visit_type: visit.visit_type || 'support',
+      priority: visit.priority || 'medium',
+      visit_date: visit.visit_date || '',
+      scheduled_time: visit.scheduled_time ? String(visit.scheduled_time).slice(11, 16) : '',
+      location: visit.location || '',
+      problem_description: visit.problem_description || '',
+      status: visit.status || 'scheduled',
+      work_done_summary: visit.work_done_summary || '',
+    });
+    // load current assignees
+    const { data } = await supabase
+      .from('visit_engineer_assignments')
+      .select('engineer_id')
+      .eq('visit_id', visit.id);
+    const ids = (data || []).map((r: any) => r.engineer_id);
+    if (visit.assigned_user_id && !ids.includes(visit.assigned_user_id)) ids.unshift(visit.assigned_user_id);
+    setEditAssignees(ids);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editVisit || !tenant?.id) return;
+    setIsSaving(true);
+    try {
+      const { error } = await supabase
+        .from('field_service_visits')
+        .update({
+          visit_title: editForm.visit_title || null,
+          visit_type: editForm.visit_type,
+          priority: editForm.priority,
+          visit_date: editForm.visit_date,
+          scheduled_time: editForm.scheduled_time
+            ? new Date(`${editForm.visit_date}T${editForm.scheduled_time}`).toISOString()
+            : null,
+          location: editForm.location || null,
+          problem_description: editForm.problem_description || null,
+          work_done_summary: editForm.work_done_summary || null,
+          status: editForm.status,
+          assigned_user_id: editAssignees[0] || null,
+        })
+        .eq('id', editVisit.id);
+      if (error) throw error;
+
+      // Reconcile multi-assignees
+      await supabase.from('visit_engineer_assignments').delete().eq('visit_id', editVisit.id);
+      if (editAssignees.length > 0) {
+        const rows = editAssignees.map(eid => ({
+          visit_id: editVisit.id,
+          engineer_id: eid,
+          tenant_id: tenant.id,
+          assigned_by: user?.id || null,
+        }));
+        const { error: insErr } = await supabase.from('visit_engineer_assignments').insert(rows);
+        if (insErr) throw insErr;
+      }
+
+      toast.success('Visit updated');
+      setEditVisit(null);
+      queryClient.invalidateQueries({ queryKey: ['entity-visits', entityType, entityId] });
+      queryClient.invalidateQueries({ queryKey: ['field-service-visits'] });
+    } catch (e: any) {
+      toast.error(e.message || 'Failed to update visit');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const toggleAssignee = (uid: string) => {
+    setEditAssignees(prev => prev.includes(uid) ? prev.filter(x => x !== uid) : [...prev, uid]);
+  };
+
+
   if (isLoading) {
     return (
       <div className="space-y-3">
@@ -226,10 +322,21 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
                           <span className="text-xs text-muted-foreground capitalize">{visit.visit_type.replace(/_/g, ' ')}</span>
                         )}
                       </div>
-                      <Badge variant={config.variant} className="text-xs shrink-0 gap-1">
-                        <StatusIcon className="h-3 w-3" />
-                        {config.label}
-                      </Badge>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <Badge variant={config.variant} className="text-xs gap-1">
+                          <StatusIcon className="h-3 w-3" />
+                          {config.label}
+                        </Badge>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-7 w-7"
+                          onClick={() => openEdit(visit)}
+                          title="Edit visit"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -390,6 +497,143 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
             <Button onClick={handleCreateVisit} disabled={isCreating}>
               {isCreating ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Plus className="h-4 w-4 mr-1" />}
               Schedule Visit
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Visit Dialog */}
+      <Dialog open={!!editVisit} onOpenChange={(o) => !o && setEditVisit(null)}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Pencil className="h-5 w-5" />
+              Edit Visit
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div>
+              <Label>Visit Title</Label>
+              <Input
+                value={editForm.visit_title || ''}
+                onChange={e => setEditForm((f: any) => ({ ...f, visit_title: e.target.value }))}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Type</Label>
+                <Select value={editForm.visit_type} onValueChange={v => setEditForm((f: any) => ({ ...f, visit_type: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {VISIT_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Priority</Label>
+                <Select value={editForm.priority} onValueChange={v => setEditForm((f: any) => ({ ...f, priority: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {PRIORITIES.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Visit Date *</Label>
+                <Input
+                  type="date"
+                  value={editForm.visit_date || ''}
+                  onChange={e => setEditForm((f: any) => ({ ...f, visit_date: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Time</Label>
+                <Input
+                  type="time"
+                  value={editForm.scheduled_time || ''}
+                  onChange={e => setEditForm((f: any) => ({ ...f, scheduled_time: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label>Status</Label>
+              <Select value={editForm.status} onValueChange={v => setEditForm((f: any) => ({ ...f, status: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(STATUS_CONFIG).map(([val, cfg]) => (
+                    <SelectItem key={val} value={val}>{cfg.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label>Location</Label>
+              <Input
+                value={editForm.location || ''}
+                onChange={e => setEditForm((f: any) => ({ ...f, location: e.target.value }))}
+              />
+            </div>
+
+            <div>
+              <Label className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Assigned To ({editAssignees.length})</Label>
+              <ScrollArea className="h-40 border rounded-md p-2 mt-1">
+                <div className="space-y-1">
+                  {tenantUsers.map((u: any) => (
+                    <label
+                      key={u.id}
+                      className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-muted cursor-pointer text-sm"
+                    >
+                      <Checkbox
+                        checked={editAssignees.includes(u.id)}
+                        onCheckedChange={() => toggleAssignee(u.id)}
+                      />
+                      <span className="flex-1 truncate">
+                        <span className="font-medium">{u.full_name || 'Unknown'}</span>
+                        {u.email && <span className="text-xs text-muted-foreground ml-1">· {u.email}</span>}
+                      </span>
+                    </label>
+                  ))}
+                  {tenantUsers.length === 0 && (
+                    <p className="text-xs text-muted-foreground text-center py-4">No users available</p>
+                  )}
+                </div>
+              </ScrollArea>
+              <p className="text-xs text-muted-foreground mt-1">First selected user is the primary assignee.</p>
+            </div>
+
+            <div>
+              <Label>Problem / Purpose</Label>
+              <Textarea
+                value={editForm.problem_description || ''}
+                onChange={e => setEditForm((f: any) => ({ ...f, problem_description: e.target.value }))}
+                rows={2}
+              />
+            </div>
+
+            {editForm.status === 'completed' && (
+              <div>
+                <Label>Work Done Summary</Label>
+                <Textarea
+                  value={editForm.work_done_summary || ''}
+                  onChange={e => setEditForm((f: any) => ({ ...f, work_done_summary: e.target.value }))}
+                  rows={2}
+                />
+              </div>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditVisit(null)}>Cancel</Button>
+            <Button onClick={handleSaveEdit} disabled={isSaving}>
+              {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Pencil className="h-4 w-4 mr-1" />}
+              Save Changes
             </Button>
           </DialogFooter>
         </DialogContent>
