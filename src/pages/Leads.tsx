@@ -341,6 +341,21 @@ const Leads: React.FC = () => {
         return false;
       });
     }
+
+    // Apply classification filters (virtual fields backed by customer_classifications)
+    const classificationFields = ['_customer_size', '_revenue_potential', '_relationship_status', '_industry_type', '_support_priority'] as const;
+    classificationFields.forEach(vf => {
+      const f = filters.state.filters.find(ff => ff.field === vf);
+      if (!f) return;
+      const values = Array.isArray(f.value) ? (f.value as string[]) : [String(f.value)];
+      if (values.length === 0) return;
+      const col = vf.slice(1); // strip leading _
+      data = data.filter((l: any) => {
+        const c = classificationMap[l.id];
+        return c && values.includes(c[col]);
+      });
+    });
+    
     
     // Apply smart filter
     if (smartFilterType === 'hot') {
