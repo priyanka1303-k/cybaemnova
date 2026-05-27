@@ -304,11 +304,12 @@
      SIDEBAR
      ======================== */
   .sidebar-link {
-    @apply flex items-center gap-2.5 px-3 py-2 rounded-lg text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-all duration-150 text-[13px] font-medium;
+    @apply relative flex items-center gap-2.5 px-3 py-2 rounded-lg text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-all duration-150 text-[13px] font-medium;
   }
 
   .sidebar-link-active {
     @apply bg-sidebar-primary/15 text-sidebar-primary font-semibold;
+    box-shadow: inset 2px 0 0 0 var(--ws-current, hsl(var(--sidebar-primary)));
   }
 
   .sidebar-group-trigger {
