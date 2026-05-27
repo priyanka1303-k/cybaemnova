@@ -83,6 +83,9 @@ const VisitManagement: React.FC = () => {
             <TabsTrigger value="dashboard" className="text-xs gap-1.5">
               <LayoutDashboard className="h-3.5 w-3.5" /> Overview
             </TabsTrigger>
+            <TabsTrigger value="inbox" className="text-xs gap-1.5">
+              <Inbox className="h-3.5 w-3.5" /> Inbox
+            </TabsTrigger>
             <TabsTrigger value="calendar" className="text-xs gap-1.5">
               <CalendarDays className="h-3.5 w-3.5" /> Calendar
             </TabsTrigger>
