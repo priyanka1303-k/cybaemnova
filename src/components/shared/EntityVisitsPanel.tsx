@@ -501,6 +501,143 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Edit Visit Dialog */}
+      <Dialog open={!!editVisit} onOpenChange={(o) => !o && setEditVisit(null)}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Pencil className="h-5 w-5" />
+              Edit Visit
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div>
+              <Label>Visit Title</Label>
+              <Input
+                value={editForm.visit_title || ''}
+                onChange={e => setEditForm((f: any) => ({ ...f, visit_title: e.target.value }))}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Type</Label>
+                <Select value={editForm.visit_type} onValueChange={v => setEditForm((f: any) => ({ ...f, visit_type: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {VISIT_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Priority</Label>
+                <Select value={editForm.priority} onValueChange={v => setEditForm((f: any) => ({ ...f, priority: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {PRIORITIES.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Visit Date *</Label>
+                <Input
+                  type="date"
+                  value={editForm.visit_date || ''}
+                  onChange={e => setEditForm((f: any) => ({ ...f, visit_date: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label>Time</Label>
+                <Input
+                  type="time"
+                  value={editForm.scheduled_time || ''}
+                  onChange={e => setEditForm((f: any) => ({ ...f, scheduled_time: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label>Status</Label>
+              <Select value={editForm.status} onValueChange={v => setEditForm((f: any) => ({ ...f, status: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(STATUS_CONFIG).map(([val, cfg]) => (
+                    <SelectItem key={val} value={val}>{cfg.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label>Location</Label>
+              <Input
+                value={editForm.location || ''}
+                onChange={e => setEditForm((f: any) => ({ ...f, location: e.target.value }))}
+              />
+            </div>
+
+            <div>
+              <Label className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Assigned To ({editAssignees.length})</Label>
+              <ScrollArea className="h-40 border rounded-md p-2 mt-1">
+                <div className="space-y-1">
+                  {tenantUsers.map((u: any) => (
+                    <label
+                      key={u.id}
+                      className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-muted cursor-pointer text-sm"
+                    >
+                      <Checkbox
+                        checked={editAssignees.includes(u.id)}
+                        onCheckedChange={() => toggleAssignee(u.id)}
+                      />
+                      <span className="flex-1 truncate">
+                        <span className="font-medium">{u.full_name || 'Unknown'}</span>
+                        {u.email && <span className="text-xs text-muted-foreground ml-1">· {u.email}</span>}
+                      </span>
+                    </label>
+                  ))}
+                  {tenantUsers.length === 0 && (
+                    <p className="text-xs text-muted-foreground text-center py-4">No users available</p>
+                  )}
+                </div>
+              </ScrollArea>
+              <p className="text-xs text-muted-foreground mt-1">First selected user is the primary assignee.</p>
+            </div>
+
+            <div>
+              <Label>Problem / Purpose</Label>
+              <Textarea
+                value={editForm.problem_description || ''}
+                onChange={e => setEditForm((f: any) => ({ ...f, problem_description: e.target.value }))}
+                rows={2}
+              />
+            </div>
+
+            {editForm.status === 'completed' && (
+              <div>
+                <Label>Work Done Summary</Label>
+                <Textarea
+                  value={editForm.work_done_summary || ''}
+                  onChange={e => setEditForm((f: any) => ({ ...f, work_done_summary: e.target.value }))}
+                  rows={2}
+                />
+              </div>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditVisit(null)}>Cancel</Button>
+            <Button onClick={handleSaveEdit} disabled={isSaving}>
+              {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Pencil className="h-4 w-4 mr-1" />}
+              Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
