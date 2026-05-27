@@ -627,12 +627,20 @@ const Sidebar: React.FC = () => {
         <button
           onClick={() => setLauncherOpen(true)}
           className={cn(
-            'w-full flex items-center gap-2.5 rounded-lg border border-sidebar-border/60 bg-sidebar-accent/30 hover:bg-sidebar-accent/60 transition-colors group',
+            'w-full flex items-center gap-2.5 rounded-lg border transition-all group',
+            'border-sidebar-border/60 bg-sidebar-accent/30 hover:bg-sidebar-accent/60',
             collapsed ? 'p-2 justify-center' : 'px-3 py-2.5'
           )}
+          style={{ boxShadow: `inset 3px 0 0 0 ${currentWorkspace.accent}` }}
           title={`${currentWorkspace.name} Workspace — switch app`}
         >
-          <div className="w-7 h-7 rounded-md bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center text-primary flex-shrink-0">
+          <div
+            className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0"
+            style={{
+              backgroundColor: `color-mix(in hsl, ${currentWorkspace.accent} 18%, transparent)`,
+              color: currentWorkspace.accent,
+            }}
+          >
             <WorkspaceIcon className="w-4 h-4" />
           </div>
           {!collapsed && (
@@ -646,6 +654,7 @@ const Sidebar: React.FC = () => {
           )}
         </button>
       </div>
+
 
       {/* Dashboard */}
       <div className="px-3 pb-1">
