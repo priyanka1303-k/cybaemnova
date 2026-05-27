@@ -115,40 +115,57 @@ const VisitManagement: React.FC = () => {
             <TabsTrigger value="visits" className="text-xs gap-1.5">
               <ListChecks className="h-3.5 w-3.5" /> All Visits
             </TabsTrigger>
-            <TabsTrigger value="approvals" className="text-xs gap-1.5 relative">
-              <ClipboardCheck className="h-3.5 w-3.5" /> Approvals
-              {pendingCount > 0 && (
-                <Badge variant="destructive" className="ml-1 h-4 min-w-4 px-1 text-[9px]">{pendingCount}</Badge>
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="workflows" className="text-xs gap-1.5">
-              <Workflow className="h-3.5 w-3.5" /> Workflows
-            </TabsTrigger>
-            <TabsTrigger value="sla" className="text-xs gap-1.5">
-              <ShieldAlert className="h-3.5 w-3.5" /> SLA
-            </TabsTrigger>
+            {isManager && (
+              <TabsTrigger value="approvals" className="text-xs gap-1.5 relative">
+                <ClipboardCheck className="h-3.5 w-3.5" /> Approvals
+                {pendingCount > 0 && (
+                  <Badge variant="destructive" className="ml-1 h-4 min-w-4 px-1 text-[9px]">{pendingCount}</Badge>
+                )}
+              </TabsTrigger>
+            )}
+            {isManager && (
+              <TabsTrigger value="workflows" className="text-xs gap-1.5">
+                <Workflow className="h-3.5 w-3.5" /> Workflows
+              </TabsTrigger>
+            )}
+            {isManager && (
+              <TabsTrigger value="sla" className="text-xs gap-1.5">
+                <ShieldAlert className="h-3.5 w-3.5" /> SLA
+              </TabsTrigger>
+            )}
             <TabsTrigger value="csat" className="text-xs gap-1.5">
               <Star className="h-3.5 w-3.5" /> CSAT
             </TabsTrigger>
-            <TabsTrigger value="cost" className="text-xs gap-1.5">
-              <Coins className="h-3.5 w-3.5" /> Cost & P&L
-            </TabsTrigger>
-            <TabsTrigger value="compliance" className="text-xs gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5" /> Compliance
-            </TabsTrigger>
-            <TabsTrigger value="recurrence" className="text-xs gap-1.5">
-              <Repeat className="h-3.5 w-3.5" /> Recurrence
-            </TabsTrigger>
-            <TabsTrigger value="team" className="text-xs gap-1.5">
-              <Trophy className="h-3.5 w-3.5" /> Team
-            </TabsTrigger>
-            <TabsTrigger value="analytics" className="text-xs gap-1.5">
-              <BarChart3 className="h-3.5 w-3.5" /> Analytics
-            </TabsTrigger>
+            {canSeeFinance && (
+              <TabsTrigger value="cost" className="text-xs gap-1.5">
+                <Coins className="h-3.5 w-3.5" /> Cost & P&L
+              </TabsTrigger>
+            )}
+            {isManager && (
+              <TabsTrigger value="compliance" className="text-xs gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5" /> Compliance
+              </TabsTrigger>
+            )}
+            {isManager && (
+              <TabsTrigger value="recurrence" className="text-xs gap-1.5">
+                <Repeat className="h-3.5 w-3.5" /> Recurrence
+              </TabsTrigger>
+            )}
+            {isManager && (
+              <TabsTrigger value="team" className="text-xs gap-1.5">
+                <Trophy className="h-3.5 w-3.5" /> Team
+              </TabsTrigger>
+            )}
+            {isManager && (
+              <TabsTrigger value="analytics" className="text-xs gap-1.5">
+                <BarChart3 className="h-3.5 w-3.5" /> Analytics
+              </TabsTrigger>
+            )}
             <TabsTrigger value="copilot" className="text-xs gap-1.5">
               <Bot className="h-3.5 w-3.5" /> AI Copilot
             </TabsTrigger>
           </TabsList>
+
           </div>
 
           <TabsContent value="dashboard" className="mt-4">
