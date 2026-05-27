@@ -98,6 +98,9 @@ const VisitManagement: React.FC = () => {
                 <Badge variant="destructive" className="ml-1 h-4 min-w-4 px-1 text-[9px]">{pendingCount}</Badge>
               )}
             </TabsTrigger>
+            <TabsTrigger value="workflows" className="text-xs gap-1.5">
+              <Workflow className="h-3.5 w-3.5" /> Workflows
+            </TabsTrigger>
             <TabsTrigger value="analytics" className="text-xs gap-1.5">
               <BarChart3 className="h-3.5 w-3.5" /> Analytics
             </TabsTrigger>
