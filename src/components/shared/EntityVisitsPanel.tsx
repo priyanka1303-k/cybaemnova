@@ -15,10 +15,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   MapPin, Calendar, Clock, User, CheckCircle2, AlertCircle,
-  Truck, Wrench, ArrowRight, Plus, Loader2,
+  Truck, Wrench, ArrowRight, Plus, Loader2, Pencil, Users,
 } from 'lucide-react';
 import { formatDate, formatDateTime } from '@/lib/formatters';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Checkbox } from '@/components/ui/checkbox';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 
 interface EntityVisitsPanelProps {
