@@ -172,7 +172,7 @@ export const EnterpriseVisitDashboard: React.FC<Props> = ({ moduleFilter, scope,
               </div>
             ) : (
               <div className="space-y-1.5 max-h-[320px] overflow-y-auto pr-1">
-                {stats.todayList.map(v => <AgendaRow key={v.id} v={v} />)}
+                {stats.todayList.map(v => <AgendaRow key={v.id} v={v} onClick={() => onOpenVisit?.(v)} />)}
               </div>
             )}
           </CardContent>
