@@ -35,6 +35,7 @@ import { Separator } from '@/components/ui/separator';
 import SocialReconnectBanner from '@/components/layout/SocialReconnectBanner';
 import { WorkspaceProvider } from '@/contexts/WorkspaceContext';
 import { AppLauncherButton, AppLauncherDialog } from '@/components/layout/AppLauncher';
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
 
 interface MainLayoutProps {
   children: React.ReactNode;
