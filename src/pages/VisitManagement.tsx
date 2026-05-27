@@ -81,7 +81,7 @@ const VisitManagement: React.FC = () => {
           <ModuleFilterBar value={moduleFilter} onChange={setModuleFilter} />
           <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
             <Activity className="h-3 w-3" />
-            Scope: <span className="font-medium text-foreground capitalize">{scope}</span>
+            Scope: <span className="font-medium text-foreground capitalize">{effectiveScope}</span>
             {moduleFilter !== 'all' && (
               <>
                 <span>·</span> Module: <span className="font-medium text-foreground capitalize">{moduleFilter}</span>
