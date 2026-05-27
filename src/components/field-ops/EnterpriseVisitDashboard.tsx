@@ -39,7 +39,7 @@ const STATUS_ACCENTS: Record<string, string> = {
   rescheduled: 'text-amber-600',
 };
 
-export const EnterpriseVisitDashboard: React.FC<Props> = ({ moduleFilter, scope, currentUserId }) => {
+export const EnterpriseVisitDashboard: React.FC<Props> = ({ moduleFilter, scope, currentUserId, onOpenVisit }) => {
   const { visits } = useFieldService();
 
   const filtered = useMemo(() => {
