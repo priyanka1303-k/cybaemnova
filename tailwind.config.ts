@@ -15,7 +15,7 @@ export default {
   	extend: {
   		fontFamily: {
 			sans: [
-				'Plus Jakarta Sans',
+				'DM Sans',
 				'ui-sans-serif',
 				'system-ui',
 				'-apple-system',
@@ -24,7 +24,13 @@ export default {
 				'Roboto',
 				'Helvetica Neue',
 				'Arial',
-				'Noto Sans',
+				'sans-serif'
+			],
+			display: [
+				'Space Grotesk',
+				'DM Sans',
+				'ui-sans-serif',
+				'system-ui',
 				'sans-serif'
 			],
 			serif: [
