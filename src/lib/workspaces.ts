@@ -52,7 +52,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     pathPrefixes: ['/projects', '/delivery', '/delivery-management', '/tasks', '/team-workload'],
     homePath: '/projects',
     roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'project_manager', 'technical_engineer', 'delivery', 'delivery_manager', 'operations_manager'],
-    accent: 'hsl(var(--primary))',
+    accent: 'hsl(var(--ws-projects))',
   },
   {
     key: 'itsm',
