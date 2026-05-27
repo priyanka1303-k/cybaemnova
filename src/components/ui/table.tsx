@@ -72,11 +72,12 @@ const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<
     <th
       ref={ref}
       className={cn(
-        "h-8 px-2.5 text-left align-middle text-[11px] font-semibold text-muted-foreground uppercase tracking-wide [&:has([role=checkbox])]:pr-0 whitespace-nowrap",
+        "h-9 px-3 text-left align-middle text-[10.5px] font-semibold text-muted-foreground uppercase tracking-[0.08em] [&:has([role=checkbox])]:pr-0 whitespace-nowrap",
         className,
       )}
       {...props}
     />
+
   ),
 );
 TableHead.displayName = "TableHead";
