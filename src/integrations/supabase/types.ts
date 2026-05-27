@@ -37965,6 +37965,71 @@ export type Database = {
           },
         ]
       }
+      visit_followups: {
+        Row: {
+          assigned_to: string | null
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          due_date: string | null
+          id: string
+          linked_module: string | null
+          linked_record_id: string | null
+          priority: string
+          status: string
+          tenant_id: string
+          title: string
+          updated_at: string
+          visit_id: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          linked_module?: string | null
+          linked_record_id?: string | null
+          priority?: string
+          status?: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+          visit_id: string
+        }
+        Update: {
+          assigned_to?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          linked_module?: string | null
+          linked_record_id?: string | null
+          priority?: string
+          status?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visit_followups_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "field_service_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       visit_history: {
         Row: {
           action: string
@@ -38023,6 +38088,177 @@ export type Database = {
           },
           {
             foreignKeyName: "visit_history_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "field_service_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      visit_links: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          link_type: string
+          linked_module: string
+          linked_record_id: string
+          notes: string | null
+          tenant_id: string
+          visit_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          link_type?: string
+          linked_module: string
+          linked_record_id: string
+          notes?: string | null
+          tenant_id: string
+          visit_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          link_type?: string
+          linked_module?: string
+          linked_record_id?: string
+          notes?: string | null
+          tenant_id?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visit_links_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "field_service_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      visit_mom: {
+        Row: {
+          agenda: string | null
+          ai_action_items: Json | null
+          ai_keywords: Json | null
+          ai_summary: string | null
+          client_sentiment: string | null
+          created_at: string
+          created_by: string | null
+          decisions: string | null
+          discussion: string | null
+          id: string
+          next_steps: string | null
+          outcome: string | null
+          shared_at: string | null
+          shared_with_client: boolean
+          tenant_id: string
+          updated_at: string
+          visit_id: string
+        }
+        Insert: {
+          agenda?: string | null
+          ai_action_items?: Json | null
+          ai_keywords?: Json | null
+          ai_summary?: string | null
+          client_sentiment?: string | null
+          created_at?: string
+          created_by?: string | null
+          decisions?: string | null
+          discussion?: string | null
+          id?: string
+          next_steps?: string | null
+          outcome?: string | null
+          shared_at?: string | null
+          shared_with_client?: boolean
+          tenant_id: string
+          updated_at?: string
+          visit_id: string
+        }
+        Update: {
+          agenda?: string | null
+          ai_action_items?: Json | null
+          ai_keywords?: Json | null
+          ai_summary?: string | null
+          client_sentiment?: string | null
+          created_at?: string
+          created_by?: string | null
+          decisions?: string | null
+          discussion?: string | null
+          id?: string
+          next_steps?: string | null
+          outcome?: string | null
+          shared_at?: string | null
+          shared_with_client?: boolean
+          tenant_id?: string
+          updated_at?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visit_mom_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: true
+            referencedRelation: "field_service_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      visit_participants: {
+        Row: {
+          attendance_status: string
+          created_at: string
+          external_company: string | null
+          external_email: string | null
+          external_name: string | null
+          external_phone: string | null
+          id: string
+          is_internal: boolean
+          notes: string | null
+          role: string
+          tenant_id: string
+          updated_at: string
+          user_id: string | null
+          visit_id: string
+        }
+        Insert: {
+          attendance_status?: string
+          created_at?: string
+          external_company?: string | null
+          external_email?: string | null
+          external_name?: string | null
+          external_phone?: string | null
+          id?: string
+          is_internal?: boolean
+          notes?: string | null
+          role?: string
+          tenant_id: string
+          updated_at?: string
+          user_id?: string | null
+          visit_id: string
+        }
+        Update: {
+          attendance_status?: string
+          created_at?: string
+          external_company?: string | null
+          external_email?: string | null
+          external_name?: string | null
+          external_phone?: string | null
+          id?: string
+          is_internal?: boolean
+          notes?: string | null
+          role?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string | null
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visit_participants_visit_id_fkey"
             columns: ["visit_id"]
             isOneToOne: false
             referencedRelation: "field_service_visits"
@@ -39680,6 +39916,7 @@ export type Database = {
             }
             Returns: boolean
           }
+      can_access_visit: { Args: { _visit_id: string }; Returns: boolean }
       can_edit_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
         Returns: boolean
