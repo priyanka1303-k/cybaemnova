@@ -23,6 +23,7 @@ import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatPhone, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS, CLIENT_CATEGORY_LABELS } from '@/types/crm';
+import { CLASSIFICATION_OPTIONS } from '@/hooks/useCustomerClassification';
 import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2, Brain, UserPlus, BarChart3, List } from 'lucide-react';
 import { LeadAgingBadge } from '@/components/leads/LeadAgingBadge';
 import { StatusFilterBar } from '@/components/common/StatusFilterBar';
