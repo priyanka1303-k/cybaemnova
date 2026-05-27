@@ -85,7 +85,8 @@ const VisitManagement: React.FC = () => {
 
         {/* Tabs */}
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="bg-muted/50 h-auto p-1 flex-wrap">
+          <div className="overflow-x-auto -mx-1 px-1 pb-1 [scrollbar-width:thin]">
+            <TabsList className="bg-muted/50 h-auto p-1 inline-flex w-max gap-0.5">
             <TabsTrigger value="dashboard" className="text-xs gap-1.5">
               <LayoutDashboard className="h-3.5 w-3.5" /> Overview
             </TabsTrigger>
