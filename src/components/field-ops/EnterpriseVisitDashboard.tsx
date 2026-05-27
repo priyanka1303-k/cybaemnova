@@ -15,6 +15,7 @@ interface Props {
   moduleFilter: ModuleType;
   scope: VisitScope;
   currentUserId?: string;
+  onOpenVisit?: (v: FieldServiceVisit) => void;
 }
 
 const MODULE_COLORS: Record<string, string> = {
