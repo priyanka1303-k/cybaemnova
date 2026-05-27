@@ -72,7 +72,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     short: 'People',
     description: 'Recruitment, employees & onboarding',
     icon: UserPlus,
-    groupLabels: ['HR & People'],
+    groupLabels: ['HR & People', 'Field Operations'],
     pathPrefixes: ['/hr'],
     homePath: '/hr',
     roles: ['admin', 'tenant_admin', 'founder', 'hr_executive'],
