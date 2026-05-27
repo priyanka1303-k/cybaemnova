@@ -28,17 +28,24 @@ import VisitComplianceCenter from '@/components/field-ops/VisitComplianceCenter'
 import VisitRecurrenceCenter from '@/components/field-ops/VisitRecurrenceCenter';
 import { useFieldService, type FieldServiceVisit } from '@/hooks/useFieldService';
 import { useAuth } from '@/contexts/AuthContext';
+import { isManagerRole, isFinanceRole } from '@/types/crm';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
 const VisitManagement: React.FC = () => {
   const [moduleFilter, setModuleFilter] = useState<ModuleType>('all');
+  const { user, role, roles } = useAuth();
+  const effectiveRoles = (roles?.length ? roles : (role ? [role] : [])) as string[];
+  const isManager = effectiveRoles.some(r => isManagerRole(r));
+  const canSeeFinance = effectiveRoles.some(r => isFinanceRole(r));
   const [scope, setScope] = useState<VisitScope>('mine');
   const [tab, setTab] = useState('dashboard');
   const [selected, setSelected] = useState<FieldServiceVisit | null>(null);
   const { visits } = useFieldService();
-  const { user } = useAuth();
+  // Enforce scope for non-managers
+  const effectiveScope: VisitScope = isManager ? scope : 'mine';
   const pendingCount = visits.filter(v => v.approval_status === 'pending').length;
+
 
   return (
     <MainLayout>
