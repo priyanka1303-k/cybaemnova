@@ -120,6 +120,9 @@ const VisitManagement: React.FC = () => {
             <TabsTrigger value="csat" className="text-xs gap-1.5">
               <Star className="h-3.5 w-3.5" /> CSAT
             </TabsTrigger>
+            <TabsTrigger value="cost" className="text-xs gap-1.5">
+              <Coins className="h-3.5 w-3.5" /> Cost & P&L
+            </TabsTrigger>
             <TabsTrigger value="team" className="text-xs gap-1.5">
               <Trophy className="h-3.5 w-3.5" /> Team
             </TabsTrigger>
