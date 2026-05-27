@@ -12,7 +12,8 @@ import VisitApprovalsTab from '@/components/field-ops/VisitApprovalsTab';
 import VisitAnalyticsTab from '@/components/field-ops/VisitAnalyticsTab';
 import VisitScopeBar, { VisitScope } from '@/components/field-ops/VisitScopeBar';
 import CreateVisitButton from '@/components/field-ops/CreateVisitButton';
-import { useFieldService } from '@/hooks/useFieldService';
+import EnterpriseVisitDrawer from '@/components/field-ops/EnterpriseVisitDrawer';
+import { useFieldService, type FieldServiceVisit } from '@/hooks/useFieldService';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -21,6 +22,7 @@ const VisitManagement: React.FC = () => {
   const [moduleFilter, setModuleFilter] = useState<ModuleType>('all');
   const [scope, setScope] = useState<VisitScope>('mine');
   const [tab, setTab] = useState('dashboard');
+  const [selected, setSelected] = useState<FieldServiceVisit | null>(null);
   const { visits } = useFieldService();
   const { user } = useAuth();
   const pendingCount = visits.filter(v => v.approval_status === 'pending').length;
@@ -96,6 +98,7 @@ const VisitManagement: React.FC = () => {
               moduleFilter={moduleFilter}
               scope={scope}
               currentUserId={user?.id}
+              onOpenVisit={setSelected}
             />
           </TabsContent>
 

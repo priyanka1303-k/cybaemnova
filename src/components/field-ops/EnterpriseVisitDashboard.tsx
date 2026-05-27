@@ -15,6 +15,7 @@ interface Props {
   moduleFilter: ModuleType;
   scope: VisitScope;
   currentUserId?: string;
+  onOpenVisit?: (v: FieldServiceVisit) => void;
 }
 
 const MODULE_COLORS: Record<string, string> = {
@@ -38,7 +39,7 @@ const STATUS_ACCENTS: Record<string, string> = {
   rescheduled: 'text-amber-600',
 };
 
-export const EnterpriseVisitDashboard: React.FC<Props> = ({ moduleFilter, scope, currentUserId }) => {
+export const EnterpriseVisitDashboard: React.FC<Props> = ({ moduleFilter, scope, currentUserId, onOpenVisit }) => {
   const { visits } = useFieldService();
 
   const filtered = useMemo(() => {
@@ -171,7 +172,7 @@ export const EnterpriseVisitDashboard: React.FC<Props> = ({ moduleFilter, scope,
               </div>
             ) : (
               <div className="space-y-1.5 max-h-[320px] overflow-y-auto pr-1">
-                {stats.todayList.map(v => <AgendaRow key={v.id} v={v} />)}
+                {stats.todayList.map(v => <AgendaRow key={v.id} v={v} onClick={() => onOpenVisit?.(v)} />)}
               </div>
             )}
           </CardContent>
@@ -268,7 +269,7 @@ export const EnterpriseVisitDashboard: React.FC<Props> = ({ moduleFilter, scope,
             {recentActivity.length === 0 ? (
               <p className="text-xs text-muted-foreground text-center py-4">Nothing yet</p>
             ) : recentActivity.map(v => (
-              <div key={v.id} className="flex items-start gap-2 p-1.5 rounded-md hover:bg-muted/40 transition">
+              <button key={v.id} type="button" onClick={() => onOpenVisit?.(v)} className="w-full text-left flex items-start gap-2 p-1.5 rounded-md hover:bg-muted/40 transition">
                 <div className={`mt-1 h-1.5 w-1.5 rounded-full ${
                   v.status === 'completed' ? 'bg-emerald-500' :
                   ['in_transit', 'on_site'].includes(v.status) ? 'bg-blue-500' :
@@ -281,7 +282,7 @@ export const EnterpriseVisitDashboard: React.FC<Props> = ({ moduleFilter, scope,
                     {formatDistanceToNow(new Date(v.created_at), { addSuffix: true })}
                   </p>
                 </div>
-              </div>
+              </button>
             ))}
           </CardContent>
         </Card>
@@ -308,10 +309,11 @@ const KpiCard: React.FC<{ label: string; value: React.ReactNode; Icon: any; acce
   </Card>
 );
 
-const AgendaRow: React.FC<{ v: FieldServiceVisit }> = ({ v }) => {
+const AgendaRow: React.FC<{ v: FieldServiceVisit; onClick?: () => void }> = ({ v, onClick }) => {
   const timeStr = v.scheduled_time ? format(new Date(v.scheduled_time), 'HH:mm') : '—';
   return (
-    <div className="flex items-center gap-3 p-2 rounded-md border border-border/40 bg-card/50 hover:bg-muted/30 hover:border-border transition group">
+    <button type="button" onClick={onClick} className="w-full text-left flex items-center gap-3 p-2 rounded-md border border-border/40 bg-card/50 hover:bg-muted/30 hover:border-border transition group">
+
       <div className="text-center w-12 shrink-0">
         <div className="text-[10px] uppercase text-muted-foreground font-medium">Time</div>
         <div className="text-xs font-bold tabular-nums">{timeStr}</div>
@@ -333,7 +335,8 @@ const AgendaRow: React.FC<{ v: FieldServiceVisit }> = ({ v }) => {
       <Badge variant="outline" className={`text-[10px] capitalize shrink-0 ${STATUS_ACCENTS[v.status] || ''}`}>
         {v.status.replace('_', ' ')}
       </Badge>
-    </div>
+    </button>
+
   );
 };
 
