@@ -396,7 +396,7 @@ const Leads: React.FC = () => {
     }
 
     return filters.paginateData(data) as any[];
-  }, [leads, filters, smartFilterType, statusTabFilter]);
+  }, [leads, filters, smartFilterType, statusTabFilter, classificationMap, leadAssignments]);
 
   const totalFiltered = useMemo(() => {
     if (!leads) return 0;
