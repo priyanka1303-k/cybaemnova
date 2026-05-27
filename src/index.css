@@ -155,59 +155,116 @@
     --success: 152 69% 45%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 38 92% 50%;
-    --warning-foreground: 48 96% 5%;
+  .dark {
+    /* Indigo / Purple Enterprise */
+    --background: 240 24% 6%;          /* #0B0B17 deep navy-black */
+    --foreground: 240 14% 96%;         /* near-white ink */
 
-    --border: 224 15% 18%;
-    --input: 224 15% 18%;
-    --ring: 234 89% 64%;
+    --card: 240 24% 9%;                /* #12122A elevated surface */
+    --card-foreground: 240 14% 96%;
 
-    --sidebar-background: 234 47% 5%;
-    --sidebar-foreground: 220 14% 96%;
-    --sidebar-primary: 234 89% 64%;
+    --popover: 240 24% 10%;
+    --popover-foreground: 240 14% 96%;
+
+    --primary: 239 84% 67%;            /* #6366F1 Indigo 500 */
+    --primary-foreground: 240 24% 6%;
+
+    --secondary: 240 20% 14%;
+    --secondary-foreground: 240 14% 92%;
+
+    --muted: 240 18% 13%;
+    --muted-foreground: 240 10% 62%;
+
+    --accent: 271 91% 65%;             /* #A855F7 Purple 500 */
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 158 64% 52%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 55%;
+    --warning-foreground: 48 96% 8%;
+
+    --border: 240 18% 18%;
+    --input: 240 18% 18%;
+    --ring: 239 84% 67%;
+
+    --sidebar-background: 240 28% 5%;
+    --sidebar-foreground: 240 14% 90%;
+    --sidebar-primary: 239 84% 67%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 234 30% 14%;
-    --sidebar-accent-foreground: 220 14% 96%;
-    --sidebar-border: 234 20% 12%;
-    --sidebar-ring: 234 89% 64%;
-    --sidebar-muted: 234 15% 8%;
+    --sidebar-accent: 240 24% 12%;
+    --sidebar-accent-foreground: 240 14% 96%;
+    --sidebar-border: 240 20% 12%;
+    --sidebar-ring: 239 84% 67%;
+    --sidebar-muted: 240 20% 9%;
 
-    --chart-1: 234 89% 64%;
-    --chart-2: 262 83% 65%;
-    --chart-3: 152 69% 45%;
-    --chart-4: 38 92% 55%;
-    --chart-5: 340 75% 60%;
+    --chart-1: 239 84% 67%;
+    --chart-2: 271 91% 65%;
+    --chart-3: 158 64% 52%;
+    --chart-4: 38 92% 60%;
+    --chart-5: 340 82% 65%;
 
-    --sidebar: 224 20% 10%;
-    --shadow-2xs: 0 1px 2px 0 hsl(0 0% 0% / 0.1);
-    --shadow-xs: 0 1px 3px 0 hsl(0 0% 0% / 0.15);
-    --shadow-sm: 0 1px 3px 0 hsl(0 0% 0% / 0.2), 0 1px 2px -1px hsl(0 0% 0% / 0.15);
-    --shadow: 0 1px 3px 0 hsl(0 0% 0% / 0.25), 0 1px 2px -1px hsl(0 0% 0% / 0.2);
-    --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.3), 0 2px 4px -2px hsl(0 0% 0% / 0.2);
-    --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.3), 0 4px 6px -4px hsl(0 0% 0% / 0.15);
-    --shadow-xl: 0 20px 25px -5px hsl(0 0% 0% / 0.3), 0 8px 10px -6px hsl(0 0% 0% / 0.15);
-    --shadow-2xl: 0 25px 50px -12px hsl(0 0% 0% / 0.5);
+    --sidebar: 240 28% 5%;
+    --shadow-2xs: 0 1px 2px 0 hsl(240 60% 2% / 0.4);
+    --shadow-xs: 0 1px 3px 0 hsl(240 60% 2% / 0.5);
+    --shadow-sm: 0 1px 3px 0 hsl(240 60% 2% / 0.55), 0 1px 2px -1px hsl(240 60% 2% / 0.4);
+    --shadow: 0 1px 3px 0 hsl(240 60% 2% / 0.6), 0 1px 2px -1px hsl(240 60% 2% / 0.45);
+    --shadow-md: 0 4px 6px -1px hsl(240 60% 2% / 0.55), 0 2px 4px -2px hsl(240 60% 2% / 0.4);
+    --shadow-lg: 0 10px 25px -3px hsl(240 60% 2% / 0.6), 0 4px 6px -4px hsl(239 84% 30% / 0.25);
+    --shadow-xl: 0 20px 35px -5px hsl(240 60% 2% / 0.65), 0 8px 16px -6px hsl(239 84% 30% / 0.3);
+    --shadow-2xl: 0 25px 60px -12px hsl(239 84% 20% / 0.6);
 
     /* Finance & Billing — dark variants */
-    --finance-surface: 224 20% 10%;
-    --finance-surface-elevated: 224 20% 13%;
-    --finance-glass: 224 20% 12% / 0.72;
-    --finance-glass-border: 234 30% 22% / 0.6;
-    --finance-rail-bg: 224 20% 9%;
-    --finance-revenue: 234 89% 64%;
-    --finance-collected: 152 69% 50%;
+    --finance-surface: 240 24% 9%;
+    --finance-surface-elevated: 240 24% 12%;
+    --finance-glass: 240 24% 11% / 0.72;
+    --finance-glass-border: 239 40% 25% / 0.6;
+    --finance-rail-bg: 240 24% 8%;
+    --finance-revenue: 239 84% 67%;
+    --finance-collected: 158 64% 55%;
     --finance-overdue: 0 80% 65%;
     --finance-pending: 38 92% 60%;
-    --finance-ai: 262 83% 70%;
-    --gradient-finance-revenue: linear-gradient(135deg, hsl(234 89% 60%), hsl(262 83% 65%));
-    --gradient-finance-collected: linear-gradient(135deg, hsl(152 69% 45%), hsl(180 70% 50%));
+    --finance-ai: 271 91% 70%;
+    --gradient-finance-revenue: linear-gradient(135deg, hsl(239 84% 60%), hsl(271 91% 65%));
+    --gradient-finance-collected: linear-gradient(135deg, hsl(158 64% 50%), hsl(188 86% 50%));
     --gradient-finance-overdue: linear-gradient(135deg, hsl(0 80% 60%), hsl(20 84% 60%));
     --gradient-finance-pending: linear-gradient(135deg, hsl(38 92% 55%), hsl(48 96% 60%));
     --gradient-finance-ai: linear-gradient(135deg, hsl(262 83% 65%), hsl(290 80% 65%));
-    --gradient-finance-glass: linear-gradient(180deg, hsl(224 20% 14% / 0.85), hsl(224 20% 11% / 0.6));
-    --shadow-finance-card: 0 1px 2px hsl(0 0% 0% / 0.3), 0 8px 24px -8px hsl(0 0% 0% / 0.5);
-    --shadow-finance-float: 0 8px 28px -6px hsl(0 0% 0% / 0.55), 0 2px 6px -2px hsl(0 0% 0% / 0.3);
-    --shadow-finance-hover: 0 4px 8px hsl(0 0% 0% / 0.4), 0 16px 40px -12px hsl(0 0% 0% / 0.6);
+    --gradient-finance-glass: linear-gradient(180deg, hsl(240 24% 13% / 0.85), hsl(240 24% 10% / 0.6));
+    --shadow-finance-card: 0 1px 2px hsl(0 0% 0% / 0.4), 0 8px 24px -8px hsl(239 84% 20% / 0.55);
+    --shadow-finance-float: 0 8px 28px -6px hsl(0 0% 0% / 0.6), 0 2px 6px -2px hsl(239 84% 30% / 0.35);
+    --shadow-finance-hover: 0 4px 8px hsl(0 0% 0% / 0.5), 0 16px 40px -12px hsl(239 84% 30% / 0.55);
+
+    /* Workspace accents — dark (slightly brighter) */
+    --ws-crm: 217 91% 65%;
+    --ws-sales: 239 84% 70%;
+    --ws-itsm: 25 95% 60%;
+    --ws-hrms: 142 71% 50%;
+    --ws-recruit: 271 91% 70%;
+    --ws-finance: 158 64% 55%;
+    --ws-projects: 188 86% 55%;
+    --ws-intelligence: 262 83% 68%;
+    --ws-admin: 220 13% 60%;
+    --ws-personal: 240 14% 85%;
+
+    /* Premium gradients — dark */
+    --gradient-primary: linear-gradient(135deg, hsl(239 84% 60%) 0%, hsl(262 70% 58%) 50%, hsl(271 91% 65%) 100%);
+    --gradient-mesh: radial-gradient(ellipse at top left, hsl(239 84% 50% / 0.22), transparent 55%), radial-gradient(ellipse at bottom right, hsl(271 91% 55% / 0.18), transparent 55%);
+    --gradient-kpi-blue: linear-gradient(135deg, hsl(217 91% 55%), hsl(239 84% 65%));
+    --gradient-kpi-emerald: linear-gradient(135deg, hsl(158 64% 42%), hsl(142 71% 42%));
+    --gradient-kpi-amber: linear-gradient(135deg, hsl(38 92% 55%), hsl(25 95% 58%));
+    --gradient-kpi-violet: linear-gradient(135deg, hsl(262 70% 55%), hsl(271 91% 65%));
+    --gradient-kpi-rose: linear-gradient(135deg, hsl(340 82% 60%), hsl(4 78% 60%));
+    --gradient-surface: linear-gradient(180deg, hsl(240 24% 10%) 0%, hsl(240 24% 7%) 100%);
+
+    /* Glow shadows — dark (more intense) */
+    --shadow-glow-primary: 0 0 0 1px hsl(239 84% 67% / 0.18), 0 8px 32px -8px hsl(239 84% 67% / 0.45);
+    --shadow-glow-accent: 0 0 0 1px hsl(271 91% 65% / 0.18), 0 8px 32px -8px hsl(271 91% 65% / 0.45);
+    --shadow-glow-success: 0 0 0 1px hsl(158 64% 52% / 0.18), 0 8px 32px -8px hsl(158 64% 52% / 0.45);
+    --shadow-elevated: 0 1px 2px hsl(0 0% 0% / 0.4), 0 12px 32px -12px hsl(239 84% 20% / 0.55);
   }
 }
 
