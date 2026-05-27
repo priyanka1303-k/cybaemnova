@@ -254,6 +254,36 @@ const Leads: React.FC = () => {
       label: 'Follow-up Date',
       type: 'date',
     },
+    {
+      field: '_customer_size',
+      label: 'Customer Size',
+      type: 'multiselect',
+      options: CLASSIFICATION_OPTIONS.customer_size,
+    },
+    {
+      field: '_revenue_potential',
+      label: 'Revenue Potential',
+      type: 'multiselect',
+      options: CLASSIFICATION_OPTIONS.revenue_potential,
+    },
+    {
+      field: '_relationship_status',
+      label: 'Relationship',
+      type: 'multiselect',
+      options: CLASSIFICATION_OPTIONS.relationship_status,
+    },
+    {
+      field: '_industry_type',
+      label: 'Industry',
+      type: 'multiselect',
+      options: CLASSIFICATION_OPTIONS.industry_type,
+    },
+    {
+      field: '_support_priority',
+      label: 'Support Priority',
+      type: 'multiselect',
+      options: CLASSIFICATION_OPTIONS.support_priority,
+    },
   ], [profiles]);
 
   // Helper: check if lead is unassigned (no entries in lead_assignments)
