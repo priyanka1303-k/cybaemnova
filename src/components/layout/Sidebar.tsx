@@ -602,7 +602,8 @@ const Sidebar: React.FC = () => {
   const WorkspaceIcon = currentWorkspace.icon;
 
   const sidebarContent = (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full" style={{ ['--ws-current' as any]: currentWorkspace.accent }}>
+
       {/* Brand */}
       <div className="flex-shrink-0 px-4 pt-5 pb-3">
         <Link to="/" className="flex items-center gap-3">
