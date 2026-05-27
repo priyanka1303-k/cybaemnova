@@ -199,6 +199,10 @@ const VisitManagement: React.FC = () => {
             <VisitComplianceCenter onOpenVisit={setSelected} />
           </TabsContent>
 
+          <TabsContent value="recurrence" className="mt-4">
+            <VisitRecurrenceCenter onOpenVisit={setSelected} />
+          </TabsContent>
+
           <TabsContent value="team" className="mt-4">
             <VisitTeamPerformance onOpenVisit={setSelected} />
           </TabsContent>
