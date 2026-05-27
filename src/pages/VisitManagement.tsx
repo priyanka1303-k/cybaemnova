@@ -4,7 +4,7 @@ import ITVisitsTab from '@/components/it-operations/ITVisitsTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   LayoutDashboard, ListChecks, ClipboardCheck, BarChart3,
-  CalendarDays, Activity, MapPinned, Sparkles, GitBranch, Smartphone, Workflow, Trophy, Bot, Inbox, ShieldAlert, Route, Star,
+  CalendarDays, Activity, MapPinned, Sparkles, GitBranch, Smartphone, Workflow, Trophy, Bot, Inbox, ShieldAlert, Route, Star, Coins,
 } from 'lucide-react';
 import ModuleFilterBar, { ModuleType } from '@/components/field-ops/ModuleFilterBar';
 import EnterpriseVisitDashboard from '@/components/field-ops/EnterpriseVisitDashboard';
@@ -23,6 +23,7 @@ import VisitInbox from '@/components/field-ops/VisitInbox';
 import VisitSLACenter from '@/components/field-ops/VisitSLACenter';
 import VisitRoutePlanner from '@/components/field-ops/VisitRoutePlanner';
 import VisitCSATCenter from '@/components/field-ops/VisitCSATCenter';
+import VisitCostCenter from '@/components/field-ops/VisitCostCenter';
 import { useFieldService, type FieldServiceVisit } from '@/hooks/useFieldService';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
@@ -119,6 +120,9 @@ const VisitManagement: React.FC = () => {
             <TabsTrigger value="csat" className="text-xs gap-1.5">
               <Star className="h-3.5 w-3.5" /> CSAT
             </TabsTrigger>
+            <TabsTrigger value="cost" className="text-xs gap-1.5">
+              <Coins className="h-3.5 w-3.5" /> Cost & P&L
+            </TabsTrigger>
             <TabsTrigger value="team" className="text-xs gap-1.5">
               <Trophy className="h-3.5 w-3.5" /> Team
             </TabsTrigger>
@@ -177,6 +181,10 @@ const VisitManagement: React.FC = () => {
 
           <TabsContent value="csat" className="mt-4">
             <VisitCSATCenter onOpenVisit={setSelected} />
+          </TabsContent>
+
+          <TabsContent value="cost" className="mt-4">
+            <VisitCostCenter onOpenVisit={setSelected} />
           </TabsContent>
 
           <TabsContent value="team" className="mt-4">
