@@ -94,6 +94,9 @@ const VisitManagement: React.FC = () => {
             <TabsTrigger value="timeline" className="text-xs gap-1.5">
               <GitBranch className="h-3.5 w-3.5" /> Timeline
             </TabsTrigger>
+            <TabsTrigger value="route" className="text-xs gap-1.5">
+              <Route className="h-3.5 w-3.5" /> Route
+            </TabsTrigger>
             <TabsTrigger value="mobile" className="text-xs gap-1.5">
               <Smartphone className="h-3.5 w-3.5" /> Field Console
             </TabsTrigger>
