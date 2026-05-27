@@ -33,11 +33,35 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
 const VisitManagement: React.FC = () => {
-  const [moduleFilter, setModuleFilter] = useState<ModuleType>('all');
   const { user, role, roles } = useAuth();
   const effectiveRoles = (roles?.length ? roles : (role ? [role] : [])) as string[];
+  const isAdminRole = effectiveRoles.some(r => ['admin', 'tenant_admin', 'founder', 'super_admin'].includes(r));
   const isManager = effectiveRoles.some(r => isManagerRole(r));
   const canSeeFinance = effectiveRoles.some(r => isFinanceRole(r));
+
+  // Role → allowed visit module types (restricts what visits a user can browse/filter)
+  const allowedModules = React.useMemo<ModuleType[]>(() => {
+    if (isAdminRole) return ['all','crm','itsm','amc','project','hr','vendor','audit'];
+    const set = new Set<ModuleType>();
+    const has = (...r: string[]) => r.some(x => effectiveRoles.includes(x));
+    if (has('sales_executive','sales_manager','branch_manager','lead_partner','lead_generator')) set.add('crm');
+    if (has('support_itsm','support_engineer','field_engineer','it_manager','operations_manager','technical_engineer')) { set.add('itsm'); set.add('amc'); }
+    if (has('project_manager','delivery','delivery_manager','delivery_executive')) set.add('project');
+    if (has('hr_executive')) set.add('hr');
+    if (has('purchase_manager','purchase_executive')) set.add('vendor');
+    if (has('legal','finance','finance_manager','accounts_executive')) set.add('audit');
+    if (set.size === 0) set.add('crm'); // safe fallback for unknown roles
+    const arr = Array.from(set);
+    return arr.length > 1 ? (['all', ...arr] as ModuleType[]) : arr;
+  }, [effectiveRoles, isAdminRole]);
+
+  const defaultModule: ModuleType = allowedModules.includes('all') ? 'all' : allowedModules[0];
+  const [moduleFilter, setModuleFilter] = useState<ModuleType>(defaultModule);
+  // Force-correct selection if role changes / disallowed value persisted
+  React.useEffect(() => {
+    if (!allowedModules.includes(moduleFilter)) setModuleFilter(defaultModule);
+  }, [allowedModules, moduleFilter, defaultModule]);
+
   const [scope, setScope] = useState<VisitScope>('mine');
   const [tab, setTab] = useState('dashboard');
   const [selected, setSelected] = useState<FieldServiceVisit | null>(null);
@@ -78,7 +102,7 @@ const VisitManagement: React.FC = () => {
 
         {/* Module filter row */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <ModuleFilterBar value={moduleFilter} onChange={setModuleFilter} />
+          <ModuleFilterBar value={moduleFilter} onChange={setModuleFilter} allowed={allowedModules} />
           <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
             <Activity className="h-3 w-3" />
             Scope: <span className="font-medium text-foreground capitalize">{effectiveScope}</span>

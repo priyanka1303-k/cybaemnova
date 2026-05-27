@@ -18,12 +18,17 @@ const MODULES: { value: ModuleType; label: string; Icon: any }[] = [
 interface Props {
   value: ModuleType;
   onChange: (v: ModuleType) => void;
+  /** Restrict which module chips render. Pass undefined to show all. */
+  allowed?: ModuleType[];
 }
 
-export const ModuleFilterBar: React.FC<Props> = ({ value, onChange }) => {
+export const ModuleFilterBar: React.FC<Props> = ({ value, onChange, allowed }) => {
+  const list = allowed && allowed.length > 0
+    ? MODULES.filter(m => allowed.includes(m.value))
+    : MODULES;
   return (
     <div className="flex flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border">
-      {MODULES.map(({ value: v, label, Icon }) => (
+      {list.map(({ value: v, label, Icon }) => (
         <Button
           key={v}
           variant={value === v ? 'default' : 'ghost'}
