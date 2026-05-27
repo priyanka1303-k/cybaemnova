@@ -19,6 +19,7 @@ import MobileVisitConsole from '@/components/field-ops/MobileVisitConsole';
 import VisitWorkflowEngine from '@/components/field-ops/VisitWorkflowEngine';
 import VisitTeamPerformance from '@/components/field-ops/VisitTeamPerformance';
 import VisitAIAssistant from '@/components/field-ops/VisitAIAssistant';
+import VisitInbox from '@/components/field-ops/VisitInbox';
 import { useFieldService, type FieldServiceVisit } from '@/hooks/useFieldService';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
