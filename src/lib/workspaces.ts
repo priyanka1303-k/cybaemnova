@@ -156,7 +156,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     short: 'Personal',
     description: 'Dashboard, tasks, time & notes',
     icon: LayoutDashboard,
-    groupLabels: ['My Tasks', 'Notes', 'Time Tracker'],
+    groupLabels: ['My Tasks', 'Field Operations', 'Notes', 'Time Tracker'],
     pathPrefixes: ['/dashboard', '/my-tasks', '/my-time-tracker', '/notes', '/notifications', '/profile', '/time-tracking'],
     homePath: '/dashboard',
     accent: 'hsl(var(--ws-personal))',
