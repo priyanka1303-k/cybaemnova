@@ -100,7 +100,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     pathPrefixes: ['/marketing'],
     homePath: '/marketing',
     roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'marketing_manager', 'digital_marketing'],
-    accent: 'hsl(var(--primary))',
+    accent: 'hsl(var(--ws-intelligence))',
   },
   {
     key: 'finance',
