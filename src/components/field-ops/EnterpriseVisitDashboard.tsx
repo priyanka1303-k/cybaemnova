@@ -309,10 +309,11 @@ const KpiCard: React.FC<{ label: string; value: React.ReactNode; Icon: any; acce
   </Card>
 );
 
-const AgendaRow: React.FC<{ v: FieldServiceVisit }> = ({ v }) => {
+const AgendaRow: React.FC<{ v: FieldServiceVisit; onClick?: () => void }> = ({ v, onClick }) => {
   const timeStr = v.scheduled_time ? format(new Date(v.scheduled_time), 'HH:mm') : '—';
   return (
-    <div className="flex items-center gap-3 p-2 rounded-md border border-border/40 bg-card/50 hover:bg-muted/30 hover:border-border transition group">
+    <button type="button" onClick={onClick} className="w-full text-left flex items-center gap-3 p-2 rounded-md border border-border/40 bg-card/50 hover:bg-muted/30 hover:border-border transition group">
+
       <div className="text-center w-12 shrink-0">
         <div className="text-[10px] uppercase text-muted-foreground font-medium">Time</div>
         <div className="text-xs font-bold tabular-nums">{timeStr}</div>
