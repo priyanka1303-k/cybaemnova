@@ -322,10 +322,21 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
                           <span className="text-xs text-muted-foreground capitalize">{visit.visit_type.replace(/_/g, ' ')}</span>
                         )}
                       </div>
-                      <Badge variant={config.variant} className="text-xs shrink-0 gap-1">
-                        <StatusIcon className="h-3 w-3" />
-                        {config.label}
-                      </Badge>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <Badge variant={config.variant} className="text-xs gap-1">
+                          <StatusIcon className="h-3 w-3" />
+                          {config.label}
+                        </Badge>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-7 w-7"
+                          onClick={() => openEdit(visit)}
+                          title="Edit visit"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
