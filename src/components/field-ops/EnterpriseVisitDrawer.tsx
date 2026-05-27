@@ -277,9 +277,40 @@ const PeoplePanel: React.FC<{ visitId: string }> = ({ visitId }) => {
 const MomPanel: React.FC<{ visitId: string }> = ({ visitId }) => {
   const { mom, isLoading, upsert } = useVisitMom(visitId);
   const [draft, setDraft] = useState<any>(null);
+  const [aiLoading, setAiLoading] = useState(false);
   const current = draft ?? mom ?? {};
 
   const handleField = (k: string, v: any) => setDraft({ ...current, [k]: v });
+
+  const runAi = async () => {
+    setAiLoading(true);
+    try {
+      const { supabase } = await import('@/integrations/supabase/client');
+      const { data, error } = await supabase.functions.invoke('visit-mom-ai', {
+        body: {
+          agenda: current.agenda,
+          discussion: current.discussion,
+          decisions: current.decisions,
+          next_steps: current.next_steps,
+        },
+      });
+      if (error) throw error;
+      const next = {
+        ...current,
+        ai_summary: data?.summary || current.ai_summary,
+        ai_action_items: data?.action_items || [],
+        ai_keywords: data?.keywords || [],
+        client_sentiment: data?.sentiment || current.client_sentiment,
+        outcome: data?.outcome || current.outcome,
+      };
+      setDraft(next);
+    } catch (e: any) {
+      const { toast } = await import('sonner');
+      toast.error(e.message || 'AI assist failed');
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   if (isLoading) return <p className="text-xs text-muted-foreground text-center py-6">Loading…</p>;
 
@@ -288,7 +319,7 @@ const MomPanel: React.FC<{ visitId: string }> = ({ visitId }) => {
       <div className="rounded-md border border-border/60 bg-gradient-to-br from-violet-500/5 to-primary/5 p-3 flex items-start gap-2">
         <Sparkles className="h-3.5 w-3.5 text-primary mt-0.5" />
         <p className="text-[11px] text-muted-foreground leading-relaxed">
-          Capture meeting outcomes — agenda, discussion, decisions and next steps. AI summarization in a later phase.
+          Capture meeting outcomes. Use <span className="font-semibold">AI Assist</span> to auto-generate a summary, action items, sentiment & outcome.
         </p>
       </div>
 
@@ -296,6 +327,43 @@ const MomPanel: React.FC<{ visitId: string }> = ({ visitId }) => {
       <Field label="Discussion" value={current.discussion} onChange={(v) => handleField('discussion', v)} rows={4} />
       <Field label="Decisions" value={current.decisions} onChange={(v) => handleField('decisions', v)} />
       <Field label="Next Steps" value={current.next_steps} onChange={(v) => handleField('next_steps', v)} />
+
+      <Button size="sm" variant="outline" className="w-full h-8 text-xs gap-1.5" disabled={aiLoading} onClick={runAi}>
+        <Sparkles className="h-3.5 w-3.5" />
+        {aiLoading ? 'Analyzing…' : 'AI Assist — summarize & extract actions'}
+      </Button>
+
+      {current.ai_summary && (
+        <div className="rounded-md border border-violet-200/60 bg-violet-500/5 p-2.5 space-y-1.5">
+          <div className="text-[10px] uppercase tracking-wider font-semibold text-violet-700 flex items-center gap-1">
+            <Sparkles className="h-3 w-3" /> AI Summary
+          </div>
+          <p className="text-xs leading-relaxed">{current.ai_summary}</p>
+          {current.ai_keywords?.length > 0 && (
+            <div className="flex flex-wrap gap-1 pt-1">
+              {current.ai_keywords.map((k: string, i: number) => (
+                <Badge key={i} variant="outline" className="text-[9px] bg-card">{k}</Badge>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {current.ai_action_items?.length > 0 && (
+        <div className="rounded-md border border-border/60 p-2.5 space-y-1.5">
+          <div className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">AI Action Items</div>
+          {current.ai_action_items.map((a: any, i: number) => (
+            <div key={i} className="text-[11px] flex items-start gap-2">
+              <span className="text-primary">▸</span>
+              <div className="flex-1">
+                <span className="font-medium">{a.title}</span>
+                {a.due_hint && <span className="text-muted-foreground"> · {a.due_hint}</span>}
+                {a.priority && <Badge variant="outline" className="ml-1 text-[9px] capitalize">{a.priority}</Badge>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-2">
         <div>
@@ -328,6 +396,7 @@ const MomPanel: React.FC<{ visitId: string }> = ({ visitId }) => {
       >
         {upsert.isPending ? 'Saving…' : mom ? 'Update Minutes' : 'Save Minutes'}
       </Button>
+
     </div>
   );
 };
