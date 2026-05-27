@@ -4,7 +4,7 @@ import ITVisitsTab from '@/components/it-operations/ITVisitsTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   LayoutDashboard, ListChecks, ClipboardCheck, BarChart3,
-  CalendarDays, Activity, MapPinned, Sparkles,
+  CalendarDays, Activity, MapPinned, Sparkles, GitBranch,
 } from 'lucide-react';
 import ModuleFilterBar, { ModuleType } from '@/components/field-ops/ModuleFilterBar';
 import EnterpriseVisitDashboard from '@/components/field-ops/EnterpriseVisitDashboard';
@@ -13,6 +13,8 @@ import VisitAnalyticsTab from '@/components/field-ops/VisitAnalyticsTab';
 import VisitScopeBar, { VisitScope } from '@/components/field-ops/VisitScopeBar';
 import CreateVisitButton from '@/components/field-ops/CreateVisitButton';
 import EnterpriseVisitDrawer from '@/components/field-ops/EnterpriseVisitDrawer';
+import VisitCalendar from '@/components/field-ops/VisitCalendar';
+import VisitTimeline from '@/components/field-ops/VisitTimeline';
 import { useFieldService, type FieldServiceVisit } from '@/hooks/useFieldService';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
