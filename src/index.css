@@ -127,33 +127,6 @@
     --shadow-elevated: 0 1px 2px hsl(35 14% 18% / 0.04), 0 12px 32px -12px hsl(35 14% 18% / 0.18);
   }
 
-  .dark {
-    --background: 224 20% 7%;
-    --foreground: 220 14% 96%;
-
-    --card: 224 20% 10%;
-    --card-foreground: 220 14% 96%;
-
-    --popover: 224 20% 10%;
-    --popover-foreground: 220 14% 96%;
-
-    --primary: 234 89% 64%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 224 20% 14%;
-    --secondary-foreground: 220 14% 90%;
-
-    --muted: 224 15% 14%;
-    --muted-foreground: 220 10% 55%;
-
-    --accent: 262 83% 65%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
-
-    --success: 152 69% 45%;
-    --success-foreground: 0 0% 100%;
 
   .dark {
     /* Indigo / Purple Enterprise */
