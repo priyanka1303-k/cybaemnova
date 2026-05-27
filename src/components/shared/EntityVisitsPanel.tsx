@@ -182,6 +182,81 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
     }
   };
 
+  const openEdit = async (visit: any) => {
+    setEditVisit(visit);
+    setEditForm({
+      visit_title: visit.visit_title || '',
+      visit_type: visit.visit_type || 'support',
+      priority: visit.priority || 'medium',
+      visit_date: visit.visit_date || '',
+      scheduled_time: visit.scheduled_time ? String(visit.scheduled_time).slice(11, 16) : '',
+      location: visit.location || '',
+      problem_description: visit.problem_description || '',
+      status: visit.status || 'scheduled',
+      work_done_summary: visit.work_done_summary || '',
+    });
+    // load current assignees
+    const { data } = await supabase
+      .from('visit_engineer_assignments')
+      .select('engineer_id')
+      .eq('visit_id', visit.id);
+    const ids = (data || []).map((r: any) => r.engineer_id);
+    if (visit.assigned_user_id && !ids.includes(visit.assigned_user_id)) ids.unshift(visit.assigned_user_id);
+    setEditAssignees(ids);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editVisit || !tenant?.id) return;
+    setIsSaving(true);
+    try {
+      const { error } = await supabase
+        .from('field_service_visits')
+        .update({
+          visit_title: editForm.visit_title || null,
+          visit_type: editForm.visit_type,
+          priority: editForm.priority,
+          visit_date: editForm.visit_date,
+          scheduled_time: editForm.scheduled_time
+            ? new Date(`${editForm.visit_date}T${editForm.scheduled_time}`).toISOString()
+            : null,
+          location: editForm.location || null,
+          problem_description: editForm.problem_description || null,
+          work_done_summary: editForm.work_done_summary || null,
+          status: editForm.status,
+          assigned_user_id: editAssignees[0] || null,
+        })
+        .eq('id', editVisit.id);
+      if (error) throw error;
+
+      // Reconcile multi-assignees
+      await supabase.from('visit_engineer_assignments').delete().eq('visit_id', editVisit.id);
+      if (editAssignees.length > 0) {
+        const rows = editAssignees.map(eid => ({
+          visit_id: editVisit.id,
+          engineer_id: eid,
+          tenant_id: tenant.id,
+          assigned_by: user?.id || null,
+        }));
+        const { error: insErr } = await supabase.from('visit_engineer_assignments').insert(rows);
+        if (insErr) throw insErr;
+      }
+
+      toast.success('Visit updated');
+      setEditVisit(null);
+      queryClient.invalidateQueries({ queryKey: ['entity-visits', entityType, entityId] });
+      queryClient.invalidateQueries({ queryKey: ['field-service-visits'] });
+    } catch (e: any) {
+      toast.error(e.message || 'Failed to update visit');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const toggleAssignee = (uid: string) => {
+    setEditAssignees(prev => prev.includes(uid) ? prev.filter(x => x !== uid) : [...prev, uid]);
+  };
+
+
   if (isLoading) {
     return (
       <div className="space-y-3">
