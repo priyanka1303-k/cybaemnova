@@ -108,6 +108,9 @@ const VisitManagement: React.FC = () => {
             <TabsTrigger value="workflows" className="text-xs gap-1.5">
               <Workflow className="h-3.5 w-3.5" /> Workflows
             </TabsTrigger>
+            <TabsTrigger value="sla" className="text-xs gap-1.5">
+              <ShieldAlert className="h-3.5 w-3.5" /> SLA
+            </TabsTrigger>
             <TabsTrigger value="team" className="text-xs gap-1.5">
               <Trophy className="h-3.5 w-3.5" /> Team
             </TabsTrigger>
