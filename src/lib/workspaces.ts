@@ -76,7 +76,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     pathPrefixes: ['/hr'],
     homePath: '/hr',
     roles: ['admin', 'tenant_admin', 'founder', 'hr_executive'],
-    accent: 'hsl(var(--primary))',
+    accent: 'hsl(var(--ws-hrms))',
   },
   {
     key: 'purchase',
