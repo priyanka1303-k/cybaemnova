@@ -136,7 +136,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     pathPrefixes: ['/ai-research', '/ai-prospects', '/reports', '/investor', '/sales/forecasting'],
     homePath: '/ai-research',
     roles: ['admin', 'tenant_admin', 'founder', 'super_admin'],
-    accent: 'hsl(var(--primary))',
+    accent: 'hsl(var(--ws-intelligence))',
   },
   {
     key: 'admin',
