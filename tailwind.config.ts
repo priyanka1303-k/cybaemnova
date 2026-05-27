@@ -111,7 +111,29 @@ export default {
   				'3': 'hsl(var(--chart-3))',
   				'4': 'hsl(var(--chart-4))',
   				'5': 'hsl(var(--chart-5))'
+  			},
+  			ws: {
+  				crm: 'hsl(var(--ws-crm))',
+  				sales: 'hsl(var(--ws-sales))',
+  				itsm: 'hsl(var(--ws-itsm))',
+  				hrms: 'hsl(var(--ws-hrms))',
+  				recruit: 'hsl(var(--ws-recruit))',
+  				finance: 'hsl(var(--ws-finance))',
+  				projects: 'hsl(var(--ws-projects))',
+  				intelligence: 'hsl(var(--ws-intelligence))',
+  				admin: 'hsl(var(--ws-admin))',
+  				personal: 'hsl(var(--ws-personal))'
   			}
+  		},
+  		backgroundImage: {
+  			'gradient-primary': 'var(--gradient-primary)',
+  			'gradient-mesh': 'var(--gradient-mesh)',
+  			'gradient-surface': 'var(--gradient-surface)',
+  			'gradient-kpi-blue': 'var(--gradient-kpi-blue)',
+  			'gradient-kpi-emerald': 'var(--gradient-kpi-emerald)',
+  			'gradient-kpi-amber': 'var(--gradient-kpi-amber)',
+  			'gradient-kpi-violet': 'var(--gradient-kpi-violet)',
+  			'gradient-kpi-rose': 'var(--gradient-kpi-rose)'
   		},
   		borderRadius: {
   			lg: 'var(--radius)',
