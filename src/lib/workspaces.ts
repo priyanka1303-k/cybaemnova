@@ -112,7 +112,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     pathPrefixes: ['/finance'],
     homePath: '/finance',
     roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'finance', 'finance_manager', 'accounts_executive', 'sales_manager'],
-    accent: 'hsl(var(--primary))',
+    accent: 'hsl(var(--ws-finance))',
   },
   {
     key: 'legal',
