@@ -2,39 +2,80 @@ import React, { useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import ITVisitsTab from '@/components/it-operations/ITVisitsTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { LayoutDashboard, ListChecks, ClipboardCheck, BarChart3 } from 'lucide-react';
+import {
+  LayoutDashboard, ListChecks, ClipboardCheck, BarChart3,
+  CalendarDays, Activity, MapPinned, Sparkles,
+} from 'lucide-react';
 import ModuleFilterBar, { ModuleType } from '@/components/field-ops/ModuleFilterBar';
-import FieldOpsDashboard from '@/components/field-ops/FieldOpsDashboard';
+import EnterpriseVisitDashboard from '@/components/field-ops/EnterpriseVisitDashboard';
 import VisitApprovalsTab from '@/components/field-ops/VisitApprovalsTab';
 import VisitAnalyticsTab from '@/components/field-ops/VisitAnalyticsTab';
+import VisitScopeBar, { VisitScope } from '@/components/field-ops/VisitScopeBar';
+import CreateVisitButton from '@/components/field-ops/CreateVisitButton';
 import { useFieldService } from '@/hooks/useFieldService';
+import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 
 const VisitManagement: React.FC = () => {
   const [moduleFilter, setModuleFilter] = useState<ModuleType>('all');
+  const [scope, setScope] = useState<VisitScope>('mine');
   const [tab, setTab] = useState('dashboard');
   const { visits } = useFieldService();
+  const { user } = useAuth();
   const pendingCount = visits.filter(v => v.approval_status === 'pending').length;
 
   return (
     <MainLayout>
       <div className="space-y-4">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent">
-              Field Operations
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Centralized visit workspace across CRM, ITSM, AMC, Projects, HR &amp; Vendors — with approvals, GPS, and analytics.
-            </p>
+        {/* Hero */}
+        <div className="relative overflow-hidden rounded-xl border border-border/60 bg-gradient-to-br from-primary/5 via-background to-violet-500/5 p-5">
+          <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+          <div className="relative flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary to-violet-600 flex items-center justify-center shadow-sm">
+                  <MapPinned className="h-4 w-4 text-primary-foreground" />
+                </div>
+                <h1 className="text-2xl font-bold tracking-tight">Visit Management</h1>
+                <Badge variant="outline" className="gap-1 text-[10px] border-primary/30 bg-primary/5">
+                  <Sparkles className="h-3 w-3" /> Enterprise
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground max-w-2xl">
+                Centralized operations workspace — sales, service, HR, vendor, project & audit visits with
+                approvals, GPS check-in, MOM, follow-ups and cross-module timelines.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <VisitScopeBar value={scope} onChange={setScope} />
+              <CreateVisitButton moduleType="general" variant="default" size="sm" label="New Visit" />
+            </div>
           </div>
-          <ModuleFilterBar value={moduleFilter} onChange={setModuleFilter} />
         </div>
 
+        {/* Module filter row */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <ModuleFilterBar value={moduleFilter} onChange={setModuleFilter} />
+          <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+            <Activity className="h-3 w-3" />
+            Scope: <span className="font-medium text-foreground capitalize">{scope}</span>
+            {moduleFilter !== 'all' && (
+              <>
+                <span>·</span> Module: <span className="font-medium text-foreground capitalize">{moduleFilter}</span>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Tabs */}
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="bg-muted/50">
+          <TabsList className="bg-muted/50 h-auto p-1 flex-wrap">
             <TabsTrigger value="dashboard" className="text-xs gap-1.5">
-              <LayoutDashboard className="h-3.5 w-3.5" /> Dashboard
+              <LayoutDashboard className="h-3.5 w-3.5" /> Overview
+            </TabsTrigger>
+            <TabsTrigger value="calendar" className="text-xs gap-1.5">
+              <CalendarDays className="h-3.5 w-3.5" /> Calendar
             </TabsTrigger>
             <TabsTrigger value="visits" className="text-xs gap-1.5">
               <ListChecks className="h-3.5 w-3.5" /> All Visits
@@ -51,14 +92,34 @@ const VisitManagement: React.FC = () => {
           </TabsList>
 
           <TabsContent value="dashboard" className="mt-4">
-            <FieldOpsDashboard moduleFilter={moduleFilter} />
+            <EnterpriseVisitDashboard
+              moduleFilter={moduleFilter}
+              scope={scope}
+              currentUserId={user?.id}
+            />
           </TabsContent>
+
+          <TabsContent value="calendar" className="mt-4">
+            <Card className="border-dashed">
+              <CardContent className="py-16 text-center space-y-2">
+                <CalendarDays className="h-10 w-10 mx-auto text-muted-foreground/40" />
+                <p className="text-sm font-medium">Enterprise calendar — Phase 5</p>
+                <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                  Day / week / month, team & department lanes, drag-drop reschedule, conflict detection
+                  and availability checking arrive in the next phases.
+                </p>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           <TabsContent value="visits" className="mt-4">
             <ITVisitsTab />
           </TabsContent>
+
           <TabsContent value="approvals" className="mt-4">
             <VisitApprovalsTab moduleFilter={moduleFilter} />
           </TabsContent>
+
           <TabsContent value="analytics" className="mt-4">
             <VisitAnalyticsTab moduleFilter={moduleFilter} />
           </TabsContent>
