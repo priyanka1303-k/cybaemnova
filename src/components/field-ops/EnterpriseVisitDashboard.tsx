@@ -269,7 +269,7 @@ export const EnterpriseVisitDashboard: React.FC<Props> = ({ moduleFilter, scope,
             {recentActivity.length === 0 ? (
               <p className="text-xs text-muted-foreground text-center py-4">Nothing yet</p>
             ) : recentActivity.map(v => (
-              <div key={v.id} className="flex items-start gap-2 p-1.5 rounded-md hover:bg-muted/40 transition">
+              <button key={v.id} type="button" onClick={() => onOpenVisit?.(v)} className="w-full text-left flex items-start gap-2 p-1.5 rounded-md hover:bg-muted/40 transition">
                 <div className={`mt-1 h-1.5 w-1.5 rounded-full ${
                   v.status === 'completed' ? 'bg-emerald-500' :
                   ['in_transit', 'on_site'].includes(v.status) ? 'bg-blue-500' :
@@ -282,7 +282,7 @@ export const EnterpriseVisitDashboard: React.FC<Props> = ({ moduleFilter, scope,
                     {formatDistanceToNow(new Date(v.created_at), { addSuffix: true })}
                   </p>
                 </div>
-              </div>
+              </button>
             ))}
           </CardContent>
         </Card>
