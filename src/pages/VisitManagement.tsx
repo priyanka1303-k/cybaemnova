@@ -154,6 +154,10 @@ const VisitManagement: React.FC = () => {
           <TabsContent value="analytics" className="mt-4">
             <VisitAnalyticsTab moduleFilter={moduleFilter} />
           </TabsContent>
+
+          <TabsContent value="copilot" className="mt-4">
+            <VisitAIAssistant />
+          </TabsContent>
         </Tabs>
 
         <EnterpriseVisitDrawer
