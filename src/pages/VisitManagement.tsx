@@ -4,7 +4,7 @@ import ITVisitsTab from '@/components/it-operations/ITVisitsTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   LayoutDashboard, ListChecks, ClipboardCheck, BarChart3,
-  CalendarDays, Activity, MapPinned, Sparkles, GitBranch, Smartphone,
+  CalendarDays, Activity, MapPinned, Sparkles, GitBranch, Smartphone, Workflow,
 } from 'lucide-react';
 import ModuleFilterBar, { ModuleType } from '@/components/field-ops/ModuleFilterBar';
 import EnterpriseVisitDashboard from '@/components/field-ops/EnterpriseVisitDashboard';
@@ -16,6 +16,7 @@ import EnterpriseVisitDrawer from '@/components/field-ops/EnterpriseVisitDrawer'
 import VisitCalendar from '@/components/field-ops/VisitCalendar';
 import VisitTimeline from '@/components/field-ops/VisitTimeline';
 import MobileVisitConsole from '@/components/field-ops/MobileVisitConsole';
+import VisitWorkflowEngine from '@/components/field-ops/VisitWorkflowEngine';
 import { useFieldService, type FieldServiceVisit } from '@/hooks/useFieldService';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
@@ -97,6 +98,9 @@ const VisitManagement: React.FC = () => {
                 <Badge variant="destructive" className="ml-1 h-4 min-w-4 px-1 text-[9px]">{pendingCount}</Badge>
               )}
             </TabsTrigger>
+            <TabsTrigger value="workflows" className="text-xs gap-1.5">
+              <Workflow className="h-3.5 w-3.5" /> Workflows
+            </TabsTrigger>
             <TabsTrigger value="analytics" className="text-xs gap-1.5">
               <BarChart3 className="h-3.5 w-3.5" /> Analytics
             </TabsTrigger>
@@ -129,6 +133,10 @@ const VisitManagement: React.FC = () => {
 
           <TabsContent value="approvals" className="mt-4">
             <VisitApprovalsTab moduleFilter={moduleFilter} />
+          </TabsContent>
+
+          <TabsContent value="workflows" className="mt-4">
+            <VisitWorkflowEngine />
           </TabsContent>
 
           <TabsContent value="analytics" className="mt-4">
