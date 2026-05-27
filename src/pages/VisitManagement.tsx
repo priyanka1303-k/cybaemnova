@@ -22,6 +22,7 @@ const VisitManagement: React.FC = () => {
   const [moduleFilter, setModuleFilter] = useState<ModuleType>('all');
   const [scope, setScope] = useState<VisitScope>('mine');
   const [tab, setTab] = useState('dashboard');
+  const [selected, setSelected] = useState<FieldServiceVisit | null>(null);
   const { visits } = useFieldService();
   const { user } = useAuth();
   const pendingCount = visits.filter(v => v.approval_status === 'pending').length;
