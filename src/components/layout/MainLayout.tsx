@@ -288,11 +288,14 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
 
         {/* Content */}
         <div className={cn(
-          'flex-1 overflow-y-auto animate-fade-in',
+          'flex-1 overflow-y-auto',
           isMobile ? 'p-3 pb-20' : 'p-5 lg:p-6'
         )}>
-          {children}
+          <div key={location.pathname} className="page-enter">
+            {children}
+          </div>
         </div>
+
 
         <GlobalSearchDialog />
         <KeyboardShortcutsHelp open={helpModalOpen} onOpenChange={setHelpModalOpen} />
