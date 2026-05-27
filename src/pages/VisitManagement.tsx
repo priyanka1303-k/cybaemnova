@@ -171,7 +171,7 @@ const VisitManagement: React.FC = () => {
           <TabsContent value="dashboard" className="mt-4">
             <EnterpriseVisitDashboard
               moduleFilter={moduleFilter}
-              scope={scope}
+              scope={effectiveScope}
               currentUserId={user?.id}
               onOpenVisit={setSelected}
             />
@@ -201,41 +201,58 @@ const VisitManagement: React.FC = () => {
             <ITVisitsTab />
           </TabsContent>
 
-          <TabsContent value="approvals" className="mt-4">
-            <VisitApprovalsTab moduleFilter={moduleFilter} />
-          </TabsContent>
+          {isManager && (
+            <TabsContent value="approvals" className="mt-4">
+              <VisitApprovalsTab moduleFilter={moduleFilter} />
+            </TabsContent>
+          )}
 
-          <TabsContent value="workflows" className="mt-4">
-            <VisitWorkflowEngine />
-          </TabsContent>
+          {isManager && (
+            <TabsContent value="workflows" className="mt-4">
+              <VisitWorkflowEngine />
+            </TabsContent>
+          )}
 
-          <TabsContent value="sla" className="mt-4">
-            <VisitSLACenter onOpenVisit={setSelected} />
-          </TabsContent>
+          {isManager && (
+            <TabsContent value="sla" className="mt-4">
+              <VisitSLACenter onOpenVisit={setSelected} />
+            </TabsContent>
+          )}
 
           <TabsContent value="csat" className="mt-4">
             <VisitCSATCenter onOpenVisit={setSelected} />
           </TabsContent>
 
-          <TabsContent value="cost" className="mt-4">
-            <VisitCostCenter onOpenVisit={setSelected} />
-          </TabsContent>
+          {canSeeFinance && (
+            <TabsContent value="cost" className="mt-4">
+              <VisitCostCenter onOpenVisit={setSelected} />
+            </TabsContent>
+          )}
 
-          <TabsContent value="compliance" className="mt-4">
-            <VisitComplianceCenter onOpenVisit={setSelected} />
-          </TabsContent>
+          {isManager && (
+            <TabsContent value="compliance" className="mt-4">
+              <VisitComplianceCenter onOpenVisit={setSelected} />
+            </TabsContent>
+          )}
 
-          <TabsContent value="recurrence" className="mt-4">
-            <VisitRecurrenceCenter onOpenVisit={setSelected} />
-          </TabsContent>
+          {isManager && (
+            <TabsContent value="recurrence" className="mt-4">
+              <VisitRecurrenceCenter onOpenVisit={setSelected} />
+            </TabsContent>
+          )}
 
-          <TabsContent value="team" className="mt-4">
-            <VisitTeamPerformance onOpenVisit={setSelected} />
-          </TabsContent>
+          {isManager && (
+            <TabsContent value="team" className="mt-4">
+              <VisitTeamPerformance onOpenVisit={setSelected} />
+            </TabsContent>
+          )}
 
-          <TabsContent value="analytics" className="mt-4">
-            <VisitAnalyticsTab moduleFilter={moduleFilter} />
-          </TabsContent>
+          {isManager && (
+            <TabsContent value="analytics" className="mt-4">
+              <VisitAnalyticsTab moduleFilter={moduleFilter} />
+            </TabsContent>
+          )}
+
 
           <TabsContent value="copilot" className="mt-4">
             <VisitAIAssistant />
