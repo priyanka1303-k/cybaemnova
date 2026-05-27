@@ -81,6 +81,9 @@ const VisitManagement: React.FC = () => {
             <TabsTrigger value="calendar" className="text-xs gap-1.5">
               <CalendarDays className="h-3.5 w-3.5" /> Calendar
             </TabsTrigger>
+            <TabsTrigger value="timeline" className="text-xs gap-1.5">
+              <GitBranch className="h-3.5 w-3.5" /> Timeline
+            </TabsTrigger>
             <TabsTrigger value="visits" className="text-xs gap-1.5">
               <ListChecks className="h-3.5 w-3.5" /> All Visits
             </TabsTrigger>
@@ -105,16 +108,11 @@ const VisitManagement: React.FC = () => {
           </TabsContent>
 
           <TabsContent value="calendar" className="mt-4">
-            <Card className="border-dashed">
-              <CardContent className="py-16 text-center space-y-2">
-                <CalendarDays className="h-10 w-10 mx-auto text-muted-foreground/40" />
-                <p className="text-sm font-medium">Enterprise calendar — Phase 5</p>
-                <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                  Day / week / month, team & department lanes, drag-drop reschedule, conflict detection
-                  and availability checking arrive in the next phases.
-                </p>
-              </CardContent>
-            </Card>
+            <VisitCalendar onOpenVisit={setSelected} />
+          </TabsContent>
+
+          <TabsContent value="timeline" className="mt-4">
+            <VisitTimeline onOpenVisit={setSelected} />
           </TabsContent>
 
           <TabsContent value="visits" className="mt-4">
@@ -129,6 +127,12 @@ const VisitManagement: React.FC = () => {
             <VisitAnalyticsTab moduleFilter={moduleFilter} />
           </TabsContent>
         </Tabs>
+
+        <EnterpriseVisitDrawer
+          visit={selected}
+          open={!!selected}
+          onClose={() => setSelected(null)}
+        />
       </div>
     </MainLayout>
   );
