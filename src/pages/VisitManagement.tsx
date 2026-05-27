@@ -143,6 +143,10 @@ const VisitManagement: React.FC = () => {
             <VisitWorkflowEngine />
           </TabsContent>
 
+          <TabsContent value="team" className="mt-4">
+            <VisitTeamPerformance onOpenVisit={setSelected} />
+          </TabsContent>
+
           <TabsContent value="analytics" className="mt-4">
             <VisitAnalyticsTab moduleFilter={moduleFilter} />
           </TabsContent>
