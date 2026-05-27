@@ -1,4 +1,6 @@
 import React from 'react';
+import ClassificationPanel from '@/components/classification/ClassificationPanel';
+import EntityMeetingsPanel from '@/components/meetings/EntityMeetingsPanel';
 import EntityVisitsPanel from '@/components/shared/EntityVisitsPanel';
 import { AIDealCoach } from '@/components/ai/AIDealCoach';
 import AINextBestAction from '@/components/ai/AINextBestAction';
@@ -124,8 +126,16 @@ const ClosureDetailSheet: React.FC<ClosureDetailSheetProps> = ({
                 <TabsTrigger value="followups" className="text-xs px-2.5 py-1.5">Follow-ups</TabsTrigger>
                 <TabsTrigger value="visits" className="text-xs px-2.5 py-1.5"><Wrench className="h-3 w-3 mr-1" />Visits</TabsTrigger>
                 <TabsTrigger value="chat" className="text-xs px-2.5 py-1.5">Chat</TabsTrigger>
+                <TabsTrigger value="classify" className="text-xs px-2.5 py-1.5">Classify</TabsTrigger>
+                <TabsTrigger value="meetings" className="text-xs px-2.5 py-1.5">Meetings</TabsTrigger>
               </TabsList>
             </div>
+            <TabsContent value="classify" className="mt-4">
+              <ClassificationPanel entityType="deal" entityId={closure.id} />
+            </TabsContent>
+            <TabsContent value="meetings" className="mt-4">
+              <EntityMeetingsPanel entityType="deal" entityId={closure.id} entityName={closure.business_name} />
+            </TabsContent>
 
             <TabsContent value="time" className="mt-4">
               <EntityTimeTracker

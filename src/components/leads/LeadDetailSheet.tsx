@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import ClassificationPanel from '@/components/classification/ClassificationPanel';
+import EntityMeetingsPanel from '@/components/meetings/EntityMeetingsPanel';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -167,8 +169,16 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                   <Wand2 className="h-3 w-3 mr-1" />Assign
                 </TabsTrigger>
                 <TabsTrigger value="history" className="text-xs px-2.5 py-1.5">History</TabsTrigger>
+                <TabsTrigger value="classification" className="text-xs px-2.5 py-1.5">Classify</TabsTrigger>
+                <TabsTrigger value="meetings" className="text-xs px-2.5 py-1.5">Meetings</TabsTrigger>
               </TabsList>
             </div>
+            <TabsContent value="classification" className="mt-4">
+              <ClassificationPanel entityType="lead" entityId={lead.id} />
+            </TabsContent>
+            <TabsContent value="meetings" className="mt-4">
+              <EntityMeetingsPanel entityType="lead" entityId={lead.id} entityName={lead.business_name} />
+            </TabsContent>
 
             <TabsContent value="quotation" className="mt-4">
               <InterestedLeadQuotationPanel lead={lead} />

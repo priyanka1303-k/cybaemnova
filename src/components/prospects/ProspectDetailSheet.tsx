@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import ClassificationPanel from '@/components/classification/ClassificationPanel';
+import EntityMeetingsPanel from '@/components/meetings/EntityMeetingsPanel';
 import { format, formatDistanceToNow } from 'date-fns';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -256,7 +258,15 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
                   <TabsTrigger value="time" className="text-xs gap-1"><Timer className="h-3 w-3" />Time</TabsTrigger>
                   <TabsTrigger value="comments" className="text-xs">Comments</TabsTrigger>
                   <TabsTrigger value="activity" className="text-xs">Activity</TabsTrigger>
+                  <TabsTrigger value="classify" className="text-xs">Classify</TabsTrigger>
+                  <TabsTrigger value="meetings" className="text-xs">Meetings</TabsTrigger>
                 </TabsList>
+                <TabsContent value="classify" className="mt-0">
+                  <ClassificationPanel entityType="prospect" entityId={prospect.id} />
+                </TabsContent>
+                <TabsContent value="meetings" className="mt-0">
+                  <EntityMeetingsPanel entityType="prospect" entityId={prospect.id} entityName={prospect.business_name} />
+                </TabsContent>
 
                 <TabsContent value="emails" className="mt-0 space-y-4">
                   <FollowUpAlerts />
