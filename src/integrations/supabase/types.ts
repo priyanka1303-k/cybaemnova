@@ -10047,6 +10047,57 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_classifications: {
+        Row: {
+          created_at: string
+          created_by: string
+          customer_size: string | null
+          engagement_score: number | null
+          entity_id: string
+          entity_type: string
+          id: string
+          industry_type: string | null
+          notes: string | null
+          relationship_status: string | null
+          revenue_potential: string | null
+          support_priority: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          customer_size?: string | null
+          engagement_score?: number | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          industry_type?: string | null
+          notes?: string | null
+          relationship_status?: string | null
+          revenue_potential?: string | null
+          support_priority?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          customer_size?: string | null
+          engagement_score?: number | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          industry_type?: string | null
+          notes?: string | null
+          relationship_status?: string | null
+          revenue_potential?: string | null
+          support_priority?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       customer_portal_tokens: {
         Row: {
           created_at: string
@@ -22422,51 +22473,301 @@ export type Database = {
           },
         ]
       }
+      meeting_actions: {
+        Row: {
+          assigned_user_id: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          due_date: string | null
+          id: string
+          meeting_id: string
+          priority: string | null
+          status: string | null
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_user_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          meeting_id: string
+          priority?: string | null
+          status?: string | null
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_user_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          meeting_id?: string
+          priority?: string | null
+          status?: string | null
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_actions_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "meetings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meeting_attachments: {
+        Row: {
+          created_at: string
+          file_name: string
+          file_size: number | null
+          file_url: string
+          id: string
+          meeting_id: string
+          mime_type: string | null
+          tenant_id: string
+          uploaded_by: string
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          file_size?: number | null
+          file_url: string
+          id?: string
+          meeting_id: string
+          mime_type?: string | null
+          tenant_id: string
+          uploaded_by?: string
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          file_size?: number | null
+          file_url?: string
+          id?: string
+          meeting_id?: string
+          mime_type?: string | null
+          tenant_id?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_attachments_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "meetings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meeting_mom: {
+        Row: {
+          ai_generated: boolean | null
+          content: string
+          created_at: string
+          created_by: string
+          id: string
+          meeting_id: string
+          owner_id: string | null
+          point_type: string
+          tenant_id: string
+        }
+        Insert: {
+          ai_generated?: boolean | null
+          content: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          meeting_id: string
+          owner_id?: string | null
+          point_type: string
+          tenant_id: string
+        }
+        Update: {
+          ai_generated?: boolean | null
+          content?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          meeting_id?: string
+          owner_id?: string | null
+          point_type?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_mom_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "meetings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meeting_notes: {
+        Row: {
+          author_id: string
+          content: string
+          created_at: string
+          id: string
+          meeting_id: string
+          raw_transcript: string | null
+          tenant_id: string
+        }
+        Insert: {
+          author_id?: string
+          content: string
+          created_at?: string
+          id?: string
+          meeting_id: string
+          raw_transcript?: string | null
+          tenant_id: string
+        }
+        Update: {
+          author_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          meeting_id?: string
+          raw_transcript?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_notes_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "meetings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meeting_participants: {
+        Row: {
+          attended: boolean | null
+          company: string | null
+          created_at: string
+          email: string | null
+          id: string
+          meeting_id: string
+          name: string
+          participant_type: string
+          phone: string | null
+          role: string | null
+          tenant_id: string
+          user_id: string | null
+        }
+        Insert: {
+          attended?: boolean | null
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          meeting_id: string
+          name: string
+          participant_type?: string
+          phone?: string | null
+          role?: string | null
+          tenant_id: string
+          user_id?: string | null
+        }
+        Update: {
+          attended?: boolean | null
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          meeting_id?: string
+          name?: string
+          participant_type?: string
+          phone?: string | null
+          role?: string | null
+          tenant_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_participants_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "meetings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       meetings: {
         Row: {
+          agenda: string | null
+          conclusion: string | null
           created_at: string
           created_by: string
           description: string | null
           end_time: string | null
           entity_id: string | null
           entity_type: string | null
+          follow_up_needed: boolean | null
           id: string
           location: string | null
           meeting_type: string
+          objective: string | null
           participants: Json | null
           start_time: string
+          status: string | null
           tenant_id: string
           title: string
           updated_at: string
         }
         Insert: {
+          agenda?: string | null
+          conclusion?: string | null
           created_at?: string
           created_by: string
           description?: string | null
           end_time?: string | null
           entity_id?: string | null
           entity_type?: string | null
+          follow_up_needed?: boolean | null
           id?: string
           location?: string | null
           meeting_type?: string
+          objective?: string | null
           participants?: Json | null
           start_time: string
+          status?: string | null
           tenant_id: string
           title: string
           updated_at?: string
         }
         Update: {
+          agenda?: string | null
+          conclusion?: string | null
           created_at?: string
           created_by?: string
           description?: string | null
           end_time?: string | null
           entity_id?: string | null
           entity_type?: string | null
+          follow_up_needed?: boolean | null
           id?: string
           location?: string | null
           meeting_type?: string
+          objective?: string | null
           participants?: Json | null
           start_time?: string
+          status?: string | null
           tenant_id?: string
           title?: string
           updated_at?: string
@@ -38888,6 +39189,28 @@ export type Database = {
           total_deals: number | null
         }
         Relationships: []
+      }
+      v_customer_engagement: {
+        Row: {
+          actions_completed: number | null
+          actions_total: number | null
+          entity_id: string | null
+          entity_type: string | null
+          follow_up_completion_rate: number | null
+          last_meeting_at: string | null
+          meetings_90d: number | null
+          meetings_total: number | null
+          tenant_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meetings_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       v_lead_conversion_funnel: {
         Row: {
