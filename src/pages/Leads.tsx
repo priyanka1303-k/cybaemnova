@@ -166,6 +166,28 @@ const Leads: React.FC = () => {
     return map;
   }, [leadAssignments, profileMap]);
 
+  // Fetch customer classifications for all leads (for filtering by classification fields)
+  const leadIds = useMemo(() => (leads || []).map((l: any) => l.id), [leads]);
+  const { data: classifications = [] } = useQuery({
+    queryKey: ['lead-classifications', leadIds],
+    enabled: leadIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('customer_classifications')
+        .select('entity_id, customer_size, revenue_potential, relationship_status, industry_type, support_priority')
+        .eq('entity_type', 'lead')
+        .in('entity_id', leadIds);
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  const classificationMap = useMemo(() => {
+    const map: Record<string, any> = {};
+    classifications.forEach((c: any) => { map[c.entity_id] = c; });
+    return map;
+  }, [classifications]);
+
   const filters = useTableFilters({
     defaultSort: { field: 'created_at', direction: 'desc' },
     searchableFields: ['business_name', 'contact_person', 'mobile', 'city', 'email'],
