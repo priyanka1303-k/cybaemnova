@@ -118,11 +118,11 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     try { return JSON.parse(localStorage.getItem(LS_FAVS) || '[]'); } catch { return []; }
   });
 
-  // Auto-sync current workspace with URL
+  // Auto-sync current workspace with URL (only if user has access)
   useEffect(() => {
-    if (detectedFromPath !== current) {
+    if (detectedFromPath !== current && availableKeys.includes(detectedFromPath)) {
       setCurrentState(detectedFromPath);
-      try { localStorage.setItem(LS_CURRENT, detectedFromPath); } catch {}
+      try { localStorage.setItem(storageKey, detectedFromPath); } catch {}
       setRecent(prev => {
         const next = [detectedFromPath, ...prev.filter(k => k !== detectedFromPath)].slice(0, 5);
         try { localStorage.setItem(LS_RECENT, JSON.stringify(next)); } catch {}
@@ -130,17 +130,18 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [detectedFromPath]);
+  }, [detectedFromPath, availableKeys.join('|'), storageKey]);
 
   const setCurrent = useCallback((key: WorkspaceKey) => {
+    if (!availableKeys.includes(key)) return; // block switching to disallowed workspaces
     setCurrentState(key);
-    try { localStorage.setItem(LS_CURRENT, key); } catch {}
+    try { localStorage.setItem(storageKey, key); } catch {}
     setRecent(prev => {
       const next = [key, ...prev.filter(k => k !== key)].slice(0, 5);
       try { localStorage.setItem(LS_RECENT, JSON.stringify(next)); } catch {}
       return next;
     });
-  }, []);
+  }, [availableKeys, storageKey]);
 
   const toggleFavorite = useCallback((key: WorkspaceKey) => {
     setFavorites(prev => {
