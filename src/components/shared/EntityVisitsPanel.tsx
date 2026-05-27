@@ -89,6 +89,25 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState<QuickVisitForm>(emptyForm);
   const [isCreating, setIsCreating] = useState(false);
+  const [editVisit, setEditVisit] = useState<any | null>(null);
+  const [editForm, setEditForm] = useState<any>({});
+  const [editAssignees, setEditAssignees] = useState<string[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Tenant users for multi-assignment picker
+  const { data: tenantUsers = [] } = useQuery({
+    queryKey: ['tenant-users-for-visits', tenant?.id],
+    queryFn: async () => {
+      if (!tenant?.id) return [];
+      const { data } = await supabase
+        .from('profiles')
+        .select('id, full_name, email')
+        .eq('tenant_id', tenant.id)
+        .order('full_name');
+      return data || [];
+    },
+    enabled: !!tenant?.id,
+  });
 
   const { data: visits = [], isLoading } = useQuery({
     queryKey: ['entity-visits', entityType, entityId, tenant?.id],
