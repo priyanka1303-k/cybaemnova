@@ -64,7 +64,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     pathPrefixes: ['/itsm', '/assets', '/amc', '/it-operations', '/visit-management'],
     homePath: '/itsm/support/dashboard',
     roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'support_itsm', 'support_engineer', 'technical_engineer', 'field_engineer', 'it_manager', 'operations_manager'],
-    accent: 'hsl(var(--primary))',
+    accent: 'hsl(var(--ws-itsm))',
   },
   {
     key: 'hrms',
