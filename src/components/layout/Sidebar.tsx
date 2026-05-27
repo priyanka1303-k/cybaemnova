@@ -379,6 +379,15 @@ const defaultNavByRole: Record<string, string[]> = {
   field_engineer: ['/dashboard', '/my-tasks', '/my-time-tracker', '/itsm/field/my-visits', '/visit-management', '/itsm/support/tickets', '/itsm/support/knowledge-base', '/assets', '/team-directory'],
 };
 
+// Field Operations is a centralized, cross-module feature — every internal role
+// (except external clients/partners) should be able to reach the unified workspace.
+Object.keys(defaultNavByRole).forEach((roleKey) => {
+  if (roleKey === 'client' || roleKey === 'lead_partner') return;
+  if (!defaultNavByRole[roleKey].includes('/visit-management')) {
+    defaultNavByRole[roleKey].push('/visit-management');
+  }
+});
+
 const Sidebar: React.FC = () => {
   const { t } = useTranslation();
   const location = useLocation();
