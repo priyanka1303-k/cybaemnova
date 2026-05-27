@@ -4,7 +4,7 @@ import ITVisitsTab from '@/components/it-operations/ITVisitsTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   LayoutDashboard, ListChecks, ClipboardCheck, BarChart3,
-  CalendarDays, Activity, MapPinned, Sparkles, GitBranch, Smartphone, Workflow, Trophy, Bot, Inbox,
+  CalendarDays, Activity, MapPinned, Sparkles, GitBranch, Smartphone, Workflow, Trophy, Bot, Inbox, ShieldAlert,
 } from 'lucide-react';
 import ModuleFilterBar, { ModuleType } from '@/components/field-ops/ModuleFilterBar';
 import EnterpriseVisitDashboard from '@/components/field-ops/EnterpriseVisitDashboard';
@@ -20,6 +20,7 @@ import VisitWorkflowEngine from '@/components/field-ops/VisitWorkflowEngine';
 import VisitTeamPerformance from '@/components/field-ops/VisitTeamPerformance';
 import VisitAIAssistant from '@/components/field-ops/VisitAIAssistant';
 import VisitInbox from '@/components/field-ops/VisitInbox';
+import VisitSLACenter from '@/components/field-ops/VisitSLACenter';
 import { useFieldService, type FieldServiceVisit } from '@/hooks/useFieldService';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
@@ -107,6 +108,9 @@ const VisitManagement: React.FC = () => {
             <TabsTrigger value="workflows" className="text-xs gap-1.5">
               <Workflow className="h-3.5 w-3.5" /> Workflows
             </TabsTrigger>
+            <TabsTrigger value="sla" className="text-xs gap-1.5">
+              <ShieldAlert className="h-3.5 w-3.5" /> SLA
+            </TabsTrigger>
             <TabsTrigger value="team" className="text-xs gap-1.5">
               <Trophy className="h-3.5 w-3.5" /> Team
             </TabsTrigger>
@@ -153,6 +157,10 @@ const VisitManagement: React.FC = () => {
 
           <TabsContent value="workflows" className="mt-4">
             <VisitWorkflowEngine />
+          </TabsContent>
+
+          <TabsContent value="sla" className="mt-4">
+            <VisitSLACenter onOpenVisit={setSelected} />
           </TabsContent>
 
           <TabsContent value="team" className="mt-4">
