@@ -23,6 +23,7 @@ import { useTableFilters } from '@/hooks/useTableFilters';
 import type { FilterConfig } from '@/hooks/useTableFilters';
 import { formatDate, formatPhone, formatDateTime } from '@/lib/formatters';
 import { LEAD_SOURCE_LABELS, CALL_STATUS_LABELS, LEAD_PRIORITY_LABELS, CLIENT_CATEGORY_LABELS } from '@/types/crm';
+import { CLASSIFICATION_OPTIONS } from '@/hooks/useCustomerClassification';
 import { Loader2, Pencil, ArrowRightCircle, Lock, FileText, Eye, Trash2, Brain, UserPlus, BarChart3, List } from 'lucide-react';
 import { LeadAgingBadge } from '@/components/leads/LeadAgingBadge';
 import { StatusFilterBar } from '@/components/common/StatusFilterBar';
@@ -165,6 +166,28 @@ const Leads: React.FC = () => {
     return map;
   }, [leadAssignments, profileMap]);
 
+  // Fetch customer classifications for all leads (for filtering by classification fields)
+  const leadIds = useMemo(() => (leads || []).map((l: any) => l.id), [leads]);
+  const { data: classifications = [] } = useQuery({
+    queryKey: ['lead-classifications', leadIds],
+    enabled: leadIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('customer_classifications')
+        .select('entity_id, customer_size, revenue_potential, relationship_status, industry_type, support_priority')
+        .eq('entity_type', 'lead')
+        .in('entity_id', leadIds);
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  const classificationMap = useMemo(() => {
+    const map: Record<string, any> = {};
+    classifications.forEach((c: any) => { map[c.entity_id] = c; });
+    return map;
+  }, [classifications]);
+
   const filters = useTableFilters({
     defaultSort: { field: 'created_at', direction: 'desc' },
     searchableFields: ['business_name', 'contact_person', 'mobile', 'city', 'email'],
@@ -231,6 +254,36 @@ const Leads: React.FC = () => {
       label: 'Follow-up Date',
       type: 'date',
     },
+    {
+      field: '_customer_size',
+      label: 'Customer Size',
+      type: 'multiselect',
+      options: CLASSIFICATION_OPTIONS.customer_size,
+    },
+    {
+      field: '_revenue_potential',
+      label: 'Revenue Potential',
+      type: 'multiselect',
+      options: CLASSIFICATION_OPTIONS.revenue_potential,
+    },
+    {
+      field: '_relationship_status',
+      label: 'Relationship',
+      type: 'multiselect',
+      options: CLASSIFICATION_OPTIONS.relationship_status,
+    },
+    {
+      field: '_industry_type',
+      label: 'Industry',
+      type: 'multiselect',
+      options: CLASSIFICATION_OPTIONS.industry_type,
+    },
+    {
+      field: '_support_priority',
+      label: 'Support Priority',
+      type: 'multiselect',
+      options: CLASSIFICATION_OPTIONS.support_priority,
+    },
   ], [profiles]);
 
   // Helper: check if lead is unassigned (no entries in lead_assignments)
@@ -288,6 +341,21 @@ const Leads: React.FC = () => {
         return false;
       });
     }
+
+    // Apply classification filters (virtual fields backed by customer_classifications)
+    const classificationFields = ['_customer_size', '_revenue_potential', '_relationship_status', '_industry_type', '_support_priority'] as const;
+    classificationFields.forEach(vf => {
+      const f = filters.state.filters.find(ff => ff.field === vf);
+      if (!f) return;
+      const values = Array.isArray(f.value) ? (f.value as string[]) : [String(f.value)];
+      if (values.length === 0) return;
+      const col = vf.slice(1); // strip leading _
+      data = data.filter((l: any) => {
+        const c = classificationMap[l.id];
+        return c && values.includes(c[col]);
+      });
+    });
+    
     
     // Apply smart filter
     if (smartFilterType === 'hot') {
@@ -328,7 +396,7 @@ const Leads: React.FC = () => {
     }
 
     return filters.paginateData(data) as any[];
-  }, [leads, filters, smartFilterType, statusTabFilter]);
+  }, [leads, filters, smartFilterType, statusTabFilter, classificationMap, leadAssignments]);
 
   const totalFiltered = useMemo(() => {
     if (!leads) return 0;
