@@ -1,4 +1,6 @@
 import React from 'react';
+import ClassificationPanel from '@/components/classification/ClassificationPanel';
+import EntityMeetingsPanel from '@/components/meetings/EntityMeetingsPanel';
 import EntityVisitsPanel from '@/components/shared/EntityVisitsPanel';
 import { AIDealCoach } from '@/components/ai/AIDealCoach';
 import AINextBestAction from '@/components/ai/AINextBestAction';

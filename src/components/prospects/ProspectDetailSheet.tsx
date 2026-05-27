@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import ClassificationPanel from '@/components/classification/ClassificationPanel';
+import EntityMeetingsPanel from '@/components/meetings/EntityMeetingsPanel';
 import { format, formatDistanceToNow } from 'date-fns';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
