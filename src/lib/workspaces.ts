@@ -148,7 +148,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     pathPrefixes: ['/settings', '/team-directory', '/branches', '/templates', '/integration-center', '/automations', '/access-governance', '/audit-logs', '/support', '/billing'],
     homePath: '/settings',
     roles: ['admin', 'tenant_admin', 'founder', 'super_admin'],
-    accent: 'hsl(var(--primary))',
+    accent: 'hsl(var(--ws-admin))',
   },
   {
     key: 'personal',
@@ -159,7 +159,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     groupLabels: ['My Tasks', 'Notes', 'Time Tracker'],
     pathPrefixes: ['/dashboard', '/my-tasks', '/my-time-tracker', '/notes', '/notifications', '/profile', '/time-tracking'],
     homePath: '/dashboard',
-    accent: 'hsl(var(--primary))',
+    accent: 'hsl(var(--ws-personal))',
   },
 ];
 
