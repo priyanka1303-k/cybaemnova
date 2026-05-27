@@ -165,6 +165,14 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
+    label: 'Field Operations',
+    icon: CalendarCheck,
+    section: 'operations',
+    items: [
+      { path: '/visit-management', label: 'Field Operations', icon: CalendarCheck },
+    ],
+  },
+  {
     label: 'Purchase',
     icon: ShoppingCart,
     section: 'operations',
@@ -185,7 +193,6 @@ const navGroups: NavGroup[] = [
       { path: '/itsm/support/dashboard', label: 'Dashboard', icon: Activity, moduleKey: 'it_assets' },
       { path: '/itsm/support/tickets', label: 'Tickets', icon: ClipboardList, moduleKey: 'it_assets' },
       { path: '/itsm/support/sla', label: 'SLA & Escalations', icon: Shield, moduleKey: 'it_assets' },
-      { path: '/visit-management', label: 'Field Operations', icon: CalendarCheck, moduleKey: 'it_assets' },
       { path: '/itsm/field/my-visits', label: 'My Visits (Field)', icon: MapPin, moduleKey: 'it_assets' },
       { path: '/itsm/support/knowledge-base', label: 'Knowledge Base', icon: FileText, moduleKey: 'it_assets' },
       { path: '/itsm/support/announcements', label: 'Announcements', icon: Megaphone, moduleKey: 'it_assets' },
@@ -371,6 +378,15 @@ const defaultNavByRole: Record<string, string[]> = {
   support_engineer: ['/dashboard', '/my-tasks', '/my-time-tracker', '/itsm/support/dashboard', '/itsm/support/tickets', '/itsm/support/knowledge-base', '/itsm/field/my-visits', '/visit-management', '/assets', '/team-directory'],
   field_engineer: ['/dashboard', '/my-tasks', '/my-time-tracker', '/itsm/field/my-visits', '/visit-management', '/itsm/support/tickets', '/itsm/support/knowledge-base', '/assets', '/team-directory'],
 };
+
+// Field Operations is a centralized, cross-module feature — every internal role
+// (except external clients/partners) should be able to reach the unified workspace.
+Object.keys(defaultNavByRole).forEach((roleKey) => {
+  if (roleKey === 'client' || roleKey === 'lead_partner') return;
+  if (!defaultNavByRole[roleKey].includes('/visit-management')) {
+    defaultNavByRole[roleKey].push('/visit-management');
+  }
+});
 
 const Sidebar: React.FC = () => {
   const { t } = useTranslation();
