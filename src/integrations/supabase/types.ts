@@ -14970,9 +14970,14 @@ export type Database = {
       field_service_visits: {
         Row: {
           amc_contract_id: string | null
+          approval_notes: string | null
+          approval_status: string
+          approved_at: string | null
+          approved_by: string | null
           asset_id: string | null
           assigned_by: string | null
           assigned_user_id: string | null
+          candidate_id: string | null
           check_in_lat: number | null
           check_in_lng: number | null
           check_in_time: string | null
@@ -14999,17 +15004,24 @@ export type Database = {
           issues_found: string | null
           lead_id: string | null
           location: string | null
+          module_type: string | null
           parts_used: string | null
           priority: string | null
           problem_description: string | null
+          project_id: string | null
+          reference_id: string | null
+          reference_label: string | null
           report_notes: string | null
+          requires_approval: boolean
           resolution: string | null
           scheduled_time: string | null
           status: string
           tenant_id: string
+          ticket_id: string | null
           travel_distance_m: number | null
           travel_duration_min: number | null
           updated_at: string
+          vendor_id: string | null
           visit_date: string
           visit_images: Json | null
           visit_title: string | null
@@ -15019,9 +15031,14 @@ export type Database = {
         }
         Insert: {
           amc_contract_id?: string | null
+          approval_notes?: string | null
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
           asset_id?: string | null
           assigned_by?: string | null
           assigned_user_id?: string | null
+          candidate_id?: string | null
           check_in_lat?: number | null
           check_in_lng?: number | null
           check_in_time?: string | null
@@ -15048,17 +15065,24 @@ export type Database = {
           issues_found?: string | null
           lead_id?: string | null
           location?: string | null
+          module_type?: string | null
           parts_used?: string | null
           priority?: string | null
           problem_description?: string | null
+          project_id?: string | null
+          reference_id?: string | null
+          reference_label?: string | null
           report_notes?: string | null
+          requires_approval?: boolean
           resolution?: string | null
           scheduled_time?: string | null
           status?: string
           tenant_id: string
+          ticket_id?: string | null
           travel_distance_m?: number | null
           travel_duration_min?: number | null
           updated_at?: string
+          vendor_id?: string | null
           visit_date: string
           visit_images?: Json | null
           visit_title?: string | null
@@ -15068,9 +15092,14 @@ export type Database = {
         }
         Update: {
           amc_contract_id?: string | null
+          approval_notes?: string | null
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
           asset_id?: string | null
           assigned_by?: string | null
           assigned_user_id?: string | null
+          candidate_id?: string | null
           check_in_lat?: number | null
           check_in_lng?: number | null
           check_in_time?: string | null
@@ -15097,17 +15126,24 @@ export type Database = {
           issues_found?: string | null
           lead_id?: string | null
           location?: string | null
+          module_type?: string | null
           parts_used?: string | null
           priority?: string | null
           problem_description?: string | null
+          project_id?: string | null
+          reference_id?: string | null
+          reference_label?: string | null
           report_notes?: string | null
+          requires_approval?: boolean
           resolution?: string | null
           scheduled_time?: string | null
           status?: string
           tenant_id?: string
+          ticket_id?: string | null
           travel_distance_m?: number | null
           travel_duration_min?: number | null
           updated_at?: string
+          vendor_id?: string | null
           visit_date?: string
           visit_images?: Json | null
           visit_title?: string | null
@@ -37417,6 +37453,91 @@ export type Database = {
           },
         ]
       }
+      visit_approvals: {
+        Row: {
+          action: string
+          actor_id: string | null
+          actor_role: string | null
+          created_at: string
+          id: string
+          notes: string | null
+          tenant_id: string
+          visit_id: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          actor_role?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          tenant_id: string
+          visit_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          actor_role?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          tenant_id?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visit_approvals_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "field_service_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      visit_attachments: {
+        Row: {
+          created_at: string
+          file_name: string | null
+          file_url: string
+          id: string
+          mime_type: string | null
+          size_bytes: number | null
+          tenant_id: string
+          uploaded_by: string | null
+          visit_id: string
+        }
+        Insert: {
+          created_at?: string
+          file_name?: string | null
+          file_url: string
+          id?: string
+          mime_type?: string | null
+          size_bytes?: number | null
+          tenant_id: string
+          uploaded_by?: string | null
+          visit_id: string
+        }
+        Update: {
+          created_at?: string
+          file_name?: string | null
+          file_url?: string
+          id?: string
+          mime_type?: string | null
+          size_bytes?: number | null
+          tenant_id?: string
+          uploaded_by?: string | null
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visit_attachments_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "field_service_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       visit_comments: {
         Row: {
           comment: string
@@ -39112,6 +39233,76 @@ export type Database = {
     }
     Functions: {
       apply_carry_forward: { Args: { _target_id: string }; Returns: string }
+      approve_visit: {
+        Args: { p_approve: boolean; p_notes?: string; p_visit_id: string }
+        Returns: {
+          amc_contract_id: string | null
+          approval_notes: string | null
+          approval_status: string
+          approved_at: string | null
+          approved_by: string | null
+          asset_id: string | null
+          assigned_by: string | null
+          assigned_user_id: string | null
+          candidate_id: string | null
+          check_in_lat: number | null
+          check_in_lng: number | null
+          check_in_time: string | null
+          check_in_within_geofence: boolean | null
+          check_out_lat: number | null
+          check_out_lng: number | null
+          check_out_time: string | null
+          client_feedback: string | null
+          client_id: string | null
+          client_location_id: string | null
+          created_at: string
+          created_by: string | null
+          customer_signature: boolean | null
+          customer_signature_url: string | null
+          deal_id: string | null
+          distance_km: number | null
+          expected_duration: string | null
+          geofence_lat: number | null
+          geofence_lng: number | null
+          geofence_radius_m: number | null
+          id: string
+          instructions: string | null
+          issue_resolved: boolean | null
+          issues_found: string | null
+          lead_id: string | null
+          location: string | null
+          module_type: string | null
+          parts_used: string | null
+          priority: string | null
+          problem_description: string | null
+          project_id: string | null
+          reference_id: string | null
+          reference_label: string | null
+          report_notes: string | null
+          requires_approval: boolean
+          resolution: string | null
+          scheduled_time: string | null
+          status: string
+          tenant_id: string
+          ticket_id: string | null
+          travel_distance_m: number | null
+          travel_duration_min: number | null
+          updated_at: string
+          vendor_id: string | null
+          visit_date: string
+          visit_images: Json | null
+          visit_title: string | null
+          visit_type: string | null
+          work_done_summary: string | null
+          work_order_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "field_service_visits"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       archive_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
         Returns: boolean

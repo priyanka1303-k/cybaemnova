@@ -1,104 +1,85 @@
-# Intelligent Sales Costing & Pricing Engine
+# Centralized Field Operations & Visit Management
 
-Build a costing/pricing workspace that pulls requirements from Leads/Prospects/Deals, computes cost → margin → recommended price, integrates with Quotations & Proposals, and enforces margin-based approvals. Reuses existing `useAIPricing`, `usePricingGuardrails`, `useTaxRules`, and `quotationCalculations.ts`.
+## Goal
+Transform the existing `/visit-management` page into a unified enterprise **Field Operations** workspace that powers visits across CRM, ITSM, AMC, Projects, HR, Vendor, and Audit — with a mandatory approval workflow, GPS check-in, calendar, dashboard, and reports.
 
-## 1. Database (single migration)
+## Approach
+- Keep `field_service_visits` as the single source of truth (extend, don't replace).
+- Add a generic `module_type` + `reference_id` linkage so any module can drop in.
+- Add a mandatory approval pipeline: every new visit lands in `pending_approval`, manager/admin promotes to `approved` → `scheduled`.
+- Rename UI to **Field Operations** and rebuild the page as a 5-tab workspace.
 
-New tables (all tenant-scoped, RLS via `useTenantFilter` + `has_role`):
+## Database (single migration)
 
-- **`pricing_library`** — reusable cost catalog
-  - `category` enum: `manpower | hardware | software | cloud | support | amc | licensing | travel | other`
-  - `name`, `unit` (hour/month/license/unit), `default_cost`, `default_markup_percent`, `currency`, `vendor`, `notes`, `is_active`
-- **`cost_sheets`** — main workspace record
-  - `source_type` (lead/prospect/deal/manual), `source_id`, `client_id`, `service_category_id`, `industry`, `region`, `customer_size`
-  - `currency`, `total_cost`, `total_markup`, `margin_percent`, `tax_percent`, `discount_percent`, `recommended_price`, `final_price`
-  - `status` (`draft|pending_approval|approved|rejected|converted`), `approval_required`, `approved_by`, `approved_at`, `rejection_reason`
-  - `quotation_id` nullable, `proposal_id` nullable
-- **`cost_sheet_items`** — line items
-  - `cost_sheet_id`, `library_item_id` nullable, `category`, `description`, `quantity`, `unit_cost`, `markup_percent`, `line_cost`, `line_price`, `notes`
-- **`margin_rules`** — thresholds
-  - `service_category_id` nullable, `industry` nullable, `min_margin_percent`, `recommended_margin_percent`, `requires_approval_below`, `approval_role`, `is_active`
-- **`pricing_recommendations`** — AI/historical suggestions cache
-  - `cost_sheet_id`, `source` (`historical|ai|market`), `recommended_price`, `confidence_percent`, `reasoning`, `similar_deals_count`, `avg_won_price`, `win_rate`
-- **`proposal_cost_mapping`** — link cost-sheet sections to proposal sections
-  - `cost_sheet_id`, `proposal_id`, `section_id` nullable, `mapping_type` (`pricing_table|scope_pricing|summary`)
+### 1. Extend `field_service_visits`
+Add columns:
+- `module_type` text — `crm | itsm | amc | project | hr | vendor | audit | general`
+- `reference_id` uuid — generic FK (no constraint; resolved at app layer)
+- `reference_label` text — display string captured at create time
+- `project_id` uuid, `ticket_id` uuid, `candidate_id` uuid, `vendor_id` uuid (typed shortcuts)
+- `approval_status` text — `pending | approved | rejected | escalated` (default `pending`)
+- `approved_by` uuid, `approved_at` timestamptz, `approval_notes` text
+- `requires_approval` boolean default true
 
-Reuse existing `service_pricing_guardrails` for min/max guards.
+Update status CHECK constraint to include `pending_approval`.
 
-## 2. Hooks
+### 2. New table: `visit_approvals` (audit trail)
+Columns: id, visit_id, tenant_id, action (`submitted|approved|rejected|escalated|reassigned`), actor_id, actor_role, notes, created_at. RLS by tenant.
 
-- `useCostSheets.ts` — list/get/create/update/delete + status transitions
-- `useCostSheetItems.ts` — CRUD line items with auto-recalc
-- `usePricingLibrary.ts` — catalog CRUD, search by category
-- `useMarginRules.ts` — CRUD + `getApplicableRule(serviceId, industry)`
-- `usePricingRecommendations.ts` — fetch historical (won deals same industry/category/region) + AI (reuse `useAIPricing`)
-- `useCostSheetCalculations.ts` — pure calc helper (sum costs, apply markup, discount, tax → recommended/final)
+### 3. New table: `visit_attachments`
+Columns: id, visit_id, tenant_id, file_url, file_name, mime_type, size_bytes, uploaded_by, created_at. RLS by tenant. (visit_reports use the existing report fields on field_service_visits + customer_signature_url + visit_images jsonb.)
 
-## 3. Calculation engine (`src/lib/pricing/costEngine.ts`)
+### 4. DB trigger: `trg_visit_default_pending`
+On INSERT, if `requires_approval = true` and no `approval_status` provided → set `approval_status='pending'`, `status='scheduled'` stays but UI filters surface it as pending until approved. (Simpler than dual-status.)
 
-Sequence (mirrors quotation engine):
-1. Line cost = qty × unit_cost
-2. Line price = line_cost × (1 + markup%)
-3. Total cost = Σ line_cost; Total price = Σ line_price
-4. Apply overall discount % → after_discount
-5. Apply tax % (via `useTaxRules`) → grand_total
-6. Margin % = (grand_total − total_cost) / grand_total × 100
-7. Flag `approval_required` if margin < `margin_rules.requires_approval_below`
+### 5. RPC: `approve_visit(visit_id, approve boolean, notes text)`
+SECURITY DEFINER — checks caller is admin/manager in same tenant, updates approval columns, inserts visit_approvals row, returns the visit row.
 
-## 4. UI — new module under Sales
+## Frontend
 
-Route `/sales/pricing-engine` (sidebar entry under Sales group).
+### Rename
+- Sidebar label `Field Visits` → **Field Operations**
+- Page title in `VisitManagement.tsx` → **Field Operations** (subtitle: "Centralized visits across CRM, ITSM, Projects, HR & Vendors")
+- Keep route `/visit-management` (no breakage).
 
-**`CostingPricingEngine.tsx`** — tabs:
-- **Cost Sheets** — list with filters (source, status, margin, client), KPI cards (Draft/Pending/Approved/Avg Margin), bulk approve.
-- **Pricing Library** — catalog grid grouped by category, inline edit, import from CSV.
-- **Margin Rules** — table editor (service × industry × min/recommended/approval role).
-- **Recommendations** — historical-won table + AI-suggested prices for current draft sheets.
+### Page rebuild: `src/pages/VisitManagement.tsx`
+Replace the single-tab layout with 5 tabs:
+1. **Dashboard** — top cards: Today's Visits / Pending Approvals / Active Field Staff / Completed (week) / Overdue.
+2. **Visits** — the current `ITVisitsTab` list/calendar/engineer views (kept; just receives a `moduleFilter` prop).
+3. **Approvals** — `VisitApprovalsTab` (new): table of `approval_status='pending'` visits with Approve / Reject / Reassign actions (manager+ only).
+4. **Calendar** — full-month/week/day pulling from same data.
+5. **Analytics** — completion rate, team productivity, travel km, top clients.
 
-**`CostSheetEditor.tsx`** (drawer/page):
-- Header: source picker (Lead/Prospect/Deal autocomplete) → auto-fills client/industry/region/service.
-- Left: 8 category accordions (Manpower, Hardware, Software, Cloud, Support, AMC, Licensing, Travel) with "Add from library" + free-form rows.
-- Right: live summary panel — Total Cost, Markup, Discount, Tax, Recommended Price, **Margin gauge** (red < min, amber < recommended, green ≥ recommended), Guardrail badge, AI Suggestion card with Accept button, Historical comparison ("12 similar deals avg ₹X, win rate 68%").
-- Footer: Save Draft · Request Approval · Convert to Quotation · Convert to Proposal Section.
+Add a top **Module filter** (All / CRM / ITSM / AMC / Projects / HR / Vendor / Audit) that drives every tab.
 
-**`MarginApprovalDialog.tsx`** — manager-only; approve/reject with notes; writes audit row.
+### New components
+- `src/components/field-ops/FieldOpsDashboard.tsx` — KPI cards + mini charts.
+- `src/components/field-ops/VisitApprovalsTab.tsx` — pending queue + approve/reject dialog.
+- `src/components/field-ops/VisitAnalyticsTab.tsx` — recharts panels.
+- `src/components/field-ops/ModuleFilterBar.tsx` — segmented control.
+- `src/components/field-ops/VisitApprovalBadge.tsx` — colored badge reused in list rows.
 
-**Integration buttons** in existing `Quotations.tsx` and proposal workspace: "Import from Cost Sheet" → pulls items into quotation line items via `quotationCalculations`.
+### Hook updates
+- `src/hooks/useFieldService.ts` — return `approval_status`, `module_type`, `reference_id`, plus pending-count selector.
+- New `src/hooks/useVisitApprovals.ts` — list pending, approve/reject mutations calling `approve_visit` RPC.
 
-## 5. Approval workflow
+### ITVisitsTab updates
+- Add `module_type` + `reference_id` selectors to the create form (when module is selected, swap reference picker between Lead/Deal/Ticket/Project/Candidate/Vendor).
+- Show approval badge in the visit row; block "Start Visit" / check-in actions when `approval_status !== 'approved'`.
+- Default new visits insert with `requires_approval=true`, `approval_status='pending'`.
 
-- On submit, if `margin_percent < margin_rules.requires_approval_below` → status `pending_approval`, notify role from `approval_role` via existing `moduleNotifications`.
-- Approved sheets unlock "Convert to Quotation/Proposal".
-- Rejected sheets return to draft with reason visible.
+### Embeddable trigger
+- `src/components/field-ops/CreateVisitButton.tsx` — drop-in `<CreateVisitButton moduleType="crm" referenceId={lead.id} referenceLabel={lead.business_name} />` so any module (Leads, Closures, Tickets, Projects, HR, Vendor pages) can schedule a visit without leaving the page. Wire it into Lead detail, Closure detail, and Ticket detail as the first integrations.
 
-## 6. AI & Market Rate
+## Out of scope (this pass)
+- Department-head escalation hierarchy beyond a single Manager approval (one tier).
+- Replacing module-local mini visit panels (kept as views into the same table; no duplicate writers).
+- Cross-tenant analytics.
 
-- Reuse `ai-pricing-advisor` edge function via `useAIPricing.getRecommendation` — feed service, industry, region, deal_size, currency.
-- Historical query: SELECT from `deals` (status='won') joined with `quotations` filtered by same `service_category_id` + industry/region; aggregate avg/min/max/win-rate.
-- Both surface as cards in editor + persisted to `pricing_recommendations`.
-
-## 7. Files to create
-
-- `supabase/migrations/<ts>_pricing_engine.sql` (5 tables + RLS + indexes)
-- `src/hooks/useCostSheets.ts`, `useCostSheetItems.ts`, `usePricingLibrary.ts`, `useMarginRules.ts`, `usePricingRecommendations.ts`
-- `src/lib/pricing/costEngine.ts`
-- `src/pages/CostingPricingEngine.tsx`
-- `src/components/pricing-engine/CostSheetEditor.tsx`, `CostSheetList.tsx`, `PricingLibraryTab.tsx`, `MarginRulesTab.tsx`, `RecommendationsTab.tsx`, `MarginGauge.tsx`, `MarginApprovalDialog.tsx`, `ImportFromCostSheetDialog.tsx`
-
-## 8. Files to edit
-
-- `src/App.tsx` — add `/sales/pricing-engine` route
-- `src/components/layout/Sidebar.tsx` — add nav entry under Sales
-- `src/integrations/supabase/types.ts` — auto-regen after migration
-- `src/pages/finance/Quotations.tsx` — "Import from Cost Sheet" action
-- proposal workspace — same import action
-
-## Technical notes
-
-- All amounts stored as integers (paise/cents) per project finance rule.
-- Tenant isolation via `useTenantFilter` on every query.
-- Soft-delete via `deleted_at` on cost_sheets.
-- Optimistic updates via `useOptimisticMutation`.
-- Access: Sales/Founder/Admin can create; manager-role required for approval (via `isManagerRole`); finance masking respected on revenue display.
-
-Confirm to proceed with the migration.
+## Files touched
+- 1 new migration
+- `src/pages/VisitManagement.tsx` (rewrite shell)
+- `src/components/it-operations/ITVisitsTab.tsx` (module fields, approval gates)
+- `src/components/layout/Sidebar.tsx` (rename label)
+- `src/hooks/useFieldService.ts` (new fields)
+- 6 new files under `src/components/field-ops/` and `src/hooks/useVisitApprovals.ts`
