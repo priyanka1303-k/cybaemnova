@@ -214,6 +214,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                 </>
               )}
               
+              <ThemeToggle />
               <AIAlertCenter />
               <NotificationBell />
 
