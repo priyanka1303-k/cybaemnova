@@ -29,43 +29,53 @@ interface KPICardProps {
 
 const variantConfig = {
   default: {
-    card: 'border-border/50 bg-card',
-    icon: 'bg-muted/80 text-muted-foreground',
-    glow: '',
+    card: 'border-border/60 bg-card',
+    icon: 'bg-muted text-muted-foreground',
+    accentBar: 'bg-gradient-to-r from-muted-foreground/40 to-muted-foreground/10',
+    glow: 'hover:shadow-md',
+    valueColor: 'text-foreground',
   },
   primary: {
-    card: 'border-primary/15 bg-gradient-to-br from-primary/[0.03] to-transparent',
-    icon: 'bg-primary/10 text-primary',
-    glow: 'shadow-[0_0_20px_-8px_hsl(var(--primary)/0.15)]',
+    card: 'border-primary/20 bg-gradient-to-br from-primary/[0.06] via-card to-card',
+    icon: 'bg-primary/15 text-primary ring-1 ring-primary/20',
+    accentBar: 'bg-gradient-kpi-blue',
+    glow: 'hover:shadow-glow-primary',
+    valueColor: 'text-foreground',
   },
   success: {
-    card: 'border-success/15 bg-gradient-to-br from-success/[0.03] to-transparent',
-    icon: 'bg-success/10 text-success',
-    glow: 'shadow-[0_0_20px_-8px_hsl(var(--success)/0.15)]',
+    card: 'border-success/20 bg-gradient-to-br from-success/[0.06] via-card to-card',
+    icon: 'bg-success/15 text-success ring-1 ring-success/20',
+    accentBar: 'bg-gradient-kpi-emerald',
+    glow: 'hover:shadow-glow-success',
+    valueColor: 'text-foreground',
   },
   warning: {
-    card: 'border-warning/15 bg-gradient-to-br from-warning/[0.03] to-transparent',
-    icon: 'bg-warning/10 text-warning',
-    glow: '',
+    card: 'border-warning/20 bg-gradient-to-br from-warning/[0.06] via-card to-card',
+    icon: 'bg-warning/15 text-warning ring-1 ring-warning/20',
+    accentBar: 'bg-gradient-kpi-amber',
+    glow: 'hover:shadow-md',
+    valueColor: 'text-foreground',
   },
   destructive: {
-    card: 'border-destructive/15 bg-gradient-to-br from-destructive/[0.03] to-transparent',
-    icon: 'bg-destructive/10 text-destructive',
-    glow: '',
+    card: 'border-destructive/20 bg-gradient-to-br from-destructive/[0.06] via-card to-card',
+    icon: 'bg-destructive/15 text-destructive ring-1 ring-destructive/20',
+    accentBar: 'bg-gradient-kpi-rose',
+    glow: 'hover:shadow-md',
+    valueColor: 'text-foreground',
   },
 };
 
 const TrendIndicator: React.FC<{ value: number }> = ({ value }) => {
   if (value === 0) return (
-    <span className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground">
+    <span className="inline-flex items-center gap-0.5 rounded-full bg-muted/60 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
       <Minus className="h-2.5 w-2.5" /> 0%
     </span>
   );
   const isUp = value > 0;
   return (
     <span className={cn(
-      'inline-flex items-center gap-0.5 text-[10px] font-medium',
-      isUp ? 'text-success' : 'text-destructive'
+      'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
+      isUp ? 'bg-success/15 text-success' : 'bg-destructive/15 text-destructive'
     )}>
       {isUp ? <ArrowUpRight className="h-2.5 w-2.5" /> : <ArrowDownRight className="h-2.5 w-2.5" />}
       {Math.abs(value)}%
@@ -78,12 +88,17 @@ const KPICard: React.FC<KPICardProps> = ({
 }) => {
   const vc = variantConfig[variant];
   return (
-    <Card className={cn('h-full transition-all hover:shadow-md', vc.card, vc.glow)}>
-      <CardContent className="p-3.5">
+    <Card className={cn(
+      'group relative h-full overflow-hidden transition-all duration-300 hover:-translate-y-0.5',
+      vc.card, vc.glow
+    )}>
+      {/* Top accent bar */}
+      <div className={cn('absolute inset-x-0 top-0 h-[3px]', vc.accentBar)} />
+      <CardContent className="p-3.5 pt-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider truncate">
+              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.08em] truncate">
                 {label}
               </p>
               {badge && (
@@ -92,28 +107,32 @@ const KPICard: React.FC<KPICardProps> = ({
                 </Badge>
               )}
             </div>
-            <div className="flex items-baseline gap-2 mt-1">
-              <p className="text-2xl font-bold tracking-tight leading-none">{value}</p>
+            <div className="flex items-baseline gap-2 mt-1.5">
+              <p className={cn('text-3xl font-bold tracking-tight leading-none font-display', vc.valueColor)}>{value}</p>
               {trend !== undefined && <TrendIndicator value={trend} />}
             </div>
             {subtitle && (
-              <p className="text-[11px] text-muted-foreground mt-1.5 leading-tight">{subtitle}</p>
+              <p className="text-[11px] text-muted-foreground mt-2 leading-tight">{subtitle}</p>
             )}
             {progress !== undefined && (
-              <div className="mt-2">
+              <div className="mt-2.5">
                 <Progress value={progress} className="h-1.5" />
-                <p className="text-[10px] text-muted-foreground mt-0.5">{Math.round(progress)}% complete</p>
+                <p className="text-[10px] text-muted-foreground mt-1">{Math.round(progress)}% complete</p>
               </div>
             )}
           </div>
-          <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center shrink-0', vc.icon)}>
-            <Icon className="w-4 h-4" />
+          <div className={cn(
+            'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110',
+            vc.icon
+          )}>
+            <Icon className="w-[18px] h-[18px]" />
           </div>
         </div>
       </CardContent>
     </Card>
   );
 };
+
 
 // ─── Skeleton ────────────────────────────────────────────────
 
