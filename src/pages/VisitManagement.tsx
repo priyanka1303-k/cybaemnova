@@ -25,6 +25,7 @@ import VisitRoutePlanner from '@/components/field-ops/VisitRoutePlanner';
 import VisitCSATCenter from '@/components/field-ops/VisitCSATCenter';
 import VisitCostCenter from '@/components/field-ops/VisitCostCenter';
 import VisitComplianceCenter from '@/components/field-ops/VisitComplianceCenter';
+import VisitRecurrenceCenter from '@/components/field-ops/VisitRecurrenceCenter';
 import { useFieldService, type FieldServiceVisit } from '@/hooks/useFieldService';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
