@@ -23,6 +23,7 @@ import VisitInbox from '@/components/field-ops/VisitInbox';
 import VisitSLACenter from '@/components/field-ops/VisitSLACenter';
 import VisitRoutePlanner from '@/components/field-ops/VisitRoutePlanner';
 import VisitCSATCenter from '@/components/field-ops/VisitCSATCenter';
+import VisitCostCenter from '@/components/field-ops/VisitCostCenter';
 import { useFieldService, type FieldServiceVisit } from '@/hooks/useFieldService';
 import { useAuth } from '@/contexts/AuthContext';
 import { Badge } from '@/components/ui/badge';
