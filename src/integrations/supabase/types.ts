@@ -40509,6 +40509,10 @@ export type Database = {
       }
       update_last_active: { Args: never; Returns: undefined }
       update_overdue_tasks: { Args: never; Returns: undefined }
+      user_is_assigned_to_visit: {
+        Args: { _user_id: string; _visit_id: string }
+        Returns: boolean
+      }
       user_role_keys: { Args: { _user_id: string }; Returns: string[] }
     }
     Enums: {
