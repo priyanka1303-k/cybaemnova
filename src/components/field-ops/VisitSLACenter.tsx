@@ -465,7 +465,7 @@ const VisitSLACenter: React.FC<Props> = ({ onOpenVisit }) => {
                   <div className="text-muted-foreground leading-relaxed">
                     L1 → Engineer (≤50% overdue) ·
                     L2 → Team Lead (≤100%) ·
-                    L3 → Ops Head (>100%)
+                    L3 → Ops Head ({'>'}100%)
                   </div>
                 </div>
               </div>
