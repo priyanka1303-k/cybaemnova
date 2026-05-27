@@ -348,26 +348,42 @@
   }
 
   /* ========================
-     BADGES
+     BADGES — Premium pill system
      ======================== */
+  .badge-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10.5px] font-medium leading-none tracking-wide capitalize transition-colors;
+  }
+  .badge-pill::before {
+    content: "";
+    display: inline-block;
+    height: 0.375rem;
+    width: 0.375rem;
+    border-radius: 9999px;
+    background-color: currentColor;
+    opacity: 0.85;
+  }
+  .badge-pill-solid {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold leading-none tracking-wide capitalize;
+    box-shadow: var(--shadow-2xs);
+  }
+
   .badge-success {
-    @apply bg-success/10 text-success border-success/20;
+    @apply bg-success/15 text-success border-success/25;
   }
-
   .badge-warning {
-    @apply bg-warning/10 text-warning border-warning/20;
+    @apply bg-warning/15 text-warning border-warning/25;
   }
-
   .badge-destructive {
-    @apply bg-destructive/10 text-destructive border-destructive/20;
+    @apply bg-destructive/15 text-destructive border-destructive/25;
   }
-
   .badge-primary {
-    @apply bg-primary/10 text-primary border-primary/20;
+    @apply bg-primary/15 text-primary border-primary/25;
   }
-
+  .badge-accent {
+    @apply bg-accent/15 text-accent border-accent/25;
+  }
   .badge-muted {
-    @apply bg-muted text-muted-foreground border-border;
+    @apply bg-muted text-muted-foreground border-border/70;
   }
 
   /* ========================
