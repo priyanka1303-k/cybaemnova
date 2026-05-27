@@ -22,7 +22,7 @@ const LS_FAVS = 'workspace.favorites';
 
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
-  const { role, roles: authRoles } = useAuth();
+  const { user, role, roles: authRoles } = useAuth();
   const [launcherOpen, setLauncherOpen] = useState(false);
 
   const userRoles = useMemo(() => {
@@ -34,8 +34,10 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const availableKeys = useMemo<WorkspaceKey[]>(() => {
     return WORKSPACES.filter(ws => {
-      if (!ws.roles || ws.roles.length === 0) return true;
+      // Personal workspace is always available to logged-in users
+      if (ws.key === 'personal') return true;
       if (isAdmin) return true;
+      if (!ws.roles || ws.roles.length === 0) return false; // strict: only personal is open
       return ws.roles.some(r => userRoles.includes(r));
     }).map(ws => ws.key);
   }, [userRoles, isAdmin]);
@@ -68,36 +70,45 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   const defaultWorkspaceFromRole = useMemo<WorkspaceKey>(() => {
+    if (isAdmin) return 'crm';
     for (const r of userRoles) {
       const ws = ROLE_TO_WORKSPACE[r];
       if (ws && availableKeys.includes(ws)) return ws;
     }
     return 'personal';
-  }, [userRoles, availableKeys]);
+  }, [userRoles, availableKeys, isAdmin]);
 
   const detectedFromPath = getWorkspaceFromPath(location.pathname);
 
+  // Per-user storage key (prevents leaking last-used workspace between accounts)
+  const storageKey = useMemo(() => user?.id ? `${LS_CURRENT}.${user.id}` : LS_CURRENT, [user?.id]);
+
   const [current, setCurrentState] = useState<WorkspaceKey>(() => {
     try {
-      const stored = localStorage.getItem(LS_CURRENT) as WorkspaceKey | null;
+      const stored = localStorage.getItem(storageKey) as WorkspaceKey | null;
       if (stored) return stored;
     } catch {}
     return detectedFromPath;
   });
 
-  // When roles load and no workspace was previously stored, switch to the role's default workspace
+  // When roles load OR current is not allowed for this user, force-switch to allowed default
   useEffect(() => {
+    if (userRoles.length === 0) return;
+    if (!availableKeys.includes(current)) {
+      setCurrentState(defaultWorkspaceFromRole);
+      try { localStorage.setItem(storageKey, defaultWorkspaceFromRole); } catch {}
+      return;
+    }
     try {
-      const stored = localStorage.getItem(LS_CURRENT);
+      const stored = localStorage.getItem(storageKey);
       if (stored) return;
     } catch {}
-    if (userRoles.length === 0) return;
     if (defaultWorkspaceFromRole && defaultWorkspaceFromRole !== current) {
       setCurrentState(defaultWorkspaceFromRole);
-      try { localStorage.setItem(LS_CURRENT, defaultWorkspaceFromRole); } catch {}
+      try { localStorage.setItem(storageKey, defaultWorkspaceFromRole); } catch {}
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userRoles.join('|'), defaultWorkspaceFromRole]);
+  }, [userRoles.join('|'), defaultWorkspaceFromRole, availableKeys.join('|'), storageKey]);
 
   const [recent, setRecent] = useState<WorkspaceKey[]>(() => {
     try { return JSON.parse(localStorage.getItem(LS_RECENT) || '[]'); } catch { return []; }
