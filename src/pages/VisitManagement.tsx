@@ -128,6 +128,9 @@ const VisitManagement: React.FC = () => {
             <TabsTrigger value="compliance" className="text-xs gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5" /> Compliance
             </TabsTrigger>
+            <TabsTrigger value="recurrence" className="text-xs gap-1.5">
+              <Repeat className="h-3.5 w-3.5" /> Recurrence
+            </TabsTrigger>
             <TabsTrigger value="team" className="text-xs gap-1.5">
               <Trophy className="h-3.5 w-3.5" /> Team
             </TabsTrigger>
