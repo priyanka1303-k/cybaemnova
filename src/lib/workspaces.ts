@@ -48,7 +48,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     short: 'Delivery',
     description: 'Projects, tasks & delivery',
     icon: FolderKanban,
-    groupLabels: ['Projects'],
+    groupLabels: ['Projects', 'Field Operations'],
     pathPrefixes: ['/projects', '/delivery', '/delivery-management', '/tasks', '/team-workload'],
     homePath: '/projects',
     roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'project_manager', 'technical_engineer', 'delivery', 'delivery_manager', 'operations_manager'],
