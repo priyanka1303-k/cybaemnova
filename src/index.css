@@ -368,19 +368,19 @@
   }
 
   .badge-success {
-    @apply bg-success/12 text-success border-success/25;
+    @apply bg-success/15 text-success border-success/25;
   }
   .badge-warning {
-    @apply bg-warning/12 text-warning border-warning/25;
+    @apply bg-warning/15 text-warning border-warning/25;
   }
   .badge-destructive {
-    @apply bg-destructive/12 text-destructive border-destructive/25;
+    @apply bg-destructive/15 text-destructive border-destructive/25;
   }
   .badge-primary {
-    @apply bg-primary/12 text-primary border-primary/25;
+    @apply bg-primary/15 text-primary border-primary/25;
   }
   .badge-accent {
-    @apply bg-accent/12 text-accent border-accent/25;
+    @apply bg-accent/15 text-accent border-accent/25;
   }
   .badge-muted {
     @apply bg-muted text-muted-foreground border-border/70;
