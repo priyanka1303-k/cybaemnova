@@ -101,10 +101,13 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
       if (!tenant?.id) return [];
       const { data } = await supabase
         .from('profiles')
-        .select('id, full_name, email')
+        .select('id, full_name, email, is_active, lifecycle_state, deleted_at')
         .eq('tenant_id', tenant.id)
+        .is('deleted_at', null)
+        .eq('is_active', true)
+        .not('lifecycle_state', 'in', '(exited,disabled)')
         .order('full_name');
-      return data || [];
+      return (data || []).filter((u: any) => !!u.full_name && !String(u.email || '').startsWith('deleted_'));
     },
     enabled: !!tenant?.id,
   });
