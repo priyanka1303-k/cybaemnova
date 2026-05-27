@@ -335,7 +335,8 @@ const AgendaRow: React.FC<{ v: FieldServiceVisit; onClick?: () => void }> = ({ v
       <Badge variant="outline" className={`text-[10px] capitalize shrink-0 ${STATUS_ACCENTS[v.status] || ''}`}>
         {v.status.replace('_', ' ')}
       </Badge>
-    </div>
+    </button>
+
   );
 };
 
