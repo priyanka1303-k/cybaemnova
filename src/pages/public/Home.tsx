@@ -39,6 +39,63 @@ const Glass: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className = '',
   </div>
 );
 
+/* ---------- Floating particles ---------- */
+const FloatingParticles: React.FC<{ count?: number }> = ({ count = 18 }) => {
+  const particles = React.useMemo(
+    () =>
+      Array.from({ length: count }).map((_, i) => ({
+        id: i,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        size: Math.random() * 3 + 1,
+        duration: Math.random() * 8 + 6,
+        delay: Math.random() * 4,
+      })),
+    [count]
+  );
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {particles.map((p) => (
+        <motion.span
+          key={p.id}
+          className="absolute rounded-full bg-cyan-300/60 shadow-[0_0_8px_rgba(34,211,238,0.8)]"
+          style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.size, height: p.size }}
+          animate={{ y: [0, -30, 0], opacity: [0.2, 1, 0.2] }}
+          transition={{ duration: p.duration, repeat: Infinity, delay: p.delay, ease: 'easeInOut' }}
+        />
+      ))}
+    </div>
+  );
+};
+
+/* ---------- Animated count-up ---------- */
+const CountUp: React.FC<{ to: number; suffix?: string; prefix?: string; duration?: number }> = ({
+  to, suffix = '', prefix = '', duration = 1.6,
+}) => {
+  const [v, setV] = React.useState(0);
+  const ref = React.useRef<HTMLSpanElement>(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const start = performance.now();
+      const tick = (t: number) => {
+        const k = Math.min(1, (t - start) / (duration * 1000));
+        setV(to * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [to, duration]);
+  const display = to % 1 === 0 ? Math.round(v).toLocaleString() : v.toFixed(1);
+  return <span ref={ref}>{prefix}{display}{suffix}</span>;
+};
+
+
 /* ============================================================
    HERO
    ============================================================ */
