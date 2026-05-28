@@ -758,6 +758,7 @@ const Home: React.FC = () => {
     <PublicLayout>
       <Hero />
       <TrustedBy />
+      <DemoVideo />
       <CoreModules />
       <Workflow1 />
       <DashboardGrid />
