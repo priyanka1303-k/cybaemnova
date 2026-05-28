@@ -1,544 +1,717 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import PublicLayout from '@/components/layout/PublicLayout';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Slider } from '@/components/ui/slider';
-import { Switch } from '@/components/ui/switch';
-import { AnimateOnScroll } from '@/components/ui/animate-on-scroll';
 import {
-  ArrowRight, Brain, TrendingUp, FileText, Shield, BarChart3,
-  Monitor, Bell, Wrench, Clock, Users, Zap, Globe, Package,
-  Cpu, ShoppingCart, Megaphone, Truck, UserCheck,
-  Timer, Sparkles, Check, ChevronRight, Play, Server, Activity,
-  AlertTriangle, CalendarCheck, CheckCircle, Star, Quote,
-  Layers, Lock, Headphones, LayoutDashboard
+  ArrowRight, Sparkles, Users, Briefcase, HeadphonesIcon, Wallet, FolderKanban, MapPin,
+  Bot, Zap, Shield, Globe, BarChart3, Cpu, Layers, CheckCircle2, Star, TrendingUp,
+  Activity, Bell, Search, Menu as MenuIcon, ChevronRight, Mail, Twitter, Linkedin, Github,
+  LineChart, PieChart, Database, Lock, Smartphone, Cloud, Rocket, Workflow,
 } from 'lucide-react';
-import { CORE_PLAN, ADDON_DEFINITIONS, calculateMonthlyTotal, YEARLY_DISCOUNT_PERCENT } from '@/lib/addonDefinitions';
-import productDashboard from '@/assets/product-dashboard.png';
-import productItops from '@/assets/product-itops.png';
-import logoIcon from '@/assets/logo-icon.png';
-import { SoftwareAppJsonLd, FaqJsonLd } from '@/components/seo/JsonLd';
 
-const ADDON_ICONS: Record<string, React.ElementType> = {
-  sales: TrendingUp, marketing: Megaphone, delivery: Truck,
-  purchase: ShoppingCart, it_assets: Cpu, hr_people: UserCheck,
-  time_tracker: Timer, intelligence: Brain,
+/* ============================================================
+   CYBAEM NOVA — Midnight Indigo landing
+   Self-contained dark hero aesthetic on a white canvas page.
+   Palette: #0a0a1a / #141432 / #4f46e5 (indigo) / #22d3ee (cyan)
+   ============================================================ */
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 24 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as any } },
 };
 
-const ADDON_COLORS: Record<string, string> = {
-  sales: 'from-blue-500 to-indigo-600', marketing: 'from-pink-500 to-rose-600',
-  delivery: 'from-emerald-500 to-teal-600', purchase: 'from-amber-500 to-orange-600',
-  it_assets: 'from-cyan-500 to-blue-600', hr_people: 'from-violet-500 to-purple-600',
-  time_tracker: 'from-lime-500 to-green-600', intelligence: 'from-fuchsia-500 to-pink-600',
+const stagger = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.08 } },
 };
 
-const TESTIMONIALS = [
-  { name: 'Rajesh Sharma', role: 'CTO, TechServe Solutions', quote: 'Cybaem Nova replaced 4 separate tools for us. The IT monitoring + CRM combo is exactly what MSPs need.', rating: 5 },
-  { name: 'Priya Menon', role: 'Sales Director, CloudBridge', quote: 'Our sales cycle dropped by 40% after implementing the AI prospecting module. The ROI was visible in week one.', rating: 5 },
-  { name: 'Amit Patel', role: 'Operations Head, InfraCore', quote: 'AMC tracking and SLA compliance used to be a nightmare. Now it runs on autopilot with zero missed renewals.', rating: 5 },
+/* ---------- Reusable glass card ---------- */
+const Glass: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className = '', children, ...p }) => (
+  <div
+    {...p}
+    className={`relative rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl shadow-[0_8px_40px_-12px_rgba(79,70,229,0.35)] ${className}`}
+  >
+    {children}
+  </div>
+);
+
+/* ============================================================
+   HERO
+   ============================================================ */
+const Hero: React.FC = () => (
+  <section className="relative overflow-hidden bg-[#0a0a1a] text-white pt-28 pb-24 lg:pb-32">
+    {/* Aurora background */}
+    <div className="absolute inset-0 pointer-events-none">
+      <div className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full bg-indigo-600/30 blur-[120px]" />
+      <div className="absolute top-20 right-0 w-[500px] h-[500px] rounded-full bg-cyan-500/20 blur-[120px]" />
+      <div className="absolute bottom-0 left-1/3 w-[500px] h-[500px] rounded-full bg-purple-600/20 blur-[140px]" />
+      <div
+        className="absolute inset-0 opacity-[0.15]"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px)',
+          backgroundSize: '60px 60px',
+          maskImage: 'radial-gradient(ellipse at center, black 40%, transparent 75%)',
+        }}
+      />
+    </div>
+
+    <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
+      <motion.div initial="hidden" animate="show" variants={stagger} className="text-center max-w-4xl mx-auto">
+        <motion.div variants={fadeUp}>
+          <Badge className="bg-white/5 border border-white/10 backdrop-blur-md text-cyan-300 hover:bg-white/10 px-4 py-1.5 rounded-full">
+            <Sparkles className="w-3.5 h-3.5 mr-1.5" /> AI-Powered Business Operating System
+          </Badge>
+        </motion.div>
+
+        <motion.h1
+          variants={fadeUp}
+          className="mt-6 font-display text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05]"
+        >
+          Transform Your Business{' '}
+          <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
+            Operations
+          </span>{' '}
+          with <span className="whitespace-nowrap">CYBAEM NOVA</span>
+        </motion.h1>
+
+        <motion.p variants={fadeUp} className="mt-6 text-lg lg:text-xl text-white/70 max-w-2xl mx-auto leading-relaxed">
+          AI-powered SaaS platform to manage CRM, HR, IT, Finance, Projects, and Operations
+          from one intelligent dashboard.
+        </motion.p>
+
+        <motion.div variants={fadeUp} className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <Button
+            asChild
+            size="lg"
+            className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white border-0 shadow-[0_8px_32px_-8px_rgba(99,102,241,0.6)] h-12 px-7 rounded-xl"
+          >
+            <Link to="/saas-register">
+              Start Free Trial <ArrowRight className="w-4 h-4" />
+            </Link>
+          </Button>
+          <Button
+            asChild
+            size="lg"
+            variant="outline"
+            className="bg-white/5 border-white/15 text-white hover:bg-white/10 hover:text-white backdrop-blur-md h-12 px-7 rounded-xl"
+          >
+            <Link to="/contact">Request Demo</Link>
+          </Button>
+        </motion.div>
+
+        <motion.div variants={fadeUp} className="mt-6 flex items-center justify-center gap-6 text-xs text-white/50">
+          <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> No credit card</span>
+          <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> 14-day trial</span>
+          <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Cancel anytime</span>
+        </motion.div>
+      </motion.div>
+
+      {/* Floating dashboard preview */}
+      <motion.div
+        initial={{ opacity: 0, y: 60 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.5, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        className="relative mt-20 mx-auto max-w-6xl"
+      >
+        <DashboardPreview />
+      </motion.div>
+    </div>
+  </section>
+);
+
+/* ============================================================
+   DASHBOARD PREVIEW — Bento grid mockup
+   ============================================================ */
+const DashboardPreview: React.FC = () => (
+  <Glass className="p-4 sm:p-6">
+    {/* fake top bar */}
+    <div className="flex items-center justify-between pb-4 border-b border-white/10">
+      <div className="flex items-center gap-3">
+        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-bold text-sm">N</div>
+        <span className="font-semibold text-sm">Nova Console</span>
+      </div>
+      <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white/60 w-72">
+        <Search className="w-3.5 h-3.5" /> Search anything…
+      </div>
+      <div className="flex items-center gap-2">
+        <Bell className="w-4 h-4 text-white/60" />
+        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500" />
+      </div>
+    </div>
+
+    {/* bento */}
+    <div className="grid grid-cols-12 gap-3 mt-4">
+      {/* KPI row */}
+      {[
+        { label: 'Revenue', value: '$1.24M', delta: '+18%', grad: 'from-indigo-500 to-cyan-400', icon: TrendingUp },
+        { label: 'Active Deals', value: '342', delta: '+12', grad: 'from-purple-500 to-pink-400', icon: Briefcase },
+        { label: 'Tickets', value: '89', delta: '-7%', grad: 'from-cyan-500 to-emerald-400', icon: HeadphonesIcon },
+        { label: 'AI Actions', value: '1.8K', delta: '+204', grad: 'from-amber-400 to-orange-500', icon: Bot },
+      ].map((k) => (
+        <div key={k.label} className="col-span-6 lg:col-span-3 rounded-xl bg-white/[0.03] border border-white/10 p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-white/50">{k.label}</span>
+            <div className={`w-7 h-7 rounded-md bg-gradient-to-br ${k.grad} flex items-center justify-center`}>
+              <k.icon className="w-3.5 h-3.5 text-white" />
+            </div>
+          </div>
+          <div className="mt-2 text-2xl font-bold tracking-tight">{k.value}</div>
+          <div className="text-[11px] text-emerald-400 mt-0.5">{k.delta} this month</div>
+        </div>
+      ))}
+
+      {/* Chart card */}
+      <div className="col-span-12 lg:col-span-8 rounded-xl bg-white/[0.03] border border-white/10 p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <div className="text-sm font-semibold">Pipeline Velocity</div>
+            <div className="text-xs text-white/50">Last 30 days</div>
+          </div>
+          <Badge className="bg-indigo-500/20 text-indigo-300 border-indigo-500/30">Live</Badge>
+        </div>
+        <FakeChart />
+      </div>
+
+      {/* AI Insight card */}
+      <div className="col-span-12 lg:col-span-4 rounded-xl bg-gradient-to-br from-indigo-600/20 to-purple-600/20 border border-indigo-400/30 p-4">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-md bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center">
+            <Sparkles className="w-3.5 h-3.5" />
+          </div>
+          <span className="text-sm font-semibold">Nova AI Insight</span>
+        </div>
+        <p className="mt-3 text-xs text-white/70 leading-relaxed">
+          Deal <span className="text-cyan-300">"Acme Corp — Enterprise"</span> is 84% likely to close this week.
+          Recommended action: schedule contract review.
+        </p>
+        <button className="mt-3 text-xs text-indigo-300 hover:text-indigo-200 flex items-center gap-1">
+          Apply suggestion <ArrowRight className="w-3 h-3" />
+        </button>
+      </div>
+    </div>
+  </Glass>
+);
+
+const FakeChart: React.FC = () => {
+  const bars = [42, 58, 36, 72, 64, 88, 56, 78, 92, 68, 84, 96];
+  return (
+    <div className="flex items-end gap-2 h-32">
+      {bars.map((h, i) => (
+        <div key={i} className="flex-1 rounded-t-md bg-gradient-to-t from-indigo-500/40 to-cyan-400/80" style={{ height: `${h}%` }} />
+      ))}
+    </div>
+  );
+};
+
+/* ============================================================
+   TRUSTED BY / STATS
+   ============================================================ */
+const TrustedBy: React.FC = () => (
+  <section className="bg-[#0a0a1a] text-white py-16 border-t border-white/5">
+    <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <p className="text-center text-xs uppercase tracking-[0.2em] text-white/40">Trusted infrastructure</p>
+
+      <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/5 rounded-2xl border border-white/10 overflow-hidden">
+        {[
+          { v: '50+', l: 'Modules' },
+          { v: '99.9%', l: 'Uptime SLA' },
+          { v: 'AI', l: 'Automation' },
+          { v: 'Multi-tenant', l: 'Cloud Ready' },
+        ].map((s) => (
+          <div key={s.l} className="bg-[#0a0a1a] p-8 text-center">
+            <div className="text-3xl font-bold bg-gradient-to-r from-indigo-300 to-cyan-300 bg-clip-text text-transparent">{s.v}</div>
+            <div className="text-xs text-white/50 mt-1">{s.l}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-white/40">
+        {['ACME', 'NOVATEK', 'HELIOS', 'QUANTUM', 'NIMBUS', 'ORBITAL'].map((b) => (
+          <span key={b} className="font-display font-bold tracking-[0.2em] text-sm">{b}</span>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+/* ============================================================
+   CORE MODULES — Bento
+   ============================================================ */
+const modules = [
+  { icon: Users, title: 'CRM & Sales', desc: 'Pipeline, deals, AI scoring & forecasting.', stat: '+24% win rate', grad: 'from-indigo-500 to-blue-400' },
+  { icon: Briefcase, title: 'HRMS', desc: 'Recruitment, attendance, payroll & engagement.', stat: '8 stage ATS', grad: 'from-purple-500 to-pink-400' },
+  { icon: HeadphonesIcon, title: 'ITSM & Helpdesk', desc: 'Tickets, SLA, CMDB & change management.', stat: '99.9% SLA', grad: 'from-cyan-500 to-emerald-400' },
+  { icon: Wallet, title: 'Finance & Billing', desc: 'Invoicing, quotes, payments & recurring revenue.', stat: 'Multi-currency', grad: 'from-emerald-500 to-teal-400' },
+  { icon: FolderKanban, title: 'Project Management', desc: 'Agile sprints, tasks, burndown & time tracking.', stat: 'Scrum ready', grad: 'from-amber-400 to-orange-500' },
+  { icon: MapPin, title: 'Visitor & Field Ops', desc: 'Visit management, GPS, signatures & offline sync.', stat: 'PWA mobile', grad: 'from-rose-500 to-fuchsia-500' },
+  { icon: Bot, title: 'AI Automation', desc: 'Workflows, next-best-action & predictive insights.', stat: 'GPT-5 ready', grad: 'from-violet-500 to-indigo-500' },
 ];
 
-const Home: React.FC = () => {
-  const [selectedAddons, setSelectedAddons] = useState<Set<string>>(new Set(['sales', 'it_assets']));
-  const [userCount, setUserCount] = useState(5);
-  const [billingYearly, setBillingYearly] = useState(false);
+const CoreModules: React.FC = () => (
+  <section className="bg-white text-slate-900 py-24">
+    <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <SectionHeading
+        eyebrow="One Platform"
+        title="Every department, intelligently connected"
+        subtitle="A unified suite of enterprise modules — replace 10+ tools with one AI-powered operating system."
+      />
 
-  const toggleAddon = (key: string) => {
-    const next = new Set(selectedAddons);
-    if (next.has(key)) next.delete(key); else next.add(key);
-    setSelectedAddons(next);
-  };
+      <div className="mt-14 grid grid-cols-12 gap-4">
+        {modules.map((m, i) => {
+          // bento sizing pattern
+          const span =
+            i === 0 ? 'col-span-12 lg:col-span-6' :
+            i === 1 ? 'col-span-12 sm:col-span-6 lg:col-span-3' :
+            i === 2 ? 'col-span-12 sm:col-span-6 lg:col-span-3' :
+            i === 6 ? 'col-span-12 lg:col-span-6' :
+            'col-span-12 sm:col-span-6 lg:col-span-3';
+          return (
+            <motion.div
+              key={m.title}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-80px' }}
+              transition={{ duration: 0.5, delay: i * 0.05 }}
+              className={`${span} group relative rounded-2xl border border-slate-200 bg-white p-6 hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-1 transition-all duration-300 overflow-hidden`}
+            >
+              <div className={`absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gradient-to-br ${m.grad} opacity-10 blur-2xl group-hover:opacity-20 transition`} />
+              <div className={`relative w-11 h-11 rounded-xl bg-gradient-to-br ${m.grad} flex items-center justify-center text-white shadow-lg`}>
+                <m.icon className="w-5 h-5" />
+              </div>
+              <h3 className="relative mt-5 font-display text-lg font-bold">{m.title}</h3>
+              <p className="relative mt-1.5 text-sm text-slate-600 leading-relaxed">{m.desc}</p>
+              <div className="relative mt-4 flex items-center justify-between">
+                <span className="text-xs font-medium text-indigo-600">{m.stat}</span>
+                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition" />
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+);
 
-  const monthly = calculateMonthlyTotal(Array.from(selectedAddons), userCount);
-  const perUser = monthly.total / userCount;
-  const yearlyTotal = monthly.total * 12 * (1 - YEARLY_DISCOUNT_PERCENT / 100);
+/* ============================================================
+   WORKFLOW AUTOMATION
+   ============================================================ */
+const Workflow1: React.FC = () => {
+  const steps = [
+    { label: 'Lead', icon: Sparkles },
+    { label: 'Deal', icon: Briefcase },
+    { label: 'Project', icon: FolderKanban },
+    { label: 'HR', icon: Users },
+    { label: 'Support', icon: HeadphonesIcon },
+    { label: 'Finance', icon: Wallet },
+    { label: 'Reports', icon: BarChart3 },
+  ];
+  return (
+    <section className="relative bg-[#0a0a1a] text-white py-24 overflow-hidden">
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full bg-indigo-600/20 blur-[120px]" />
+      </div>
+
+      <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
+        <SectionHeading
+          dark
+          eyebrow="Workflow Automation"
+          title="From first touch to final invoice"
+          subtitle="Lifecycle automation that moves data, work, and decisions across departments without spreadsheets."
+        />
+
+        <div className="mt-16 relative">
+          {/* glowing connector */}
+          <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-400/60 to-transparent" />
+          <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent blur-md" />
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4 relative">
+            {steps.map((s, i) => (
+              <motion.div
+                key={s.label}
+                initial={{ opacity: 0, scale: 0.8 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.08 }}
+                className="flex flex-col items-center gap-3"
+              >
+                <div className="relative">
+                  <div className="absolute inset-0 rounded-2xl bg-indigo-500/40 blur-xl" />
+                  <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/30 to-cyan-500/20 border border-white/15 backdrop-blur-md flex items-center justify-center">
+                    <s.icon className="w-6 h-6 text-cyan-300" />
+                  </div>
+                </div>
+                <span className="text-xs font-medium text-white/80">{s.label}</span>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="mt-12 flex justify-center">
+            <Glass className="px-5 py-3 flex items-center gap-3">
+              <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="text-xs text-white/70">AI auto-routing 1,847 actions in real-time</span>
+            </Glass>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ============================================================
+   DASHBOARD PREVIEWS GRID
+   ============================================================ */
+const DashboardGrid: React.FC = () => {
+  const dashes = [
+    { name: 'CEO Dashboard', desc: 'Board-ready KPIs across every business unit.', tags: ['Revenue', 'Margin', 'AI Forecast'] },
+    { name: 'Sales Analytics', desc: 'Pipeline velocity, win rates, rep leaderboards.', tags: ['Pipeline', 'Forecast', 'Leaderboard'] },
+    { name: 'HR Dashboard', desc: 'Headcount, attrition, payroll & engagement.', tags: ['Attrition', 'Payroll', 'Engagement'] },
+    { name: 'Ticketing', desc: 'SLA health, agent load, CSAT in real-time.', tags: ['SLA', 'CSAT', 'Backlog'] },
+    { name: 'Finance', desc: 'AR aging, cashflow & invoice intelligence.', tags: ['AR Aging', 'Cashflow', 'DSO'] },
+    { name: 'Mobile App', desc: 'Field-ready PWA for technicians & sales reps.', tags: ['Offline', 'GPS', 'Signatures'] },
+  ];
 
   return (
-    <PublicLayout>
-      <SoftwareAppJsonLd />
-      <FaqJsonLd />
-      {/* ═══════════════ 1. HERO ═══════════════ */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[hsl(234,47%,8%)] via-[hsl(234,40%,12%)] to-[hsl(262,40%,16%)] text-white">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-[-10%] left-[-5%] w-[500px] h-[500px] rounded-full bg-[hsl(234,89%,54%)] opacity-15 blur-[150px]" />
-          <div className="absolute bottom-[-10%] right-[-5%] w-[400px] h-[400px] rounded-full bg-[hsl(262,83%,58%)] opacity-10 blur-[130px]" />
-        </div>
+    <section className="bg-slate-50 py-24">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <SectionHeading
+          eyebrow="Dashboards"
+          title="Role-based intelligence, drag-and-drop ready"
+          subtitle="Pre-built dashboards for every role with real-time widgets, AI insight cards and notifications."
+        />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-14 sm:pt-20 sm:pb-16 lg:pt-24 lg:pb-20 relative z-10">
-          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-            <div className="max-w-xl">
-              <AnimateOnScroll delay={0}>
-                <div className="flex items-center gap-2 mb-6 flex-wrap">
-                  <Badge className="bg-white/10 text-white/90 border-white/20 backdrop-blur px-3 py-1 text-xs">
-                    ✨ New: AI Intelligence Module
-                  </Badge>
-                  <Badge className="bg-[hsl(152,69%,40%)]/20 text-[hsl(152,69%,70%)] border-[hsl(152,69%,40%)]/30 px-3 py-1 text-xs">
-                    200+ Companies
-                  </Badge>
+        <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {dashes.map((d, i) => (
+            <motion.div
+              key={d.name}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.06 }}
+              className="rounded-2xl bg-white border border-slate-200 overflow-hidden hover:shadow-2xl hover:shadow-indigo-500/10 hover:-translate-y-1 transition-all duration-300"
+            >
+              <div className="relative h-40 bg-gradient-to-br from-[#0a0a1a] via-[#141432] to-indigo-900 p-4 overflow-hidden">
+                <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-cyan-500/30 blur-2xl" />
+                <div className="relative flex gap-2">
+                  <div className="w-2 h-2 rounded-full bg-rose-400" />
+                  <div className="w-2 h-2 rounded-full bg-amber-400" />
+                  <div className="w-2 h-2 rounded-full bg-emerald-400" />
                 </div>
-              </AnimateOnScroll>
-              <AnimateOnScroll delay={100}>
-                <h1 className="text-3xl sm:text-4xl lg:text-[3.5rem] font-extrabold tracking-tight leading-[1.08] mb-5">
-                  All-in-One CRM +{' '}
-                  <span className="bg-gradient-to-r from-[hsl(234,89%,70%)] via-[hsl(262,83%,70%)] to-[hsl(340,75%,65%)] bg-clip-text text-transparent">
-                    IT Operations
-                  </span>{' '}
-                  Platform
-                </h1>
-              </AnimateOnScroll>
-              <AnimateOnScroll delay={200}>
-                <p className="text-base sm:text-lg text-white/60 mb-8 leading-relaxed">
-                  Manage sales, assets, IT monitoring, AMC tracking, and support in one system.
-                  Modular add-ons — pay only for what your team needs.
-                </p>
-              </AnimateOnScroll>
-              <AnimateOnScroll delay={300}>
-                <div className="flex flex-wrap gap-2 mb-8">
-                  {['Sales CRM', 'IT Monitoring', 'Asset Management', 'AMC & SLA', 'AI Insights'].map(f => (
-                    <div key={f} className="flex items-center gap-1.5 rounded-full bg-white/[0.08] border border-white/10 px-3 py-1.5 text-xs text-white/80">
-                      <CheckCircle className="h-3 w-3 text-[hsl(152,69%,50%)]" />
-                      {f}
-                    </div>
+                <div className="relative mt-3 grid grid-cols-3 gap-1.5">
+                  {[1, 2, 3].map((n) => (
+                    <div key={n} className="h-10 rounded bg-white/10 border border-white/10" />
                   ))}
                 </div>
-              </AnimateOnScroll>
-              <AnimateOnScroll delay={400}>
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <Button size="lg" className="w-full sm:w-auto text-base px-8 bg-white text-[hsl(234,47%,10%)] hover:bg-white/90 font-semibold shadow-lg shadow-white/10" asChild>
-                    <Link to="/register">Start Free Trial <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                  </Button>
-                  <Button size="lg" variant="outline" className="w-full sm:w-auto text-base px-8 text-white font-semibold shadow-lg shadow-purple-500/30 border-0 hover:shadow-xl hover:shadow-purple-500/40 hover:-translate-y-0.5 transition-all duration-300" style={{ background: 'linear-gradient(135deg, #6366f1, #7c3aed)' }} asChild>
-                    <Link to="/contact"><Play className="mr-2 h-4 w-4" /> Book Demo</Link>
-                  </Button>
+                <div className="relative mt-2 h-12 rounded bg-gradient-to-r from-indigo-500/30 to-cyan-400/30 border border-white/10" />
+              </div>
+              <div className="p-5">
+                <h3 className="font-display font-bold text-slate-900">{d.name}</h3>
+                <p className="mt-1 text-sm text-slate-600">{d.desc}</p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {d.tags.map((t) => (
+                    <span key={t} className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">{t}</span>
+                  ))}
                 </div>
-                <p className="text-xs text-white/40 mt-4">No credit card required · 7-day free trial · Cancel anytime</p>
-              </AnimateOnScroll>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ============================================================
+   WHY NOVA
+   ============================================================ */
+const benefits = [
+  { icon: Layers, title: 'Centralized Operations', desc: 'One source of truth across every department.' },
+  { icon: Sparkles, title: 'AI-Powered Insights', desc: 'Predictive analytics, scoring and next-best-action.' },
+  { icon: Shield, title: 'Enterprise Security', desc: 'RLS, RBAC, SSO, DPDP & SOC-ready audit trails.' },
+  { icon: Cloud, title: 'Scalable SaaS', desc: 'Multi-tenant infra that scales with your business.' },
+  { icon: Workflow, title: 'Workflow Automation', desc: 'Visual triggers, conditions and AI actions.' },
+  { icon: LineChart, title: 'Real-Time Reporting', desc: 'Live dashboards across every business unit.' },
+  { icon: Smartphone, title: 'Mobile Accessibility', desc: 'PWA + native-feel field apps for your team.' },
+  { icon: Database, title: 'Open API', desc: 'REST + webhooks to connect anything.' },
+];
+
+const WhyNova: React.FC = () => (
+  <section className="bg-white py-24">
+    <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <SectionHeading
+        eyebrow="Why Nova"
+        title="Built for enterprises that move fast"
+        subtitle="Designed by operators, engineered for scale. Replace fragmented tools with one intelligent platform."
+      />
+      <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {benefits.map((b, i) => (
+          <motion.div
+            key={b.title}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.05 }}
+            className="rounded-2xl border border-slate-200 bg-white p-6 hover:border-indigo-300 hover:shadow-lg transition-all"
+          >
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-50 to-cyan-50 border border-indigo-100 flex items-center justify-center">
+              <b.icon className="w-5 h-5 text-indigo-600" />
             </div>
+            <h3 className="mt-4 font-display font-bold text-slate-900">{b.title}</h3>
+            <p className="mt-1 text-sm text-slate-600">{b.desc}</p>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
 
-            <AnimateOnScroll animation="scale-in" delay={200}>
-              <div className="relative lg:pl-4">
-                <div className="relative rounded-xl overflow-hidden shadow-2xl shadow-black/40">
-                  <img src={productDashboard} alt="Cybaem Nova CRM and IT Operations Dashboard showing sales pipeline, IT monitoring alerts, and AMC tracking" className="w-full h-auto rounded-xl" loading="eager" />
-                  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[hsl(234,47%,8%)]/60 to-transparent" />
-                </div>
-                <div className="absolute -bottom-4 left-4 sm:left-6 rounded-lg bg-card border shadow-xl px-4 py-2.5 flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-[hsl(var(--success))]/20 flex items-center justify-center">
-                    <Activity className="h-4 w-4 text-[hsl(var(--success))]" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-foreground">89 Devices Online</p>
-                    <p className="text-[10px] text-muted-foreground">All systems operational</p>
-                  </div>
-                </div>
+/* ============================================================
+   PRICING
+   ============================================================ */
+const tiers = [
+  {
+    name: 'Starter', price: '$29', desc: 'For small teams getting started.',
+    features: ['Up to 5 users', '3 core modules', 'Community support', '1GB storage', 'Email integration'],
+    cta: 'Start free trial', highlight: false,
+  },
+  {
+    name: 'Business', price: '$79', desc: 'Most popular for growing teams.',
+    features: ['Up to 50 users', 'All core modules', 'Priority support', '50GB storage', 'AI Automation', 'API access', 'Custom workflows'],
+    cta: 'Start free trial', highlight: true,
+  },
+  {
+    name: 'Enterprise', price: 'Custom', desc: 'Tailored for large organizations.',
+    features: ['Unlimited users', 'All modules + add-ons', 'Dedicated CSM', 'Unlimited storage', 'SSO & SAML', 'On-prem option', 'Custom AI models'],
+    cta: 'Contact sales', highlight: false,
+  },
+];
+
+const Pricing: React.FC = () => (
+  <section className="bg-slate-50 py-24">
+    <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <SectionHeading
+        eyebrow="Pricing"
+        title="Simple, transparent pricing"
+        subtitle="Start free, scale when ready. All plans include the full modular SaaS infrastructure."
+      />
+
+      <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
+        {tiers.map((t) => (
+          <div
+            key={t.name}
+            className={`relative rounded-3xl p-8 transition-all ${
+              t.highlight
+                ? 'bg-gradient-to-br from-[#0a0a1a] via-[#141432] to-indigo-900 text-white shadow-2xl shadow-indigo-500/30 lg:scale-105 border border-indigo-400/30'
+                : 'bg-white border border-slate-200 text-slate-900'
+            }`}
+          >
+            {t.highlight && (
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                <Badge className="bg-gradient-to-r from-cyan-400 to-indigo-400 text-white border-0 px-3">
+                  <Star className="w-3 h-3 mr-1 fill-current" /> Recommended
+                </Badge>
               </div>
-            </AnimateOnScroll>
+            )}
+            <h3 className="font-display text-xl font-bold">{t.name}</h3>
+            <p className={`mt-1 text-sm ${t.highlight ? 'text-white/70' : 'text-slate-600'}`}>{t.desc}</p>
+            <div className="mt-6 flex items-baseline gap-1">
+              <span className="text-4xl font-bold tracking-tight">{t.price}</span>
+              {t.price !== 'Custom' && <span className={`text-sm ${t.highlight ? 'text-white/60' : 'text-slate-500'}`}>/user/mo</span>}
+            </div>
+            <Button
+              asChild
+              className={`mt-6 w-full h-11 rounded-xl ${
+                t.highlight
+                  ? 'bg-white text-indigo-700 hover:bg-white/90'
+                  : 'bg-slate-900 text-white hover:bg-slate-800'
+              }`}
+            >
+              <Link to={t.name === 'Enterprise' ? '/contact' : '/saas-register'}>{t.cta}</Link>
+            </Button>
+            <ul className="mt-6 space-y-2.5">
+              {t.features.map((f) => (
+                <li key={f} className="flex items-start gap-2 text-sm">
+                  <CheckCircle2 className={`w-4 h-4 mt-0.5 shrink-0 ${t.highlight ? 'text-cyan-300' : 'text-emerald-500'}`} />
+                  <span className={t.highlight ? 'text-white/85' : 'text-slate-700'}>{f}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
-      </section>
+        ))}
+      </div>
+    </div>
+  </section>
+);
 
-      {/* ═══════════════ 2. TRUST SECTION ═══════════════ */}
-      <section className="border-b bg-card">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 text-center">
-            {[
-              { value: '200+', label: 'Companies' },
-              { value: '15K+', label: 'Users' },
-              { value: '99.9%', label: 'Uptime' },
-              { value: '10x', label: 'Faster Prospecting' },
-              { value: '₹0', label: 'Revenue Leakage' },
-              { value: '<2 min', label: 'Agent Setup' },
-            ].map((s, i) => (
-              <AnimateOnScroll key={s.label} delay={i * 80}>
-                <p className="text-2xl font-bold text-primary">{s.value}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{s.label}</p>
-              </AnimateOnScroll>
-            ))}
-          </div>
-        </div>
-      </section>
+/* ============================================================
+   TESTIMONIALS
+   ============================================================ */
+const testimonials = [
+  { name: 'Priya Shah', role: 'COO, NovaTek Industries', quote: 'Nova replaced 11 SaaS tools. Our ops cycle time dropped 38% in the first quarter.', metric: '-38% cycle time' },
+  { name: 'Daniel Cruz', role: 'VP Sales, Helios Global', quote: 'The AI Deal Coach is uncanny — our win rate jumped from 22% to 31% in 90 days.', metric: '+9pt win rate' },
+  { name: 'Aisha Khan', role: 'CFO, Quantum Logistics', quote: 'Real-time AR visibility transformed cashflow. DSO down 14 days month-over-month.', metric: '-14 days DSO' },
+];
 
-      {/* ═══════════════ 3. PRODUCT OVERVIEW ═══════════════ */}
-      <section className="bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-          <AnimateOnScroll className="text-center mb-14">
-            <Badge variant="outline" className="mb-4">Platform Overview</Badge>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3">One Platform. Every Department.</h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">
-              From sales pipeline to IT operations — everything your B2B team needs, connected and automated.
-            </p>
-          </AnimateOnScroll>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-            {[
-              { icon: TrendingUp, title: 'Sales & CRM', desc: 'Full pipeline from prospect to revenue. AI scoring, quotations, proposals, and performance tracking.', color: 'bg-blue-500/10 text-blue-600' },
-              { icon: Monitor, title: 'IT Operations', desc: 'Device monitoring, alerts, AMC tracking, SLA management, and remote command execution.', color: 'bg-cyan-500/10 text-cyan-600' },
-              { icon: Package, title: 'Asset Management', desc: 'QR-based asset tracking, lifecycle management, and assignment workflows.', color: 'bg-amber-500/10 text-amber-600' },
-              { icon: BarChart3, title: 'Billing & SaaS', desc: 'Subscription management, usage analytics, Razorpay/Stripe integration, and invoice tracking.', color: 'bg-emerald-500/10 text-emerald-600' },
-              { icon: Megaphone, title: 'Marketing', desc: 'Campaign management, lead scoring, nurturing workflows, and marketing analytics.', color: 'bg-pink-500/10 text-pink-600' },
-              { icon: Truck, title: 'Projects', desc: 'Project management, sprint tracking, SLA enforcement, and resource utilization.', color: 'bg-teal-500/10 text-teal-600' },
-              { icon: UserCheck, title: 'HR & People', desc: 'Employee management, attendance, leave tracking, and team directory.', color: 'bg-violet-500/10 text-violet-600' },
-              { icon: Brain, title: 'AI Intelligence', desc: 'AI prospecting, pricing suggestions, coaching, performance predictions, and smart insights.', color: 'bg-fuchsia-500/10 text-fuchsia-600' },
-            ].map((v, i) => (
-              <AnimateOnScroll key={i} delay={i * 80}>
-                <Card className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border-border/50 h-full">
-                  <CardContent className="pt-6 pb-5">
-                    <div className={`w-11 h-11 rounded-xl ${v.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                      <v.icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="font-bold text-sm mb-1.5">{v.title}</h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{v.desc}</p>
-                  </CardContent>
-                </Card>
-              </AnimateOnScroll>
-            ))}
-          </div>
-        </div>
-      </section>
+const Testimonials: React.FC = () => (
+  <section className="bg-white py-24">
+    <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <SectionHeading
+        eyebrow="Customer Stories"
+        title="Teams shipping faster with Nova"
+        subtitle="Operators across industries are replacing fragmented stacks with one intelligent platform."
+      />
 
-      {/* ═══════════════ 4. MODULES (ADD-ONS) ═══════════════ */}
-      <section className="bg-muted/30 border-y">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-          <AnimateOnScroll className="text-center mb-14">
-            <Badge variant="outline" className="mb-4">Modular Architecture</Badge>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3">Build Your Perfect Stack</h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">
-              Start with the core CRM — add modules as your team grows. Each department gets its own toolkit.
-            </p>
-          </AnimateOnScroll>
-
-          <AnimateOnScroll className="max-w-3xl mx-auto mb-10">
-            <div className="rounded-2xl bg-gradient-to-r from-primary/10 via-accent/5 to-primary/10 border border-primary/20 p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg">
-                  <img src={logoIcon} alt="Cybaem Tech" className="w-12 h-12" loading="lazy" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-lg">Core CRM</h3>
-                  <p className="text-sm text-muted-foreground">{CORE_PLAN.features.length} features · Always included</p>
-                </div>
-              </div>
-              <div className="text-center sm:text-right">
-                <p className="text-3xl font-extrabold text-primary">₹{CORE_PLAN.pricePerUser.toLocaleString()}</p>
-                <p className="text-xs text-muted-foreground">per user / month</p>
+      <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
+        {testimonials.map((t, i) => (
+          <motion.div
+            key={t.name}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.08 }}
+            className="rounded-2xl bg-gradient-to-br from-white to-slate-50 border border-slate-200 p-8 hover:shadow-xl hover:shadow-indigo-500/10 transition"
+          >
+            <div className="flex gap-0.5 text-amber-400">
+              {[...Array(5)].map((_, n) => <Star key={n} className="w-4 h-4 fill-current" />)}
+            </div>
+            <p className="mt-4 text-slate-800 leading-relaxed">"{t.quote}"</p>
+            <div className="mt-6 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-medium">
+              <TrendingUp className="w-3 h-3" /> {t.metric}
+            </div>
+            <div className="mt-6 pt-6 border-t border-slate-200 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500" />
+              <div>
+                <div className="font-semibold text-sm text-slate-900">{t.name}</div>
+                <div className="text-xs text-slate-500">{t.role}</div>
               </div>
             </div>
-          </AnimateOnScroll>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {ADDON_DEFINITIONS.map((addon, i) => {
-              const Icon = ADDON_ICONS[addon.key] || Package;
-              const gradient = ADDON_COLORS[addon.key] || 'from-gray-500 to-gray-600';
-              return (
-                <AnimateOnScroll key={addon.key} delay={i * 80}>
-                  <Card className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border-border/60 h-full">
-                    <CardContent className="pt-6 pb-5 text-center">
-                      <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center mx-auto mb-3 shadow-lg group-hover:scale-110 transition-transform`}>
-                        <Icon className="h-6 w-6 text-white" />
-                      </div>
-                      <h3 className="font-semibold text-sm mb-1">{addon.name}</h3>
-                      <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{addon.description}</p>
-                      <p className="text-xs font-bold text-primary mt-3">₹{addon.pricePerUser}/user/mo</p>
-                      {addon.trialIncluded && (
-                        <Badge variant="secondary" className="text-[10px] mt-2">Free in trial</Badge>
-                      )}
-                    </CardContent>
-                  </Card>
-                </AnimateOnScroll>
-              );
-            })}
+/* ============================================================
+   FINAL CTA
+   ============================================================ */
+const FinalCTA: React.FC = () => (
+  <section className="relative bg-[#0a0a1a] text-white py-28 overflow-hidden">
+    <div className="absolute inset-0 pointer-events-none">
+      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] rounded-full bg-indigo-600/30 blur-[120px]" />
+      <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] rounded-full bg-cyan-500/25 blur-[120px]" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-purple-600/15 blur-[140px]" />
+    </div>
+
+    <div className="relative max-w-4xl mx-auto px-6 text-center">
+      <motion.h2
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight"
+      >
+        Ready to Transform Your{' '}
+        <span className="bg-gradient-to-r from-cyan-300 via-indigo-300 to-purple-300 bg-clip-text text-transparent">
+          Business?
+        </span>
+      </motion.h2>
+      <p className="mt-6 text-lg text-white/70 max-w-2xl mx-auto">
+        Join thousands of teams running their entire operation on Nova. Start a free trial in seconds.
+      </p>
+      <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <Button asChild size="lg" className="bg-white text-indigo-700 hover:bg-white/90 h-12 px-7 rounded-xl">
+          <Link to="/contact">Book Demo</Link>
+        </Button>
+        <Button
+          asChild
+          size="lg"
+          className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white border-0 shadow-[0_8px_32px_-8px_rgba(99,102,241,0.6)] h-12 px-7 rounded-xl"
+        >
+          <Link to="/saas-register">Start Free Trial <ArrowRight className="w-4 h-4" /></Link>
+        </Button>
+      </div>
+    </div>
+  </section>
+);
+
+/* ============================================================
+   FOOTER (lightweight — PublicLayout's footer is preserved if any)
+   ============================================================ */
+const Footer: React.FC = () => (
+  <footer className="bg-[#06060f] text-white/70 pt-16 pb-10 border-t border-white/5">
+    <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
+        <div className="col-span-2">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-bold text-white">N</div>
+            <span className="font-display font-bold text-white text-lg">Cybaem Nova</span>
           </div>
-        </div>
-      </section>
-
-      {/* ═══════════════ 5. IT OPERATIONS ═══════════════ */}
-      <section className="bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-          <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
-            <div>
-              <AnimateOnScroll><Badge variant="outline" className="mb-4">IT Operations</Badge></AnimateOnScroll>
-              <AnimateOnScroll delay={100}><h2 className="text-2xl sm:text-3xl font-bold mb-4">Enterprise-Grade IT Monitoring</h2></AnimateOnScroll>
-              <AnimateOnScroll delay={150}>
-                <p className="text-muted-foreground mb-8 leading-relaxed">
-                  Monitor devices, track AMC renewals, manage SLAs, and respond to alerts — all from one dashboard.
-                </p>
-              </AnimateOnScroll>
-              <div className="space-y-4">
-                {[
-                  { icon: Server, title: 'Device Monitoring', desc: 'Real-time CPU, RAM, disk metrics with one-click agent install.' },
-                  { icon: Bell, title: 'Smart Alerts', desc: 'Threshold-based alerts with escalation rules and notification channels.' },
-                  { icon: CalendarCheck, title: 'AMC & SLA Tracking', desc: 'Never miss a renewal — automated reminders and compliance dashboards.' },
-                  { icon: AlertTriangle, title: 'Incident Management', desc: 'Ticket lifecycle from creation to resolution with SLA enforcement.' },
-                ].map((f, i) => (
-                  <AnimateOnScroll key={i} delay={200 + i * 100}>
-                    <div className="flex items-start gap-4">
-                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                        <f.icon className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <h4 className="font-semibold text-sm mb-0.5">{f.title}</h4>
-                        <p className="text-sm text-muted-foreground">{f.desc}</p>
-                      </div>
-                    </div>
-                  </AnimateOnScroll>
-                ))}
-              </div>
-              <AnimateOnScroll delay={600}>
-                <Button className="mt-8 w-full sm:w-auto" asChild>
-                  <Link to="/features">Explore IT Features <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                </Button>
-              </AnimateOnScroll>
-            </div>
-            <AnimateOnScroll animation="scale-in">
-              <div className="rounded-xl overflow-hidden shadow-2xl">
-                <img src={productItops} alt="IT Operations Monitoring Dashboard with device health and SLA tracking" className="w-full h-auto" loading="lazy" />
-              </div>
-            </AnimateOnScroll>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════ 6. WORKFLOW ═══════════════ */}
-      <section className="border-y bg-muted/30">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-16 text-center">
-          <AnimateOnScroll>
-            <Badge variant="outline" className="mb-4">End-to-End Pipeline</Badge>
-            <h2 className="text-2xl sm:text-3xl font-bold mb-3">From Lead to Revenue — Automated</h2>
-            <p className="text-muted-foreground mb-10 max-w-lg mx-auto">Every step tracked, automated, and optimized with AI insights.</p>
-          </AnimateOnScroll>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            {[
-              { label: 'Lead', icon: Users },
-              { label: 'Deal', icon: TrendingUp },
-              { label: 'Quotation', icon: FileText },
-              { label: 'Service', icon: Wrench },
-              { label: 'Delivery', icon: Truck },
-              { label: 'Billing', icon: BarChart3 },
-            ].map((step, i, arr) => (
-              <React.Fragment key={step.label}>
-                <AnimateOnScroll delay={i * 100}>
-                  <div className="flex items-center gap-2 px-4 sm:px-5 py-3 rounded-xl bg-card border shadow-sm hover:shadow-md transition-shadow">
-                    <step.icon className="h-4 w-4 text-primary" />
-                    <span className="text-sm font-semibold">{step.label}</span>
-                  </div>
-                </AnimateOnScroll>
-                {i < arr.length - 1 && <ChevronRight className="h-4 w-4 text-muted-foreground hidden sm:block" />}
-              </React.Fragment>
+          <p className="mt-4 text-sm max-w-xs">The AI-powered business operating system. CRM, HR, IT, Finance & more — beautifully unified.</p>
+          <div className="mt-5 flex gap-3">
+            {[Twitter, Linkedin, Github, Mail].map((I, i) => (
+              <a key={i} href="#" className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 flex items-center justify-center transition">
+                <I className="w-4 h-4" />
+              </a>
             ))}
           </div>
         </div>
-      </section>
 
-      {/* ═══════════════ 7. DEMO / PRODUCT SCREENSHOTS ═══════════════ */}
-      <section className="bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-          <AnimateOnScroll className="text-center mb-14">
-            <Badge variant="outline" className="mb-4">See It In Action</Badge>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3">Built for Real Work</h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">
-              Not just dashboards — a complete operating system your teams actually use every day.
-            </p>
-          </AnimateOnScroll>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { title: 'Sales Pipeline', desc: 'AI-scored leads, deal tracking, quotation builder, and forecasting.', icon: TrendingUp, features: ['AI Lead Scoring', 'Deal Kanban', 'Proposal Builder'] },
-              { title: 'IT Monitoring', desc: 'One-click agent install, real-time metrics, smart alerts, and SLA tracking.', icon: Monitor, features: ['Device Health', 'AMC Renewals', 'Remote Commands'] },
-              { title: 'AI Intelligence', desc: 'Pricing suggestions, coaching, revenue predictions, and performance insights.', icon: Brain, features: ['Smart Pricing', 'Revenue Guardian', 'AI Coaching'] },
-            ].map((demo, i) => (
-              <AnimateOnScroll key={i} delay={i * 120}>
-                <Card className="overflow-hidden border-border/50 group hover:shadow-xl transition-all duration-300 h-full">
-                  <div className="h-2 bg-gradient-to-r from-primary to-accent" />
-                  <CardContent className="pt-6 pb-5">
-                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                      <demo.icon className="h-5 w-5 text-primary" />
-                    </div>
-                    <h3 className="font-bold mb-2">{demo.title}</h3>
-                    <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{demo.desc}</p>
-                    <div className="space-y-2">
-                      {demo.features.map(f => (
-                        <div key={f} className="flex items-center gap-2 text-sm">
-                          <Check className="h-3.5 w-3.5 text-[hsl(var(--success))] shrink-0" />
-                          <span>{f}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </AnimateOnScroll>
-            ))}
+        {[
+          { title: 'Product', links: ['Features', 'Pricing', 'Integrations', 'API', 'Changelog'] },
+          { title: 'Solutions', links: ['CRM', 'HRMS', 'ITSM', 'Finance', 'Projects'] },
+          { title: 'Company', links: ['About', 'Contact', 'Documentation', 'Privacy Policy', 'Terms'] },
+        ].map((c) => (
+          <div key={c.title}>
+            <h4 className="text-white font-semibold text-sm">{c.title}</h4>
+            <ul className="mt-3 space-y-2 text-sm">
+              {c.links.map((l) => (
+                <li key={l}><Link to="/contact" className="hover:text-white transition">{l}</Link></li>
+              ))}
+            </ul>
           </div>
-          <div className="text-center mt-10">
-            <Button size="lg" variant="outline" className="w-full sm:w-auto" asChild>
-              <Link to="/product">See Full Product Tour <ArrowRight className="ml-2 h-4 w-4" /></Link>
-            </Button>
-          </div>
-        </div>
-      </section>
+        ))}
+      </div>
 
-      {/* ═══════════════ 8. PRICING CALCULATOR ═══════════════ */}
-      <section className="bg-muted/40 border-y">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-          <AnimateOnScroll className="text-center mb-12">
-            <Badge variant="outline" className="mb-4">Transparent Pricing</Badge>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3">Pay Only For What You Use</h2>
-            <p className="text-muted-foreground">Core CRM + pick your add-ons. Scale up or down anytime.</p>
-          </AnimateOnScroll>
+      <div className="mt-12 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+        <span>© {new Date().getFullYear()} Cybaem Nova. All rights reserved.</span>
+        <span className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          All systems operational
+        </span>
+      </div>
+    </div>
+  </footer>
+);
 
-          <AnimateOnScroll animation="scale-in">
-            <Card className="shadow-xl border-border/60">
-              <CardContent className="p-5 sm:p-8">
-                <div className="mb-8">
-                  <div className="flex items-center justify-between mb-3">
-                    <label className="text-sm font-medium">Team Size</label>
-                    <span className="text-2xl font-bold text-primary">{userCount} users</span>
-                  </div>
-                  <Slider value={[userCount]} onValueChange={([v]) => setUserCount(v)} min={1} max={50} step={1} />
-                </div>
+/* ============================================================
+   SECTION HEADING helper
+   ============================================================ */
+const SectionHeading: React.FC<{ eyebrow: string; title: string; subtitle?: string; dark?: boolean }> = ({ eyebrow, title, subtitle, dark }) => (
+  <div className="text-center max-w-3xl mx-auto">
+    <span className={`text-xs uppercase tracking-[0.2em] font-semibold ${dark ? 'text-cyan-300' : 'text-indigo-600'}`}>{eyebrow}</span>
+    <h2 className={`mt-3 font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight ${dark ? 'text-white' : 'text-slate-900'}`}>{title}</h2>
+    {subtitle && <p className={`mt-4 text-base lg:text-lg leading-relaxed ${dark ? 'text-white/65' : 'text-slate-600'}`}>{subtitle}</p>}
+  </div>
+);
 
-                <div className="flex items-center justify-center gap-3 mb-8">
-                  <span className={`text-sm font-medium ${!billingYearly ? 'text-foreground' : 'text-muted-foreground'}`}>Monthly</span>
-                  <Switch checked={billingYearly} onCheckedChange={setBillingYearly} />
-                  <span className={`text-sm font-medium ${billingYearly ? 'text-foreground' : 'text-muted-foreground'}`}>
-                    Yearly <Badge variant="secondary" className="ml-1 text-xs">Save {YEARLY_DISCOUNT_PERCENT}%</Badge>
-                  </span>
-                </div>
-
-                <div className="rounded-xl bg-primary/5 border border-primary/20 p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg flex items-center justify-center">
-                      <img src={logoIcon} alt="Cybaem Tech" className="w-10 h-10" loading="lazy" />
-                    </div>
-                    <div>
-                      <p className="font-semibold text-sm">Core CRM</p>
-                      <p className="text-xs text-muted-foreground">Always included</p>
-                    </div>
-                  </div>
-                  <p className="font-bold">₹{CORE_PLAN.pricePerUser.toLocaleString()}<span className="text-xs font-normal text-muted-foreground">/user/mo</span></p>
-                </div>
-
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
-                  {ADDON_DEFINITIONS.map((addon) => {
-                    const active = selectedAddons.has(addon.key);
-                    const Icon = ADDON_ICONS[addon.key] || Package;
-                    return (
-                      <button key={addon.key} onClick={() => toggleAddon(addon.key)}
-                        className={`rounded-xl border p-3 text-left transition-all hover:scale-[1.03] active:scale-[0.97] ${active ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'border-border hover:border-primary/40'}`}>
-                        <div className="flex items-center gap-2 mb-1">
-                          <Icon className={`h-4 w-4 ${active ? 'text-primary' : 'text-muted-foreground'}`} />
-                          <span className="text-xs font-semibold truncate">{addon.name}</span>
-                        </div>
-                        <p className="text-xs font-bold text-primary">₹{addon.pricePerUser}</p>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="rounded-xl bg-gradient-to-r from-[hsl(234,89%,54%)] to-[hsl(262,83%,58%)] p-5 sm:p-6 text-white text-center">
-                  <p className="text-sm text-white/70 mb-1">{billingYearly ? 'Annual' : 'Monthly'} Total</p>
-                  <p className="text-3xl sm:text-4xl font-extrabold mb-1">
-                    ₹{(billingYearly ? Math.round(yearlyTotal) : monthly.total).toLocaleString()}
-                    <span className="text-lg font-normal text-white/70">{billingYearly ? '/yr' : '/mo'}</span>
-                  </p>
-                  <p className="text-sm text-white/60">
-                    ₹{Math.round(billingYearly ? yearlyTotal / 12 / userCount : perUser).toLocaleString()} per user / month
-                  </p>
-                  <Button size="lg" className="mt-5 w-full sm:w-auto bg-white text-[hsl(234,47%,10%)] hover:bg-white/90 font-semibold" asChild>
-                    <Link to="/register">Start Free Trial <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </AnimateOnScroll>
-        </div>
-      </section>
-
-      {/* ═══════════════ 9. TESTIMONIALS ═══════════════ */}
-      <section className="bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-          <AnimateOnScroll className="text-center mb-14">
-            <Badge variant="outline" className="mb-4">Customer Stories</Badge>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3">Trusted by B2B Teams</h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">
-              See how IT services companies, MSPs, and agencies use Cybaem Nova to grow revenue and streamline operations.
-            </p>
-          </AnimateOnScroll>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {TESTIMONIALS.map((t, i) => (
-              <AnimateOnScroll key={i} delay={i * 120}>
-                <Card className="border-border/50 hover:shadow-lg transition-shadow h-full">
-                  <CardContent className="pt-6 pb-5">
-                    <div className="flex gap-0.5 mb-4">
-                      {Array.from({ length: t.rating }).map((_, j) => (
-                        <Star key={j} className="h-4 w-4 fill-amber-400 text-amber-400" />
-                      ))}
-                    </div>
-                    <blockquote className="text-sm text-foreground leading-relaxed mb-6 min-h-[72px]">
-                      "{t.quote}"
-                    </blockquote>
-                    <div className="flex items-center gap-3 pt-4 border-t">
-                      <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-sm font-bold text-primary">
-                        {t.name.split(' ').map(n => n[0]).join('')}
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold">{t.name}</p>
-                        <p className="text-xs text-muted-foreground">{t.role}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </AnimateOnScroll>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════ WHY CYBAEM NOVA ═══════════════ */}
-      <section className="border-y bg-muted/30">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-16">
-          <AnimateOnScroll className="text-center mb-12">
-            <h2 className="text-2xl font-bold mb-3">Why Teams Choose Cybaem Nova</h2>
-          </AnimateOnScroll>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { icon: Layers, title: 'Modular', desc: 'Buy only what you need' },
-              { icon: Shield, title: 'Secure', desc: 'Tenant-isolated data' },
-              { icon: Zap, title: 'Fast Setup', desc: 'Live in under 2 minutes' },
-              { icon: Headphones, title: 'Support', desc: 'Priority Indian support' },
-            ].map((w, i) => (
-              <AnimateOnScroll key={i} delay={i * 100} className="text-center">
-                <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
-                  <w.icon className="h-6 w-6 text-primary" />
-                </div>
-                <h4 className="font-semibold text-sm mb-1">{w.title}</h4>
-                <p className="text-xs text-muted-foreground">{w.desc}</p>
-              </AnimateOnScroll>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════ 10. FINAL CTA ═══════════════ */}
-      <section className="bg-gradient-to-r from-[hsl(234,89%,54%)] to-[hsl(262,83%,58%)] relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 right-0 w-[300px] h-[300px] rounded-full bg-white/5 blur-[100px]" />
-          <div className="absolute bottom-0 left-0 w-[200px] h-[200px] rounded-full bg-white/5 blur-[80px]" />
-        </div>
-        <AnimateOnScroll className="max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-20 text-center text-white relative z-10">
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4">Ready to Transform Your Business?</h2>
-          <p className="text-base sm:text-lg text-white/70 mb-8 leading-relaxed">
-            Start your 7-day free trial — no credit card, no commitment. Full access to every module.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button size="lg" className="w-full sm:w-auto bg-white text-[hsl(234,47%,10%)] hover:bg-white/90 font-semibold text-base px-8 shadow-lg" asChild>
-              <Link to="/register">Start Free Trial <ArrowRight className="ml-2 h-4 w-4" /></Link>
-            </Button>
-            <Button size="lg" variant="outline" className="w-full sm:w-auto text-white font-semibold text-base px-8 border-0 shadow-lg shadow-purple-500/30 hover:shadow-xl hover:shadow-purple-500/40 hover:-translate-y-0.5 transition-all duration-300" style={{ background: 'linear-gradient(135deg, #6366f1, #7c3aed)' }} asChild>
-              <Link to="/contact">Book a Demo</Link>
-            </Button>
-          </div>
-          <p className="text-xs text-white/40 mt-5">No credit card · Setup in 2 minutes · Cancel anytime</p>
-        </AnimateOnScroll>
-      </section>
+/* ============================================================
+   PAGE
+   ============================================================ */
+const Home: React.FC = () => {
+  return (
+    <PublicLayout>
+      <Hero />
+      <TrustedBy />
+      <CoreModules />
+      <Workflow1 />
+      <DashboardGrid />
+      <WhyNova />
+      <Pricing />
+      <Testimonials />
+      <FinalCTA />
+      <Footer />
     </PublicLayout>
   );
 };
