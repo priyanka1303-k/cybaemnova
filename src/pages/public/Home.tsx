@@ -307,11 +307,20 @@ const FakeChart: React.FC = () => {
   return (
     <div className="flex items-end gap-2 h-32">
       {bars.map((h, i) => (
-        <div key={i} className="flex-1 rounded-t-md bg-gradient-to-t from-indigo-500/40 to-cyan-400/80" style={{ height: `${h}%` }} />
+        <motion.div
+          key={i}
+          className="flex-1 rounded-t-md bg-gradient-to-t from-indigo-500/40 to-cyan-400/80 origin-bottom"
+          initial={{ scaleY: 0, opacity: 0.4 }}
+          whileInView={{ scaleY: 1, opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+          style={{ height: `${h}%` }}
+        />
       ))}
     </div>
   );
 };
+
 
 /* ============================================================
    TRUSTED BY / STATS
