@@ -39,16 +39,86 @@ const Glass: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className = '',
   </div>
 );
 
+/* ---------- Floating particles ---------- */
+const FloatingParticles: React.FC<{ count?: number }> = ({ count = 18 }) => {
+  const particles = React.useMemo(
+    () =>
+      Array.from({ length: count }).map((_, i) => ({
+        id: i,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        size: Math.random() * 3 + 1,
+        duration: Math.random() * 8 + 6,
+        delay: Math.random() * 4,
+      })),
+    [count]
+  );
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {particles.map((p) => (
+        <motion.span
+          key={p.id}
+          className="absolute rounded-full bg-cyan-300/60 shadow-[0_0_8px_rgba(34,211,238,0.8)]"
+          style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.size, height: p.size }}
+          animate={{ y: [0, -30, 0], opacity: [0.2, 1, 0.2] }}
+          transition={{ duration: p.duration, repeat: Infinity, delay: p.delay, ease: 'easeInOut' }}
+        />
+      ))}
+    </div>
+  );
+};
+
+
+/* ---------- Animated count-up ---------- */
+const CountUp: React.FC<{ to: number; suffix?: string; prefix?: string; duration?: number }> = ({
+  to, suffix = '', prefix = '', duration = 1.6,
+}) => {
+  const [v, setV] = React.useState(0);
+  const ref = React.useRef<HTMLSpanElement>(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const start = performance.now();
+      const tick = (t: number) => {
+        const k = Math.min(1, (t - start) / (duration * 1000));
+        setV(to * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [to, duration]);
+  const display = to % 1 === 0 ? Math.round(v).toLocaleString() : v.toFixed(1);
+  return <span ref={ref}>{prefix}{display}{suffix}</span>;
+};
+
+
 /* ============================================================
    HERO
    ============================================================ */
 const Hero: React.FC = () => (
   <section className="relative overflow-hidden bg-[#0a0a1a] text-white pt-28 pb-24 lg:pb-32">
-    {/* Aurora background */}
+    {/* Aurora background — animated */}
     <div className="absolute inset-0 pointer-events-none">
-      <div className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full bg-indigo-600/30 blur-[120px]" />
-      <div className="absolute top-20 right-0 w-[500px] h-[500px] rounded-full bg-cyan-500/20 blur-[120px]" />
-      <div className="absolute bottom-0 left-1/3 w-[500px] h-[500px] rounded-full bg-purple-600/20 blur-[140px]" />
+      <motion.div
+        className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full bg-indigo-600/30 blur-[120px]"
+        animate={{ x: [0, 60, 0], y: [0, 40, 0], scale: [1, 1.15, 1] }}
+        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <motion.div
+        className="absolute top-20 right-0 w-[500px] h-[500px] rounded-full bg-cyan-500/20 blur-[120px]"
+        animate={{ x: [0, -50, 0], y: [0, 60, 0], scale: [1, 1.2, 1] }}
+        transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+      />
+      <motion.div
+        className="absolute bottom-0 left-1/3 w-[500px] h-[500px] rounded-full bg-purple-600/20 blur-[140px]"
+        animate={{ x: [0, 40, 0], y: [0, -50, 0], scale: [1, 1.1, 1] }}
+        transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
+      />
       <div
         className="absolute inset-0 opacity-[0.15]"
         style={{
@@ -58,7 +128,9 @@ const Hero: React.FC = () => (
           maskImage: 'radial-gradient(ellipse at center, black 40%, transparent 75%)',
         }}
       />
+      <FloatingParticles count={22} />
     </div>
+
 
     <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
       <motion.div initial="hidden" animate="show" variants={stagger} className="text-center max-w-4xl mx-auto">
@@ -118,8 +190,41 @@ const Hero: React.FC = () => (
         transition={{ delay: 0.5, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         className="relative mt-20 mx-auto max-w-6xl"
       >
-        <DashboardPreview />
+        <motion.div
+          animate={{ y: [0, -10, 0] }}
+          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <DashboardPreview />
+        </motion.div>
+        {/* floating accent badges */}
+        <motion.div
+          className="hidden md:flex absolute -left-6 top-24 items-center gap-2 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/15 backdrop-blur-xl shadow-[0_8px_30px_-8px_rgba(34,211,238,0.5)]"
+          animate={{ y: [0, -12, 0] }}
+          transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+        >
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center">
+            <TrendingUp className="w-3.5 h-3.5 text-white" />
+          </div>
+          <div className="text-xs">
+            <div className="font-semibold text-white">+24% MRR</div>
+            <div className="text-white/50 text-[10px]">vs last quarter</div>
+          </div>
+        </motion.div>
+        <motion.div
+          className="hidden md:flex absolute -right-4 bottom-16 items-center gap-2 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/15 backdrop-blur-xl shadow-[0_8px_30px_-8px_rgba(168,85,247,0.5)]"
+          animate={{ y: [0, 12, 0] }}
+          transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut', delay: 1.2 }}
+        >
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center">
+            <Bot className="w-3.5 h-3.5 text-white" />
+          </div>
+          <div className="text-xs">
+            <div className="font-semibold text-white">AI working</div>
+            <div className="text-white/50 text-[10px]">1,847 actions/hr</div>
+          </div>
+        </motion.div>
       </motion.div>
+
     </div>
   </section>
 );
@@ -202,42 +307,74 @@ const FakeChart: React.FC = () => {
   return (
     <div className="flex items-end gap-2 h-32">
       {bars.map((h, i) => (
-        <div key={i} className="flex-1 rounded-t-md bg-gradient-to-t from-indigo-500/40 to-cyan-400/80" style={{ height: `${h}%` }} />
+        <motion.div
+          key={i}
+          className="flex-1 rounded-t-md bg-gradient-to-t from-indigo-500/40 to-cyan-400/80 origin-bottom"
+          initial={{ scaleY: 0, opacity: 0.4 }}
+          whileInView={{ scaleY: 1, opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+          style={{ height: `${h}%` }}
+        />
       ))}
     </div>
   );
 };
 
+
 /* ============================================================
    TRUSTED BY / STATS
    ============================================================ */
-const TrustedBy: React.FC = () => (
-  <section className="bg-[#0a0a1a] text-white py-16 border-t border-white/5">
-    <div className="max-w-7xl mx-auto px-6 lg:px-8">
-      <p className="text-center text-xs uppercase tracking-[0.2em] text-white/40">Trusted infrastructure</p>
+const TrustedBy: React.FC = () => {
+  const stats: { node: React.ReactNode; l: string }[] = [
+    { node: <><CountUp to={50} />+</>, l: 'Modules' },
+    { node: <><CountUp to={99.9} duration={2} />%</>, l: 'Uptime SLA' },
+    { node: <><CountUp to={1847} />+</>, l: 'AI Actions/hr' },
+    { node: <><CountUp to={12} />k+</>, l: 'Workflows' },
+  ];
+  const logos = ['ACME', 'NOVATEK', 'HELIOS', 'QUANTUM', 'NIMBUS', 'ORBITAL', 'VERTEX', 'AURORA'];
+  return (
+    <section className="bg-[#0a0a1a] text-white py-16 border-t border-white/5 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <p className="text-center text-xs uppercase tracking-[0.2em] text-white/40">Trusted infrastructure</p>
 
-      <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/5 rounded-2xl border border-white/10 overflow-hidden">
-        {[
-          { v: '50+', l: 'Modules' },
-          { v: '99.9%', l: 'Uptime SLA' },
-          { v: 'AI', l: 'Automation' },
-          { v: 'Multi-tenant', l: 'Cloud Ready' },
-        ].map((s) => (
-          <div key={s.l} className="bg-[#0a0a1a] p-8 text-center">
-            <div className="text-3xl font-bold bg-gradient-to-r from-indigo-300 to-cyan-300 bg-clip-text text-transparent">{s.v}</div>
-            <div className="text-xs text-white/50 mt-1">{s.l}</div>
-          </div>
-        ))}
-      </div>
+        <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/5 rounded-2xl border border-white/10 overflow-hidden">
+          {stats.map((s, i) => (
+            <motion.div
+              key={s.l}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: i * 0.08 }}
+              className="bg-[#0a0a1a] p-8 text-center"
+            >
+              <div className="text-3xl font-bold bg-gradient-to-r from-indigo-300 to-cyan-300 bg-clip-text text-transparent tabular-nums">
+                {s.node}
+              </div>
+              <div className="text-xs text-white/50 mt-1">{s.l}</div>
+            </motion.div>
+          ))}
+        </div>
 
-      <div className="mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-white/40">
-        {['ACME', 'NOVATEK', 'HELIOS', 'QUANTUM', 'NIMBUS', 'ORBITAL'].map((b) => (
-          <span key={b} className="font-display font-bold tracking-[0.2em] text-sm">{b}</span>
-        ))}
+        {/* Logo marquee */}
+        <div className="mt-10 relative">
+          <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#0a0a1a] to-transparent z-10 pointer-events-none" />
+          <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#0a0a1a] to-transparent z-10 pointer-events-none" />
+          <motion.div
+            className="flex gap-12 whitespace-nowrap"
+            animate={{ x: ['0%', '-50%'] }}
+            transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
+          >
+            {[...logos, ...logos].map((b, i) => (
+              <span key={i} className="font-display font-bold tracking-[0.2em] text-sm text-white/40 hover:text-white/70 transition">{b}</span>
+            ))}
+          </motion.div>
+        </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
+
 
 /* ============================================================
    CORE MODULES — Bento
@@ -378,8 +515,14 @@ const Workflow1: React.FC = () => {
 
         <div className="mt-16 relative">
           {/* glowing connector */}
-          <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-400/60 to-transparent" />
-          <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent blur-md" />
+          <div className="hidden lg:block absolute top-8 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-400/60 to-transparent" />
+          <div className="hidden lg:block absolute top-8 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent blur-md" />
+          {/* traveling pulse */}
+          <motion.div
+            className="hidden lg:block absolute top-[30px] w-3 h-3 rounded-full bg-cyan-300 shadow-[0_0_18px_4px_rgba(34,211,238,0.8)]"
+            animate={{ left: ['0%', '100%'] }}
+            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+          />
 
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4 relative">
             {steps.map((s, i) => (
@@ -392,15 +535,24 @@ const Workflow1: React.FC = () => {
                 className="flex flex-col items-center gap-3"
               >
                 <div className="relative">
-                  <div className="absolute inset-0 rounded-2xl bg-indigo-500/40 blur-xl" />
-                  <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/30 to-cyan-500/20 border border-white/15 backdrop-blur-md flex items-center justify-center">
+                  <motion.div
+                    className="absolute inset-0 rounded-2xl bg-indigo-500/40 blur-xl"
+                    animate={{ opacity: [0.4, 0.9, 0.4], scale: [1, 1.15, 1] }}
+                    transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.25 }}
+                  />
+                  <motion.div
+                    className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/30 to-cyan-500/20 border border-white/15 backdrop-blur-md flex items-center justify-center"
+                    whileHover={{ scale: 1.08, rotate: 3 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 18 }}
+                  >
                     <s.icon className="w-6 h-6 text-cyan-300" />
-                  </div>
+                  </motion.div>
                 </div>
                 <span className="text-xs font-medium text-white/80">{s.label}</span>
               </motion.div>
             ))}
           </div>
+
 
           <div className="mt-12 flex justify-center">
             <Glass className="px-5 py-3 flex items-center gap-3">
