@@ -250,7 +250,11 @@ const modules = [
   { icon: FolderKanban, title: 'Project Management', desc: 'Agile sprints, tasks, burndown & time tracking.', stat: 'Scrum ready', grad: 'from-amber-400 to-orange-500' },
   { icon: MapPin, title: 'Visitor & Field Ops', desc: 'Visit management, GPS, signatures & offline sync.', stat: 'PWA mobile', grad: 'from-rose-500 to-fuchsia-500' },
   { icon: Bot, title: 'AI Automation', desc: 'Workflows, next-best-action & predictive insights.', stat: 'GPT-5 ready', grad: 'from-violet-500 to-indigo-500' },
+];
+
 /* ============================================================
+   DEMO VIDEO
+   ============================================================ */
    DEMO VIDEO
    ============================================================ */
 const DemoVideo: React.FC = () => (
