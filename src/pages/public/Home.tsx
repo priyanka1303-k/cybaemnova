@@ -10,6 +10,8 @@ import {
   Activity, Bell, Search, Menu as MenuIcon, ChevronRight, Mail, Twitter, Linkedin, Github,
   LineChart, PieChart, Database, Lock, Smartphone, Cloud, Rocket, Workflow,
 } from 'lucide-react';
+import novaDemoVideo from '@/assets/nova-demo.mp4.asset.json';
+
 
 /* ============================================================
    CYBAEM NOVA — Midnight Indigo landing
