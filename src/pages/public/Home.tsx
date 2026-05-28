@@ -515,8 +515,14 @@ const Workflow1: React.FC = () => {
 
         <div className="mt-16 relative">
           {/* glowing connector */}
-          <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-400/60 to-transparent" />
-          <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent blur-md" />
+          <div className="hidden lg:block absolute top-8 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-400/60 to-transparent" />
+          <div className="hidden lg:block absolute top-8 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent blur-md" />
+          {/* traveling pulse */}
+          <motion.div
+            className="hidden lg:block absolute top-[30px] w-3 h-3 rounded-full bg-cyan-300 shadow-[0_0_18px_4px_rgba(34,211,238,0.8)]"
+            animate={{ left: ['0%', '100%'] }}
+            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+          />
 
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4 relative">
             {steps.map((s, i) => (
@@ -529,15 +535,24 @@ const Workflow1: React.FC = () => {
                 className="flex flex-col items-center gap-3"
               >
                 <div className="relative">
-                  <div className="absolute inset-0 rounded-2xl bg-indigo-500/40 blur-xl" />
-                  <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/30 to-cyan-500/20 border border-white/15 backdrop-blur-md flex items-center justify-center">
+                  <motion.div
+                    className="absolute inset-0 rounded-2xl bg-indigo-500/40 blur-xl"
+                    animate={{ opacity: [0.4, 0.9, 0.4], scale: [1, 1.15, 1] }}
+                    transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.25 }}
+                  />
+                  <motion.div
+                    className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/30 to-cyan-500/20 border border-white/15 backdrop-blur-md flex items-center justify-center"
+                    whileHover={{ scale: 1.08, rotate: 3 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 18 }}
+                  >
                     <s.icon className="w-6 h-6 text-cyan-300" />
-                  </div>
+                  </motion.div>
                 </div>
                 <span className="text-xs font-medium text-white/80">{s.label}</span>
               </motion.div>
             ))}
           </div>
+
 
           <div className="mt-12 flex justify-center">
             <Glass className="px-5 py-3 flex items-center gap-3">
