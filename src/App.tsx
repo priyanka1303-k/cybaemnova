@@ -13,6 +13,7 @@ import { TenantProvider } from "@/contexts/TenantContext";
 import { BrandProvider } from "@/contexts/BrandContext";
 import ConsentGate from "@/components/auth/ConsentGate";
 import CookieConsentBanner from "@/components/compliance/CookieConsentBanner";
+import PremiumCursor from "@/components/ui/PremiumCursor";
 
 // Public pages — eagerly loaded for fast LCP
 import Home from "./pages/public/Home";
@@ -567,6 +568,7 @@ const App = () => (
                   <AICommandBar />
                   <OfflineStatusIndicator />
                   <CookieConsentBanner />
+                  <PremiumCursor />
                   </ConsentGate>
                 </BrowserRouter>
               </TooltipProvider>
