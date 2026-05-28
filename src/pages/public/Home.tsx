@@ -94,7 +94,9 @@ const CountUp: React.FC<{ to: number; suffix?: string; prefix?: string; duration
     return () => io.disconnect();
   }, [to, duration]);
   const display = to % 1 === 0 ? Math.round(v).toLocaleString() : v.toFixed(1);
+  return <span ref={ref}>{prefix}{display}{suffix}</span>;
 };
+
 
 /* ---------- Rotating word ---------- */
 const RotatingWord: React.FC<{ words: string[]; className?: string; interval?: number }> = ({
