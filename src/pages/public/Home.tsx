@@ -767,48 +767,65 @@ const Pricing: React.FC = () => (
       />
 
       <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
-        {tiers.map((t) => (
-          <div
+        {tiers.map((t, idx) => (
+          <motion.div
             key={t.name}
-            className={`relative rounded-3xl p-8 transition-all ${
-              t.highlight
-                ? 'bg-gradient-to-br from-[#0a0a1a] via-[#141432] to-indigo-900 text-white shadow-2xl shadow-indigo-500/30 lg:scale-105 border border-indigo-400/30'
-                : 'bg-white border border-slate-200 text-slate-900'
-            }`}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.5, delay: idx * 0.1 }}
           >
-            {t.highlight && (
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <Badge className="bg-gradient-to-r from-cyan-400 to-indigo-400 text-white border-0 px-3">
-                  <Star className="w-3 h-3 mr-1 fill-current" /> Recommended
-                </Badge>
-              </div>
-            )}
-            <h3 className="font-display text-xl font-bold">{t.name}</h3>
-            <p className={`mt-1 text-sm ${t.highlight ? 'text-white/70' : 'text-slate-600'}`}>{t.desc}</p>
-            <div className="mt-6 flex items-baseline gap-1">
-              <span className="text-4xl font-bold tracking-tight">{t.price}</span>
-              {t.price !== 'Custom' && <span className={`text-sm ${t.highlight ? 'text-white/60' : 'text-slate-500'}`}>/user/mo</span>}
-            </div>
-            <Button
-              asChild
-              className={`mt-6 w-full h-11 rounded-xl ${
+            <TiltCard
+              intensity={t.highlight ? 6 : 5}
+              className={`relative rounded-3xl p-8 transition-shadow ${
                 t.highlight
-                  ? 'bg-white text-indigo-700 hover:bg-white/90'
-                  : 'bg-slate-900 text-white hover:bg-slate-800'
+                  ? 'bg-gradient-to-br from-[#0a0a1a] via-[#141432] to-indigo-900 text-white shadow-2xl shadow-indigo-500/30 lg:scale-105 border border-indigo-400/30 hover:shadow-indigo-500/50'
+                  : 'bg-white border border-slate-200 text-slate-900 hover:shadow-xl hover:shadow-indigo-500/10'
               }`}
             >
-              <Link to={t.name === 'Enterprise' ? '/contact' : '/saas-register'}>{t.cta}</Link>
-            </Button>
-            <ul className="mt-6 space-y-2.5">
-              {t.features.map((f) => (
-                <li key={f} className="flex items-start gap-2 text-sm">
-                  <CheckCircle2 className={`w-4 h-4 mt-0.5 shrink-0 ${t.highlight ? 'text-cyan-300' : 'text-emerald-500'}`} />
-                  <span className={t.highlight ? 'text-white/85' : 'text-slate-700'}>{f}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+              {t.highlight && (
+                <>
+                  <motion.div
+                    className="absolute inset-0 rounded-3xl pointer-events-none"
+                    style={{ boxShadow: '0 0 60px rgba(99,102,241,0.4) inset' }}
+                    animate={{ opacity: [0.4, 0.8, 0.4] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                  />
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
+                    <Badge className="bg-gradient-to-r from-cyan-400 to-indigo-400 text-white border-0 px-3">
+                      <Star className="w-3 h-3 mr-1 fill-current" /> Recommended
+                    </Badge>
+                  </div>
+                </>
+              )}
+              <h3 className="font-display text-xl font-bold relative">{t.name}</h3>
+              <p className={`mt-1 text-sm relative ${t.highlight ? 'text-white/70' : 'text-slate-600'}`}>{t.desc}</p>
+              <div className="mt-6 flex items-baseline gap-1 relative">
+                <span className="text-4xl font-bold tracking-tight">{t.price}</span>
+                {t.price !== 'Custom' && <span className={`text-sm ${t.highlight ? 'text-white/60' : 'text-slate-500'}`}>/user/mo</span>}
+              </div>
+              <Button
+                asChild
+                className={`mt-6 w-full h-11 rounded-xl relative ${
+                  t.highlight
+                    ? 'bg-white text-indigo-700 hover:bg-white/90'
+                    : 'bg-slate-900 text-white hover:bg-slate-800'
+                }`}
+              >
+                <Link to={t.name === 'Enterprise' ? '/contact' : '/saas-register'}>{t.cta}</Link>
+              </Button>
+              <ul className="mt-6 space-y-2.5 relative">
+                {t.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2 text-sm">
+                    <CheckCircle2 className={`w-4 h-4 mt-0.5 shrink-0 ${t.highlight ? 'text-cyan-300' : 'text-emerald-500'}`} />
+                    <span className={t.highlight ? 'text-white/85' : 'text-slate-700'}>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </TiltCard>
+          </motion.div>
         ))}
+
       </div>
     </div>
   </section>
