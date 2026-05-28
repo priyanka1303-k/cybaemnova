@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+
 import PublicLayout from '@/components/layout/PublicLayout';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -97,6 +98,66 @@ const CountUp: React.FC<{ to: number; suffix?: string; prefix?: string; duration
 };
 
 
+/* ---------- Rotating word ---------- */
+const RotatingWord: React.FC<{ words: string[]; className?: string; interval?: number }> = ({
+  words, className = '', interval = 2400,
+}) => {
+  const [i, setI] = React.useState(0);
+  React.useEffect(() => {
+    const t = setInterval(() => setI((p) => (p + 1) % words.length), interval);
+    return () => clearInterval(t);
+  }, [words.length, interval]);
+  return (
+    <span className="relative inline-block align-baseline">
+      <span className="invisible whitespace-nowrap" aria-hidden>
+        {words.reduce((a, b) => (a.length >= b.length ? a : b), '')}
+      </span>
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={words[i]}
+          initial={{ y: '0.6em', opacity: 0, rotateX: -60 }}
+          animate={{ y: 0, opacity: 1, rotateX: 0 }}
+          exit={{ y: '-0.6em', opacity: 0, rotateX: 60 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className={`absolute left-0 top-0 whitespace-nowrap ${className}`}
+          style={{ transformOrigin: '50% 50%' }}
+        >
+          {words[i]}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+};
+
+/* ---------- 3D tilt card ---------- */
+const TiltCard: React.FC<React.HTMLAttributes<HTMLDivElement> & { intensity?: number }> = ({
+  children, className = '', intensity = 8, ...p
+}) => {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const onMove = (e: React.MouseEvent) => {
+    const el = ref.current; if (!el) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `perspective(900px) rotateX(${-py * intensity}deg) rotateY(${px * intensity}deg) translateZ(0)`;
+  };
+  const onLeave = () => { const el = ref.current; if (el) el.style.transform = 'perspective(900px) rotateX(0) rotateY(0)'; };
+  return (
+    <div
+      ref={ref}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      className={`transition-transform duration-200 will-change-transform ${className}`}
+      {...p}
+    >
+      {children}
+    </div>
+  );
+};
+
+
+
+
 /* ============================================================
    HERO
    ============================================================ */
@@ -145,11 +206,13 @@ const Hero: React.FC = () => (
           className="mt-6 font-display text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05]"
         >
           Transform Your Business{' '}
-          <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
-            Operations
-          </span>{' '}
+          <RotatingWord
+            words={['Operations', 'Workflows', 'Revenue', 'Teams']}
+            className="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent"
+          />{' '}
           with <span className="whitespace-nowrap">CYBAEM NOVA</span>
         </motion.h1>
+
 
         <motion.p variants={fadeUp} className="mt-6 text-lg lg:text-xl text-white/70 max-w-2xl mx-auto leading-relaxed">
           AI-powered SaaS platform to manage CRM, HR, IT, Finance, Projects, and Operations
@@ -704,48 +767,65 @@ const Pricing: React.FC = () => (
       />
 
       <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
-        {tiers.map((t) => (
-          <div
+        {tiers.map((t, idx) => (
+          <motion.div
             key={t.name}
-            className={`relative rounded-3xl p-8 transition-all ${
-              t.highlight
-                ? 'bg-gradient-to-br from-[#0a0a1a] via-[#141432] to-indigo-900 text-white shadow-2xl shadow-indigo-500/30 lg:scale-105 border border-indigo-400/30'
-                : 'bg-white border border-slate-200 text-slate-900'
-            }`}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.5, delay: idx * 0.1 }}
           >
-            {t.highlight && (
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <Badge className="bg-gradient-to-r from-cyan-400 to-indigo-400 text-white border-0 px-3">
-                  <Star className="w-3 h-3 mr-1 fill-current" /> Recommended
-                </Badge>
-              </div>
-            )}
-            <h3 className="font-display text-xl font-bold">{t.name}</h3>
-            <p className={`mt-1 text-sm ${t.highlight ? 'text-white/70' : 'text-slate-600'}`}>{t.desc}</p>
-            <div className="mt-6 flex items-baseline gap-1">
-              <span className="text-4xl font-bold tracking-tight">{t.price}</span>
-              {t.price !== 'Custom' && <span className={`text-sm ${t.highlight ? 'text-white/60' : 'text-slate-500'}`}>/user/mo</span>}
-            </div>
-            <Button
-              asChild
-              className={`mt-6 w-full h-11 rounded-xl ${
+            <TiltCard
+              intensity={t.highlight ? 6 : 5}
+              className={`relative rounded-3xl p-8 transition-shadow ${
                 t.highlight
-                  ? 'bg-white text-indigo-700 hover:bg-white/90'
-                  : 'bg-slate-900 text-white hover:bg-slate-800'
+                  ? 'bg-gradient-to-br from-[#0a0a1a] via-[#141432] to-indigo-900 text-white shadow-2xl shadow-indigo-500/30 lg:scale-105 border border-indigo-400/30 hover:shadow-indigo-500/50'
+                  : 'bg-white border border-slate-200 text-slate-900 hover:shadow-xl hover:shadow-indigo-500/10'
               }`}
             >
-              <Link to={t.name === 'Enterprise' ? '/contact' : '/saas-register'}>{t.cta}</Link>
-            </Button>
-            <ul className="mt-6 space-y-2.5">
-              {t.features.map((f) => (
-                <li key={f} className="flex items-start gap-2 text-sm">
-                  <CheckCircle2 className={`w-4 h-4 mt-0.5 shrink-0 ${t.highlight ? 'text-cyan-300' : 'text-emerald-500'}`} />
-                  <span className={t.highlight ? 'text-white/85' : 'text-slate-700'}>{f}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+              {t.highlight && (
+                <>
+                  <motion.div
+                    className="absolute inset-0 rounded-3xl pointer-events-none"
+                    style={{ boxShadow: '0 0 60px rgba(99,102,241,0.4) inset' }}
+                    animate={{ opacity: [0.4, 0.8, 0.4] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                  />
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
+                    <Badge className="bg-gradient-to-r from-cyan-400 to-indigo-400 text-white border-0 px-3">
+                      <Star className="w-3 h-3 mr-1 fill-current" /> Recommended
+                    </Badge>
+                  </div>
+                </>
+              )}
+              <h3 className="font-display text-xl font-bold relative">{t.name}</h3>
+              <p className={`mt-1 text-sm relative ${t.highlight ? 'text-white/70' : 'text-slate-600'}`}>{t.desc}</p>
+              <div className="mt-6 flex items-baseline gap-1 relative">
+                <span className="text-4xl font-bold tracking-tight">{t.price}</span>
+                {t.price !== 'Custom' && <span className={`text-sm ${t.highlight ? 'text-white/60' : 'text-slate-500'}`}>/user/mo</span>}
+              </div>
+              <Button
+                asChild
+                className={`mt-6 w-full h-11 rounded-xl relative ${
+                  t.highlight
+                    ? 'bg-white text-indigo-700 hover:bg-white/90'
+                    : 'bg-slate-900 text-white hover:bg-slate-800'
+                }`}
+              >
+                <Link to={t.name === 'Enterprise' ? '/contact' : '/saas-register'}>{t.cta}</Link>
+              </Button>
+              <ul className="mt-6 space-y-2.5 relative">
+                {t.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2 text-sm">
+                    <CheckCircle2 className={`w-4 h-4 mt-0.5 shrink-0 ${t.highlight ? 'text-cyan-300' : 'text-emerald-500'}`} />
+                    <span className={t.highlight ? 'text-white/85' : 'text-slate-700'}>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </TiltCard>
+          </motion.div>
         ))}
+
       </div>
     </div>
   </section>
