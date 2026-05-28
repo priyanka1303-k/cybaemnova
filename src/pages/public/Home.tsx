@@ -44,35 +44,21 @@ const FloatingParticles: React.FC<{ count?: number }> = ({ count = 18 }) => {
   const particles = React.useMemo(
     () =>
       Array.from({ length: count }).map((_, i) => ({
-    {/* Aurora background — animated */}
-    <div className="absolute inset-0 pointer-events-none">
-      <motion.div
-        className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full bg-indigo-600/30 blur-[120px]"
-        animate={{ x: [0, 60, 0], y: [0, 40, 0], scale: [1, 1.15, 1] }}
-        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="absolute top-20 right-0 w-[500px] h-[500px] rounded-full bg-cyan-500/20 blur-[120px]"
-        animate={{ x: [0, -50, 0], y: [0, 60, 0], scale: [1, 1.2, 1] }}
-        transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
-      />
-      <motion.div
-        className="absolute bottom-0 left-1/3 w-[500px] h-[500px] rounded-full bg-purple-600/20 blur-[140px]"
-        animate={{ x: [0, 40, 0], y: [0, -50, 0], scale: [1, 1.1, 1] }}
-        transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-      />
-      <div
-        className="absolute inset-0 opacity-[0.15]"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px)',
-          backgroundSize: '60px 60px',
-          maskImage: 'radial-gradient(ellipse at center, black 40%, transparent 75%)',
-        }}
-      />
-      <FloatingParticles count={22} />
-    </div>
-
+        id: i,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        size: Math.random() * 3 + 1,
+        duration: Math.random() * 8 + 6,
+        delay: Math.random() * 4,
+      })),
+    [count]
+  );
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {particles.map((p) => (
+        <motion.span
+          key={p.id}
+          className="absolute rounded-full bg-cyan-300/60 shadow-[0_0_8px_rgba(34,211,238,0.8)]"
           style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.size, height: p.size }}
           animate={{ y: [0, -30, 0], opacity: [0.2, 1, 0.2] }}
           transition={{ duration: p.duration, repeat: Infinity, delay: p.delay, ease: 'easeInOut' }}
@@ -81,6 +67,7 @@ const FloatingParticles: React.FC<{ count?: number }> = ({ count = 18 }) => {
     </div>
   );
 };
+
 
 /* ---------- Animated count-up ---------- */
 const CountUp: React.FC<{ to: number; suffix?: string; prefix?: string; duration?: number }> = ({
