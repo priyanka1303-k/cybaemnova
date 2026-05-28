@@ -94,8 +94,66 @@ const CountUp: React.FC<{ to: number; suffix?: string; prefix?: string; duration
     return () => io.disconnect();
   }, [to, duration]);
   const display = to % 1 === 0 ? Math.round(v).toLocaleString() : v.toFixed(1);
-  return <span ref={ref}>{prefix}{display}{suffix}</span>;
 };
+
+/* ---------- Rotating word ---------- */
+const RotatingWord: React.FC<{ words: string[]; className?: string; interval?: number }> = ({
+  words, className = '', interval = 2400,
+}) => {
+  const [i, setI] = React.useState(0);
+  React.useEffect(() => {
+    const t = setInterval(() => setI((p) => (p + 1) % words.length), interval);
+    return () => clearInterval(t);
+  }, [words.length, interval]);
+  return (
+    <span className="relative inline-block align-baseline">
+      <span className="invisible whitespace-nowrap" aria-hidden>
+        {words.reduce((a, b) => (a.length >= b.length ? a : b), '')}
+      </span>
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={words[i]}
+          initial={{ y: '0.6em', opacity: 0, rotateX: -60 }}
+          animate={{ y: 0, opacity: 1, rotateX: 0 }}
+          exit={{ y: '-0.6em', opacity: 0, rotateX: 60 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className={`absolute left-0 top-0 whitespace-nowrap ${className}`}
+          style={{ transformOrigin: '50% 50%' }}
+        >
+          {words[i]}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+};
+
+/* ---------- 3D tilt card ---------- */
+const TiltCard: React.FC<React.HTMLAttributes<HTMLDivElement> & { intensity?: number }> = ({
+  children, className = '', intensity = 8, ...p
+}) => {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const onMove = (e: React.MouseEvent) => {
+    const el = ref.current; if (!el) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `perspective(900px) rotateX(${-py * intensity}deg) rotateY(${px * intensity}deg) translateZ(0)`;
+  };
+  const onLeave = () => { const el = ref.current; if (el) el.style.transform = 'perspective(900px) rotateX(0) rotateY(0)'; };
+  return (
+    <div
+      ref={ref}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      className={`transition-transform duration-200 will-change-transform ${className}`}
+      {...p}
+    >
+      {children}
+    </div>
+  );
+};
+
+
 
 
 /* ============================================================
