@@ -10,6 +10,8 @@ import {
   Activity, Bell, Search, Menu as MenuIcon, ChevronRight, Mail, Twitter, Linkedin, Github,
   LineChart, PieChart, Database, Lock, Smartphone, Cloud, Rocket, Workflow,
 } from 'lucide-react';
+import novaDemoVideo from '@/assets/nova-demo.mp4.asset.json';
+
 
 /* ============================================================
    CYBAEM NOVA — Midnight Indigo landing
@@ -250,7 +252,59 @@ const modules = [
   { icon: Bot, title: 'AI Automation', desc: 'Workflows, next-best-action & predictive insights.', stat: 'GPT-5 ready', grad: 'from-violet-500 to-indigo-500' },
 ];
 
+/* ============================================================
+   DEMO VIDEO
+   ============================================================ */
+const DemoVideo: React.FC = () => (
+  <section className="relative bg-[#0a0a1a] text-white py-24 overflow-hidden border-t border-white/5">
+    <div className="absolute inset-0 pointer-events-none">
+      <div className="absolute top-1/3 left-0 w-[500px] h-[500px] rounded-full bg-indigo-600/25 blur-[120px]" />
+      <div className="absolute bottom-0 right-0 w-[500px] h-[500px] rounded-full bg-cyan-500/20 blur-[120px]" />
+    </div>
+
+    <div className="relative max-w-6xl mx-auto px-6 lg:px-8">
+      <SectionHeading
+        dark
+        eyebrow="See it in motion"
+        title="A glimpse of Nova in action"
+        subtitle="Real-time dashboards, AI insights and automated workflows — all in one intelligent platform."
+      />
+
+      <motion.div
+        initial={{ opacity: 0, y: 40, scale: 0.96 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: true, margin: '-100px' }}
+        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        className="relative mt-14 mx-auto"
+      >
+        <div className="absolute -inset-4 rounded-3xl bg-gradient-to-br from-indigo-500/40 via-purple-500/30 to-cyan-400/40 blur-2xl opacity-60" />
+
+        <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-black shadow-[0_30px_80px_-20px_rgba(79,70,229,0.5)]">
+          <div className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.04] border-b border-white/10">
+            <div className="flex gap-1.5">
+              <div className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
+              <div className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+              <div className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+            </div>
+            <div className="mx-auto text-[11px] text-white/40 font-mono">app.cybaemnova.com</div>
+          </div>
+
+          <video
+            src={novaDemoVideo.url}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full aspect-video object-cover"
+          />
+        </div>
+      </motion.div>
+    </div>
+  </section>
+);
+
 const CoreModules: React.FC = () => (
+
   <section className="bg-white text-slate-900 py-24">
     <div className="max-w-7xl mx-auto px-6 lg:px-8">
       <SectionHeading
@@ -704,6 +758,7 @@ const Home: React.FC = () => {
     <PublicLayout>
       <Hero />
       <TrustedBy />
+      <DemoVideo />
       <CoreModules />
       <Workflow1 />
       <DashboardGrid />
