@@ -102,11 +102,23 @@ const CountUp: React.FC<{ to: number; suffix?: string; prefix?: string; duration
    ============================================================ */
 const Hero: React.FC = () => (
   <section className="relative overflow-hidden bg-[#0a0a1a] text-white pt-28 pb-24 lg:pb-32">
-    {/* Aurora background */}
+    {/* Aurora background — animated */}
     <div className="absolute inset-0 pointer-events-none">
-      <div className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full bg-indigo-600/30 blur-[120px]" />
-      <div className="absolute top-20 right-0 w-[500px] h-[500px] rounded-full bg-cyan-500/20 blur-[120px]" />
-      <div className="absolute bottom-0 left-1/3 w-[500px] h-[500px] rounded-full bg-purple-600/20 blur-[140px]" />
+      <motion.div
+        className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full bg-indigo-600/30 blur-[120px]"
+        animate={{ x: [0, 60, 0], y: [0, 40, 0], scale: [1, 1.15, 1] }}
+        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <motion.div
+        className="absolute top-20 right-0 w-[500px] h-[500px] rounded-full bg-cyan-500/20 blur-[120px]"
+        animate={{ x: [0, -50, 0], y: [0, 60, 0], scale: [1, 1.2, 1] }}
+        transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+      />
+      <motion.div
+        className="absolute bottom-0 left-1/3 w-[500px] h-[500px] rounded-full bg-purple-600/20 blur-[140px]"
+        animate={{ x: [0, 40, 0], y: [0, -50, 0], scale: [1, 1.1, 1] }}
+        transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
+      />
       <div
         className="absolute inset-0 opacity-[0.15]"
         style={{
@@ -116,7 +128,9 @@ const Hero: React.FC = () => (
           maskImage: 'radial-gradient(ellipse at center, black 40%, transparent 75%)',
         }}
       />
+      <FloatingParticles count={22} />
     </div>
+
 
     <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
       <motion.div initial="hidden" animate="show" variants={stagger} className="text-center max-w-4xl mx-auto">
