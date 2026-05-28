@@ -145,11 +145,13 @@ const Hero: React.FC = () => (
           className="mt-6 font-display text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05]"
         >
           Transform Your Business{' '}
-          <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
-            Operations
-          </span>{' '}
+          <RotatingWord
+            words={['Operations', 'Workflows', 'Revenue', 'Teams']}
+            className="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent"
+          />{' '}
           with <span className="whitespace-nowrap">CYBAEM NOVA</span>
         </motion.h1>
+
 
         <motion.p variants={fadeUp} className="mt-6 text-lg lg:text-xl text-white/70 max-w-2xl mx-auto leading-relaxed">
           AI-powered SaaS platform to manage CRM, HR, IT, Finance, Projects, and Operations
