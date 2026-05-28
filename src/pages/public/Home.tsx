@@ -325,33 +325,56 @@ const FakeChart: React.FC = () => {
 /* ============================================================
    TRUSTED BY / STATS
    ============================================================ */
-const TrustedBy: React.FC = () => (
-  <section className="bg-[#0a0a1a] text-white py-16 border-t border-white/5">
-    <div className="max-w-7xl mx-auto px-6 lg:px-8">
-      <p className="text-center text-xs uppercase tracking-[0.2em] text-white/40">Trusted infrastructure</p>
+const TrustedBy: React.FC = () => {
+  const stats: { node: React.ReactNode; l: string }[] = [
+    { node: <><CountUp to={50} />+</>, l: 'Modules' },
+    { node: <><CountUp to={99.9} duration={2} />%</>, l: 'Uptime SLA' },
+    { node: <><CountUp to={1847} />+</>, l: 'AI Actions/hr' },
+    { node: <><CountUp to={12} />k+</>, l: 'Workflows' },
+  ];
+  const logos = ['ACME', 'NOVATEK', 'HELIOS', 'QUANTUM', 'NIMBUS', 'ORBITAL', 'VERTEX', 'AURORA'];
+  return (
+    <section className="bg-[#0a0a1a] text-white py-16 border-t border-white/5 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <p className="text-center text-xs uppercase tracking-[0.2em] text-white/40">Trusted infrastructure</p>
 
-      <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/5 rounded-2xl border border-white/10 overflow-hidden">
-        {[
-          { v: '50+', l: 'Modules' },
-          { v: '99.9%', l: 'Uptime SLA' },
-          { v: 'AI', l: 'Automation' },
-          { v: 'Multi-tenant', l: 'Cloud Ready' },
-        ].map((s) => (
-          <div key={s.l} className="bg-[#0a0a1a] p-8 text-center">
-            <div className="text-3xl font-bold bg-gradient-to-r from-indigo-300 to-cyan-300 bg-clip-text text-transparent">{s.v}</div>
-            <div className="text-xs text-white/50 mt-1">{s.l}</div>
-          </div>
-        ))}
-      </div>
+        <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/5 rounded-2xl border border-white/10 overflow-hidden">
+          {stats.map((s, i) => (
+            <motion.div
+              key={s.l}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: i * 0.08 }}
+              className="bg-[#0a0a1a] p-8 text-center"
+            >
+              <div className="text-3xl font-bold bg-gradient-to-r from-indigo-300 to-cyan-300 bg-clip-text text-transparent tabular-nums">
+                {s.node}
+              </div>
+              <div className="text-xs text-white/50 mt-1">{s.l}</div>
+            </motion.div>
+          ))}
+        </div>
 
-      <div className="mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-white/40">
-        {['ACME', 'NOVATEK', 'HELIOS', 'QUANTUM', 'NIMBUS', 'ORBITAL'].map((b) => (
-          <span key={b} className="font-display font-bold tracking-[0.2em] text-sm">{b}</span>
-        ))}
+        {/* Logo marquee */}
+        <div className="mt-10 relative">
+          <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#0a0a1a] to-transparent z-10 pointer-events-none" />
+          <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#0a0a1a] to-transparent z-10 pointer-events-none" />
+          <motion.div
+            className="flex gap-12 whitespace-nowrap"
+            animate={{ x: ['0%', '-50%'] }}
+            transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
+          >
+            {[...logos, ...logos].map((b, i) => (
+              <span key={i} className="font-display font-bold tracking-[0.2em] text-sm text-white/40 hover:text-white/70 transition">{b}</span>
+            ))}
+          </motion.div>
+        </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
+
 
 /* ============================================================
    CORE MODULES — Bento
