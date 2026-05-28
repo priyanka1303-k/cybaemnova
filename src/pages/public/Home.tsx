@@ -190,8 +190,41 @@ const Hero: React.FC = () => (
         transition={{ delay: 0.5, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         className="relative mt-20 mx-auto max-w-6xl"
       >
-        <DashboardPreview />
+        <motion.div
+          animate={{ y: [0, -10, 0] }}
+          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <DashboardPreview />
+        </motion.div>
+        {/* floating accent badges */}
+        <motion.div
+          className="hidden md:flex absolute -left-6 top-24 items-center gap-2 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/15 backdrop-blur-xl shadow-[0_8px_30px_-8px_rgba(34,211,238,0.5)]"
+          animate={{ y: [0, -12, 0] }}
+          transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+        >
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center">
+            <TrendingUp className="w-3.5 h-3.5 text-white" />
+          </div>
+          <div className="text-xs">
+            <div className="font-semibold text-white">+24% MRR</div>
+            <div className="text-white/50 text-[10px]">vs last quarter</div>
+          </div>
+        </motion.div>
+        <motion.div
+          className="hidden md:flex absolute -right-4 bottom-16 items-center gap-2 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/15 backdrop-blur-xl shadow-[0_8px_30px_-8px_rgba(168,85,247,0.5)]"
+          animate={{ y: [0, 12, 0] }}
+          transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut', delay: 1.2 }}
+        >
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center">
+            <Bot className="w-3.5 h-3.5 text-white" />
+          </div>
+          <div className="text-xs">
+            <div className="font-semibold text-white">AI working</div>
+            <div className="text-white/50 text-[10px]">1,847 actions/hr</div>
+          </div>
+        </motion.div>
       </motion.div>
+
     </div>
   </section>
 );
