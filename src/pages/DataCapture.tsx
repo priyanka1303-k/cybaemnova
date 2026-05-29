@@ -170,7 +170,7 @@ export default function DataCapture() {
   );
 }
 
-}
+
 
 function StatTile({
   label, value, accent,
