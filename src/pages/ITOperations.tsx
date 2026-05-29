@@ -747,7 +747,19 @@ const ITOperations: React.FC = () => {
                             </div>
                           </TableCell>
                           <TableCell>{slaBadge(sla.responseStatus)}</TableCell>
-                          <TableCell className="text-xs">{t.assigned_user_name || '—'}</TableCell>
+                          <TableCell className="text-xs">
+                            {(() => {
+                              const list = assigneesByTicket[t.id] || [];
+                              if (list.length === 0) return <span className="text-muted-foreground">—</span>;
+                              const first = list[0].name;
+                              return (
+                                <div className="flex items-center gap-1">
+                                  <span>{first}</span>
+                                  {list.length > 1 && <Badge variant="secondary" className="text-[9px] h-4 px-1">+{list.length - 1}</Badge>}
+                                </div>
+                              );
+                            })()}
+                          </TableCell>
                           <TableCell className="text-xs">{format(new Date(t.created_at), 'dd MMM HH:mm')}</TableCell>
                           <TableCell>
                             <div className="flex gap-1">
