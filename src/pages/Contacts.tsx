@@ -263,18 +263,20 @@ const Contacts: React.FC = () => {
         if (error) throw error;
         goto = `/marketing`;
       } else if (target === 'call') {
-        const { error } = await (supabase as any).from('calls').insert({
+        if (!row.mobile) throw new Error('Contact has no mobile number');
+        const { error } = await (supabase as any).from('daily_call_logs').insert({
           tenant_id: tenantId,
-          direction: 'outbound',
-          to_number: row.mobile || null,
-          from_number: null,
-          status: 'ringing',
-          duration_seconds: 0,
-          started_at: new Date().toISOString(),
-          agent_user_id: userId,
+          sales_executive_id: userId,
+          business_name: row.company_name || row.full_name,
+          contact_person: row.full_name,
+          mobile: row.mobile,
+          call_type: 'cold_call',
+          call_outcome: 'call_back',
+          conversion_status: 'pending',
+          notes: `Moved from Contacts on ${new Date().toLocaleDateString()}`,
         });
         if (error) throw error;
-        goto = `/calls`;
+        goto = `/calling`;
       }
 
       // Archive original contact (except when moving to "customer" — same client record stays)
