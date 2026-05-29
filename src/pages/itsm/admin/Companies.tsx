@@ -7,12 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Building2, CheckCircle2, XCircle, Clock, Search, ExternalLink, ShieldCheck } from 'lucide-react';
+import { Building2, CheckCircle2, XCircle, Clock, Search, ExternalLink, ShieldCheck, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription,
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import MainLayout from '@/components/layout/MainLayout';
 
 type Company = {
   id: string;
@@ -26,6 +28,11 @@ type Company = {
   health_score: number | null;
   created_at: string;
   client_id: string | null;
+  website?: string | null;
+  gst_number?: string | null;
+  address?: string | null;
+  state?: string | null;
+  country?: string | null;
 };
 
 const statusMeta: Record<string, { label: string; tone: string; icon: React.ComponentType<any> }> = {
@@ -42,13 +49,15 @@ const Companies: React.FC = () => {
   const [search, setSearch] = useState('');
   const [decision, setDecision] = useState<{ company: Company; action: 'approved' | 'rejected' | 'under_review' } | null>(null);
   const [notes, setNotes] = useState('');
+  const [editing, setEditing] = useState<Company | null>(null);
+  const [editForm, setEditForm] = useState<Partial<Company>>({});
 
   const { data: companies = [], isLoading } = useQuery({
     queryKey: ['portal-companies'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('portal_companies')
-        .select('id, name, code, industry, city, email, phone, status, health_score, created_at, client_id')
+        .select('id, name, code, industry, city, email, phone, status, health_score, created_at, client_id, website, gst_number, address, state, country')
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data as Company[];
@@ -116,7 +125,27 @@ const Companies: React.FC = () => {
     onError: (e: any) => toast.error(e.message),
   });
 
+  const saveEdit = useMutation({
+    mutationFn: async () => {
+      if (!editing) return;
+      const allowed = ['name','code','industry','website','gst_number','email','phone','address','city','state','country'] as const;
+      const updates: any = {};
+      for (const k of allowed) if (editForm[k] !== undefined) updates[k] = (editForm as any)[k] || null;
+      const { error } = await supabase.from('portal_companies').update(updates).eq('id', editing.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success('Company updated');
+      qc.invalidateQueries({ queryKey: ['portal-companies'] });
+      qc.invalidateQueries({ queryKey: ['portal-company', editing?.id] });
+      setEditing(null);
+      setEditForm({});
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
   return (
+    <MainLayout>
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between gap-4">
         <div>
@@ -223,6 +252,9 @@ const Companies: React.FC = () => {
                               <XCircle className="h-3.5 w-3.5 mr-1" />Reject
                             </Button>
                           )}
+                          <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => { setEditing(c); setEditForm(c); }}>
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
                           <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => navigate(`/itsm/admin/companies/${c.id}`)}>
                             <ExternalLink className="h-3.5 w-3.5" />
                           </Button>
@@ -272,7 +304,40 @@ const Companies: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!editing} onOpenChange={(o) => { if (!o) { setEditing(null); setEditForm({}); } }}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit company</DialogTitle>
+            <DialogDescription>{editing?.name}</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {([
+              ['name', 'Company name'], ['code', 'Code'], ['industry', 'Industry'],
+              ['website', 'Website'], ['gst_number', 'GST / Tax ID'],
+              ['email', 'Email'], ['phone', 'Phone'],
+              ['address', 'Address'], ['city', 'City'],
+              ['state', 'State'], ['country', 'Country'],
+            ] as const).map(([key, label]) => (
+              <div key={key} className={key === 'address' ? 'md:col-span-2' : ''}>
+                <Label className="text-xs">{label}</Label>
+                <Input
+                  value={(editForm as any)[key] ?? ''}
+                  onChange={(e) => setEditForm((f) => ({ ...f, [key]: e.target.value }))}
+                />
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setEditing(null); setEditForm({}); }}>Cancel</Button>
+            <Button onClick={() => saveEdit.mutate()} disabled={saveEdit.isPending}>
+              {saveEdit.isPending ? 'Saving…' : 'Save changes'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
+    </MainLayout>
   );
 };
 

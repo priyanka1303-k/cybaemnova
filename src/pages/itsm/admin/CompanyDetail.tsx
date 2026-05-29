@@ -6,9 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Building2, ArrowLeft, MapPin, Users, Package, Ticket, CreditCard, Clock, CheckCircle2, XCircle, ShieldCheck, Link2, Search } from 'lucide-react';
+import { Building2, ArrowLeft, MapPin, Users, Package, Ticket, CreditCard, Clock, CheckCircle2, XCircle, ShieldCheck, Link2, Search, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import MainLayout from '@/components/layout/MainLayout';
 
 const statusTone: Record<string, string> = {
   pending_verification: 'bg-amber-100 text-amber-800 border-amber-200',
@@ -23,6 +27,8 @@ const CompanyDetail: React.FC = () => {
   const qc = useQueryClient();
   const [tab, setTab] = useState('profile');
   const [crmSearch, setCrmSearch] = useState('');
+  const [editOpen, setEditOpen] = useState(false);
+  const [editForm, setEditForm] = useState<any>({});
 
   const { data: company, isLoading } = useQuery({
     queryKey: ['portal-company', id],
@@ -205,9 +211,26 @@ const CompanyDetail: React.FC = () => {
     onError: (e: any) => toast.error(e.message),
   });
 
-  if (isLoading || !company) return <div className="p-6 text-muted-foreground">Loading…</div>;
+  const saveEdit = useMutation({
+    mutationFn: async () => {
+      const allowed = ['name','code','industry','website','gst_number','email','phone','address','city','state','country'];
+      const updates: any = {};
+      for (const k of allowed) if (editForm[k] !== undefined) updates[k] = editForm[k] || null;
+      const { error } = await supabase.from('portal_companies').update(updates).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success('Company updated');
+      qc.invalidateQueries({ queryKey: ['portal-company', id] });
+      setEditOpen(false);
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  if (isLoading || !company) return <MainLayout><div className="p-6 text-muted-foreground">Loading…</div></MainLayout>;
 
   return (
+    <MainLayout>
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -227,7 +250,10 @@ const CompanyDetail: React.FC = () => {
             </div>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
+          <Button size="sm" variant="outline" onClick={() => { setEditForm(company); setEditOpen(true); }}>
+            <Pencil className="h-4 w-4 mr-1" /> Edit
+          </Button>
           {company.status !== 'approved' && (
             <Button size="sm" onClick={() => updateStatus.mutate('approved')} disabled={updateStatus.isPending}>
               <CheckCircle2 className="h-4 w-4 mr-1" /> Approve
@@ -522,7 +548,47 @@ const CompanyDetail: React.FC = () => {
           )}
         </TabsContent>
       </Tabs>
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit company details</DialogTitle>
+            <DialogDescription>{company.name}</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {([
+              ['name', 'Company name'], ['code', 'Code'], ['industry', 'Industry'],
+              ['website', 'Website'], ['gst_number', 'GST / Tax ID'],
+              ['email', 'Email'], ['phone', 'Phone'],
+              ['city', 'City'], ['state', 'State'], ['country', 'Country'],
+            ] as const).map(([key, label]) => (
+              <div key={key}>
+                <Label className="text-xs">{label}</Label>
+                <Input
+                  value={editForm[key] ?? ''}
+                  onChange={(e) => setEditForm((f: any) => ({ ...f, [key]: e.target.value }))}
+                />
+              </div>
+            ))}
+            <div className="md:col-span-2">
+              <Label className="text-xs">Address</Label>
+              <Textarea
+                rows={2}
+                value={editForm.address ?? ''}
+                onChange={(e) => setEditForm((f: any) => ({ ...f, address: e.target.value }))}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
+            <Button onClick={() => saveEdit.mutate()} disabled={saveEdit.isPending}>
+              {saveEdit.isPending ? 'Saving…' : 'Save changes'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
+    </MainLayout>
   );
 };
 
