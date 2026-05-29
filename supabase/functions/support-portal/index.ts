@@ -84,44 +84,108 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (action === 'register') {
-      const { email, password, full_name, phone } = payload || {};
-      if (!email || !password || !full_name) return json({ error: 'Missing fields' }, 400);
-      if (password.length < 8) return json({ error: 'Password must be at least 8 characters' }, 400);
-
-      // Find or create the client (company) by email/phone match
-      let clientId: string | null = null;
-      const { data: existingClient } = await supabase
-        .from('clients')
-        .select('id')
+    // Public: search existing companies for "join existing" flow
+    if (action === 'companies_search') {
+      const term = (payload?.search || '').toString().trim().toLowerCase();
+      let q = supabase
+        .from('portal_companies')
+        .select('id, name, code, city, status')
         .eq('tenant_id', tenant.id)
-        .or(`email.eq.${email},mobile.eq.${phone || ''}`)
-        .maybeSingle();
-      if (existingClient) clientId = existingClient.id;
+        .in('status', ['approved', 'under_review', 'pending_verification'])
+        .order('name')
+        .limit(20);
+      if (term) q = q.ilike('name', `%${term}%`);
+      const { data } = await q;
+      return json({ companies: data || [] });
+    }
+
+    if (action === 'register') {
+      const { email, password, full_name, phone, company_mode, company_id, company_code, employee_id, new_company } = payload || {};
+      if (!email || !password || !full_name) return json({ error: 'Missing required fields' }, 400);
+      if (password.length < 8) return json({ error: 'Password must be at least 8 characters' }, 400);
+      if (!company_mode || !['join', 'create'].includes(company_mode)) {
+        return json({ error: 'Please choose to join an existing company or register a new one' }, 400);
+      }
+
+      let targetCompanyId: string | null = null;
+      let companyStatus = 'pending_verification';
+
+      if (company_mode === 'join') {
+        if (!company_id) return json({ error: 'Please select a company to join' }, 400);
+        const { data: comp } = await supabase
+          .from('portal_companies').select('id, status, code')
+          .eq('tenant_id', tenant.id).eq('id', company_id).maybeSingle();
+        if (!comp) return json({ error: 'Company not found' }, 404);
+        if (company_code && comp.code && comp.code !== company_code) {
+          return json({ error: 'Company code does not match' }, 400);
+        }
+        targetCompanyId = comp.id;
+        companyStatus = comp.status;
+      } else {
+        if (!new_company?.name) return json({ error: 'Company name is required' }, 400);
+        const { data: createdCo, error: coErr } = await supabase
+          .from('portal_companies')
+          .insert({
+            tenant_id: tenant.id,
+            name: new_company.name,
+            industry: new_company.industry || null,
+            website: new_company.website || null,
+            gst_number: new_company.gst_number || null,
+            email: new_company.email || email,
+            phone: new_company.phone || phone || null,
+            address: new_company.address || null,
+            city: new_company.city || null,
+            state: new_company.state || null,
+            country: new_company.country || null,
+            status: 'pending_verification',
+          })
+          .select('id, status').single();
+        if (coErr) return json({ error: coErr.message }, 500);
+        targetCompanyId = createdCo.id;
+        companyStatus = createdCo.status;
+        await supabase.from('portal_company_locations').insert({
+          tenant_id: tenant.id,
+          company_id: createdCo.id,
+          name: 'Head Office',
+          location_type: 'head_office',
+          address: new_company.address || null,
+          city: new_company.city || null,
+          state: new_company.state || null,
+          country: new_company.country || null,
+          is_primary: true,
+        });
+      }
 
       const salt = randomToken(16);
       const password_hash = await hashPassword(password, salt);
-
       const { data: created, error } = await supabase
         .from('portal_users')
         .insert({
           tenant_id: tenant.id,
-          client_id: clientId,
+          client_id: null,
           full_name,
           email: email.toLowerCase(),
           phone: phone || null,
           password_hash,
           password_salt: salt,
-          role: 'customer',
-          is_verified: true, // simple flow; can wire OTP later
+          role: company_mode === 'create' ? 'company_admin' : 'customer',
+          is_verified: true,
         })
-        .select()
-        .single();
-
+        .select().single();
       if (error) {
         if (String(error.message).includes('duplicate')) return json({ error: 'Email already registered' }, 409);
         return json({ error: error.message }, 500);
       }
+
+      await supabase.from('portal_company_members').insert({
+        tenant_id: tenant.id,
+        company_id: targetCompanyId,
+        portal_user_id: created.id,
+        member_role: company_mode === 'create' ? 'company_admin' : 'end_user',
+        employee_id: employee_id || null,
+        status: 'pending',
+        is_primary_company: true,
+      });
 
       const token = randomToken();
       const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
@@ -132,8 +196,14 @@ Deno.serve(async (req) => {
         expires_at: expires,
       });
 
-      return json({ token, user: { id: created.id, email: created.email, full_name: created.full_name, role: created.role } });
+      return json({
+        token,
+        user: { id: created.id, email: created.email, full_name: created.full_name, role: created.role },
+        pending_approval: true,
+        company_status: companyStatus,
+      });
     }
+
 
     if (action === 'login') {
       const { email, password } = payload || {};
