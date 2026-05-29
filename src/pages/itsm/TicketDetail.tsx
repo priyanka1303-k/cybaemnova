@@ -141,6 +141,7 @@ const TicketDetail: React.FC = () => {
               {ticket.due_date && <Field label="Due"><div className="text-xs">{format(new Date(ticket.due_date), 'PPp')}</div></Field>}
               {ticket.resolved_at && <Field label="Resolved"><div className="text-xs">{format(new Date(ticket.resolved_at), 'PPp')}</div></Field>}
             </Card>
+            <AssigneesCard ticketId={ticket.id} />
             <AiAssistPanel
               subject={ticket.subject}
               description={ticket.description || ''}
