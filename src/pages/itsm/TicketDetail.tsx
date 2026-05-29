@@ -87,7 +87,7 @@ const TicketDetail: React.FC = () => {
               <TabsContent value="comments" className="mt-4"><CommentsTab ticketId={ticket.id} /></TabsContent>
               <TabsContent value="attachments" className="mt-4"><AttachmentsTab ticketId={ticket.id} /></TabsContent>
               <TabsContent value="assets" className="mt-4"><AssetsTab ticketId={ticket.id} primaryAssetId={ticket.asset_id} /></TabsContent>
-              <TabsContent value="visits" className="mt-4"><VisitsTab ticketId={ticket.id} /></TabsContent>
+              <TabsContent value="visits" className="mt-4"><VisitsTab ticketId={ticket.id} clientId={ticket.client_id} tenantId={ticket.tenant_id} /></TabsContent>
               <TabsContent value="sla" className="mt-4"><SlaTab ticket={ticket} /></TabsContent>
             </Tabs>
 
