@@ -10351,6 +10351,10 @@ export type Database = {
       }
       data_capture_uploads: {
         Row: {
+          approval_notes: string | null
+          approval_status: string | null
+          approved_at: string | null
+          approved_by: string | null
           captured_at: string | null
           created_at: string
           doc_type: Database["public"]["Enums"]["data_capture_doc_type"]
@@ -10369,12 +10373,17 @@ export type Database = {
           ocr_confidence: number | null
           ocr_engine: string | null
           ocr_text: string | null
+          requires_approval: boolean
           status: Database["public"]["Enums"]["data_capture_status"]
           tenant_id: string
           updated_at: string
           uploaded_by: string
         }
         Insert: {
+          approval_notes?: string | null
+          approval_status?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
           captured_at?: string | null
           created_at?: string
           doc_type?: Database["public"]["Enums"]["data_capture_doc_type"]
@@ -10393,12 +10402,17 @@ export type Database = {
           ocr_confidence?: number | null
           ocr_engine?: string | null
           ocr_text?: string | null
+          requires_approval?: boolean
           status?: Database["public"]["Enums"]["data_capture_status"]
           tenant_id: string
           updated_at?: string
           uploaded_by: string
         }
         Update: {
+          approval_notes?: string | null
+          approval_status?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
           captured_at?: string | null
           created_at?: string
           doc_type?: Database["public"]["Enums"]["data_capture_doc_type"]
@@ -10417,6 +10431,7 @@ export type Database = {
           ocr_confidence?: number | null
           ocr_engine?: string | null
           ocr_text?: string | null
+          requires_approval?: boolean
           status?: Database["public"]["Enums"]["data_capture_status"]
           tenant_id?: string
           updated_at?: string
@@ -38384,6 +38399,75 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      visitor_logs: {
+        Row: {
+          check_in_at: string
+          check_out_at: string | null
+          company_name: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          geo_address: string | null
+          host_name: string | null
+          host_user_id: string | null
+          id: string
+          mobile: string | null
+          notes: string | null
+          photo_url: string | null
+          purpose_of_visit: string | null
+          signature_url: string | null
+          source: string | null
+          source_upload_id: string | null
+          tenant_id: string
+          updated_at: string
+          visitor_name: string
+        }
+        Insert: {
+          check_in_at?: string
+          check_out_at?: string | null
+          company_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          geo_address?: string | null
+          host_name?: string | null
+          host_user_id?: string | null
+          id?: string
+          mobile?: string | null
+          notes?: string | null
+          photo_url?: string | null
+          purpose_of_visit?: string | null
+          signature_url?: string | null
+          source?: string | null
+          source_upload_id?: string | null
+          tenant_id: string
+          updated_at?: string
+          visitor_name: string
+        }
+        Update: {
+          check_in_at?: string
+          check_out_at?: string | null
+          company_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          geo_address?: string | null
+          host_name?: string | null
+          host_user_id?: string | null
+          id?: string
+          mobile?: string | null
+          notes?: string | null
+          photo_url?: string | null
+          purpose_of_visit?: string | null
+          signature_url?: string | null
+          source?: string | null
+          source_upload_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+          visitor_name?: string
+        }
+        Relationships: []
       }
       voicemails: {
         Row: {
