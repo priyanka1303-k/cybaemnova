@@ -268,7 +268,7 @@ const Contacts: React.FC = () => {
           direction: 'outbound',
           to_number: row.mobile || null,
           from_number: null,
-          status: 'scheduled',
+          status: 'ringing',
           duration_seconds: 0,
           started_at: new Date().toISOString(),
           agent_user_id: userId,
