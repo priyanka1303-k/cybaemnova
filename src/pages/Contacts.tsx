@@ -227,14 +227,17 @@ const Contacts: React.FC = () => {
         if (error) throw error;
         goto = `/prospect-intelligence`;
       } else if (target === 'task') {
-        const { error } = await (supabase as any).from('tasks').insert({
+        const payload: any = {
           tenant_id: tenantId, created_by: userId, assigned_to: userId,
           title: `Follow up with ${row.contact_name}`,
           description: `Contact: ${row.contact_name} • ${row.email || ''} ${row.mobile || ''}`.trim(),
           status: 'pending', priority: 'medium',
-          linked_entity_type: row.client_id ? 'client' : null,
-          linked_entity_id: row.client_id || null,
-        });
+        };
+        if (row.client_id) {
+          payload.linked_entity_type = 'client';
+          payload.linked_entity_id = row.client_id;
+        }
+        const { error } = await (supabase as any).from('tasks').insert(payload);
         if (error) throw error;
         goto = `/tasks`;
       } else if (target === 'meeting') {
