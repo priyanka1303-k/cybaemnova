@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { Users, TrendingUp, TrendingDown, CalendarIcon, ArrowDown, ArrowRight } from 'lucide-react';
+import { Users, TrendingUp, TrendingDown, CalendarIcon, ArrowDown, ArrowRight, Sparkles, Filter, Activity, PieChart as PieIcon, Target } from 'lucide-react';
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line, Legend,
