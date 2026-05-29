@@ -299,11 +299,17 @@ const JobRow: React.FC<JobRowProps> = ({ opening, isExpanded, onToggleExpand, on
               <DropdownMenuItem onClick={onEdit}><Pencil className="w-3.5 h-3.5 mr-2" />Edit</DropdownMenuItem>
               <DropdownMenuItem onClick={onAssign}><UserPlus className="w-3.5 h-3.5 mr-2" />Assign</DropdownMenuItem>
               <DropdownMenuSeparator />
-              {opening.status !== 'closed' && (
+              {mode === 'active' && opening.status !== 'closed' && (
                 <DropdownMenuItem onClick={onClose} className="text-destructive">
-                  <XCircle className="w-3.5 h-3.5 mr-2" />Close Job
+                  <XCircle className="w-3.5 h-3.5 mr-2" />Close & Archive
                 </DropdownMenuItem>
               )}
+              {mode === 'archive' && (
+                <DropdownMenuItem onClick={onReopen}>
+                  <Plus className="w-3.5 h-3.5 mr-2" />Reopen Job
+                </DropdownMenuItem>
+              )}
+
             </DropdownMenuContent>
           </DropdownMenu>
         </TableCell>
