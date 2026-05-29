@@ -15,12 +15,17 @@ import {
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
+  Dialog, DialogContent, DialogHeader, DialogTitle,
+} from '@/components/ui/dialog';
+import {
   Loader2, Search, UserCircle2, Mail, Phone, MoveRight, Users, Handshake, Store,
   Briefcase, ClipboardList, Crosshair, CheckSquare, CalendarDays, FolderKanban,
   Megaphone, Download, Star, Crown, Building2, MailCheck, PhoneCall, X,
+  ScanLine,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import UploadDropzone from '@/components/data-capture/UploadDropzone';
 
 interface ContactRow {
   id: string;
@@ -52,6 +57,7 @@ const Contacts: React.FC = () => {
   const [quick, setQuick] = useState<QuickFilter>('all');
   const [companyFilter, setCompanyFilter] = useState<string>('all');
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [captureOpen, setCaptureOpen] = useState(false);
 
   const loadRows = async () => {
     if (!tenant) return;
@@ -309,6 +315,9 @@ const Contacts: React.FC = () => {
             <p className="text-sm text-muted-foreground">Central relationship hub across CRM, Sales, Service, HR & more</p>
           </div>
           <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => setCaptureOpen(true)}>
+              <ScanLine className="h-4 w-4 mr-1.5" /> Smart Capture
+            </Button>
             <Button variant="outline" size="sm" onClick={() => exportCsv(filtered)}>
               <Download className="h-4 w-4 mr-1.5" /> Export
             </Button>
@@ -478,6 +487,24 @@ const Contacts: React.FC = () => {
             )}
           </CardContent>
         </Card>
+
+        {/* Smart Data Capture Dialog */}
+        <Dialog open={captureOpen} onOpenChange={setCaptureOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <ScanLine className="h-5 w-5 text-primary" />
+                Smart Data Capture
+              </DialogTitle>
+            </DialogHeader>
+            <UploadDropzone
+              onUploaded={() => {
+                toast.success('Capture uploaded. It will be processed shortly.');
+                setCaptureOpen(false);
+              }}
+            />
+          </DialogContent>
+        </Dialog>
       </div>
     </MainLayout>
   );
