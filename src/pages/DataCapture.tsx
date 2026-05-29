@@ -15,6 +15,13 @@ import {
   useDeleteCaptureUpload,
   type DataCaptureUpload,
 } from '@/hooks/useDataCapture';
+import {
+  useDataCaptureSettings,
+  useDataCaptureMonthUsage,
+} from '@/hooks/useDataCaptureSettings';
+import { useUnifiedAccess } from '@/hooks/useUnifiedAccess';
+import DataCaptureSettingsDialog from '@/components/data-capture/DataCaptureSettingsDialog';
+
 
 const STATUS_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   pending: 'secondary',
@@ -35,6 +42,9 @@ const fmtBytes = (n?: number | null) => {
 
 export default function DataCapture() {
   const { data: uploads = [], isLoading } = useDataCaptureUploads();
+  const { data: settings } = useDataCaptureSettings();
+  const { data: monthUsage = 0 } = useDataCaptureMonthUsage();
+  const { isAdmin } = useUnifiedAccess();
   const del = useDeleteCaptureUpload();
   const [search, setSearch] = useState('');
   const [active, setActive] = useState<DataCaptureUpload | null>(null);
@@ -77,36 +87,54 @@ export default function DataCapture() {
   );
   const repository = filtered;
 
+  const quotaLimit = settings?.monthly_quota ?? 0;
+  const quotaUsed = Number(monthUsage) || 0;
+  const quotaPct = quotaLimit > 0 ? Math.min(100, Math.round((quotaUsed / quotaLimit) * 100)) : 0;
+  const quotaAccent: 'ok' | 'warn' | 'bad' | undefined =
+    quotaLimit === 0 ? 'ok' : quotaPct >= 100 ? 'bad' : quotaPct >= 80 ? 'warn' : 'ok';
 
   const openVerify = (u: DataCaptureUpload) => {
     setActive(u);
     setVerifyOpen(true);
   };
 
+
   return (
     <MainLayout>
     <div className="container mx-auto p-4 md:p-6 space-y-6">
 
-      <header className="space-y-1">
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight flex items-center gap-2">
-          <ScanLine className="h-7 w-7 text-primary" />
-          Smart Data Capture & OCR
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Upload business cards, invoices, resumes, visitor forms, and other documents.
-          OCR runs in-browser via Tesseract — no AI, no API keys.
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight flex items-center gap-2">
+            <ScanLine className="h-7 w-7 text-primary" />
+            Smart Data Capture & OCR
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Per-tenant OCR powered by Lovable AI. Quota, allowed document types and approval thresholds are set per tenant.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          {settings && !settings.is_enabled && (
+            <Badge variant="destructive">Feature disabled for this tenant</Badge>
+          )}
+          <DataCaptureSettingsDialog canEdit={isAdmin} />
+        </div>
       </header>
 
       {/* Stat tiles */}
       <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
         <StatTile label="Total uploads" value={stats.total} />
         <StatTile label="In queue" value={stats.pending} accent="warn" />
-        <StatTile label="Awaiting review" value={stats.extracted} />
         <StatTile label="Needs approval" value={stats.pendingApproval} accent="warn" />
         <StatTile label="Approved" value={stats.approved} accent="ok" />
         <StatTile label="Rejected / failed" value={stats.rejected} accent="bad" />
+        <StatTile
+          label={quotaLimit === 0 ? 'OCR this month' : `OCR used (of ${quotaLimit})`}
+          value={quotaUsed}
+          accent={quotaAccent}
+        />
       </div>
+
 
       <UploadDropzone />
 

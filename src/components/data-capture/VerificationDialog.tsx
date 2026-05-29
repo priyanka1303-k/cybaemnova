@@ -25,6 +25,8 @@ const REQUIRED_BY_DOC: Record<string, string[]> = {
 import { findDuplicates, type DuplicateMatch } from '@/lib/dataCapture/duplicates';
 import { createTargetRecord, DEFAULT_TARGET, type TargetModule } from '@/lib/dataCapture/createTargetRecord';
 import { useUpdateCaptureUpload, type DataCaptureUpload } from '@/hooks/useDataCapture';
+import { useDataCaptureSettings } from '@/hooks/useDataCaptureSettings';
+
 
 interface Props {
   upload: DataCaptureUpload | null;
@@ -39,6 +41,9 @@ export default function VerificationDialog({ upload, open, onOpenChange }: Props
   const { user } = useAuth();
   const { toast } = useToast();
   const updateUpload = useUpdateCaptureUpload();
+  const { data: tenantSettings } = useDataCaptureSettings();
+
+
 
   const [ocrProgress, setOcrProgress] = useState(0);
   const [ocrRunning, setOcrRunning] = useState(false);
@@ -88,8 +93,11 @@ export default function VerificationDialog({ upload, open, onOpenChange }: Props
           file_url: signed.signedUrl,
           mime_type: upload.file_type,
           doc_type: upload.doc_type,
+          upload_id: upload.id,
+          tenant_id: upload.tenant_id,
         },
       });
+
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
 
@@ -134,7 +142,8 @@ export default function VerificationDialog({ upload, open, onOpenChange }: Props
     }
   };
 
-  const APPROVAL_THRESHOLD = 60;
+  const APPROVAL_THRESHOLD = tenantSettings?.auto_approve_threshold ?? 90;
+
 
   const needsApproval = (conf: number, dupCount: number) =>
     conf < APPROVAL_THRESHOLD || dupCount > 0;
