@@ -83,6 +83,90 @@ const CompanyDetail: React.FC = () => {
     enabled: !!id,
   });
 
+  const { data: assets = [] } = useQuery({
+    queryKey: ['portal-company-assets', id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('assets')
+        .select('id, asset_tag, name, category, status, location, department, location_id, assigned_user_id, warranty_expiry, health_status')
+        .eq('company_id', id)
+        .is('deleted_at', null)
+        .order('created_at', { ascending: false })
+        .limit(100);
+      return data || [];
+    },
+    enabled: !!id,
+  });
+
+  const { data: linkedClient } = useQuery({
+    queryKey: ['portal-company-crm-client', company?.client_id],
+    queryFn: async () => {
+      if (!company?.client_id) return null;
+      const { data } = await supabase
+        .from('clients')
+        .select('id, business_name, email, mobile, city, total_revenue_collected, total_deals_count, clv_actual')
+        .eq('id', company.client_id)
+        .maybeSingle();
+      return data;
+    },
+    enabled: !!company?.client_id,
+  });
+
+  const { data: crmSuggestions = [] } = useQuery({
+    queryKey: ['portal-company-crm-suggestions', id, company?.name, company?.email, company?.phone],
+    queryFn: async () => {
+      const { data } = await supabase.rpc('fn_suggest_crm_clients', {
+        _tenant_id: company.tenant_id,
+        _name: company.name,
+        _email: company.email,
+        _phone: company.phone,
+      });
+      return data || [];
+    },
+    enabled: !!company && !company.client_id,
+  });
+
+  const { data: crmManualResults = [] } = useQuery({
+    queryKey: ['portal-company-crm-search', id, crmSearch],
+    queryFn: async () => {
+      const { data } = await supabase.rpc('fn_suggest_crm_clients', {
+        _tenant_id: company.tenant_id,
+        _name: crmSearch,
+        _email: null,
+        _phone: null,
+      });
+      return data || [];
+    },
+    enabled: !!company && crmSearch.trim().length >= 2,
+  });
+
+  const linkClient = useMutation({
+    mutationFn: async (clientId: string) => {
+      const { error } = await supabase.rpc('fn_link_portal_company_to_client', {
+        _company_id: id,
+        _client_id: clientId,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success('Linked to CRM customer');
+      qc.invalidateQueries({ queryKey: ['portal-company', id] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const unlinkClient = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from('portal_companies').update({ client_id: null }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success('Unlinked');
+      qc.invalidateQueries({ queryKey: ['portal-company', id] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
   const updateStatus = useMutation({
     mutationFn: async (status: 'approved' | 'rejected' | 'under_review') => {
       const { data: u } = await supabase.auth.getUser();
