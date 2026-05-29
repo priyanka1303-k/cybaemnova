@@ -295,8 +295,8 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
   };
 
   // KPI cards
-  const kpiCards: { bucket: LeadBucket; label: string; value: number; prev: number; icon: string }[] = [
-    { bucket: 'new', label: 'Total Prospects', value: total, prev: prevTotal, icon: '👥' },
+  const kpiCards: { bucket: LeadBucket; label: string; value: number; prev: number; icon: string; isTotal?: boolean }[] = [
+    { bucket: 'new', label: 'Total Prospects', value: total, prev: prevTotal, icon: '👥', isTotal: true },
     { bucket: 'new', label: 'New', value: counts.new, prev: prevCounts.new, icon: '🆕' },
     { bucket: 'contacted', label: 'Contacted', value: counts.contacted, prev: prevCounts.contacted, icon: '📞' },
     { bucket: 'qualified', label: 'Qualified', value: counts.qualified, prev: prevCounts.qualified, icon: '✅' },
