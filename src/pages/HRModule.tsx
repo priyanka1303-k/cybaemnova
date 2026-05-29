@@ -298,10 +298,12 @@ const JobOpeningsTabWrapper: React.FC<{ mode?: 'active' | 'archive' }> = ({ mode
   return (
     <div className="mt-4">
       <JobOpeningsTable
+        mode={mode}
         onView={o => setViewOpening(o)}
         onEdit={o => setEditOpening(o)}
         onCreateNew={() => setCreateOpen(true)}
       />
+
 
       {/* Create Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
