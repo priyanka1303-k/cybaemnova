@@ -142,7 +142,8 @@ export default function VerificationDialog({ upload, open, onOpenChange }: Props
     }
   };
 
-  const APPROVAL_THRESHOLD = 60;
+  const APPROVAL_THRESHOLD = tenantSettings?.auto_approve_threshold ?? 90;
+
 
   const needsApproval = (conf: number, dupCount: number) =>
     conf < APPROVAL_THRESHOLD || dupCount > 0;
