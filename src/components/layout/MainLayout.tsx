@@ -322,6 +322,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
         <AppLauncherDialog />
         <MobileBottomNav />
         <FloatingDialer />
+        <ChatPanel open={chatOpen} onOpenChange={setChatOpen} />
       </main>
     </div>
   );
