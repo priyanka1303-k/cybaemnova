@@ -12,8 +12,16 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { supabase } from '@/integrations/supabase/client';
-import { runOcr } from '@/lib/dataCapture/ocr';
-import { extractByDocType, type ExtractedFields } from '@/lib/dataCapture/extractors';
+import type { ExtractedFields } from '@/lib/dataCapture/extractors';
+
+const REQUIRED_BY_DOC: Record<string, string[]> = {
+  business_card: ['first_name', 'mobile'],
+  invoice: ['invoice_number', 'amount'],
+  resume: ['candidate_name', 'mobile'],
+  visitor_form: ['visitor_name', 'mobile'],
+  customer_form: ['customer_name', 'mobile'],
+  other: [],
+};
 import { findDuplicates, type DuplicateMatch } from '@/lib/dataCapture/duplicates';
 import { createTargetRecord, DEFAULT_TARGET, type TargetModule } from '@/lib/dataCapture/createTargetRecord';
 import { useUpdateCaptureUpload, type DataCaptureUpload } from '@/hooks/useDataCapture';
