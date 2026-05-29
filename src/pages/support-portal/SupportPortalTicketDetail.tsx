@@ -250,13 +250,31 @@ const SupportPortalTicketDetail: React.FC = () => {
                   </div>
                   <Badge className={StatusColor[v.status] || 'bg-slate-100 text-slate-700'}>{v.status}</Badge>
                 </div>
-                {(v.check_in_time || v.check_out_time) && (
-                  <div className="mt-2 text-xs text-muted-foreground flex gap-3 flex-wrap">
-                    {v.check_in_time && <span>✓ Checked in {format(new Date(v.check_in_time), 'HH:mm')}</span>}
-                    {v.check_out_time && <span>✓ Checked out {format(new Date(v.check_out_time), 'HH:mm')}</span>}
+
+                {v.engineer && (
+                  <div className="mt-2 flex items-center gap-2 text-xs">
+                    <Avatar className="h-7 w-7">
+                      <AvatarImage src={v.engineer.photo_url || v.engineer.avatar_url} />
+                      <AvatarFallback className="text-[10px]">{v.engineer.full_name?.split(' ').map((n: string) => n[0]).slice(0, 2).join('')}</AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <div className="font-medium truncate">{v.engineer.full_name}<span className="text-muted-foreground font-normal"> · {v.engineer.employee_title || 'Engineer'}</span></div>
+                      <div className="text-muted-foreground flex items-center gap-3 flex-wrap">
+                        {v.engineer.mobile && <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{v.engineer.mobile}</span>}
+                        {v.engineer.email && <span className="flex items-center gap-1"><Mail className="h-3 w-3" />{v.engineer.email}</span>}
+                      </div>
+                    </div>
                   </div>
                 )}
-                {v.work_done_summary && <p className="text-xs mt-2 italic text-slate-600">"{v.work_done_summary}"</p>}
+
+                {(v.check_in_time || v.check_out_time) && (
+                  <div className="mt-2 text-xs text-muted-foreground flex gap-3 flex-wrap">
+                    {v.check_in_time && <span>✓ Checked in {format(new Date(v.check_in_time), 'dd MMM HH:mm')}</span>}
+                    {v.check_out_time && <span>✓ Checked out {format(new Date(v.check_out_time), 'dd MMM HH:mm')}</span>}
+                  </div>
+                )}
+                {v.problem_description && <p className="text-xs mt-2 text-slate-600">{v.problem_description}</p>}
+                {v.work_done_summary && <p className="text-xs mt-2 italic text-slate-700 bg-slate-50 rounded p-2">Work done: "{v.work_done_summary}"</p>}
               </div>
             ))}
           </div>
