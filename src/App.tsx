@@ -36,6 +36,9 @@ const MAlerts = lazy(() => import("./m/pages/Alerts"));
 const MBiometric = lazy(() => import("./m/pages/Biometric"));
 const MPushSettings = lazy(() => import("./m/pages/PushSettings"));
 const AttendanceReports = lazy(() => import("./pages/itsm/AttendanceReports"));
+const CompaniesAdmin = lazy(() => import("./pages/itsm/admin/Companies"));
+const CompanyAdminDetail = lazy(() => import("./pages/itsm/admin/CompanyDetail"));
+
 
 // Lazy-loaded public pages
 const Product = lazy(() => import("./pages/public/Product"));
@@ -530,6 +533,9 @@ const App = () => (
                     <Route path="/itsm/cmdb/:id" element={<ProtectedRoute path="/itsm/cmdb"><ItsmStubs.CmdbDetailPage /></ProtectedRoute>} />
                     <Route path="/itsm/admin/categories" element={<ProtectedRoute path="/itsm/admin/categories"><ItsmStubs.CategoryManagementPage /></ProtectedRoute>} />
                     <Route path="/itsm/admin/branding" element={<ProtectedRoute path="/itsm/admin/branding"><ItsmStubs.BrandingAdminPage /></ProtectedRoute>} />
+                    <Route path="/itsm/admin/companies" element={<ProtectedRoute path="/itsm/admin/companies"><CompaniesAdmin /></ProtectedRoute>} />
+                    <Route path="/itsm/admin/companies/:id" element={<ProtectedRoute path="/itsm/admin/companies"><CompanyAdminDetail /></ProtectedRoute>} />
+
                     <Route path="/itsm/analytics/categories" element={<ProtectedRoute path="/itsm/analytics/categories"><ItsmStubs.CategoryReportsPage /></ProtectedRoute>} />
 
                     <Route path="/delivery-management" element={<ProtectedRoute path="/delivery-management"><DeliveryManagement /></ProtectedRoute>} />
