@@ -10305,6 +10305,125 @@ export type Database = {
           },
         ]
       }
+      data_capture_records: {
+        Row: {
+          action: string
+          created_at: string
+          created_by: string
+          id: string
+          payload: Json
+          target_module: Database["public"]["Enums"]["data_capture_target_module"]
+          target_record_id: string | null
+          tenant_id: string
+          upload_id: string
+        }
+        Insert: {
+          action?: string
+          created_at?: string
+          created_by: string
+          id?: string
+          payload?: Json
+          target_module: Database["public"]["Enums"]["data_capture_target_module"]
+          target_record_id?: string | null
+          tenant_id: string
+          upload_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          payload?: Json
+          target_module?: Database["public"]["Enums"]["data_capture_target_module"]
+          target_record_id?: string | null
+          tenant_id?: string
+          upload_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "data_capture_records_upload_id_fkey"
+            columns: ["upload_id"]
+            isOneToOne: false
+            referencedRelation: "data_capture_uploads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      data_capture_uploads: {
+        Row: {
+          captured_at: string | null
+          created_at: string
+          doc_type: Database["public"]["Enums"]["data_capture_doc_type"]
+          extracted_fields: Json
+          file_name: string
+          file_path: string
+          file_size: number | null
+          file_type: string | null
+          file_url: string | null
+          geo_address: string | null
+          geo_lat: number | null
+          geo_lng: number | null
+          id: string
+          missing_fields: string[] | null
+          notes: string | null
+          ocr_confidence: number | null
+          ocr_engine: string | null
+          ocr_text: string | null
+          status: Database["public"]["Enums"]["data_capture_status"]
+          tenant_id: string
+          updated_at: string
+          uploaded_by: string
+        }
+        Insert: {
+          captured_at?: string | null
+          created_at?: string
+          doc_type?: Database["public"]["Enums"]["data_capture_doc_type"]
+          extracted_fields?: Json
+          file_name: string
+          file_path: string
+          file_size?: number | null
+          file_type?: string | null
+          file_url?: string | null
+          geo_address?: string | null
+          geo_lat?: number | null
+          geo_lng?: number | null
+          id?: string
+          missing_fields?: string[] | null
+          notes?: string | null
+          ocr_confidence?: number | null
+          ocr_engine?: string | null
+          ocr_text?: string | null
+          status?: Database["public"]["Enums"]["data_capture_status"]
+          tenant_id: string
+          updated_at?: string
+          uploaded_by: string
+        }
+        Update: {
+          captured_at?: string | null
+          created_at?: string
+          doc_type?: Database["public"]["Enums"]["data_capture_doc_type"]
+          extracted_fields?: Json
+          file_name?: string
+          file_path?: string
+          file_size?: number | null
+          file_type?: string | null
+          file_url?: string | null
+          geo_address?: string | null
+          geo_lat?: number | null
+          geo_lng?: number | null
+          id?: string
+          missing_fields?: string[] | null
+          notes?: string | null
+          ocr_confidence?: number | null
+          ocr_engine?: string | null
+          ocr_text?: string | null
+          status?: Database["public"]["Enums"]["data_capture_status"]
+          tenant_id?: string
+          updated_at?: string
+          uploaded_by?: string
+        }
+        Relationships: []
+      }
       data_clear_logs: {
         Row: {
           backup_id: string | null
@@ -40732,6 +40851,34 @@ export type Database = {
         | "performance_review"
         | "incentive"
       dashboard_layout: "dense" | "visual"
+      data_capture_doc_type:
+        | "business_card"
+        | "invoice"
+        | "resume"
+        | "visitor_form"
+        | "customer_form"
+        | "other"
+      data_capture_status:
+        | "pending"
+        | "processing"
+        | "extracted"
+        | "verified"
+        | "approved"
+        | "rejected"
+        | "failed"
+      data_capture_target_module:
+        | "lead"
+        | "prospect"
+        | "contact"
+        | "customer"
+        | "deal"
+        | "vendor"
+        | "candidate"
+        | "employee"
+        | "visitor"
+        | "asset_owner"
+        | "project_contact"
+        | "custom"
       deal_status_enum:
         | "open"
         | "negotiation"
@@ -41420,6 +41567,37 @@ export const Constants = {
         "incentive",
       ],
       dashboard_layout: ["dense", "visual"],
+      data_capture_doc_type: [
+        "business_card",
+        "invoice",
+        "resume",
+        "visitor_form",
+        "customer_form",
+        "other",
+      ],
+      data_capture_status: [
+        "pending",
+        "processing",
+        "extracted",
+        "verified",
+        "approved",
+        "rejected",
+        "failed",
+      ],
+      data_capture_target_module: [
+        "lead",
+        "prospect",
+        "contact",
+        "customer",
+        "deal",
+        "vendor",
+        "candidate",
+        "employee",
+        "visitor",
+        "asset_owner",
+        "project_contact",
+        "custom",
+      ],
       deal_status_enum: [
         "open",
         "negotiation",

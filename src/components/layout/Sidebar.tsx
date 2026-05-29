@@ -79,6 +79,7 @@ const navGroups: NavGroup[] = [
       { path: '/sales/pricing-engine', label: 'Smart CPQ Workspace', icon: TrendingUp, moduleKey: 'leads' },
       { path: '/lead-funnel', label: 'Funnel & Pipeline', icon: TrendingUp, moduleKey: 'leads' },
       { path: '/documentation', label: 'Documentation', icon: FolderOpen, moduleKey: 'leads' },
+      { path: '/data-capture', label: 'Smart Data Capture', icon: FileText, moduleKey: 'leads' },
     ],
   },
   {

@@ -1,0 +1,216 @@
+import { useState, useMemo } from 'react';
+import { ScanLine, FileText, FileImage, CheckCircle2, XCircle, Eye, Trash2, MapPin } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Input } from '@/components/ui/input';
+import UploadDropzone from '@/components/data-capture/UploadDropzone';
+import VerificationDialog from '@/components/data-capture/VerificationDialog';
+import {
+  useDataCaptureUploads,
+  useDeleteCaptureUpload,
+  type DataCaptureUpload,
+} from '@/hooks/useDataCapture';
+
+const STATUS_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+  pending: 'secondary',
+  processing: 'secondary',
+  extracted: 'outline',
+  verified: 'outline',
+  approved: 'default',
+  rejected: 'destructive',
+  failed: 'destructive',
+};
+
+const fmtBytes = (n?: number | null) => {
+  if (!n) return '—';
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+};
+
+export default function DataCapture() {
+  const { data: uploads = [], isLoading } = useDataCaptureUploads();
+  const del = useDeleteCaptureUpload();
+  const [search, setSearch] = useState('');
+  const [active, setActive] = useState<DataCaptureUpload | null>(null);
+  const [verifyOpen, setVerifyOpen] = useState(false);
+
+  const stats = useMemo(() => {
+    const by = (s: string) => uploads.filter((u) => u.status === s).length;
+    return {
+      total: uploads.length,
+      pending: by('pending') + by('processing'),
+      extracted: by('extracted'),
+      approved: by('approved'),
+      rejected: by('rejected') + by('failed'),
+    };
+  }, [uploads]);
+
+  const filtered = useMemo(() => {
+    const q = search.toLowerCase();
+    if (!q) return uploads;
+    return uploads.filter(
+      (u) =>
+        u.file_name.toLowerCase().includes(q) ||
+        u.doc_type.includes(q) ||
+        u.status.includes(q),
+    );
+  }, [uploads, search]);
+
+  const queue = filtered.filter((u) => u.status !== 'approved' && u.status !== 'rejected');
+  const repository = filtered;
+
+  const openVerify = (u: DataCaptureUpload) => {
+    setActive(u);
+    setVerifyOpen(true);
+  };
+
+  return (
+    <div className="container mx-auto p-4 md:p-6 space-y-6">
+      <header className="space-y-1">
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight flex items-center gap-2">
+          <ScanLine className="h-7 w-7 text-primary" />
+          Smart Data Capture & OCR
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Upload business cards, invoices, resumes, visitor forms, and other documents.
+          OCR runs in-browser via Tesseract — no AI, no API keys.
+        </p>
+      </header>
+
+      {/* Stat tiles */}
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <StatTile label="Total uploads" value={stats.total} />
+        <StatTile label="In queue" value={stats.pending} accent="warn" />
+        <StatTile label="Awaiting review" value={stats.extracted} />
+        <StatTile label="Approved" value={stats.approved} accent="ok" />
+        <StatTile label="Rejected / failed" value={stats.rejected} accent="bad" />
+      </div>
+
+      <UploadDropzone />
+
+      <Tabs defaultValue="queue">
+        <TabsList>
+          <TabsTrigger value="queue">
+            Processing queue
+            {queue.length > 0 && <Badge variant="secondary" className="ml-2">{queue.length}</Badge>}
+          </TabsTrigger>
+          <TabsTrigger value="repository">Document repository</TabsTrigger>
+        </TabsList>
+
+        <div className="mt-3">
+          <Input
+            placeholder="Search by file name, type, or status…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="max-w-sm"
+          />
+        </div>
+
+        <TabsContent value="queue" className="mt-3">
+          <UploadsTable
+            rows={queue}
+            isLoading={isLoading}
+            onOpen={openVerify}
+            onDelete={(u) => del.mutate(u)}
+            emptyText="Queue is empty. Upload a document to get started."
+          />
+        </TabsContent>
+        <TabsContent value="repository" className="mt-3">
+          <UploadsTable
+            rows={repository}
+            isLoading={isLoading}
+            onOpen={openVerify}
+            onDelete={(u) => del.mutate(u)}
+            emptyText="No uploads yet."
+          />
+        </TabsContent>
+      </Tabs>
+
+      <VerificationDialog upload={active} open={verifyOpen} onOpenChange={setVerifyOpen} />
+    </div>
+  );
+}
+
+function StatTile({
+  label, value, accent,
+}: { label: string; value: number; accent?: 'ok' | 'warn' | 'bad' }) {
+  const color =
+    accent === 'ok' ? 'text-emerald-600' :
+    accent === 'warn' ? 'text-amber-600' :
+    accent === 'bad' ? 'text-destructive' : 'text-foreground';
+  return (
+    <Card>
+      <CardContent className="p-4">
+        <div className="text-xs text-muted-foreground uppercase tracking-wide">{label}</div>
+        <div className={`text-2xl font-bold ${color}`}>{value}</div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function UploadsTable({
+  rows, isLoading, onOpen, onDelete, emptyText,
+}: {
+  rows: DataCaptureUpload[];
+  isLoading: boolean;
+  onOpen: (u: DataCaptureUpload) => void;
+  onDelete: (u: DataCaptureUpload) => void;
+  emptyText: string;
+}) {
+  if (isLoading) {
+    return <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">Loading…</CardContent></Card>;
+  }
+  if (rows.length === 0) {
+    return <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">{emptyText}</CardContent></Card>;
+  }
+  return (
+    <Card>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>File</TableHead>
+            <TableHead>Type</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>OCR conf.</TableHead>
+            <TableHead>Geo</TableHead>
+            <TableHead>Size</TableHead>
+            <TableHead>Uploaded</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((u) => (
+            <TableRow key={u.id}>
+              <TableCell className="flex items-center gap-2 max-w-[280px]">
+                {u.file_type?.startsWith('image/') ? <FileImage className="h-4 w-4 text-muted-foreground" /> : <FileText className="h-4 w-4 text-muted-foreground" />}
+                <span className="truncate">{u.file_name}</span>
+              </TableCell>
+              <TableCell><Badge variant="outline">{u.doc_type.replace('_', ' ')}</Badge></TableCell>
+              <TableCell><Badge variant={STATUS_VARIANT[u.status] || 'outline'}>{u.status}</Badge></TableCell>
+              <TableCell>{u.ocr_confidence != null ? `${u.ocr_confidence}%` : '—'}</TableCell>
+              <TableCell>
+                {u.geo_lat != null ? (
+                  <span className="inline-flex items-center gap-1 text-xs"><MapPin className="h-3 w-3" />yes</span>
+                ) : '—'}
+              </TableCell>
+              <TableCell>{fmtBytes(u.file_size)}</TableCell>
+              <TableCell className="text-xs">{new Date(u.created_at).toLocaleString()}</TableCell>
+              <TableCell className="text-right">
+                <Button variant="ghost" size="icon" onClick={() => onOpen(u)}>
+                  <Eye className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={() => onDelete(u)}>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Card>
+  );
+}

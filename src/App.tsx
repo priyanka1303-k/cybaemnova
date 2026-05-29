@@ -151,6 +151,7 @@ const TeamWorkload = lazy(() => import("./pages/TeamWorkload"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const TimeTracking = lazy(() => import("./pages/TimeTracking"));
 const Documents = lazy(() => import("./pages/Documents"));
+const DataCapture = lazy(() => import("./pages/DataCapture"));
 const Support = lazy(() => import("./pages/Support"));
 const MyProfile = lazy(() => import("./pages/MyProfile"));
 const PrivacyDashboardPage = lazy(() => import("./pages/PrivacyDashboard"));
@@ -420,7 +421,8 @@ const App = () => (
                     <Route path="/team-workload" element={<ProtectedRoute path="/team-workload"><TeamWorkload /></ProtectedRoute>} />
                     <Route path="/time-tracking" element={<ProtectedRoute path="/time-tracking"><TimeTracking /></ProtectedRoute>} />
                     <Route path="/my-time-tracker" element={<ProtectedRoute path="/my-time-tracker"><MyTimeTracker /></ProtectedRoute>} />
-                    <Route path="/notifications" element={<ProtectedRoute path="/notifications"><NotificationCenter /></ProtectedRoute>} />
+                    <Route path="/documents" element={<ProtectedRoute path="/documents"><Documents /></ProtectedRoute>} />
+                    <Route path="/data-capture" element={<ProtectedRoute path="/data-capture"><DataCapture /></ProtectedRoute>} />
                     <Route path="/documents" element={<ProtectedRoute path="/documents"><Documents /></ProtectedRoute>} />
                     <Route path="/documentation" element={<ProtectedRoute path="/documentation"><Documentation /></ProtectedRoute>} />
                     <Route path="/notes" element={<ProtectedRoute path="/notes"><NotesPage /></ProtectedRoute>} />
