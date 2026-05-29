@@ -28,6 +28,11 @@ type Company = {
   health_score: number | null;
   created_at: string;
   client_id: string | null;
+  website?: string | null;
+  gst_number?: string | null;
+  address?: string | null;
+  state?: string | null;
+  country?: string | null;
 };
 
 const statusMeta: Record<string, { label: string; tone: string; icon: React.ComponentType<any> }> = {
