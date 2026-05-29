@@ -232,8 +232,8 @@ const Contacts: React.FC = () => {
           title: `Follow up with ${row.contact_name}`,
           description: `Contact: ${row.contact_name} • ${row.email || ''} ${row.mobile || ''}`.trim(),
           status: 'pending', priority: 'medium',
-          related_to_type: 'contact', related_to_id: row.id,
-          linked_entity_type: 'client', linked_entity_id: row.client_id,
+          linked_entity_type: row.client_id ? 'client' : null,
+          linked_entity_id: row.client_id || null,
         });
         if (error) throw error;
         goto = `/tasks`;
