@@ -33,7 +33,7 @@ interface ContactRow {
   clients?: { business_name: string | null } | null;
 }
 
-type MoveTarget = 'lead' | 'deal' | 'customer' | 'vendor' | 'candidate' | 'visitor';
+type MoveTarget = 'lead' | 'deal' | 'customer' | 'vendor' | 'candidate' | 'visitor' | 'prospect' | 'task' | 'meeting' | 'project' | 'campaign';
 
 const Contacts: React.FC = () => {
   const { tenant } = useTenant();
