@@ -5,17 +5,50 @@ import { supabase } from '@/integrations/supabase/client';
 interface PortalUser { id: string; email: string; full_name: string; role: string; client_id?: string | null; }
 interface PortalTenant { id: string; name: string; slug: string; logo_url?: string | null; theme?: any; }
 interface PortalClient { id: string; business_name: string; email?: string; mobile?: string; }
+interface PortalMembership {
+  id: string;
+  member_role: string;
+  status: 'pending' | 'active' | 'rejected';
+  employee_id?: string | null;
+  department?: string | null;
+  location_id?: string | null;
+  company?: { id: string; name: string; code?: string | null; status: string; industry?: string | null; city?: string | null } | null;
+}
+
+export interface RegisterPayload {
+  email: string;
+  password: string;
+  full_name: string;
+  phone?: string;
+  company_mode: 'join' | 'create';
+  company_id?: string;
+  company_code?: string;
+  employee_id?: string;
+  new_company?: {
+    name: string;
+    industry?: string;
+    website?: string;
+    gst_number?: string;
+    email?: string;
+    phone?: string;
+    address?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+  };
+}
 
 interface PortalCtx {
   slug: string | null;
   tenant: PortalTenant | null;
   user: PortalUser | null;
   client: PortalClient | null;
+  membership: PortalMembership | null;
   token: string | null;
   loading: boolean;
   invoke: (action: string, payload?: any) => Promise<any>;
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
-  register: (data: { email: string; password: string; full_name: string; phone?: string }) => Promise<{ ok: boolean; error?: string }>;
+  register: (data: RegisterPayload) => Promise<{ ok: boolean; error?: string; pending_approval?: boolean }>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 }
@@ -32,6 +65,7 @@ export const PortalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const [tenant, setTenant] = useState<PortalTenant | null>(null);
   const [user, setUser] = useState<PortalUser | null>(null);
   const [client, setClient] = useState<PortalClient | null>(null);
+  const [membership, setMembership] = useState<PortalMembership | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -60,10 +94,11 @@ export const PortalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
           const me = await invoke('me');
           setUser(me.user);
           setClient(me.client);
+          setMembership(me.membership || null);
           setToken(stored);
         } catch {
           localStorage.removeItem(tokenKey);
-          setUser(null); setClient(null); setToken(null);
+          setUser(null); setClient(null); setMembership(null); setToken(null);
         }
       }
     } catch (e) {
@@ -81,29 +116,31 @@ export const PortalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       setToken(res.token); setUser(res.user);
       const me = await invoke('me');
       setClient(me.client);
+      setMembership(me.membership || null);
       return { ok: true };
     } catch (e: any) { return { ok: false, error: e.message }; }
   };
 
-  const register = async (data: { email: string; password: string; full_name: string; phone?: string }) => {
+  const register = async (data: RegisterPayload) => {
     try {
       const res = await invoke('register', data);
       localStorage.setItem(tokenKey, res.token);
       setToken(res.token); setUser(res.user);
       const me = await invoke('me');
       setClient(me.client);
-      return { ok: true };
+      setMembership(me.membership || null);
+      return { ok: true, pending_approval: !!res.pending_approval };
     } catch (e: any) { return { ok: false, error: e.message }; }
   };
 
   const logout = async () => {
     try { await invoke('logout'); } catch { /* ignore */ }
     if (tokenKey) localStorage.removeItem(tokenKey);
-    setUser(null); setClient(null); setToken(null);
+    setUser(null); setClient(null); setMembership(null); setToken(null);
   };
 
   return (
-    <Ctx.Provider value={{ slug: slug || null, tenant, user, client, token, loading, invoke, login, register, logout, refresh }}>
+    <Ctx.Provider value={{ slug: slug || null, tenant, user, client, membership, token, loading, invoke, login, register, logout, refresh }}>
       {children}
     </Ctx.Provider>
   );
