@@ -152,7 +152,7 @@ export const WORKSPACES: WorkspaceDef[] = [
   },
   {
     key: 'personal',
-    name: 'My Workspace',
+    name: 'Nova Hub',
     short: 'Personal',
     description: 'Dashboard, tasks, time & notes',
     icon: LayoutDashboard,
