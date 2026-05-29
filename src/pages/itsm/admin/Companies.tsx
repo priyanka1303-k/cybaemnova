@@ -7,12 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Building2, CheckCircle2, XCircle, Clock, Search, ExternalLink, ShieldCheck } from 'lucide-react';
+import { Building2, CheckCircle2, XCircle, Clock, Search, ExternalLink, ShieldCheck, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription,
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import MainLayout from '@/components/layout/MainLayout';
 
 type Company = {
   id: string;
