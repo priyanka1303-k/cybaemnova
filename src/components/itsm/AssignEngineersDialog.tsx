@@ -15,9 +15,13 @@ interface Props {
   ticketId: string | null;
   open: boolean;
   onOpenChange: (o: boolean) => void;
+  /** Junction table name. Defaults to it_ticket_assignees (IT Operations). */
+  table?: 'it_ticket_assignees' | 'support_ticket_assignees';
+  /** Parent table name (for legacy assigned_to mirror). */
+  parentTable?: 'it_tickets' | 'support_tickets';
 }
 
-export const AssignEngineersDialog = ({ ticketId, open, onOpenChange }: Props) => {
+export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'it_ticket_assignees', parentTable = 'it_tickets' }: Props) => {
   const { tenant } = useTenant();
   const { user } = useAuth();
   const { toast } = useToast();
