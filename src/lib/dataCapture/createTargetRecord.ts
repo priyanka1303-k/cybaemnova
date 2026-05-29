@@ -83,7 +83,7 @@ export const createTargetRecord = async ({
         tenant_id: tenantId,
         assigned_to: userId,
         created_by: userId,
-        lead_source: 'OCR Capture',
+        lead_source: 'custom_api',
         call_status: 'new',
         business_name: businessName,
         contact_person: contactPerson,
