@@ -568,7 +568,7 @@ const App = () => (
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                   </Suspense>
-                  <ChatPanel />
+                  {/* ChatPanel is rendered inside MainLayout header (auth-only) */}
                   <AICommandBar />
                   <OfflineStatusIndicator />
                   <CookieConsentBanner />
