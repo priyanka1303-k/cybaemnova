@@ -15,6 +15,7 @@ import { Users, TrendingUp, TrendingDown, CalendarIcon, ArrowDown, ArrowRight, S
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line, Legend,
+  AreaChart, Area,
 } from 'recharts';
 import { type ProspectStatus } from '@/hooks/useProspects';
 import { format, startOfDay, endOfDay, startOfMonth, endOfMonth, subMonths,
