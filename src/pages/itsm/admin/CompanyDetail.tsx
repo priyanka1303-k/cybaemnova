@@ -229,7 +229,27 @@ const CompanyDetail: React.FC = () => {
     onError: (e: any) => toast.error(e.message),
   });
 
-  if (isLoading || !company) return <MainLayout><div className="p-6 text-muted-foreground">Loading…</div></MainLayout>;
+  const createUser = useMutation({
+    mutationFn: async () => {
+      if (!userForm.full_name?.trim() || !userForm.email?.trim() || !userForm.password) {
+        throw new Error('Name, email and password are required');
+      }
+      if (userForm.password.length < 8) throw new Error('Password must be at least 8 characters');
+      const { data, error } = await supabase.functions.invoke('support-portal', {
+        body: { action: 'admin_create_user', payload: { ...userForm, company_id: id } },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+    onSuccess: () => {
+      toast.success('User created and activated');
+      qc.invalidateQueries({ queryKey: ['portal-company-members', id] });
+      setAddUserOpen(false);
+      setUserForm({ role: 'customer' });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
 
   return (
     <MainLayout>
