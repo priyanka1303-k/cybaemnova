@@ -1,12 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Loader2, Search, UserCircle2, Mail, Phone } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Loader2, Search, UserCircle2, Mail, Phone, MoveRight, Users, Handshake, Store, Briefcase, UserPlus, ClipboardList } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 interface ContactRow {
   id: string;
@@ -20,11 +31,16 @@ interface ContactRow {
   clients?: { business_name: string | null } | null;
 }
 
+type MoveTarget = 'lead' | 'deal' | 'customer' | 'vendor' | 'candidate' | 'visitor';
+
 const Contacts: React.FC = () => {
   const { tenant } = useTenant();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [rows, setRows] = useState<ContactRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
+  const [movingId, setMovingId] = useState<string | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -53,6 +69,109 @@ const Contacts: React.FC = () => {
       r.clients?.business_name?.toLowerCase().includes(s)
     );
   });
+
+  const handleMove = async (row: ContactRow, target: MoveTarget) => {
+    if (!tenant || !user) return;
+    setMovingId(row.id);
+    try {
+      const businessName = row.clients?.business_name || row.contact_name || 'Untitled';
+      const tenantId = tenant.id;
+      const userId = user.id;
+      let goto: string | null = null;
+
+      if (target === 'lead') {
+        const { data, error } = await (supabase as any).from('leads').insert({
+          tenant_id: tenantId,
+          assigned_to: userId,
+          created_by: userId,
+          lead_source: 'custom_api',
+          call_status: 'new',
+          business_name: businessName,
+          contact_person: row.contact_name,
+          mobile: row.mobile || 'N/A',
+          email: row.email,
+          city: 'Unknown',
+          remarks: `Created from contact ${row.contact_name}`,
+        }).select('id').single();
+        if (error) throw error;
+        goto = `/leads`;
+      } else if (target === 'deal') {
+        const { data, error } = await (supabase as any).from('closures').insert({
+          tenant_id: tenantId,
+          assigned_to: userId,
+          business_name: businessName,
+          mobile: row.mobile || 'N/A',
+          client_email: row.email,
+          amount: 0,
+          currency: 'INR',
+          payment_status: 'pending',
+          description: `Created from contact ${row.contact_name}`,
+        }).select('id').single();
+        if (error) throw error;
+        goto = `/closures`;
+      } else if (target === 'customer') {
+        // Already linked to a client — just navigate
+        goto = `/clients/${row.client_id}`;
+      } else if (target === 'vendor') {
+        const { error } = await (supabase as any).from('vendors').insert({
+          tenant_id: tenantId,
+          created_by: userId,
+          vendor_name: businessName,
+          email: row.email,
+          phone: row.mobile,
+        });
+        if (error) throw error;
+        goto = `/purchase`;
+      } else if (target === 'candidate') {
+        // ensure talent pool opening
+        const { data: existing } = await (supabase as any)
+          .from('job_openings').select('id')
+          .eq('tenant_id', tenantId).eq('title', 'OCR Talent Pool').maybeSingle();
+        let jobOpeningId = existing?.id;
+        if (!jobOpeningId) {
+          const { data: job, error: jErr } = await (supabase as any).from('job_openings').insert({
+            tenant_id: tenantId, title: 'OCR Talent Pool', department: 'General',
+            status: 'open', positions_count: 1, created_by: userId,
+            description: 'Auto-created bucket for candidates moved from contacts.',
+          }).select('id').single();
+          if (jErr) throw jErr;
+          jobOpeningId = job.id;
+        }
+        const { error } = await (supabase as any).from('hr_candidates').insert({
+          tenant_id: tenantId,
+          job_opening_id: jobOpeningId,
+          full_name: row.contact_name,
+          email: row.email,
+          phone: row.mobile,
+          source: 'contact_move',
+          recruitment_status: 'application_received',
+          created_by: userId,
+        });
+        if (error) throw error;
+        goto = `/hr/candidates`;
+      } else if (target === 'visitor') {
+        const { error } = await (supabase as any).from('visitor_logs').insert({
+          tenant_id: tenantId,
+          visitor_name: row.contact_name,
+          company_name: row.clients?.business_name || null,
+          mobile: row.mobile,
+          email: row.email,
+          source: 'contact_move',
+          created_by: userId,
+        });
+        if (error) throw error;
+        goto = `/visitors`;
+      }
+
+      toast.success(`Moved to ${target}`);
+      if (goto) navigate(goto);
+    } catch (e: any) {
+      console.error('Move failed', e);
+      toast.error(e?.message || 'Move failed');
+    } finally {
+      setMovingId(null);
+    }
+  };
 
   return (
     <div className="p-6 space-y-4">
@@ -92,6 +211,7 @@ const Contacts: React.FC = () => {
                   <TableHead>Email</TableHead>
                   <TableHead>Mobile</TableHead>
                   <TableHead>Tags</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -125,6 +245,42 @@ const Contacts: React.FC = () => {
                         {r.is_primary && <Badge variant="secondary" className="text-xs">Primary</Badge>}
                         {r.is_decision_maker && <Badge className="text-xs">Decision Maker</Badge>}
                       </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="outline" size="sm" disabled={movingId === r.id}>
+                            {movingId === r.id ? (
+                              <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                            ) : (
+                              <MoveRight className="h-3 w-3 mr-1" />
+                            )}
+                            Move to
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-48">
+                          <DropdownMenuLabel>Convert into…</DropdownMenuLabel>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onClick={() => handleMove(r, 'lead')}>
+                            <Users className="h-4 w-4 mr-2" /> Lead
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleMove(r, 'deal')}>
+                            <Handshake className="h-4 w-4 mr-2" /> Deal
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleMove(r, 'customer')}>
+                            <UserCircle2 className="h-4 w-4 mr-2" /> Customer (Sales)
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleMove(r, 'vendor')}>
+                            <Store className="h-4 w-4 mr-2" /> Vendor (Purchase)
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleMove(r, 'candidate')}>
+                            <Briefcase className="h-4 w-4 mr-2" /> Candidate (HR)
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleMove(r, 'visitor')}>
+                            <ClipboardList className="h-4 w-4 mr-2" /> Visitor
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </TableCell>
                   </TableRow>
                 ))}
