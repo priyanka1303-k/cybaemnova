@@ -10,7 +10,7 @@ export type TargetModule =
   | 'customer';
 
 export const DEFAULT_TARGET: Record<DocType, TargetModule | null> = {
-  business_card: 'lead',
+  business_card: 'contact',
   invoice: 'vendor',
   resume: 'candidate',
   visitor_form: 'visitor',
