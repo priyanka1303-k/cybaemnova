@@ -247,13 +247,14 @@ const CompanyDetail: React.FC = () => {
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="grid grid-cols-2 md:grid-cols-6 w-full">
+        <TabsList className="grid grid-cols-3 md:grid-cols-7 w-full">
           <TabsTrigger value="profile"><Building2 className="h-3.5 w-3.5 mr-1" />Profile</TabsTrigger>
           <TabsTrigger value="locations"><MapPin className="h-3.5 w-3.5 mr-1" />Locations</TabsTrigger>
           <TabsTrigger value="users"><Users className="h-3.5 w-3.5 mr-1" />Users</TabsTrigger>
+          <TabsTrigger value="assets"><Package className="h-3.5 w-3.5 mr-1" />Assets</TabsTrigger>
           <TabsTrigger value="tickets"><Ticket className="h-3.5 w-3.5 mr-1" />Tickets</TabsTrigger>
+          <TabsTrigger value="crm"><Link2 className="h-3.5 w-3.5 mr-1" />CRM</TabsTrigger>
           <TabsTrigger value="audit"><Clock className="h-3.5 w-3.5 mr-1" />Approvals</TabsTrigger>
-          <TabsTrigger value="billing"><CreditCard className="h-3.5 w-3.5 mr-1" />Billing</TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile" className="mt-4">
