@@ -33,18 +33,18 @@ const STATUS_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | '
   failed: 'destructive',
 };
 
+const fmtBytes = (n?: number | null) => {
+  if (!n) return '—';
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+};
+
 export default function DataCapture() {
   const { data: uploads = [], isLoading } = useDataCaptureUploads();
   const { data: settings } = useDataCaptureSettings();
   const { data: monthUsage = 0 } = useDataCaptureMonthUsage();
   const { isAdmin } = useUnifiedAccess();
-  const del = useDeleteCaptureUpload();
-  const [search, setSearch] = useState('');
-  const [active, setActive] = useState<DataCaptureUpload | null>(null);
-  const [verifyOpen, setVerifyOpen] = useState(false);
-
-export default function DataCapture() {
-  const { data: uploads = [], isLoading } = useDataCaptureUploads();
   const del = useDeleteCaptureUpload();
   const [search, setSearch] = useState('');
   const [active, setActive] = useState<DataCaptureUpload | null>(null);
@@ -87,11 +87,17 @@ export default function DataCapture() {
   );
   const repository = filtered;
 
+  const quotaLimit = settings?.monthly_quota ?? 0;
+  const quotaUsed = Number(monthUsage) || 0;
+  const quotaPct = quotaLimit > 0 ? Math.min(100, Math.round((quotaUsed / quotaLimit) * 100)) : 0;
+  const quotaAccent: 'ok' | 'warn' | 'bad' | undefined =
+    quotaLimit === 0 ? 'ok' : quotaPct >= 100 ? 'bad' : quotaPct >= 80 ? 'warn' : 'ok';
 
   const openVerify = (u: DataCaptureUpload) => {
     setActive(u);
     setVerifyOpen(true);
   };
+
 
   return (
     <MainLayout>
