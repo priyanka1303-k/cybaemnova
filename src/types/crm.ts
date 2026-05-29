@@ -1,4 +1,4 @@
-export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'delivery_manager' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner' | 'tenant_admin' | 'lead_generator' | 'project_manager' | 'technical_engineer' | 'finance' | 'digital_marketing' | 'support_itsm' | 'hr_executive' | 'purchase_manager' | 'purchase_executive' | 'finance_manager' | 'accounts_executive' | 'operations_manager' | 'operations_executive' | 'marketing_manager' | 'legal';
+export type AppRole = 'admin' | 'sales_executive' | 'sales_manager' | 'delivery' | 'delivery_manager' | 'branch_manager' | 'client' | 'super_admin' | 'founder' | 'accounts' | 'lead_partner' | 'tenant_admin' | 'lead_generator' | 'project_manager' | 'technical_engineer' | 'finance' | 'digital_marketing' | 'support_itsm' | 'hr_executive' | 'purchase_manager' | 'purchase_executive' | 'finance_manager' | 'accounts_executive' | 'operations_manager' | 'operations_executive' | 'marketing_manager' | 'legal' | 'it_manager' | 'support_engineer' | 'field_engineer' | 'itsm_team_lead' | 'itsm_system_admin';
 
 /** Roles with full administrative access (tenant-wide super-user equivalents) */
 export const FULL_ACCESS_ROLES: readonly string[] = ['admin', 'tenant_admin', 'founder', 'super_admin'];
@@ -14,7 +14,45 @@ export const MANAGER_ROLES: readonly string[] = [
   'purchase_manager',
   'finance_manager',
   'operations_manager',
+  'it_manager',
+  'itsm_team_lead',
+  'itsm_system_admin',
 ];
+
+/** Roles with full administrative access within the ITSM module (tenant-scoped) */
+export const ITSM_ADMIN_ROLES: readonly string[] = [
+  ...FULL_ACCESS_ROLES,
+  'itsm_system_admin',
+];
+
+/** Roles that lead an ITSM team (manage engineers, assignments, SLAs) */
+export const ITSM_LEAD_ROLES: readonly string[] = [
+  ...ITSM_ADMIN_ROLES,
+  'it_manager',
+  'itsm_team_lead',
+  'operations_manager',
+];
+
+/** All ITSM-related roles (used for module access / sidebar visibility) */
+export const ITSM_ROLES: readonly string[] = [
+  ...ITSM_LEAD_ROLES,
+  'support_engineer',
+  'support_itsm',
+  'field_engineer',
+  'technical_engineer',
+];
+
+/** Helper: Check if a role has ITSM admin (full module) access */
+export const isItsmAdminRole = (role: AppRole | string | null): boolean =>
+  !!role && ITSM_ADMIN_ROLES.includes(role);
+
+/** Helper: Check if a role is an ITSM team lead / manager */
+export const isItsmLeadRole = (role: AppRole | string | null): boolean =>
+  !!role && ITSM_LEAD_ROLES.includes(role);
+
+/** Helper: Check if a role belongs to the ITSM department */
+export const isItsmRole = (role: AppRole | string | null): boolean =>
+  !!role && ITSM_ROLES.includes(role);
 
 /** Roles that can view financial data (amounts, payments, revenue) */
 export const FINANCE_ROLES: readonly string[] = [
@@ -233,6 +271,11 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   operations_executive: 'Operations Executive',
   marketing_manager: 'Marketing Manager',
   legal: 'Legal',
+  it_manager: 'IT Manager',
+  support_engineer: 'Support Engineer',
+  field_engineer: 'Field Engineer',
+  itsm_team_lead: 'ITSM Team Lead',
+  itsm_system_admin: 'ITSM System Admin',
 };
 
 /** Roles visible to tenants — excludes platform-level super_admin */
@@ -263,6 +306,11 @@ export const TENANT_ROLE_LABELS: Partial<Record<AppRole, string>> = {
   operations_executive: 'Operations Executive',
   marketing_manager: 'Marketing Manager',
   legal: 'Legal',
+  it_manager: 'IT Manager',
+  support_engineer: 'Support Engineer',
+  field_engineer: 'Field Engineer',
+  itsm_team_lead: 'ITSM Team Lead',
+  itsm_system_admin: 'ITSM System Admin',
 };
 
 // Per-deal incentive removed — incentives are now target-based via the enterprise engine

@@ -45,7 +45,7 @@ const VisitManagement: React.FC = () => {
     const set = new Set<ModuleType>();
     const has = (...r: string[]) => r.some(x => effectiveRoles.includes(x));
     if (has('sales_executive','sales_manager','branch_manager','lead_partner','lead_generator')) set.add('crm');
-    if (has('support_itsm','support_engineer','field_engineer','it_manager','operations_manager','technical_engineer')) { set.add('itsm'); set.add('amc'); }
+    if (has('support_itsm','support_engineer','field_engineer','it_manager','operations_manager','technical_engineer','itsm_team_lead','itsm_system_admin')) { set.add('itsm'); set.add('amc'); }
     if (has('project_manager','delivery','delivery_manager','delivery_executive')) set.add('project');
     if (has('hr_executive')) set.add('hr');
     if (has('purchase_manager','purchase_executive')) set.add('vendor');
