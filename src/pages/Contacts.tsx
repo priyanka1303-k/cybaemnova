@@ -315,6 +315,9 @@ const Contacts: React.FC = () => {
             <p className="text-sm text-muted-foreground">Central relationship hub across CRM, Sales, Service, HR & more</p>
           </div>
           <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => setCaptureOpen(true)}>
+              <ScanLine className="h-4 w-4 mr-1.5" /> Smart Capture
+            </Button>
             <Button variant="outline" size="sm" onClick={() => exportCsv(filtered)}>
               <Download className="h-4 w-4 mr-1.5" /> Export
             </Button>
