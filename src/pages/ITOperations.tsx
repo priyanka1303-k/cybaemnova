@@ -148,6 +148,27 @@ const ITOperations: React.FC = () => {
   const [activeScanId, setActiveScanId] = useState<string | null>(null);
   const [showCreateTicket, setShowCreateTicket] = useState(false);
   const [ticketForm, setTicketForm] = useState<Record<string, any>>({});
+  const [assignTicketId, setAssignTicketId] = useState<string | null>(null);
+
+  // Fetch all assignees for visible tickets
+  const ticketIds = (tickets || []).map(t => t.id);
+  const { data: allAssignees } = useQuery({
+    queryKey: ['it-ticket-assignees-all', ticketIds.join(',')],
+    queryFn: async () => {
+      if (!ticketIds.length) return [];
+      const { data, error } = await supabase
+        .from('it_ticket_assignees')
+        .select('ticket_id, user_id, profiles:user_id(full_name)')
+        .in('ticket_id', ticketIds);
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: ticketIds.length > 0,
+  });
+  const assigneesByTicket: Record<string, { user_id: string; name: string }[]> = {};
+  (allAssignees || []).forEach((a: any) => {
+    (assigneesByTicket[a.ticket_id] ||= []).push({ user_id: a.user_id, name: a.profiles?.full_name || 'User' });
+  });
   const [createdDevice, setCreatedDevice] = useState<any>(null);
   const [agentDevice, setAgentDevice] = useState<string | null>(null);
 
