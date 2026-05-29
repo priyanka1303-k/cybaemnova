@@ -36,6 +36,7 @@ const SupportPortalLayout: React.FC = () => {
   const navItems = [
     { to: `/support/${slug}/dashboard`, label: 'Dashboard', icon: LayoutDashboard },
     { to: `/support/${slug}/tickets`, label: 'My Tickets', icon: Ticket },
+    { to: `/support/${slug}/visits`, label: 'Visits', icon: Calendar },
     { to: `/support/${slug}/assets`, label: 'Assets', icon: Package },
     { to: `/support/${slug}/amc`, label: 'AMC Contracts', icon: FileText },
     { to: `/support/${slug}/knowledge`, label: 'Knowledge Base', icon: BookOpen },
