@@ -25,6 +25,8 @@ const REQUIRED_BY_DOC: Record<string, string[]> = {
 import { findDuplicates, type DuplicateMatch } from '@/lib/dataCapture/duplicates';
 import { createTargetRecord, DEFAULT_TARGET, type TargetModule } from '@/lib/dataCapture/createTargetRecord';
 import { useUpdateCaptureUpload, type DataCaptureUpload } from '@/hooks/useDataCapture';
+import { useDataCaptureSettings } from '@/hooks/useDataCaptureSettings';
+
 
 interface Props {
   upload: DataCaptureUpload | null;
