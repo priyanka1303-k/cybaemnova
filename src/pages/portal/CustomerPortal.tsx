@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Loader2, FileText, Wallet, Receipt, Building2, ShieldCheck, Download } from 'lucide-react';
+import { Logo } from '@/components/brand/Logo';
 import FinanceCard from '@/components/finance/ui/FinanceCard';
 import StatusChip from '@/components/finance/ui/StatusChip';
 import { fmtINR } from '@/lib/finance/format';
