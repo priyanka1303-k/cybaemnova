@@ -249,7 +249,7 @@ const HRDashboard: React.FC = () => {
 /* ═══════════════════════════════════════════
    JOB OPENINGS TAB
    ═══════════════════════════════════════════ */
-const JobOpeningsTabWrapper: React.FC = () => {
+const JobOpeningsTabWrapper: React.FC<{ mode?: 'active' | 'archive' }> = ({ mode = 'active' }) => {
   const { data: openings = [], create } = useJobOpenings();
   const [createOpen, setCreateOpen] = useState(false);
   const [viewOpening, setViewOpening] = useState<JobOpening | null>(null);
