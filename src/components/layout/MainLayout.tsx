@@ -252,6 +252,20 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                       variant="ghost"
                       size="icon"
                       className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground"
+                      onClick={() => setDialerOpen(true)}
+                      aria-label="Open dialer"
+                    >
+                      <Phone className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent><p>Dialer</p></TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground"
                       onClick={() => setChatOpen(true)}
                       aria-label="Open team chat"
                     >
