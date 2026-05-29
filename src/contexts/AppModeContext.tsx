@@ -12,22 +12,12 @@ interface AppModeContextType {
 const AppModeContext = createContext<AppModeContextType | undefined>(undefined);
 
 export const AppModeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { role } = useAuth();
-  const [mode, setModeState] = useState<AppMode>('crm');
-
-  const canAccessFounderMode = role === 'admin';
-
-  // Reset to CRM mode if user doesn't have founder access
-  useEffect(() => {
-    if (!canAccessFounderMode && mode === 'founder') {
-      setModeState('crm');
-    }
-  }, [canAccessFounderMode, mode]);
-
-  const setMode = (newMode: AppMode) => {
-    if (newMode === 'founder' && !canAccessFounderMode) return;
-    setModeState(newMode);
+  // Founder mode has been permanently removed; app is locked to CRM mode.
+  const mode: AppMode = 'crm';
+  const setMode = (_newMode: AppMode) => {
+    // no-op: founder mode disabled
   };
+  const canAccessFounderMode = false;
 
   return (
     <AppModeContext.Provider value={{ mode, setMode, canAccessFounderMode }}>
