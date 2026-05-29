@@ -203,32 +203,38 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
     return prospects.filter(p => allowed.includes(p.status as ProspectStatus));
   }, [drillBucket, prospects]);
 
-  // ---- Funnel stages ----
+  // ---- Funnel stages (cumulative supersets → monotonically decreasing) ----
   const funnelStages = useMemo(() => {
-    const newCount = prospects.filter(p => NEW_STATUSES.includes(p.status as ProspectStatus)).length;
-    const contactedPlus = prospects.filter(p =>
-      [...CONTACTED_STATUSES, ...INTERESTED_STATUSES, 'meeting_scheduled', 'proposal_sent', ...CONVERTED_STATUSES].includes(p.status as ProspectStatus)
-    ).length;
-    const interestedPlus = prospects.filter(p =>
-      [...INTERESTED_STATUSES, 'meeting_scheduled', 'proposal_sent', ...CONVERTED_STATUSES].includes(p.status as ProspectStatus)
-    ).length;
-    const qualifiedPlus = counts.qualified;
-    const convertedCount = counts.converted;
+    const POST_CONTACT = [
+      ...CONTACTED_STATUSES, ...INTERESTED_STATUSES,
+      'meeting_scheduled', 'proposal_sent',
+      ...QUALIFIED_STATUSES, ...CONVERTED_STATUSES,
+    ];
+    const POST_INTEREST = [
+      ...INTERESTED_STATUSES,
+      'meeting_scheduled', 'proposal_sent',
+      ...QUALIFIED_STATUSES, ...CONVERTED_STATUSES,
+    ];
+    const POST_QUALIFIED = [...QUALIFIED_STATUSES, ...CONVERTED_STATUSES];
+
+    const reachedContacted = prospects.filter(p => POST_CONTACT.includes(p.status as ProspectStatus)).length;
+    const reachedInterested = prospects.filter(p => POST_INTEREST.includes(p.status as ProspectStatus)).length;
+    const reachedQualified = prospects.filter(p => POST_QUALIFIED.includes(p.status as ProspectStatus) || isConverted(p)).length;
+    const convertedCount = prospects.filter(isConverted).length;
 
     const stages = [
-      { key: 'new', label: 'New', count: total, bucket: 'new' as LeadBucket, color: 'hsl(220, 9%, 60%)' },
-      { key: 'contacted', label: 'Contacted', count: contactedPlus, bucket: 'contacted' as LeadBucket, color: 'hsl(217, 91%, 60%)' },
-      { key: 'interested', label: 'Interested', count: interestedPlus, bucket: 'interested' as LeadBucket, color: 'hsl(38, 92%, 55%)' },
-      { key: 'qualified', label: 'Qualified', count: qualifiedPlus, bucket: 'qualified' as LeadBucket, color: 'hsl(142, 71%, 45%)' },
-      { key: 'converted', label: 'Converted', count: convertedCount, bucket: 'converted' as LeadBucket, color: 'hsl(142, 80%, 30%)' },
+      { key: 'total',      label: 'All Prospects', count: total,             bucket: 'new' as LeadBucket,        color: 'hsl(220, 9%, 60%)' },
+      { key: 'contacted',  label: 'Contacted',     count: reachedContacted,  bucket: 'contacted' as LeadBucket,  color: 'hsl(217, 91%, 60%)' },
+      { key: 'interested', label: 'Interested',    count: reachedInterested, bucket: 'interested' as LeadBucket, color: 'hsl(38, 92%, 55%)' },
+      { key: 'qualified',  label: 'Qualified',     count: reachedQualified,  bucket: 'qualified' as LeadBucket,  color: 'hsl(142, 71%, 45%)' },
+      { key: 'converted',  label: 'Converted',     count: convertedCount,    bucket: 'converted' as LeadBucket,  color: 'hsl(142, 80%, 30%)' },
     ];
-    // Note: "New" stage shows total (top of funnel). Drop-off computed from total.
     return stages.map((s, i) => {
       const prev = i === 0 ? null : stages[i - 1].count;
       const conversionPct = prev && prev > 0 ? Math.round((s.count / prev) * 100) : null;
       return { ...s, conversionPct };
     });
-  }, [prospects, counts, total]);
+  }, [prospects, total]);
 
   // Trend chart
   const trendData = useMemo(() => {
