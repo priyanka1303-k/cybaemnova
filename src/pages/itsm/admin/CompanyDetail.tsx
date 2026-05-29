@@ -521,6 +521,7 @@ const CompanyDetail: React.FC = () => {
             </>
           )}
         </TabsContent>
+      </Tabs>
     </div>
   );
 };
