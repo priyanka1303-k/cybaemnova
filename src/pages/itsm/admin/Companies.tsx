@@ -125,7 +125,27 @@ const Companies: React.FC = () => {
     onError: (e: any) => toast.error(e.message),
   });
 
+  const saveEdit = useMutation({
+    mutationFn: async () => {
+      if (!editing) return;
+      const allowed = ['name','code','industry','website','gst_number','email','phone','address','city','state','country'] as const;
+      const updates: any = {};
+      for (const k of allowed) if (editForm[k] !== undefined) updates[k] = (editForm as any)[k] || null;
+      const { error } = await supabase.from('portal_companies').update(updates).eq('id', editing.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success('Company updated');
+      qc.invalidateQueries({ queryKey: ['portal-companies'] });
+      qc.invalidateQueries({ queryKey: ['portal-company', editing?.id] });
+      setEditing(null);
+      setEditForm({});
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
   return (
+    <MainLayout>
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between gap-4">
         <div>
