@@ -341,6 +341,14 @@ const Contacts: React.FC = () => {
             <p className="text-sm text-muted-foreground">Central relationship hub across CRM, Sales, Service, HR & more</p>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              variant={showArchived ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => { setSelected(new Set()); setShowArchived(v => !v); }}
+            >
+              <Archive className="h-4 w-4 mr-1.5" />
+              {showArchived ? 'Viewing Archived' : 'Archived'}
+            </Button>
             <Button variant="outline" size="sm" onClick={() => setCaptureOpen(true)}>
               <ScanLine className="h-4 w-4 mr-1.5" /> Smart Capture
             </Button>
@@ -348,6 +356,7 @@ const Contacts: React.FC = () => {
               <Download className="h-4 w-4 mr-1.5" /> Export
             </Button>
           </div>
+
         </div>
 
         {/* KPI strip */}
