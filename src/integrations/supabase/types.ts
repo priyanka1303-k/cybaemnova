@@ -4784,7 +4784,9 @@ export type Database = {
         Row: {
           amc_contract_id: string | null
           asset_tag: string
+          assigned_user_id: string | null
           category: Database["public"]["Enums"]["asset_category"]
+          company_id: string | null
           created_at: string
           created_by: string | null
           deleted_at: string | null
@@ -4794,6 +4796,7 @@ export type Database = {
           id: string
           last_service_date: string | null
           location: string | null
+          location_id: string | null
           manufacturer: string | null
           model: string | null
           name: string
@@ -4812,7 +4815,9 @@ export type Database = {
         Insert: {
           amc_contract_id?: string | null
           asset_tag: string
+          assigned_user_id?: string | null
           category?: Database["public"]["Enums"]["asset_category"]
+          company_id?: string | null
           created_at?: string
           created_by?: string | null
           deleted_at?: string | null
@@ -4822,6 +4827,7 @@ export type Database = {
           id?: string
           last_service_date?: string | null
           location?: string | null
+          location_id?: string | null
           manufacturer?: string | null
           model?: string | null
           name: string
@@ -4840,7 +4846,9 @@ export type Database = {
         Update: {
           amc_contract_id?: string | null
           asset_tag?: string
+          assigned_user_id?: string | null
           category?: Database["public"]["Enums"]["asset_category"]
+          company_id?: string | null
           created_at?: string
           created_by?: string | null
           deleted_at?: string | null
@@ -4850,6 +4858,7 @@ export type Database = {
           id?: string
           last_service_date?: string | null
           location?: string | null
+          location_id?: string | null
           manufacturer?: string | null
           model?: string | null
           name?: string
@@ -4874,6 +4883,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "assets_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "portal_companies"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "assets_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
@@ -4885,6 +4901,13 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assets_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "portal_company_locations"
             referencedColumns: ["id"]
           },
           {
@@ -20187,12 +20210,14 @@ export type Database = {
       }
       it_tickets: {
         Row: {
+          account_manager_id: string | null
           alert_id: string | null
           asset_id: string | null
           assigned_team: string | null
           assigned_to: string | null
           client_id: string | null
           closed_at: string | null
+          company_id: string | null
           contract_id: string | null
           created_at: string | null
           created_by: string | null
@@ -20203,6 +20228,7 @@ export type Database = {
           escalation_level: number | null
           first_response_at: string | null
           id: string
+          location_id: string | null
           priority: string
           resolution_notes: string | null
           resolved_at: string | null
@@ -20219,12 +20245,14 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          account_manager_id?: string | null
           alert_id?: string | null
           asset_id?: string | null
           assigned_team?: string | null
           assigned_to?: string | null
           client_id?: string | null
           closed_at?: string | null
+          company_id?: string | null
           contract_id?: string | null
           created_at?: string | null
           created_by?: string | null
@@ -20235,6 +20263,7 @@ export type Database = {
           escalation_level?: number | null
           first_response_at?: string | null
           id?: string
+          location_id?: string | null
           priority?: string
           resolution_notes?: string | null
           resolved_at?: string | null
@@ -20251,12 +20280,14 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          account_manager_id?: string | null
           alert_id?: string | null
           asset_id?: string | null
           assigned_team?: string | null
           assigned_to?: string | null
           client_id?: string | null
           closed_at?: string | null
+          company_id?: string | null
           contract_id?: string | null
           created_at?: string | null
           created_by?: string | null
@@ -20267,6 +20298,7 @@ export type Database = {
           escalation_level?: number | null
           first_response_at?: string | null
           id?: string
+          location_id?: string | null
           priority?: string
           resolution_notes?: string | null
           resolved_at?: string | null
@@ -20291,10 +20323,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "it_tickets_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "portal_companies"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "it_tickets_device_id_fkey"
             columns: ["device_id"]
             isOneToOne: false
             referencedRelation: "monitored_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "it_tickets_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "portal_company_locations"
             referencedColumns: ["id"]
           },
           {
@@ -34162,6 +34208,7 @@ export type Database = {
           contact_person_phone: string | null
           created_at: string | null
           customer_category: string | null
+          department: string | null
           description: string | null
           due_date: string | null
           escalation_level: number
@@ -34172,6 +34219,7 @@ export type Database = {
           priority: Database["public"]["Enums"]["ticket_priority"] | null
           raised_by: string
           raised_by_type: string | null
+          requester_user_id: string | null
           resolution_due_at: string | null
           resolution_notes: string | null
           resolved_at: string | null
@@ -34206,6 +34254,7 @@ export type Database = {
           contact_person_phone?: string | null
           created_at?: string | null
           customer_category?: string | null
+          department?: string | null
           description?: string | null
           due_date?: string | null
           escalation_level?: number
@@ -34216,6 +34265,7 @@ export type Database = {
           priority?: Database["public"]["Enums"]["ticket_priority"] | null
           raised_by: string
           raised_by_type?: string | null
+          requester_user_id?: string | null
           resolution_due_at?: string | null
           resolution_notes?: string | null
           resolved_at?: string | null
@@ -34250,6 +34300,7 @@ export type Database = {
           contact_person_phone?: string | null
           created_at?: string | null
           customer_category?: string | null
+          department?: string | null
           description?: string | null
           due_date?: string | null
           escalation_level?: number
@@ -34260,6 +34311,7 @@ export type Database = {
           priority?: Database["public"]["Enums"]["ticket_priority"] | null
           raised_by?: string
           raised_by_type?: string | null
+          requester_user_id?: string | null
           resolution_due_at?: string | null
           resolution_notes?: string | null
           resolved_at?: string | null
@@ -40817,6 +40869,26 @@ export type Database = {
           prospect_id: string
           similarity_reasons: Json
           similarity_score: number
+        }[]
+      }
+      fn_link_portal_company_to_client: {
+        Args: { _client_id: string; _company_id: string }
+        Returns: undefined
+      }
+      fn_suggest_crm_clients: {
+        Args: {
+          _email?: string
+          _name: string
+          _phone?: string
+          _tenant_id: string
+        }
+        Returns: {
+          business_name: string
+          city: string
+          client_id: string
+          email: string
+          match_score: number
+          mobile: string
         }[]
       }
       folder_access_level: {

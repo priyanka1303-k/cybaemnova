@@ -6,8 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Building2, ArrowLeft, MapPin, Users, Package, FileText, Ticket, Briefcase, CreditCard, Clock, CheckCircle2, XCircle, ShieldCheck } from 'lucide-react';
+import { Building2, ArrowLeft, MapPin, Users, Package, Ticket, CreditCard, Clock, CheckCircle2, XCircle, ShieldCheck, Link2, Search } from 'lucide-react';
 import { toast } from 'sonner';
+import { Input } from '@/components/ui/input';
 
 const statusTone: Record<string, string> = {
   pending_verification: 'bg-amber-100 text-amber-800 border-amber-200',
@@ -21,6 +22,7 @@ const CompanyDetail: React.FC = () => {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [tab, setTab] = useState('profile');
+  const [crmSearch, setCrmSearch] = useState('');
 
   const { data: company, isLoading } = useQuery({
     queryKey: ['portal-company', id],
@@ -79,6 +81,90 @@ const CompanyDetail: React.FC = () => {
       return data || [];
     },
     enabled: !!id,
+  });
+
+  const { data: assets = [] } = useQuery({
+    queryKey: ['portal-company-assets', id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('assets')
+        .select('id, asset_tag, name, category, status, location, department, location_id, assigned_user_id, warranty_expiry, health_status')
+        .eq('company_id', id)
+        .is('deleted_at', null)
+        .order('created_at', { ascending: false })
+        .limit(100);
+      return data || [];
+    },
+    enabled: !!id,
+  });
+
+  const { data: linkedClient } = useQuery({
+    queryKey: ['portal-company-crm-client', company?.client_id],
+    queryFn: async () => {
+      if (!company?.client_id) return null;
+      const { data } = await supabase
+        .from('clients')
+        .select('id, business_name, email, mobile, city, total_revenue_collected, total_deals_count, clv_actual')
+        .eq('id', company.client_id)
+        .maybeSingle();
+      return data;
+    },
+    enabled: !!company?.client_id,
+  });
+
+  const { data: crmSuggestions = [] } = useQuery({
+    queryKey: ['portal-company-crm-suggestions', id, company?.name, company?.email, company?.phone],
+    queryFn: async () => {
+      const { data } = await supabase.rpc('fn_suggest_crm_clients', {
+        _tenant_id: company.tenant_id,
+        _name: company.name,
+        _email: company.email,
+        _phone: company.phone,
+      });
+      return data || [];
+    },
+    enabled: !!company && !company.client_id,
+  });
+
+  const { data: crmManualResults = [] } = useQuery({
+    queryKey: ['portal-company-crm-search', id, crmSearch],
+    queryFn: async () => {
+      const { data } = await supabase.rpc('fn_suggest_crm_clients', {
+        _tenant_id: company.tenant_id,
+        _name: crmSearch,
+        _email: null,
+        _phone: null,
+      });
+      return data || [];
+    },
+    enabled: !!company && crmSearch.trim().length >= 2,
+  });
+
+  const linkClient = useMutation({
+    mutationFn: async (clientId: string) => {
+      const { error } = await supabase.rpc('fn_link_portal_company_to_client', {
+        _company_id: id,
+        _client_id: clientId,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success('Linked to CRM customer');
+      qc.invalidateQueries({ queryKey: ['portal-company', id] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const unlinkClient = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from('portal_companies').update({ client_id: null }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success('Unlinked');
+      qc.invalidateQueries({ queryKey: ['portal-company', id] });
+    },
+    onError: (e: any) => toast.error(e.message),
   });
 
   const updateStatus = useMutation({
@@ -161,13 +247,14 @@ const CompanyDetail: React.FC = () => {
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="grid grid-cols-2 md:grid-cols-6 w-full">
+        <TabsList className="grid grid-cols-3 md:grid-cols-7 w-full">
           <TabsTrigger value="profile"><Building2 className="h-3.5 w-3.5 mr-1" />Profile</TabsTrigger>
           <TabsTrigger value="locations"><MapPin className="h-3.5 w-3.5 mr-1" />Locations</TabsTrigger>
           <TabsTrigger value="users"><Users className="h-3.5 w-3.5 mr-1" />Users</TabsTrigger>
+          <TabsTrigger value="assets"><Package className="h-3.5 w-3.5 mr-1" />Assets</TabsTrigger>
           <TabsTrigger value="tickets"><Ticket className="h-3.5 w-3.5 mr-1" />Tickets</TabsTrigger>
+          <TabsTrigger value="crm"><Link2 className="h-3.5 w-3.5 mr-1" />CRM</TabsTrigger>
           <TabsTrigger value="audit"><Clock className="h-3.5 w-3.5 mr-1" />Approvals</TabsTrigger>
-          <TabsTrigger value="billing"><CreditCard className="h-3.5 w-3.5 mr-1" />Billing</TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile" className="mt-4">
@@ -297,10 +384,142 @@ const CompanyDetail: React.FC = () => {
           </CardContent></Card>
         </TabsContent>
 
-        <TabsContent value="billing" className="mt-4">
-          <Card><CardContent className="p-6 text-sm text-muted-foreground text-center">
-            Billing, contracts, and SLA configuration coming in Phase 3.
+        <TabsContent value="assets" className="mt-4">
+          <Card><CardContent className="p-0 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
+                <tr>
+                  <th className="text-left px-4 py-2">Tag</th>
+                  <th className="text-left px-4 py-2">Name</th>
+                  <th className="text-left px-4 py-2">Category</th>
+                  <th className="text-left px-4 py-2">Location</th>
+                  <th className="text-left px-4 py-2">Department</th>
+                  <th className="text-left px-4 py-2">Status</th>
+                  <th className="text-left px-4 py-2">Health</th>
+                </tr>
+              </thead>
+              <tbody>
+                {assets.length === 0 ? (
+                  <tr><td colSpan={7} className="text-center py-6 text-muted-foreground">No assets linked to this company.</td></tr>
+                ) : assets.map((a: any) => (
+                  <tr key={a.id} className="border-t hover:bg-muted/20">
+                    <td className="px-4 py-2 font-mono text-xs">{a.asset_tag}</td>
+                    <td className="px-4 py-2">{a.name}</td>
+                    <td className="px-4 py-2 capitalize">{a.category}</td>
+                    <td className="px-4 py-2">
+                      {locations.find((l: any) => l.id === a.location_id)?.name || a.location || '—'}
+                    </td>
+                    <td className="px-4 py-2">{a.department || '—'}</td>
+                    <td className="px-4 py-2 capitalize">{a.status}</td>
+                    <td className="px-4 py-2 capitalize">{a.health_status || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </CardContent></Card>
+        </TabsContent>
+
+        <TabsContent value="crm" className="mt-4 space-y-4">
+          {linkedClient ? (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Link2 className="h-4 w-4" /> Linked CRM Customer
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                  <div><div className="text-xs uppercase text-muted-foreground">Business</div><div className="font-medium">{linkedClient.business_name}</div></div>
+                  <div><div className="text-xs uppercase text-muted-foreground">Email</div><div className="font-medium">{linkedClient.email || '—'}</div></div>
+                  <div><div className="text-xs uppercase text-muted-foreground">Mobile</div><div className="font-medium">{linkedClient.mobile || '—'}</div></div>
+                  <div><div className="text-xs uppercase text-muted-foreground">City</div><div className="font-medium">{linkedClient.city || '—'}</div></div>
+                  <div><div className="text-xs uppercase text-muted-foreground">Total Revenue</div><div className="font-medium">₹{Number(linkedClient.total_revenue_collected || 0).toLocaleString()}</div></div>
+                  <div><div className="text-xs uppercase text-muted-foreground">Total Deals</div><div className="font-medium">{linkedClient.total_deals_count || 0}</div></div>
+                  <div><div className="text-xs uppercase text-muted-foreground">CLV (Actual)</div><div className="font-medium">₹{Number(linkedClient.clv_actual || 0).toLocaleString()}</div></div>
+                </div>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" onClick={() => navigate(`/crm/clients/${linkedClient.id}`)}>Open Customer 360</Button>
+                  <Button size="sm" variant="outline" className="text-rose-600" onClick={() => unlinkClient.mutate()} disabled={unlinkClient.isPending}>Unlink</Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <>
+              {crmSuggestions.length > 0 && (
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base">Suggested CRM Matches</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    <table className="w-full text-sm">
+                      <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
+                        <tr>
+                          <th className="text-left px-4 py-2">Business</th>
+                          <th className="text-left px-4 py-2">Email</th>
+                          <th className="text-left px-4 py-2">Mobile</th>
+                          <th className="text-left px-4 py-2">City</th>
+                          <th className="text-left px-4 py-2">Match</th>
+                          <th className="text-right px-4 py-2">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {crmSuggestions.map((c: any) => (
+                          <tr key={c.client_id} className="border-t">
+                            <td className="px-4 py-2 font-medium">{c.business_name}</td>
+                            <td className="px-4 py-2">{c.email || '—'}</td>
+                            <td className="px-4 py-2">{c.mobile || '—'}</td>
+                            <td className="px-4 py-2">{c.city || '—'}</td>
+                            <td className="px-4 py-2">
+                              <Badge variant="outline">{Math.round(Number(c.match_score || 0) * 100)}%</Badge>
+                            </td>
+                            <td className="px-4 py-2 text-right">
+                              <Button size="sm" className="h-7 text-xs" onClick={() => linkClient.mutate(c.client_id)} disabled={linkClient.isPending}>
+                                Link
+                              </Button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </CardContent>
+                </Card>
+              )}
+
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">Search CRM Customers</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="relative">
+                    <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      placeholder="Search by business name…"
+                      value={crmSearch}
+                      onChange={(e) => setCrmSearch(e.target.value)}
+                      className="pl-9"
+                    />
+                  </div>
+                  {crmSearch.trim().length >= 2 && (
+                    <div className="border rounded">
+                      {crmManualResults.length === 0 ? (
+                        <div className="p-4 text-sm text-muted-foreground text-center">No matches.</div>
+                      ) : crmManualResults.map((c: any) => (
+                        <div key={c.client_id} className="flex items-center justify-between p-3 border-b last:border-0">
+                          <div>
+                            <div className="font-medium text-sm">{c.business_name}</div>
+                            <div className="text-xs text-muted-foreground">{[c.email, c.mobile, c.city].filter(Boolean).join(' · ')}</div>
+                          </div>
+                          <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => linkClient.mutate(c.client_id)} disabled={linkClient.isPending}>
+                            Link
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </>
+          )}
         </TabsContent>
       </Tabs>
     </div>
