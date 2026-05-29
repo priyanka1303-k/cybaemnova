@@ -21,7 +21,8 @@ import {
   Loader2, Search, UserCircle2, Mail, Phone, MoveRight, Users, Handshake, Store,
   Briefcase, ClipboardList, Crosshair, CheckSquare, CalendarDays, FolderKanban,
   Megaphone, Download, Star, Crown, Building2, MailCheck, PhoneCall, X,
-  ScanLine,
+  ScanLine, Archive, ArchiveRestore,
+
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
