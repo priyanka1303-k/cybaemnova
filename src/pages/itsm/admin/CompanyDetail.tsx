@@ -618,6 +618,58 @@ const CompanyDetail: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={addUserOpen} onOpenChange={(o) => { if (!o) { setAddUserOpen(false); setUserForm({ role: 'customer' }); } }}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Add portal user</DialogTitle>
+            <DialogDescription>Create a new user for {company.name}. They will be activated immediately and can log in with the password you set.</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="md:col-span-2">
+              <Label className="text-xs">Full name *</Label>
+              <Input value={userForm.full_name || ''} onChange={(e) => setUserForm((f: any) => ({ ...f, full_name: e.target.value }))} />
+            </div>
+            <div>
+              <Label className="text-xs">Email *</Label>
+              <Input type="email" value={userForm.email || ''} onChange={(e) => setUserForm((f: any) => ({ ...f, email: e.target.value }))} />
+            </div>
+            <div>
+              <Label className="text-xs">Phone</Label>
+              <Input value={userForm.phone || ''} onChange={(e) => setUserForm((f: any) => ({ ...f, phone: e.target.value }))} />
+            </div>
+            <div>
+              <Label className="text-xs">Temporary password * (min 8 chars)</Label>
+              <Input type="text" value={userForm.password || ''} onChange={(e) => setUserForm((f: any) => ({ ...f, password: e.target.value }))} />
+            </div>
+            <div>
+              <Label className="text-xs">Role</Label>
+              <select
+                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                value={userForm.role || 'customer'}
+                onChange={(e) => setUserForm((f: any) => ({ ...f, role: e.target.value }))}
+              >
+                <option value="customer">End User</option>
+                <option value="company_admin">Company Admin</option>
+              </select>
+            </div>
+            <div>
+              <Label className="text-xs">Employee ID</Label>
+              <Input value={userForm.employee_id || ''} onChange={(e) => setUserForm((f: any) => ({ ...f, employee_id: e.target.value }))} />
+            </div>
+            <div>
+              <Label className="text-xs">Department</Label>
+              <Input value={userForm.department || ''} onChange={(e) => setUserForm((f: any) => ({ ...f, department: e.target.value }))} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setAddUserOpen(false); setUserForm({ role: 'customer' }); }}>Cancel</Button>
+            <Button onClick={() => createUser.mutate()} disabled={createUser.isPending}>
+              {createUser.isPending ? 'Creating…' : 'Create user'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
     </MainLayout>
   );
