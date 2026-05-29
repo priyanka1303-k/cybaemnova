@@ -381,23 +381,57 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
 
   return (
     <div className="space-y-5">
-      {/* ── Page header ─────────────────────────────────── */}
-      <div className="flex flex-wrap items-end justify-between gap-3 pb-1">
-        <div className="min-w-0">
-          <h1 className="font-display text-[22px] font-semibold tracking-tight text-foreground leading-tight">
-            Prospect Intelligence
-          </h1>
-          <p className="text-[13px] text-muted-foreground mt-0.5">
-            Pipeline health, conversion velocity and stage drop-off across your prospect base.
-          </p>
+      {/* ── Hero header with primary spotlight ─────────── */}
+      <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-primary/[0.06] via-card to-card p-5 shadow-[0_1px_0_0_hsl(var(--border)/0.6)]">
+        <div className="absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(circle_at_top_right,hsl(var(--primary)/0.10),transparent_60%)] pointer-events-none" />
+        <div className="relative flex flex-wrap items-end justify-between gap-5">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                <Sparkles className="h-3 w-3" /> Prospect Hub
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] text-muted-foreground">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Live · auto-refresh 30s
+              </span>
+            </div>
+            <h1 className="font-display text-[24px] font-semibold tracking-tight text-foreground leading-tight">
+              Prospect Intelligence
+            </h1>
+            <p className="text-[13px] text-muted-foreground mt-1 max-w-xl">
+              Pipeline health, conversion velocity and stage drop-off across your prospect base.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 min-w-0">
+            {[
+              { label: 'Overall Conversion', value: `${overallConversion}%`, sub: `${counts.converted.toLocaleString()} converted`, accent: 'text-emerald-600' },
+              { label: 'Qualified Rate', value: `${qualifiedRate}%`, sub: `${counts.qualified.toLocaleString()} qualified`, accent: 'text-primary' },
+              { label: 'Hot Prospects', value: spotlight.hot.toLocaleString(), sub: 'interested + qualified', accent: 'text-amber-600' },
+              { label: 'Avg AI Score', value: spotlight.avgScore.toString(), sub: spotlight.stalled > 0 ? `${spotlight.stalled} stalled >14d` : 'all moving', accent: 'text-foreground' },
+            ].map(tile => (
+              <div key={tile.label} className="rounded-xl border border-border/60 bg-card/80 backdrop-blur px-3 py-2.5 min-w-[120px]">
+                <p className="text-[9.5px] font-semibold uppercase tracking-wider text-muted-foreground leading-none">{tile.label}</p>
+                <p className={cn('font-display text-[20px] font-semibold tabular-nums tracking-tight mt-1.5 leading-none', tile.accent)}>{tile.value}</p>
+                <p className="text-[10px] text-muted-foreground mt-1.5 truncate">{tile.sub}</p>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Live · auto-refresh 30s
-          </span>
-        </div>
+
+        {spotlight.topPerformer && (
+          <div className="relative mt-4 pt-3 border-t border-border/50 flex items-center justify-between gap-2 text-[11.5px]">
+            <span className="text-muted-foreground inline-flex items-center gap-1.5">
+              <Target className="h-3 w-3 text-primary" />
+              Top performer this period
+            </span>
+            <span className="font-medium text-foreground">
+              {spotlight.topPerformer.name} · <span className="text-emerald-600 font-semibold">{spotlight.topPerformer.count} converted</span>
+            </span>
+          </div>
+        )}
       </div>
+
 
       {/* ── Filter bar ─────────────────────────────────────── */}
       <div className="rounded-xl border border-border/60 bg-card px-3 py-2 flex flex-wrap items-center gap-2 shadow-[0_1px_0_0_hsl(var(--border)/0.5)]">
