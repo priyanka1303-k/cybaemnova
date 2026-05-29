@@ -21,7 +21,8 @@ import {
   Loader2, Search, UserCircle2, Mail, Phone, MoveRight, Users, Handshake, Store,
   Briefcase, ClipboardList, Crosshair, CheckSquare, CalendarDays, FolderKanban,
   Megaphone, Download, Star, Crown, Building2, MailCheck, PhoneCall, X,
-  ScanLine,
+  ScanLine, Archive, ArchiveRestore,
+
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -58,15 +59,16 @@ const Contacts: React.FC = () => {
   const [companyFilter, setCompanyFilter] = useState<string>('all');
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [captureOpen, setCaptureOpen] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
 
   const loadRows = async () => {
     if (!tenant) return;
     setLoading(true);
     const { data } = await supabase
       .from('client_contacts')
-      .select('id, contact_name, role_title, email, mobile, is_primary, is_decision_maker, client_id, created_at, clients(business_name)')
+      .select('id, contact_name, role_title, email, mobile, is_primary, is_decision_maker, client_id, created_at, is_active, clients(business_name)')
       .eq('tenant_id', tenant.id)
-      .eq('is_active', true)
+      .eq('is_active', !showArchived)
       .order('is_primary', { ascending: false })
       .order('created_at', { ascending: false })
       .limit(1000);
@@ -74,7 +76,8 @@ const Contacts: React.FC = () => {
     setLoading(false);
   };
 
-  useEffect(() => { loadRows(); /* eslint-disable-next-line */ }, [tenant]);
+
+  useEffect(() => { loadRows(); /* eslint-disable-next-line */ }, [tenant, showArchived]);
 
   const companies = useMemo(() => {
     const m = new Map<string, string>();
@@ -148,6 +151,14 @@ const Contacts: React.FC = () => {
   const archiveContact = async (id: string) => {
     await (supabase as any).from('client_contacts').update({ is_active: false }).eq('id', id);
   };
+
+  const unarchiveContact = async (id: string) => {
+    const { error } = await (supabase as any).from('client_contacts').update({ is_active: true }).eq('id', id);
+    if (error) return toast.error(error.message);
+    setRows(prev => prev.filter(x => x.id !== id));
+    toast.success('Contact restored');
+  };
+
 
   const handleMove = async (row: ContactRow, target: MoveTarget) => {
     if (!tenant || !user) return;
@@ -330,6 +341,14 @@ const Contacts: React.FC = () => {
             <p className="text-sm text-muted-foreground">Central relationship hub across CRM, Sales, Service, HR & more</p>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              variant={showArchived ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => { setSelected(new Set()); setShowArchived(v => !v); }}
+            >
+              <Archive className="h-4 w-4 mr-1.5" />
+              {showArchived ? 'Viewing Archived' : 'Archived'}
+            </Button>
             <Button variant="outline" size="sm" onClick={() => setCaptureOpen(true)}>
               <ScanLine className="h-4 w-4 mr-1.5" /> Smart Capture
             </Button>
@@ -337,6 +356,7 @@ const Contacts: React.FC = () => {
               <Download className="h-4 w-4 mr-1.5" /> Export
             </Button>
           </div>
+
         </div>
 
         {/* KPI strip */}
@@ -466,36 +486,43 @@ const Contacts: React.FC = () => {
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="sm" disabled={movingId === r.id}>
-                              {movingId === r.id ? (
-                                <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                              ) : (
-                                <MoveRight className="h-3 w-3 mr-1" />
-                              )}
-                              Move to
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-52">
-                            <DropdownMenuLabel>Convert into…</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onClick={() => handleMove(r, 'lead')}><Users className="h-4 w-4 mr-2" /> Lead</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'deal')}><Handshake className="h-4 w-4 mr-2" /> Deal</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'customer')}><UserCircle2 className="h-4 w-4 mr-2" /> Customer (Sales)</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'vendor')}><Store className="h-4 w-4 mr-2" /> Vendor (Purchase)</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'candidate')}><Briefcase className="h-4 w-4 mr-2" /> Candidate (HR)</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'visitor')}><ClipboardList className="h-4 w-4 mr-2" /> Visitor</DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onClick={() => handleMove(r, 'call')}><Phone className="h-4 w-4 mr-2" /> Call</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'prospect')}><Crosshair className="h-4 w-4 mr-2" /> Prospect</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'task')}><CheckSquare className="h-4 w-4 mr-2" /> Task</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'meeting')}><CalendarDays className="h-4 w-4 mr-2" /> Meeting</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'project')}><FolderKanban className="h-4 w-4 mr-2" /> Project</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'campaign')}><Megaphone className="h-4 w-4 mr-2" /> Campaign</DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        {showArchived ? (
+                          <Button variant="outline" size="sm" onClick={() => unarchiveContact(r.id)}>
+                            <ArchiveRestore className="h-3 w-3 mr-1" /> Restore
+                          </Button>
+                        ) : (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="outline" size="sm" disabled={movingId === r.id}>
+                                {movingId === r.id ? (
+                                  <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                                ) : (
+                                  <MoveRight className="h-3 w-3 mr-1" />
+                                )}
+                                Move to
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-52">
+                              <DropdownMenuLabel>Convert into…</DropdownMenuLabel>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem onClick={() => handleMove(r, 'lead')}><Users className="h-4 w-4 mr-2" /> Lead</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'deal')}><Handshake className="h-4 w-4 mr-2" /> Deal</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'customer')}><UserCircle2 className="h-4 w-4 mr-2" /> Customer (Sales)</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'vendor')}><Store className="h-4 w-4 mr-2" /> Vendor (Purchase)</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'candidate')}><Briefcase className="h-4 w-4 mr-2" /> Candidate (HR)</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'visitor')}><ClipboardList className="h-4 w-4 mr-2" /> Visitor</DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem onClick={() => handleMove(r, 'call')}><Phone className="h-4 w-4 mr-2" /> Call</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'prospect')}><Crosshair className="h-4 w-4 mr-2" /> Prospect</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'task')}><CheckSquare className="h-4 w-4 mr-2" /> Task</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'meeting')}><CalendarDays className="h-4 w-4 mr-2" /> Meeting</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'project')}><FolderKanban className="h-4 w-4 mr-2" /> Project</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'campaign')}><Megaphone className="h-4 w-4 mr-2" /> Campaign</DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
                       </TableCell>
+
                     </TableRow>
                   ))}
                 </TableBody>
