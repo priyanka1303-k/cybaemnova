@@ -42,7 +42,7 @@ interface ContactRow {
 
 type MoveTarget =
   | 'lead' | 'deal' | 'customer' | 'vendor' | 'candidate' | 'visitor'
-  | 'prospect' | 'task' | 'meeting' | 'project' | 'campaign';
+  | 'prospect' | 'task' | 'meeting' | 'project' | 'campaign' | 'call';
 
 type QuickFilter = 'all' | 'primary' | 'decision' | 'with_email' | 'with_mobile';
 
