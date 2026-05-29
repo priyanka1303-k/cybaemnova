@@ -323,6 +323,7 @@ const App = () => (
                       <Route path="assets" element={<SupportPortalAssets />} />
                       <Route path="amc" element={<SupportPortalAmc />} />
                       <Route path="knowledge" element={<SupportPortalKnowledge />} />
+                      <Route path="visits" element={<SupportPortalVisits />} />
                     </Route>
 
                     {/* App routes — protected by role/module access */}
