@@ -29,6 +29,8 @@ const CompanyDetail: React.FC = () => {
   const [crmSearch, setCrmSearch] = useState('');
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState<any>({});
+  const [addUserOpen, setAddUserOpen] = useState(false);
+  const [userForm, setUserForm] = useState<any>({ role: 'customer' });
 
   const { data: company, isLoading } = useQuery({
     queryKey: ['portal-company', id],
