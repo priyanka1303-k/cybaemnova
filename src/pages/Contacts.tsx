@@ -347,6 +347,22 @@ const Contacts: React.FC = () => {
                           <DropdownMenuItem onClick={() => handleMove(r, 'visitor')}>
                             <ClipboardList className="h-4 w-4 mr-2" /> Visitor
                           </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onClick={() => handleMove(r, 'prospect')}>
+                            <Crosshair className="h-4 w-4 mr-2" /> Prospect
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleMove(r, 'task')}>
+                            <CheckSquare className="h-4 w-4 mr-2" /> Task
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleMove(r, 'meeting')}>
+                            <CalendarDays className="h-4 w-4 mr-2" /> Meeting
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleMove(r, 'project')}>
+                            <FolderKanban className="h-4 w-4 mr-2" /> Project
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleMove(r, 'campaign')}>
+                            <Megaphone className="h-4 w-4 mr-2" /> Campaign
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -358,7 +374,9 @@ const Contacts: React.FC = () => {
         </CardContent>
       </Card>
     </div>
+    </MainLayout>
   );
 };
+
 
 export default Contacts;
