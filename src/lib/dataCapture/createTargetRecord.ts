@@ -31,6 +31,33 @@ interface CreateResult {
   module: TargetModule;
 }
 
+/** Resolve or create a fallback "OCR Talent Pool" job opening for the tenant. */
+const ensureTalentPoolOpening = async (tenantId: string, userId: string): Promise<string> => {
+  const { data: existing } = await (supabase as any)
+    .from('job_openings')
+    .select('id')
+    .eq('tenant_id', tenantId)
+    .eq('title', 'OCR Talent Pool')
+    .maybeSingle();
+  if (existing?.id) return existing.id;
+
+  const { data, error } = await (supabase as any)
+    .from('job_openings')
+    .insert({
+      tenant_id: tenantId,
+      title: 'OCR Talent Pool',
+      department: 'General',
+      status: 'open',
+      positions_count: 1,
+      created_by: userId,
+      description: 'Auto-created bucket for candidates captured via OCR uploads.',
+    })
+    .select('id')
+    .single();
+  if (error) throw error;
+  return data.id;
+};
+
 /** Creates a record in the matching CRM table from extracted fields. */
 export const createTargetRecord = async ({
   tenantId,
@@ -85,9 +112,86 @@ export const createTargetRecord = async ({
       .single();
     if (error) throw error;
     recordId = data.id;
-  } else {
-    // Fallback: log to data_capture_records only.
-    recordId = null;
+  } else if (module === 'candidate') {
+    const jobOpeningId = await ensureTalentPoolOpening(tenantId, userId);
+    const fullName =
+      fields.candidate_name?.trim() ||
+      [fields.first_name, fields.last_name].filter(Boolean).join(' ').trim() ||
+      'Unnamed Candidate';
+
+    const expStr = (fields.experience || '').match(/\d+(\.\d+)?/)?.[0];
+    const { data, error } = await (supabase as any)
+      .from('hr_candidates')
+      .insert({
+        tenant_id: tenantId,
+        job_opening_id: jobOpeningId,
+        full_name: fullName,
+        email: fields.email || null,
+        phone: fields.mobile || null,
+        skills: fields.skills || null,
+        education: fields.education || null,
+        experience_years: expStr ? Number(expStr) : null,
+        source: 'ocr_capture',
+        source_detail: `OCR upload ${uploadId}`,
+        recruitment_status: 'application_received',
+        created_by: userId,
+      })
+      .select('id')
+      .single();
+    if (error) throw error;
+    recordId = data.id;
+  } else if (module === 'visitor') {
+    const { data, error } = await (supabase as any)
+      .from('visitor_logs')
+      .insert({
+        tenant_id: tenantId,
+        visitor_name: fields.visitor_name || fields.first_name || 'Unnamed Visitor',
+        company_name: fields.company_name || null,
+        mobile: fields.mobile || null,
+        email: fields.email || null,
+        purpose_of_visit: fields.purpose_of_visit || null,
+        host_name: fields.host_name || null,
+        source: 'ocr_capture',
+        source_upload_id: uploadId,
+        created_by: userId,
+      })
+      .select('id')
+      .single();
+    if (error) throw error;
+    recordId = data.id;
+  } else if (module === 'customer') {
+    const businessName =
+      fields.customer_name?.trim() ||
+      fields.company_name?.trim() ||
+      fields.contact_person?.trim() ||
+      'Untitled Customer';
+    const mobile = fields.mobile || 'N/A';
+    // clients has a unique (mobile, tenant_id) constraint — upsert behavior:
+    const { data: existing } = await (supabase as any)
+      .from('clients')
+      .select('id')
+      .eq('tenant_id', tenantId)
+      .eq('mobile', mobile)
+      .maybeSingle();
+    if (existing?.id) {
+      recordId = existing.id;
+    } else {
+      const { data, error } = await (supabase as any)
+        .from('clients')
+        .insert({
+          tenant_id: tenantId,
+          business_name: businessName,
+          contact_person: fields.contact_person || null,
+          mobile,
+          email: fields.email || null,
+          address: fields.address || null,
+          status: 'active',
+        })
+        .select('id')
+        .single();
+      if (error) throw error;
+      recordId = data.id;
+    }
   }
 
   // Always log a link row, even when the target module is not yet wired.

@@ -40,12 +40,16 @@ export default function DataCapture() {
 
   const stats = useMemo(() => {
     const by = (s: string) => uploads.filter((u) => u.status === s).length;
+    const pendingApproval = uploads.filter(
+      (u) => u.requires_approval && u.approval_status === 'pending',
+    ).length;
     return {
       total: uploads.length,
       pending: by('pending') + by('processing'),
       extracted: by('extracted'),
       approved: by('approved'),
       rejected: by('rejected') + by('failed'),
+      pendingApproval,
     };
   }, [uploads]);
 
@@ -60,8 +64,17 @@ export default function DataCapture() {
     );
   }, [uploads, search]);
 
-  const queue = filtered.filter((u) => u.status !== 'approved' && u.status !== 'rejected');
+  const approvals = filtered.filter(
+    (u) => u.requires_approval && u.approval_status === 'pending',
+  );
+  const queue = filtered.filter(
+    (u) =>
+      u.status !== 'approved' &&
+      u.status !== 'rejected' &&
+      !(u.requires_approval && u.approval_status === 'pending'),
+  );
   const repository = filtered;
+
 
   const openVerify = (u: DataCaptureUpload) => {
     setActive(u);
@@ -82,10 +95,11 @@ export default function DataCapture() {
       </header>
 
       {/* Stat tiles */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
         <StatTile label="Total uploads" value={stats.total} />
         <StatTile label="In queue" value={stats.pending} accent="warn" />
         <StatTile label="Awaiting review" value={stats.extracted} />
+        <StatTile label="Needs approval" value={stats.pendingApproval} accent="warn" />
         <StatTile label="Approved" value={stats.approved} accent="ok" />
         <StatTile label="Rejected / failed" value={stats.rejected} accent="bad" />
       </div>
@@ -97,6 +111,12 @@ export default function DataCapture() {
           <TabsTrigger value="queue">
             Processing queue
             {queue.length > 0 && <Badge variant="secondary" className="ml-2">{queue.length}</Badge>}
+          </TabsTrigger>
+          <TabsTrigger value="approvals">
+            Approval Center
+            {approvals.length > 0 && (
+              <Badge variant="destructive" className="ml-2">{approvals.length}</Badge>
+            )}
           </TabsTrigger>
           <TabsTrigger value="repository">Document repository</TabsTrigger>
         </TabsList>
@@ -119,6 +139,15 @@ export default function DataCapture() {
             emptyText="Queue is empty. Upload a document to get started."
           />
         </TabsContent>
+        <TabsContent value="approvals" className="mt-3">
+          <UploadsTable
+            rows={approvals}
+            isLoading={isLoading}
+            onOpen={openVerify}
+            onDelete={(u) => del.mutate(u)}
+            emptyText="No uploads waiting for approval."
+          />
+        </TabsContent>
         <TabsContent value="repository" className="mt-3">
           <UploadsTable
             rows={repository}
@@ -129,6 +158,7 @@ export default function DataCapture() {
           />
         </TabsContent>
       </Tabs>
+
 
       <VerificationDialog upload={active} open={verifyOpen} onOpenChange={setVerifyOpen} />
     </div>

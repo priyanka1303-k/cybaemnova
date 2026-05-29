@@ -52,7 +52,13 @@ export default function VerificationDialog({ upload, open, onOpenChange }: Props
     setMissing(upload.missing_fields || []);
     setTarget(DEFAULT_TARGET[upload.doc_type]);
     setExtractConf(0);
-  }, [upload]);
+    setDuplicates([]);
+    // Auto-check duplicates when reviewing an already-extracted upload.
+    if (tenantId && upload.extracted_fields && Object.keys(upload.extracted_fields).length > 0) {
+      findDuplicates(tenantId, upload.extracted_fields).then(setDuplicates).catch(() => {});
+    }
+  }, [upload, tenantId]);
+
 
   const fieldKeys = useMemo(() => Object.keys(fields), [fields]);
 
@@ -104,10 +110,45 @@ export default function VerificationDialog({ upload, open, onOpenChange }: Props
     }
   };
 
+  const APPROVAL_THRESHOLD = 60;
+
+  const needsApproval = (conf: number, dupCount: number) =>
+    conf < APPROVAL_THRESHOLD || dupCount > 0;
+
   const handleApprove = async () => {
     if (!upload || !tenantId || !user || !target) return;
     setSaving(true);
     try {
+      // Gate low-confidence / duplicate-hit uploads through approval queue.
+      if (
+        !upload.requires_approval &&
+        needsApproval(extractConf || upload.ocr_confidence || 0, duplicates.length)
+      ) {
+        await updateUpload.mutateAsync({
+          id: upload.id,
+          patch: {
+            extracted_fields: fields,
+            missing_fields: missing,
+            status: 'extracted',
+            requires_approval: true,
+            approval_status: 'pending',
+            approval_notes:
+              duplicates.length > 0
+                ? `${duplicates.length} duplicate match(es) detected`
+                : `Low extract confidence (${extractConf}%)`,
+          },
+        });
+        toast({
+          title: 'Sent to Approval Center',
+          description:
+            duplicates.length > 0
+              ? 'Duplicates detected — needs reviewer approval.'
+              : 'Confidence below threshold — needs reviewer approval.',
+        });
+        onOpenChange(false);
+        return;
+      }
+
       await createTargetRecord({
         tenantId,
         userId: user.id,
@@ -117,7 +158,14 @@ export default function VerificationDialog({ upload, open, onOpenChange }: Props
       });
       await updateUpload.mutateAsync({
         id: upload.id,
-        patch: { extracted_fields: fields, missing_fields: missing, status: 'approved' },
+        patch: {
+          extracted_fields: fields,
+          missing_fields: missing,
+          status: 'approved',
+          approval_status: upload.requires_approval ? 'approved' : null,
+          approved_by: upload.requires_approval ? user.id : null,
+          approved_at: upload.requires_approval ? new Date().toISOString() : null,
+        },
       });
       toast({ title: 'Record created', description: `Saved to ${target}.` });
       onOpenChange(false);
@@ -129,10 +177,19 @@ export default function VerificationDialog({ upload, open, onOpenChange }: Props
   };
 
   const handleReject = async () => {
-    if (!upload) return;
-    await updateUpload.mutateAsync({ id: upload.id, patch: { status: 'rejected' } });
+    if (!upload || !user) return;
+    await updateUpload.mutateAsync({
+      id: upload.id,
+      patch: {
+        status: 'rejected',
+        approval_status: upload.requires_approval ? 'rejected' : null,
+        approved_by: upload.requires_approval ? user.id : null,
+        approved_at: upload.requires_approval ? new Date().toISOString() : null,
+      },
+    });
     onOpenChange(false);
   };
+
 
   if (!upload) return null;
 
