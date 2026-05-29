@@ -487,6 +487,24 @@ const Contacts: React.FC = () => {
             )}
           </CardContent>
         </Card>
+
+        {/* Smart Data Capture Dialog */}
+        <Dialog open={captureOpen} onOpenChange={setCaptureOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <ScanLine className="h-5 w-5 text-primary" />
+                Smart Data Capture
+              </DialogTitle>
+            </DialogHeader>
+            <UploadDropzone
+              onUploaded={() => {
+                toast.success('Capture uploaded. It will be processed shortly.');
+                setCaptureOpen(false);
+              }}
+            />
+          </DialogContent>
+        </Dialog>
       </div>
     </MainLayout>
   );
