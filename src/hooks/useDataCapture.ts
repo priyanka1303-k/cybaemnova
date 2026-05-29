@@ -33,9 +33,15 @@ export interface DataCaptureUpload {
   geo_address: string | null;
   captured_at: string | null;
   notes: string | null;
+  requires_approval: boolean;
+  approval_status: 'pending' | 'approved' | 'rejected' | null;
+  approval_notes: string | null;
+  approved_by: string | null;
+  approved_at: string | null;
   created_at: string;
   updated_at: string;
 }
+
 
 export const useDataCaptureUploads = (filters?: { docType?: DocType; status?: string }) => {
   const { tenantId } = useTenantFilter();
