@@ -3,6 +3,7 @@ import { Outlet, NavLink, useNavigate, Navigate } from 'react-router-dom';
 import { usePortal } from '@/contexts/SupportPortalContext';
 import { Button } from '@/components/ui/button';
 import { Loader2, LayoutDashboard, Ticket, Package, FileText, BookOpen, LogOut, Building2 } from 'lucide-react';
+import { Logo } from '@/components/brand/Logo';
 
 const SupportPortalLayout: React.FC = () => {
   const { tenant, user, slug, loading, logout } = usePortal();
