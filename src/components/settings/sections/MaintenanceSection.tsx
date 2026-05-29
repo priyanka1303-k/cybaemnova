@@ -17,14 +17,29 @@ const MaintenanceSection: React.FC = () => {
   const [isClearingCache, setIsClearingCache] = useState(false);
   const [dbStatus, setDbStatus] = useState<'checking' | 'healthy' | 'error'>('checking');
   const [lastRebuild, setLastRebuild] = useState<string>('Never');
+  const [serverStatus, setServerStatus] = useState<any>(null);
 
   useEffect(() => {
-    const stored = localStorage.getItem(LAST_REBUILD_KEY);
-    if (stored) {
-      const diff = Date.now() - parseInt(stored, 10);
-      const mins = Math.floor(diff / 60000);
-      setLastRebuild(mins < 1 ? 'Just now' : mins < 60 ? `${mins}m ago` : `${Math.floor(mins / 60)}h ago`);
-    }
+    const fetchStatus = async () => {
+      try {
+        const response = await fetch('/update-status.json');
+        if (response.ok) {
+          const data = await response.json();
+          setServerStatus(data);
+          if (data.lastUpdate) {
+            const diff = Date.now() - new Date(data.lastUpdate).getTime();
+            const mins = Math.floor(diff / 60000);
+            setLastRebuild(mins < 1 ? 'Just now' : mins < 60 ? `${mins}m ago` : `${Math.floor(mins / 60)}h ago`);
+          }
+        }
+      } catch (e) {
+        console.error('Failed to fetch server status:', e);
+      }
+    };
+
+    fetchStatus();
+    const interval = setInterval(fetchStatus, 30000);
+
     // Live DB ping
     (async () => {
       try {
@@ -34,6 +49,8 @@ const MaintenanceSection: React.FC = () => {
         setDbStatus('error');
       }
     })();
+
+    return () => clearInterval(interval);
   }, []);
 
   const handleRebuild = async () => {
@@ -173,6 +190,27 @@ const MaintenanceSection: React.FC = () => {
               This invalidates all cached queries and refetches fresh data from the backend. Brief loading states may appear across the app.
             </AlertDescription>
           </Alert>
+
+          {serverStatus?.status === 'error' && (
+            <Alert variant="destructive" className="py-2">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription className="text-xs">
+                Automatic update failed: {serverStatus.error}
+              </AlertDescription>
+            </Alert>
+          )}
+
+          <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/30">
+            <div>
+              <p className="text-sm font-medium">Auto-Update Status</p>
+              <p className="text-xs text-muted-foreground">
+                {serverStatus?.status === 'success' ? 'Fully synchronized' : serverStatus?.status === 'updating' ? 'Updating now...' : 'Idle'}
+              </p>
+            </div>
+            <Badge variant="outline" className={`text-[10px] ${serverStatus?.status === 'error' ? 'text-destructive border-destructive/40' : 'text-success border-success/40'}`}>
+              {serverStatus?.status?.toUpperCase() || 'IDLE'}
+            </Badge>
+          </div>
           <Button
             onClick={handleRebuild}
             disabled={isRebuilding}
