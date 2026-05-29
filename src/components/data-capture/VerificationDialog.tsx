@@ -52,7 +52,13 @@ export default function VerificationDialog({ upload, open, onOpenChange }: Props
     setMissing(upload.missing_fields || []);
     setTarget(DEFAULT_TARGET[upload.doc_type]);
     setExtractConf(0);
-  }, [upload]);
+    setDuplicates([]);
+    // Auto-check duplicates when reviewing an already-extracted upload.
+    if (tenantId && upload.extracted_fields && Object.keys(upload.extracted_fields).length > 0) {
+      findDuplicates(tenantId, upload.extracted_fields).then(setDuplicates).catch(() => {});
+    }
+  }, [upload, tenantId]);
+
 
   const fieldKeys = useMemo(() => Object.keys(fields), [fields]);
 
