@@ -75,8 +75,9 @@ const SupportPortalLayout: React.FC = () => {
         <Outlet />
       </main>
 
-      <footer className="text-center text-xs text-muted-foreground py-4">
-        Powered by {tenant.name} Support Portal
+      <footer className="text-center text-xs text-muted-foreground py-4 flex items-center justify-center gap-2">
+        <Logo variant="icon" iconSize="w-4 h-4" />
+        <span>Powered by {tenant.name} Support Portal</span>
       </footer>
     </div>
   );
