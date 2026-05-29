@@ -173,7 +173,7 @@ const Contacts: React.FC = () => {
         goto = `/closures`;
       } else if (target === 'customer') {
         // Already linked to a client — just navigate
-        goto = `/clients/${row.client_id}`;
+        goto = `/clients?client=${row.client_id}`;
       } else if (target === 'vendor') {
         const { error } = await (supabase as any).from('vendors').insert({
           tenant_id: tenantId, created_by: userId,
