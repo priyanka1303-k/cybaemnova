@@ -34,10 +34,17 @@ interface JobOpeningsTableProps {
   onView: (opening: JobOpening) => void;
   onEdit: (opening: JobOpening) => void;
   onCreateNew: () => void;
+  mode?: 'active' | 'archive';
 }
 
-const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onCreateNew }) => {
-  const { data: openings = [], isLoading, update } = useJobOpenings();
+const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onCreateNew, mode = 'active' }) => {
+  const { data: allOpenings = [], isLoading, update } = useJobOpenings();
+  const openings = useMemo(
+    () => mode === 'archive'
+      ? allOpenings.filter(o => o.status === 'closed')
+      : allOpenings.filter(o => o.status !== 'closed'),
+    [allOpenings, mode]
+  );
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [assignJobId, setAssignJobId] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
@@ -79,7 +86,12 @@ const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onC
     update.mutate({ id, status: 'closed', closed_at: new Date().toISOString() });
   }, [update]);
 
+  const handleReopenJob = useCallback((id: string) => {
+    update.mutate({ id, status: 'open', closed_at: null });
+  }, [update]);
+
   if (isLoading) return <div className="text-center py-12 text-muted-foreground text-sm">Loading job openings...</div>;
+
 
   return (
     <div className="space-y-3">
@@ -110,23 +122,33 @@ const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onC
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="open">Open</SelectItem>
-              <SelectItem value="on_hold">On Hold</SelectItem>
-              <SelectItem value="closed">Closed</SelectItem>
+              {mode === 'archive' ? (
+                <SelectItem value="closed">Closed</SelectItem>
+              ) : (
+                <>
+                  <SelectItem value="open">Open</SelectItem>
+                  <SelectItem value="on_hold">On Hold</SelectItem>
+                </>
+              )}
             </SelectContent>
           </Select>
         </div>
         <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" onClick={() => setImportOpen(true)} className="h-8">
-            <Upload className="w-3.5 h-3.5 mr-1" />Import
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => setExportOpen(true)} className="h-8">
-            <Download className="w-3.5 h-3.5 mr-1" />Export
-          </Button>
-          <Button size="sm" onClick={onCreateNew} className="h-8">
-            <Plus className="w-3.5 h-3.5 mr-1" />New Opening
-          </Button>
+          {mode === 'active' && (
+            <>
+              <Button size="sm" variant="outline" onClick={() => setImportOpen(true)} className="h-8">
+                <Upload className="w-3.5 h-3.5 mr-1" />Import
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setExportOpen(true)} className="h-8">
+                <Download className="w-3.5 h-3.5 mr-1" />Export
+              </Button>
+              <Button size="sm" onClick={onCreateNew} className="h-8">
+                <Plus className="w-3.5 h-3.5 mr-1" />New Opening
+              </Button>
+            </>
+          )}
         </div>
+
       </div>
 
       {/* Table */}
@@ -164,7 +186,10 @@ const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onC
                 onEdit={() => onEdit(opening)}
                 onAssign={() => setAssignJobId(opening.id)}
                 onClose={() => handleCloseJob(opening.id)}
+                onReopen={() => handleReopenJob(opening.id)}
+                mode={mode}
               />
+
             ))}
           </TableBody>
         </Table>
@@ -216,10 +241,13 @@ interface JobRowProps {
   onEdit: () => void;
   onAssign: () => void;
   onClose: () => void;
+  onReopen: () => void;
+  mode: 'active' | 'archive';
 }
 
-const JobRow: React.FC<JobRowProps> = ({ opening, isExpanded, onToggleExpand, onView, onEdit, onAssign, onClose }) => {
+const JobRow: React.FC<JobRowProps> = ({ opening, isExpanded, onToggleExpand, onView, onEdit, onAssign, onClose, onReopen, mode }) => {
   const { data: candidates = [] } = useHRCandidates(opening.id);
+
 
   return (
     <>
@@ -271,11 +299,17 @@ const JobRow: React.FC<JobRowProps> = ({ opening, isExpanded, onToggleExpand, on
               <DropdownMenuItem onClick={onEdit}><Pencil className="w-3.5 h-3.5 mr-2" />Edit</DropdownMenuItem>
               <DropdownMenuItem onClick={onAssign}><UserPlus className="w-3.5 h-3.5 mr-2" />Assign</DropdownMenuItem>
               <DropdownMenuSeparator />
-              {opening.status !== 'closed' && (
+              {mode === 'active' && opening.status !== 'closed' && (
                 <DropdownMenuItem onClick={onClose} className="text-destructive">
-                  <XCircle className="w-3.5 h-3.5 mr-2" />Close Job
+                  <XCircle className="w-3.5 h-3.5 mr-2" />Close & Archive
                 </DropdownMenuItem>
               )}
+              {mode === 'archive' && (
+                <DropdownMenuItem onClick={onReopen}>
+                  <Plus className="w-3.5 h-3.5 mr-2" />Reopen Job
+                </DropdownMenuItem>
+              )}
+
             </DropdownMenuContent>
           </DropdownMenu>
         </TableCell>

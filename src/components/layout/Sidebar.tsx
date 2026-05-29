@@ -9,7 +9,7 @@ import {
   ChevronDown, ChevronRight, Menu, X, Shield, Megaphone, UserPlus, Briefcase, ClipboardCheck, Contact,
   ShoppingCart, Package, Store, Workflow, Bell, PieChart, Server, Wifi, HardDrive, Activity, QrCode,
   Layers, Cog, CalendarDays as CalendarIcon, CalendarCheck, NotebookPen, Share2, Inbox, Radar, Receipt, Wallet, BookOpen,
-  Search, Trophy, Crosshair, Mail, LineChart, MapPin, type LucideIcon
+  Search, Trophy, Crosshair, Mail, LineChart, MapPin, Archive, type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUnifiedAccess } from '@/hooks/useUnifiedAccess';
@@ -270,6 +270,8 @@ const navGroups: NavGroup[] = [
       { path: '/hr/employees', label: 'Employees', icon: Contact, moduleKey: 'hr' },
       { path: '/hr/pipeline', label: 'Pipeline', icon: TrendingUp, moduleKey: 'hr' },
       { path: '/hr/activities', label: 'HR Tasks', icon: CheckSquare, moduleKey: 'hr' },
+      { path: '/hr/archive', label: 'Job Archive', icon: Archive, moduleKey: 'hr' },
+
     ],
   },
   {

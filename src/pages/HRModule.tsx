@@ -47,8 +47,9 @@ const routeToTab: Record<string, string> = {
   '/hr/applications': 'applications', '/hr/submissions': 'submissions',
   '/hr/interviews': 'interviews', '/hr/offers': 'offers', '/hr/onboarding': 'onboarding',
   '/hr/employees': 'employees', '/hr/pipeline': 'pipeline', '/hr/activities': 'activities',
-  '/hr/reports': 'reports',
+  '/hr/reports': 'reports', '/hr/archive': 'archive',
 };
+
 const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).map(([k, v]) => [v, k]));
 
 const HRModule: React.FC = () => {
@@ -96,6 +97,7 @@ const HRModule: React.FC = () => {
               <TabsTrigger value="activities" className="text-xs px-3">HR Tasks</TabsTrigger>
               <TabsTrigger value="pipeline" className="text-xs px-3">Pipeline</TabsTrigger>
               <TabsTrigger value="reports" className="text-xs px-3">Reports</TabsTrigger>
+              <TabsTrigger value="archive" className="text-xs px-3">Job Archive</TabsTrigger>
             </TabsList>
           </div>
           <TabsContent value="dashboard"><HRDashboard /></TabsContent>
@@ -110,6 +112,8 @@ const HRModule: React.FC = () => {
           <TabsContent value="activities"><HRActivitiesTab /></TabsContent>
           <TabsContent value="pipeline"><PipelineTab /></TabsContent>
           <TabsContent value="reports"><HRReportingTab /></TabsContent>
+          <TabsContent value="archive"><JobOpeningsTabWrapper mode="archive" /></TabsContent>
+
         </Tabs>
         <HRReportExportDialog open={exportOpen} onOpenChange={setExportOpen} />
       </div>
@@ -245,7 +249,7 @@ const HRDashboard: React.FC = () => {
 /* ═══════════════════════════════════════════
    JOB OPENINGS TAB
    ═══════════════════════════════════════════ */
-const JobOpeningsTabWrapper: React.FC = () => {
+const JobOpeningsTabWrapper: React.FC<{ mode?: 'active' | 'archive' }> = ({ mode = 'active' }) => {
   const { data: openings = [], create } = useJobOpenings();
   const [createOpen, setCreateOpen] = useState(false);
   const [viewOpening, setViewOpening] = useState<JobOpening | null>(null);
@@ -294,10 +298,12 @@ const JobOpeningsTabWrapper: React.FC = () => {
   return (
     <div className="mt-4">
       <JobOpeningsTable
+        mode={mode}
         onView={o => setViewOpening(o)}
         onEdit={o => setEditOpening(o)}
         onCreateNew={() => setCreateOpen(true)}
       />
+
 
       {/* Create Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
