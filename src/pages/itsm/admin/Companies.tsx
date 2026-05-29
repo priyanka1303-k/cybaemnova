@@ -361,6 +361,46 @@ const Companies: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={createOpen} onOpenChange={(o) => { if (!o) { setCreateOpen(false); setCreateForm({ auto_approve: true }); } }}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Add new customer company</DialogTitle>
+            <DialogDescription>Create a company directly on behalf of a customer. By default it will be auto-approved.</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {([
+              ['name', 'Company name *'], ['code', 'Code'], ['industry', 'Industry'],
+              ['website', 'Website'], ['gst_number', 'GST / Tax ID'],
+              ['email', 'Email'], ['phone', 'Phone'],
+              ['address', 'Address'], ['city', 'City'],
+              ['state', 'State'], ['country', 'Country'],
+            ] as const).map(([key, label]) => (
+              <div key={key} className={key === 'address' ? 'md:col-span-2' : ''}>
+                <Label className="text-xs">{label}</Label>
+                <Input
+                  value={(createForm as any)[key] ?? ''}
+                  onChange={(e) => setCreateForm((f) => ({ ...f, [key]: e.target.value }))}
+                />
+              </div>
+            ))}
+            <label className="flex items-center gap-2 text-sm md:col-span-2">
+              <input
+                type="checkbox"
+                checked={createForm.auto_approve !== false}
+                onChange={(e) => setCreateForm((f) => ({ ...f, auto_approve: e.target.checked }))}
+              />
+              Auto-approve (instantly activate company)
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setCreateOpen(false); setCreateForm({ auto_approve: true }); }}>Cancel</Button>
+            <Button onClick={() => createCompany.mutate()} disabled={createCompany.isPending || !createForm.name?.trim()}>
+              {createCompany.isPending ? 'Creating…' : 'Create company'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
     </MainLayout>
   );
