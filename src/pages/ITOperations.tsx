@@ -158,10 +158,15 @@ const ITOperations: React.FC = () => {
       if (!ticketIds.length) return [];
       const { data, error } = await supabase
         .from('it_ticket_assignees')
-        .select('ticket_id, user_id, profiles:user_id(full_name)')
+        .select('ticket_id, user_id')
         .in('ticket_id', ticketIds);
       if (error) throw error;
-      return data || [];
+      const rows = data || [];
+      const ids = Array.from(new Set(rows.map((r: any) => r.user_id).filter(Boolean)));
+      if (!ids.length) return rows.map((r: any) => ({ ...r, profiles: null }));
+      const { data: profs } = await supabase.from('profiles').select('id, full_name').in('id', ids);
+      const map = Object.fromEntries((profs || []).map((p: any) => [p.id, p]));
+      return rows.map((r: any) => ({ ...r, profiles: map[r.user_id] || null }));
     },
     enabled: ticketIds.length > 0,
   });
