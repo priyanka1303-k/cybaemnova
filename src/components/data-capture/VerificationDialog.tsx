@@ -36,11 +36,12 @@ interface Props {
 
 const isImage = (mime?: string | null) => !!mime && mime.startsWith('image/');
 
-export default function VerificationDialog({ upload, open, onOpenChange }: Props) {
   const { tenantId } = useTenantFilter();
   const { user } = useAuth();
   const { toast } = useToast();
   const updateUpload = useUpdateCaptureUpload();
+  const { data: tenantSettings } = useDataCaptureSettings();
+
 
   const [ocrProgress, setOcrProgress] = useState(0);
   const [ocrRunning, setOcrRunning] = useState(false);
