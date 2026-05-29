@@ -101,9 +101,7 @@ function useReportsData(f: Filters) {
            sla_deadline, first_response_at, resolved_at, escalation_level, created_at, updated_at,
            client_id, company_id, assigned_to, category_id, subcategory,
            client:clients(id, business_name),
-           company:portal_companies(id, name),
-           assignee:profiles!support_tickets_assigned_to_fkey(id, full_name, email),
-           category:ticket_categories(id, name)`
+           company:portal_companies(id, name)`
         )
         .gte('created_at', fromIso)
         .lte('created_at', toIso)
@@ -115,7 +113,26 @@ function useReportsData(f: Filters) {
       if (f.clientId !== 'all') q = q.eq('client_id', f.clientId);
       const { data, error } = await q;
       if (error) throw error;
-      return data ?? [];
+      const rows = data ?? [];
+
+      // Resolve assignee and category via separate lookups (no FK relationships defined)
+      const assigneeIds = Array.from(new Set(rows.map((r: any) => r.assigned_to).filter(Boolean)));
+      const categoryIds = Array.from(new Set(rows.map((r: any) => r.category_id).filter(Boolean)));
+      const [profilesRes, catsRes] = await Promise.all([
+        assigneeIds.length
+          ? supabase.from('profiles').select('id, full_name, email').in('id', assigneeIds as string[])
+          : Promise.resolve({ data: [] as any[] }),
+        categoryIds.length
+          ? supabase.from('ticket_categories').select('id, name').in('id', categoryIds as string[])
+          : Promise.resolve({ data: [] as any[] }),
+      ]);
+      const pMap = new Map((profilesRes.data ?? []).map((p: any) => [p.id, p]));
+      const cMap = new Map((catsRes.data ?? []).map((c: any) => [c.id, c]));
+      return rows.map((r: any) => ({
+        ...r,
+        assignee: r.assigned_to ? pMap.get(r.assigned_to) ?? null : null,
+        category: r.category_id ? cMap.get(r.category_id) ?? null : null,
+      }));
     },
   });
 
