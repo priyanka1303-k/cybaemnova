@@ -312,22 +312,50 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
+      <div className="space-y-5">
+        <Skeleton className="h-16 rounded-xl" />
+        <Skeleton className="h-12 rounded-xl" />
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-[104px] rounded-xl" />)}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <Skeleton className="h-72 rounded-xl lg:col-span-2" />
-          <Skeleton className="h-72 rounded-xl" />
+          <Skeleton className="h-80 rounded-xl lg:col-span-2" />
+          <Skeleton className="h-80 rounded-xl" />
         </div>
       </div>
     );
   }
 
+  const overallConversion = total > 0 ? Math.round((counts.converted / total) * 100) : 0;
+  const qualifiedRate = total > 0 ? Math.round((counts.qualified / total) * 100) : 0;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {/* ── Page header ─────────────────────────────────── */}
+      <div className="flex flex-wrap items-end justify-between gap-3 pb-1">
+        <div className="min-w-0">
+          <h1 className="font-display text-[22px] font-semibold tracking-tight text-foreground leading-tight">
+            Prospect Intelligence
+          </h1>
+          <p className="text-[13px] text-muted-foreground mt-0.5">
+            Pipeline health, conversion velocity and stage drop-off across your prospect base.
+          </p>
+        </div>
+        <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            Live · auto-refresh 30s
+          </span>
+        </div>
+      </div>
+
       {/* ── Filter bar ─────────────────────────────────────── */}
-      <div className="rounded-xl border border-border/60 bg-card/60 px-3 py-2.5 flex flex-wrap items-center gap-2">
+      <div className="rounded-xl border border-border/60 bg-card px-3 py-2 flex flex-wrap items-center gap-2 shadow-[0_1px_0_0_hsl(var(--border)/0.5)]">
+        <div className="flex items-center gap-1.5 pr-2 mr-1 border-r border-border/60 text-muted-foreground">
+          <Filter className="h-3.5 w-3.5" />
+          <span className="text-[11px] font-medium uppercase tracking-wide hidden sm:inline">Filters</span>
+        </div>
+
         <Select value={dateFilter} onValueChange={(v) => {
           setDateFilter(v as DateFilter);
           if (v === 'custom') setCalOpen(true);
@@ -394,7 +422,8 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
         )}
 
         {effectiveRange && (
-          <span className="ml-auto text-[11px] text-muted-foreground bg-muted/50 px-2.5 py-1 rounded-md font-medium">
+          <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-foreground/80 bg-muted/60 border border-border/60 px-2.5 py-1 rounded-md font-medium tabular-nums">
+            <CalendarIcon className="h-3 w-3 text-muted-foreground" />
             {format(effectiveRange.from, 'dd MMM')} – {format(effectiveRange.to, 'dd MMM yyyy')}
           </span>
         )}
@@ -407,11 +436,10 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
           const rawDelta = kpi.prev > 0
             ? Math.round(((kpi.value - kpi.prev) / kpi.prev) * 100)
             : (kpi.value > 0 ? null : null);
-          // Cap noisy deltas to keep cards readable
           const delta = rawDelta != null
             ? (rawDelta > 999 ? 999 : rawDelta < -999 ? -999 : rawDelta)
             : null;
-          const accent = meta?.color ?? 'text-muted-foreground';
+          const dotColor = PIE_COLORS[kpi.bucket];
 
           return (
             <button
@@ -419,190 +447,231 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
               onClick={() => !kpi.isTotal && setDrillBucket(kpi.bucket)}
               disabled={kpi.isTotal}
               className={cn(
-                'group relative text-left rounded-xl border bg-card p-3.5 min-w-0',
-                'border-border/60 transition-all',
-                !kpi.isTotal && 'cursor-pointer hover:border-primary/40 hover:shadow-sm',
+                'group relative text-left rounded-xl border bg-card p-4 min-w-0 overflow-hidden',
+                'transition-all duration-200',
+                kpi.isTotal
+                  ? 'border-primary/30 bg-gradient-to-br from-primary/[0.04] to-transparent'
+                  : 'border-border/60 cursor-pointer hover:border-foreground/20 hover:shadow-[0_2px_8px_-2px_hsl(var(--foreground)/0.08)] hover:-translate-y-0.5',
               )}
             >
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <div className={cn('h-7 w-7 rounded-md bg-muted/60 flex items-center justify-center text-base', accent)}>
-                  {kpi.icon}
+              {/* Accent rail */}
+              <span
+                className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full"
+                style={{ backgroundColor: kpi.isTotal ? 'hsl(var(--primary))' : dotColor, opacity: kpi.isTotal ? 1 : 0.7 }}
+              />
+
+              <div className="flex items-start justify-between gap-2 mb-3 pl-1">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  {kpi.isTotal && <Users className="h-3.5 w-3.5 text-primary shrink-0" />}
+                  <p className="text-[10.5px] uppercase tracking-[0.06em] text-muted-foreground font-semibold truncate">
+                    {kpi.label}
+                  </p>
                 </div>
                 {delta != null && (
-                  <Badge
-                    variant="outline"
+                  <span
                     className={cn(
-                      'text-[10px] h-5 px-1.5 gap-0.5 font-medium tabular-nums',
-                      delta > 0 ? 'text-emerald-700 border-emerald-300/70 bg-emerald-500/10' :
-                      delta < 0 ? 'text-red-700 border-red-300/70 bg-red-500/10' :
-                      'text-muted-foreground border-border'
+                      'inline-flex items-center gap-0.5 text-[10px] font-semibold tabular-nums px-1.5 py-0.5 rounded',
+                      delta > 0 ? 'text-emerald-700 bg-emerald-500/10' :
+                      delta < 0 ? 'text-red-700 bg-red-500/10' :
+                      'text-muted-foreground bg-muted'
                     )}
                   >
                     {delta > 0 ? <TrendingUp className="h-2.5 w-2.5" /> : delta < 0 ? <TrendingDown className="h-2.5 w-2.5" /> : null}
                     {delta > 0 ? '+' : ''}{delta}%
-                  </Badge>
+                  </span>
                 )}
               </div>
-              <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight truncate">
+
+              <p className="font-display text-[28px] font-semibold leading-none tabular-nums tracking-tight text-foreground pl-1">
                 {kpi.value.toLocaleString()}
               </p>
-              <p className="text-[11px] uppercase tracking-wide text-muted-foreground mt-1.5 font-medium truncate">
-                {kpi.label}
+
+              <p className="text-[10.5px] text-muted-foreground mt-2 pl-1 truncate">
+                {kpi.isTotal
+                  ? `${overallConversion}% converted · ${qualifiedRate}% qualified`
+                  : (delta != null ? `vs prev. period` : 'No prior data')}
               </p>
             </button>
           );
         })}
       </div>
 
+      {/* ── Funnel + Status pie row ────────────────────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Conversion Funnel */}
+        <Card className="border-border/60 lg:col-span-2 shadow-none">
+          <CardHeader className="py-3.5 px-5 border-b border-border/50">
+            <div className="flex items-center justify-between gap-3">
+              <CardTitle className="text-[13px] font-semibold flex items-center gap-2 text-foreground">
+                <Target className="h-3.5 w-3.5 text-primary" />
+                Conversion Funnel
+              </CardTitle>
+              <div className="flex items-center gap-2">
+                <span className="text-[10.5px] uppercase tracking-wide text-muted-foreground">Overall</span>
+                <span className="font-display text-base font-semibold text-primary tabular-nums">{overallConversion}%</span>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="px-5 py-4">
+            <div className="space-y-1.5">
+              {funnelStages.map((stage, idx) => {
+                const maxCount = funnelStages[0].count || 1;
+                const widthPct = Math.max((stage.count / maxCount) * 100, 6);
+                const dropOff = stage.conversionPct != null ? 100 - stage.conversionPct : null;
+                const isHighDrop = dropOff != null && dropOff >= 50 && stage.count > 0;
+                const sharePct = total > 0 ? Math.round((stage.count / total) * 100) : 0;
 
-      {/* ── Funnel ────────────────────────────────────────── */}
-      <Card className="border-border/60">
-        <CardHeader className="py-4 px-5">
-          <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <ArrowDown className="h-4 w-4 text-primary" />
-            Conversion Funnel
-            <Badge variant="outline" className="ml-auto text-xs">{DATE_FILTER_LABELS[dateFilter]}</Badge>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="px-5 pb-5">
-          <div className="space-y-2.5">
-            {funnelStages.map((stage, idx) => {
-              const maxCount = funnelStages[0].count || 1;
-              const widthPct = Math.max((stage.count / maxCount) * 100, 8);
-              const dropOff = stage.conversionPct != null ? 100 - stage.conversionPct : null;
-              const isHighDrop = dropOff != null && dropOff >= 50 && stage.count > 0;
-
-              return (
-                <div key={stage.key}>
-                  {idx > 0 && (
-                    <div className="flex items-center gap-2 ml-4 my-1">
-                      <ArrowDown className="h-3 w-3 text-muted-foreground" />
-                      <span className={cn(
-                        'text-[11px] font-medium',
-                        isHighDrop ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'
-                      )}>
-                        {stage.conversionPct ?? 0}% conversion
-                        {isHighDrop && ' · ⚠️ high drop-off'}
-                      </span>
-                    </div>
-                  )}
-                  <button
-                    onClick={() => setDrillBucket(stage.bucket)}
-                    className="w-full text-left group"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-24 shrink-0">
-                        <p className="text-xs font-semibold text-foreground">{stage.label}</p>
+                return (
+                  <div key={stage.key}>
+                    {idx > 0 && (
+                      <div className="flex items-center gap-1.5 ml-[108px] py-1">
+                        <ArrowDown className="h-2.5 w-2.5 text-muted-foreground/70" />
+                        <span className={cn(
+                          'text-[10.5px] font-medium tabular-nums',
+                          isHighDrop ? 'text-red-600' : 'text-muted-foreground'
+                        )}>
+                          {stage.conversionPct ?? 0}% pass-through
+                          {isHighDrop && ' · high drop-off'}
+                        </span>
                       </div>
-                      <div className="flex-1 h-9 rounded-md bg-muted/40 overflow-hidden relative">
-                        <div
-                          className="h-full rounded-md transition-all flex items-center justify-end pr-3 group-hover:opacity-90"
-                          style={{ width: `${widthPct}%`, backgroundColor: stage.color }}
-                        >
-                          <span className="text-xs font-bold text-white drop-shadow">
-                            {stage.count.toLocaleString()}
+                    )}
+                    <button
+                      onClick={() => setDrillBucket(stage.bucket)}
+                      className="w-full text-left group rounded-md hover:bg-muted/40 transition-colors px-1.5 py-1.5 -mx-1.5"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-[100px] shrink-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: stage.color }} />
+                            <p className="text-[12px] font-medium text-foreground truncate">{stage.label}</p>
+                          </div>
+                        </div>
+                        <div className="flex-1 h-7 rounded-md bg-muted/30 overflow-hidden relative">
+                          <div
+                            className="h-full rounded-md transition-all duration-500 flex items-center justify-end pr-2.5 group-hover:brightness-110"
+                            style={{ width: `${widthPct}%`, backgroundColor: stage.color }}
+                          >
+                            {widthPct > 18 && (
+                              <span className="text-[11px] font-semibold text-white tabular-nums drop-shadow-sm">
+                                {stage.count.toLocaleString()}
+                              </span>
+                            )}
+                          </div>
+                          {widthPct <= 18 && (
+                            <span className="absolute left-[calc(var(--w,0)+8px)] top-1/2 -translate-y-1/2 text-[11px] font-semibold text-foreground tabular-nums"
+                              style={{ ['--w' as never]: `${widthPct}%` }}>
+                              {stage.count.toLocaleString()}
+                            </span>
+                          )}
+                        </div>
+                        <div className="w-[44px] text-right shrink-0">
+                          <span className="text-[11px] font-semibold text-foreground/70 tabular-nums">
+                            {sharePct}%
                           </span>
                         </div>
                       </div>
-                      <div className="w-12 text-right shrink-0">
-                        <span className="text-xs font-medium text-muted-foreground">
-                          {total > 0 ? Math.round((stage.count / total) * 100) : 0}%
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-
-          {total > 0 && (
-            <div className="mt-5 pt-4 border-t border-border/40 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <ArrowRight className="h-3 w-3" />
-                Overall pipeline conversion (New → Converted)
-              </div>
-              <div className="text-right">
-                <span className="text-2xl font-bold text-primary">
-                  {total > 0 ? Math.round((counts.converted / total) * 100) : 0}%
-                </span>
-              </div>
+                    </button>
+                  </div>
+                );
+              })}
             </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* ── Trend + Status pie ──────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <Card className="border-border/60 lg:col-span-2">
-          <CardHeader className="py-4 px-5">
-            <CardTitle className="text-base font-semibold flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-primary" />
-              Prospect Trend
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="px-3 pb-4">
-            {trendData.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-12">No data</p>
-            ) : (
-              <ResponsiveContainer width="100%" height={280}>
-                <LineChart data={trendData} margin={{ top: 5, right: 16, left: -10, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
-                  <XAxis dataKey="label" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" interval="preserveStartEnd" />
-                  <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" allowDecimals={false} />
-                  <RechartsTooltip
-                    contentStyle={{
-                      backgroundColor: 'hsl(var(--card))',
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px', fontSize: '12px',
-                    }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: '11px' }} />
-                  <Line type="monotone" dataKey="total" stroke="hsl(var(--primary))" name="Total" strokeWidth={2} dot={{ r: 2.5 }} />
-                  <Line type="monotone" dataKey="qualified" stroke="hsl(142, 71%, 45%)" name="Qualified" strokeWidth={2} dot={{ r: 2.5 }} />
-                  <Line type="monotone" dataKey="converted" stroke="hsl(142, 80%, 30%)" name="Converted" strokeWidth={2} dot={{ r: 2.5 }} />
-                </LineChart>
-              </ResponsiveContainer>
-            )}
           </CardContent>
         </Card>
 
-        <Card className="border-border/60">
-          <CardHeader className="py-4 px-5">
-            <CardTitle className="text-base font-semibold">Status Distribution</CardTitle>
+        {/* Status pie */}
+        <Card className="border-border/60 shadow-none">
+          <CardHeader className="py-3.5 px-5 border-b border-border/50">
+            <CardTitle className="text-[13px] font-semibold flex items-center gap-2 text-foreground">
+              <PieIcon className="h-3.5 w-3.5 text-primary" />
+              Status Distribution
+            </CardTitle>
           </CardHeader>
-          <CardContent className="px-3 pb-4">
+          <CardContent className="px-3 py-3">
             {statusPie.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-12">No data</p>
+              <p className="text-sm text-muted-foreground text-center py-16">No data</p>
             ) : (
-              <ResponsiveContainer width="100%" height={280}>
-                <PieChart>
-                  <Pie
-                    data={statusPie}
-                    cx="50%" cy="50%"
-                    outerRadius={90} innerRadius={50}
-                    paddingAngle={2} dataKey="value"
-                    label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
-                    labelLine={false}
-                  >
-                    {statusPie.map((entry, idx) => (
-                      <Cell key={idx} fill={PIE_COLORS[entry.color as LeadBucket]} />
-                    ))}
-                  </Pie>
-                  <RechartsTooltip
-                    contentStyle={{
-                      backgroundColor: 'hsl(var(--card))',
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px', fontSize: '12px',
-                    }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: '10px' }} />
-                </PieChart>
-              </ResponsiveContainer>
+              <>
+                <ResponsiveContainer width="100%" height={200}>
+                  <PieChart>
+                    <Pie
+                      data={statusPie}
+                      cx="50%" cy="50%"
+                      outerRadius={78} innerRadius={50}
+                      paddingAngle={2} dataKey="value"
+                      labelLine={false}
+                    >
+                      {statusPie.map((entry, idx) => (
+                        <Cell key={idx} fill={PIE_COLORS[entry.color as LeadBucket]} stroke="hsl(var(--card))" strokeWidth={2} />
+                      ))}
+                    </Pie>
+                    <RechartsTooltip
+                      contentStyle={{
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
+                        borderRadius: '8px', fontSize: '11px',
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 px-2 pt-1">
+                  {statusPie.map((entry) => {
+                    const pct = total > 0 ? Math.round((entry.value / total) * 100) : 0;
+                    return (
+                      <div key={entry.name} className="flex items-center justify-between gap-2 text-[11px]">
+                        <span className="flex items-center gap-1.5 min-w-0">
+                          <span className="h-2 w-2 rounded-sm shrink-0" style={{ backgroundColor: PIE_COLORS[entry.color as LeadBucket] }} />
+                          <span className="truncate text-muted-foreground">{entry.name.replace(/^[^\s]+\s/, '')}</span>
+                        </span>
+                        <span className="tabular-nums font-medium text-foreground/80">{pct}%</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </CardContent>
         </Card>
       </div>
+
+      {/* ── Trend ────────────────────────────────────────── */}
+      <Card className="border-border/60 shadow-none">
+        <CardHeader className="py-3.5 px-5 border-b border-border/50">
+          <div className="flex items-center justify-between gap-3">
+            <CardTitle className="text-[13px] font-semibold flex items-center gap-2 text-foreground">
+              <Activity className="h-3.5 w-3.5 text-primary" />
+              Prospect Trend
+            </CardTitle>
+            <div className="flex items-center gap-3 text-[10.5px]">
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="h-2 w-2 rounded-full bg-[hsl(217,91%,60%)]" />Total</span>
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="h-2 w-2 rounded-full bg-[hsl(142,71%,45%)]" />Qualified</span>
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="h-2 w-2 rounded-full bg-[hsl(142,80%,30%)]" />Converted</span>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="px-3 py-4">
+          {trendData.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-12">No data</p>
+          ) : (
+            <ResponsiveContainer width="100%" height={260}>
+              <LineChart data={trendData} margin={{ top: 8, right: 20, left: -10, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" interval="preserveStartEnd" axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" allowDecimals={false} axisLine={false} tickLine={false} />
+                <RechartsTooltip
+                  contentStyle={{
+                    backgroundColor: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '8px', fontSize: '11px',
+                  }}
+                />
+                <Line type="monotone" dataKey="total" stroke="hsl(217, 91%, 60%)" name="Total" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                <Line type="monotone" dataKey="qualified" stroke="hsl(142, 71%, 45%)" name="Qualified" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                <Line type="monotone" dataKey="converted" stroke="hsl(142, 80%, 30%)" name="Converted" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          )}
+        </CardContent>
+      </Card>
 
       {/* ── Drill-down sheet ───────────────────────────── */}
       <ProspectDrillDownSheet
