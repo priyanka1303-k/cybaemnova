@@ -30,8 +30,9 @@ import {
   Server, HardDrive, Shield, Wifi, Bell, AlertTriangle, CheckCircle, XCircle,
   Activity, Cpu, MemoryStick, Database, Clock, Eye, Check, Plus, Monitor,
   Settings, Copy, Loader2, ArrowLeft, Terminal, Laptop, Router, Search,
-  Ticket, Timer, Zap, Radio, Network, MapPin
+  Ticket, Timer, Zap, Radio, Network, MapPin, Users
 } from 'lucide-react';
+import { AssignEngineersDialog } from '@/components/itsm/AssignEngineersDialog';
 import { format, differenceInMinutes } from 'date-fns';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
