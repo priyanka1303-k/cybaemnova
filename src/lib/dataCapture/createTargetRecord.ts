@@ -191,6 +191,7 @@ export const createTargetRecord = async ({
         .single();
       if (error) throw error;
       recordId = data.id;
+    }
   } else if (module === 'contact') {
     // Contacts require a parent client. Find or create one by company/mobile.
     const businessName =
@@ -247,7 +248,6 @@ export const createTargetRecord = async ({
       .single();
     if (error) throw error;
     recordId = data.id;
-  }
   }
 
   // Always log a link row, even when the target module is not yet wired.
