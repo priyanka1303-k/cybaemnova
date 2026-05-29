@@ -151,6 +151,7 @@ const TeamWorkload = lazy(() => import("./pages/TeamWorkload"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const TimeTracking = lazy(() => import("./pages/TimeTracking"));
 const Documents = lazy(() => import("./pages/Documents"));
+const DataCapture = lazy(() => import("./pages/DataCapture"));
 const Support = lazy(() => import("./pages/Support"));
 const MyProfile = lazy(() => import("./pages/MyProfile"));
 const PrivacyDashboardPage = lazy(() => import("./pages/PrivacyDashboard"));
