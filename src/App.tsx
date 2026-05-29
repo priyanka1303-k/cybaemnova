@@ -232,6 +232,7 @@ const ItsmStubs = {
   SlaPerformancePage: lazy(() => import("./pages/itsm/SlaPerformance")),
   EngineerProductivityPage: lazy(() => import("./pages/itsm/EngineerProductivity")),
   AssetReportsPage: lazy(() => import("./pages/itsm/AssetReports")),
+  ReportsHubPage: lazy(() => import("./pages/itsm/ReportsHub")),
   MyVisitsPage: lazy(() => import("./pages/itsm/MyVisits")),
   CmdbPage: lazy(() => import("./pages/itsm/Cmdb")),
   CmdbDetailPage: lazy(() => import("./pages/itsm/CmdbDetail")),
@@ -525,6 +526,7 @@ const App = () => (
                     <Route path="/itsm/releases/:id" element={<ProtectedRoute path="/itsm/service/changes"><ItsmStubs.ReleaseDetailPage /></ProtectedRoute>} />
                     <Route path="/itsm/reports/change-problem" element={<ProtectedRoute path="/itsm/service/changes"><ItsmStubs.ChangeProblemReportsPage /></ProtectedRoute>} />
                     <Route path="/itsm/service/maintenance" element={<ProtectedRoute path="/itsm/service/maintenance"><ItsmStubs.MaintenanceSchedulePage /></ProtectedRoute>} />
+                    <Route path="/itsm/reports" element={<ProtectedRoute path="/itsm/analytics/tickets"><ItsmStubs.ReportsHubPage /></ProtectedRoute>} />
                     <Route path="/itsm/analytics/tickets" element={<ProtectedRoute path="/itsm/analytics/tickets"><ItsmStubs.TicketReportsPage /></ProtectedRoute>} />
                     <Route path="/itsm/analytics/sla" element={<ProtectedRoute path="/itsm/analytics/sla"><ItsmStubs.SlaPerformancePage /></ProtectedRoute>} />
                     <Route path="/itsm/analytics/engineers" element={<ProtectedRoute path="/itsm/analytics/engineers"><ItsmStubs.EngineerProductivityPage /></ProtectedRoute>} />
