@@ -19,9 +19,9 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_ANON_KEY")!,
       { global: { headers: { Authorization: auth } } },
     );
-    const { data: claims } = await supabase.auth.getClaims(auth.replace("Bearer ", ""));
-    if (!claims?.claims) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
-    const userId = claims.claims.sub;
+    const { data: userData, error: userErr } = await supabase.auth.getUser(auth.replace("Bearer ", ""));
+    if (userErr || !userData?.user) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
+    const userId = userData.user.id;
 
     const { action, target_extension, target_call_id, transfer_to, queue_id } = await req.json();
     const allowed = ["whisper", "barge", "spy", "transfer_blind", "transfer_attended", "hangup", "queue_pause", "queue_unpause"];
