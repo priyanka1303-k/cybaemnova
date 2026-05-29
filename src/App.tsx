@@ -207,6 +207,7 @@ const SupportPortalNewTicket = lazy(() => import("./pages/support-portal/Support
 const SupportPortalAssets = lazy(() => import("./pages/support-portal/SupportPortalAssets"));
 const SupportPortalAmc = lazy(() => import("./pages/support-portal/SupportPortalAmc"));
 const SupportPortalKnowledge = lazy(() => import("./pages/support-portal/SupportPortalKnowledge"));
+const SupportPortalVisits = lazy(() => import("./pages/support-portal/SupportPortalVisits"));
 
 // ITSM stub pages (Stage 1 of ITSM redesign)
 const ItsmStubs = {
@@ -322,6 +323,7 @@ const App = () => (
                       <Route path="assets" element={<SupportPortalAssets />} />
                       <Route path="amc" element={<SupportPortalAmc />} />
                       <Route path="knowledge" element={<SupportPortalKnowledge />} />
+                      <Route path="visits" element={<SupportPortalVisits />} />
                     </Route>
 
                     {/* App routes — protected by role/module access */}

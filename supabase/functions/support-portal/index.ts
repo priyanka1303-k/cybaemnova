@@ -271,11 +271,10 @@ Deno.serve(async (req) => {
     if (action === 'dashboard') {
       const baseTickets = supabase
         .from('support_tickets')
-        .select('id, ticket_number, subject, status, priority, sla_breached, created_at, updated_at')
+        .select('id, ticket_number, subject, status, priority, sla_breached, escalation_level, created_at, updated_at, resolved_at, sla_deadline')
         .eq('tenant_id', tenant.id)
         .eq('is_archived', false);
 
-      // company_admin sees all tickets for the same client; customer sees only own
       const ticketsQuery = user.role === 'company_admin' && clientFilter
         ? baseTickets.eq('client_id', clientFilter)
         : baseTickets.eq('raised_by', user.id);
@@ -290,7 +289,7 @@ Deno.serve(async (req) => {
           ? supabase.from('amc_contracts').select('id, contract_number, title, start_date, end_date, status').eq('tenant_id', tenant.id).eq('client_id', clientFilter).is('deleted_at', null)
           : Promise.resolve({ data: [] }),
         clientFilter
-          ? supabase.from('field_service_visits').select('id, visit_title, visit_date, status, scheduled_time').eq('tenant_id', tenant.id).eq('client_id', clientFilter).gte('visit_date', new Date().toISOString().slice(0, 10)).order('visit_date').limit(20)
+          ? supabase.from('field_service_visits').select('id, visit_title, visit_date, status, scheduled_time, assigned_user_id, location').eq('tenant_id', tenant.id).eq('client_id', clientFilter).gte('visit_date', new Date().toISOString().slice(0, 10)).order('visit_date').limit(20)
           : Promise.resolve({ data: [] }),
       ]);
 
@@ -306,22 +305,102 @@ Deno.serve(async (req) => {
       const id = payload?.id;
       if (!id) return json({ error: 'id required' }, 400);
       const { data: ticket } = await supabase
-        .from('support_tickets')
-        .select('*')
-        .eq('id', id)
-        .eq('tenant_id', tenant.id)
-        .maybeSingle();
+        .from('support_tickets').select('*').eq('id', id).eq('tenant_id', tenant.id).maybeSingle();
       if (!ticket) return json({ error: 'Not found' }, 404);
-      // Authorize
       if (user.role !== 'company_admin' && ticket.raised_by !== user.id) return json({ error: 'Forbidden' }, 403);
       if (clientFilter && ticket.client_id && ticket.client_id !== clientFilter) return json({ error: 'Forbidden' }, 403);
 
-      const [comments, attachments] = await Promise.all([
+      const [comments, attachments, engineer, category, asset, visits] = await Promise.all([
         supabase.from('ticket_comments').select('id, content, created_at, author_id, is_internal').eq('ticket_id', id).eq('is_internal', false).order('created_at'),
         supabase.from('ticket_attachments').select('id, file_name, file_path, mime_type, created_at').eq('ticket_id', id).order('created_at'),
+        ticket.assigned_to
+          ? supabase.from('profiles').select('id, full_name, email, mobile, employee_title, photo_url, avatar_url').eq('id', ticket.assigned_to).maybeSingle()
+          : Promise.resolve({ data: null }),
+        ticket.category_id
+          ? supabase.from('ticket_categories').select('id, name').eq('id', ticket.category_id).maybeSingle()
+          : Promise.resolve({ data: null }),
+        ticket.asset_id
+          ? supabase.from('assets').select('id, asset_tag, asset_type, brand, model').eq('id', ticket.asset_id).maybeSingle()
+          : Promise.resolve({ data: null }),
+        supabase.from('field_service_visits')
+          .select('id, visit_title, visit_date, scheduled_time, status, location, assigned_user_id, check_in_time, check_out_time, work_done_summary, expected_duration')
+          .eq('tenant_id', tenant.id)
+          .or(`asset_id.eq.${ticket.asset_id || '00000000-0000-0000-0000-000000000000'},client_id.eq.${ticket.client_id || '00000000-0000-0000-0000-000000000000'}`)
+          .order('visit_date', { ascending: false })
+          .limit(10),
       ]);
 
-      return json({ ticket, comments: comments.data || [], attachments: attachments.data || [] });
+      const tl: { ts: string; label: string; kind: string; detail?: string }[] = [];
+      tl.push({ ts: ticket.created_at, label: 'Ticket Created', kind: 'created' });
+      if (ticket.assigned_to) tl.push({ ts: ticket.updated_at, label: 'Engineer Assigned', kind: 'assigned', detail: (engineer.data as any)?.full_name });
+      if (ticket.first_response_at) tl.push({ ts: ticket.first_response_at, label: 'First Response', kind: 'response' });
+      (visits.data || []).forEach((v: any) => {
+        tl.push({ ts: (v.visit_date || ticket.created_at) + (v.scheduled_time ? `T${v.scheduled_time}` : 'T09:00'), label: `Visit ${v.status}`, kind: 'visit', detail: v.visit_title || v.location });
+        if (v.check_in_time) tl.push({ ts: v.check_in_time, label: 'Engineer Checked In', kind: 'checkin', detail: v.location });
+        if (v.check_out_time) tl.push({ ts: v.check_out_time, label: 'Engineer Checked Out', kind: 'checkout' });
+      });
+      (comments.data || []).forEach((c: any) => tl.push({ ts: c.created_at, label: 'Conversation update', kind: 'comment' }));
+      if ((ticket.escalation_level || 0) > 0) tl.push({ ts: ticket.updated_at, label: `Escalated (Level ${ticket.escalation_level})`, kind: 'escalation' });
+      if (ticket.resolved_at) tl.push({ ts: ticket.resolved_at, label: 'Resolved by Engineer', kind: 'resolved', detail: ticket.resolution_notes });
+      tl.sort((a, b) => +new Date(a.ts) - +new Date(b.ts));
+
+      return json({
+        ticket,
+        comments: comments.data || [],
+        attachments: attachments.data || [],
+        engineer: engineer.data || null,
+        category: category.data || null,
+        asset: asset.data || null,
+        visits: visits.data || [],
+        timeline: tl,
+      });
+    }
+
+    if (action === 'ticket_approve_resolution') {
+      const { ticket_id, feedback, rating } = payload || {};
+      if (!ticket_id) return json({ error: 'ticket_id required' }, 400);
+      const { data: ticket } = await supabase.from('support_tickets').select('id, raised_by, client_id').eq('id', ticket_id).eq('tenant_id', tenant.id).maybeSingle();
+      if (!ticket) return json({ error: 'Not found' }, 404);
+      if (user.role !== 'company_admin' && ticket.raised_by !== user.id) return json({ error: 'Forbidden' }, 403);
+      if (clientFilter && ticket.client_id && ticket.client_id !== clientFilter) return json({ error: 'Forbidden' }, 403);
+      await supabase.from('support_tickets').update({ status: 'closed', updated_at: new Date().toISOString() }).eq('id', ticket_id);
+      await supabase.from('ticket_comments').insert({
+        ticket_id, tenant_id: tenant.id, author_id: user.id, is_internal: false,
+        content: `✅ Customer approved resolution.${rating ? ` Rating: ${rating}/5.` : ''}${feedback ? `\n\nFeedback: ${feedback}` : ''}`,
+      });
+      return json({ ok: true });
+    }
+
+    if (action === 'ticket_reject_resolution') {
+      const { ticket_id, reason } = payload || {};
+      if (!ticket_id || !reason) return json({ error: 'ticket_id and reason required' }, 400);
+      const { data: ticket } = await supabase.from('support_tickets').select('id, raised_by, client_id').eq('id', ticket_id).eq('tenant_id', tenant.id).maybeSingle();
+      if (!ticket) return json({ error: 'Not found' }, 404);
+      if (user.role !== 'company_admin' && ticket.raised_by !== user.id) return json({ error: 'Forbidden' }, 403);
+      if (clientFilter && ticket.client_id && ticket.client_id !== clientFilter) return json({ error: 'Forbidden' }, 403);
+      await supabase.from('support_tickets').update({ status: 'in_progress', resolved_at: null, resolution_notes: null, updated_at: new Date().toISOString() }).eq('id', ticket_id);
+      await supabase.from('ticket_comments').insert({
+        ticket_id, tenant_id: tenant.id, author_id: user.id, is_internal: false,
+        content: `❌ Customer rejected resolution / requested rework.\n\nReason: ${reason}`,
+      });
+      return json({ ok: true });
+    }
+
+    if (action === 'visits_list') {
+      if (!clientFilter) return json({ visits: [] });
+      const { data } = await supabase
+        .from('field_service_visits')
+        .select('id, visit_title, visit_type, visit_date, scheduled_time, status, location, assigned_user_id, check_in_time, check_out_time, work_done_summary, expected_duration, problem_description')
+        .eq('tenant_id', tenant.id)
+        .eq('client_id', clientFilter)
+        .order('visit_date', { ascending: false })
+        .limit(100);
+      const engIds = Array.from(new Set((data || []).map((v: any) => v.assigned_user_id).filter(Boolean)));
+      const { data: engs } = engIds.length
+        ? await supabase.from('profiles').select('id, full_name, mobile, email, employee_title, photo_url, avatar_url').in('id', engIds)
+        : { data: [] };
+      const engMap = Object.fromEntries((engs || []).map((e: any) => [e.id, e]));
+      return json({ visits: (data || []).map((v: any) => ({ ...v, engineer: engMap[v.assigned_user_id] || null })) });
     }
 
     if (action === 'ticket_create') {

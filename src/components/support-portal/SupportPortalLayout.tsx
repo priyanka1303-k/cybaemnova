@@ -2,7 +2,7 @@ import React from 'react';
 import { Outlet, NavLink, useNavigate, Navigate } from 'react-router-dom';
 import { usePortal } from '@/contexts/SupportPortalContext';
 import { Button } from '@/components/ui/button';
-import { Loader2, LayoutDashboard, Ticket, Package, FileText, BookOpen, LogOut, Building2 } from 'lucide-react';
+import { Loader2, LayoutDashboard, Ticket, Package, FileText, BookOpen, LogOut, Building2, Calendar } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 
 const SupportPortalLayout: React.FC = () => {
@@ -36,6 +36,7 @@ const SupportPortalLayout: React.FC = () => {
   const navItems = [
     { to: `/support/${slug}/dashboard`, label: 'Dashboard', icon: LayoutDashboard },
     { to: `/support/${slug}/tickets`, label: 'My Tickets', icon: Ticket },
+    { to: `/support/${slug}/visits`, label: 'Visits', icon: Calendar },
     { to: `/support/${slug}/assets`, label: 'Assets', icon: Package },
     { to: `/support/${slug}/amc`, label: 'AMC Contracts', icon: FileText },
     { to: `/support/${slug}/knowledge`, label: 'Knowledge Base', icon: BookOpen },
