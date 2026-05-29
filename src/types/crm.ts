@@ -271,6 +271,11 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   operations_executive: 'Operations Executive',
   marketing_manager: 'Marketing Manager',
   legal: 'Legal',
+  it_manager: 'IT Manager',
+  support_engineer: 'Support Engineer',
+  field_engineer: 'Field Engineer',
+  itsm_team_lead: 'ITSM Team Lead',
+  itsm_system_admin: 'ITSM System Admin',
 };
 
 /** Roles visible to tenants — excludes platform-level super_admin */
