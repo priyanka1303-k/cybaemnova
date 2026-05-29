@@ -57,7 +57,7 @@ const Companies: React.FC = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('portal_companies')
-        .select('id, name, code, industry, city, email, phone, status, health_score, created_at, client_id')
+        .select('id, name, code, industry, city, email, phone, status, health_score, created_at, client_id, website, gst_number, address, state, country')
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data as Company[];
