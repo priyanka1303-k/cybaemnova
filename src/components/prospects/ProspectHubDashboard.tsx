@@ -758,8 +758,22 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
           {trendData.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-12">No data</p>
           ) : (
-            <ResponsiveContainer width="100%" height={260}>
-              <LineChart data={trendData} margin={{ top: 8, right: 20, left: -10, bottom: 0 }}>
+            <ResponsiveContainer width="100%" height={280}>
+              <AreaChart data={trendData} margin={{ top: 8, right: 20, left: -10, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="trend-total" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="hsl(217, 91%, 60%)" stopOpacity={0.25} />
+                    <stop offset="100%" stopColor="hsl(217, 91%, 60%)" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="trend-qualified" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="hsl(142, 71%, 45%)" stopOpacity={0.22} />
+                    <stop offset="100%" stopColor="hsl(142, 71%, 45%)" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="trend-converted" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="hsl(142, 80%, 30%)" stopOpacity={0.22} />
+                    <stop offset="100%" stopColor="hsl(142, 80%, 30%)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
                 <XAxis dataKey="label" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" interval="preserveStartEnd" axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" allowDecimals={false} axisLine={false} tickLine={false} />
@@ -770,10 +784,10 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
                     borderRadius: '8px', fontSize: '11px',
                   }}
                 />
-                <Line type="monotone" dataKey="total" stroke="hsl(217, 91%, 60%)" name="Total" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
-                <Line type="monotone" dataKey="qualified" stroke="hsl(142, 71%, 45%)" name="Qualified" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
-                <Line type="monotone" dataKey="converted" stroke="hsl(142, 80%, 30%)" name="Converted" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
-              </LineChart>
+                <Area type="monotone" dataKey="total" stroke="hsl(217, 91%, 60%)" strokeWidth={2} fill="url(#trend-total)" name="Total" activeDot={{ r: 4 }} />
+                <Area type="monotone" dataKey="qualified" stroke="hsl(142, 71%, 45%)" strokeWidth={2} fill="url(#trend-qualified)" name="Qualified" activeDot={{ r: 4 }} />
+                <Area type="monotone" dataKey="converted" stroke="hsl(142, 80%, 30%)" strokeWidth={2} fill="url(#trend-converted)" name="Converted" activeDot={{ r: 4 }} />
+              </AreaChart>
             </ResponsiveContainer>
           )}
         </CardContent>
