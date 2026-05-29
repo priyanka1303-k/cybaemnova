@@ -14,11 +14,12 @@ import {
   TICKET_STATUSES, TICKET_PRIORITIES, STATUS_LABEL, PRIORITY_LABEL,
   STATUS_COLORS, PRIORITY_COLORS, TicketStatus, TicketPriority,
 } from '@/hooks/useItsmTickets';
-import { ArrowLeft, AlertTriangle, Paperclip, MessageSquare, Activity, Package, CalendarCheck, Shield, Upload, Send, FileIcon } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, Paperclip, MessageSquare, Activity, Package, CalendarCheck, Shield, Upload, Send, FileIcon, Users, X } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { AiAssistPanel } from '@/components/itsm/AiAssistPanel';
+import { AssignEngineersDialog } from '@/components/itsm/AssignEngineersDialog';
 
 const TicketDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
