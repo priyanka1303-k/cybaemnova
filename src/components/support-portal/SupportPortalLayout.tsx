@@ -3,6 +3,7 @@ import { Outlet, NavLink, useNavigate, Navigate } from 'react-router-dom';
 import { usePortal } from '@/contexts/SupportPortalContext';
 import { Button } from '@/components/ui/button';
 import { Loader2, LayoutDashboard, Ticket, Package, FileText, BookOpen, LogOut, Building2 } from 'lucide-react';
+import { Logo } from '@/components/brand/Logo';
 
 const SupportPortalLayout: React.FC = () => {
   const { tenant, user, slug, loading, logout } = usePortal();
@@ -46,10 +47,11 @@ const SupportPortalLayout: React.FC = () => {
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {tenant.logo_url
-              ? <img src={tenant.logo_url} alt={tenant.name} className="h-8 w-8 rounded object-cover" />
-              : <div className="h-8 w-8 rounded bg-primary text-primary-foreground flex items-center justify-center font-bold">{tenant.name[0]}</div>}
-            <div className="min-w-0">
-              <div className="font-semibold truncate">{tenant.name} · Support</div>
+              ? <img src={tenant.logo_url} alt={tenant.name} className="h-9 w-auto max-w-[160px] object-contain" />
+              : <Logo variant="full" className="h-9" />}
+            <div className="h-8 w-px bg-border hidden sm:block" />
+            <div className="min-w-0 hidden sm:block">
+              <div className="font-semibold truncate text-sm">{tenant.name} · Support</div>
               <div className="text-[11px] text-muted-foreground truncate">{user.full_name} · {user.email}</div>
             </div>
           </div>
@@ -73,8 +75,9 @@ const SupportPortalLayout: React.FC = () => {
         <Outlet />
       </main>
 
-      <footer className="text-center text-xs text-muted-foreground py-4">
-        Powered by {tenant.name} Support Portal
+      <footer className="text-center text-xs text-muted-foreground py-4 flex items-center justify-center gap-2">
+        <Logo variant="icon" iconSize="w-4 h-4" />
+        <span>Powered by {tenant.name} Support Portal</span>
       </footer>
     </div>
   );

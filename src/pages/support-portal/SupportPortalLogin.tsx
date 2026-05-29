@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Loader2, Building2, Eye, EyeOff } from 'lucide-react';
+import { Logo } from '@/components/brand/Logo';
 import { toast } from 'sonner';
 
 const SupportPortalLogin: React.FC = () => {
@@ -44,11 +45,14 @@ const SupportPortalLogin: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-200 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-200 flex flex-col items-center justify-center p-4">
+      <div className="mb-6">
+        <Logo variant="full" className="h-10" />
+      </div>
       <Card className="w-full max-w-md shadow-xl">
         <CardHeader className="text-center space-y-3">
           {tenant.logo_url
-            ? <img src={tenant.logo_url} alt={tenant.name} className="h-12 w-12 mx-auto rounded object-cover" />
+            ? <img src={tenant.logo_url} alt={tenant.name} className="h-14 max-w-[180px] mx-auto object-contain" />
             : <div className="h-12 w-12 mx-auto rounded bg-primary text-primary-foreground flex items-center justify-center text-lg font-bold">{tenant.name[0]}</div>}
           <div>
             <CardTitle className="text-xl">{tenant.name}</CardTitle>
