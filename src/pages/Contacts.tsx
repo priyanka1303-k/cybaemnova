@@ -267,8 +267,8 @@ const Contacts: React.FC = () => {
         const { error } = await (supabase as any).from('daily_call_logs').insert({
           tenant_id: tenantId,
           sales_executive_id: userId,
-          business_name: row.company_name || row.full_name,
-          contact_person: row.full_name,
+          business_name: row.clients?.business_name || row.contact_name,
+          contact_person: row.contact_name,
           mobile: row.mobile,
           call_type: 'cold_call',
           call_outcome: 'call_back',
