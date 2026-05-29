@@ -14,7 +14,45 @@ export const MANAGER_ROLES: readonly string[] = [
   'purchase_manager',
   'finance_manager',
   'operations_manager',
+  'it_manager',
+  'itsm_team_lead',
+  'itsm_system_admin',
 ];
+
+/** Roles with full administrative access within the ITSM module (tenant-scoped) */
+export const ITSM_ADMIN_ROLES: readonly string[] = [
+  ...FULL_ACCESS_ROLES,
+  'itsm_system_admin',
+];
+
+/** Roles that lead an ITSM team (manage engineers, assignments, SLAs) */
+export const ITSM_LEAD_ROLES: readonly string[] = [
+  ...ITSM_ADMIN_ROLES,
+  'it_manager',
+  'itsm_team_lead',
+  'operations_manager',
+];
+
+/** All ITSM-related roles (used for module access / sidebar visibility) */
+export const ITSM_ROLES: readonly string[] = [
+  ...ITSM_LEAD_ROLES,
+  'support_engineer',
+  'support_itsm',
+  'field_engineer',
+  'technical_engineer',
+];
+
+/** Helper: Check if a role has ITSM admin (full module) access */
+export const isItsmAdminRole = (role: AppRole | string | null): boolean =>
+  !!role && ITSM_ADMIN_ROLES.includes(role);
+
+/** Helper: Check if a role is an ITSM team lead / manager */
+export const isItsmLeadRole = (role: AppRole | string | null): boolean =>
+  !!role && ITSM_LEAD_ROLES.includes(role);
+
+/** Helper: Check if a role belongs to the ITSM department */
+export const isItsmRole = (role: AppRole | string | null): boolean =>
+  !!role && ITSM_ROLES.includes(role);
 
 /** Roles that can view financial data (amounts, payments, revenue) */
 export const FINANCE_ROLES: readonly string[] = [
