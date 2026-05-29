@@ -218,10 +218,6 @@ const ItsmStubs = {
   ProcurementRequestsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ProcurementRequestsPage }))),
   AlertsPage: lazy(() => import("./pages/itsm/MonitoringAlerts")),
   BrandingAdminPage: lazy(() => import("./pages/itsm/admin/BrandingAdmin")),
-};
-const CompaniesAdmin = lazy(() => import("./pages/itsm/admin/Companies"));
-const CompanyAdminDetail = lazy(() => import("./pages/itsm/admin/CompanyDetail"));
-const _placeholderForLineSpacing = {
   IncidentLogsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.IncidentLogsPage }))),
   ServerHealthPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ServerHealthPage }))),
   ServiceCatalogPage: lazy(() => import("./pages/itsm/ServiceCatalog")),
