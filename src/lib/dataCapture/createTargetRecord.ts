@@ -10,7 +10,7 @@ export type TargetModule =
   | 'customer';
 
 export const DEFAULT_TARGET: Record<DocType, TargetModule | null> = {
-  business_card: 'lead',
+  business_card: 'contact',
   invoice: 'vendor',
   resume: 'candidate',
   visitor_form: 'visitor',
@@ -192,6 +192,62 @@ export const createTargetRecord = async ({
       if (error) throw error;
       recordId = data.id;
     }
+  } else if (module === 'contact') {
+    // Contacts require a parent client. Find or create one by company/mobile.
+    const businessName =
+      fields.company_name?.trim() ||
+      [fields.first_name, fields.last_name].filter(Boolean).join(' ').trim() ||
+      'Untitled Contact';
+    const mobile = fields.mobile || 'N/A';
+    let clientId: string | null = null;
+
+    const { data: existingClient } = await (supabase as any)
+      .from('clients')
+      .select('id')
+      .eq('tenant_id', tenantId)
+      .eq('mobile', mobile)
+      .maybeSingle();
+    if (existingClient?.id) {
+      clientId = existingClient.id;
+    } else {
+      const { data: newClient, error: cErr } = await (supabase as any)
+        .from('clients')
+        .insert({
+          tenant_id: tenantId,
+          business_name: businessName,
+          contact_person:
+            [fields.first_name, fields.last_name].filter(Boolean).join(' ').trim() || null,
+          mobile,
+          email: fields.email || null,
+          address: fields.address || null,
+          status: 'active',
+        })
+        .select('id')
+        .single();
+      if (cErr) throw cErr;
+      clientId = newClient.id;
+    }
+
+    const contactName =
+      [fields.first_name, fields.last_name].filter(Boolean).join(' ').trim() ||
+      fields.contact_person ||
+      businessName;
+
+    const { data, error } = await (supabase as any)
+      .from('client_contacts')
+      .insert({
+        tenant_id: tenantId,
+        client_id: clientId,
+        contact_name: contactName,
+        role_title: fields.designation || fields.job_title || null,
+        mobile: fields.mobile || null,
+        email: fields.email || null,
+        notes: `Auto-created from OCR upload ${uploadId}`,
+      })
+      .select('id')
+      .single();
+    if (error) throw error;
+    recordId = data.id;
   }
 
   // Always log a link row, even when the target module is not yet wired.

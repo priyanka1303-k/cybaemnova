@@ -347,9 +347,22 @@ export default function VerificationDialog({ upload, open, onOpenChange }: Props
         </div>
 
         <DialogFooter className="gap-2 sm:gap-2 flex-wrap">
-          <div className="flex-1 text-xs text-muted-foreground">
-            Target module: <strong>{target || '—'}</strong>
-            {duplicates.length > 0 && ' · Duplicates found — review before approving'}
+          <div className="flex-1 flex items-center gap-2 text-xs text-muted-foreground">
+            <span>Move to:</span>
+            <select
+              value={target ?? ''}
+              onChange={(e) => setTarget((e.target.value || null) as TargetModule | null)}
+              className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+            >
+              <option value="">— Select destination —</option>
+              <option value="contact">Contact</option>
+              <option value="lead">Lead</option>
+              <option value="customer">Customer</option>
+              <option value="vendor">Vendor</option>
+              <option value="candidate">Candidate</option>
+              <option value="visitor">Visitor</option>
+            </select>
+            {duplicates.length > 0 && <span>· Duplicates found — review before approving</span>}
           </div>
           <Button variant="outline" onClick={handleReject} disabled={saving}>
             <XCircle className="h-4 w-4 mr-2" />Reject
