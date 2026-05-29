@@ -59,21 +59,23 @@ const Contacts: React.FC = () => {
   const [companyFilter, setCompanyFilter] = useState<string>('all');
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [captureOpen, setCaptureOpen] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
 
   const loadRows = async () => {
     if (!tenant) return;
     setLoading(true);
     const { data } = await supabase
       .from('client_contacts')
-      .select('id, contact_name, role_title, email, mobile, is_primary, is_decision_maker, client_id, created_at, clients(business_name)')
+      .select('id, contact_name, role_title, email, mobile, is_primary, is_decision_maker, client_id, created_at, is_active, clients(business_name)')
       .eq('tenant_id', tenant.id)
-      .eq('is_active', true)
+      .eq('is_active', !showArchived)
       .order('is_primary', { ascending: false })
       .order('created_at', { ascending: false })
       .limit(1000);
     setRows((data as any) || []);
     setLoading(false);
   };
+
 
   useEffect(() => { loadRows(); /* eslint-disable-next-line */ }, [tenant]);
 
