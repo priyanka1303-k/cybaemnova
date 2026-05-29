@@ -16,8 +16,13 @@ interface ChatSidebarProps {
 }
 
 const ChatSidebar: React.FC<ChatSidebarProps> = ({ selectedRoomId, onSelectRoom, onNewChat, compact = false }) => {
-  const { rooms, isLoading } = useChatRooms();
+  const { rooms: allRooms, isLoading } = useChatRooms();
   const { users } = useUsers();
+  const rooms = allRooms.filter((r: any) => {
+    if (r.room_type !== 'direct' && r.room_type !== 'group') return false;
+    if (r.closure_id || r.lead_id || r.client_id || r.prospect_id || r.delivery_id || r.ticket_id || r.task_id) return false;
+    return true;
+  });
   const [currentUserId, setCurrentUserId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
