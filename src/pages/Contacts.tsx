@@ -173,7 +173,7 @@ const Contacts: React.FC = () => {
         goto = `/closures`;
       } else if (target === 'customer') {
         // Already linked to a client — just navigate
-        goto = `/clients/${row.client_id}`;
+        goto = `/clients?client=${row.client_id}`;
       } else if (target === 'vendor') {
         const { error } = await (supabase as any).from('vendors').insert({
           tenant_id: tenantId, created_by: userId,
@@ -416,7 +416,7 @@ const Contacts: React.FC = () => {
                       <TableCell className="text-sm text-muted-foreground">{r.role_title || '—'}</TableCell>
                       <TableCell className="text-sm">
                         {r.client_id ? (
-                          <Link to={`/clients/${r.client_id}`} className="text-primary hover:underline">
+                          <Link to={`/clients?client=${r.client_id}`} className="text-primary hover:underline">
                             {r.clients?.business_name || 'View client'}
                           </Link>
                         ) : '—'}
