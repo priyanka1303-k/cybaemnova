@@ -241,10 +241,13 @@ interface JobRowProps {
   onEdit: () => void;
   onAssign: () => void;
   onClose: () => void;
+  onReopen: () => void;
+  mode: 'active' | 'archive';
 }
 
-const JobRow: React.FC<JobRowProps> = ({ opening, isExpanded, onToggleExpand, onView, onEdit, onAssign, onClose }) => {
+const JobRow: React.FC<JobRowProps> = ({ opening, isExpanded, onToggleExpand, onView, onEdit, onAssign, onClose, onReopen, mode }) => {
   const { data: candidates = [] } = useHRCandidates(opening.id);
+
 
   return (
     <>
