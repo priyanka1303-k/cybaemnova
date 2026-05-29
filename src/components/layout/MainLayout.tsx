@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import Sidebar from './Sidebar';
-import { Loader2, AlertTriangle, Clock, User, Keyboard, Sparkles, ChevronRight, Search, RefreshCw, MessageCircle } from 'lucide-react';
+import { Loader2, AlertTriangle, Clock, User, Keyboard, Sparkles, ChevronRight, Search, RefreshCw, MessageCircle, Phone } from 'lucide-react';
 import ChatPanel from '@/components/chat/ChatPanel';
 import SubscriptionStatusBanner from '@/components/saas/SubscriptionStatusBanner';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
