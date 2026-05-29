@@ -323,12 +323,20 @@ Deno.serve(async (req) => {
           ? supabase.from('assets').select('id, asset_tag, asset_type, brand, model').eq('id', ticket.asset_id).maybeSingle()
           : Promise.resolve({ data: null }),
         supabase.from('field_service_visits')
-          .select('id, visit_title, visit_date, scheduled_time, status, location, assigned_user_id, check_in_time, check_out_time, work_done_summary, expected_duration')
+          .select('id, visit_title, visit_date, scheduled_time, status, location, assigned_user_id, check_in_time, check_out_time, work_done_summary, expected_duration, problem_description, ticket_id')
           .eq('tenant_id', tenant.id)
-          .or(`asset_id.eq.${ticket.asset_id || '00000000-0000-0000-0000-000000000000'},client_id.eq.${ticket.client_id || '00000000-0000-0000-0000-000000000000'}`)
+          .or(`ticket_id.eq.${id},asset_id.eq.${ticket.asset_id || '00000000-0000-0000-0000-000000000000'},client_id.eq.${ticket.client_id || '00000000-0000-0000-0000-000000000000'}`)
           .order('visit_date', { ascending: false })
           .limit(10),
       ]);
+
+      // Attach engineer profiles to each visit so the portal can show contact details
+      const visitEngIds = Array.from(new Set((visits.data || []).map((v: any) => v.assigned_user_id).filter(Boolean)));
+      const { data: visitEngs } = visitEngIds.length
+        ? await supabase.from('profiles').select('id, full_name, mobile, email, employee_title, photo_url, avatar_url').in('id', visitEngIds)
+        : { data: [] };
+      const visitEngMap = Object.fromEntries((visitEngs || []).map((e: any) => [e.id, e]));
+      const visitsWithEng = (visits.data || []).map((v: any) => ({ ...v, engineer: visitEngMap[v.assigned_user_id] || null }));
 
       const tl: { ts: string; label: string; kind: string; detail?: string }[] = [];
       tl.push({ ts: ticket.created_at, label: 'Ticket Created', kind: 'created' });
