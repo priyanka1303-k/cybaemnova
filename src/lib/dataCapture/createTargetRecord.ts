@@ -84,7 +84,7 @@ export const createTargetRecord = async ({
         assigned_to: userId,
         created_by: userId,
         lead_source: 'OCR Capture',
-        call_status: 'New',
+        call_status: 'new',
         business_name: businessName,
         contact_person: contactPerson,
         mobile: fields.mobile || 'N/A',
