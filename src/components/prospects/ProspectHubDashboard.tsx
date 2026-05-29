@@ -295,14 +295,63 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
     converted: 'hsl(142, 80%, 30%)',
   };
 
+  // 14-day sparkline series per bucket (for KPI card tails)
+  const sparkSeries = useMemo(() => {
+    const now = new Date();
+    const start = new Date(now); start.setDate(now.getDate() - 13);
+    const days = eachDayOfInterval({ start, end: now });
+    const series: Record<string, { d: number }[]> = { total: [], new: [], contacted: [], qualified: [], not_qualified: [], converted: [] };
+    days.forEach(day => {
+      const daily = allProspects.filter(p => isSameDay(new Date(p.created_at), day));
+      series.total.push({ d: daily.length });
+      const c: Record<LeadBucket, number> = { new: 0, contacted: 0, interested: 0, qualified: 0, not_qualified: 0, converted: 0 };
+      daily.forEach(p => {
+        const status = p.status as ProspectStatus;
+        if (QUALIFIED_STATUSES.includes(status) || isConverted(p)) c.qualified++;
+        const b = STATUS_TO_BUCKET[status];
+        if (b && b !== 'qualified') c[b]++;
+      });
+      series.new.push({ d: c.new });
+      series.contacted.push({ d: c.contacted });
+      series.qualified.push({ d: c.qualified });
+      series.not_qualified.push({ d: c.not_qualified });
+      series.converted.push({ d: c.converted });
+    });
+    return series;
+  }, [allProspects]);
+
+  // Spotlight insights
+  const spotlight = useMemo(() => {
+    const hot = counts.interested + counts.qualified;
+    const stalled = prospects.filter(p => {
+      const days = (Date.now() - new Date(p.updated_at || p.created_at).getTime()) / 86400000;
+      return days > 14 && !isConverted(p);
+    }).length;
+    const avgScore = prospects.length > 0
+      ? Math.round(prospects.reduce((sum, p) => sum + (p.ai_score || 0), 0) / prospects.length)
+      : 0;
+    // Top performer by converted count
+    const perfMap = new Map<string, number>();
+    prospects.filter(isConverted).forEach(p => {
+      if (p.assigned_to) perfMap.set(p.assigned_to, (perfMap.get(p.assigned_to) || 0) + 1);
+    });
+    let topPerformer: { name: string; count: number } | null = null;
+    perfMap.forEach((count, uid) => {
+      if (!topPerformer || count > topPerformer.count) {
+        topPerformer = { name: profileMap.get(uid) || 'Unknown', count };
+      }
+    });
+    return { hot, stalled, avgScore, topPerformer };
+  }, [prospects, counts, profileMap]);
+
   // KPI cards
-  const kpiCards: { bucket: LeadBucket; label: string; value: number; prev: number; icon: string; isTotal?: boolean }[] = [
-    { bucket: 'new', label: 'Total Prospects', value: total, prev: prevTotal, icon: '👥', isTotal: true },
-    { bucket: 'new', label: 'New', value: counts.new, prev: prevCounts.new, icon: '🆕' },
-    { bucket: 'contacted', label: 'Contacted', value: counts.contacted, prev: prevCounts.contacted, icon: '📞' },
-    { bucket: 'qualified', label: 'Qualified', value: counts.qualified, prev: prevCounts.qualified, icon: '✅' },
-    { bucket: 'not_qualified', label: 'Not Qualified', value: counts.not_qualified, prev: prevCounts.not_qualified, icon: '❌' },
-    { bucket: 'converted', label: 'Converted', value: counts.converted, prev: prevCounts.converted, icon: '🔄' },
+  const kpiCards: { bucket: LeadBucket; label: string; value: number; prev: number; icon: string; sparkKey: string; isTotal?: boolean }[] = [
+    { bucket: 'new', label: 'Total Prospects', value: total, prev: prevTotal, icon: '👥', sparkKey: 'total', isTotal: true },
+    { bucket: 'new', label: 'New', value: counts.new, prev: prevCounts.new, icon: '🆕', sparkKey: 'new' },
+    { bucket: 'contacted', label: 'Contacted', value: counts.contacted, prev: prevCounts.contacted, icon: '📞', sparkKey: 'contacted' },
+    { bucket: 'qualified', label: 'Qualified', value: counts.qualified, prev: prevCounts.qualified, icon: '✅', sparkKey: 'qualified' },
+    { bucket: 'not_qualified', label: 'Not Qualified', value: counts.not_qualified, prev: prevCounts.not_qualified, icon: '❌', sparkKey: 'not_qualified' },
+    { bucket: 'converted', label: 'Converted', value: counts.converted, prev: prevCounts.converted, icon: '🔄', sparkKey: 'converted' },
   ];
 
   // Available users for admin filter
