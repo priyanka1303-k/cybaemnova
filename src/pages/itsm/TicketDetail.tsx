@@ -170,10 +170,18 @@ const AssigneesCard: React.FC<{ ticketId: string }> = ({ ticketId }) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('support_ticket_assignees')
-        .select('id, user_id, profiles:user_id(full_name, email)')
+        .select('id, user_id')
         .eq('ticket_id', ticketId);
       if (error) throw error;
-      return data || [];
+      const rows = data || [];
+      const ids = Array.from(new Set(rows.map((r: any) => r.user_id).filter(Boolean)));
+      if (!ids.length) return [];
+      const { data: profs } = await supabase
+        .from('profiles')
+        .select('id, full_name, email')
+        .in('id', ids);
+      const map = Object.fromEntries((profs || []).map((p: any) => [p.id, p]));
+      return rows.map((r: any) => ({ ...r, profiles: map[r.user_id] || null }));
     },
   });
 
