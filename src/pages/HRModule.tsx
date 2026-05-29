@@ -47,8 +47,9 @@ const routeToTab: Record<string, string> = {
   '/hr/applications': 'applications', '/hr/submissions': 'submissions',
   '/hr/interviews': 'interviews', '/hr/offers': 'offers', '/hr/onboarding': 'onboarding',
   '/hr/employees': 'employees', '/hr/pipeline': 'pipeline', '/hr/activities': 'activities',
-  '/hr/reports': 'reports',
+  '/hr/reports': 'reports', '/hr/archive': 'archive',
 };
+
 const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).map(([k, v]) => [v, k]));
 
 const HRModule: React.FC = () => {
