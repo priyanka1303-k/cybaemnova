@@ -252,6 +252,9 @@ const Companies: React.FC = () => {
                               <XCircle className="h-3.5 w-3.5 mr-1" />Reject
                             </Button>
                           )}
+                          <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => { setEditing(c); setEditForm(c); }}>
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
                           <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => navigate(`/itsm/admin/companies/${c.id}`)}>
                             <ExternalLink className="h-3.5 w-3.5" />
                           </Button>
