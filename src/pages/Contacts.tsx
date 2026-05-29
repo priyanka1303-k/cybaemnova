@@ -42,7 +42,7 @@ interface ContactRow {
 
 type MoveTarget =
   | 'lead' | 'deal' | 'customer' | 'vendor' | 'candidate' | 'visitor'
-  | 'prospect' | 'task' | 'meeting' | 'project' | 'campaign';
+  | 'prospect' | 'task' | 'meeting' | 'project' | 'campaign' | 'call';
 
 type QuickFilter = 'all' | 'primary' | 'decision' | 'with_email' | 'with_mobile';
 
@@ -262,6 +262,19 @@ const Contacts: React.FC = () => {
         });
         if (error) throw error;
         goto = `/marketing`;
+      } else if (target === 'call') {
+        const { error } = await (supabase as any).from('calls').insert({
+          tenant_id: tenantId,
+          direction: 'outbound',
+          to_number: row.mobile || null,
+          from_number: null,
+          status: 'scheduled',
+          duration_seconds: 0,
+          started_at: new Date().toISOString(),
+          agent_user_id: userId,
+        });
+        if (error) throw error;
+        goto = `/calls`;
       }
 
       // Archive original contact (except when moving to "customer" — same client record stays)
@@ -477,6 +490,7 @@ const Contacts: React.FC = () => {
                             <DropdownMenuItem onClick={() => handleMove(r, 'meeting')}><CalendarDays className="h-4 w-4 mr-2" /> Meeting</DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleMove(r, 'project')}><FolderKanban className="h-4 w-4 mr-2" /> Project</DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleMove(r, 'campaign')}><Megaphone className="h-4 w-4 mr-2" /> Campaign</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleMove(r, 'call')}><Phone className="h-4 w-4 mr-2" /> Call</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
