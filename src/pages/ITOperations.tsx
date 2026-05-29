@@ -985,6 +985,12 @@ const ITOperations: React.FC = () => {
             </div>
           </DialogContent>
         </Dialog>
+
+        <AssignEngineersDialog
+          ticketId={assignTicketId}
+          open={!!assignTicketId}
+          onOpenChange={(o) => !o && setAssignTicketId(null)}
+        />
       </div>
     </MainLayout>
   );
