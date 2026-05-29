@@ -436,7 +436,7 @@ Deno.serve(async (req) => {
 
       const tl: { ts: string; label: string; kind: string; detail?: string }[] = [];
       tl.push({ ts: ticket.created_at, label: 'Ticket Created', kind: 'created' });
-      if (ticket.assigned_to) tl.push({ ts: ticket.updated_at, label: 'Engineer Assigned', kind: 'assigned', detail: (engineer.data as any)?.full_name });
+      if (assignedEngineers.length) tl.push({ ts: ticket.updated_at, label: 'Engineer Assigned', kind: 'assigned', detail: assignedEngineers.map((e: any) => e.full_name).join(', ') });
       if (ticket.first_response_at) tl.push({ ts: ticket.first_response_at, label: 'First Response', kind: 'response' });
       (visitsWithEng || []).forEach((v: any) => {
         const engName = v.engineer?.full_name;
@@ -454,6 +454,7 @@ Deno.serve(async (req) => {
         comments: comments.data || [],
         attachments: attachments.data || [],
         engineer: engineer.data || null,
+        assigned_engineers: assignedEngineers,
         category: category.data || null,
         asset: asset.data || null,
         visits: visitsWithEng,
