@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Building2, ArrowLeft, MapPin, Users, Package, Ticket, CreditCard, Clock, CheckCircle2, XCircle, ShieldCheck, Link2, Search, Pencil } from 'lucide-react';
+import { Building2, ArrowLeft, MapPin, Users, Package, Ticket, CreditCard, Clock, CheckCircle2, XCircle, ShieldCheck, Link2, Search, Pencil, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
