@@ -335,9 +335,138 @@ const AssetsTab: React.FC<{ ticketId: string; primaryAssetId: string | null }> =
   );
 };
 
-const VisitsTab: React.FC<{ ticketId: string }> = ({ ticketId }) => {
-  // Visit-ticket linking is wired in Stage 4 of the ITSM redesign.
-  return <Card className="p-6 text-center text-sm text-muted-foreground">No field visits linked yet. Visit linking is enabled in Stage 4 of the ITSM redesign.</Card>;
+const VisitsTab: React.FC<{ ticketId: string; clientId: string | null; tenantId: string }> = ({ ticketId, clientId, tenantId }) => {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ visit_date: format(new Date(), 'yyyy-MM-dd'), scheduled_time: '10:00', location: '', assigned_user_id: '', notes: '' });
+  const [busy, setBusy] = useState(false);
+
+  const { data: links = [], refetch } = useQuery({
+    queryKey: ['ticket-visits', ticketId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('visit_links')
+        .select('id, visit_id, visit:field_service_visits(id, visit_date, scheduled_time, status, location, assigned_user_id, report_notes, profiles:assigned_user_id(full_name))')
+        .eq('linked_module', 'support_tickets')
+        .eq('linked_record_id', ticketId);
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  const { data: engineers = [] } = useQuery({
+    queryKey: ['tenant-engineers', tenantId, open],
+    queryFn: async () => {
+      const { data } = await supabase.from('profiles').select('id, full_name').eq('tenant_id', tenantId).order('full_name');
+      return data || [];
+    },
+    enabled: open,
+  });
+
+  const schedule = async () => {
+    if (!form.visit_date) return;
+    setBusy(true);
+    try {
+      const scheduledISO = form.scheduled_time ? new Date(`${form.visit_date}T${form.scheduled_time}`).toISOString() : null;
+      const { data: visit, error } = await supabase
+        .from('field_service_visits')
+        .insert({
+          tenant_id: tenantId,
+          client_id: clientId,
+          visit_date: form.visit_date,
+          scheduled_time: scheduledISO,
+          location: form.location || null,
+          assigned_user_id: form.assigned_user_id || null,
+          report_notes: form.notes || null,
+          status: 'scheduled',
+        } as any)
+        .select()
+        .single();
+      if (error) throw error;
+      const { error: linkErr } = await supabase.from('visit_links').insert({
+        tenant_id: tenantId,
+        visit_id: visit.id,
+        linked_module: 'support_tickets',
+        linked_record_id: ticketId,
+        link_type: 'related',
+      } as any);
+      if (linkErr) throw linkErr;
+      setOpen(false);
+      setForm({ visit_date: format(new Date(), 'yyyy-MM-dd'), scheduled_time: '10:00', location: '', assigned_user_id: '', notes: '' });
+      qc.invalidateQueries({ queryKey: ['ticket-visits', ticketId] });
+    } catch (e: any) {
+      alert(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card className="p-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <div className="text-sm font-semibold flex items-center gap-2"><CalendarCheck className="h-4 w-4" /> Site Visits</div>
+        <Button size="sm" onClick={() => setOpen(true)}>+ Schedule Visit</Button>
+      </div>
+      {links.length === 0 ? (
+        <p className="text-sm text-muted-foreground text-center py-6">No site visits scheduled yet.</p>
+      ) : (
+        <div className="space-y-2">
+          {links.map((l: any) => {
+            const v = l.visit;
+            if (!v) return null;
+            return (
+              <div key={l.id} className="border rounded p-3 text-sm">
+                <div className="flex items-center justify-between mb-1">
+                  <div className="font-medium">{format(new Date(v.scheduled_time || v.visit_date), 'PPp')}</div>
+                  <Badge variant="outline" className="capitalize">{v.status?.replace('_', ' ')}</Badge>
+                </div>
+                {v.location && <div className="text-xs text-muted-foreground">📍 {v.location}</div>}
+                {v.profiles?.full_name && <div className="text-xs text-muted-foreground">👤 {v.profiles.full_name}</div>}
+                {v.report_notes && <div className="text-xs mt-1 text-muted-foreground">{v.report_notes}</div>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {open && (
+        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => !busy && setOpen(false)}>
+          <Card className="w-full max-w-md p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
+            <div className="text-base font-semibold">Schedule Site Visit</div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label className="text-xs">Date *</Label>
+                <input type="date" className="w-full border rounded h-9 px-2 text-sm" value={form.visit_date} onChange={(e) => setForm(f => ({ ...f, visit_date: e.target.value }))} />
+              </div>
+              <div>
+                <Label className="text-xs">Time</Label>
+                <input type="time" className="w-full border rounded h-9 px-2 text-sm" value={form.scheduled_time} onChange={(e) => setForm(f => ({ ...f, scheduled_time: e.target.value }))} />
+              </div>
+            </div>
+            <div>
+              <Label className="text-xs">Location</Label>
+              <input className="w-full border rounded h-9 px-2 text-sm" placeholder="Client office address" value={form.location} onChange={(e) => setForm(f => ({ ...f, location: e.target.value }))} />
+            </div>
+            <div>
+              <Label className="text-xs">Assign Engineer</Label>
+              <Select value={form.assigned_user_id} onValueChange={(v) => setForm(f => ({ ...f, assigned_user_id: v }))}>
+                <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="Select engineer" /></SelectTrigger>
+                <SelectContent>{engineers.map((e: any) => <SelectItem key={e.id} value={e.id}>{e.full_name}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-xs">Notes</Label>
+              <Textarea rows={2} placeholder="Purpose of visit..." value={form.notes} onChange={(e) => setForm(f => ({ ...f, notes: e.target.value }))} />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setOpen(false)} disabled={busy}>Cancel</Button>
+              <Button onClick={schedule} disabled={busy || !form.visit_date}>{busy ? 'Scheduling...' : 'Schedule'}</Button>
+            </div>
+          </Card>
+        </div>
+      )}
+    </Card>
+  );
 };
 
 const SlaTab: React.FC<{ ticket: any }> = ({ ticket }) => {
