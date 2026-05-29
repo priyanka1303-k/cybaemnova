@@ -152,6 +152,14 @@ const Contacts: React.FC = () => {
     await (supabase as any).from('client_contacts').update({ is_active: false }).eq('id', id);
   };
 
+  const unarchiveContact = async (id: string) => {
+    const { error } = await (supabase as any).from('client_contacts').update({ is_active: true }).eq('id', id);
+    if (error) return toast.error(error.message);
+    setRows(prev => prev.filter(x => x.id !== id));
+    toast.success('Contact restored');
+  };
+
+
   const handleMove = async (row: ContactRow, target: MoveTarget) => {
     if (!tenant || !user) return;
     setMovingId(row.id);
