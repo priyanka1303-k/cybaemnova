@@ -134,6 +134,7 @@ const LeadIntegrations = lazy(() => import("./pages/LeadIntegrations"));
 const ProspectList = lazy(() => import("./pages/ProspectList"));
 const ProspectDetailPage = lazy(() => import("./pages/ProspectDetailPage"));
 const Clients = lazy(() => import("./pages/Clients"));
+const Contacts = lazy(() => import("./pages/Contacts"));
 const FounderDashboard = lazy(() => import("./pages/founder/FounderDashboard"));
 const FounderTeam = lazy(() => import("./pages/founder/FounderTeam"));
 const FounderTargets = lazy(() => import("./pages/founder/FounderTargets"));
