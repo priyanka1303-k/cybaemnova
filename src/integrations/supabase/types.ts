@@ -25629,6 +25629,294 @@ export type Database = {
           },
         ]
       }
+      portal_companies: {
+        Row: {
+          account_manager_id: string | null
+          address: string | null
+          approved_at: string | null
+          approved_by: string | null
+          city: string | null
+          client_id: string | null
+          code: string | null
+          country: string | null
+          created_at: string
+          created_by: string | null
+          default_sla_id: string | null
+          email: string | null
+          gst_number: string | null
+          health_score: number | null
+          id: string
+          industry: string | null
+          name: string
+          phone: string | null
+          rejection_reason: string | null
+          state: string | null
+          status: string
+          tenant_id: string
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          account_manager_id?: string | null
+          address?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          city?: string | null
+          client_id?: string | null
+          code?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          default_sla_id?: string | null
+          email?: string | null
+          gst_number?: string | null
+          health_score?: number | null
+          id?: string
+          industry?: string | null
+          name: string
+          phone?: string | null
+          rejection_reason?: string | null
+          state?: string | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          account_manager_id?: string | null
+          address?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          city?: string | null
+          client_id?: string | null
+          code?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          default_sla_id?: string | null
+          email?: string | null
+          gst_number?: string | null
+          health_score?: number | null
+          id?: string
+          industry?: string | null
+          name?: string
+          phone?: string | null
+          rejection_reason?: string | null
+          state?: string | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portal_companies_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_companies_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_client_lifetime_value"
+            referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "portal_companies_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portal_company_approvals: {
+        Row: {
+          approver_id: string | null
+          company_id: string
+          created_at: string
+          decision: string
+          id: string
+          notes: string | null
+          tenant_id: string
+        }
+        Insert: {
+          approver_id?: string | null
+          company_id: string
+          created_at?: string
+          decision: string
+          id?: string
+          notes?: string | null
+          tenant_id: string
+        }
+        Update: {
+          approver_id?: string | null
+          company_id?: string
+          created_at?: string
+          decision?: string
+          id?: string
+          notes?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portal_company_approvals_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "portal_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_company_approvals_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portal_company_locations: {
+        Row: {
+          address: string | null
+          city: string | null
+          company_id: string
+          country: string | null
+          created_at: string
+          id: string
+          is_primary: boolean | null
+          location_type: string | null
+          name: string
+          state: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          company_id: string
+          country?: string | null
+          created_at?: string
+          id?: string
+          is_primary?: boolean | null
+          location_type?: string | null
+          name: string
+          state?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          company_id?: string
+          country?: string | null
+          created_at?: string
+          id?: string
+          is_primary?: boolean | null
+          location_type?: string | null
+          name?: string
+          state?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portal_company_locations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "portal_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_company_locations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portal_company_members: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          company_id: string
+          created_at: string
+          department: string | null
+          employee_id: string | null
+          id: string
+          is_primary_company: boolean | null
+          location_id: string | null
+          member_role: string
+          portal_user_id: string
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          company_id: string
+          created_at?: string
+          department?: string | null
+          employee_id?: string | null
+          id?: string
+          is_primary_company?: boolean | null
+          location_id?: string | null
+          member_role?: string
+          portal_user_id: string
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          company_id?: string
+          created_at?: string
+          department?: string | null
+          employee_id?: string | null
+          id?: string
+          is_primary_company?: boolean | null
+          location_id?: string | null
+          member_role?: string
+          portal_user_id?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portal_company_members_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "portal_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_company_members_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "portal_company_locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_company_members_portal_user_id_fkey"
+            columns: ["portal_user_id"]
+            isOneToOne: false
+            referencedRelation: "portal_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_company_members_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       portal_password_resets: {
         Row: {
           created_at: string
@@ -33861,22 +34149,26 @@ export type Database = {
       }
       support_tickets: {
         Row: {
+          account_manager_id: string | null
           amc_contract_id: string | null
           asset_id: string | null
           assigned_to: string | null
           category_id: string | null
           client_id: string | null
           closure_id: string | null
+          company_id: string | null
           contact_person_email: string | null
           contact_person_name: string | null
           contact_person_phone: string | null
           created_at: string | null
+          customer_category: string | null
           description: string | null
           due_date: string | null
           escalation_level: number
           first_response_at: string | null
           id: string
           is_archived: boolean
+          location_id: string | null
           priority: Database["public"]["Enums"]["ticket_priority"] | null
           raised_by: string
           raised_by_type: string | null
@@ -33901,22 +34193,26 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          account_manager_id?: string | null
           amc_contract_id?: string | null
           asset_id?: string | null
           assigned_to?: string | null
           category_id?: string | null
           client_id?: string | null
           closure_id?: string | null
+          company_id?: string | null
           contact_person_email?: string | null
           contact_person_name?: string | null
           contact_person_phone?: string | null
           created_at?: string | null
+          customer_category?: string | null
           description?: string | null
           due_date?: string | null
           escalation_level?: number
           first_response_at?: string | null
           id?: string
           is_archived?: boolean
+          location_id?: string | null
           priority?: Database["public"]["Enums"]["ticket_priority"] | null
           raised_by: string
           raised_by_type?: string | null
@@ -33941,22 +34237,26 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          account_manager_id?: string | null
           amc_contract_id?: string | null
           asset_id?: string | null
           assigned_to?: string | null
           category_id?: string | null
           client_id?: string | null
           closure_id?: string | null
+          company_id?: string | null
           contact_person_email?: string | null
           contact_person_name?: string | null
           contact_person_phone?: string | null
           created_at?: string | null
+          customer_category?: string | null
           description?: string | null
           due_date?: string | null
           escalation_level?: number
           first_response_at?: string | null
           id?: string
           is_archived?: boolean
+          location_id?: string | null
           priority?: Database["public"]["Enums"]["ticket_priority"] | null
           raised_by?: string
           raised_by_type?: string | null
@@ -34000,6 +34300,20 @@ export type Database = {
             columns: ["closure_id"]
             isOneToOne: false
             referencedRelation: "closures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "portal_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "portal_company_locations"
             referencedColumns: ["id"]
           },
           {
