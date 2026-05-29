@@ -548,7 +548,47 @@ const CompanyDetail: React.FC = () => {
           )}
         </TabsContent>
       </Tabs>
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit company details</DialogTitle>
+            <DialogDescription>{company.name}</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {([
+              ['name', 'Company name'], ['code', 'Code'], ['industry', 'Industry'],
+              ['website', 'Website'], ['gst_number', 'GST / Tax ID'],
+              ['email', 'Email'], ['phone', 'Phone'],
+              ['city', 'City'], ['state', 'State'], ['country', 'Country'],
+            ] as const).map(([key, label]) => (
+              <div key={key}>
+                <Label className="text-xs">{label}</Label>
+                <Input
+                  value={editForm[key] ?? ''}
+                  onChange={(e) => setEditForm((f: any) => ({ ...f, [key]: e.target.value }))}
+                />
+              </div>
+            ))}
+            <div className="md:col-span-2">
+              <Label className="text-xs">Address</Label>
+              <Textarea
+                rows={2}
+                value={editForm.address ?? ''}
+                onChange={(e) => setEditForm((f: any) => ({ ...f, address: e.target.value }))}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
+            <Button onClick={() => saveEdit.mutate()} disabled={saveEdit.isPending}>
+              {saveEdit.isPending ? 'Saving…' : 'Save changes'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
+    </MainLayout>
   );
 };
 
