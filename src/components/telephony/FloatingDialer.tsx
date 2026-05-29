@@ -9,11 +9,20 @@ import { cn } from '@/lib/utils';
 
 const DTMF_KEYS = ['1','2','3','4','5','6','7','8','9','*','0','#'];
 
-export function FloatingDialer() {
+interface FloatingDialerProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export function FloatingDialer({ open: controlledOpen, onOpenChange }: FloatingDialerProps = {}) {
   const phone = useWebRTCPhone();
-  const [open, setOpen] = useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = isControlled ? controlledOpen! : internalOpen;
+  const setOpen = (v: boolean) => { if (isControlled) onOpenChange?.(v); else setInternalOpen(v); };
   const [number, setNumber] = useState('');
   const [callSeconds, setCallSeconds] = useState(0);
+
 
   useEffect(() => {
     if (open && phone.state === 'idle') phone.initialize();
