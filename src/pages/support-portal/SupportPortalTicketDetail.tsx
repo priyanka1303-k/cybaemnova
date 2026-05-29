@@ -56,6 +56,7 @@ const SupportPortalTicketDetail: React.FC = () => {
   const comments = data.comments || [];
   const attachments = data.attachments || [];
   const engineer = data.engineer;
+  const assignedEngineers: any[] = data.assigned_engineers && data.assigned_engineers.length ? data.assigned_engineers : (engineer ? [engineer] : []);
   const visits = data.visits || [];
   const timeline = data.timeline || [];
   const category = data.category;
