@@ -30,8 +30,9 @@ import {
   Server, HardDrive, Shield, Wifi, Bell, AlertTriangle, CheckCircle, XCircle,
   Activity, Cpu, MemoryStick, Database, Clock, Eye, Check, Plus, Monitor,
   Settings, Copy, Loader2, ArrowLeft, Terminal, Laptop, Router, Search,
-  Ticket, Timer, Zap, Radio, Network, MapPin
+  Ticket, Timer, Zap, Radio, Network, MapPin, Users
 } from 'lucide-react';
+import { AssignEngineersDialog } from '@/components/itsm/AssignEngineersDialog';
 import { format, differenceInMinutes } from 'date-fns';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
@@ -147,6 +148,27 @@ const ITOperations: React.FC = () => {
   const [activeScanId, setActiveScanId] = useState<string | null>(null);
   const [showCreateTicket, setShowCreateTicket] = useState(false);
   const [ticketForm, setTicketForm] = useState<Record<string, any>>({});
+  const [assignTicketId, setAssignTicketId] = useState<string | null>(null);
+
+  // Fetch all assignees for visible tickets
+  const ticketIds = (tickets || []).map(t => t.id);
+  const { data: allAssignees } = useQuery({
+    queryKey: ['it-ticket-assignees-all', ticketIds.join(',')],
+    queryFn: async () => {
+      if (!ticketIds.length) return [];
+      const { data, error } = await supabase
+        .from('it_ticket_assignees')
+        .select('ticket_id, user_id, profiles:user_id(full_name)')
+        .in('ticket_id', ticketIds);
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: ticketIds.length > 0,
+  });
+  const assigneesByTicket: Record<string, { user_id: string; name: string }[]> = {};
+  (allAssignees || []).forEach((a: any) => {
+    (assigneesByTicket[a.ticket_id] ||= []).push({ user_id: a.user_id, name: a.profiles?.full_name || 'User' });
+  });
   const [createdDevice, setCreatedDevice] = useState<any>(null);
   const [agentDevice, setAgentDevice] = useState<string | null>(null);
 
@@ -725,10 +747,25 @@ const ITOperations: React.FC = () => {
                             </div>
                           </TableCell>
                           <TableCell>{slaBadge(sla.responseStatus)}</TableCell>
-                          <TableCell className="text-xs">{t.assigned_user_name || '—'}</TableCell>
+                          <TableCell className="text-xs">
+                            {(() => {
+                              const list = assigneesByTicket[t.id] || [];
+                              if (list.length === 0) return <span className="text-muted-foreground">—</span>;
+                              const first = list[0].name;
+                              return (
+                                <div className="flex items-center gap-1">
+                                  <span>{first}</span>
+                                  {list.length > 1 && <Badge variant="secondary" className="text-[9px] h-4 px-1">+{list.length - 1}</Badge>}
+                                </div>
+                              );
+                            })()}
+                          </TableCell>
                           <TableCell className="text-xs">{format(new Date(t.created_at), 'dd MMM HH:mm')}</TableCell>
                           <TableCell>
-                            <div className="flex gap-1">
+                            <div className="flex gap-1 flex-wrap">
+                              <Button size="sm" variant="outline" className="h-6 text-xs" onClick={() => setAssignTicketId(t.id)}>
+                                <Users className="w-3 h-3 mr-1" />Assign
+                              </Button>
                               {t.status === 'open' && (
                                 <Button size="sm" variant="outline" className="h-6 text-xs" onClick={() => updateTicket.mutate({ id: t.id, status: 'in_progress', first_response_at: t.first_response_at || new Date().toISOString() } as any)}>
                                   Start
@@ -948,6 +985,12 @@ const ITOperations: React.FC = () => {
             </div>
           </DialogContent>
         </Dialog>
+
+        <AssignEngineersDialog
+          ticketId={assignTicketId}
+          open={!!assignTicketId}
+          onOpenChange={(o) => !o && setAssignTicketId(null)}
+        />
       </div>
     </MainLayout>
   );
