@@ -276,7 +276,7 @@ Deno.serve(async (req) => {
           response_sla_hours: responseHours,
           sla_deadline,
           raised_by: user.id,
-          raised_by_type: 'customer',
+          raised_by_type: 'client',
           source: 'portal',
           contact_person_name: user.full_name,
           contact_person_email: user.email,
