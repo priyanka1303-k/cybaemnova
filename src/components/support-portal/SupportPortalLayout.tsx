@@ -6,7 +6,7 @@ import { Loader2, LayoutDashboard, Ticket, Package, FileText, BookOpen, LogOut, 
 import { Logo } from '@/components/brand/Logo';
 
 const SupportPortalLayout: React.FC = () => {
-  const { tenant, user, slug, loading, logout } = usePortal();
+  const { tenant, user, membership, slug, loading, logout } = usePortal();
   const navigate = useNavigate();
 
   if (loading) {
