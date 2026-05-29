@@ -203,32 +203,38 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
     return prospects.filter(p => allowed.includes(p.status as ProspectStatus));
   }, [drillBucket, prospects]);
 
-  // ---- Funnel stages ----
+  // ---- Funnel stages (cumulative supersets → monotonically decreasing) ----
   const funnelStages = useMemo(() => {
-    const newCount = prospects.filter(p => NEW_STATUSES.includes(p.status as ProspectStatus)).length;
-    const contactedPlus = prospects.filter(p =>
-      [...CONTACTED_STATUSES, ...INTERESTED_STATUSES, 'meeting_scheduled', 'proposal_sent', ...CONVERTED_STATUSES].includes(p.status as ProspectStatus)
-    ).length;
-    const interestedPlus = prospects.filter(p =>
-      [...INTERESTED_STATUSES, 'meeting_scheduled', 'proposal_sent', ...CONVERTED_STATUSES].includes(p.status as ProspectStatus)
-    ).length;
-    const qualifiedPlus = counts.qualified;
-    const convertedCount = counts.converted;
+    const POST_CONTACT = [
+      ...CONTACTED_STATUSES, ...INTERESTED_STATUSES,
+      'meeting_scheduled', 'proposal_sent',
+      ...QUALIFIED_STATUSES, ...CONVERTED_STATUSES,
+    ];
+    const POST_INTEREST = [
+      ...INTERESTED_STATUSES,
+      'meeting_scheduled', 'proposal_sent',
+      ...QUALIFIED_STATUSES, ...CONVERTED_STATUSES,
+    ];
+    const POST_QUALIFIED = [...QUALIFIED_STATUSES, ...CONVERTED_STATUSES];
+
+    const reachedContacted = prospects.filter(p => POST_CONTACT.includes(p.status as ProspectStatus)).length;
+    const reachedInterested = prospects.filter(p => POST_INTEREST.includes(p.status as ProspectStatus)).length;
+    const reachedQualified = prospects.filter(p => POST_QUALIFIED.includes(p.status as ProspectStatus) || isConverted(p)).length;
+    const convertedCount = prospects.filter(isConverted).length;
 
     const stages = [
-      { key: 'new', label: 'New', count: total, bucket: 'new' as LeadBucket, color: 'hsl(220, 9%, 60%)' },
-      { key: 'contacted', label: 'Contacted', count: contactedPlus, bucket: 'contacted' as LeadBucket, color: 'hsl(217, 91%, 60%)' },
-      { key: 'interested', label: 'Interested', count: interestedPlus, bucket: 'interested' as LeadBucket, color: 'hsl(38, 92%, 55%)' },
-      { key: 'qualified', label: 'Qualified', count: qualifiedPlus, bucket: 'qualified' as LeadBucket, color: 'hsl(142, 71%, 45%)' },
-      { key: 'converted', label: 'Converted', count: convertedCount, bucket: 'converted' as LeadBucket, color: 'hsl(142, 80%, 30%)' },
+      { key: 'total',      label: 'All Prospects', count: total,             bucket: 'new' as LeadBucket,        color: 'hsl(220, 9%, 60%)' },
+      { key: 'contacted',  label: 'Contacted',     count: reachedContacted,  bucket: 'contacted' as LeadBucket,  color: 'hsl(217, 91%, 60%)' },
+      { key: 'interested', label: 'Interested',    count: reachedInterested, bucket: 'interested' as LeadBucket, color: 'hsl(38, 92%, 55%)' },
+      { key: 'qualified',  label: 'Qualified',     count: reachedQualified,  bucket: 'qualified' as LeadBucket,  color: 'hsl(142, 71%, 45%)' },
+      { key: 'converted',  label: 'Converted',     count: convertedCount,    bucket: 'converted' as LeadBucket,  color: 'hsl(142, 80%, 30%)' },
     ];
-    // Note: "New" stage shows total (top of funnel). Drop-off computed from total.
     return stages.map((s, i) => {
       const prev = i === 0 ? null : stages[i - 1].count;
       const conversionPct = prev && prev > 0 ? Math.round((s.count / prev) * 100) : null;
       return { ...s, conversionPct };
     });
-  }, [prospects, counts, total]);
+  }, [prospects, total]);
 
   // Trend chart
   const trendData = useMemo(() => {
@@ -289,8 +295,8 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
   };
 
   // KPI cards
-  const kpiCards: { bucket: LeadBucket; label: string; value: number; prev: number; icon: string }[] = [
-    { bucket: 'new', label: 'Total Prospects', value: total, prev: prevTotal, icon: '👥' },
+  const kpiCards: { bucket: LeadBucket; label: string; value: number; prev: number; icon: string; isTotal?: boolean }[] = [
+    { bucket: 'new', label: 'Total Prospects', value: total, prev: prevTotal, icon: '👥', isTotal: true },
     { bucket: 'new', label: 'New', value: counts.new, prev: prevCounts.new, icon: '🆕' },
     { bucket: 'contacted', label: 'Contacted', value: counts.contacted, prev: prevCounts.contacted, icon: '📞' },
     { bucket: 'qualified', label: 'Qualified', value: counts.qualified, prev: prevCounts.qualified, icon: '✅' },
@@ -321,12 +327,12 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
   return (
     <div className="space-y-6">
       {/* ── Filter bar ─────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="rounded-xl border border-border/60 bg-card/60 px-3 py-2.5 flex flex-wrap items-center gap-2">
         <Select value={dateFilter} onValueChange={(v) => {
           setDateFilter(v as DateFilter);
           if (v === 'custom') setCalOpen(true);
         }}>
-          <SelectTrigger className="w-[160px] h-9 text-sm"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-[150px] h-8 text-xs"><SelectValue /></SelectTrigger>
           <SelectContent>
             {(Object.keys(DATE_FILTER_LABELS) as DateFilter[]).map(k => (
               <SelectItem key={k} value={k}>{DATE_FILTER_LABELS[k]}</SelectItem>
@@ -337,7 +343,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
         {dateFilter === 'custom' && (
           <Popover open={calOpen} onOpenChange={setCalOpen}>
             <PopoverTrigger asChild>
-              <Button variant="outline" size="sm" className="h-9 text-xs gap-1.5">
+              <Button variant="outline" size="sm" className="h-8 text-xs gap-1.5">
                 <CalendarIcon className="h-3.5 w-3.5" />
                 {customFrom && customTo
                   ? `${format(customFrom, 'dd MMM')} – ${format(customTo, 'dd MMM yyyy')}`
@@ -367,7 +373,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
 
         {isManager && (
           <Select value={scopeFilter} onValueChange={v => setScopeFilter(v as 'my' | 'all')}>
-            <SelectTrigger className="w-[160px] h-9 text-sm"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-[150px] h-8 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="my">My Prospects</SelectItem>
               <SelectItem value="all">All Prospects</SelectItem>
@@ -377,7 +383,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
 
         {isManager && scopeFilter === 'all' && availableUsers.length > 0 && (
           <Select value={userFilter} onValueChange={setUserFilter}>
-            <SelectTrigger className="w-[180px] h-9 text-sm"><SelectValue placeholder="All users" /></SelectTrigger>
+            <SelectTrigger className="w-[170px] h-8 text-xs"><SelectValue placeholder="All users" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Users</SelectItem>
               {availableUsers.map(u => (
@@ -388,39 +394,47 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
         )}
 
         {effectiveRange && (
-          <span className="text-xs text-muted-foreground bg-muted/50 px-2.5 py-1 rounded-md">
+          <span className="ml-auto text-[11px] text-muted-foreground bg-muted/50 px-2.5 py-1 rounded-md font-medium">
             {format(effectiveRange.from, 'dd MMM')} – {format(effectiveRange.to, 'dd MMM yyyy')}
           </span>
         )}
       </div>
 
       {/* ── KPI cards ─────────────────────────────────────── */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {kpiCards.map((kpi) => {
           const meta = LEAD_BUCKETS.find(b => b.key === kpi.bucket);
-          const delta = kpi.prev > 0 ? Math.round(((kpi.value - kpi.prev) / kpi.prev) * 100) : null;
-          const isFirst = kpi.label === 'Total Prospects';
+          const rawDelta = kpi.prev > 0
+            ? Math.round(((kpi.value - kpi.prev) / kpi.prev) * 100)
+            : (kpi.value > 0 ? null : null);
+          // Cap noisy deltas to keep cards readable
+          const delta = rawDelta != null
+            ? (rawDelta > 999 ? 999 : rawDelta < -999 ? -999 : rawDelta)
+            : null;
+          const accent = meta?.color ?? 'text-muted-foreground';
+
           return (
             <button
               key={kpi.label}
-              onClick={() => !isFirst && setDrillBucket(kpi.bucket)}
-              disabled={isFirst}
+              onClick={() => !kpi.isTotal && setDrillBucket(kpi.bucket)}
+              disabled={kpi.isTotal}
               className={cn(
-                'group text-left rounded-xl border p-4 transition-all',
-                'bg-card hover:shadow-md',
-                meta ? meta.border : 'border-border/60',
-                !isFirst && 'cursor-pointer hover:scale-[1.02]',
+                'group relative text-left rounded-xl border bg-card p-3.5 min-w-0',
+                'border-border/60 transition-all',
+                !kpi.isTotal && 'cursor-pointer hover:border-primary/40 hover:shadow-sm',
               )}
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className={cn('text-2xl', meta?.color)}>{kpi.icon}</div>
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <div className={cn('h-7 w-7 rounded-md bg-muted/60 flex items-center justify-center text-base', accent)}>
+                  {kpi.icon}
+                </div>
                 {delta != null && (
                   <Badge
                     variant="outline"
                     className={cn(
-                      'text-[10px] h-5 gap-0.5 font-medium',
-                      delta > 0 ? 'text-emerald-700 border-emerald-300 bg-emerald-500/10' :
-                      delta < 0 ? 'text-red-700 border-red-300 bg-red-500/10' :
+                      'text-[10px] h-5 px-1.5 gap-0.5 font-medium tabular-nums',
+                      delta > 0 ? 'text-emerald-700 border-emerald-300/70 bg-emerald-500/10' :
+                      delta < 0 ? 'text-red-700 border-red-300/70 bg-red-500/10' :
                       'text-muted-foreground border-border'
                     )}
                   >
@@ -428,27 +442,18 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
                     {delta > 0 ? '+' : ''}{delta}%
                   </Badge>
                 )}
-                {kpi.label === 'Total Prospects' && totalDelta != null && (
-                  <Badge
-                    variant="outline"
-                    className={cn(
-                      'text-[10px] h-5 gap-0.5 font-medium',
-                      totalDelta > 0 ? 'text-emerald-700 border-emerald-300 bg-emerald-500/10' :
-                      totalDelta < 0 ? 'text-red-700 border-red-300 bg-red-500/10' :
-                      'text-muted-foreground border-border'
-                    )}
-                  >
-                    {totalDelta > 0 ? <TrendingUp className="h-2.5 w-2.5" /> : totalDelta < 0 ? <TrendingDown className="h-2.5 w-2.5" /> : null}
-                    {totalDelta > 0 ? '+' : ''}{totalDelta}%
-                  </Badge>
-                )}
               </div>
-              <p className="text-2xl font-bold mt-3 leading-tight">{kpi.value.toLocaleString()}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{kpi.label}</p>
+              <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight truncate">
+                {kpi.value.toLocaleString()}
+              </p>
+              <p className="text-[11px] uppercase tracking-wide text-muted-foreground mt-1.5 font-medium truncate">
+                {kpi.label}
+              </p>
             </button>
           );
         })}
       </div>
+
 
       {/* ── Funnel ────────────────────────────────────────── */}
       <Card className="border-border/60">
