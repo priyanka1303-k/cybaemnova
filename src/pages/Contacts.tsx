@@ -77,7 +77,7 @@ const Contacts: React.FC = () => {
   };
 
 
-  useEffect(() => { loadRows(); /* eslint-disable-next-line */ }, [tenant]);
+  useEffect(() => { loadRows(); /* eslint-disable-next-line */ }, [tenant, showArchived]);
 
   const companies = useMemo(() => {
     const m = new Map<string, string>();
