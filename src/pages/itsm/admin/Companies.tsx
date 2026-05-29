@@ -146,6 +146,26 @@ const Companies: React.FC = () => {
     onError: (e: any) => toast.error(e.message),
   });
 
+  const createCompany = useMutation({
+    mutationFn: async () => {
+      if (!createForm.name?.trim()) throw new Error('Company name is required');
+      const { data, error } = await supabase.functions.invoke('support-portal', {
+        body: { action: 'admin_create_company', payload: createForm },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+    onSuccess: () => {
+      toast.success('Company created');
+      qc.invalidateQueries({ queryKey: ['portal-companies'] });
+      qc.invalidateQueries({ queryKey: ['portal-companies-counts'] });
+      setCreateOpen(false);
+      setCreateForm({ auto_approve: true });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
   return (
     <MainLayout>
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
