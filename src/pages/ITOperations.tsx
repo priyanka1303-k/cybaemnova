@@ -762,7 +762,10 @@ const ITOperations: React.FC = () => {
                           </TableCell>
                           <TableCell className="text-xs">{format(new Date(t.created_at), 'dd MMM HH:mm')}</TableCell>
                           <TableCell>
-                            <div className="flex gap-1">
+                            <div className="flex gap-1 flex-wrap">
+                              <Button size="sm" variant="outline" className="h-6 text-xs" onClick={() => setAssignTicketId(t.id)}>
+                                <Users className="w-3 h-3 mr-1" />Assign
+                              </Button>
                               {t.status === 'open' && (
                                 <Button size="sm" variant="outline" className="h-6 text-xs" onClick={() => updateTicket.mutate({ id: t.id, status: 'in_progress', first_response_at: t.first_response_at || new Date().toISOString() } as any)}>
                                   Start
