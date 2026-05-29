@@ -72,8 +72,26 @@ const SupportPortalLayout: React.FC = () => {
       </header>
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
+        {membership && membership.status === 'pending' && (
+          <div className="mb-4 rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 flex items-start gap-3">
+            <Building2 className="h-4 w-4 mt-0.5 flex-shrink-0" />
+            <div>
+              <div className="font-medium">Company membership pending approval</div>
+              <div className="text-xs mt-0.5">
+                {membership.company?.name ? `${membership.company.name} — ` : ''}
+                You can browse the portal but ticket creation unlocks once the Service Desk admin approves your registration.
+              </div>
+            </div>
+          </div>
+        )}
+        {membership && membership.status === 'rejected' && (
+          <div className="mb-4 rounded border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+            Your company registration was rejected. Please contact support.
+          </div>
+        )}
         <Outlet />
       </main>
+
 
       <footer className="text-center text-xs text-muted-foreground py-4 flex items-center justify-center gap-2">
         <Logo variant="icon" iconSize="w-4 h-4" />
