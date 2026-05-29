@@ -15,9 +15,13 @@ interface Props {
   ticketId: string | null;
   open: boolean;
   onOpenChange: (o: boolean) => void;
+  /** Junction table name. Defaults to it_ticket_assignees (IT Operations). */
+  table?: 'it_ticket_assignees' | 'support_ticket_assignees';
+  /** Parent table name (for legacy assigned_to mirror). */
+  parentTable?: 'it_tickets' | 'support_tickets';
 }
 
-export const AssignEngineersDialog = ({ ticketId, open, onOpenChange }: Props) => {
+export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'it_ticket_assignees', parentTable = 'it_tickets' }: Props) => {
   const { tenant } = useTenant();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -40,10 +44,10 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange }: Props) =
   });
 
   const { data: existing } = useQuery({
-    queryKey: ['it-ticket-assignees', ticketId],
+    queryKey: [table, ticketId],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('it_ticket_assignees')
+        .from(table as any)
         .select('user_id')
         .eq('ticket_id', ticketId!);
       if (error) throw error;
@@ -65,7 +69,7 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange }: Props) =
 
       if (toRemove.length) {
         const { error } = await supabase
-          .from('it_ticket_assignees')
+          .from(table as any)
           .delete()
           .eq('ticket_id', ticketId)
           .in('user_id', toRemove);
@@ -73,19 +77,19 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange }: Props) =
       }
       if (toAdd.length) {
         const { error } = await supabase
-          .from('it_ticket_assignees')
+          .from(table as any)
           .insert(toAdd.map((uid) => ({ ticket_id: ticketId, user_id: uid, assigned_by: user?.id })));
         if (error) throw error;
       }
-      // Mirror first assignee onto it_tickets.assigned_to for legacy display
       const primary = [...selected][0] || null;
-      await supabase.from('it_tickets').update({ assigned_to: primary } as any).eq('id', ticketId);
+      await supabase.from(parentTable as any).update({ assigned_to: primary } as any).eq('id', ticketId);
     },
     onSuccess: () => {
       toast({ title: 'Assignees updated' });
-      qc.invalidateQueries({ queryKey: ['it-tickets'] });
-      qc.invalidateQueries({ queryKey: ['it-ticket-assignees', ticketId] });
-      qc.invalidateQueries({ queryKey: ['it-ticket-assignees-all'] });
+      qc.invalidateQueries({ queryKey: [parentTable === 'it_tickets' ? 'it-tickets' : 'support-tickets'] });
+      qc.invalidateQueries({ queryKey: ['itsm-ticket'] });
+      qc.invalidateQueries({ queryKey: [table, ticketId] });
+      qc.invalidateQueries({ queryKey: [`${table}-all`] });
       onOpenChange(false);
     },
     onError: (e: any) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
