@@ -15,6 +15,7 @@ import { Users, TrendingUp, TrendingDown, CalendarIcon, ArrowDown, ArrowRight, S
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line, Legend,
+  AreaChart, Area,
 } from 'recharts';
 import { type ProspectStatus } from '@/hooks/useProspects';
 import { format, startOfDay, endOfDay, startOfMonth, endOfMonth, subMonths,
@@ -294,14 +295,63 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
     converted: 'hsl(142, 80%, 30%)',
   };
 
+  // 14-day sparkline series per bucket (for KPI card tails)
+  const sparkSeries = useMemo(() => {
+    const now = new Date();
+    const start = new Date(now); start.setDate(now.getDate() - 13);
+    const days = eachDayOfInterval({ start, end: now });
+    const series: Record<string, { d: number }[]> = { total: [], new: [], contacted: [], qualified: [], not_qualified: [], converted: [] };
+    days.forEach(day => {
+      const daily = allProspects.filter(p => isSameDay(new Date(p.created_at), day));
+      series.total.push({ d: daily.length });
+      const c: Record<LeadBucket, number> = { new: 0, contacted: 0, interested: 0, qualified: 0, not_qualified: 0, converted: 0 };
+      daily.forEach(p => {
+        const status = p.status as ProspectStatus;
+        if (QUALIFIED_STATUSES.includes(status) || isConverted(p)) c.qualified++;
+        const b = STATUS_TO_BUCKET[status];
+        if (b && b !== 'qualified') c[b]++;
+      });
+      series.new.push({ d: c.new });
+      series.contacted.push({ d: c.contacted });
+      series.qualified.push({ d: c.qualified });
+      series.not_qualified.push({ d: c.not_qualified });
+      series.converted.push({ d: c.converted });
+    });
+    return series;
+  }, [allProspects]);
+
+  // Spotlight insights
+  const spotlight = useMemo(() => {
+    const hot = counts.interested + counts.qualified;
+    const stalled = prospects.filter(p => {
+      const days = (Date.now() - new Date(p.updated_at || p.created_at).getTime()) / 86400000;
+      return days > 14 && !isConverted(p);
+    }).length;
+    const avgScore = prospects.length > 0
+      ? Math.round(prospects.reduce((sum, p) => sum + (p.ai_score || 0), 0) / prospects.length)
+      : 0;
+    // Top performer by converted count
+    const perfMap = new Map<string, number>();
+    prospects.filter(isConverted).forEach(p => {
+      if (p.assigned_to) perfMap.set(p.assigned_to, (perfMap.get(p.assigned_to) || 0) + 1);
+    });
+    let topPerformer: { name: string; count: number } | null = null;
+    perfMap.forEach((count, uid) => {
+      if (!topPerformer || count > topPerformer.count) {
+        topPerformer = { name: profileMap.get(uid) || 'Unknown', count };
+      }
+    });
+    return { hot, stalled, avgScore, topPerformer };
+  }, [prospects, counts, profileMap]);
+
   // KPI cards
-  const kpiCards: { bucket: LeadBucket; label: string; value: number; prev: number; icon: string; isTotal?: boolean }[] = [
-    { bucket: 'new', label: 'Total Prospects', value: total, prev: prevTotal, icon: '👥', isTotal: true },
-    { bucket: 'new', label: 'New', value: counts.new, prev: prevCounts.new, icon: '🆕' },
-    { bucket: 'contacted', label: 'Contacted', value: counts.contacted, prev: prevCounts.contacted, icon: '📞' },
-    { bucket: 'qualified', label: 'Qualified', value: counts.qualified, prev: prevCounts.qualified, icon: '✅' },
-    { bucket: 'not_qualified', label: 'Not Qualified', value: counts.not_qualified, prev: prevCounts.not_qualified, icon: '❌' },
-    { bucket: 'converted', label: 'Converted', value: counts.converted, prev: prevCounts.converted, icon: '🔄' },
+  const kpiCards: { bucket: LeadBucket; label: string; value: number; prev: number; icon: string; sparkKey: string; isTotal?: boolean }[] = [
+    { bucket: 'new', label: 'Total Prospects', value: total, prev: prevTotal, icon: '👥', sparkKey: 'total', isTotal: true },
+    { bucket: 'new', label: 'New', value: counts.new, prev: prevCounts.new, icon: '🆕', sparkKey: 'new' },
+    { bucket: 'contacted', label: 'Contacted', value: counts.contacted, prev: prevCounts.contacted, icon: '📞', sparkKey: 'contacted' },
+    { bucket: 'qualified', label: 'Qualified', value: counts.qualified, prev: prevCounts.qualified, icon: '✅', sparkKey: 'qualified' },
+    { bucket: 'not_qualified', label: 'Not Qualified', value: counts.not_qualified, prev: prevCounts.not_qualified, icon: '❌', sparkKey: 'not_qualified' },
+    { bucket: 'converted', label: 'Converted', value: counts.converted, prev: prevCounts.converted, icon: '🔄', sparkKey: 'converted' },
   ];
 
   // Available users for admin filter
@@ -331,23 +381,57 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
 
   return (
     <div className="space-y-5">
-      {/* ── Page header ─────────────────────────────────── */}
-      <div className="flex flex-wrap items-end justify-between gap-3 pb-1">
-        <div className="min-w-0">
-          <h1 className="font-display text-[22px] font-semibold tracking-tight text-foreground leading-tight">
-            Prospect Intelligence
-          </h1>
-          <p className="text-[13px] text-muted-foreground mt-0.5">
-            Pipeline health, conversion velocity and stage drop-off across your prospect base.
-          </p>
+      {/* ── Hero header with primary spotlight ─────────── */}
+      <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-primary/[0.06] via-card to-card p-5 shadow-[0_1px_0_0_hsl(var(--border)/0.6)]">
+        <div className="absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(circle_at_top_right,hsl(var(--primary)/0.10),transparent_60%)] pointer-events-none" />
+        <div className="relative flex flex-wrap items-end justify-between gap-5">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                <Sparkles className="h-3 w-3" /> Prospect Hub
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] text-muted-foreground">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Live · auto-refresh 30s
+              </span>
+            </div>
+            <h1 className="font-display text-[24px] font-semibold tracking-tight text-foreground leading-tight">
+              Prospect Intelligence
+            </h1>
+            <p className="text-[13px] text-muted-foreground mt-1 max-w-xl">
+              Pipeline health, conversion velocity and stage drop-off across your prospect base.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 min-w-0">
+            {[
+              { label: 'Overall Conversion', value: `${overallConversion}%`, sub: `${counts.converted.toLocaleString()} converted`, accent: 'text-emerald-600' },
+              { label: 'Qualified Rate', value: `${qualifiedRate}%`, sub: `${counts.qualified.toLocaleString()} qualified`, accent: 'text-primary' },
+              { label: 'Hot Prospects', value: spotlight.hot.toLocaleString(), sub: 'interested + qualified', accent: 'text-amber-600' },
+              { label: 'Avg AI Score', value: spotlight.avgScore.toString(), sub: spotlight.stalled > 0 ? `${spotlight.stalled} stalled >14d` : 'all moving', accent: 'text-foreground' },
+            ].map(tile => (
+              <div key={tile.label} className="rounded-xl border border-border/60 bg-card/80 backdrop-blur px-3 py-2.5 min-w-[120px]">
+                <p className="text-[9.5px] font-semibold uppercase tracking-wider text-muted-foreground leading-none">{tile.label}</p>
+                <p className={cn('font-display text-[20px] font-semibold tabular-nums tracking-tight mt-1.5 leading-none', tile.accent)}>{tile.value}</p>
+                <p className="text-[10px] text-muted-foreground mt-1.5 truncate">{tile.sub}</p>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Live · auto-refresh 30s
-          </span>
-        </div>
+
+        {spotlight.topPerformer && (
+          <div className="relative mt-4 pt-3 border-t border-border/50 flex items-center justify-between gap-2 text-[11.5px]">
+            <span className="text-muted-foreground inline-flex items-center gap-1.5">
+              <Target className="h-3 w-3 text-primary" />
+              Top performer this period
+            </span>
+            <span className="font-medium text-foreground">
+              {spotlight.topPerformer.name} · <span className="text-emerald-600 font-semibold">{spotlight.topPerformer.count} converted</span>
+            </span>
+          </div>
+        )}
       </div>
+
 
       {/* ── Filter bar ─────────────────────────────────────── */}
       <div className="rounded-xl border border-border/60 bg-card px-3 py-2 flex flex-wrap items-center gap-2 shadow-[0_1px_0_0_hsl(var(--border)/0.5)]">
@@ -491,6 +575,28 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
                   ? `${overallConversion}% converted · ${qualifiedRate}% qualified`
                   : (delta != null ? `vs prev. period` : 'No prior data')}
               </p>
+
+              {/* Sparkline tail — last 14 days */}
+              <div className="mt-2.5 -mx-2 -mb-2 h-[34px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={sparkSeries[kpi.sparkKey] || []} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id={`spark-${kpi.sparkKey}`} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={kpi.isTotal ? 'hsl(var(--primary))' : dotColor} stopOpacity={0.35} />
+                        <stop offset="100%" stopColor={kpi.isTotal ? 'hsl(var(--primary))' : dotColor} stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <Area
+                      type="monotone"
+                      dataKey="d"
+                      stroke={kpi.isTotal ? 'hsl(var(--primary))' : dotColor}
+                      strokeWidth={1.5}
+                      fill={`url(#spark-${kpi.sparkKey})`}
+                      isAnimationActive={false}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
             </button>
           );
         })}
@@ -652,8 +758,22 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
           {trendData.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-12">No data</p>
           ) : (
-            <ResponsiveContainer width="100%" height={260}>
-              <LineChart data={trendData} margin={{ top: 8, right: 20, left: -10, bottom: 0 }}>
+            <ResponsiveContainer width="100%" height={280}>
+              <AreaChart data={trendData} margin={{ top: 8, right: 20, left: -10, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="trend-total" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="hsl(217, 91%, 60%)" stopOpacity={0.25} />
+                    <stop offset="100%" stopColor="hsl(217, 91%, 60%)" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="trend-qualified" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="hsl(142, 71%, 45%)" stopOpacity={0.22} />
+                    <stop offset="100%" stopColor="hsl(142, 71%, 45%)" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="trend-converted" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="hsl(142, 80%, 30%)" stopOpacity={0.22} />
+                    <stop offset="100%" stopColor="hsl(142, 80%, 30%)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
                 <XAxis dataKey="label" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" interval="preserveStartEnd" axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" allowDecimals={false} axisLine={false} tickLine={false} />
@@ -664,10 +784,10 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
                     borderRadius: '8px', fontSize: '11px',
                   }}
                 />
-                <Line type="monotone" dataKey="total" stroke="hsl(217, 91%, 60%)" name="Total" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
-                <Line type="monotone" dataKey="qualified" stroke="hsl(142, 71%, 45%)" name="Qualified" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
-                <Line type="monotone" dataKey="converted" stroke="hsl(142, 80%, 30%)" name="Converted" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
-              </LineChart>
+                <Area type="monotone" dataKey="total" stroke="hsl(217, 91%, 60%)" strokeWidth={2} fill="url(#trend-total)" name="Total" activeDot={{ r: 4 }} />
+                <Area type="monotone" dataKey="qualified" stroke="hsl(142, 71%, 45%)" strokeWidth={2} fill="url(#trend-qualified)" name="Qualified" activeDot={{ r: 4 }} />
+                <Area type="monotone" dataKey="converted" stroke="hsl(142, 80%, 30%)" strokeWidth={2} fill="url(#trend-converted)" name="Converted" activeDot={{ r: 4 }} />
+              </AreaChart>
             </ResponsiveContainer>
           )}
         </CardContent>
