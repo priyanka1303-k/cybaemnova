@@ -34,10 +34,17 @@ interface JobOpeningsTableProps {
   onView: (opening: JobOpening) => void;
   onEdit: (opening: JobOpening) => void;
   onCreateNew: () => void;
+  mode?: 'active' | 'archive';
 }
 
-const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onCreateNew }) => {
-  const { data: openings = [], isLoading, update } = useJobOpenings();
+const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onCreateNew, mode = 'active' }) => {
+  const { data: allOpenings = [], isLoading, update } = useJobOpenings();
+  const openings = useMemo(
+    () => mode === 'archive'
+      ? allOpenings.filter(o => o.status === 'closed')
+      : allOpenings.filter(o => o.status !== 'closed'),
+    [allOpenings, mode]
+  );
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [assignJobId, setAssignJobId] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
@@ -79,7 +86,12 @@ const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onC
     update.mutate({ id, status: 'closed', closed_at: new Date().toISOString() });
   }, [update]);
 
+  const handleReopenJob = useCallback((id: string) => {
+    update.mutate({ id, status: 'open', closed_at: null });
+  }, [update]);
+
   if (isLoading) return <div className="text-center py-12 text-muted-foreground text-sm">Loading job openings...</div>;
+
 
   return (
     <div className="space-y-3">
