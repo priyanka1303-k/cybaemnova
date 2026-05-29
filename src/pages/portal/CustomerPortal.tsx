@@ -55,9 +55,8 @@ export default function CustomerPortal() {
       <header className="sticky top-0 z-20 bg-[hsl(var(--finance-glass))] backdrop-blur-xl border-b border-[hsl(var(--finance-glass-border))]">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-              <Building2 className="h-5 w-5" />
-            </div>
+            <Logo variant="full" className="h-9" />
+            <div className="h-8 w-px bg-border" />
             <div>
               <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Customer Portal</p>
               <h1 className="text-sm font-semibold">{customer?.name || customer?.email}</h1>
