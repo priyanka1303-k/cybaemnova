@@ -55,7 +55,7 @@ export function FloatingDialer() {
       <Button
         onClick={() => setOpen(true)}
         size="lg"
-        className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full shadow-lg"
+        className="fixed top-20 right-6 z-50 h-14 w-14 rounded-full shadow-lg"
         aria-label="Open dialer"
       >
         <Phone className="h-6 w-6" />
@@ -64,7 +64,7 @@ export function FloatingDialer() {
   }
 
   return (
-    <Card className="fixed bottom-6 right-6 z-50 w-80 p-4 shadow-2xl">
+    <Card className="fixed top-20 right-6 z-50 w-80 p-4 shadow-2xl">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Phone className="h-4 w-4" />
