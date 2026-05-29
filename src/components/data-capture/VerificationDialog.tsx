@@ -73,45 +73,61 @@ export default function VerificationDialog({ upload, open, onOpenChange }: Props
   const runExtraction = async () => {
     if (!upload) return;
     setOcrRunning(true);
-    setOcrProgress(0);
+    setOcrProgress(10);
     try {
-      // Re-download the file (signed URL) and run OCR.
-      const fileUrl = upload.file_url ||
-        (await supabase.storage.from('data-capture').createSignedUrl(upload.file_path, 3600))
-          .data?.signedUrl;
-      if (!fileUrl) throw new Error('Could not get file URL');
+      // Ensure we have a fresh signed URL the edge function can fetch.
+      const { data: signed, error: signErr } = await supabase.storage
+        .from('data-capture')
+        .createSignedUrl(upload.file_path, 3600);
+      if (signErr || !signed?.signedUrl) throw new Error('Could not get file URL');
 
-      // For PDFs, fall back gracefully — Tesseract handles images best.
-      const res = await fetch(fileUrl);
-      const blob = await res.blob();
+      setOcrProgress(35);
 
-      const ocr = await runOcr(blob, setOcrProgress);
-      const ext = extractByDocType(upload.doc_type, ocr.text);
+      const { data, error } = await supabase.functions.invoke('data-capture-ocr', {
+        body: {
+          file_url: signed.signedUrl,
+          mime_type: upload.file_type,
+          doc_type: upload.doc_type,
+        },
+      });
+      if (error) throw error;
+      if ((data as any)?.error) throw new Error((data as any).error);
 
-      setOcrText(ocr.text);
-      setOcrConf(ocr.confidence);
-      setFields(ext.fields);
-      setMissing(ext.missing);
-      setExtractConf(ext.confidence);
+      setOcrProgress(90);
+
+      const rawText: string = (data as any).raw_text || '';
+      const extractedFields: ExtractedFields = (data as any).fields || {};
+      const conf: number = (data as any).confidence ?? 0;
+
+      const required = REQUIRED_BY_DOC[upload.doc_type] || [];
+      const miss = required.filter((k) => !extractedFields[k]);
+
+      setOcrText(rawText);
+      setOcrConf(conf);
+      setFields(extractedFields);
+      setMissing(miss);
+      setExtractConf(conf);
+      setOcrProgress(100);
 
       await updateUpload.mutateAsync({
         id: upload.id,
         patch: {
-          ocr_text: ocr.text,
-          ocr_confidence: ocr.confidence,
-          extracted_fields: ext.fields,
-          missing_fields: ext.missing,
+          ocr_text: rawText,
+          ocr_confidence: conf,
+          ocr_engine: 'gemini-2.5-flash',
+          extracted_fields: extractedFields,
+          missing_fields: miss,
           status: 'extracted',
         },
       });
 
       // Run duplicate check
       if (tenantId) {
-        const dups = await findDuplicates(tenantId, ext.fields);
+        const dups = await findDuplicates(tenantId, extractedFields);
         setDuplicates(dups);
       }
     } catch (e: any) {
-      toast({ title: 'OCR failed', description: e.message, variant: 'destructive' });
+      toast({ title: 'Extraction failed', description: e.message, variant: 'destructive' });
       await updateUpload.mutateAsync({ id: upload.id, patch: { status: 'failed' } });
     } finally {
       setOcrRunning(false);
