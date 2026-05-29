@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
 import { useAuth } from '@/contexts/AuthContext';
+import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -15,9 +16,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Loader2, Search, UserCircle2, Mail, Phone, MoveRight, Users, Handshake, Store, Briefcase, UserPlus, ClipboardList } from 'lucide-react';
+import { Loader2, Search, UserCircle2, Mail, Phone, MoveRight, Users, Handshake, Store, Briefcase, ClipboardList, Crosshair, CheckSquare, CalendarDays, FolderKanban, Megaphone } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+
 
 interface ContactRow {
   id: string;
@@ -31,7 +33,7 @@ interface ContactRow {
   clients?: { business_name: string | null } | null;
 }
 
-type MoveTarget = 'lead' | 'deal' | 'customer' | 'vendor' | 'candidate' | 'visitor';
+type MoveTarget = 'lead' | 'deal' | 'customer' | 'vendor' | 'candidate' | 'visitor' | 'prospect' | 'task' | 'meeting' | 'project' | 'campaign';
 
 const Contacts: React.FC = () => {
   const { tenant } = useTenant();
@@ -161,7 +163,71 @@ const Contacts: React.FC = () => {
         });
         if (error) throw error;
         goto = `/visitors`;
+      } else if (target === 'prospect') {
+        const { error } = await (supabase as any).from('prospects').insert({
+          tenant_id: tenantId,
+          created_by: userId,
+          assigned_to: userId,
+          company_name: row.clients?.business_name || row.contact_name,
+          contact_person: row.contact_name,
+          mobile: row.mobile,
+          email: row.email,
+          status: 'new',
+          source: 'contact_move',
+        });
+        if (error) throw error;
+        goto = `/prospect-intelligence`;
+      } else if (target === 'task') {
+        const { error } = await (supabase as any).from('tasks').insert({
+          tenant_id: tenantId,
+          created_by: userId,
+          assigned_to: userId,
+          title: `Follow up with ${row.contact_name}`,
+          description: `Contact: ${row.contact_name} • ${row.email || ''} ${row.mobile || ''}`.trim(),
+          status: 'pending',
+          priority: 'medium',
+          related_to_type: 'contact',
+          related_to_id: row.id,
+        });
+        if (error) throw error;
+        goto = `/tasks`;
+      } else if (target === 'meeting') {
+        const start = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        const end = new Date(start.getTime() + 30 * 60 * 1000);
+        const { error } = await (supabase as any).from('meetings').insert({
+          tenant_id: tenantId,
+          created_by: userId,
+          organizer_id: userId,
+          title: `Meeting with ${row.contact_name}`,
+          start_time: start.toISOString(),
+          end_time: end.toISOString(),
+          status: 'scheduled',
+          meeting_type: 'discovery',
+        });
+        if (error) throw error;
+        goto = `/meetings`;
+      } else if (target === 'project') {
+        const { error } = await (supabase as any).from('projects').insert({
+          tenant_id: tenantId,
+          created_by: userId,
+          project_name: `${row.clients?.business_name || row.contact_name} – Project`,
+          client_id: row.client_id || null,
+          status: 'planning',
+        });
+        if (error) throw error;
+        goto = `/projects`;
+      } else if (target === 'campaign') {
+        const { error } = await (supabase as any).from('marketing_campaigns').insert({
+          tenant_id: tenantId,
+          created_by: userId,
+          name: `Outreach – ${row.contact_name}`,
+          channel: 'email',
+          status: 'draft',
+        });
+        if (error) throw error;
+        goto = `/marketing`;
       }
+
 
       toast.success(`Moved to ${target}`);
       if (goto) navigate(goto);
@@ -174,7 +240,9 @@ const Contacts: React.FC = () => {
   };
 
   return (
+    <MainLayout>
     <div className="p-6 space-y-4">
+
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold flex items-center gap-2">
@@ -279,6 +347,22 @@ const Contacts: React.FC = () => {
                           <DropdownMenuItem onClick={() => handleMove(r, 'visitor')}>
                             <ClipboardList className="h-4 w-4 mr-2" /> Visitor
                           </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onClick={() => handleMove(r, 'prospect')}>
+                            <Crosshair className="h-4 w-4 mr-2" /> Prospect
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleMove(r, 'task')}>
+                            <CheckSquare className="h-4 w-4 mr-2" /> Task
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleMove(r, 'meeting')}>
+                            <CalendarDays className="h-4 w-4 mr-2" /> Meeting
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleMove(r, 'project')}>
+                            <FolderKanban className="h-4 w-4 mr-2" /> Project
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleMove(r, 'campaign')}>
+                            <Megaphone className="h-4 w-4 mr-2" /> Campaign
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -290,7 +374,9 @@ const Contacts: React.FC = () => {
         </CardContent>
       </Card>
     </div>
+    </MainLayout>
   );
 };
+
 
 export default Contacts;
