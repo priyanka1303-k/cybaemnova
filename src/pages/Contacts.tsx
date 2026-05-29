@@ -15,12 +15,17 @@ import {
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
+  Dialog, DialogContent, DialogHeader, DialogTitle,
+} from '@/components/ui/dialog';
+import {
   Loader2, Search, UserCircle2, Mail, Phone, MoveRight, Users, Handshake, Store,
   Briefcase, ClipboardList, Crosshair, CheckSquare, CalendarDays, FolderKanban,
   Megaphone, Download, Star, Crown, Building2, MailCheck, PhoneCall, X,
+  ScanLine,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import UploadDropzone from '@/components/data-capture/UploadDropzone';
 
 interface ContactRow {
   id: string;
