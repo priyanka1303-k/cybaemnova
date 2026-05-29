@@ -416,7 +416,7 @@ const Contacts: React.FC = () => {
                       <TableCell className="text-sm text-muted-foreground">{r.role_title || '—'}</TableCell>
                       <TableCell className="text-sm">
                         {r.client_id ? (
-                          <Link to={`/clients/${r.client_id}`} className="text-primary hover:underline">
+                          <Link to={`/clients?client=${r.client_id}`} className="text-primary hover:underline">
                             {r.clients?.business_name || 'View client'}
                           </Link>
                         ) : '—'}
