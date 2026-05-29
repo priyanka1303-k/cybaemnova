@@ -134,6 +134,7 @@ const LeadIntegrations = lazy(() => import("./pages/LeadIntegrations"));
 const ProspectList = lazy(() => import("./pages/ProspectList"));
 const ProspectDetailPage = lazy(() => import("./pages/ProspectDetailPage"));
 const Clients = lazy(() => import("./pages/Clients"));
+const Contacts = lazy(() => import("./pages/Contacts"));
 const FounderDashboard = lazy(() => import("./pages/founder/FounderDashboard"));
 const FounderTeam = lazy(() => import("./pages/founder/FounderTeam"));
 const FounderTargets = lazy(() => import("./pages/founder/FounderTargets"));
@@ -399,7 +400,8 @@ const App = () => (
                     <Route path="/go-live" element={<ProtectedRoute path="/go-live" requiredRoles={['super_admin', 'admin']}><GoLiveChecklist /></ProtectedRoute>} />
 
                     <Route path="/calling" element={<ProtectedRoute path="/calling"><DailyCallingTracker /></ProtectedRoute>} />
-                    <Route path="/prospects" element={<ProtectedRoute path="/prospects"><ProspectIntelligence /></ProtectedRoute>} />
+                    <Route path="/clients" element={<ProtectedRoute path="/clients"><Clients /></ProtectedRoute>} />
+                    <Route path="/contacts" element={<ProtectedRoute path="/contacts"><Contacts /></ProtectedRoute>} />
                     <Route path="/clients" element={<ProtectedRoute path="/clients"><Clients /></ProtectedRoute>} />
                     <Route path="/lead-integrations" element={<ProtectedRoute path="/lead-integrations"><LeadIntegrations /></ProtectedRoute>} />
                     <Route path="/ai-prospects" element={<ProtectedRoute path="/ai-prospects"><AIProspects /></ProtectedRoute>} />
