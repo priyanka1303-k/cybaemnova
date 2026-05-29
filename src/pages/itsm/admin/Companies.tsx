@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Building2, CheckCircle2, XCircle, Clock, Search, ExternalLink, ShieldCheck, Pencil } from 'lucide-react';
+import { Building2, CheckCircle2, XCircle, Clock, Search, ExternalLink, ShieldCheck, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription,
@@ -51,6 +51,8 @@ const Companies: React.FC = () => {
   const [notes, setNotes] = useState('');
   const [editing, setEditing] = useState<Company | null>(null);
   const [editForm, setEditForm] = useState<Partial<Company>>({});
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createForm, setCreateForm] = useState<Partial<Company> & { auto_approve?: boolean }>({ auto_approve: true });
 
   const { data: companies = [], isLoading } = useQuery({
     queryKey: ['portal-companies'],
@@ -144,6 +146,26 @@ const Companies: React.FC = () => {
     onError: (e: any) => toast.error(e.message),
   });
 
+  const createCompany = useMutation({
+    mutationFn: async () => {
+      if (!createForm.name?.trim()) throw new Error('Company name is required');
+      const { data, error } = await supabase.functions.invoke('support-portal', {
+        body: { action: 'admin_create_company', payload: createForm },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+    onSuccess: () => {
+      toast.success('Company created');
+      qc.invalidateQueries({ queryKey: ['portal-companies'] });
+      qc.invalidateQueries({ queryKey: ['portal-companies-counts'] });
+      setCreateOpen(false);
+      setCreateForm({ auto_approve: true });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
   return (
     <MainLayout>
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
@@ -154,6 +176,9 @@ const Companies: React.FC = () => {
           </h1>
           <p className="text-sm text-muted-foreground">Approve, manage and govern customer organizations using the Self-Service Portal.</p>
         </div>
+        <Button onClick={() => { setCreateForm({ auto_approve: true }); setCreateOpen(true); }}>
+          <Plus className="h-4 w-4 mr-1" /> Add Company
+        </Button>
       </div>
 
       {/* KPI cards */}
@@ -332,6 +357,46 @@ const Companies: React.FC = () => {
             <Button variant="outline" onClick={() => { setEditing(null); setEditForm({}); }}>Cancel</Button>
             <Button onClick={() => saveEdit.mutate()} disabled={saveEdit.isPending}>
               {saveEdit.isPending ? 'Saving…' : 'Save changes'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={createOpen} onOpenChange={(o) => { if (!o) { setCreateOpen(false); setCreateForm({ auto_approve: true }); } }}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Add new customer company</DialogTitle>
+            <DialogDescription>Create a company directly on behalf of a customer. By default it will be auto-approved.</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {([
+              ['name', 'Company name *'], ['code', 'Code'], ['industry', 'Industry'],
+              ['website', 'Website'], ['gst_number', 'GST / Tax ID'],
+              ['email', 'Email'], ['phone', 'Phone'],
+              ['address', 'Address'], ['city', 'City'],
+              ['state', 'State'], ['country', 'Country'],
+            ] as const).map(([key, label]) => (
+              <div key={key} className={key === 'address' ? 'md:col-span-2' : ''}>
+                <Label className="text-xs">{label}</Label>
+                <Input
+                  value={(createForm as any)[key] ?? ''}
+                  onChange={(e) => setCreateForm((f) => ({ ...f, [key]: e.target.value }))}
+                />
+              </div>
+            ))}
+            <label className="flex items-center gap-2 text-sm md:col-span-2">
+              <input
+                type="checkbox"
+                checked={createForm.auto_approve !== false}
+                onChange={(e) => setCreateForm((f) => ({ ...f, auto_approve: e.target.checked }))}
+              />
+              Auto-approve (instantly activate company)
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setCreateOpen(false); setCreateForm({ auto_approve: true }); }}>Cancel</Button>
+            <Button onClick={() => createCompany.mutate()} disabled={createCompany.isPending || !createForm.name?.trim()}>
+              {createCompany.isPending ? 'Creating…' : 'Create company'}
             </Button>
           </DialogFooter>
         </DialogContent>

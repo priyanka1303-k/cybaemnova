@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Building2, ArrowLeft, MapPin, Users, Package, Ticket, CreditCard, Clock, CheckCircle2, XCircle, ShieldCheck, Link2, Search, Pencil } from 'lucide-react';
+import { Building2, ArrowLeft, MapPin, Users, Package, Ticket, CreditCard, Clock, CheckCircle2, XCircle, ShieldCheck, Link2, Search, Pencil, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -29,6 +29,8 @@ const CompanyDetail: React.FC = () => {
   const [crmSearch, setCrmSearch] = useState('');
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState<any>({});
+  const [addUserOpen, setAddUserOpen] = useState(false);
+  const [userForm, setUserForm] = useState<any>({ role: 'customer' });
 
   const { data: company, isLoading } = useQuery({
     queryKey: ['portal-company', id],
@@ -227,7 +229,31 @@ const CompanyDetail: React.FC = () => {
     onError: (e: any) => toast.error(e.message),
   });
 
+  const createUser = useMutation({
+    mutationFn: async () => {
+      if (!userForm.full_name?.trim() || !userForm.email?.trim() || !userForm.password) {
+        throw new Error('Name, email and password are required');
+      }
+      if (userForm.password.length < 8) throw new Error('Password must be at least 8 characters');
+      const { data, error } = await supabase.functions.invoke('support-portal', {
+        body: { action: 'admin_create_user', payload: { ...userForm, company_id: id } },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+    onSuccess: () => {
+      toast.success('User created and activated');
+      qc.invalidateQueries({ queryKey: ['portal-company-members', id] });
+      setAddUserOpen(false);
+      setUserForm({ role: 'customer' });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
   if (isLoading || !company) return <MainLayout><div className="p-6 text-muted-foreground">Loading…</div></MainLayout>;
+
+
 
   return (
     <MainLayout>
@@ -318,7 +344,12 @@ const CompanyDetail: React.FC = () => {
           </CardContent></Card>
         </TabsContent>
 
-        <TabsContent value="users" className="mt-4">
+        <TabsContent value="users" className="mt-4 space-y-3">
+          <div className="flex justify-end">
+            <Button size="sm" onClick={() => { setUserForm({ role: 'customer' }); setAddUserOpen(true); }}>
+              <UserPlus className="h-4 w-4 mr-1" /> Add User
+            </Button>
+          </div>
           <Card><CardContent className="p-0 overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
@@ -583,6 +614,58 @@ const CompanyDetail: React.FC = () => {
             <Button variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
             <Button onClick={() => saveEdit.mutate()} disabled={saveEdit.isPending}>
               {saveEdit.isPending ? 'Saving…' : 'Save changes'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={addUserOpen} onOpenChange={(o) => { if (!o) { setAddUserOpen(false); setUserForm({ role: 'customer' }); } }}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Add portal user</DialogTitle>
+            <DialogDescription>Create a new user for {company.name}. They will be activated immediately and can log in with the password you set.</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="md:col-span-2">
+              <Label className="text-xs">Full name *</Label>
+              <Input value={userForm.full_name || ''} onChange={(e) => setUserForm((f: any) => ({ ...f, full_name: e.target.value }))} />
+            </div>
+            <div>
+              <Label className="text-xs">Email *</Label>
+              <Input type="email" value={userForm.email || ''} onChange={(e) => setUserForm((f: any) => ({ ...f, email: e.target.value }))} />
+            </div>
+            <div>
+              <Label className="text-xs">Phone</Label>
+              <Input value={userForm.phone || ''} onChange={(e) => setUserForm((f: any) => ({ ...f, phone: e.target.value }))} />
+            </div>
+            <div>
+              <Label className="text-xs">Temporary password * (min 8 chars)</Label>
+              <Input type="text" value={userForm.password || ''} onChange={(e) => setUserForm((f: any) => ({ ...f, password: e.target.value }))} />
+            </div>
+            <div>
+              <Label className="text-xs">Role</Label>
+              <select
+                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                value={userForm.role || 'customer'}
+                onChange={(e) => setUserForm((f: any) => ({ ...f, role: e.target.value }))}
+              >
+                <option value="customer">End User</option>
+                <option value="company_admin">Company Admin</option>
+              </select>
+            </div>
+            <div>
+              <Label className="text-xs">Employee ID</Label>
+              <Input value={userForm.employee_id || ''} onChange={(e) => setUserForm((f: any) => ({ ...f, employee_id: e.target.value }))} />
+            </div>
+            <div>
+              <Label className="text-xs">Department</Label>
+              <Input value={userForm.department || ''} onChange={(e) => setUserForm((f: any) => ({ ...f, department: e.target.value }))} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setAddUserOpen(false); setUserForm({ role: 'customer' }); }}>Cancel</Button>
+            <Button onClick={() => createUser.mutate()} disabled={createUser.isPending}>
+              {createUser.isPending ? 'Creating…' : 'Create user'}
             </Button>
           </DialogFooter>
         </DialogContent>

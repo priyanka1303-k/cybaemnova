@@ -66,7 +66,93 @@ Deno.serve(async (req) => {
 
     const body = await req.json();
     const { action, slug, sessionToken, payload } = body || {};
-    if (!action || !slug) return json({ error: 'Missing action or slug' }, 400);
+    if (!action) return json({ error: 'Missing action' }, 400);
+
+    // ============ ADMIN ACTIONS (ITSM staff via Supabase JWT) ============
+    if (action.startsWith('admin_')) {
+      const authHeader = req.headers.get('Authorization') || '';
+      const jwt = authHeader.replace('Bearer ', '');
+      if (!jwt) return json({ error: 'Unauthorized' }, 401);
+      const authClient = createClient(
+        Deno.env.get('SUPABASE_URL')!,
+        Deno.env.get('SUPABASE_ANON_KEY')!,
+        { global: { headers: { Authorization: authHeader } } },
+      );
+      const { data: u } = await authClient.auth.getUser();
+      if (!u?.user) return json({ error: 'Unauthorized' }, 401);
+      const { data: profile } = await supabase.from('profiles').select('tenant_id').eq('id', u.user.id).maybeSingle();
+      const adminTenantId = profile?.tenant_id;
+      if (!adminTenantId) return json({ error: 'No tenant' }, 403);
+
+      if (action === 'admin_create_company') {
+        const p = payload || {};
+        if (!p.name) return json({ error: 'Company name required' }, 400);
+        const { data: created, error } = await supabase.from('portal_companies').insert({
+          tenant_id: adminTenantId,
+          name: p.name,
+          code: p.code || null,
+          industry: p.industry || null,
+          website: p.website || null,
+          gst_number: p.gst_number || null,
+          email: p.email || null,
+          phone: p.phone || null,
+          address: p.address || null,
+          city: p.city || null,
+          state: p.state || null,
+          country: p.country || null,
+          status: p.auto_approve === false ? 'pending_verification' : 'approved',
+          approved_by: p.auto_approve === false ? null : u.user.id,
+          approved_at: p.auto_approve === false ? null : new Date().toISOString(),
+          created_by: u.user.id,
+        }).select().single();
+        if (error) return json({ error: error.message }, 500);
+        return json({ company: created });
+      }
+
+      if (action === 'admin_create_user') {
+        const p = payload || {};
+        if (!p.company_id || !p.email || !p.password || !p.full_name) return json({ error: 'company_id, email, password, full_name required' }, 400);
+        if (p.password.length < 8) return json({ error: 'Password must be at least 8 characters' }, 400);
+        const { data: comp } = await supabase.from('portal_companies').select('id, tenant_id').eq('id', p.company_id).eq('tenant_id', adminTenantId).maybeSingle();
+        if (!comp) return json({ error: 'Company not found' }, 404);
+
+        const salt = randomToken(16);
+        const password_hash = await hashPassword(p.password, salt);
+        const { data: created, error } = await supabase.from('portal_users').insert({
+          tenant_id: adminTenantId,
+          full_name: p.full_name,
+          email: String(p.email).toLowerCase(),
+          phone: p.phone || null,
+          password_hash,
+          password_salt: salt,
+          role: p.role === 'company_admin' ? 'company_admin' : 'customer',
+          is_verified: true,
+        }).select().single();
+        if (error) {
+          if (String(error.message).includes('duplicate')) return json({ error: 'Email already registered' }, 409);
+          return json({ error: error.message }, 500);
+        }
+
+        const { error: memErr } = await supabase.from('portal_company_members').insert({
+          tenant_id: adminTenantId,
+          company_id: comp.id,
+          portal_user_id: created.id,
+          member_role: p.role === 'company_admin' ? 'company_admin' : 'end_user',
+          employee_id: p.employee_id || null,
+          department: p.department || null,
+          status: 'active',
+          approved_by: u.user.id,
+          approved_at: new Date().toISOString(),
+          is_primary_company: true,
+        });
+        if (memErr) return json({ error: memErr.message }, 500);
+        return json({ user: { id: created.id, email: created.email, full_name: created.full_name } });
+      }
+
+      return json({ error: 'Unknown admin action' }, 400);
+    }
+
+    if (!slug) return json({ error: 'Missing slug' }, 400);
 
     const tenant = await getTenantBySlug(supabase, slug);
     if (!tenant) return json({ error: 'Tenant not found' }, 404);
