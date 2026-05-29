@@ -15,6 +15,13 @@ import {
   useDeleteCaptureUpload,
   type DataCaptureUpload,
 } from '@/hooks/useDataCapture';
+import {
+  useDataCaptureSettings,
+  useDataCaptureMonthUsage,
+} from '@/hooks/useDataCaptureSettings';
+import { useUnifiedAccess } from '@/hooks/useUnifiedAccess';
+import DataCaptureSettingsDialog from '@/components/data-capture/DataCaptureSettingsDialog';
+
 
 const STATUS_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   pending: 'secondary',
