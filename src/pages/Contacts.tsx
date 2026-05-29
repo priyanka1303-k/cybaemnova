@@ -163,7 +163,71 @@ const Contacts: React.FC = () => {
         });
         if (error) throw error;
         goto = `/visitors`;
+      } else if (target === 'prospect') {
+        const { error } = await (supabase as any).from('prospects').insert({
+          tenant_id: tenantId,
+          created_by: userId,
+          assigned_to: userId,
+          company_name: row.clients?.business_name || row.contact_name,
+          contact_person: row.contact_name,
+          mobile: row.mobile,
+          email: row.email,
+          status: 'new',
+          source: 'contact_move',
+        });
+        if (error) throw error;
+        goto = `/prospect-intelligence`;
+      } else if (target === 'task') {
+        const { error } = await (supabase as any).from('tasks').insert({
+          tenant_id: tenantId,
+          created_by: userId,
+          assigned_to: userId,
+          title: `Follow up with ${row.contact_name}`,
+          description: `Contact: ${row.contact_name} • ${row.email || ''} ${row.mobile || ''}`.trim(),
+          status: 'pending',
+          priority: 'medium',
+          related_to_type: 'contact',
+          related_to_id: row.id,
+        });
+        if (error) throw error;
+        goto = `/tasks`;
+      } else if (target === 'meeting') {
+        const start = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        const end = new Date(start.getTime() + 30 * 60 * 1000);
+        const { error } = await (supabase as any).from('meetings').insert({
+          tenant_id: tenantId,
+          created_by: userId,
+          organizer_id: userId,
+          title: `Meeting with ${row.contact_name}`,
+          start_time: start.toISOString(),
+          end_time: end.toISOString(),
+          status: 'scheduled',
+          meeting_type: 'discovery',
+        });
+        if (error) throw error;
+        goto = `/meetings`;
+      } else if (target === 'project') {
+        const { error } = await (supabase as any).from('projects').insert({
+          tenant_id: tenantId,
+          created_by: userId,
+          project_name: `${row.clients?.business_name || row.contact_name} – Project`,
+          client_id: row.client_id || null,
+          status: 'planning',
+        });
+        if (error) throw error;
+        goto = `/projects`;
+      } else if (target === 'campaign') {
+        const { error } = await (supabase as any).from('marketing_campaigns').insert({
+          tenant_id: tenantId,
+          created_by: userId,
+          name: `Outreach – ${row.contact_name}`,
+          channel: 'email',
+          status: 'draft',
+        });
+        if (error) throw error;
+        goto = `/marketing`;
       }
+
 
       toast.success(`Moved to ${target}`);
       if (goto) navigate(goto);
