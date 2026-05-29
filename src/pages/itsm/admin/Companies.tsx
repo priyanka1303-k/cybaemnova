@@ -176,6 +176,9 @@ const Companies: React.FC = () => {
           </h1>
           <p className="text-sm text-muted-foreground">Approve, manage and govern customer organizations using the Self-Service Portal.</p>
         </div>
+        <Button onClick={() => { setCreateForm({ auto_approve: true }); setCreateOpen(true); }}>
+          <Plus className="h-4 w-4 mr-1" /> Add Company
+        </Button>
       </div>
 
       {/* KPI cards */}
