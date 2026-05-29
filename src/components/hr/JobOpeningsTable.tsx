@@ -122,23 +122,33 @@ const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onC
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="open">Open</SelectItem>
-              <SelectItem value="on_hold">On Hold</SelectItem>
-              <SelectItem value="closed">Closed</SelectItem>
+              {mode === 'archive' ? (
+                <SelectItem value="closed">Closed</SelectItem>
+              ) : (
+                <>
+                  <SelectItem value="open">Open</SelectItem>
+                  <SelectItem value="on_hold">On Hold</SelectItem>
+                </>
+              )}
             </SelectContent>
           </Select>
         </div>
         <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" onClick={() => setImportOpen(true)} className="h-8">
-            <Upload className="w-3.5 h-3.5 mr-1" />Import
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => setExportOpen(true)} className="h-8">
-            <Download className="w-3.5 h-3.5 mr-1" />Export
-          </Button>
-          <Button size="sm" onClick={onCreateNew} className="h-8">
-            <Plus className="w-3.5 h-3.5 mr-1" />New Opening
-          </Button>
+          {mode === 'active' && (
+            <>
+              <Button size="sm" variant="outline" onClick={() => setImportOpen(true)} className="h-8">
+                <Upload className="w-3.5 h-3.5 mr-1" />Import
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setExportOpen(true)} className="h-8">
+                <Download className="w-3.5 h-3.5 mr-1" />Export
+              </Button>
+              <Button size="sm" onClick={onCreateNew} className="h-8">
+                <Plus className="w-3.5 h-3.5 mr-1" />New Opening
+              </Button>
+            </>
+          )}
         </div>
+
       </div>
 
       {/* Table */}
