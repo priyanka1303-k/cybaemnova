@@ -240,7 +240,9 @@ const Contacts: React.FC = () => {
   };
 
   return (
+    <MainLayout>
     <div className="p-6 space-y-4">
+
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold flex items-center gap-2">
