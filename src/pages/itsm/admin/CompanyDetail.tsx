@@ -211,9 +211,26 @@ const CompanyDetail: React.FC = () => {
     onError: (e: any) => toast.error(e.message),
   });
 
-  if (isLoading || !company) return <div className="p-6 text-muted-foreground">Loading…</div>;
+  const saveEdit = useMutation({
+    mutationFn: async () => {
+      const allowed = ['name','code','industry','website','gst_number','email','phone','address','city','state','country'];
+      const updates: any = {};
+      for (const k of allowed) if (editForm[k] !== undefined) updates[k] = editForm[k] || null;
+      const { error } = await supabase.from('portal_companies').update(updates).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success('Company updated');
+      qc.invalidateQueries({ queryKey: ['portal-company', id] });
+      setEditOpen(false);
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  if (isLoading || !company) return <MainLayout><div className="p-6 text-muted-foreground">Loading…</div></MainLayout>;
 
   return (
+    <MainLayout>
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
