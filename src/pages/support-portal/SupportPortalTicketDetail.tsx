@@ -56,6 +56,7 @@ const SupportPortalTicketDetail: React.FC = () => {
   const comments = data.comments || [];
   const attachments = data.attachments || [];
   const engineer = data.engineer;
+  const assignedEngineers: any[] = data.assigned_engineers && data.assigned_engineers.length ? data.assigned_engineers : (engineer ? [engineer] : []);
   const visits = data.visits || [];
   const timeline = data.timeline || [];
   const category = data.category;
@@ -197,18 +198,22 @@ const SupportPortalTicketDetail: React.FC = () => {
         {/* Engineer */}
         <Card className="p-4">
           <div className="font-semibold text-sm mb-3 flex items-center gap-2"><Wrench className="h-4 w-4" />Assigned Engineer</div>
-          {engineer ? (
-            <div className="flex items-start gap-3">
-              <Avatar className="h-12 w-12">
-                <AvatarImage src={engineer.photo_url || engineer.avatar_url} />
-                <AvatarFallback>{engineer.full_name?.split(' ').map((n: string) => n[0]).slice(0, 2).join('')}</AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 flex-1 text-sm">
-                <div className="font-semibold truncate">{engineer.full_name}</div>
-                <div className="text-xs text-muted-foreground truncate">{engineer.employee_title || 'Support Engineer'}</div>
-                {engineer.email && <div className="text-xs flex items-center gap-1 mt-1 truncate"><Mail className="h-3 w-3" />{engineer.email}</div>}
-                {engineer.mobile && <div className="text-xs flex items-center gap-1 truncate"><Phone className="h-3 w-3" />{engineer.mobile}</div>}
-              </div>
+          {assignedEngineers.length ? (
+            <div className="space-y-3">
+              {assignedEngineers.map((eng: any) => (
+                <div key={eng.id} className="flex items-start gap-3 pb-3 border-b last:border-0 last:pb-0">
+                  <Avatar className="h-12 w-12">
+                    <AvatarImage src={eng.photo_url || eng.avatar_url} />
+                    <AvatarFallback>{eng.full_name?.split(' ').map((n: string) => n[0]).slice(0, 2).join('')}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1 text-sm">
+                    <div className="font-semibold truncate">{eng.full_name}</div>
+                    <div className="text-xs text-muted-foreground truncate">{eng.employee_title || 'Support Engineer'}</div>
+                    {eng.email && <a href={`mailto:${eng.email}`} className="text-xs flex items-center gap-1 mt-1 truncate hover:underline"><Mail className="h-3 w-3" />{eng.email}</a>}
+                    {eng.mobile && <a href={`tel:${eng.mobile}`} className="text-xs flex items-center gap-1 truncate hover:underline"><Phone className="h-3 w-3" />{eng.mobile}</a>}
+                  </div>
+                </div>
+              ))}
             </div>
           ) : (
             <div className="text-sm text-muted-foreground flex items-center gap-2"><AlertTriangle className="h-4 w-4" />Awaiting engineer assignment</div>

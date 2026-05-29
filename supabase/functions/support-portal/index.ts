@@ -396,12 +396,13 @@ Deno.serve(async (req) => {
       if (user.role !== 'company_admin' && ticket.raised_by !== user.id) return json({ error: 'Forbidden' }, 403);
       if (clientFilter && ticket.client_id && ticket.client_id !== clientFilter) return json({ error: 'Forbidden' }, 403);
 
-      const [comments, attachments, engineer, category, asset, visits] = await Promise.all([
+      const [comments, attachments, primaryEngineer, assigneeRows, category, asset, visits] = await Promise.all([
         supabase.from('ticket_comments').select('id, content, created_at, author_id, is_internal').eq('ticket_id', id).eq('is_internal', false).order('created_at'),
         supabase.from('ticket_attachments').select('id, file_name, file_path, mime_type, created_at').eq('ticket_id', id).order('created_at'),
         ticket.assigned_to
           ? supabase.from('profiles').select('id, full_name, email, mobile, employee_title, photo_url, avatar_url').eq('id', ticket.assigned_to).maybeSingle()
           : Promise.resolve({ data: null }),
+        supabase.from('support_ticket_assignees').select('user_id, assigned_at').eq('ticket_id', id),
         ticket.category_id
           ? supabase.from('ticket_categories').select('id, name').eq('id', ticket.category_id).maybeSingle()
           : Promise.resolve({ data: null }),
@@ -416,17 +417,26 @@ Deno.serve(async (req) => {
           .limit(10),
       ]);
 
-      // Attach engineer profiles to each visit so the portal can show contact details
-      const visitEngIds = Array.from(new Set((visits.data || []).map((v: any) => v.assigned_user_id).filter(Boolean)));
-      const { data: visitEngs } = visitEngIds.length
-        ? await supabase.from('profiles').select('id, full_name, mobile, email, employee_title, photo_url, avatar_url').in('id', visitEngIds)
+      // Collect engineer user ids: from ticket.assigned_to, support_ticket_assignees, and visits
+      const allEngIds = Array.from(new Set([
+        ticket.assigned_to,
+        ...((assigneeRows.data || []).map((a: any) => a.user_id)),
+        ...((visits.data || []).map((v: any) => v.assigned_user_id)),
+      ].filter(Boolean)));
+      const { data: engProfiles } = allEngIds.length
+        ? await supabase.from('profiles').select('id, full_name, mobile, email, employee_title, photo_url, avatar_url').in('id', allEngIds)
         : { data: [] };
-      const visitEngMap = Object.fromEntries((visitEngs || []).map((e: any) => [e.id, e]));
-      const visitsWithEng = (visits.data || []).map((v: any) => ({ ...v, engineer: visitEngMap[v.assigned_user_id] || null }));
+      const engMap = Object.fromEntries((engProfiles || []).map((e: any) => [e.id, e]));
+      const assignedEngineers = Array.from(new Set([
+        ticket.assigned_to,
+        ...((assigneeRows.data || []).map((a: any) => a.user_id)),
+      ].filter(Boolean))).map((uid: any) => engMap[uid]).filter(Boolean);
+      const visitsWithEng = (visits.data || []).map((v: any) => ({ ...v, engineer: engMap[v.assigned_user_id] || null }));
+      const engineer = { data: primaryEngineer.data || assignedEngineers[0] || null };
 
       const tl: { ts: string; label: string; kind: string; detail?: string }[] = [];
       tl.push({ ts: ticket.created_at, label: 'Ticket Created', kind: 'created' });
-      if (ticket.assigned_to) tl.push({ ts: ticket.updated_at, label: 'Engineer Assigned', kind: 'assigned', detail: (engineer.data as any)?.full_name });
+      if (assignedEngineers.length) tl.push({ ts: ticket.updated_at, label: 'Engineer Assigned', kind: 'assigned', detail: assignedEngineers.map((e: any) => e.full_name).join(', ') });
       if (ticket.first_response_at) tl.push({ ts: ticket.first_response_at, label: 'First Response', kind: 'response' });
       (visitsWithEng || []).forEach((v: any) => {
         const engName = v.engineer?.full_name;
@@ -444,6 +454,7 @@ Deno.serve(async (req) => {
         comments: comments.data || [],
         attachments: attachments.data || [],
         engineer: engineer.data || null,
+        assigned_engineers: assignedEngineers,
         category: category.data || null,
         asset: asset.data || null,
         visits: visitsWithEng,
