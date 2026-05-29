@@ -51,6 +51,8 @@ const Companies: React.FC = () => {
   const [notes, setNotes] = useState('');
   const [editing, setEditing] = useState<Company | null>(null);
   const [editForm, setEditForm] = useState<Partial<Company>>({});
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createForm, setCreateForm] = useState<Partial<Company> & { auto_approve?: boolean }>({ auto_approve: true });
 
   const { data: companies = [], isLoading } = useQuery({
     queryKey: ['portal-companies'],
