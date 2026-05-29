@@ -232,6 +232,7 @@ const ItsmStubs = {
   SlaPerformancePage: lazy(() => import("./pages/itsm/SlaPerformance")),
   EngineerProductivityPage: lazy(() => import("./pages/itsm/EngineerProductivity")),
   AssetReportsPage: lazy(() => import("./pages/itsm/AssetReports")),
+  ReportsHubPage: lazy(() => import("./pages/itsm/ReportsHub")),
   MyVisitsPage: lazy(() => import("./pages/itsm/MyVisits")),
   CmdbPage: lazy(() => import("./pages/itsm/Cmdb")),
   CmdbDetailPage: lazy(() => import("./pages/itsm/CmdbDetail")),
