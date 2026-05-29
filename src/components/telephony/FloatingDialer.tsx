@@ -60,6 +60,7 @@ export function FloatingDialer({ open: controlledOpen, onOpenChange }: FloatingD
   const fmt = (s: number) => `${Math.floor(s/60).toString().padStart(2,'0')}:${(s%60).toString().padStart(2,'0')}`;
 
   if (!open) {
+    if (isControlled) return null;
     return (
       <Button
         onClick={() => setOpen(true)}
@@ -73,7 +74,8 @@ export function FloatingDialer({ open: controlledOpen, onOpenChange }: FloatingD
   }
 
   return (
-    <Card className="fixed top-20 right-6 z-50 w-80 p-4 shadow-2xl">
+    <Card className="fixed top-16 right-4 z-50 w-80 p-4 shadow-2xl">
+
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Phone className="h-4 w-4" />
