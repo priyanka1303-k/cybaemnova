@@ -97,6 +97,7 @@ const HRModule: React.FC = () => {
               <TabsTrigger value="activities" className="text-xs px-3">HR Tasks</TabsTrigger>
               <TabsTrigger value="pipeline" className="text-xs px-3">Pipeline</TabsTrigger>
               <TabsTrigger value="reports" className="text-xs px-3">Reports</TabsTrigger>
+              <TabsTrigger value="archive" className="text-xs px-3">Job Archive</TabsTrigger>
             </TabsList>
           </div>
           <TabsContent value="dashboard"><HRDashboard /></TabsContent>
@@ -111,6 +112,8 @@ const HRModule: React.FC = () => {
           <TabsContent value="activities"><HRActivitiesTab /></TabsContent>
           <TabsContent value="pipeline"><PipelineTab /></TabsContent>
           <TabsContent value="reports"><HRReportingTab /></TabsContent>
+          <TabsContent value="archive"><JobOpeningsTabWrapper mode="archive" /></TabsContent>
+
         </Tabs>
         <HRReportExportDialog open={exportOpen} onOpenChange={setExportOpen} />
       </div>
