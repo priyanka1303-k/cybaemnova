@@ -40,12 +40,16 @@ export default function DataCapture() {
 
   const stats = useMemo(() => {
     const by = (s: string) => uploads.filter((u) => u.status === s).length;
+    const pendingApproval = uploads.filter(
+      (u) => u.requires_approval && u.approval_status === 'pending',
+    ).length;
     return {
       total: uploads.length,
       pending: by('pending') + by('processing'),
       extracted: by('extracted'),
       approved: by('approved'),
       rejected: by('rejected') + by('failed'),
+      pendingApproval,
     };
   }, [uploads]);
 
@@ -60,8 +64,17 @@ export default function DataCapture() {
     );
   }, [uploads, search]);
 
-  const queue = filtered.filter((u) => u.status !== 'approved' && u.status !== 'rejected');
+  const approvals = filtered.filter(
+    (u) => u.requires_approval && u.approval_status === 'pending',
+  );
+  const queue = filtered.filter(
+    (u) =>
+      u.status !== 'approved' &&
+      u.status !== 'rejected' &&
+      !(u.requires_approval && u.approval_status === 'pending'),
+  );
   const repository = filtered;
+
 
   const openVerify = (u: DataCaptureUpload) => {
     setActive(u);
