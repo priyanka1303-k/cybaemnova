@@ -319,6 +319,19 @@ const Clients: React.FC = () => {
   const [importOpen, setImportOpen] = useState(false);
   const [viewingClient, setViewingClient] = useState<Client | null>(null);
   const [isImporting, setIsImporting] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    const id = searchParams.get('client');
+    if (id && clients?.length) {
+      const found = clients.find((c: any) => c.id === id);
+      if (found) {
+        setViewingClient(found);
+        searchParams.delete('client');
+        setSearchParams(searchParams, { replace: true });
+      }
+    }
+  }, [searchParams, clients, setSearchParams]);
 
   const filters = useTableFilters({
     defaultSort: { field: 'business_name', direction: 'asc' },
