@@ -242,6 +242,7 @@ const navGroups: NavGroup[] = [
     icon: PieChart,
     section: 'operations',
     items: [
+      { path: '/itsm/reports', label: 'Reports Hub', icon: BarChart3, moduleKey: 'it_assets' },
       { path: '/itsm/analytics/tickets', label: 'Ticket Reports', icon: BarChart3, moduleKey: 'it_assets' },
       { path: '/itsm/analytics/sla', label: 'SLA Performance', icon: Shield, moduleKey: 'it_assets' },
       { path: '/itsm/analytics/engineers', label: 'Engineer Productivity', icon: Users, moduleKey: 'it_assets' },
