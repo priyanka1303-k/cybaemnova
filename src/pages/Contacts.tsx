@@ -57,6 +57,7 @@ const Contacts: React.FC = () => {
   const [quick, setQuick] = useState<QuickFilter>('all');
   const [companyFilter, setCompanyFilter] = useState<string>('all');
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [captureOpen, setCaptureOpen] = useState(false);
 
   const loadRows = async () => {
     if (!tenant) return;
