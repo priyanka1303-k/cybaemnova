@@ -36,6 +36,9 @@ const MAlerts = lazy(() => import("./m/pages/Alerts"));
 const MBiometric = lazy(() => import("./m/pages/Biometric"));
 const MPushSettings = lazy(() => import("./m/pages/PushSettings"));
 const AttendanceReports = lazy(() => import("./pages/itsm/AttendanceReports"));
+const CompaniesAdmin = lazy(() => import("./pages/itsm/admin/Companies"));
+const CompanyAdminDetail = lazy(() => import("./pages/itsm/admin/CompanyDetail"));
+
 
 // Lazy-loaded public pages
 const Product = lazy(() => import("./pages/public/Product"));
