@@ -49,6 +49,8 @@ const Companies: React.FC = () => {
   const [search, setSearch] = useState('');
   const [decision, setDecision] = useState<{ company: Company; action: 'approved' | 'rejected' | 'under_review' } | null>(null);
   const [notes, setNotes] = useState('');
+  const [editing, setEditing] = useState<Company | null>(null);
+  const [editForm, setEditForm] = useState<Partial<Company>>({});
 
   const { data: companies = [], isLoading } = useQuery({
     queryKey: ['portal-companies'],
