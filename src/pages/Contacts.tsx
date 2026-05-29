@@ -490,6 +490,7 @@ const Contacts: React.FC = () => {
                             <DropdownMenuItem onClick={() => handleMove(r, 'meeting')}><CalendarDays className="h-4 w-4 mr-2" /> Meeting</DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleMove(r, 'project')}><FolderKanban className="h-4 w-4 mr-2" /> Project</DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleMove(r, 'campaign')}><Megaphone className="h-4 w-4 mr-2" /> Campaign</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleMove(r, 'call')}><Phone className="h-4 w-4 mr-2" /> Call</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
