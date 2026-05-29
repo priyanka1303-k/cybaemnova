@@ -162,6 +162,63 @@ const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, 
   </div>
 );
 
+const AssigneesCard: React.FC<{ ticketId: string }> = ({ ticketId }) => {
+  const [open, setOpen] = useState(false);
+  const qc = useQueryClient();
+  const { data: assignees = [] } = useQuery({
+    queryKey: ['support_ticket_assignees-all', ticketId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('support_ticket_assignees')
+        .select('id, user_id, profiles:user_id(full_name, email)')
+        .eq('ticket_id', ticketId);
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('support_ticket_assignees').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['support_ticket_assignees-all', ticketId] }),
+  });
+
+  return (
+    <Card className="p-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <div className="text-sm font-semibold flex items-center gap-2"><Users className="h-4 w-4" /> Assigned Engineers</div>
+        <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Assign</Button>
+      </div>
+      {assignees.length === 0 ? (
+        <p className="text-xs text-muted-foreground">No engineers assigned yet.</p>
+      ) : (
+        <div className="space-y-1.5">
+          {assignees.map((a: any) => (
+            <div key={a.id} className="flex items-center justify-between gap-2 text-sm bg-muted/40 rounded px-2 py-1">
+              <div className="min-w-0 flex-1">
+                <p className="truncate">{a.profiles?.full_name || 'Unnamed'}</p>
+                {a.profiles?.email && <p className="text-[10px] text-muted-foreground truncate">{a.profiles.email}</p>}
+              </div>
+              <button onClick={() => remove.mutate(a.id)} className="text-muted-foreground hover:text-destructive" title="Remove">
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      <AssignEngineersDialog
+        ticketId={ticketId}
+        open={open}
+        onOpenChange={setOpen}
+        table="support_ticket_assignees"
+        parentTable="support_tickets"
+      />
+    </Card>
+  );
+};
+
 const TimelineTab: React.FC<{ ticketId: string; createdAt: string }> = ({ ticketId, createdAt }) => {
   const { data: comments = [] } = useTicketComments(ticketId);
   const events: { ts: string; label: string }[] = [
