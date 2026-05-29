@@ -262,6 +262,19 @@ const Contacts: React.FC = () => {
         });
         if (error) throw error;
         goto = `/marketing`;
+      } else if (target === 'call') {
+        const { error } = await (supabase as any).from('calls').insert({
+          tenant_id: tenantId,
+          direction: 'outbound',
+          to_number: row.mobile || null,
+          from_number: null,
+          status: 'scheduled',
+          duration_seconds: 0,
+          started_at: new Date().toISOString(),
+          agent_user_id: userId,
+        });
+        if (error) throw error;
+        goto = `/calls`;
       }
 
       // Archive original contact (except when moving to "customer" — same client record stays)
