@@ -306,6 +306,11 @@ export const TENANT_ROLE_LABELS: Partial<Record<AppRole, string>> = {
   operations_executive: 'Operations Executive',
   marketing_manager: 'Marketing Manager',
   legal: 'Legal',
+  it_manager: 'IT Manager',
+  support_engineer: 'Support Engineer',
+  field_engineer: 'Field Engineer',
+  itsm_team_lead: 'ITSM Team Lead',
+  itsm_system_admin: 'ITSM System Admin',
 };
 
 // Per-deal incentive removed — incentives are now target-based via the enterprise engine
