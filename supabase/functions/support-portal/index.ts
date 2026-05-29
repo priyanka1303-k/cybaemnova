@@ -342,10 +342,11 @@ Deno.serve(async (req) => {
       tl.push({ ts: ticket.created_at, label: 'Ticket Created', kind: 'created' });
       if (ticket.assigned_to) tl.push({ ts: ticket.updated_at, label: 'Engineer Assigned', kind: 'assigned', detail: (engineer.data as any)?.full_name });
       if (ticket.first_response_at) tl.push({ ts: ticket.first_response_at, label: 'First Response', kind: 'response' });
-      (visits.data || []).forEach((v: any) => {
-        tl.push({ ts: (v.visit_date || ticket.created_at) + (v.scheduled_time ? `T${v.scheduled_time}` : 'T09:00'), label: `Visit ${v.status}`, kind: 'visit', detail: v.visit_title || v.location });
-        if (v.check_in_time) tl.push({ ts: v.check_in_time, label: 'Engineer Checked In', kind: 'checkin', detail: v.location });
-        if (v.check_out_time) tl.push({ ts: v.check_out_time, label: 'Engineer Checked Out', kind: 'checkout' });
+      (visitsWithEng || []).forEach((v: any) => {
+        const engName = v.engineer?.full_name;
+        tl.push({ ts: (v.visit_date || ticket.created_at) + (v.scheduled_time ? `T${v.scheduled_time}` : 'T09:00'), label: `Visit ${v.status}`, kind: 'visit', detail: [v.visit_title || v.location, engName].filter(Boolean).join(' · ') });
+        if (v.check_in_time) tl.push({ ts: v.check_in_time, label: 'Engineer Checked In', kind: 'checkin', detail: [engName, v.location].filter(Boolean).join(' · ') });
+        if (v.check_out_time) tl.push({ ts: v.check_out_time, label: 'Engineer Checked Out', kind: 'checkout', detail: engName });
       });
       (comments.data || []).forEach((c: any) => tl.push({ ts: c.created_at, label: 'Conversation update', kind: 'comment' }));
       if ((ticket.escalation_level || 0) > 0) tl.push({ ts: ticket.updated_at, label: `Escalated (Level ${ticket.escalation_level})`, kind: 'escalation' });
@@ -359,7 +360,7 @@ Deno.serve(async (req) => {
         engineer: engineer.data || null,
         category: category.data || null,
         asset: asset.data || null,
-        visits: visits.data || [],
+        visits: visitsWithEng,
         timeline: tl,
       });
     }
