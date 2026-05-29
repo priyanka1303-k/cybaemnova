@@ -244,6 +244,23 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
               <ThemeToggle />
               <AIAlertCenter />
               <NotificationBell />
+              <TooltipProvider delayDuration={300}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground"
+                      onClick={() => setChatOpen(true)}
+                      aria-label="Open team chat"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent><p>Team Chat</p></TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+
 
               <Separator orientation="vertical" className="h-6 mx-1" />
 
