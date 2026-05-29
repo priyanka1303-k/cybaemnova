@@ -9,11 +9,20 @@ import { cn } from '@/lib/utils';
 
 const DTMF_KEYS = ['1','2','3','4','5','6','7','8','9','*','0','#'];
 
-export function FloatingDialer() {
+interface FloatingDialerProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export function FloatingDialer({ open: controlledOpen, onOpenChange }: FloatingDialerProps = {}) {
   const phone = useWebRTCPhone();
-  const [open, setOpen] = useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = isControlled ? controlledOpen! : internalOpen;
+  const setOpen = (v: boolean) => { if (isControlled) onOpenChange?.(v); else setInternalOpen(v); };
   const [number, setNumber] = useState('');
   const [callSeconds, setCallSeconds] = useState(0);
+
 
   useEffect(() => {
     if (open && phone.state === 'idle') phone.initialize();
@@ -51,6 +60,7 @@ export function FloatingDialer() {
   const fmt = (s: number) => `${Math.floor(s/60).toString().padStart(2,'0')}:${(s%60).toString().padStart(2,'0')}`;
 
   if (!open) {
+    if (isControlled) return null;
     return (
       <Button
         onClick={() => setOpen(true)}
@@ -64,7 +74,8 @@ export function FloatingDialer() {
   }
 
   return (
-    <Card className="fixed top-20 right-6 z-50 w-80 p-4 shadow-2xl">
+    <Card className="fixed top-16 right-4 z-50 w-80 p-4 shadow-2xl">
+
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Phone className="h-4 w-4" />

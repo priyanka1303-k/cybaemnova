@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import Sidebar from './Sidebar';
-import { Loader2, AlertTriangle, Clock, User, Keyboard, Sparkles, ChevronRight, Search, RefreshCw, MessageCircle } from 'lucide-react';
+import { Loader2, AlertTriangle, Clock, User, Keyboard, Sparkles, ChevronRight, Search, RefreshCw, MessageCircle, Phone } from 'lucide-react';
 import ChatPanel from '@/components/chat/ChatPanel';
 import SubscriptionStatusBanner from '@/components/saas/SubscriptionStatusBanner';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
@@ -49,6 +49,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
   const [plannerOpen, setPlannerOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [dialerOpen, setDialerOpen] = useState(false);
   const queryClient = useQueryClient();
   const isMobile = useIsMobile();
   const location = useLocation();
@@ -251,6 +252,20 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                       variant="ghost"
                       size="icon"
                       className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground"
+                      onClick={() => setDialerOpen(true)}
+                      aria-label="Open dialer"
+                    >
+                      <Phone className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent><p>Dialer</p></TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground"
                       onClick={() => setChatOpen(true)}
                       aria-label="Open team chat"
                     >
@@ -321,7 +336,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
         <DailyActionPlanner asSheet isOpen={plannerOpen} onOpenChange={setPlannerOpen} />
         <AppLauncherDialog />
         <MobileBottomNav />
-        <FloatingDialer />
+        <FloatingDialer open={dialerOpen} onOpenChange={setDialerOpen} />
         <ChatPanel open={chatOpen} onOpenChange={setChatOpen} />
       </main>
     </div>
