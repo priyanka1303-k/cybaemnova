@@ -10349,6 +10349,42 @@ export type Database = {
           },
         ]
       }
+      data_capture_settings: {
+        Row: {
+          auto_approve_threshold: number
+          created_at: string
+          enabled_doc_types: string[]
+          is_enabled: boolean
+          monthly_quota: number
+          require_geo: boolean
+          tenant_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          auto_approve_threshold?: number
+          created_at?: string
+          enabled_doc_types?: string[]
+          is_enabled?: boolean
+          monthly_quota?: number
+          require_geo?: boolean
+          tenant_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          auto_approve_threshold?: number
+          created_at?: string
+          enabled_doc_types?: string[]
+          is_enabled?: boolean
+          monthly_quota?: number
+          require_geo?: boolean
+          tenant_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       data_capture_uploads: {
         Row: {
           approval_notes: string | null
@@ -10438,6 +10474,50 @@ export type Database = {
           uploaded_by?: string
         }
         Relationships: []
+      }
+      data_capture_usage: {
+        Row: {
+          created_at: string
+          doc_type: Database["public"]["Enums"]["data_capture_doc_type"]
+          error: string | null
+          id: string
+          model: string
+          success: boolean
+          tenant_id: string
+          upload_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          doc_type?: Database["public"]["Enums"]["data_capture_doc_type"]
+          error?: string | null
+          id?: string
+          model?: string
+          success?: boolean
+          tenant_id: string
+          upload_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          doc_type?: Database["public"]["Enums"]["data_capture_doc_type"]
+          error?: string | null
+          id?: string
+          model?: string
+          success?: boolean
+          tenant_id?: string
+          upload_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "data_capture_usage_upload_id_fkey"
+            columns: ["upload_id"]
+            isOneToOne: false
+            referencedRelation: "data_capture_uploads"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       data_clear_logs: {
         Row: {
@@ -40269,6 +40349,10 @@ export type Database = {
         Returns: undefined
       }
       current_user_tenant_id: { Args: never; Returns: string }
+      data_capture_month_usage: {
+        Args: { _tenant_id: string }
+        Returns: number
+      }
       decrypt_sensitive: {
         Args: { cipher_data: string; encryption_key: string }
         Returns: string
