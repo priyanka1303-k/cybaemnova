@@ -344,7 +344,12 @@ const CompanyDetail: React.FC = () => {
           </CardContent></Card>
         </TabsContent>
 
-        <TabsContent value="users" className="mt-4">
+        <TabsContent value="users" className="mt-4 space-y-3">
+          <div className="flex justify-end">
+            <Button size="sm" onClick={() => { setUserForm({ role: 'customer' }); setAddUserOpen(true); }}>
+              <UserPlus className="h-4 w-4 mr-1" /> Add User
+            </Button>
+          </div>
           <Card><CardContent className="p-0 overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
