@@ -22,6 +22,7 @@ const CompanyDetail: React.FC = () => {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [tab, setTab] = useState('profile');
+  const [crmSearch, setCrmSearch] = useState('');
 
   const { data: company, isLoading } = useQuery({
     queryKey: ['portal-company', id],
