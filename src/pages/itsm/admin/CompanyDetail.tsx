@@ -251,6 +251,10 @@ const CompanyDetail: React.FC = () => {
     onError: (e: any) => toast.error(e.message),
   });
 
+  if (isLoading || !company) return <MainLayout><div className="p-6 text-muted-foreground">Loading…</div></MainLayout>;
+
+
+
   return (
     <MainLayout>
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
