@@ -575,6 +575,28 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
                   ? `${overallConversion}% converted · ${qualifiedRate}% qualified`
                   : (delta != null ? `vs prev. period` : 'No prior data')}
               </p>
+
+              {/* Sparkline tail — last 14 days */}
+              <div className="mt-2.5 -mx-2 -mb-2 h-[34px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={sparkSeries[kpi.sparkKey] || []} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id={`spark-${kpi.sparkKey}`} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={kpi.isTotal ? 'hsl(var(--primary))' : dotColor} stopOpacity={0.35} />
+                        <stop offset="100%" stopColor={kpi.isTotal ? 'hsl(var(--primary))' : dotColor} stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <Area
+                      type="monotone"
+                      dataKey="d"
+                      stroke={kpi.isTotal ? 'hsl(var(--primary))' : dotColor}
+                      strokeWidth={1.5}
+                      fill={`url(#spark-${kpi.sparkKey})`}
+                      isAnimationActive={false}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
             </button>
           );
         })}
