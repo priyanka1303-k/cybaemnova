@@ -251,12 +251,22 @@ Deno.serve(async (req) => {
         const { data } = await supabase.from('clients').select('id, business_name, email, mobile').eq('id', clientFilter).maybeSingle();
         client = data;
       }
+      // Resolve membership + company
+      const { data: membership } = await supabase
+        .from('portal_company_members')
+        .select('id, member_role, status, employee_id, department, location_id, company:portal_companies(id, name, code, status, industry, city)')
+        .eq('portal_user_id', user.id)
+        .order('is_primary_company', { ascending: false })
+        .limit(1)
+        .maybeSingle();
       return json({
         user: { id: user.id, email: user.email, full_name: user.full_name, role: user.role, client_id: user.client_id },
         client,
+        membership: membership || null,
         tenant: { id: tenant.id, name: tenant.name, slug: tenant.slug, logo_url: tenant.logo_url, theme: (tenant.settings as any)?.theme || null },
       });
     }
+
 
     if (action === 'dashboard') {
       const baseTickets = supabase
