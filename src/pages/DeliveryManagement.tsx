@@ -106,7 +106,7 @@ const DeliveryManagement: React.FC = () => {
     return (
       <MainLayout allowedRoles={['admin', 'tenant_admin', 'founder', 'delivery', 'delivery_manager', 'operations_manager', 'operations_executive', 'project_manager', 'technical_engineer', 'support_itsm']}>
         <div className="mb-5">
-          <h1 className="page-header">My Workspace</h1>
+          <h1 className="page-header">Nova Hub</h1>
           <p className="page-subtitle">Your assigned work orders, visits, and tasks</p>
         </div>
         <EngineerDashboard />
