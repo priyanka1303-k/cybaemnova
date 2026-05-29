@@ -88,8 +88,11 @@ export default function VerificationDialog({ upload, open, onOpenChange }: Props
           file_url: signed.signedUrl,
           mime_type: upload.file_type,
           doc_type: upload.doc_type,
+          upload_id: upload.id,
+          tenant_id: upload.tenant_id,
         },
       });
+
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
 
