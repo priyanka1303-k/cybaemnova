@@ -486,36 +486,43 @@ const Contacts: React.FC = () => {
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="sm" disabled={movingId === r.id}>
-                              {movingId === r.id ? (
-                                <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                              ) : (
-                                <MoveRight className="h-3 w-3 mr-1" />
-                              )}
-                              Move to
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-52">
-                            <DropdownMenuLabel>Convert into…</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onClick={() => handleMove(r, 'lead')}><Users className="h-4 w-4 mr-2" /> Lead</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'deal')}><Handshake className="h-4 w-4 mr-2" /> Deal</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'customer')}><UserCircle2 className="h-4 w-4 mr-2" /> Customer (Sales)</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'vendor')}><Store className="h-4 w-4 mr-2" /> Vendor (Purchase)</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'candidate')}><Briefcase className="h-4 w-4 mr-2" /> Candidate (HR)</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'visitor')}><ClipboardList className="h-4 w-4 mr-2" /> Visitor</DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onClick={() => handleMove(r, 'call')}><Phone className="h-4 w-4 mr-2" /> Call</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'prospect')}><Crosshair className="h-4 w-4 mr-2" /> Prospect</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'task')}><CheckSquare className="h-4 w-4 mr-2" /> Task</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'meeting')}><CalendarDays className="h-4 w-4 mr-2" /> Meeting</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'project')}><FolderKanban className="h-4 w-4 mr-2" /> Project</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleMove(r, 'campaign')}><Megaphone className="h-4 w-4 mr-2" /> Campaign</DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        {showArchived ? (
+                          <Button variant="outline" size="sm" onClick={() => unarchiveContact(r.id)}>
+                            <ArchiveRestore className="h-3 w-3 mr-1" /> Restore
+                          </Button>
+                        ) : (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="outline" size="sm" disabled={movingId === r.id}>
+                                {movingId === r.id ? (
+                                  <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                                ) : (
+                                  <MoveRight className="h-3 w-3 mr-1" />
+                                )}
+                                Move to
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-52">
+                              <DropdownMenuLabel>Convert into…</DropdownMenuLabel>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem onClick={() => handleMove(r, 'lead')}><Users className="h-4 w-4 mr-2" /> Lead</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'deal')}><Handshake className="h-4 w-4 mr-2" /> Deal</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'customer')}><UserCircle2 className="h-4 w-4 mr-2" /> Customer (Sales)</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'vendor')}><Store className="h-4 w-4 mr-2" /> Vendor (Purchase)</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'candidate')}><Briefcase className="h-4 w-4 mr-2" /> Candidate (HR)</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'visitor')}><ClipboardList className="h-4 w-4 mr-2" /> Visitor</DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem onClick={() => handleMove(r, 'call')}><Phone className="h-4 w-4 mr-2" /> Call</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'prospect')}><Crosshair className="h-4 w-4 mr-2" /> Prospect</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'task')}><CheckSquare className="h-4 w-4 mr-2" /> Task</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'meeting')}><CalendarDays className="h-4 w-4 mr-2" /> Meeting</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'project')}><FolderKanban className="h-4 w-4 mr-2" /> Project</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleMove(r, 'campaign')}><Megaphone className="h-4 w-4 mr-2" /> Campaign</DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
                       </TableCell>
+
                     </TableRow>
                   ))}
                 </TableBody>
