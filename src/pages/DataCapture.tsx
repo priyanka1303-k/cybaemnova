@@ -8,6 +8,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Input } from '@/components/ui/input';
 import UploadDropzone from '@/components/data-capture/UploadDropzone';
 import VerificationDialog from '@/components/data-capture/VerificationDialog';
+import MainLayout from '@/components/layout/MainLayout';
+
 import {
   useDataCaptureUploads,
   useDeleteCaptureUpload,
@@ -82,7 +84,9 @@ export default function DataCapture() {
   };
 
   return (
+    <MainLayout>
     <div className="container mx-auto p-4 md:p-6 space-y-6">
+
       <header className="space-y-1">
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight flex items-center gap-2">
           <ScanLine className="h-7 w-7 text-primary" />
@@ -162,8 +166,11 @@ export default function DataCapture() {
 
       <VerificationDialog upload={active} open={verifyOpen} onOpenChange={setVerifyOpen} />
     </div>
+    </MainLayout>
   );
 }
+
+
 
 function StatTile({
   label, value, accent,
