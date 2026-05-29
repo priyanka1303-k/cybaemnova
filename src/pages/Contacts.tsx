@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
 import { useAuth } from '@/contexts/AuthContext';
+import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -15,9 +16,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Loader2, Search, UserCircle2, Mail, Phone, MoveRight, Users, Handshake, Store, Briefcase, UserPlus, ClipboardList } from 'lucide-react';
+import { Loader2, Search, UserCircle2, Mail, Phone, MoveRight, Users, Handshake, Store, Briefcase, ClipboardList, Crosshair, CheckSquare, CalendarDays, FolderKanban, Megaphone } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+
 
 interface ContactRow {
   id: string;
