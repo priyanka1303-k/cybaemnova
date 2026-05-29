@@ -323,21 +323,30 @@ Deno.serve(async (req) => {
           ? supabase.from('assets').select('id, asset_tag, asset_type, brand, model').eq('id', ticket.asset_id).maybeSingle()
           : Promise.resolve({ data: null }),
         supabase.from('field_service_visits')
-          .select('id, visit_title, visit_date, scheduled_time, status, location, assigned_user_id, check_in_time, check_out_time, work_done_summary, expected_duration')
+          .select('id, visit_title, visit_date, scheduled_time, status, location, assigned_user_id, check_in_time, check_out_time, work_done_summary, expected_duration, problem_description, ticket_id')
           .eq('tenant_id', tenant.id)
-          .or(`asset_id.eq.${ticket.asset_id || '00000000-0000-0000-0000-000000000000'},client_id.eq.${ticket.client_id || '00000000-0000-0000-0000-000000000000'}`)
+          .or(`ticket_id.eq.${id},asset_id.eq.${ticket.asset_id || '00000000-0000-0000-0000-000000000000'},client_id.eq.${ticket.client_id || '00000000-0000-0000-0000-000000000000'}`)
           .order('visit_date', { ascending: false })
           .limit(10),
       ]);
+
+      // Attach engineer profiles to each visit so the portal can show contact details
+      const visitEngIds = Array.from(new Set((visits.data || []).map((v: any) => v.assigned_user_id).filter(Boolean)));
+      const { data: visitEngs } = visitEngIds.length
+        ? await supabase.from('profiles').select('id, full_name, mobile, email, employee_title, photo_url, avatar_url').in('id', visitEngIds)
+        : { data: [] };
+      const visitEngMap = Object.fromEntries((visitEngs || []).map((e: any) => [e.id, e]));
+      const visitsWithEng = (visits.data || []).map((v: any) => ({ ...v, engineer: visitEngMap[v.assigned_user_id] || null }));
 
       const tl: { ts: string; label: string; kind: string; detail?: string }[] = [];
       tl.push({ ts: ticket.created_at, label: 'Ticket Created', kind: 'created' });
       if (ticket.assigned_to) tl.push({ ts: ticket.updated_at, label: 'Engineer Assigned', kind: 'assigned', detail: (engineer.data as any)?.full_name });
       if (ticket.first_response_at) tl.push({ ts: ticket.first_response_at, label: 'First Response', kind: 'response' });
-      (visits.data || []).forEach((v: any) => {
-        tl.push({ ts: (v.visit_date || ticket.created_at) + (v.scheduled_time ? `T${v.scheduled_time}` : 'T09:00'), label: `Visit ${v.status}`, kind: 'visit', detail: v.visit_title || v.location });
-        if (v.check_in_time) tl.push({ ts: v.check_in_time, label: 'Engineer Checked In', kind: 'checkin', detail: v.location });
-        if (v.check_out_time) tl.push({ ts: v.check_out_time, label: 'Engineer Checked Out', kind: 'checkout' });
+      (visitsWithEng || []).forEach((v: any) => {
+        const engName = v.engineer?.full_name;
+        tl.push({ ts: (v.visit_date || ticket.created_at) + (v.scheduled_time ? `T${v.scheduled_time}` : 'T09:00'), label: `Visit ${v.status}`, kind: 'visit', detail: [v.visit_title || v.location, engName].filter(Boolean).join(' · ') });
+        if (v.check_in_time) tl.push({ ts: v.check_in_time, label: 'Engineer Checked In', kind: 'checkin', detail: [engName, v.location].filter(Boolean).join(' · ') });
+        if (v.check_out_time) tl.push({ ts: v.check_out_time, label: 'Engineer Checked Out', kind: 'checkout', detail: engName });
       });
       (comments.data || []).forEach((c: any) => tl.push({ ts: c.created_at, label: 'Conversation update', kind: 'comment' }));
       if ((ticket.escalation_level || 0) > 0) tl.push({ ts: ticket.updated_at, label: `Escalated (Level ${ticket.escalation_level})`, kind: 'escalation' });
@@ -351,7 +360,7 @@ Deno.serve(async (req) => {
         engineer: engineer.data || null,
         category: category.data || null,
         asset: asset.data || null,
-        visits: visits.data || [],
+        visits: visitsWithEng,
         timeline: tl,
       });
     }
