@@ -384,12 +384,143 @@ const CompanyDetail: React.FC = () => {
           </CardContent></Card>
         </TabsContent>
 
-        <TabsContent value="billing" className="mt-4">
-          <Card><CardContent className="p-6 text-sm text-muted-foreground text-center">
-            Billing, contracts, and SLA configuration coming in Phase 3.
+        <TabsContent value="assets" className="mt-4">
+          <Card><CardContent className="p-0 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
+                <tr>
+                  <th className="text-left px-4 py-2">Tag</th>
+                  <th className="text-left px-4 py-2">Name</th>
+                  <th className="text-left px-4 py-2">Category</th>
+                  <th className="text-left px-4 py-2">Location</th>
+                  <th className="text-left px-4 py-2">Department</th>
+                  <th className="text-left px-4 py-2">Status</th>
+                  <th className="text-left px-4 py-2">Health</th>
+                </tr>
+              </thead>
+              <tbody>
+                {assets.length === 0 ? (
+                  <tr><td colSpan={7} className="text-center py-6 text-muted-foreground">No assets linked to this company.</td></tr>
+                ) : assets.map((a: any) => (
+                  <tr key={a.id} className="border-t hover:bg-muted/20">
+                    <td className="px-4 py-2 font-mono text-xs">{a.asset_tag}</td>
+                    <td className="px-4 py-2">{a.name}</td>
+                    <td className="px-4 py-2 capitalize">{a.category}</td>
+                    <td className="px-4 py-2">
+                      {locations.find((l: any) => l.id === a.location_id)?.name || a.location || '—'}
+                    </td>
+                    <td className="px-4 py-2">{a.department || '—'}</td>
+                    <td className="px-4 py-2 capitalize">{a.status}</td>
+                    <td className="px-4 py-2 capitalize">{a.health_status || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </CardContent></Card>
         </TabsContent>
-      </Tabs>
+
+        <TabsContent value="crm" className="mt-4 space-y-4">
+          {linkedClient ? (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Link2 className="h-4 w-4" /> Linked CRM Customer
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                  <div><div className="text-xs uppercase text-muted-foreground">Business</div><div className="font-medium">{linkedClient.business_name}</div></div>
+                  <div><div className="text-xs uppercase text-muted-foreground">Email</div><div className="font-medium">{linkedClient.email || '—'}</div></div>
+                  <div><div className="text-xs uppercase text-muted-foreground">Mobile</div><div className="font-medium">{linkedClient.mobile || '—'}</div></div>
+                  <div><div className="text-xs uppercase text-muted-foreground">City</div><div className="font-medium">{linkedClient.city || '—'}</div></div>
+                  <div><div className="text-xs uppercase text-muted-foreground">Total Revenue</div><div className="font-medium">₹{Number(linkedClient.total_revenue_collected || 0).toLocaleString()}</div></div>
+                  <div><div className="text-xs uppercase text-muted-foreground">Total Deals</div><div className="font-medium">{linkedClient.total_deals_count || 0}</div></div>
+                  <div><div className="text-xs uppercase text-muted-foreground">CLV (Actual)</div><div className="font-medium">₹{Number(linkedClient.clv_actual || 0).toLocaleString()}</div></div>
+                </div>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" onClick={() => navigate(`/crm/clients/${linkedClient.id}`)}>Open Customer 360</Button>
+                  <Button size="sm" variant="outline" className="text-rose-600" onClick={() => unlinkClient.mutate()} disabled={unlinkClient.isPending}>Unlink</Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <>
+              {crmSuggestions.length > 0 && (
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base">Suggested CRM Matches</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    <table className="w-full text-sm">
+                      <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
+                        <tr>
+                          <th className="text-left px-4 py-2">Business</th>
+                          <th className="text-left px-4 py-2">Email</th>
+                          <th className="text-left px-4 py-2">Mobile</th>
+                          <th className="text-left px-4 py-2">City</th>
+                          <th className="text-left px-4 py-2">Match</th>
+                          <th className="text-right px-4 py-2">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {crmSuggestions.map((c: any) => (
+                          <tr key={c.client_id} className="border-t">
+                            <td className="px-4 py-2 font-medium">{c.business_name}</td>
+                            <td className="px-4 py-2">{c.email || '—'}</td>
+                            <td className="px-4 py-2">{c.mobile || '—'}</td>
+                            <td className="px-4 py-2">{c.city || '—'}</td>
+                            <td className="px-4 py-2">
+                              <Badge variant="outline">{Math.round(Number(c.match_score || 0) * 100)}%</Badge>
+                            </td>
+                            <td className="px-4 py-2 text-right">
+                              <Button size="sm" className="h-7 text-xs" onClick={() => linkClient.mutate(c.client_id)} disabled={linkClient.isPending}>
+                                Link
+                              </Button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </CardContent>
+                </Card>
+              )}
+
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">Search CRM Customers</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="relative">
+                    <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      placeholder="Search by business name…"
+                      value={crmSearch}
+                      onChange={(e) => setCrmSearch(e.target.value)}
+                      className="pl-9"
+                    />
+                  </div>
+                  {crmSearch.trim().length >= 2 && (
+                    <div className="border rounded">
+                      {crmManualResults.length === 0 ? (
+                        <div className="p-4 text-sm text-muted-foreground text-center">No matches.</div>
+                      ) : crmManualResults.map((c: any) => (
+                        <div key={c.client_id} className="flex items-center justify-between p-3 border-b last:border-0">
+                          <div>
+                            <div className="font-medium text-sm">{c.business_name}</div>
+                            <div className="text-xs text-muted-foreground">{[c.email, c.mobile, c.city].filter(Boolean).join(' · ')}</div>
+                          </div>
+                          <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => linkClient.mutate(c.client_id)} disabled={linkClient.isPending}>
+                            Link
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </>
+          )}
+        </TabsContent>
     </div>
   );
 };
