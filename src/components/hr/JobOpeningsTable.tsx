@@ -186,7 +186,10 @@ const JobOpeningsTable: React.FC<JobOpeningsTableProps> = ({ onView, onEdit, onC
                 onEdit={() => onEdit(opening)}
                 onAssign={() => setAssignJobId(opening.id)}
                 onClose={() => handleCloseJob(opening.id)}
+                onReopen={() => handleReopenJob(opening.id)}
+                mode={mode}
               />
+
             ))}
           </TableBody>
         </Table>
