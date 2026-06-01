@@ -50,9 +50,14 @@ export default function DataCapture() {
   const { data: monthUsage = 0 } = useDataCaptureMonthUsage();
   const { isAdmin } = useUnifiedAccess();
   const del = useDeleteCaptureUpload();
+  const bulk = useBulkApproveCaptureUploads();
   const [search, setSearch] = useState('');
   const [active, setActive] = useState<DataCaptureUpload | null>(null);
   const [verifyOpen, setVerifyOpen] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejectNotes, setRejectNotes] = useState('');
+
 
   const stats = useMemo(() => {
     const by = (s: string) => uploads.filter((u) => u.status === s).length;
