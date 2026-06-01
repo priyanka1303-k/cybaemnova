@@ -6,6 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import UploadDropzone from '@/components/data-capture/UploadDropzone';
 import VerificationDialog from '@/components/data-capture/VerificationDialog';
 import MainLayout from '@/components/layout/MainLayout';
@@ -13,6 +16,7 @@ import MainLayout from '@/components/layout/MainLayout';
 import {
   useDataCaptureUploads,
   useDeleteCaptureUpload,
+  useBulkApproveCaptureUploads,
   type DataCaptureUpload,
 } from '@/hooks/useDataCapture';
 import {
