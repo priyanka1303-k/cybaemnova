@@ -24,6 +24,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/marketing/studio': 'AI Marketing Studio',
   '/marketing/studio/library': 'Studio Library',
   '/marketing/studio/brand-kits': 'Brand Kits',
+  '/marketing/studio/approvals': 'Creative Approvals',
 };
 
 const PRIMARY_ACTIONS: Record<string, { label: string; icon: React.ElementType; path?: string }> = {
