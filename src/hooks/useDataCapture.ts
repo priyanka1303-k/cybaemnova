@@ -105,6 +105,8 @@ export const useUploadCaptureFile = () => {
           file_size: file.size,
           doc_type: docType,
           status: 'pending',
+          requires_approval: true,
+          approval_status: 'pending',
           geo_lat: geo?.lat ?? null,
           geo_lng: geo?.lng ?? null,
           geo_address: geo?.address ?? null,
