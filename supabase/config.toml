@@ -164,3 +164,12 @@ verify_jwt = false
 
 [functions.resolve-brand]
 verify_jwt = false
+
+[functions.marketing-studio-generate-image]
+verify_jwt = false
+
+[functions.marketing-studio-generate-copy]
+verify_jwt = false
+
+[functions.marketing-studio-suggest-prompt]
+verify_jwt = false
