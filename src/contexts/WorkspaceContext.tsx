@@ -69,6 +69,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     branch_manager: 'crm',
     lead_partner: 'crm',
     lead_generator: 'crm',
+    data_uploader: 'crm',
   };
 
   const defaultWorkspaceFromRole = useMemo<WorkspaceKey>(() => {
