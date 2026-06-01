@@ -249,6 +249,41 @@ export default function DataCapture() {
 
 
       <VerificationDialog upload={active} open={verifyOpen} onOpenChange={setVerifyOpen} />
+
+      <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reject {selected.size} upload(s)</DialogTitle>
+          </DialogHeader>
+          <Textarea
+            placeholder="Reason for rejection (optional)"
+            value={rejectNotes}
+            onChange={(e) => setRejectNotes(e.target.value)}
+            rows={4}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRejectOpen(false)}>Cancel</Button>
+            <Button
+              className="bg-red-600 hover:bg-red-700"
+              disabled={bulk.isPending}
+              onClick={() =>
+                bulk.mutate(
+                  { ids: Array.from(selected), approve: false, notes: rejectNotes },
+                  {
+                    onSuccess: () => {
+                      setSelected(new Set());
+                      setRejectOpen(false);
+                      setRejectNotes('');
+                    },
+                  },
+                )
+              }
+            >
+              Reject
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
     </MainLayout>
   );
