@@ -52,6 +52,7 @@ const contentMap: Record<string, React.ReactNode> = {
   '/marketing/studio': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
   '/marketing/studio/library': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
   '/marketing/studio/brand-kits': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
+  '/marketing/studio/approvals': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
 };
 
 const MarketingModule: React.FC = () => {
