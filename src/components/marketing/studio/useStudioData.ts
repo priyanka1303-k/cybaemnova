@@ -84,3 +84,44 @@ export const useMarketingAssets = (filters?: { platform?: string; assetType?: st
     },
   });
 };
+
+export const useMarketingApprovals = () => {
+  const { tenantId } = useTenantFilter();
+  return useQuery({
+    queryKey: ['marketing-asset-approvals', tenantId],
+    enabled: !!tenantId,
+    queryFn: async (): Promise<MarketingAsset[]> => {
+      const { data, error } = await (supabase as any)
+        .from('marketing_assets')
+        .select('*')
+        .eq('tenant_id', tenantId!)
+        .eq('status', 'pending_approval')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as MarketingAsset[];
+    },
+  });
+};
+
+export const useBulkApproveAssets = () => {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async (input: { ids: string[]; approve: boolean; reason?: string }) => {
+      const patch: any = input.approve
+        ? { status: 'approved', approved_by: user?.id, approved_at: new Date().toISOString(), rejection_reason: null }
+        : { status: 'rejected', approved_by: user?.id, approved_at: new Date().toISOString(), rejection_reason: input.reason ?? null };
+      const { error } = await (supabase as any)
+        .from('marketing_assets')
+        .update(patch)
+        .in('id', input.ids);
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      qc.invalidateQueries({ queryKey: ['marketing-asset-approvals'] });
+      qc.invalidateQueries({ queryKey: ['marketing-assets'] });
+      toast.success(`${vars.ids.length} creative(s) ${vars.approve ? 'approved' : 'rejected'}`);
+    },
+    onError: (e: any) => toast.error(e.message || 'Action failed'),
+  });
+};
