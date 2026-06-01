@@ -41371,6 +41371,7 @@ export type Database = {
         | "field_engineer"
         | "itsm_team_lead"
         | "itsm_system_admin"
+        | "data_uploader"
       approval_status: "pending" | "approved" | "rejected"
       asset_category:
         | "desktop"
@@ -42077,6 +42078,7 @@ export const Constants = {
         "field_engineer",
         "itsm_team_lead",
         "itsm_system_admin",
+        "data_uploader",
       ],
       approval_status: ["pending", "approved", "rejected"],
       asset_category: [
