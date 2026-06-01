@@ -21,6 +21,9 @@ const PAGE_TITLES: Record<string, string> = {
   '/marketing/social-accounts': 'Social Accounts',
   '/marketing/lead-forms': 'Lead Forms',
   '/marketing/dm-dashboard': 'Digital Marketing Dashboard',
+  '/marketing/studio': 'AI Marketing Studio',
+  '/marketing/studio/library': 'Studio Library',
+  '/marketing/studio/brand-kits': 'Brand Kits',
 };
 
 const PRIMARY_ACTIONS: Record<string, { label: string; icon: React.ElementType; path?: string }> = {
