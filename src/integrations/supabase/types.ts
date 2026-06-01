@@ -22488,6 +22488,8 @@ export type Database = {
       }
       marketing_assets: {
         Row: {
+          approved_at: string | null
+          approved_by: string | null
           asset_type: string
           brand_kit_id: string | null
           business_type: string | null
@@ -22504,6 +22506,7 @@ export type Database = {
           model: string | null
           platform: string | null
           prompt: string
+          rejection_reason: string | null
           status: string
           style: string | null
           target_audience: string | null
@@ -22515,6 +22518,8 @@ export type Database = {
           width: number | null
         }
         Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
           asset_type?: string
           brand_kit_id?: string | null
           business_type?: string | null
@@ -22531,6 +22536,7 @@ export type Database = {
           model?: string | null
           platform?: string | null
           prompt: string
+          rejection_reason?: string | null
           status?: string
           style?: string | null
           target_audience?: string | null
@@ -22542,6 +22548,8 @@ export type Database = {
           width?: number | null
         }
         Update: {
+          approved_at?: string | null
+          approved_by?: string | null
           asset_type?: string
           brand_kit_id?: string | null
           business_type?: string | null
@@ -22558,6 +22566,7 @@ export type Database = {
           model?: string | null
           platform?: string | null
           prompt?: string
+          rejection_reason?: string | null
           status?: string
           style?: string | null
           target_audience?: string | null
