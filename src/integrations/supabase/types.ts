@@ -22486,6 +22486,155 @@ export type Database = {
         }
         Relationships: []
       }
+      marketing_assets: {
+        Row: {
+          asset_type: string
+          brand_kit_id: string | null
+          business_type: string | null
+          campaign_id: string | null
+          created_at: string
+          created_by: string | null
+          enriched_prompt: string | null
+          height: number | null
+          id: string
+          image_url: string | null
+          industry: string | null
+          language: string | null
+          metadata: Json
+          model: string | null
+          platform: string | null
+          prompt: string
+          status: string
+          style: string | null
+          target_audience: string | null
+          tenant_id: string
+          thumbnail_url: string | null
+          title: string | null
+          updated_at: string
+          variants: Json
+          width: number | null
+        }
+        Insert: {
+          asset_type?: string
+          brand_kit_id?: string | null
+          business_type?: string | null
+          campaign_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          enriched_prompt?: string | null
+          height?: number | null
+          id?: string
+          image_url?: string | null
+          industry?: string | null
+          language?: string | null
+          metadata?: Json
+          model?: string | null
+          platform?: string | null
+          prompt: string
+          status?: string
+          style?: string | null
+          target_audience?: string | null
+          tenant_id: string
+          thumbnail_url?: string | null
+          title?: string | null
+          updated_at?: string
+          variants?: Json
+          width?: number | null
+        }
+        Update: {
+          asset_type?: string
+          brand_kit_id?: string | null
+          business_type?: string | null
+          campaign_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          enriched_prompt?: string | null
+          height?: number | null
+          id?: string
+          image_url?: string | null
+          industry?: string | null
+          language?: string | null
+          metadata?: Json
+          model?: string | null
+          platform?: string | null
+          prompt?: string
+          status?: string
+          style?: string | null
+          target_audience?: string | null
+          tenant_id?: string
+          thumbnail_url?: string | null
+          title?: string | null
+          updated_at?: string
+          variants?: Json
+          width?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_assets_brand_kit_id_fkey"
+            columns: ["brand_kit_id"]
+            isOneToOne: false
+            referencedRelation: "marketing_brand_kits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketing_brand_kits: {
+        Row: {
+          accent_color: string | null
+          colors: Json
+          created_at: string
+          created_by: string | null
+          fonts: Json
+          guidelines: string | null
+          id: string
+          is_default: boolean
+          logo_url: string | null
+          name: string
+          primary_color: string | null
+          secondary_color: string | null
+          social_handles: Json
+          tenant_id: string
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          accent_color?: string | null
+          colors?: Json
+          created_at?: string
+          created_by?: string | null
+          fonts?: Json
+          guidelines?: string | null
+          id?: string
+          is_default?: boolean
+          logo_url?: string | null
+          name: string
+          primary_color?: string | null
+          secondary_color?: string | null
+          social_handles?: Json
+          tenant_id: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          accent_color?: string | null
+          colors?: Json
+          created_at?: string
+          created_by?: string | null
+          fonts?: Json
+          guidelines?: string | null
+          id?: string
+          is_default?: boolean
+          logo_url?: string | null
+          name?: string
+          primary_color?: string | null
+          secondary_color?: string | null
+          social_handles?: Json
+          tenant_id?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       marketing_campaigns: {
         Row: {
           budget: number | null
@@ -22583,6 +22732,53 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketing_copy_generations: {
+        Row: {
+          asset_id: string | null
+          copy_type: string
+          created_at: string
+          created_by: string | null
+          id: string
+          language: string | null
+          output: Json
+          platform: string | null
+          prompt: string
+          tenant_id: string
+        }
+        Insert: {
+          asset_id?: string | null
+          copy_type: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          language?: string | null
+          output?: Json
+          platform?: string | null
+          prompt: string
+          tenant_id: string
+        }
+        Update: {
+          asset_id?: string | null
+          copy_type?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          language?: string | null
+          output?: Json
+          platform?: string | null
+          prompt?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_copy_generations_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "marketing_assets"
             referencedColumns: ["id"]
           },
         ]
