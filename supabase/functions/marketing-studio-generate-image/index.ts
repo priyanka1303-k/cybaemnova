@@ -29,6 +29,9 @@ serve(async (req) => {
     const tenantId = profile?.tenant_id;
     if (!tenantId) return new Response(JSON.stringify({ error: "No tenant" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
+    const { data: userRoles } = await admin.from("user_roles").select("role").eq("user_id", user.id);
+    const isAdmin = (userRoles ?? []).some((r: any) => ["admin", "tenant_admin", "founder", "super_admin"].includes(r.role));
+
     const body = await req.json();
     const {
       prompt,
