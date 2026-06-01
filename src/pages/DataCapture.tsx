@@ -6,6 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import UploadDropzone from '@/components/data-capture/UploadDropzone';
 import VerificationDialog from '@/components/data-capture/VerificationDialog';
 import MainLayout from '@/components/layout/MainLayout';
@@ -13,6 +16,7 @@ import MainLayout from '@/components/layout/MainLayout';
 import {
   useDataCaptureUploads,
   useDeleteCaptureUpload,
+  useBulkApproveCaptureUploads,
   type DataCaptureUpload,
 } from '@/hooks/useDataCapture';
 import {
@@ -46,9 +50,14 @@ export default function DataCapture() {
   const { data: monthUsage = 0 } = useDataCaptureMonthUsage();
   const { isAdmin } = useUnifiedAccess();
   const del = useDeleteCaptureUpload();
+  const bulk = useBulkApproveCaptureUploads();
   const [search, setSearch] = useState('');
   const [active, setActive] = useState<DataCaptureUpload | null>(null);
   const [verifyOpen, setVerifyOpen] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejectNotes, setRejectNotes] = useState('');
+
 
   const stats = useMemo(() => {
     const by = (s: string) => uploads.filter((u) => u.status === s).length;
@@ -171,13 +180,60 @@ export default function DataCapture() {
             emptyText="Queue is empty. Upload a document to get started."
           />
         </TabsContent>
-        <TabsContent value="approvals" className="mt-3">
+        <TabsContent value="approvals" className="mt-3 space-y-3">
+          {isAdmin && approvals.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/40 px-3 py-2">
+              <label className="flex items-center gap-2 text-xs cursor-pointer">
+                <Checkbox
+                  checked={approvals.length > 0 && approvals.every(a => selected.has(a.id))}
+                  onCheckedChange={(c) => {
+                    setSelected(c ? new Set(approvals.map(a => a.id)) : new Set());
+                  }}
+                />
+                Select all ({approvals.length})
+              </label>
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary">{selected.size} selected</Badge>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-red-300 text-red-700 hover:bg-red-50"
+                  disabled={!selected.size || bulk.isPending}
+                  onClick={() => setRejectOpen(true)}
+                >
+                  <XCircle className="h-3.5 w-3.5 mr-1" /> Reject selected
+                </Button>
+                <Button
+                  size="sm"
+                  className="bg-emerald-600 hover:bg-emerald-700"
+                  disabled={!selected.size || bulk.isPending}
+                  onClick={() =>
+                    bulk.mutate(
+                      { ids: Array.from(selected), approve: true },
+                      { onSuccess: () => setSelected(new Set()) },
+                    )
+                  }
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Approve selected
+                </Button>
+              </div>
+            </div>
+          )}
           <UploadsTable
             rows={approvals}
             isLoading={isLoading}
             onOpen={openVerify}
             onDelete={(u) => del.mutate(u)}
             emptyText="No uploads waiting for approval."
+            selectable={isAdmin}
+            selected={selected}
+            onToggleSelect={(id) =>
+              setSelected(prev => {
+                const next = new Set(prev);
+                next.has(id) ? next.delete(id) : next.add(id);
+                return next;
+              })
+            }
           />
         </TabsContent>
         <TabsContent value="repository" className="mt-3">
@@ -193,6 +249,41 @@ export default function DataCapture() {
 
 
       <VerificationDialog upload={active} open={verifyOpen} onOpenChange={setVerifyOpen} />
+
+      <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reject {selected.size} upload(s)</DialogTitle>
+          </DialogHeader>
+          <Textarea
+            placeholder="Reason for rejection (optional)"
+            value={rejectNotes}
+            onChange={(e) => setRejectNotes(e.target.value)}
+            rows={4}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRejectOpen(false)}>Cancel</Button>
+            <Button
+              className="bg-red-600 hover:bg-red-700"
+              disabled={bulk.isPending}
+              onClick={() =>
+                bulk.mutate(
+                  { ids: Array.from(selected), approve: false, notes: rejectNotes },
+                  {
+                    onSuccess: () => {
+                      setSelected(new Set());
+                      setRejectOpen(false);
+                      setRejectNotes('');
+                    },
+                  },
+                )
+              }
+            >
+              Reject
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
     </MainLayout>
   );
@@ -219,12 +310,16 @@ function StatTile({
 
 function UploadsTable({
   rows, isLoading, onOpen, onDelete, emptyText,
+  selectable = false, selected, onToggleSelect,
 }: {
   rows: DataCaptureUpload[];
   isLoading: boolean;
   onOpen: (u: DataCaptureUpload) => void;
   onDelete: (u: DataCaptureUpload) => void;
   emptyText: string;
+  selectable?: boolean;
+  selected?: Set<string>;
+  onToggleSelect?: (id: string) => void;
 }) {
   if (isLoading) {
     return <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">Loading…</CardContent></Card>;
@@ -237,6 +332,7 @@ function UploadsTable({
       <Table>
         <TableHeader>
           <TableRow>
+            {selectable && <TableHead className="w-8"></TableHead>}
             <TableHead>File</TableHead>
             <TableHead>Type</TableHead>
             <TableHead>Status</TableHead>
@@ -249,7 +345,15 @@ function UploadsTable({
         </TableHeader>
         <TableBody>
           {rows.map((u) => (
-            <TableRow key={u.id}>
+            <TableRow key={u.id} data-state={selected?.has(u.id) ? 'selected' : undefined}>
+              {selectable && (
+                <TableCell>
+                  <Checkbox
+                    checked={selected?.has(u.id) ?? false}
+                    onCheckedChange={() => onToggleSelect?.(u.id)}
+                  />
+                </TableCell>
+              )}
               <TableCell className="flex items-center gap-2 max-w-[280px]">
                 {u.file_type?.startsWith('image/') ? <FileImage className="h-4 w-4 text-muted-foreground" /> : <FileText className="h-4 w-4 text-muted-foreground" />}
                 <span className="truncate">{u.file_name}</span>

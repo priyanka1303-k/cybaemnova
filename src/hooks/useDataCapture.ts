@@ -105,6 +105,8 @@ export const useUploadCaptureFile = () => {
           file_size: file.size,
           doc_type: docType,
           status: 'pending',
+          requires_approval: true,
+          approval_status: 'pending',
           geo_lat: geo?.lat ?? null,
           geo_lng: geo?.lng ?? null,
           geo_address: geo?.address ?? null,
@@ -166,5 +168,43 @@ export const useDeleteCaptureUpload = () => {
     },
     onError: (e: Error) =>
       toast({ title: 'Delete failed', description: e.message, variant: 'destructive' }),
+  });
+};
+
+export const useBulkApproveCaptureUploads = () => {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: async (input: { ids: string[]; approve: boolean; notes?: string }) => {
+      const patch: any = input.approve
+        ? {
+            approval_status: 'approved',
+            status: 'approved',
+            approved_by: user?.id,
+            approved_at: new Date().toISOString(),
+            approval_notes: input.notes ?? null,
+          }
+        : {
+            approval_status: 'rejected',
+            status: 'rejected',
+            approved_by: user?.id,
+            approved_at: new Date().toISOString(),
+            approval_notes: input.notes ?? null,
+          };
+      const { error } = await (supabase as any)
+        .from('data_capture_uploads')
+        .update(patch)
+        .in('id', input.ids);
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      qc.invalidateQueries({ queryKey: ['data-capture-uploads'] });
+      toast({
+        title: `${vars.ids.length} upload(s) ${vars.approve ? 'approved' : 'rejected'}`,
+      });
+    },
+    onError: (e: Error) =>
+      toast({ title: 'Bulk action failed', description: e.message, variant: 'destructive' }),
   });
 };
