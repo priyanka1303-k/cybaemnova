@@ -275,12 +275,16 @@ function StatTile({
 
 function UploadsTable({
   rows, isLoading, onOpen, onDelete, emptyText,
+  selectable = false, selected, onToggleSelect,
 }: {
   rows: DataCaptureUpload[];
   isLoading: boolean;
   onOpen: (u: DataCaptureUpload) => void;
   onDelete: (u: DataCaptureUpload) => void;
   emptyText: string;
+  selectable?: boolean;
+  selected?: Set<string>;
+  onToggleSelect?: (id: string) => void;
 }) {
   if (isLoading) {
     return <Card><CardContent className="p-8 text-center text-sm text-muted-foreground">Loading…</CardContent></Card>;
@@ -293,6 +297,7 @@ function UploadsTable({
       <Table>
         <TableHeader>
           <TableRow>
+            {selectable && <TableHead className="w-8"></TableHead>}
             <TableHead>File</TableHead>
             <TableHead>Type</TableHead>
             <TableHead>Status</TableHead>
@@ -305,7 +310,15 @@ function UploadsTable({
         </TableHeader>
         <TableBody>
           {rows.map((u) => (
-            <TableRow key={u.id}>
+            <TableRow key={u.id} data-state={selected?.has(u.id) ? 'selected' : undefined}>
+              {selectable && (
+                <TableCell>
+                  <Checkbox
+                    checked={selected?.has(u.id) ?? false}
+                    onCheckedChange={() => onToggleSelect?.(u.id)}
+                  />
+                </TableCell>
+              )}
               <TableCell className="flex items-center gap-2 max-w-[280px]">
                 {u.file_type?.startsWith('image/') ? <FileImage className="h-4 w-4 text-muted-foreground" /> : <FileText className="h-4 w-4 text-muted-foreground" />}
                 <span className="truncate">{u.file_name}</span>
