@@ -39,7 +39,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     groupLabels: ['Workspace', 'Activities', 'Sales Operations', 'Field Operations', 'Performance', 'Analytics'],
     pathPrefixes: ['/leads', '/closures', '/clients', '/calling', '/meetings', '/sales', '/lead-funnel', '/prospect-intelligence', '/targets', '/performance', '/incentives', '/documentation'],
     homePath: '/dashboard',
-    roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'sales_manager', 'sales_executive', 'branch_manager', 'lead_partner', 'lead_generator'],
+    roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'sales_manager', 'sales_executive', 'branch_manager', 'lead_partner', 'lead_generator', 'data_uploader'],
     accent: 'hsl(var(--ws-crm))',
   },
   {
