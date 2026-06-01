@@ -133,6 +133,9 @@ const navGroups: NavGroup[] = [
     section: 'core',
     items: [
       { path: '/marketing', label: 'Dashboard', icon: BarChart3, moduleKey: 'marketing' },
+      { path: '/marketing/studio', label: 'AI Studio', icon: Sparkles, moduleKey: 'marketing' },
+      { path: '/marketing/studio/library', label: 'Studio Library', icon: ImageIcon, moduleKey: 'marketing' },
+      { path: '/marketing/studio/brand-kits', label: 'Brand Kits', icon: Palette, moduleKey: 'marketing' },
       { path: '/marketing/dm-dashboard', label: 'Digital Dashboard', icon: LayoutDashboard, moduleKey: 'marketing' },
       { path: '/marketing/campaigns', label: 'Campaigns', icon: FolderKanban, moduleKey: 'marketing' },
       { path: '/marketing/content-creator', label: 'AI Content', icon: Brain, moduleKey: 'marketing' },
