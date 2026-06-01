@@ -180,13 +180,60 @@ export default function DataCapture() {
             emptyText="Queue is empty. Upload a document to get started."
           />
         </TabsContent>
-        <TabsContent value="approvals" className="mt-3">
+        <TabsContent value="approvals" className="mt-3 space-y-3">
+          {isAdmin && approvals.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/40 px-3 py-2">
+              <label className="flex items-center gap-2 text-xs cursor-pointer">
+                <Checkbox
+                  checked={approvals.length > 0 && approvals.every(a => selected.has(a.id))}
+                  onCheckedChange={(c) => {
+                    setSelected(c ? new Set(approvals.map(a => a.id)) : new Set());
+                  }}
+                />
+                Select all ({approvals.length})
+              </label>
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary">{selected.size} selected</Badge>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-red-300 text-red-700 hover:bg-red-50"
+                  disabled={!selected.size || bulk.isPending}
+                  onClick={() => setRejectOpen(true)}
+                >
+                  <XCircle className="h-3.5 w-3.5 mr-1" /> Reject selected
+                </Button>
+                <Button
+                  size="sm"
+                  className="bg-emerald-600 hover:bg-emerald-700"
+                  disabled={!selected.size || bulk.isPending}
+                  onClick={() =>
+                    bulk.mutate(
+                      { ids: Array.from(selected), approve: true },
+                      { onSuccess: () => setSelected(new Set()) },
+                    )
+                  }
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Approve selected
+                </Button>
+              </div>
+            </div>
+          )}
           <UploadsTable
             rows={approvals}
             isLoading={isLoading}
             onOpen={openVerify}
             onDelete={(u) => del.mutate(u)}
             emptyText="No uploads waiting for approval."
+            selectable={isAdmin}
+            selected={selected}
+            onToggleSelect={(id) =>
+              setSelected(prev => {
+                const next = new Set(prev);
+                next.has(id) ? next.delete(id) : next.add(id);
+                return next;
+              })
+            }
           />
         </TabsContent>
         <TabsContent value="repository" className="mt-3">
