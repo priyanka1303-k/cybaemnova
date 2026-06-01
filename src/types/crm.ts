@@ -276,6 +276,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   field_engineer: 'Field Engineer',
   itsm_team_lead: 'ITSM Team Lead',
   itsm_system_admin: 'ITSM System Admin',
+  data_uploader: 'Data Uploader (Contacts)',
 };
 
 /** Roles visible to tenants — excludes platform-level super_admin */
