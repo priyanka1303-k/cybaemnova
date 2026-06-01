@@ -26,7 +26,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useTranslation } from 'react-i18next';
 import { useWorkspace, useCurrentWorkspaceDef } from '@/contexts/WorkspaceContext';
-import { LayoutGrid } from 'lucide-react';
+import { LayoutGrid, Sparkles, Image as ImageIcon, Palette } from 'lucide-react';
 
 interface NavItem {
   path: string;
