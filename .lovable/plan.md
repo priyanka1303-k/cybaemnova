@@ -1,74 +1,84 @@
-# Customer Organization Onboarding
+# AI Marketing Studio for Marketing Module
 
-Transform the Self-Service Portal from individual user signup to full **Customer Organization Onboarding** so every user, ticket, asset, SLA, and contract is linked to a Company.
+This is a very large scope (15+ subsystems). I recommend building it in **phases** so each phase is shippable and testable, rather than one mega-PR that risks breaking the existing Marketing module. Below is the full architecture and a proposed phasing.
 
-This is a large multi-phase build. I'll deliver it in 4 phases so you can review/approve as we go. Phase 1 lands the foundation that unblocks everything else.
+## Architecture overview
 
----
+**New section under `/marketing/studio/*`** added to the existing Marketing sidebar (no removal of current pages).
 
-## Phase 1 — Foundation (Company Master + Registration Flow)
+```text
+/marketing/studio                → Studio Home (recent assets + quick generate)
+/marketing/studio/generate       → AI Image Generator (prompt + form)
+/marketing/studio/library        → Marketing Asset Library (filters, grid)
+/marketing/studio/brand-kits     → Brand Kit Management
+/marketing/studio/copy           → AI Marketing Assistant (text-only: ad copy, captions, hashtags, emails)
+/marketing/studio/editor/:id     → Post-generation Image Editor
+/marketing/studio/approvals      → Review & Approval workflow
+/marketing/studio/analytics      → Creative usage & performance
+```
 
-**Database (new tables, all tenant-scoped + RLS):**
-- `portal_companies` — Company Master (name, code, industry, website, gst, email, phone, address, city, state, country, status: pending_verification / under_review / approved / rejected, health_score, account_manager_id, crm_client_id link)
-- `portal_company_locations` — Head Office / Branches (name, type, address, is_primary)
-- `portal_company_members` — user ↔ company link (role: company_admin / dept_manager / end_user / approver / billing_contact, location_id, department, employee_id, status: pending / active / rejected)
-- `portal_company_join_requests` — pending requests to join existing company
-- `portal_company_approvals` — approval log (approver_id, decision, notes, approved_at)
-- DB trigger: on company `approved`, auto-create default SLA + support contract template + welcome activity
-- DB trigger: on portal ticket insert, auto-inherit company_id / location_id / sla_id / account_manager from requester's active membership
+## Backend (Lovable Cloud)
 
-**Portal Registration UI (`/portal/register`):**
-- Step 1: account basics (name, email, password)
-- Step 2: choose path — **Join Existing Company** (searchable company picker + corp email + employee ID) OR **Register New Company** (full company form)
-- Step 3: confirmation + pending-approval screen
-- Login blocks ticket creation until membership is `active`
+New tables (all `tenant_id` scoped, RLS via `useTenantFilter` + `has_role`):
 
-**Ticket auto-association:**
-- `support_tickets` + `it_tickets` gain `company_id`, `location_id`, `sla_id`, `account_manager_id`, `customer_category`
-- Portal ticket form drops manual company selection — inherited from member context
+- `marketing_brand_kits` — logo_url, colors[], fonts[], guidelines, social_handles, website, is_default
+- `marketing_assets` — prompt, image_url, thumbnail_url, type, platform, dimensions, brand_kit_id, campaign_id, variants[], status (draft/pending/approved/published), created_by, version
+- `marketing_asset_versions` — asset_id, version_no, image_url, edits_json
+- `marketing_asset_comments` — asset_id, user_id, comment, resolved
+- `marketing_asset_approvals` — asset_id, approver_id, status, notes
+- `marketing_copy_generations` — type (caption/ad_copy/headline/email/etc), prompt, output, language, asset_id?
+- `marketing_publish_schedule` — asset_id, platform, scheduled_at, status, social_account_id
+- `marketing_studio_analytics` — asset_id, metric (views/clicks/conversions), value, captured_at
 
----
+Edge functions:
 
-## Phase 2 — Admin Approval + Company Master UI
+- `marketing-studio-generate-image` — calls Lovable AI Gateway (`google/gemini-3.1-flash-image-preview` default, `openai/gpt-image-2` option), supports N variants, applies brand kit (logo/colors injected into prompt), streams via SSE
+- `marketing-studio-suggest-prompt` — Smart Prompt Assistant (Gemini text → enriched prompt)
+- `marketing-studio-generate-copy` — captions/hashtags/ad copy/email/CTA via Gemini
+- `marketing-studio-edit-image` — image editing (replace logo, change text, bg removal) via Gemini flash-image-preview
+- `marketing-studio-publish` — schedules/posts to connected social accounts (reuses existing Meta/LinkedIn integration)
 
-- New admin route `/itsm/companies` — list, filter by status, approve/reject with notes
-- Pending approvals queue with role-based access (ITSM Admin, Customer Success, Service Desk Manager)
-- Company detail page with tabs: **Profile · Contacts · Locations · Users · Assets · Contracts · SLAs · Tickets · Projects · Billing**
-- Join-request approval inbox for Company Administrators (approve their own employees)
+Storage bucket: `marketing-studio-assets` (public read, tenant-scoped write).
 
----
+## Frontend
 
-## Phase 3 — Integrations (CRM + Assets + Multi-location)
+Use existing design system tokens (Notion Warm palette). Components:
 
-- CRM link: on new company, fuzzy-match against existing `clients` table by name/email/GST — if match, link `crm_client_id` and surface Deals / Opportunities / Support History in a **Customer 360** tab
-- Asset hierarchy: extend `it_assets` with `company_id → location_id → department → assigned_user_id`; tickets inherit asset context when an asset is selected
-- Multi-location ticket fields (branch + department + requester) shown in ticket detail
+- `StudioGeneratorForm.tsx` — all input fields (prompt, business type, brand, objective, industry, audience, platform, style, language, size, optional logo/product/colors)
+- `PlatformPresets.ts` — dimension presets (FB feed 1200×630, IG square 1080×1080, IG story 1080×1920, LinkedIn 1200×627, X 1600×900, WhatsApp 1080×1080, YT thumb 1280×720, etc.)
+- `VariantGallery.tsx` — 4/8/12 variants grid with streaming previews (blur on partials, sharpen on completed — per ai-image-generation knowledge)
+- `ImageEditorCanvas.tsx` — fabric.js-based editor for text/logo/colors/crop/CTA/QR/watermark
+- `BrandKitManager.tsx` — CRUD + default selector
+- `AssetLibrary.tsx` — filters (campaign/date/creator/dept/platform/brand), bulk export
+- `ApprovalWorkflow.tsx` — comments, version diff, approve/reject
+- `CopyStudio.tsx` — text generation tabs
+- `PublishScheduler.tsx` — multi-platform scheduling
+- `ExportDialog.tsx` — PNG/JPG/SVG/PDF + quality (web/HD/print 300dpi)
 
----
+## Role-based access
 
-## Phase 4 — Reporting + Dashboard
+Extend `useUnifiedAccess` with new permission keys: `marketing_studio.generate`, `.edit`, `.approve`, `.publish`, `.export`. Mapped to existing roles (Marketing Executive, Designer, Campaign Manager, Marketing Head, Admin).
 
-- New **Customer Organization Dashboard** (`/itsm/companies/dashboard`):
-  - KPI cards: Total Companies, Active, New Registrations (30d), Pending Approvals, Contracts Expiring (30d), SLA breach %, avg Company Health Score
-  - Tables: top companies by ticket volume, SLA performance by company, contract expiry timeline
-- Company-wise report views: tickets, SLA, assets, users, escalations, CSAT, support cost
+## Recommended phasing
 
----
+| Phase | Scope | Why |
+|---|---|---|
+| **1 (MVP — ~this PR)** | DB schema + Brand Kits + AI Image Generator (single + variants, streaming) + Asset Library + Copy Studio + Smart Prompt Assistant + basic export (PNG/JPG) + role gating | Delivers the core "type prompt → get branded creative" value. Everything else builds on this. |
+| **2** | Image Editor (text/logo/colors/crop/CTA/QR/watermark) + PDF/SVG export + HD/print quality | Editing is heavy (canvas lib) — separate phase keeps Phase 1 stable. |
+| **3** | Approval workflow + comments + versioning + team collaboration | Layered on top of assets — independent of generation. |
+| **4** | Social Publishing + scheduling (reuses existing Meta/LinkedIn connectors) + Campaign linking | Depends on existing social integrations being healthy. |
+| **5** | Analytics dashboard + AI automation triggers (new campaign / festival / launch auto-generate) | Needs data from phases 1–4 to be meaningful. |
 
-## Technical notes
+## Estimated effort
 
-- All new tables: `tenant_id uuid not null` + RLS via `get_user_tenant_id()`; GRANTs to `authenticated` + `service_role`
-- Permissions wired through existing `useUnifiedAccess` (new permission keys: `companies.view`, `companies.approve`, `companies.manage`)
-- Company Health Score = weighted (SLA compliance 40% + ticket volume trend 20% + CSAT 25% + contract status 15%) — computed in DB view
-- Reuse existing `FieldGuard`, `useTenantFilter`, `useOptimisticMutation` patterns
-- No web scraping; CRM matching uses existing internal `clients` table only
+- Phase 1 alone: ~25–35 files, 1 migration, 3 edge functions. This is already a large change.
+- Full scope (all 5 phases): ~80–120 files, multiple migrations, 6+ edge functions.
 
----
+## Recommendation
 
-## Suggested order
+**Build Phase 1 now.** It delivers the headline feature (AI-generated branded creatives with copy) and is self-contained. Phases 2–5 are valuable extensions you can request once Phase 1 is in your hands and you've validated the UX.
 
-1. **Approve plan** → I build Phase 1 end-to-end (migration + portal registration + ticket inheritance) in one go
-2. Test Phase 1 with a real signup
-3. Approve Phase 2, then 3, then 4 — each is a focused follow-up
-
-Reply **"go"** to start Phase 1, or tell me which phases to prioritize / drop.
+Confirm one of:
+1. **"Go phase 1"** — I build Phase 1 (image generator + brand kits + library + copy + smart prompt + export PNG/JPG + roles).
+2. **"Go full"** — I build all 5 phases in one shot (slower, larger blast radius, harder to QA).
+3. **"Adjust phases"** — tell me which features to move in/out of Phase 1.
