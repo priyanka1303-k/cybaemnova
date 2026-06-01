@@ -488,6 +488,11 @@ const Sidebar: React.FC = () => {
     // Admins see everything
     if (hasAnyRole('admin', 'tenant_admin', 'founder')) return true;
 
+    // Data Uploader role: strict whitelist — only Smart Data Capture
+    if (hasAnyRole('data_uploader' as any) && !hasAnyRole('sales_executive', 'sales_manager', 'branch_manager', 'admin', 'tenant_admin', 'founder')) {
+      return item.path === '/data-capture' || item.path === '/dashboard' || item.path === '/profile';
+    }
+
     // While access control data is still loading, show all items to prevent flash-hiding
     if (isLoading) return true;
 
