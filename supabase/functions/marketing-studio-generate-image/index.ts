@@ -159,6 +159,7 @@ Language: ${language}. Make it professional, on-brand, high-resolution, marketin
         approved_by: isAdmin ? user.id : null,
         approved_at: isAdmin ? new Date().toISOString() : null,
         created_by: user.id,
+      })
       .select()
       .single();
 
