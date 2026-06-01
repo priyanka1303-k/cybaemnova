@@ -20,6 +20,7 @@ const PostPublisher = React.lazy(() => import('@/components/marketing/digital/Po
 const SocialAccountsManager = React.lazy(() => import('@/components/marketing/digital/SocialAccountsManager'));
 const LeadFormBuilder = React.lazy(() => import('@/components/marketing/digital/LeadFormBuilder'));
 const CampaignDashboard = React.lazy(() => import('@/components/marketing/digital/CampaignDashboard'));
+const StudioShell = React.lazy(() => import('@/components/marketing/studio/StudioShell'));
 
 const Loading = () => (
   <div className="flex items-center justify-center py-16">
