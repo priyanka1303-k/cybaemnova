@@ -359,6 +359,7 @@ export default function DataCapture() {
                   <SelectContent>
                     <SelectItem value="lead">Lead</SelectItem>
                     <SelectItem value="prospect">Prospect</SelectItem>
+                    <SelectItem value="contact">Contact</SelectItem>
                   </SelectContent>
                 </Select>
                 <Button
@@ -445,6 +446,7 @@ export default function DataCapture() {
                   <SelectContent>
                     <SelectItem value="lead">Lead</SelectItem>
                     <SelectItem value="prospect">Prospect</SelectItem>
+                    <SelectItem value="contact">Contact</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

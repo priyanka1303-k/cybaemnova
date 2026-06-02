@@ -1,7 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { DataCaptureUpload } from '@/hooks/useDataCapture';
 
-export type PromoteTarget = 'lead' | 'prospect';
+export type PromoteTarget = 'lead' | 'prospect' | 'contact';
 
 interface PromoteCtx {
   userId: string;
@@ -123,6 +123,97 @@ const promoteOneToProspect = async (u: DataCaptureUpload, ctx: PromoteCtx) => {
   return id;
 };
 
+const promoteOneToContact = async (u: DataCaptureUpload, ctx: PromoteCtx) => {
+  const f = fields(u);
+  if (!f.mobile && !f.email) throw new Error('No mobile or email found');
+
+  let clientId: string | null = null;
+  const orParts = [
+    f.mobile ? `mobile.eq.${f.mobile}` : null,
+    f.email ? `email.eq.${f.email}` : null,
+  ].filter(Boolean) as string[];
+
+  if (orParts.length) {
+    const { data: existing } = await (supabase as any)
+      .from('clients')
+      .select('id')
+      .eq('tenant_id', ctx.tenantId)
+      .or(orParts.join(','))
+      .limit(1)
+      .maybeSingle();
+    if (existing?.id) clientId = existing.id;
+  }
+
+  if (!clientId && f.company) {
+    const { data: existing } = await (supabase as any)
+      .from('clients')
+      .select('id')
+      .eq('tenant_id', ctx.tenantId)
+      .eq('business_name', f.company)
+      .limit(1)
+      .maybeSingle();
+    if (existing?.id) clientId = existing.id;
+  }
+
+  if (!clientId) {
+    const { data, error } = await (supabase as any)
+      .from('clients')
+      .insert({
+        tenant_id: ctx.tenantId,
+        business_name: f.company,
+        contact_person: f.fullName,
+        mobile: f.mobile || 'N/A',
+        email: f.email || null,
+        city: f.city || null,
+      })
+      .select('id')
+      .single();
+    if (error) throw error;
+    clientId = data.id;
+  }
+
+  const dedupe = [
+    f.mobile ? `mobile.eq.${f.mobile}` : null,
+    f.email ? `email.eq.${f.email}` : null,
+  ]
+    .filter(Boolean)
+    .join(',');
+
+  let contactId: string | undefined;
+  if (dedupe) {
+    const { data: existingContact } = await (supabase as any)
+      .from('client_contacts')
+      .select('id')
+      .eq('tenant_id', ctx.tenantId)
+      .eq('client_id', clientId)
+      .or(dedupe)
+      .limit(1)
+      .maybeSingle();
+    contactId = existingContact?.id;
+  }
+
+  if (!contactId) {
+    const { data, error } = await (supabase as any)
+      .from('client_contacts')
+      .insert({
+        tenant_id: ctx.tenantId,
+        client_id: clientId,
+        contact_name: f.fullName,
+        role_title: f.title || null,
+        mobile: f.mobile || null,
+        email: f.email || null,
+      })
+      .select('id')
+      .single();
+    if (error) throw error;
+    contactId = data.id;
+  }
+
+  await markPromoted(u.id, ctx, {});
+  return contactId;
+};
+
+
 export const bulkPromoteUploads = async (
   uploads: DataCaptureUpload[],
   target: PromoteTarget,
@@ -136,7 +227,8 @@ export const bulkPromoteUploads = async (
     const u = uploads[i];
     try {
       if (target === 'lead') await promoteOneToLead(u, ctx);
-      else await promoteOneToProspect(u, ctx);
+      else if (target === 'prospect') await promoteOneToProspect(u, ctx);
+      else await promoteOneToContact(u, ctx);
       ok++;
     } catch (e: any) {
       fail++;
