@@ -1,84 +1,55 @@
-# AI Marketing Studio for Marketing Module
+# Zoho People Sync Integration
 
-This is a very large scope (15+ subsystems). I recommend building it in **phases** so each phase is shippable and testable, rather than one mega-PR that risks breaking the existing Marketing module. Below is the full architecture and a proposed phasing.
+Two-way sync of **employees** and **attendance/leave** between Lovable and Zoho People, gated by OAuth (Client ID + Secret).
 
-## Architecture overview
+## What gets built
 
-**New section under `/marketing/studio/*`** added to the existing Marketing sidebar (no removal of current pages).
+### 1. Database (migration)
+New table `zoho_people_connections` (per tenant):
+- `tenant_id`, `client_id`, `client_secret` (encrypted), `data_center` (`com`/`in`/`eu`/`com.au`)
+- `access_token`, `refresh_token`, `token_expires_at`
+- `is_enabled`, `auto_sync_employees`, `auto_sync_attendance`, `sync_interval_minutes`
+- `last_employee_sync_at`, `last_attendance_sync_at`, `last_error`
+- RLS: tenant admins/HR only.
 
-```text
-/marketing/studio                → Studio Home (recent assets + quick generate)
-/marketing/studio/generate       → AI Image Generator (prompt + form)
-/marketing/studio/library        → Marketing Asset Library (filters, grid)
-/marketing/studio/brand-kits     → Brand Kit Management
-/marketing/studio/copy           → AI Marketing Assistant (text-only: ad copy, captions, hashtags, emails)
-/marketing/studio/editor/:id     → Post-generation Image Editor
-/marketing/studio/approvals      → Review & Approval workflow
-/marketing/studio/analytics      → Creative usage & performance
-```
+New table `zoho_people_sync_logs`:
+- `connection_id`, `entity_type` (employee/attendance/leave), `direction` (pull/push), `status`, `records_processed`, `records_created`, `records_updated`, `error_message`, `started_at`, `completed_at`.
 
-## Backend (Lovable Cloud)
+Add `zoho_employee_id` column to existing `employees` table (unique per tenant) for mapping.
 
-New tables (all `tenant_id` scoped, RLS via `useTenantFilter` + `has_role`):
+### 2. Edge functions
+- `zoho-people-oauth-callback` — handles redirect from Zoho, exchanges code for tokens, stores refresh_token.
+- `zoho-people-sync` — POST `{connectionId, mode: 'employees'|'attendance'|'all', direction: 'pull'|'push'|'both'}`. Refreshes access token via refresh_token, calls Zoho People API (`/api/forms/employee/getRecords`, `/api/attendance/getUserReport`), upserts into `employees` / `attendance_records`, and pushes new local employees back to Zoho. Writes to `zoho_people_sync_logs`.
+- `zoho-people-test` — verifies stored credentials with a lightweight Zoho call.
 
-- `marketing_brand_kits` — logo_url, colors[], fonts[], guidelines, social_handles, website, is_default
-- `marketing_assets` — prompt, image_url, thumbnail_url, type, platform, dimensions, brand_kit_id, campaign_id, variants[], status (draft/pending/approved/published), created_by, version
-- `marketing_asset_versions` — asset_id, version_no, image_url, edits_json
-- `marketing_asset_comments` — asset_id, user_id, comment, resolved
-- `marketing_asset_approvals` — asset_id, approver_id, status, notes
-- `marketing_copy_generations` — type (caption/ad_copy/headline/email/etc), prompt, output, language, asset_id?
-- `marketing_publish_schedule` — asset_id, platform, scheduled_at, status, social_account_id
-- `marketing_studio_analytics` — asset_id, metric (views/clicks/conversions), value, captured_at
+Secrets stored at tenant-level row, not workspace env (multi-tenant safe).
 
-Edge functions:
+### 3. UI
+**Two entry points** sharing the same component `ZohoPeoplePanel.tsx`:
+- `src/components/settings/sections/IntegrationsSection.tsx` — new "Zoho People" tab next to Email/Telephony.
+- HR module settings (existing HR settings page) — embedded "Zoho People Sync" card.
 
-- `marketing-studio-generate-image` — calls Lovable AI Gateway (`google/gemini-3.1-flash-image-preview` default, `openai/gpt-image-2` option), supports N variants, applies brand kit (logo/colors injected into prompt), streams via SSE
-- `marketing-studio-suggest-prompt` — Smart Prompt Assistant (Gemini text → enriched prompt)
-- `marketing-studio-generate-copy` — captions/hashtags/ad copy/email/CTA via Gemini
-- `marketing-studio-edit-image` — image editing (replace logo, change text, bg removal) via Gemini flash-image-preview
-- `marketing-studio-publish` — schedules/posts to connected social accounts (reuses existing Meta/LinkedIn integration)
+Panel sections:
+1. **Connection** — Client ID, Client Secret, Data Center select, "Connect" button (kicks off OAuth in popup), connection status badge, Test/Disconnect.
+2. **Sync settings** — toggles for auto-sync employees/attendance, interval selector.
+3. **Manual sync** — buttons "Pull Employees Now", "Push Employees Now", "Pull Attendance (last 7 days)" with progress + toast.
+4. **Sync history** — table of last 20 runs from `zoho_people_sync_logs` (entity, direction, status, counts, time).
 
-Storage bucket: `marketing-studio-assets` (public read, tenant-scoped write).
+### 4. Hook
+`src/hooks/useZohoPeopleSync.ts` — fetches connection, mutations to save/test/disconnect, invoke sync function, query sync logs.
 
-## Frontend
+## Technical notes
+- Zoho OAuth scopes: `ZohoPeople.employee.ALL`, `ZohoPeople.attendance.ALL`, `ZohoPeople.leave.READ`.
+- Redirect URI: `https://<project>.supabase.co/functions/v1/zoho-people-oauth-callback`.
+- Field mapping (employee): `EmployeeID` → `employee_code`, `FirstName`+`LastName` → `name`, `EmailID` → `email`, `Mobile` → `phone`, `Department` → `department`, `Designation` → `designation`, `DateOfJoining` → `joining_date`.
+- Attendance pull: stores `check_in`/`check_out` per `employee_id` per date into existing `attendance_records` (deduped on `employee_id + date`).
+- Token refresh: each sync call refreshes if `token_expires_at < now() + 5min`.
+- No automated cron in v1 — manual + on-demand. (Cron can be added later via pg_cron if requested.)
 
-Use existing design system tokens (Notion Warm palette). Components:
+## Out of scope (v1)
+- Performance reviews / goals sync
+- Payroll
+- Cron-driven background sync (manual only for now)
+- Bidirectional attendance push (pull only; push of attendance to Zoho is rarely needed)
 
-- `StudioGeneratorForm.tsx` — all input fields (prompt, business type, brand, objective, industry, audience, platform, style, language, size, optional logo/product/colors)
-- `PlatformPresets.ts` — dimension presets (FB feed 1200×630, IG square 1080×1080, IG story 1080×1920, LinkedIn 1200×627, X 1600×900, WhatsApp 1080×1080, YT thumb 1280×720, etc.)
-- `VariantGallery.tsx` — 4/8/12 variants grid with streaming previews (blur on partials, sharpen on completed — per ai-image-generation knowledge)
-- `ImageEditorCanvas.tsx` — fabric.js-based editor for text/logo/colors/crop/CTA/QR/watermark
-- `BrandKitManager.tsx` — CRUD + default selector
-- `AssetLibrary.tsx` — filters (campaign/date/creator/dept/platform/brand), bulk export
-- `ApprovalWorkflow.tsx` — comments, version diff, approve/reject
-- `CopyStudio.tsx` — text generation tabs
-- `PublishScheduler.tsx` — multi-platform scheduling
-- `ExportDialog.tsx` — PNG/JPG/SVG/PDF + quality (web/HD/print 300dpi)
-
-## Role-based access
-
-Extend `useUnifiedAccess` with new permission keys: `marketing_studio.generate`, `.edit`, `.approve`, `.publish`, `.export`. Mapped to existing roles (Marketing Executive, Designer, Campaign Manager, Marketing Head, Admin).
-
-## Recommended phasing
-
-| Phase | Scope | Why |
-|---|---|---|
-| **1 (MVP — ~this PR)** | DB schema + Brand Kits + AI Image Generator (single + variants, streaming) + Asset Library + Copy Studio + Smart Prompt Assistant + basic export (PNG/JPG) + role gating | Delivers the core "type prompt → get branded creative" value. Everything else builds on this. |
-| **2** | Image Editor (text/logo/colors/crop/CTA/QR/watermark) + PDF/SVG export + HD/print quality | Editing is heavy (canvas lib) — separate phase keeps Phase 1 stable. |
-| **3** | Approval workflow + comments + versioning + team collaboration | Layered on top of assets — independent of generation. |
-| **4** | Social Publishing + scheduling (reuses existing Meta/LinkedIn connectors) + Campaign linking | Depends on existing social integrations being healthy. |
-| **5** | Analytics dashboard + AI automation triggers (new campaign / festival / launch auto-generate) | Needs data from phases 1–4 to be meaningful. |
-
-## Estimated effort
-
-- Phase 1 alone: ~25–35 files, 1 migration, 3 edge functions. This is already a large change.
-- Full scope (all 5 phases): ~80–120 files, multiple migrations, 6+ edge functions.
-
-## Recommendation
-
-**Build Phase 1 now.** It delivers the headline feature (AI-generated branded creatives with copy) and is self-contained. Phases 2–5 are valuable extensions you can request once Phase 1 is in your hands and you've validated the UX.
-
-Confirm one of:
-1. **"Go phase 1"** — I build Phase 1 (image generator + brand kits + library + copy + smart prompt + export PNG/JPG + roles).
-2. **"Go full"** — I build all 5 phases in one shot (slower, larger blast radius, harder to QA).
-3. **"Adjust phases"** — tell me which features to move in/out of Phase 1.
+Approve to build it.
