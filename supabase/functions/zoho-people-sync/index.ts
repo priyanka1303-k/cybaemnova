@@ -1,0 +1,244 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+const DC_ACCOUNTS: Record<string, string> = {
+  com: 'https://accounts.zoho.com', in: 'https://accounts.zoho.in',
+  eu: 'https://accounts.zoho.eu', 'com.au': 'https://accounts.zoho.com.au',
+};
+const DC_API: Record<string, string> = {
+  com: 'https://people.zoho.com', in: 'https://people.zoho.in',
+  eu: 'https://people.zoho.eu', 'com.au': 'https://people.zoho.com.au',
+};
+
+async function refreshAccessToken(supabase: any, conn: any) {
+  if (conn.token_expires_at && new Date(conn.token_expires_at).getTime() > Date.now() + 5 * 60 * 1000) {
+    return conn.access_token;
+  }
+  if (!conn.refresh_token) throw new Error('No refresh_token. Please reconnect Zoho.');
+  const accountsBase = DC_ACCOUNTS[conn.data_center] || DC_ACCOUNTS.com;
+  const res = await fetch(`${accountsBase}/oauth/v2/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'refresh_token',
+      client_id: conn.client_id,
+      client_secret: conn.client_secret,
+      refresh_token: conn.refresh_token,
+    }),
+  });
+  const j = await res.json();
+  if (!j.access_token) throw new Error(`Token refresh failed: ${JSON.stringify(j)}`);
+  const expiresAt = new Date(Date.now() + (j.expires_in || 3600) * 1000).toISOString();
+  await supabase.from('zoho_people_connections').update({
+    access_token: j.access_token, token_expires_at: expiresAt,
+  }).eq('id', conn.id);
+  return j.access_token;
+}
+
+async function zohoGet(apiBase: string, path: string, accessToken: string) {
+  const res = await fetch(`${apiBase}${path}`, {
+    headers: { Authorization: `Zoho-oauthtoken ${accessToken}` },
+  });
+  const text = await res.text();
+  try { return JSON.parse(text); } catch { return { _raw: text, _status: res.status }; }
+}
+
+async function zohoPost(apiBase: string, path: string, accessToken: string, formBody: Record<string, string>) {
+  const res = await fetch(`${apiBase}${path}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Zoho-oauthtoken ${accessToken}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams(formBody),
+  });
+  return res.json();
+}
+
+async function logRun(supabase: any, row: any) {
+  await supabase.from('zoho_people_sync_logs').insert(row);
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+
+  try {
+    const body = await req.json();
+    const { connectionId, mode = 'all', direction = 'pull', sinceDays = 7 } = body;
+    if (!connectionId) throw new Error('connectionId required');
+
+    const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const { data: conn, error: cErr } = await supabase
+      .from('zoho_people_connections').select('*').eq('id', connectionId).single();
+    if (cErr || !conn) throw new Error('Connection not found');
+    if (!conn.is_enabled) throw new Error('Connection disabled');
+
+    const accessToken = await refreshAccessToken(supabase, conn);
+    const apiBase = DC_API[conn.data_center] || DC_API.com;
+    const tenantId = conn.tenant_id;
+    const results: any = {};
+
+    // --- EMPLOYEES PULL ---
+    if ((mode === 'employees' || mode === 'all') && (direction === 'pull' || direction === 'both')) {
+      const startedAt = new Date().toISOString();
+      let created = 0, updated = 0, processed = 0;
+      try {
+        const data = await zohoGet(apiBase, '/api/forms/employee/getRecords?sIndex=1&limit=200', accessToken);
+        const rows = data?.response?.result || [];
+        for (const wrapper of rows) {
+          for (const recId of Object.keys(wrapper)) {
+            const arr = wrapper[recId];
+            const rec = Array.isArray(arr) ? arr[0] : arr;
+            if (!rec) continue;
+            processed++;
+            const empCode = rec['EmployeeID'] || rec['Employee ID'] || recId;
+            const firstName = rec['FirstName'] || rec['First Name'] || '';
+            const lastName = rec['LastName'] || rec['Last Name'] || '';
+            const fullName = `${firstName} ${lastName}`.trim() || rec['Nick Name'] || empCode;
+            const email = rec['EmailID'] || rec['Email ID'] || null;
+            const phone = rec['Mobile'] || rec['Work phone'] || null;
+            const dept = rec['Department'] || null;
+            const desig = rec['Designation'] || null;
+            const doj = rec['Dateofjoining'] || rec['DateofJoining'] || rec['Date of joining'] || null;
+
+            const { data: existing } = await supabase.from('hr_employees')
+              .select('id').eq('tenant_id', tenantId).eq('zoho_employee_id', String(recId)).maybeSingle();
+
+            const payload: any = {
+              tenant_id: tenantId,
+              zoho_employee_id: String(recId),
+              employee_code: String(empCode),
+              full_name: fullName,
+              email, phone, department: dept, designation: desig,
+              joining_date: doj && /^\d{2}-[A-Za-z]{3}-\d{4}$/.test(doj) ? new Date(doj).toISOString().slice(0,10) : (doj || null),
+              employment_status: 'active',
+            };
+
+            if (existing) {
+              await supabase.from('hr_employees').update(payload).eq('id', existing.id);
+              updated++;
+            } else {
+              await supabase.from('hr_employees').insert(payload);
+              created++;
+            }
+          }
+        }
+        await supabase.from('zoho_people_connections').update({ last_employee_sync_at: new Date().toISOString(), last_error: null }).eq('id', conn.id);
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'employee', direction: 'pull', status: 'success', records_processed: processed, records_created: created, records_updated: updated, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.employees_pull = { processed, created, updated };
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'employee', direction: 'pull', status: 'failed', error_message: msg, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.employees_pull_error = msg;
+      }
+    }
+
+    // --- EMPLOYEES PUSH ---
+    if ((mode === 'employees' || mode === 'all') && (direction === 'push' || direction === 'both')) {
+      const startedAt = new Date().toISOString();
+      let created = 0, processed = 0;
+      try {
+        const { data: locals } = await supabase.from('hr_employees')
+          .select('id, full_name, email, phone, department, designation, joining_date, employee_code')
+          .eq('tenant_id', tenantId)
+          .is('zoho_employee_id', null)
+          .eq('employment_status', 'active')
+          .limit(50);
+
+        for (const emp of locals || []) {
+          processed++;
+          const [firstName, ...rest] = (emp.full_name || '').split(' ');
+          const inputData = {
+            EmployeeID: emp.employee_code || `EMP-${emp.id.slice(0,8)}`,
+            FirstName: firstName || emp.full_name || 'Employee',
+            LastName: rest.join(' ') || '-',
+            EmailID: emp.email || '',
+            Mobile: emp.phone || '',
+            Department: emp.department || '',
+            Designation: emp.designation || '',
+            Dateofjoining: emp.joining_date || '',
+          };
+          const resp = await zohoPost(apiBase, '/api/forms/employee/insertRecord', accessToken,
+            { inputData: JSON.stringify(inputData) });
+          const recId = resp?.response?.result?.[0]?.pkId || resp?.response?.result?.pkId;
+          if (recId) {
+            await supabase.from('hr_employees').update({ zoho_employee_id: String(recId) }).eq('id', emp.id);
+            created++;
+          }
+        }
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'employee', direction: 'push', status: 'success', records_processed: processed, records_created: created, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.employees_push = { processed, created };
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'employee', direction: 'push', status: 'failed', error_message: msg, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.employees_push_error = msg;
+      }
+    }
+
+    // --- ATTENDANCE PULL ---
+    if ((mode === 'attendance' || mode === 'all') && (direction === 'pull' || direction === 'both')) {
+      const startedAt = new Date().toISOString();
+      let created = 0, updated = 0, processed = 0;
+      try {
+        const toDate = new Date();
+        const fromDate = new Date(Date.now() - sinceDays * 24 * 60 * 60 * 1000);
+        const fmt = (d: Date) => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+
+        const { data: emps } = await supabase.from('hr_employees')
+          .select('id, zoho_employee_id, employee_code')
+          .eq('tenant_id', tenantId)
+          .not('zoho_employee_id', 'is', null);
+
+        for (const emp of emps || []) {
+          const path = `/api/attendance/getUserReport?sdate=${fmt(fromDate)}&edate=${fmt(toDate)}&empId=${emp.zoho_employee_id}`;
+          const data = await zohoGet(apiBase, path, accessToken);
+          const days = Array.isArray(data) ? data : (data?.response?.result || []);
+          for (const day of days) {
+            const date = day?.Date || day?.date;
+            if (!date) continue;
+            const dateIso = /^\d{2}\/\d{2}\/\d{4}$/.test(date)
+              ? `${date.slice(6,10)}-${date.slice(3,5)}-${date.slice(0,2)}`
+              : date;
+            const ci = day?.FirstIn || day?.firstIn || null;
+            const co = day?.LastOut || day?.lastOut || null;
+            const status = day?.Status || day?.status || null;
+            const hours = day?.TotalHours || day?.totalHours || null;
+            processed++;
+
+            const { data: existing } = await supabase.from('hr_attendance')
+              .select('id').eq('employee_id', emp.id).eq('attendance_date', dateIso).maybeSingle();
+
+            const payload: any = {
+              tenant_id: tenantId, employee_id: emp.id, attendance_date: dateIso,
+              check_in_at: ci ? new Date(`${dateIso}T${ci}`).toISOString() : null,
+              check_out_at: co ? new Date(`${dateIso}T${co}`).toISOString() : null,
+              status, total_hours: hours ? parseFloat(String(hours)) : null,
+              source: 'zoho_people', external_id: `${emp.zoho_employee_id}_${dateIso}`,
+            };
+            if (existing) { await supabase.from('hr_attendance').update(payload).eq('id', existing.id); updated++; }
+            else { await supabase.from('hr_attendance').insert(payload); created++; }
+          }
+        }
+        await supabase.from('zoho_people_connections').update({ last_attendance_sync_at: new Date().toISOString() }).eq('id', conn.id);
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'attendance', direction: 'pull', status: 'success', records_processed: processed, records_created: created, records_updated: updated, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.attendance_pull = { processed, created, updated };
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'attendance', direction: 'pull', status: 'failed', error_message: msg, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.attendance_pull_error = msg;
+      }
+    }
+
+    return new Response(JSON.stringify({ success: true, results }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return new Response(JSON.stringify({ success: false, error: msg }),
+      { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+  }
+});
