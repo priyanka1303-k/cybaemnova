@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { ScanLine, FileText, FileImage, CheckCircle2, XCircle, Eye, Trash2, MapPin, Sparkles, Loader2 } from 'lucide-react';
+import { ScanLine, FileText, FileImage, CheckCircle2, XCircle, Eye, Trash2, MapPin, Sparkles, Loader2, UserPlus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import UploadDropzone from '@/components/data-capture/UploadDropzone';
 import VerificationDialog from '@/components/data-capture/VerificationDialog';
 import MainLayout from '@/components/layout/MainLayout';
@@ -25,9 +26,12 @@ import {
   useDataCaptureMonthUsage,
 } from '@/hooks/useDataCaptureSettings';
 import { useUnifiedAccess } from '@/hooks/useUnifiedAccess';
+import { useAuth } from '@/contexts/AuthContext';
+import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { runExtractionForUpload } from '@/lib/dataCapture/runExtraction';
+import { bulkPromoteUploads, type PromoteTarget } from '@/lib/dataCapture/promoteUploads';
 import DataCaptureSettingsDialog from '@/components/data-capture/DataCaptureSettingsDialog';
 
 
@@ -60,12 +64,40 @@ export default function DataCapture() {
   const [verifyOpen, setVerifyOpen] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [queueSelected, setQueueSelected] = useState<Set<string>>(new Set());
+  const [repoSelected, setRepoSelected] = useState<Set<string>>(new Set());
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectNotes, setRejectNotes] = useState('');
   const [bulkOcrRunning, setBulkOcrRunning] = useState(false);
   const [bulkOcrProgress, setBulkOcrProgress] = useState({ done: 0, total: 0 });
+  const [promoteRunning, setPromoteRunning] = useState(false);
+  const [promoteProgress, setPromoteProgress] = useState({ done: 0, total: 0 });
   const { toast } = useToast();
+  const { user } = useAuth();
+  const { tenantId } = useTenantFilter();
   const qc = useQueryClient();
+
+  const runBulkPromote = async (rows: DataCaptureUpload[], target: PromoteTarget) => {
+    if (!rows.length || !user || !tenantId) return;
+    setPromoteRunning(true);
+    setPromoteProgress({ done: 0, total: rows.length });
+    const res = await bulkPromoteUploads(
+      rows,
+      target,
+      { userId: user.id, tenantId },
+      (done, total) => setPromoteProgress({ done, total }),
+    );
+    setPromoteRunning(false);
+    qc.invalidateQueries({ queryKey: ['data-capture-uploads'] });
+    toast({
+      title: `Converted to ${target}`,
+      description: `${res.ok} created${res.fail ? `, ${res.fail} failed` : ''}.${
+        res.errors.length ? ' First error: ' + res.errors[0] : ''
+      }`,
+      variant: res.fail && !res.ok ? 'destructive' : 'default',
+    });
+  };
+
+
 
   const runBulkExtract = async (rows: DataCaptureUpload[]) => {
     if (rows.length === 0) return;
@@ -307,6 +339,28 @@ export default function DataCapture() {
                 >
                   <XCircle className="h-3.5 w-3.5 mr-1" /> Reject selected
                 </Button>
+                <Select
+                  disabled={!selected.size || promoteRunning}
+                  onValueChange={(v) =>
+                    runBulkPromote(
+                      approvals.filter(u => selected.has(u.id)),
+                      v as PromoteTarget,
+                    )
+                  }
+                >
+                  <SelectTrigger className="h-9 w-[180px] text-xs gap-1">
+                    {promoteRunning ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <UserPlus className="h-3.5 w-3.5" />
+                    )}
+                    <SelectValue placeholder={`Convert to… (${selected.size})`} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="lead">Lead</SelectItem>
+                    <SelectItem value="prospect">Prospect</SelectItem>
+                  </SelectContent>
+                </Select>
                 <Button
                   size="sm"
                   className="bg-emerald-600 hover:bg-emerald-700"
@@ -320,6 +374,7 @@ export default function DataCapture() {
                 >
                   <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Approve selected
                 </Button>
+
               </div>
             </div>
           )}
@@ -356,15 +411,71 @@ export default function DataCapture() {
             }
           />
         </TabsContent>
-        <TabsContent value="repository" className="mt-3">
+        <TabsContent value="repository" className="mt-3 space-y-3">
+          {repository.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/40 px-3 py-2">
+              <label className="flex items-center gap-2 text-xs cursor-pointer">
+                <Checkbox
+                  checked={repository.length > 0 && repository.every(a => repoSelected.has(a.id))}
+                  onCheckedChange={(c) => {
+                    setRepoSelected(c ? new Set(repository.map(a => a.id)) : new Set());
+                  }}
+                />
+                Select all ({repository.length})
+              </label>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Badge variant="secondary">{repoSelected.size} selected</Badge>
+                <Select
+                  disabled={!repoSelected.size || promoteRunning}
+                  onValueChange={(v) =>
+                    runBulkPromote(
+                      repository.filter(u => repoSelected.has(u.id)),
+                      v as PromoteTarget,
+                    )
+                  }
+                >
+                  <SelectTrigger className="h-9 w-[200px] text-xs gap-1">
+                    {promoteRunning ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <UserPlus className="h-3.5 w-3.5" />
+                    )}
+                    <SelectValue placeholder={`Convert to… (${repoSelected.size})`} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="lead">Lead</SelectItem>
+                    <SelectItem value="prospect">Prospect</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+          {promoteRunning && promoteProgress.total > 0 && (
+            <div className="space-y-1">
+              <div className="text-xs text-muted-foreground">
+                Converting {promoteProgress.done} of {promoteProgress.total}…
+              </div>
+              <Progress value={Math.round((promoteProgress.done / promoteProgress.total) * 100)} />
+            </div>
+          )}
           <UploadsTable
             rows={repository}
             isLoading={isLoading}
             onOpen={openVerify}
             onDelete={(u) => del.mutate(u)}
             emptyText="No uploads yet."
+            selectable
+            selected={repoSelected}
+            onToggleSelect={(id) =>
+              setRepoSelected(prev => {
+                const next = new Set(prev);
+                next.has(id) ? next.delete(id) : next.add(id);
+                return next;
+              })
+            }
           />
         </TabsContent>
+
       </Tabs>
 
 
