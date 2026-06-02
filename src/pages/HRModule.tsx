@@ -38,6 +38,7 @@ import { format, isToday, isThisMonth, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import CandidateImportDialog from '@/components/hr/CandidateImportDialog';
 import CandidateExportDialog from '@/components/hr/CandidateExportDialog';
+import ZohoPeoplePanel from '@/components/integrations/ZohoPeoplePanel';
 import HRApplicationsTab from '@/components/hr/HRApplicationsTab';
 import HRClientSubmissionsTab from '@/components/hr/HRClientSubmissionsTab';
 import HRReportExportDialog from '@/components/hr/HRReportExportDialog';
