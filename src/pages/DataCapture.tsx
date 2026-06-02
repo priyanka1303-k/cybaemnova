@@ -281,8 +281,23 @@ export default function DataCapture() {
                 />
                 Select all ({approvals.length})
               </label>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <Badge variant="secondary">{selected.size} selected</Badge>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!selected.size || bulkOcrRunning}
+                  onClick={() =>
+                    runBulkExtract(approvals.filter(u => selected.has(u.id)))
+                  }
+                >
+                  {bulkOcrRunning ? (
+                    <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5 mr-1" />
+                  )}
+                  Run OCR & Extract ({selected.size})
+                </Button>
                 <Button
                   size="sm"
                   variant="outline"
@@ -306,6 +321,23 @@ export default function DataCapture() {
                   <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Approve selected
                 </Button>
               </div>
+            </div>
+          )}
+          {bulkOcrRunning && (
+            <div className="rounded-md border bg-muted/40 px-3 py-2 space-y-1">
+              <div className="text-xs text-muted-foreground">
+                Extracting {bulkOcrProgress.done} / {bulkOcrProgress.total}…
+              </div>
+              <Progress
+                value={
+                  bulkOcrProgress.total
+                    ? (bulkOcrProgress.done / bulkOcrProgress.total) * 100
+                    : 0
+                }
+              />
+            </div>
+          )}
+
             </div>
           )}
           <UploadsTable
