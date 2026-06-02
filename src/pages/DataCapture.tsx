@@ -338,8 +338,7 @@ export default function DataCapture() {
             </div>
           )}
 
-            </div>
-          )}
+
           <UploadsTable
             rows={approvals}
             isLoading={isLoading}
