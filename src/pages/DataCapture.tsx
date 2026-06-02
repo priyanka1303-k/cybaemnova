@@ -231,6 +231,10 @@ export default function DataCapture() {
             )}
           </TabsTrigger>
           <TabsTrigger value="repository">Document repository</TabsTrigger>
+          <TabsTrigger value="archived">
+            Archived
+            {archivedUploads.length > 0 && <Badge variant="secondary" className="ml-2">{archivedUploads.length}</Badge>}
+          </TabsTrigger>
         </TabsList>
 
         <div className="mt-3">
