@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { ScanLine, FileText, FileImage, CheckCircle2, XCircle, Eye, Trash2, MapPin, Sparkles, Loader2 } from 'lucide-react';
+import { ScanLine, FileText, FileImage, CheckCircle2, XCircle, Eye, Trash2, MapPin, Sparkles, Loader2, UserPlus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import UploadDropzone from '@/components/data-capture/UploadDropzone';
 import VerificationDialog from '@/components/data-capture/VerificationDialog';
 import MainLayout from '@/components/layout/MainLayout';
@@ -25,9 +26,12 @@ import {
   useDataCaptureMonthUsage,
 } from '@/hooks/useDataCaptureSettings';
 import { useUnifiedAccess } from '@/hooks/useUnifiedAccess';
+import { useAuth } from '@/contexts/AuthContext';
+import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { runExtractionForUpload } from '@/lib/dataCapture/runExtraction';
+import { bulkPromoteUploads, type PromoteTarget } from '@/lib/dataCapture/promoteUploads';
 import DataCaptureSettingsDialog from '@/components/data-capture/DataCaptureSettingsDialog';
 
 
