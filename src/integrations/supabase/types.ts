@@ -10414,6 +10414,7 @@ export type Database = {
           approval_status: string | null
           approved_at: string | null
           approved_by: string | null
+          archived_at: string | null
           captured_at: string | null
           created_at: string
           doc_type: Database["public"]["Enums"]["data_capture_doc_type"]
@@ -10427,6 +10428,7 @@ export type Database = {
           geo_lat: number | null
           geo_lng: number | null
           id: string
+          is_archived: boolean
           lead_id: string | null
           missing_fields: string[] | null
           notes: string | null
@@ -10444,6 +10446,7 @@ export type Database = {
           approval_status?: string | null
           approved_at?: string | null
           approved_by?: string | null
+          archived_at?: string | null
           captured_at?: string | null
           created_at?: string
           doc_type?: Database["public"]["Enums"]["data_capture_doc_type"]
@@ -10457,6 +10460,7 @@ export type Database = {
           geo_lat?: number | null
           geo_lng?: number | null
           id?: string
+          is_archived?: boolean
           lead_id?: string | null
           missing_fields?: string[] | null
           notes?: string | null
@@ -10474,6 +10478,7 @@ export type Database = {
           approval_status?: string | null
           approved_at?: string | null
           approved_by?: string | null
+          archived_at?: string | null
           captured_at?: string | null
           created_at?: string
           doc_type?: Database["public"]["Enums"]["data_capture_doc_type"]
@@ -10487,6 +10492,7 @@ export type Database = {
           geo_lat?: number | null
           geo_lng?: number | null
           id?: string
+          is_archived?: boolean
           lead_id?: string | null
           missing_fields?: string[] | null
           notes?: string | null
