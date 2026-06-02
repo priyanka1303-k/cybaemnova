@@ -54,6 +54,7 @@ const fmtBytes = (n?: number | null) => {
 
 export default function DataCapture() {
   const { data: uploads = [], isLoading } = useDataCaptureUploads();
+  const { data: archivedUploads = [], isLoading: archivedLoading } = useDataCaptureUploads({ archived: true });
   const { data: settings } = useDataCaptureSettings();
   const { data: monthUsage = 0 } = useDataCaptureMonthUsage();
   const { isAdmin } = useUnifiedAccess();
