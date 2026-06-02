@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { ScanLine, FileText, FileImage, CheckCircle2, XCircle, Eye, Trash2, MapPin } from 'lucide-react';
+import { ScanLine, FileText, FileImage, CheckCircle2, XCircle, Eye, Trash2, MapPin, Sparkles, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Progress } from '@/components/ui/progress';
 import UploadDropzone from '@/components/data-capture/UploadDropzone';
 import VerificationDialog from '@/components/data-capture/VerificationDialog';
 import MainLayout from '@/components/layout/MainLayout';
@@ -24,6 +25,9 @@ import {
   useDataCaptureMonthUsage,
 } from '@/hooks/useDataCaptureSettings';
 import { useUnifiedAccess } from '@/hooks/useUnifiedAccess';
+import { useToast } from '@/hooks/use-toast';
+import { useQueryClient } from '@tanstack/react-query';
+import { runExtractionForUpload } from '@/lib/dataCapture/runExtraction';
 import DataCaptureSettingsDialog from '@/components/data-capture/DataCaptureSettingsDialog';
 
 
@@ -55,9 +59,43 @@ export default function DataCapture() {
   const [active, setActive] = useState<DataCaptureUpload | null>(null);
   const [verifyOpen, setVerifyOpen] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [queueSelected, setQueueSelected] = useState<Set<string>>(new Set());
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectNotes, setRejectNotes] = useState('');
+  const [bulkOcrRunning, setBulkOcrRunning] = useState(false);
+  const [bulkOcrProgress, setBulkOcrProgress] = useState({ done: 0, total: 0 });
+  const { toast } = useToast();
+  const qc = useQueryClient();
 
+  const runBulkExtract = async (rows: DataCaptureUpload[]) => {
+    if (rows.length === 0) return;
+    setBulkOcrRunning(true);
+    setBulkOcrProgress({ done: 0, total: rows.length });
+    let ok = 0;
+    let fail = 0;
+    for (const u of rows) {
+      try {
+        await runExtractionForUpload(u);
+        ok++;
+      } catch (e: any) {
+        fail++;
+        await (await import('@/integrations/supabase/client')).supabase
+          .from('data_capture_uploads' as any)
+          .update({ status: 'failed' })
+          .eq('id', u.id);
+      } finally {
+        setBulkOcrProgress((p) => ({ ...p, done: p.done + 1 }));
+      }
+    }
+    setBulkOcrRunning(false);
+    setQueueSelected(new Set());
+    qc.invalidateQueries({ queryKey: ['data-capture-uploads'] });
+    toast({
+      title: 'Bulk extraction complete',
+      description: `${ok} succeeded${fail ? `, ${fail} failed` : ''}.`,
+      variant: fail && !ok ? 'destructive' : 'default',
+    });
+  };
 
   const stats = useMemo(() => {
     const by = (s: string) => uploads.filter((u) => u.status === s).length;
@@ -171,13 +209,64 @@ export default function DataCapture() {
           />
         </div>
 
-        <TabsContent value="queue" className="mt-3">
+        <TabsContent value="queue" className="mt-3 space-y-3">
+          {queue.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/40 px-3 py-2">
+              <label className="flex items-center gap-2 text-xs cursor-pointer">
+                <Checkbox
+                  checked={queue.length > 0 && queue.every(a => queueSelected.has(a.id))}
+                  onCheckedChange={(c) => {
+                    setQueueSelected(c ? new Set(queue.map(a => a.id)) : new Set());
+                  }}
+                />
+                Select all ({queue.length})
+              </label>
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary">{queueSelected.size} selected</Badge>
+                <Button
+                  size="sm"
+                  disabled={bulkOcrRunning}
+                  onClick={() =>
+                    runBulkExtract(
+                      queueSelected.size > 0
+                        ? queue.filter(u => queueSelected.has(u.id))
+                        : queue,
+                    )
+                  }
+                >
+                  {bulkOcrRunning
+                    ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
+                    : <Sparkles className="h-3.5 w-3.5 mr-1" />}
+                  {queueSelected.size > 0
+                    ? `Run OCR & Extract (${queueSelected.size})`
+                    : `Run OCR & Extract on all (${queue.length})`}
+                </Button>
+              </div>
+            </div>
+          )}
+          {bulkOcrRunning && bulkOcrProgress.total > 0 && (
+            <div className="space-y-1">
+              <div className="text-xs text-muted-foreground">
+                Processing {bulkOcrProgress.done} of {bulkOcrProgress.total}…
+              </div>
+              <Progress value={Math.round((bulkOcrProgress.done / bulkOcrProgress.total) * 100)} />
+            </div>
+          )}
           <UploadsTable
             rows={queue}
             isLoading={isLoading}
             onOpen={openVerify}
             onDelete={(u) => del.mutate(u)}
             emptyText="Queue is empty. Upload a document to get started."
+            selectable
+            selected={queueSelected}
+            onToggleSelect={(id) =>
+              setQueueSelected(prev => {
+                const next = new Set(prev);
+                next.has(id) ? next.delete(id) : next.add(id);
+                return next;
+              })
+            }
           />
         </TabsContent>
         <TabsContent value="approvals" className="mt-3 space-y-3">
