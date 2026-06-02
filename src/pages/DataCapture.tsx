@@ -209,13 +209,64 @@ export default function DataCapture() {
           />
         </div>
 
-        <TabsContent value="queue" className="mt-3">
+        <TabsContent value="queue" className="mt-3 space-y-3">
+          {queue.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/40 px-3 py-2">
+              <label className="flex items-center gap-2 text-xs cursor-pointer">
+                <Checkbox
+                  checked={queue.length > 0 && queue.every(a => queueSelected.has(a.id))}
+                  onCheckedChange={(c) => {
+                    setQueueSelected(c ? new Set(queue.map(a => a.id)) : new Set());
+                  }}
+                />
+                Select all ({queue.length})
+              </label>
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary">{queueSelected.size} selected</Badge>
+                <Button
+                  size="sm"
+                  disabled={bulkOcrRunning}
+                  onClick={() =>
+                    runBulkExtract(
+                      queueSelected.size > 0
+                        ? queue.filter(u => queueSelected.has(u.id))
+                        : queue,
+                    )
+                  }
+                >
+                  {bulkOcrRunning
+                    ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
+                    : <Sparkles className="h-3.5 w-3.5 mr-1" />}
+                  {queueSelected.size > 0
+                    ? `Run OCR & Extract (${queueSelected.size})`
+                    : `Run OCR & Extract on all (${queue.length})`}
+                </Button>
+              </div>
+            </div>
+          )}
+          {bulkOcrRunning && bulkOcrProgress.total > 0 && (
+            <div className="space-y-1">
+              <div className="text-xs text-muted-foreground">
+                Processing {bulkOcrProgress.done} of {bulkOcrProgress.total}…
+              </div>
+              <Progress value={Math.round((bulkOcrProgress.done / bulkOcrProgress.total) * 100)} />
+            </div>
+          )}
           <UploadsTable
             rows={queue}
             isLoading={isLoading}
             onOpen={openVerify}
             onDelete={(u) => del.mutate(u)}
             emptyText="Queue is empty. Upload a document to get started."
+            selectable
+            selected={queueSelected}
+            onToggleSelect={(id) =>
+              setQueueSelected(prev => {
+                const next = new Set(prev);
+                next.has(id) ? next.delete(id) : next.add(id);
+                return next;
+              })
+            }
           />
         </TabsContent>
         <TabsContent value="approvals" className="mt-3 space-y-3">
