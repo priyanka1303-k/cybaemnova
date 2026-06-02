@@ -33,6 +33,8 @@ const markPromoted = async (id: string, ctx: PromoteCtx, patch: Record<string, a
       status: 'approved',
       approved_by: ctx.userId,
       approved_at: new Date().toISOString(),
+      is_archived: true,
+      archived_at: new Date().toISOString(),
       ...patch,
     })
     .eq('id', id);
