@@ -10427,6 +10427,7 @@ export type Database = {
           geo_lat: number | null
           geo_lng: number | null
           id: string
+          lead_id: string | null
           missing_fields: string[] | null
           notes: string | null
           ocr_confidence: number | null
@@ -10456,6 +10457,7 @@ export type Database = {
           geo_lat?: number | null
           geo_lng?: number | null
           id?: string
+          lead_id?: string | null
           missing_fields?: string[] | null
           notes?: string | null
           ocr_confidence?: number | null
@@ -10485,6 +10487,7 @@ export type Database = {
           geo_lat?: number | null
           geo_lng?: number | null
           id?: string
+          lead_id?: string | null
           missing_fields?: string[] | null
           notes?: string | null
           ocr_confidence?: number | null
@@ -10496,7 +10499,15 @@ export type Database = {
           updated_at?: string
           uploaded_by?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "data_capture_uploads_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       data_capture_usage: {
         Row: {
