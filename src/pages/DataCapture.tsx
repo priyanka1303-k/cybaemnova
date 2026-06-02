@@ -411,15 +411,71 @@ export default function DataCapture() {
             }
           />
         </TabsContent>
-        <TabsContent value="repository" className="mt-3">
+        <TabsContent value="repository" className="mt-3 space-y-3">
+          {repository.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/40 px-3 py-2">
+              <label className="flex items-center gap-2 text-xs cursor-pointer">
+                <Checkbox
+                  checked={repository.length > 0 && repository.every(a => repoSelected.has(a.id))}
+                  onCheckedChange={(c) => {
+                    setRepoSelected(c ? new Set(repository.map(a => a.id)) : new Set());
+                  }}
+                />
+                Select all ({repository.length})
+              </label>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Badge variant="secondary">{repoSelected.size} selected</Badge>
+                <Select
+                  disabled={!repoSelected.size || promoteRunning}
+                  onValueChange={(v) =>
+                    runBulkPromote(
+                      repository.filter(u => repoSelected.has(u.id)),
+                      v as PromoteTarget,
+                    )
+                  }
+                >
+                  <SelectTrigger className="h-9 w-[200px] text-xs gap-1">
+                    {promoteRunning ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <UserPlus className="h-3.5 w-3.5" />
+                    )}
+                    <SelectValue placeholder={`Convert to… (${repoSelected.size})`} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="lead">Lead</SelectItem>
+                    <SelectItem value="prospect">Prospect</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+          {promoteRunning && promoteProgress.total > 0 && (
+            <div className="space-y-1">
+              <div className="text-xs text-muted-foreground">
+                Converting {promoteProgress.done} of {promoteProgress.total}…
+              </div>
+              <Progress value={Math.round((promoteProgress.done / promoteProgress.total) * 100)} />
+            </div>
+          )}
           <UploadsTable
             rows={repository}
             isLoading={isLoading}
             onOpen={openVerify}
             onDelete={(u) => del.mutate(u)}
             emptyText="No uploads yet."
+            selectable
+            selected={repoSelected}
+            onToggleSelect={(id) =>
+              setRepoSelected(prev => {
+                const next = new Set(prev);
+                next.has(id) ? next.delete(id) : next.add(id);
+                return next;
+              })
+            }
           />
         </TabsContent>
+
       </Tabs>
 
 
