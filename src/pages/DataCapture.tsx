@@ -483,6 +483,15 @@ export default function DataCapture() {
           />
         </TabsContent>
 
+        <TabsContent value="archived" className="mt-3">
+          <UploadsTable
+            rows={archivedUploads}
+            isLoading={archivedLoading}
+            onOpen={openVerify}
+            onDelete={(u) => del.mutate(u)}
+            emptyText="No archived uploads yet."
+          />
+        </TabsContent>
       </Tabs>
 
 
