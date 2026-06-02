@@ -7,6 +7,7 @@ import { useUploadCaptureFile } from '@/hooks/useDataCapture';
 import { useGPSLocation } from '@/hooks/useGPSLocation';
 import { useToast } from '@/hooks/use-toast';
 import type { DocType } from '@/lib/dataCapture/extractors';
+import { compressImage } from '@/lib/dataCapture/compressImage';
 
 const DOC_TYPES: { value: DocType; label: string }[] = [
   { value: 'business_card', label: 'Business Card' },
@@ -44,10 +45,18 @@ export default function UploadDropzone({ onUploaded }: Props) {
         /* user denied — keep going without geo */
       }
     }
-    for (const file of Array.from(files)) {
+    for (const original of Array.from(files)) {
       try {
+        const file = await compressImage(original).catch(() => original);
+        const savedKb = Math.max(0, Math.round((original.size - file.size) / 1024));
+        const finalKb = Math.round(file.size / 1024);
         const data = await upload.mutateAsync({ file, docType, geo });
-        toast({ title: 'Uploaded', description: file.name });
+        toast({
+          title: 'Uploaded',
+          description: savedKb > 0
+            ? `${original.name} — ${finalKb} KB (saved ${savedKb} KB)`
+            : `${original.name} — ${finalKb} KB`,
+        });
         onUploaded?.(data.id);
       } catch {
         /* toast handled in hook */
