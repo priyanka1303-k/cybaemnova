@@ -59,9 +59,43 @@ export default function DataCapture() {
   const [active, setActive] = useState<DataCaptureUpload | null>(null);
   const [verifyOpen, setVerifyOpen] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [queueSelected, setQueueSelected] = useState<Set<string>>(new Set());
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectNotes, setRejectNotes] = useState('');
+  const [bulkOcrRunning, setBulkOcrRunning] = useState(false);
+  const [bulkOcrProgress, setBulkOcrProgress] = useState({ done: 0, total: 0 });
+  const { toast } = useToast();
+  const qc = useQueryClient();
 
+  const runBulkExtract = async (rows: DataCaptureUpload[]) => {
+    if (rows.length === 0) return;
+    setBulkOcrRunning(true);
+    setBulkOcrProgress({ done: 0, total: rows.length });
+    let ok = 0;
+    let fail = 0;
+    for (const u of rows) {
+      try {
+        await runExtractionForUpload(u);
+        ok++;
+      } catch (e: any) {
+        fail++;
+        await (await import('@/integrations/supabase/client')).supabase
+          .from('data_capture_uploads' as any)
+          .update({ status: 'failed' })
+          .eq('id', u.id);
+      } finally {
+        setBulkOcrProgress((p) => ({ ...p, done: p.done + 1 }));
+      }
+    }
+    setBulkOcrRunning(false);
+    setQueueSelected(new Set());
+    qc.invalidateQueries({ queryKey: ['data-capture-uploads'] });
+    toast({
+      title: 'Bulk extraction complete',
+      description: `${ok} succeeded${fail ? `, ${fail} failed` : ''}.`,
+      variant: fail && !ok ? 'destructive' : 'default',
+    });
+  };
 
   const stats = useMemo(() => {
     const by = (s: string) => uploads.filter((u) => u.status === s).length;
