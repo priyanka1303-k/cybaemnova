@@ -39,12 +39,14 @@ export interface DataCaptureUpload {
   approval_notes: string | null;
   approved_by: string | null;
   approved_at: string | null;
+  is_archived?: boolean;
+  archived_at?: string | null;
   created_at: string;
   updated_at: string;
 }
 
 
-export const useDataCaptureUploads = (filters?: { docType?: DocType; status?: string }) => {
+export const useDataCaptureUploads = (filters?: { docType?: DocType; status?: string; archived?: boolean }) => {
   const { tenantId } = useTenantFilter();
   const { user } = useAuth();
 
@@ -60,6 +62,8 @@ export const useDataCaptureUploads = (filters?: { docType?: DocType; status?: st
         .limit(200);
       if (filters?.docType) q = q.eq('doc_type', filters.docType);
       if (filters?.status) q = q.eq('status', filters.status);
+      if (filters?.archived === true) q = q.eq('is_archived', true);
+      else q = q.or('is_archived.is.null,is_archived.eq.false');
       const { data, error } = await q;
       if (error) throw error;
       return (data || []) as DataCaptureUpload[];

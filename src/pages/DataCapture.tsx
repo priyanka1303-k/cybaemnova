@@ -54,6 +54,7 @@ const fmtBytes = (n?: number | null) => {
 
 export default function DataCapture() {
   const { data: uploads = [], isLoading } = useDataCaptureUploads();
+  const { data: archivedUploads = [], isLoading: archivedLoading } = useDataCaptureUploads({ archived: true });
   const { data: settings } = useDataCaptureSettings();
   const { data: monthUsage = 0 } = useDataCaptureMonthUsage();
   const { isAdmin } = useUnifiedAccess();
@@ -230,6 +231,10 @@ export default function DataCapture() {
             )}
           </TabsTrigger>
           <TabsTrigger value="repository">Document repository</TabsTrigger>
+          <TabsTrigger value="archived">
+            Archived
+            {archivedUploads.length > 0 && <Badge variant="secondary" className="ml-2">{archivedUploads.length}</Badge>}
+          </TabsTrigger>
         </TabsList>
 
         <div className="mt-3">
@@ -478,6 +483,15 @@ export default function DataCapture() {
           />
         </TabsContent>
 
+        <TabsContent value="archived" className="mt-3">
+          <UploadsTable
+            rows={archivedUploads}
+            isLoading={archivedLoading}
+            onOpen={openVerify}
+            onDelete={(u) => del.mutate(u)}
+            emptyText="No archived uploads yet."
+          />
+        </TabsContent>
       </Tabs>
 
 
