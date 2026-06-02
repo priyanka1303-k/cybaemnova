@@ -64,12 +64,40 @@ export default function DataCapture() {
   const [verifyOpen, setVerifyOpen] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [queueSelected, setQueueSelected] = useState<Set<string>>(new Set());
+  const [repoSelected, setRepoSelected] = useState<Set<string>>(new Set());
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectNotes, setRejectNotes] = useState('');
   const [bulkOcrRunning, setBulkOcrRunning] = useState(false);
   const [bulkOcrProgress, setBulkOcrProgress] = useState({ done: 0, total: 0 });
+  const [promoteRunning, setPromoteRunning] = useState(false);
+  const [promoteProgress, setPromoteProgress] = useState({ done: 0, total: 0 });
   const { toast } = useToast();
+  const { user } = useAuth();
+  const { tenantId } = useTenantFilter();
   const qc = useQueryClient();
+
+  const runBulkPromote = async (rows: DataCaptureUpload[], target: PromoteTarget) => {
+    if (!rows.length || !user || !tenantId) return;
+    setPromoteRunning(true);
+    setPromoteProgress({ done: 0, total: rows.length });
+    const res = await bulkPromoteUploads(
+      rows,
+      target,
+      { userId: user.id, tenantId },
+      (done, total) => setPromoteProgress({ done, total }),
+    );
+    setPromoteRunning(false);
+    qc.invalidateQueries({ queryKey: ['data-capture-uploads'] });
+    toast({
+      title: `Converted to ${target}`,
+      description: `${res.ok} created${res.fail ? `, ${res.fail} failed` : ''}.${
+        res.errors.length ? ' First error: ' + res.errors[0] : ''
+      }`,
+      variant: res.fail && !res.ok ? 'destructive' : 'default',
+    });
+  };
+
+
 
   const runBulkExtract = async (rows: DataCaptureUpload[]) => {
     if (rows.length === 0) return;
