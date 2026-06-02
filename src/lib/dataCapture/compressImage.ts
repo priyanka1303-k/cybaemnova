@@ -13,10 +13,10 @@ export interface CompressOptions {
 }
 
 const DEFAULTS: Required<CompressOptions> = {
-  maxLongEdge: 2000,
-  targetBytes: 400 * 1024, // 400 KB
-  minQuality: 0.55,
-  initialQuality: 0.82,
+  maxLongEdge: 1800,
+  targetBytes: 300 * 1024, // 300 KB
+  minQuality: 0.5,
+  initialQuality: 0.78,
   mimeType: 'image/jpeg',
 };
 
@@ -49,9 +49,6 @@ export const compressImage = async (file: File, opts: CompressOptions = {}): Pro
 
   // Only compress raster images. Leave PDFs / HEIC / unknown types alone.
   if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
-
-  // If the source is already small, skip.
-  if (file.size <= o.targetBytes && file.type === o.mimeType) return file;
 
   const bitmap = await loadBitmap(file);
   const longEdge = Math.max(bitmap.width, bitmap.height);
