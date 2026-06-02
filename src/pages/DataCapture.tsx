@@ -339,6 +339,28 @@ export default function DataCapture() {
                 >
                   <XCircle className="h-3.5 w-3.5 mr-1" /> Reject selected
                 </Button>
+                <Select
+                  disabled={!selected.size || promoteRunning}
+                  onValueChange={(v) =>
+                    runBulkPromote(
+                      approvals.filter(u => selected.has(u.id)),
+                      v as PromoteTarget,
+                    )
+                  }
+                >
+                  <SelectTrigger className="h-9 w-[180px] text-xs gap-1">
+                    {promoteRunning ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <UserPlus className="h-3.5 w-3.5" />
+                    )}
+                    <SelectValue placeholder={`Convert to… (${selected.size})`} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="lead">Lead</SelectItem>
+                    <SelectItem value="prospect">Prospect</SelectItem>
+                  </SelectContent>
+                </Select>
                 <Button
                   size="sm"
                   className="bg-emerald-600 hover:bg-emerald-700"
@@ -352,6 +374,7 @@ export default function DataCapture() {
                 >
                   <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Approve selected
                 </Button>
+
               </div>
             </div>
           )}
