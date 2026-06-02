@@ -227,7 +227,8 @@ export const bulkPromoteUploads = async (
     const u = uploads[i];
     try {
       if (target === 'lead') await promoteOneToLead(u, ctx);
-      else await promoteOneToProspect(u, ctx);
+      else if (target === 'prospect') await promoteOneToProspect(u, ctx);
+      else await promoteOneToContact(u, ctx);
       ok++;
     } catch (e: any) {
       fail++;
