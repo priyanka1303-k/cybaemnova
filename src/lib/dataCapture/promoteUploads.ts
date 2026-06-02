@@ -1,7 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { DataCaptureUpload } from '@/hooks/useDataCapture';
 
-export type PromoteTarget = 'lead' | 'prospect';
+export type PromoteTarget = 'lead' | 'prospect' | 'contact';
 
 interface PromoteCtx {
   userId: string;
