@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { useToast } from '@/hooks/use-toast';
 import type { DocType, ExtractedFields } from '@/lib/dataCapture/extractors';
+import { compressImage } from '@/lib/dataCapture/compressImage';
 
 export interface DataCaptureUpload {
   id: string;
@@ -79,8 +80,10 @@ export const useUploadCaptureFile = () => {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ file, docType, geo }: UploadFileArgs) => {
+    mutationFn: async ({ file: rawFile, docType, geo }: UploadFileArgs) => {
       if (!tenantId || !user) throw new Error('No tenant context');
+      // Compress images before upload to keep storage in KB range while preserving OCR legibility.
+      const file = await compressImage(rawFile).catch(() => rawFile);
       const ext = file.name.split('.').pop() || 'bin';
       const path = `${tenantId}/${user.id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
 
