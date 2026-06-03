@@ -44,6 +44,7 @@ import OrgStructureHub from '@/components/hr/OrgStructureHub';
 import HRApplicationsTab from '@/components/hr/HRApplicationsTab';
 import HRClientSubmissionsTab from '@/components/hr/HRClientSubmissionsTab';
 import HRReportExportDialog from '@/components/hr/HRReportExportDialog';
+import HRAnalyticsHub from '@/components/hr/HRAnalyticsHub';
 
 const routeToTab: Record<string, string> = {
   '/hr': 'dashboard', '/hr/openings': 'openings', '/hr/candidates': 'candidates',
