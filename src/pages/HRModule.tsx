@@ -119,8 +119,9 @@ const HRModule: React.FC = () => {
           <TabsContent value="pipeline"><PipelineTab /></TabsContent>
           <TabsContent value="reports"><HRReportingTab /></TabsContent>
           <TabsContent value="archive"><JobOpeningsTabWrapper mode="archive" /></TabsContent>
-          <TabsContent value="workforce"><WorkforceHub /></TabsContent>
-          <TabsContent value="zoho"><ZohoIntegrationHub /></TabsContent>
+         <TabsContent value="workforce"><WorkforceHub /></TabsContent>
+         <TabsContent value="org"><OrgStructureHub /></TabsContent>
+         <TabsContent value="zoho"><ZohoIntegrationHub /></TabsContent>
 
         </Tabs>
         <HRReportExportDialog open={exportOpen} onOpenChange={setExportOpen} />
