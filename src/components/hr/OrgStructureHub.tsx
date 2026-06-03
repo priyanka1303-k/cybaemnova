@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Plus, Trash2, Building2, BadgeCheck, Network, Pencil } from 'lucide-react';
 import { useDivisions, useDesignations, useReportingLines, type Division, type Designation } from '@/hooks/useOrgStructure';
 import { useHREmployees } from '@/hooks/useHRModule';
-import UnifiedEmployeeProfile from './UnifiedEmployeeProfile';
+import Employee360Profile from './Employee360Profile';
 
 const DivisionsPanel: React.FC = () => {
   const { data: divisions = [], upsert, remove } = useDivisions();
@@ -226,7 +226,7 @@ const OrgStructureHub: React.FC = () => {
         <TabsContent value="reporting"><ReportingLinesPanel onOpenProfile={setProfileId} /></TabsContent>
         <TabsContent value="chart"><OrgChart onOpenProfile={setProfileId} /></TabsContent>
       </Tabs>
-      <UnifiedEmployeeProfile employeeId={profileId} open={!!profileId} onClose={() => setProfileId(null)} />
+      <Employee360Profile employeeId={profileId} open={!!profileId} onClose={() => setProfileId(null)} />
     </div>
   );
 };
