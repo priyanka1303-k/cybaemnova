@@ -101,8 +101,9 @@ const HRModule: React.FC = () => {
               <TabsTrigger value="pipeline" className="text-xs px-3">Pipeline</TabsTrigger>
               <TabsTrigger value="reports" className="text-xs px-3">Reports</TabsTrigger>
               <TabsTrigger value="archive" className="text-xs px-3">Job Archive</TabsTrigger>
-              <TabsTrigger value="workforce" className="text-xs px-3">Workforce</TabsTrigger>
-              <TabsTrigger value="zoho" className="text-xs px-3">Zoho People</TabsTrigger>
+             <TabsTrigger value="workforce" className="text-xs px-3">Workforce</TabsTrigger>
+             <TabsTrigger value="org" className="text-xs px-3">Org & Profile</TabsTrigger>
+             <TabsTrigger value="zoho" className="text-xs px-3">Zoho People</TabsTrigger>
             </TabsList>
           </div>
           <TabsContent value="dashboard"><HRDashboard /></TabsContent>
