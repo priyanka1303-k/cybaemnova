@@ -40,6 +40,7 @@ import CandidateImportDialog from '@/components/hr/CandidateImportDialog';
 import CandidateExportDialog from '@/components/hr/CandidateExportDialog';
 import ZohoIntegrationHub from '@/components/integrations/zoho/ZohoIntegrationHub';
 import WorkforceHub from '@/components/hr/WorkforceHub';
+import OrgStructureHub from '@/components/hr/OrgStructureHub';
 import HRApplicationsTab from '@/components/hr/HRApplicationsTab';
 import HRClientSubmissionsTab from '@/components/hr/HRClientSubmissionsTab';
 import HRReportExportDialog from '@/components/hr/HRReportExportDialog';
