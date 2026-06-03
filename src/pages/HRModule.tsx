@@ -54,60 +54,148 @@ const routeToTab: Record<string, string> = {
   '/hr/interviews': 'interviews', '/hr/offers': 'offers', '/hr/onboarding': 'onboarding',
   '/hr/employees': 'employees', '/hr/pipeline': 'pipeline', '/hr/activities': 'activities',
   '/hr/reports': 'reports', '/hr/archive': 'archive',
+  '/hr/operations': 'dashboard', '/hr/recruitment': 'openings', '/hr/analytics': 'analytics',
 };
 
 const tabToRoute: Record<string, string> = Object.fromEntries(Object.entries(routeToTab).map(([k, v]) => [v, k]));
+
+type WorkspaceKey = 'operations' | 'recruitment' | 'analytics';
+
+const WORKSPACES: Record<WorkspaceKey, {
+  label: string;
+  title: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+  tabs: { value: string; label: string }[];
+  defaultTab: string;
+}> = {
+  operations: {
+    label: 'HR Operations',
+    title: 'HR Operations',
+    subtitle: 'Daily employee management — directory, attendance, leave, shifts, approvals',
+    icon: UserCheck,
+    defaultTab: 'dashboard',
+    tabs: [
+      { value: 'dashboard', label: 'Dashboard' },
+      { value: 'employees', label: 'Employee Directory' },
+      { value: 'workforce', label: 'Attendance & Leave' },
+      { value: 'org', label: 'Org Structure' },
+      { value: 'activities', label: 'HR Tasks' },
+      { value: 'zoho', label: 'Zoho People' },
+    ],
+  },
+  recruitment: {
+    label: 'Recruitment',
+    title: 'Recruitment Workspace',
+    subtitle: 'Complete hiring lifecycle — requisitions, candidates, interviews, offers, onboarding',
+    icon: Briefcase,
+    defaultTab: 'openings',
+    tabs: [
+      { value: 'openings', label: 'Job Openings' },
+      { value: 'candidates', label: 'Candidates' },
+      { value: 'applications', label: 'Applications' },
+      { value: 'submissions', label: 'Client Submissions' },
+      { value: 'pipeline', label: 'Pipeline' },
+      { value: 'interviews', label: 'Interviews' },
+      { value: 'offers', label: 'Offers' },
+      { value: 'onboarding', label: 'Onboarding' },
+      { value: 'archive', label: 'Job Archive' },
+    ],
+  },
+  analytics: {
+    label: 'Workforce Analytics',
+    title: 'Workforce Analytics',
+    subtitle: 'Management insights — headcount, attendance, attrition risk, AI workforce intelligence',
+    icon: BarChart3,
+    defaultTab: 'analytics',
+    tabs: [
+      { value: 'analytics', label: 'AI Insights' },
+      { value: 'reports', label: 'Reports' },
+      { value: 'workforce', label: 'Workforce Trends' },
+    ],
+  },
+};
+
+const tabToWorkspace: Record<string, WorkspaceKey> = {};
+(Object.keys(WORKSPACES) as WorkspaceKey[]).forEach(ws => {
+  WORKSPACES[ws].tabs.forEach(t => { if (!tabToWorkspace[t.value]) tabToWorkspace[t.value] = ws; });
+});
 
 const HRModule: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const initialTab = routeToTab[location.pathname] || 'dashboard';
   const [tab, setTab] = useState(initialTab);
+  const [workspace, setWorkspace] = useState<WorkspaceKey>(tabToWorkspace[initialTab] || 'operations');
   const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
     const t = routeToTab[location.pathname];
-    if (t && t !== tab) setTab(t);
+    if (t && t !== tab) {
+      setTab(t);
+      const ws = tabToWorkspace[t];
+      if (ws) setWorkspace(ws);
+    }
   }, [location.pathname]);
 
   const handleTabChange = (t: string) => {
     setTab(t);
+    const ws = tabToWorkspace[t];
+    if (ws && ws !== workspace) setWorkspace(ws);
     const route = tabToRoute[t];
     if (route && route !== location.pathname) navigate(route, { replace: true });
   };
+
+  const handleWorkspaceChange = (ws: WorkspaceKey) => {
+    setWorkspace(ws);
+    handleTabChange(WORKSPACES[ws].defaultTab);
+  };
+
+  const activeWs = WORKSPACES[workspace];
 
   return (
     <MainLayout>
       <div className="space-y-5">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h1 className="page-header">HR & Recruitment</h1>
-            <p className="text-sm text-muted-foreground">Manage hiring pipeline, onboarding, client submissions, and employee records</p>
+            <h1 className="page-header">{activeWs.title}</h1>
+            <p className="text-sm text-muted-foreground">{activeWs.subtitle}</p>
           </div>
           <Button size="sm" variant="outline" onClick={() => setExportOpen(true)}>
             <Download className="w-3.5 h-3.5 mr-1.5" />Export Report
           </Button>
         </div>
+
+        {/* Workspace switcher */}
+        <div className="inline-flex items-center gap-1 p-1 rounded-lg border border-border/60 bg-muted/40">
+          {(Object.keys(WORKSPACES) as WorkspaceKey[]).map(key => {
+            const w = WORKSPACES[key];
+            const Icon = w.icon;
+            const active = workspace === key;
+            return (
+              <button
+                key={key}
+                onClick={() => handleWorkspaceChange(key)}
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
+                  active
+                    ? 'bg-background text-foreground shadow-sm border border-border/60'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-background/50',
+                )}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {w.label}
+              </button>
+            );
+          })}
+        </div>
+
         <Tabs value={tab} onValueChange={handleTabChange}>
           <div className="overflow-x-auto -mx-1 px-1">
             <TabsList className="inline-flex h-9 w-max gap-0.5 p-1">
-              <TabsTrigger value="dashboard" className="text-xs px-3">Dashboard</TabsTrigger>
-              <TabsTrigger value="openings" className="text-xs px-3">Job Openings</TabsTrigger>
-              <TabsTrigger value="candidates" className="text-xs px-3">Candidates</TabsTrigger>
-              <TabsTrigger value="applications" className="text-xs px-3">Applications</TabsTrigger>
-              <TabsTrigger value="submissions" className="text-xs px-3">Client Submissions</TabsTrigger>
-              <TabsTrigger value="interviews" className="text-xs px-3">Interviews</TabsTrigger>
-              <TabsTrigger value="offers" className="text-xs px-3">Offers</TabsTrigger>
-              <TabsTrigger value="onboarding" className="text-xs px-3">Onboarding</TabsTrigger>
-              <TabsTrigger value="employees" className="text-xs px-3">Employees</TabsTrigger>
-              <TabsTrigger value="activities" className="text-xs px-3">HR Tasks</TabsTrigger>
-              <TabsTrigger value="pipeline" className="text-xs px-3">Pipeline</TabsTrigger>
-              <TabsTrigger value="reports" className="text-xs px-3">Reports</TabsTrigger>
-              <TabsTrigger value="archive" className="text-xs px-3">Job Archive</TabsTrigger>
-             <TabsTrigger value="workforce" className="text-xs px-3">Workforce</TabsTrigger>
-             <TabsTrigger value="org" className="text-xs px-3">Org & Profile</TabsTrigger>
-             <TabsTrigger value="analytics" className="text-xs px-3">AI Analytics</TabsTrigger>
-              <TabsTrigger value="zoho" className="text-xs px-3">Zoho People</TabsTrigger>
+              {activeWs.tabs.map(t => (
+                <TabsTrigger key={t.value} value={t.value} className="text-xs px-3">{t.label}</TabsTrigger>
+              ))}
             </TabsList>
           </div>
           <TabsContent value="dashboard"><WorkforceCommandCenter onNavigate={handleTabChange} /></TabsContent>
@@ -123,11 +211,10 @@ const HRModule: React.FC = () => {
           <TabsContent value="pipeline"><PipelineTab /></TabsContent>
           <TabsContent value="reports"><HRReportingTab /></TabsContent>
           <TabsContent value="archive"><JobOpeningsTabWrapper mode="archive" /></TabsContent>
-         <TabsContent value="workforce"><WorkforceHub /></TabsContent>
-         <TabsContent value="org"><OrgStructureHub /></TabsContent>
-         <TabsContent value="analytics"><HRAnalyticsHub /></TabsContent>
-         <TabsContent value="zoho"><ZohoIntegrationHub /></TabsContent>
-
+          <TabsContent value="workforce"><WorkforceHub /></TabsContent>
+          <TabsContent value="org"><OrgStructureHub /></TabsContent>
+          <TabsContent value="analytics"><HRAnalyticsHub /></TabsContent>
+          <TabsContent value="zoho"><ZohoIntegrationHub /></TabsContent>
         </Tabs>
         <HRReportExportDialog open={exportOpen} onOpenChange={setExportOpen} />
       </div>
