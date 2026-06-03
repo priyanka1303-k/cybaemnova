@@ -141,7 +141,7 @@ export const useZohoPeopleSync = () => {
   });
 
   const runSync = useMutation({
-    mutationFn: async (payload: { connectionId: string; mode: 'employees' | 'attendance' | 'all'; direction: 'pull' | 'push' | 'both'; sinceDays?: number }) => {
+    mutationFn: async (payload: { connectionId: string; mode: 'employees' | 'attendance' | 'leave_types' | 'leave' | 'shifts' | 'holidays' | 'all'; direction: 'pull' | 'push' | 'both'; sinceDays?: number }) => {
       const { data, error } = await supabase.functions.invoke('zoho-people-sync', { body: payload });
       if (error) throw new Error(error.message);
       if (!(data as any)?.success) throw new Error((data as any)?.error || 'Sync failed');
