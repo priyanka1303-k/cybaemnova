@@ -168,6 +168,7 @@ const AccessGovernance = lazy(() => import("./pages/AccessGovernance"));
 const DigitalMarketingDashboard = lazy(() => import("./pages/DigitalMarketingDashboard"));
 const MarketingModule = lazy(() => import("./pages/MarketingModule"));
 const HRModule = lazy(() => import("./pages/HRModule"));
+const HRSelfServicePortal = lazy(() => import("./pages/HRSelfServicePortal"));
 const PurchaseModule = lazy(() => import("./pages/PurchaseModule"));
 const MyTasks = lazy(() => import("./pages/MyTasks"));
 const MyTimeTracker = lazy(() => import("./pages/MyTimeTracker"));
@@ -475,7 +476,8 @@ const App = () => (
                     <Route path="/marketing/studio/library" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
                     <Route path="/marketing/studio/brand-kits" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
                     <Route path="/marketing/studio/approvals" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
-                    <Route path="/hr" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
+                   <Route path="/hr/me" element={<ProtectedRoute path="/hr"><HRSelfServicePortal /></ProtectedRoute>} />
+                   <Route path="/hr" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
                     <Route path="/hr/openings" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
                     <Route path="/hr/candidates" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
                    <Route path="/hr/applications" element={<ProtectedRoute path="/hr"><HRModule /></ProtectedRoute>} />
