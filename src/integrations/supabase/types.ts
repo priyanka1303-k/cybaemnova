@@ -11589,8 +11589,10 @@ export type Database = {
           branch_id: string | null
           created_at: string
           department_name: string
+          division_id: string | null
           id: string
           is_active: boolean
+          parent_id: string | null
           tenant_id: string
           updated_at: string
         }
@@ -11598,8 +11600,10 @@ export type Database = {
           branch_id?: string | null
           created_at?: string
           department_name: string
+          division_id?: string | null
           id?: string
           is_active?: boolean
+          parent_id?: string | null
           tenant_id: string
           updated_at?: string
         }
@@ -11607,8 +11611,10 @@ export type Database = {
           branch_id?: string | null
           created_at?: string
           department_name?: string
+          division_id?: string | null
           id?: string
           is_active?: boolean
+          parent_id?: string | null
           tenant_id?: string
           updated_at?: string
         }
@@ -11626,6 +11632,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "performance_leaderboard"
             referencedColumns: ["branch_id"]
+          },
+          {
+            foreignKeyName: "departments_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "hr_divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "departments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -17534,6 +17554,92 @@ export type Database = {
           },
         ]
       }
+      hr_designations: {
+        Row: {
+          code: string | null
+          created_at: string
+          division_id: string | null
+          id: string
+          is_active: boolean
+          level: number | null
+          name: string
+          tenant_id: string
+          updated_at: string
+          zoho_designation_id: string | null
+        }
+        Insert: {
+          code?: string | null
+          created_at?: string
+          division_id?: string | null
+          id?: string
+          is_active?: boolean
+          level?: number | null
+          name: string
+          tenant_id: string
+          updated_at?: string
+          zoho_designation_id?: string | null
+        }
+        Update: {
+          code?: string | null
+          created_at?: string
+          division_id?: string | null
+          id?: string
+          is_active?: boolean
+          level?: number | null
+          name?: string
+          tenant_id?: string
+          updated_at?: string
+          zoho_designation_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_designations_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "hr_divisions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_divisions: {
+        Row: {
+          code: string | null
+          created_at: string
+          description: string | null
+          head_employee_id: string | null
+          id: string
+          is_active: boolean
+          name: string
+          tenant_id: string
+          updated_at: string
+          zoho_division_id: string | null
+        }
+        Insert: {
+          code?: string | null
+          created_at?: string
+          description?: string | null
+          head_employee_id?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          tenant_id: string
+          updated_at?: string
+          zoho_division_id?: string | null
+        }
+        Update: {
+          code?: string | null
+          created_at?: string
+          description?: string | null
+          head_employee_id?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          tenant_id?: string
+          updated_at?: string
+          zoho_division_id?: string | null
+        }
+        Relationships: []
+      }
       hr_employee_shifts: {
         Row: {
           created_at: string
@@ -17572,6 +17678,8 @@ export type Database = {
           created_by: string | null
           department: string | null
           designation: string | null
+          designation_id: string | null
+          division_id: string | null
           email: string | null
           employee_code: string | null
           employment_status: string
@@ -17582,6 +17690,7 @@ export type Database = {
           full_name: string
           id: string
           joining_date: string | null
+          lifecycle_stage: string | null
           notice_period_days: number | null
           official_email: string | null
           pan: string | null
@@ -17602,6 +17711,8 @@ export type Database = {
           created_by?: string | null
           department?: string | null
           designation?: string | null
+          designation_id?: string | null
+          division_id?: string | null
           email?: string | null
           employee_code?: string | null
           employment_status?: string
@@ -17612,6 +17723,7 @@ export type Database = {
           full_name: string
           id?: string
           joining_date?: string | null
+          lifecycle_stage?: string | null
           notice_period_days?: number | null
           official_email?: string | null
           pan?: string | null
@@ -17632,6 +17744,8 @@ export type Database = {
           created_by?: string | null
           department?: string | null
           designation?: string | null
+          designation_id?: string | null
+          division_id?: string | null
           email?: string | null
           employee_code?: string | null
           employment_status?: string
@@ -17642,6 +17756,7 @@ export type Database = {
           full_name?: string
           id?: string
           joining_date?: string | null
+          lifecycle_stage?: string | null
           notice_period_days?: number | null
           official_email?: string | null
           pan?: string | null
@@ -17675,6 +17790,20 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_employees_designation_id_fkey"
+            columns: ["designation_id"]
+            isOneToOne: false
+            referencedRelation: "hr_designations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hr_employees_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "hr_divisions"
             referencedColumns: ["id"]
           },
           {
@@ -18441,6 +18570,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      hr_reporting_lines: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          effective_from: string
+          effective_to: string | null
+          employee_id: string
+          id: string
+          is_active: boolean
+          manager_id: string
+          relationship_type: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          effective_to?: string | null
+          employee_id: string
+          id?: string
+          is_active?: boolean
+          manager_id: string
+          relationship_type?: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          effective_to?: string | null
+          employee_id?: string
+          id?: string
+          is_active?: boolean
+          manager_id?: string
+          relationship_type?: string
+          tenant_id?: string
+        }
+        Relationships: []
       }
       hr_shifts: {
         Row: {
