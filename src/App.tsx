@@ -168,6 +168,7 @@ const AccessGovernance = lazy(() => import("./pages/AccessGovernance"));
 const DigitalMarketingDashboard = lazy(() => import("./pages/DigitalMarketingDashboard"));
 const MarketingModule = lazy(() => import("./pages/MarketingModule"));
 const HRModule = lazy(() => import("./pages/HRModule"));
+const HRSelfServicePortal = lazy(() => import("./pages/HRSelfServicePortal"));
 const PurchaseModule = lazy(() => import("./pages/PurchaseModule"));
 const MyTasks = lazy(() => import("./pages/MyTasks"));
 const MyTimeTracker = lazy(() => import("./pages/MyTimeTracker"));
