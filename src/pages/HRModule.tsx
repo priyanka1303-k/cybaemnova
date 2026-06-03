@@ -45,6 +45,8 @@ import HRApplicationsTab from '@/components/hr/HRApplicationsTab';
 import HRClientSubmissionsTab from '@/components/hr/HRClientSubmissionsTab';
 import HRReportExportDialog from '@/components/hr/HRReportExportDialog';
 import HRAnalyticsHub from '@/components/hr/HRAnalyticsHub';
+import WorkforceCommandCenter from '@/components/hr/WorkforceCommandCenter';
+import EmployeeDirectory from '@/components/hr/EmployeeDirectory';
 
 const routeToTab: Record<string, string> = {
   '/hr': 'dashboard', '/hr/openings': 'openings', '/hr/candidates': 'candidates',
@@ -108,7 +110,7 @@ const HRModule: React.FC = () => {
               <TabsTrigger value="zoho" className="text-xs px-3">Zoho People</TabsTrigger>
             </TabsList>
           </div>
-          <TabsContent value="dashboard"><HRDashboard /></TabsContent>
+          <TabsContent value="dashboard"><WorkforceCommandCenter onNavigate={handleTabChange} /></TabsContent>
           <TabsContent value="openings"><JobOpeningsTabWrapper /></TabsContent>
           <TabsContent value="candidates"><CandidatesTable /></TabsContent>
           <TabsContent value="applications"><HRApplicationsTab /></TabsContent>
@@ -116,7 +118,7 @@ const HRModule: React.FC = () => {
           <TabsContent value="interviews"><InterviewsTab /></TabsContent>
           <TabsContent value="offers"><OfferLetterManager /></TabsContent>
           <TabsContent value="onboarding"><EnhancedOnboardingModule /></TabsContent>
-          <TabsContent value="employees"><EmployeesTab /></TabsContent>
+          <TabsContent value="employees"><EmployeeDirectory /></TabsContent>
           <TabsContent value="activities"><HRActivitiesTab /></TabsContent>
           <TabsContent value="pipeline"><PipelineTab /></TabsContent>
           <TabsContent value="reports"><HRReportingTab /></TabsContent>
