@@ -17509,6 +17509,7 @@ export type Database = {
       }
       hr_employees: {
         Row: {
+          aadhaar: string | null
           candidate_id: string | null
           created_at: string
           created_by: string | null
@@ -17525,16 +17526,20 @@ export type Database = {
           id: string
           joining_date: string | null
           notice_period_days: number | null
+          official_email: string | null
+          pan: string | null
           phone: string | null
           profile_id: string | null
           reporting_manager: string | null
           reporting_manager_id: string | null
           salary: number | null
+          source: string
           tenant_id: string
           updated_at: string
           zoho_employee_id: string | null
         }
         Insert: {
+          aadhaar?: string | null
           candidate_id?: string | null
           created_at?: string
           created_by?: string | null
@@ -17551,16 +17556,20 @@ export type Database = {
           id?: string
           joining_date?: string | null
           notice_period_days?: number | null
+          official_email?: string | null
+          pan?: string | null
           phone?: string | null
           profile_id?: string | null
           reporting_manager?: string | null
           reporting_manager_id?: string | null
           salary?: number | null
+          source?: string
           tenant_id: string
           updated_at?: string
           zoho_employee_id?: string | null
         }
         Update: {
+          aadhaar?: string | null
           candidate_id?: string | null
           created_at?: string
           created_by?: string | null
@@ -17577,11 +17586,14 @@ export type Database = {
           id?: string
           joining_date?: string | null
           notice_period_days?: number | null
+          official_email?: string | null
+          pan?: string | null
           phone?: string | null
           profile_id?: string | null
           reporting_manager?: string | null
           reporting_manager_id?: string | null
           salary?: number | null
+          source?: string
           tenant_id?: string
           updated_at?: string
           zoho_employee_id?: string | null
@@ -40275,6 +40287,91 @@ export type Database = {
           },
         ]
       }
+      zoho_employee_mappings: {
+        Row: {
+          confidence: number | null
+          connection_id: string | null
+          created_at: string
+          id: string
+          mapped_at: string | null
+          mapped_by: string | null
+          match_method: string | null
+          nova_employee_id: string | null
+          status: string
+          suggested_employee_id: string | null
+          tenant_id: string
+          updated_at: string
+          zoho_email: string | null
+          zoho_employee_code: string | null
+          zoho_employee_id: string
+          zoho_full_name: string | null
+          zoho_phone: string | null
+          zoho_record: Json
+        }
+        Insert: {
+          confidence?: number | null
+          connection_id?: string | null
+          created_at?: string
+          id?: string
+          mapped_at?: string | null
+          mapped_by?: string | null
+          match_method?: string | null
+          nova_employee_id?: string | null
+          status?: string
+          suggested_employee_id?: string | null
+          tenant_id: string
+          updated_at?: string
+          zoho_email?: string | null
+          zoho_employee_code?: string | null
+          zoho_employee_id: string
+          zoho_full_name?: string | null
+          zoho_phone?: string | null
+          zoho_record?: Json
+        }
+        Update: {
+          confidence?: number | null
+          connection_id?: string | null
+          created_at?: string
+          id?: string
+          mapped_at?: string | null
+          mapped_by?: string | null
+          match_method?: string | null
+          nova_employee_id?: string | null
+          status?: string
+          suggested_employee_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+          zoho_email?: string | null
+          zoho_employee_code?: string | null
+          zoho_employee_id?: string
+          zoho_full_name?: string | null
+          zoho_phone?: string | null
+          zoho_record?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zoho_employee_mappings_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "zoho_people_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "zoho_employee_mappings_nova_employee_id_fkey"
+            columns: ["nova_employee_id"]
+            isOneToOne: false
+            referencedRelation: "hr_employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "zoho_employee_mappings_suggested_employee_id_fkey"
+            columns: ["suggested_employee_id"]
+            isOneToOne: false
+            referencedRelation: "hr_employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       zoho_people_connections: {
         Row: {
           access_token: string | null
@@ -40437,6 +40534,62 @@ export type Database = {
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      zoho_sync_conflicts: {
+        Row: {
+          connection_id: string | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          field_name: string
+          id: string
+          nova_value: string | null
+          resolution: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          tenant_id: string
+          zoho_employee_id: string | null
+          zoho_value: string | null
+        }
+        Insert: {
+          connection_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          field_name: string
+          id?: string
+          nova_value?: string | null
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          tenant_id: string
+          zoho_employee_id?: string | null
+          zoho_value?: string | null
+        }
+        Update: {
+          connection_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          field_name?: string
+          id?: string
+          nova_value?: string | null
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          tenant_id?: string
+          zoho_employee_id?: string | null
+          zoho_value?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zoho_sync_conflicts_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "zoho_people_connections"
             referencedColumns: ["id"]
           },
         ]
