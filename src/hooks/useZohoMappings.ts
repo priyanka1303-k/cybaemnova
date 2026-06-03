@@ -42,7 +42,7 @@ export const useZohoMappings = (statusFilter: 'pending' | 'approved' | 'rejected
     queryFn: async () => {
       const { data, error } = await supabase.from('zoho_employee_mappings' as any).select('status');
       if (error) throw error;
-      const arr = (data || []) as Array<{ status: string }>;
+      const arr = ((data || []) as unknown) as Array<{ status: string }>;
       return {
         pending: arr.filter(r => r.status === 'pending').length,
         approved: arr.filter(r => r.status === 'approved').length,
