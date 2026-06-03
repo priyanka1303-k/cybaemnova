@@ -179,76 +179,56 @@ const Employee360Profile: React.FC<Props> = ({ employeeId, open, onClose }) => {
 
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side="right" className="w-full sm:max-w-5xl overflow-y-auto p-0">
+      <SheetContent side="right" className="w-full sm:max-w-6xl overflow-y-auto p-0">
         {isLoading || !emp ? (
           <div className="p-6 space-y-3"><Skeleton className="h-32" /><Skeleton className="h-64" /></div>
         ) : (
-          <>
-            {/* Header */}
-            <div className="border-b bg-gradient-to-br from-primary/5 via-background to-background p-6">
+          <div className="flex flex-col lg:flex-row min-h-full">
+            {/* LEFT PROFILE PANEL */}
+            <aside className="lg:w-72 lg:shrink-0 border-b lg:border-b-0 lg:border-r bg-gradient-to-b from-primary/5 via-background to-background p-5">
               <SheetHeader className="space-y-0">
                 <SheetTitle className="sr-only">{emp.full_name} – Employee 360</SheetTitle>
               </SheetHeader>
-              <div className="flex flex-col md:flex-row gap-4 md:items-start">
-                <Avatar className="h-20 w-20 ring-2 ring-background shadow">
+              <div className="flex flex-col items-center text-center">
+                <Avatar className="h-24 w-24 ring-4 ring-background shadow-md">
                   <AvatarImage src={emp.photo_url || undefined} />
-                  <AvatarFallback className="text-xl">{initials}</AvatarFallback>
+                  <AvatarFallback className="text-2xl bg-primary/10 text-primary">{initials}</AvatarFallback>
                 </Avatar>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-2xl font-semibold tracking-tight">{emp.full_name}</h2>
-                    {emp.employee_code && <Badge variant="outline">{emp.employee_code}</Badge>}
-                    <Badge variant={emp.employment_status === 'active' ? 'default' : 'secondary'}>{emp.employment_status}</Badge>
-                    {emp.lifecycle_stage && <Badge variant="secondary">{emp.lifecycle_stage}</Badge>}
-                    {emp.zoho_employee_id && <Badge variant="secondary">Zoho linked</Badge>}
-                  </div>
-                  <div className="text-sm text-muted-foreground mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                    {emp.designation && <span><Briefcase className="inline h-3 w-3 mr-1" />{emp.designation}</span>}
-                    {emp.department && <span><Building2 className="inline h-3 w-3 mr-1" />{emp.department}</span>}
-                    {emp.branch && <span><MapPin className="inline h-3 w-3 mr-1" />{emp.branch}</span>}
-                    {emp.official_email && <span><Mail className="inline h-3 w-3 mr-1" />{emp.official_email}</span>}
-                    {emp.phone && <span><Phone className="inline h-3 w-3 mr-1" />{emp.phone}</span>}
-                    {emp.joining_date && <span><Cake className="inline h-3 w-3 mr-1" />Joined {format(new Date(emp.joining_date), 'dd MMM yyyy')}{experienceYears !== null && ` · ${experienceYears}y`}</span>}
-                  </div>
+                <h2 className="text-lg font-semibold tracking-tight mt-3">{emp.full_name}</h2>
+                <p className="text-sm text-muted-foreground">{emp.designation || '—'}</p>
+                <div className="flex flex-wrap justify-center gap-1.5 mt-2">
+                  {emp.employee_code && <Badge variant="outline" className="text-[10px]">{emp.employee_code}</Badge>}
+                  <Badge variant={emp.employment_status === 'active' ? 'default' : 'secondary'} className="text-[10px]">{emp.employment_status}</Badge>
+                  {emp.lifecycle_stage && <Badge variant="secondary" className="text-[10px]">{emp.lifecycle_stage}</Badge>}
+                  {emp.zoho_employee_id && <Badge variant="secondary" className="text-[10px]">Zoho</Badge>}
                 </div>
               </div>
 
-              {/* Quick stats */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5">
-                <Card><CardContent className="p-3">
-                  <div className="text-xs text-muted-foreground">Attendance</div>
-                  <div className="text-lg font-semibold">{monthly.attendanceScore}%</div>
-                  <div className="text-[10px] text-muted-foreground">{monthly.present}/{monthly.total} days</div>
-                </CardContent></Card>
-                <Card><CardContent className="p-3">
-                  <div className="text-xs text-muted-foreground">Hours Logged</div>
-                  <div className="text-lg font-semibold">{monthly.totalHours}h</div>
-                </CardContent></Card>
-                <Card><CardContent className="p-3">
-                  <div className="text-xs text-muted-foreground">Assets</div>
-                  <div className="text-lg font-semibold">{assets.length}</div>
-                </CardContent></Card>
-                <Card><CardContent className="p-3">
-                  <div className="text-xs text-muted-foreground">Open Tickets</div>
-                  <div className="text-lg font-semibold">{tickets.filter((t: any) => t.status !== 'closed').length}</div>
-                </CardContent></Card>
+              <div className="mt-5 space-y-1.5 text-xs">
+                {emp.department && <div className="flex items-center gap-2 text-muted-foreground"><Building2 className="h-3 w-3 shrink-0" /><span className="truncate">{emp.department}</span></div>}
+                {emp.branch && <div className="flex items-center gap-2 text-muted-foreground"><MapPin className="h-3 w-3 shrink-0" /><span className="truncate">{emp.branch}</span></div>}
+                {emp.reporting_manager && <div className="flex items-center gap-2 text-muted-foreground"><User className="h-3 w-3 shrink-0" /><span className="truncate">↗ {emp.reporting_manager}</span></div>}
+                {emp.official_email && <div className="flex items-center gap-2 text-muted-foreground"><Mail className="h-3 w-3 shrink-0" /><span className="truncate">{emp.official_email}</span></div>}
+                {emp.phone && <div className="flex items-center gap-2 text-muted-foreground"><Phone className="h-3 w-3 shrink-0" /><span className="truncate">{emp.phone}</span></div>}
+                {emp.joining_date && <div className="flex items-center gap-2 text-muted-foreground"><Cake className="h-3 w-3 shrink-0" /><span className="truncate">Joined {format(new Date(emp.joining_date), 'dd MMM yyyy')}{experienceYears !== null && ` · ${experienceYears}y`}</span></div>}
               </div>
 
-              {/* Quick actions */}
-              <div className="flex flex-wrap gap-2 mt-4">
-                <Button size="sm" variant="outline" onClick={() => setTab('attendance')}><CalendarDays className="h-3.5 w-3.5" />Attendance</Button>
-                <Button size="sm" variant="outline" onClick={() => setTab('leave')}><Plane className="h-3.5 w-3.5" />Leave</Button>
-                <Button size="sm" variant="outline" onClick={() => setTab('assets')}><Laptop className="h-3.5 w-3.5" />Assets</Button>
-                <Button size="sm" variant="outline" onClick={() => setTab('itsm')}><TicketCheck className="h-3.5 w-3.5" />Tickets</Button>
-                <Button size="sm" variant="outline" onClick={() => setTab('visits')}><MapPin className="h-3.5 w-3.5" />Visits</Button>
-                <Button size="sm" variant="outline" onClick={() => setTab('performance')}><Star className="h-3.5 w-3.5" />Appraisal</Button>
-                <Button size="sm" variant="outline" onClick={() => setTab('documents')}><FileText className="h-3.5 w-3.5" />Letters</Button>
-                <Button size="sm" variant="outline" onClick={() => window.print()}><Download className="h-3.5 w-3.5" />Profile PDF</Button>
+              <div className="mt-5 pt-5 border-t">
+                <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-2">Quick Actions</div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <Button size="sm" variant="outline" className="justify-start text-xs h-8" onClick={() => setTab('attendance')}><CalendarDays className="h-3 w-3" />Attendance</Button>
+                  <Button size="sm" variant="outline" className="justify-start text-xs h-8" onClick={() => setTab('leave')}><Plane className="h-3 w-3" />Leave</Button>
+                  <Button size="sm" variant="outline" className="justify-start text-xs h-8" onClick={() => setTab('assets')}><Laptop className="h-3 w-3" />Assets</Button>
+                  <Button size="sm" variant="outline" className="justify-start text-xs h-8" onClick={() => setTab('projects')}><Briefcase className="h-3 w-3" />Projects</Button>
+                  <Button size="sm" variant="outline" className="justify-start text-xs h-8" onClick={() => setTab('performance')}><Star className="h-3 w-3" />Performance</Button>
+                  <Button size="sm" variant="outline" className="justify-start text-xs h-8" onClick={() => setTab('itsm')}><TicketCheck className="h-3 w-3" />Tickets</Button>
+                  <Button size="sm" variant="outline" className="justify-start text-xs h-8 col-span-2" onClick={() => window.print()}><Download className="h-3 w-3" />Download Profile</Button>
+                </div>
               </div>
-            </div>
+            </aside>
 
-            {/* Tabs */}
-            <div className="p-6">
+            {/* CENTER WORKSPACE */}
+            <main className="flex-1 min-w-0 p-5">
               <Tabs value={tab} onValueChange={setTab}>
                 <ScrollArea className="w-full">
                   <TabsList className="inline-flex h-auto flex-wrap">
@@ -277,6 +257,7 @@ const Employee360Profile: React.FC<Props> = ({ employeeId, open, onClose }) => {
                   </TabsList>
                   <ScrollBar orientation="horizontal" />
                 </ScrollArea>
+
 
                 {/* OVERVIEW */}
                 <TabsContent value="overview" className="space-y-3 mt-4">
@@ -686,8 +667,78 @@ const Employee360Profile: React.FC<Props> = ({ employeeId, open, onClose }) => {
                   </Section>
                 </TabsContent>
               </Tabs>
-            </div>
-          </>
+            </main>
+
+            {/* RIGHT INSIGHT PANEL */}
+            <aside className="lg:w-72 lg:shrink-0 border-t lg:border-t-0 lg:border-l bg-muted/20 p-5 space-y-3">
+              <div>
+                <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-2">Insights</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="p-2.5 rounded-lg border bg-background">
+                    <div className="text-[10px] text-muted-foreground">Attendance</div>
+                    <div className="text-xl font-semibold tabular-nums">{monthly.attendanceScore}<span className="text-xs text-muted-foreground">%</span></div>
+                  </div>
+                  <div className="p-2.5 rounded-lg border bg-background">
+                    <div className="text-[10px] text-muted-foreground">Productivity</div>
+                    <div className="text-xl font-semibold tabular-nums">{Math.min(100, Math.round(Number(monthly.totalHours) / 1.6))}</div>
+                  </div>
+                  <div className="p-2.5 rounded-lg border bg-background">
+                    <div className="text-[10px] text-muted-foreground">Performance</div>
+                    <div className="text-xl font-semibold tabular-nums">{performance[0]?.kpi_score ?? '—'}</div>
+                  </div>
+                  <div className="p-2.5 rounded-lg border bg-background">
+                    <div className="text-[10px] text-muted-foreground">Engagement</div>
+                    <div className="text-xl font-semibold tabular-nums">{Math.max(40, 100 - leaves.filter((l: any) => l.status === 'approved').length * 5)}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-2">Leave Balance</div>
+                {leaveBalances.length === 0 ? (
+                  <div className="text-xs text-muted-foreground p-2 rounded border bg-background">No balance configured</div>
+                ) : (
+                  <div className="space-y-1.5">
+                    {leaveBalances.slice(0, 4).map((b: any) => (
+                      <div key={b.id} className="flex items-center justify-between p-2 rounded border bg-background text-xs">
+                        <span className="text-muted-foreground truncate">{b.hr_leave_types?.name || 'Leave'}</span>
+                        <span className="font-semibold tabular-nums">{b.available ?? b.balance ?? 0}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div className="p-2 rounded border bg-background text-center">
+                  <div className="text-lg font-semibold tabular-nums">{tickets.filter((t: any) => t.status !== 'closed').length}</div>
+                  <div className="text-[9px] text-muted-foreground uppercase">Open Tasks</div>
+                </div>
+                <div className="p-2 rounded border bg-background text-center">
+                  <div className="text-lg font-semibold tabular-nums">{assets.length}</div>
+                  <div className="text-[9px] text-muted-foreground uppercase">Assets</div>
+                </div>
+                <div className="p-2 rounded border bg-background text-center">
+                  <div className="text-lg font-semibold tabular-nums">{leaves.filter((l: any) => l.status === 'pending').length}</div>
+                  <div className="text-[9px] text-muted-foreground uppercase">Pending</div>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-lg border bg-gradient-to-br from-primary/10 via-primary/5 to-background">
+                <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-primary font-medium mb-1">
+                  <Sparkles className="h-3 w-3" />AI Insights
+                </div>
+                <p className="text-xs leading-relaxed">
+                  Attrition risk: <strong>{emp.lifecycle_stage === 'notice_period' ? 'High' : 'Low'}</strong>.
+                  {' '}{skills.length} skills tracked, {training.length} trainings completed.
+                  {monthly.attendanceScore >= 90
+                    ? ' Strong attendance pattern.'
+                    : monthly.attendanceScore < 70 ? ' Attendance below threshold — investigate.' : ''}
+                </p>
+              </div>
+            </aside>
+          </div>
+
         )}
       </SheetContent>
     </Sheet>
