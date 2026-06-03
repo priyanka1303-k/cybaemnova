@@ -38,7 +38,7 @@ import { format, isToday, isThisMonth, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import CandidateImportDialog from '@/components/hr/CandidateImportDialog';
 import CandidateExportDialog from '@/components/hr/CandidateExportDialog';
-import ZohoPeoplePanel from '@/components/integrations/ZohoPeoplePanel';
+import ZohoIntegrationHub from '@/components/integrations/zoho/ZohoIntegrationHub';
 import HRApplicationsTab from '@/components/hr/HRApplicationsTab';
 import HRClientSubmissionsTab from '@/components/hr/HRClientSubmissionsTab';
 import HRReportExportDialog from '@/components/hr/HRReportExportDialog';
@@ -115,7 +115,7 @@ const HRModule: React.FC = () => {
           <TabsContent value="pipeline"><PipelineTab /></TabsContent>
           <TabsContent value="reports"><HRReportingTab /></TabsContent>
           <TabsContent value="archive"><JobOpeningsTabWrapper mode="archive" /></TabsContent>
-          <TabsContent value="zoho"><ZohoPeoplePanel /></TabsContent>
+          <TabsContent value="zoho"><ZohoIntegrationHub /></TabsContent>
 
         </Tabs>
         <HRReportExportDialog open={exportOpen} onOpenChange={setExportOpen} />
