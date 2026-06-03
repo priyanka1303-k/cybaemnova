@@ -17640,6 +17640,329 @@ export type Database = {
         }
         Relationships: []
       }
+      hr_employee_certifications: {
+        Row: {
+          certificate_name: string
+          certificate_url: string | null
+          created_at: string
+          employee_id: string
+          expiry_date: string | null
+          id: string
+          issued_date: string | null
+          issuing_authority: string | null
+          tenant_id: string
+        }
+        Insert: {
+          certificate_name: string
+          certificate_url?: string | null
+          created_at?: string
+          employee_id: string
+          expiry_date?: string | null
+          id?: string
+          issued_date?: string | null
+          issuing_authority?: string | null
+          tenant_id: string
+        }
+        Update: {
+          certificate_name?: string
+          certificate_url?: string | null
+          created_at?: string
+          employee_id?: string
+          expiry_date?: string | null
+          id?: string
+          issued_date?: string | null
+          issuing_authority?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_employee_certifications_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "hr_employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_employee_dependents: {
+        Row: {
+          contact_number: string | null
+          created_at: string
+          date_of_birth: string | null
+          employee_id: string
+          id: string
+          name: string
+          relation: string | null
+          tenant_id: string
+        }
+        Insert: {
+          contact_number?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          employee_id: string
+          id?: string
+          name: string
+          relation?: string | null
+          tenant_id: string
+        }
+        Update: {
+          contact_number?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          employee_id?: string
+          id?: string
+          name?: string
+          relation?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_employee_dependents_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "hr_employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_employee_documents: {
+        Row: {
+          document_category: string | null
+          document_name: string | null
+          document_type: string
+          document_url: string | null
+          employee_id: string
+          id: string
+          tenant_id: string
+          uploaded_at: string
+        }
+        Insert: {
+          document_category?: string | null
+          document_name?: string | null
+          document_type: string
+          document_url?: string | null
+          employee_id: string
+          id?: string
+          tenant_id: string
+          uploaded_at?: string
+        }
+        Update: {
+          document_category?: string | null
+          document_name?: string | null
+          document_type?: string
+          document_url?: string | null
+          employee_id?: string
+          id?: string
+          tenant_id?: string
+          uploaded_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_employee_documents_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "hr_employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_employee_education: {
+        Row: {
+          created_at: string
+          degree: string | null
+          employee_id: string
+          grade: string | null
+          id: string
+          institution: string | null
+          passing_year: number | null
+          specialization: string | null
+          start_year: number | null
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          degree?: string | null
+          employee_id: string
+          grade?: string | null
+          id?: string
+          institution?: string | null
+          passing_year?: number | null
+          specialization?: string | null
+          start_year?: number | null
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          degree?: string | null
+          employee_id?: string
+          grade?: string | null
+          id?: string
+          institution?: string | null
+          passing_year?: number | null
+          specialization?: string | null
+          start_year?: number | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_employee_education_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "hr_employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_employee_experience: {
+        Row: {
+          company: string | null
+          created_at: string
+          designation: string | null
+          duration_months: number | null
+          employee_id: string
+          end_date: string | null
+          id: string
+          skills_used: string | null
+          start_date: string | null
+          tenant_id: string
+        }
+        Insert: {
+          company?: string | null
+          created_at?: string
+          designation?: string | null
+          duration_months?: number | null
+          employee_id: string
+          end_date?: string | null
+          id?: string
+          skills_used?: string | null
+          start_date?: string | null
+          tenant_id: string
+        }
+        Update: {
+          company?: string | null
+          created_at?: string
+          designation?: string | null
+          duration_months?: number | null
+          employee_id?: string
+          end_date?: string | null
+          id?: string
+          skills_used?: string | null
+          start_date?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_employee_experience_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "hr_employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_employee_performance: {
+        Row: {
+          achievements: string | null
+          created_at: string
+          employee_id: string
+          goals: Json | null
+          id: string
+          kpi_score: number | null
+          manager_feedback: string | null
+          rating: string | null
+          review_date: string | null
+          review_period: string | null
+          tenant_id: string
+        }
+        Insert: {
+          achievements?: string | null
+          created_at?: string
+          employee_id: string
+          goals?: Json | null
+          id?: string
+          kpi_score?: number | null
+          manager_feedback?: string | null
+          rating?: string | null
+          review_date?: string | null
+          review_period?: string | null
+          tenant_id: string
+        }
+        Update: {
+          achievements?: string | null
+          created_at?: string
+          employee_id?: string
+          goals?: Json | null
+          id?: string
+          kpi_score?: number | null
+          manager_feedback?: string | null
+          rating?: string | null
+          review_date?: string | null
+          review_period?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_employee_performance_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "hr_employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_employee_salary: {
+        Row: {
+          allowances: number | null
+          basic: number | null
+          created_at: string
+          ctc: number | null
+          deductions: number | null
+          effective_date: string
+          employee_id: string
+          hra: number | null
+          id: string
+          net_pay: number | null
+          structure: Json | null
+          tenant_id: string
+        }
+        Insert: {
+          allowances?: number | null
+          basic?: number | null
+          created_at?: string
+          ctc?: number | null
+          deductions?: number | null
+          effective_date?: string
+          employee_id: string
+          hra?: number | null
+          id?: string
+          net_pay?: number | null
+          structure?: Json | null
+          tenant_id: string
+        }
+        Update: {
+          allowances?: number | null
+          basic?: number | null
+          created_at?: string
+          ctc?: number | null
+          deductions?: number | null
+          effective_date?: string
+          employee_id?: string
+          hra?: number | null
+          id?: string
+          net_pay?: number | null
+          structure?: Json | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_employee_salary_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "hr_employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hr_employee_shifts: {
         Row: {
           created_at: string
@@ -17670,104 +17993,276 @@ export type Database = {
         }
         Relationships: []
       }
+      hr_employee_skills: {
+        Row: {
+          category: string | null
+          created_at: string
+          employee_id: string
+          id: string
+          proficiency: string | null
+          skill_name: string
+          tenant_id: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          employee_id: string
+          id?: string
+          proficiency?: string | null
+          skill_name: string
+          tenant_id: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          employee_id?: string
+          id?: string
+          proficiency?: string | null
+          skill_name?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_employee_skills_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "hr_employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_employee_training: {
+        Row: {
+          certificate_url: string | null
+          created_at: string
+          duration_hours: number | null
+          employee_id: string
+          id: string
+          status: string | null
+          tenant_id: string
+          training_date: string | null
+          training_name: string
+        }
+        Insert: {
+          certificate_url?: string | null
+          created_at?: string
+          duration_hours?: number | null
+          employee_id: string
+          id?: string
+          status?: string | null
+          tenant_id: string
+          training_date?: string | null
+          training_name: string
+        }
+        Update: {
+          certificate_url?: string | null
+          created_at?: string
+          duration_hours?: number | null
+          employee_id?: string
+          id?: string
+          status?: string | null
+          tenant_id?: string
+          training_date?: string | null
+          training_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_employee_training_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "hr_employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hr_employees: {
         Row: {
           aadhaar: string | null
+          blood_group: string | null
+          branch: string | null
           candidate_id: string | null
+          confirmation_date: string | null
+          cost_center: string | null
           created_at: string
           created_by: string | null
+          current_address: Json | null
+          date_of_birth: string | null
           department: string | null
           designation: string | null
           designation_id: string | null
           division_id: string | null
+          driving_license: string | null
           email: string | null
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
+          emergency_contact_relation: string | null
           employee_code: string | null
+          employee_type: string | null
+          employment_category: string | null
           employment_status: string
           exit_date: string | null
           exit_interview_done: boolean | null
           exit_reason: string | null
           final_settlement_done: boolean | null
+          first_name: string | null
           full_name: string
+          gender: string | null
+          grade: string | null
           id: string
           joining_date: string | null
+          last_name: string | null
           lifecycle_stage: string | null
+          marital_status: string | null
+          middle_name: string | null
+          nationality: string | null
           notice_period_days: number | null
+          office_address: Json | null
           official_email: string | null
           pan: string | null
+          passport_number: string | null
+          permanent_address: Json | null
+          personal_email: string | null
+          personal_mobile: string | null
           phone: string | null
+          photo_url: string | null
+          preferred_name: string | null
+          probation_end_date: string | null
           profile_id: string | null
           reporting_manager: string | null
           reporting_manager_id: string | null
           salary: number | null
+          secondary_manager_id: string | null
           source: string
+          team: string | null
           tenant_id: string
           updated_at: string
+          work_mode: string | null
           zoho_employee_id: string | null
         }
         Insert: {
           aadhaar?: string | null
+          blood_group?: string | null
+          branch?: string | null
           candidate_id?: string | null
+          confirmation_date?: string | null
+          cost_center?: string | null
           created_at?: string
           created_by?: string | null
+          current_address?: Json | null
+          date_of_birth?: string | null
           department?: string | null
           designation?: string | null
           designation_id?: string | null
           division_id?: string | null
+          driving_license?: string | null
           email?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          emergency_contact_relation?: string | null
           employee_code?: string | null
+          employee_type?: string | null
+          employment_category?: string | null
           employment_status?: string
           exit_date?: string | null
           exit_interview_done?: boolean | null
           exit_reason?: string | null
           final_settlement_done?: boolean | null
+          first_name?: string | null
           full_name: string
+          gender?: string | null
+          grade?: string | null
           id?: string
           joining_date?: string | null
+          last_name?: string | null
           lifecycle_stage?: string | null
+          marital_status?: string | null
+          middle_name?: string | null
+          nationality?: string | null
           notice_period_days?: number | null
+          office_address?: Json | null
           official_email?: string | null
           pan?: string | null
+          passport_number?: string | null
+          permanent_address?: Json | null
+          personal_email?: string | null
+          personal_mobile?: string | null
           phone?: string | null
+          photo_url?: string | null
+          preferred_name?: string | null
+          probation_end_date?: string | null
           profile_id?: string | null
           reporting_manager?: string | null
           reporting_manager_id?: string | null
           salary?: number | null
+          secondary_manager_id?: string | null
           source?: string
+          team?: string | null
           tenant_id: string
           updated_at?: string
+          work_mode?: string | null
           zoho_employee_id?: string | null
         }
         Update: {
           aadhaar?: string | null
+          blood_group?: string | null
+          branch?: string | null
           candidate_id?: string | null
+          confirmation_date?: string | null
+          cost_center?: string | null
           created_at?: string
           created_by?: string | null
+          current_address?: Json | null
+          date_of_birth?: string | null
           department?: string | null
           designation?: string | null
           designation_id?: string | null
           division_id?: string | null
+          driving_license?: string | null
           email?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          emergency_contact_relation?: string | null
           employee_code?: string | null
+          employee_type?: string | null
+          employment_category?: string | null
           employment_status?: string
           exit_date?: string | null
           exit_interview_done?: boolean | null
           exit_reason?: string | null
           final_settlement_done?: boolean | null
+          first_name?: string | null
           full_name?: string
+          gender?: string | null
+          grade?: string | null
           id?: string
           joining_date?: string | null
+          last_name?: string | null
           lifecycle_stage?: string | null
+          marital_status?: string | null
+          middle_name?: string | null
+          nationality?: string | null
           notice_period_days?: number | null
+          office_address?: Json | null
           official_email?: string | null
           pan?: string | null
+          passport_number?: string | null
+          permanent_address?: Json | null
+          personal_email?: string | null
+          personal_mobile?: string | null
           phone?: string | null
+          photo_url?: string | null
+          preferred_name?: string | null
+          probation_end_date?: string | null
           profile_id?: string | null
           reporting_manager?: string | null
           reporting_manager_id?: string | null
           salary?: number | null
+          secondary_manager_id?: string | null
           source?: string
+          team?: string | null
           tenant_id?: string
           updated_at?: string
+          work_mode?: string | null
           zoho_employee_id?: string | null
         }
         Relationships: [
