@@ -117,6 +117,7 @@ const HRModule: React.FC = () => {
           <TabsContent value="pipeline"><PipelineTab /></TabsContent>
           <TabsContent value="reports"><HRReportingTab /></TabsContent>
           <TabsContent value="archive"><JobOpeningsTabWrapper mode="archive" /></TabsContent>
+          <TabsContent value="workforce"><WorkforceHub /></TabsContent>
           <TabsContent value="zoho"><ZohoIntegrationHub /></TabsContent>
 
         </Tabs>
