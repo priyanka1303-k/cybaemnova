@@ -18237,6 +18237,48 @@ export type Database = {
         }
         Relationships: []
       }
+      hr_lifecycle_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          effective_date: string
+          employee_id: string
+          from_stage: string | null
+          id: string
+          metadata: Json | null
+          reason: string | null
+          tenant_id: string
+          to_stage: string
+          zoho_sync_status: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          effective_date?: string
+          employee_id: string
+          from_stage?: string | null
+          id?: string
+          metadata?: Json | null
+          reason?: string | null
+          tenant_id: string
+          to_stage: string
+          zoho_sync_status?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          effective_date?: string
+          employee_id?: string
+          from_stage?: string | null
+          id?: string
+          metadata?: Json | null
+          reason?: string | null
+          tenant_id?: string
+          to_stage?: string
+          zoho_sync_status?: string | null
+        }
+        Relationships: []
+      }
       hr_offer_letters: {
         Row: {
           accepted_at: string | null
@@ -41070,6 +41112,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      zoho_sync_settings: {
+        Row: {
+          auto_push_lifecycle: boolean
+          conflict_policy: string
+          enabled_entities: Json | null
+          schedule_cron: string | null
+          sync_mode: string
+          tenant_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          auto_push_lifecycle?: boolean
+          conflict_policy?: string
+          enabled_entities?: Json | null
+          schedule_cron?: string | null
+          sync_mode?: string
+          tenant_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          auto_push_lifecycle?: boolean
+          conflict_policy?: string
+          enabled_entities?: Json | null
+          schedule_cron?: string | null
+          sync_mode?: string
+          tenant_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
       }
     }
     Views: {
