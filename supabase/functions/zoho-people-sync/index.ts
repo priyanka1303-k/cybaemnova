@@ -116,15 +116,63 @@ Deno.serve(async (req) => {
               email, phone, department: dept, designation: desig,
               joining_date: doj && /^\d{2}-[A-Za-z]{3}-\d{4}$/.test(doj) ? new Date(doj).toISOString().slice(0,10) : (doj || null),
               employment_status: 'active',
+              source: 'zoho',
             };
 
             if (existing) {
               await supabase.from('hr_employees').update(payload).eq('id', existing.id);
               updated++;
-            } else {
-              await supabase.from('hr_employees').insert(payload);
-              created++;
+              continue;
             }
+
+            // No direct match by zoho_employee_id -> try to find a Nova employee to suggest
+            let suggestedId: string | null = null;
+            let matchMethod: string | null = null;
+            let confidence = 0;
+
+            if (email) {
+              const { data: byEmail } = await supabase.from('hr_employees')
+                .select('id').eq('tenant_id', tenantId)
+                .or(`email.eq.${email},official_email.eq.${email}`)
+                .is('zoho_employee_id', null).limit(1).maybeSingle();
+              if (byEmail) { suggestedId = byEmail.id; matchMethod = 'email'; confidence = 0.95; }
+            }
+            if (!suggestedId && phone) {
+              const { data: byPhone } = await supabase.from('hr_employees')
+                .select('id').eq('tenant_id', tenantId).eq('phone', phone)
+                .is('zoho_employee_id', null).limit(1).maybeSingle();
+              if (byPhone) { suggestedId = byPhone.id; matchMethod = 'mobile'; confidence = 0.85; }
+            }
+            if (!suggestedId && empCode) {
+              const { data: byCode } = await supabase.from('hr_employees')
+                .select('id').eq('tenant_id', tenantId).eq('employee_code', String(empCode))
+                .is('zoho_employee_id', null).limit(1).maybeSingle();
+              if (byCode) { suggestedId = byCode.id; matchMethod = 'employee_code'; confidence = 0.9; }
+            }
+            if (!suggestedId && fullName) {
+              const { data: byName } = await supabase.from('hr_employees')
+                .select('id, full_name').eq('tenant_id', tenantId)
+                .ilike('full_name', `%${fullName.split(' ')[0]}%`)
+                .is('zoho_employee_id', null).limit(1).maybeSingle();
+              if (byName) { suggestedId = byName.id; matchMethod = 'name_fuzzy'; confidence = 0.5; }
+            }
+
+            // Upsert into mappings table for admin review
+            await supabase.from('zoho_employee_mappings').upsert({
+              tenant_id: tenantId,
+              connection_id: conn.id,
+              zoho_employee_id: String(recId),
+              zoho_record: rec,
+              zoho_employee_code: empCode ? String(empCode) : null,
+              zoho_full_name: fullName,
+              zoho_email: email,
+              zoho_phone: phone,
+              suggested_employee_id: suggestedId,
+              match_method: matchMethod,
+              confidence,
+              status: 'pending',
+            }, { onConflict: 'tenant_id,zoho_employee_id' });
+            processed; // already counted above
           }
         }
         await supabase.from('zoho_people_connections').update({ last_employee_sync_at: new Date().toISOString(), last_error: null }).eq('id', conn.id);

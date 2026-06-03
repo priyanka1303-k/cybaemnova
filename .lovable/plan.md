@@ -1,55 +1,80 @@
-# Zoho People Sync Integration
+# Nova HRMS ↔ Zoho People — Unified Workforce Platform
 
-Two-way sync of **employees** and **attendance/leave** between Lovable and Zoho People, gated by OAuth (Client ID + Secret).
+Nova stays the primary HR system. Zoho People is treated only as an external data source/sink. This is a large scope, so I'll ship it in **5 phases** so you can validate each step before the next.
 
-## What gets built
+---
 
-### 1. Database (migration)
-New table `zoho_people_connections` (per tenant):
-- `tenant_id`, `client_id`, `client_secret` (encrypted), `data_center` (`com`/`in`/`eu`/`com.au`)
-- `access_token`, `refresh_token`, `token_expires_at`
-- `is_enabled`, `auto_sync_employees`, `auto_sync_attendance`, `sync_interval_minutes`
-- `last_employee_sync_at`, `last_attendance_sync_at`, `last_error`
-- RLS: tenant admins/HR only.
+## Phase 1 — Foundation: Mapping Engine + Sync Dashboard
+Builds on the existing `zoho_people_connections` / `zoho_people_sync_logs` / `hr_employees.zoho_employee_id` already in place.
 
-New table `zoho_people_sync_logs`:
-- `connection_id`, `entity_type` (employee/attendance/leave), `direction` (pull/push), `status`, `records_processed`, `records_created`, `records_updated`, `error_message`, `started_at`, `completed_at`.
+**DB**
+- `zoho_employee_mappings` (tenant_id, nova_employee_id, zoho_employee_id, zoho_record, match_method enum: id/email/mobile/pan/aadhaar/manual/ai, confidence, status: pending/approved/rejected, mapped_by, mapped_at)
+- `zoho_sync_conflicts` (entity_type, nova_value, zoho_value, field, resolution)
+- Add to `hr_employees`: `pan`, `aadhaar`, `official_email` (if missing), `source` enum (nova/zoho/recruitment/manual/import/api)
 
-Add `zoho_employee_id` column to existing `employees` table (unique per tenant) for mapping.
+**UI** (new tab inside HR Module → "Zoho Integration")
+- **Sync Dashboard**: tiles for Total / Synced / Pending Mapping / Failed / Last Sync / API Status (uses sync_logs)
+- **Mapping Center**: side-by-side list of unmatched Zoho employees vs Nova employees with AI auto-suggestions (matches on email → mobile → PAN → name fuzzy), "Link", "Create New", "Ignore" actions
+- **Conflict Resolver**: per-field choose Nova / Zoho / custom
 
-### 2. Edge functions
-- `zoho-people-oauth-callback` — handles redirect from Zoho, exchanges code for tokens, stores refresh_token.
-- `zoho-people-sync` — POST `{connectionId, mode: 'employees'|'attendance'|'all', direction: 'pull'|'push'|'both'}`. Refreshes access token via refresh_token, calls Zoho People API (`/api/forms/employee/getRecords`, `/api/attendance/getUserReport`), upserts into `employees` / `attendance_records`, and pushes new local employees back to Zoho. Writes to `zoho_people_sync_logs`.
-- `zoho-people-test` — verifies stored credentials with a lightweight Zoho call.
+**Edge**: extend `zoho-people-sync` to write unmatched into `zoho_employee_mappings` instead of blind-creating.
 
-Secrets stored at tenant-level row, not workspace env (multi-tenant safe).
+---
 
-### 3. UI
-**Two entry points** sharing the same component `ZohoPeoplePanel.tsx`:
-- `src/components/settings/sections/IntegrationsSection.tsx` — new "Zoho People" tab next to Email/Telephony.
-- HR module settings (existing HR settings page) — embedded "Zoho People Sync" card.
+## Phase 2 — Attendance, Leave, Shift, Holiday Sync
+**DB**
+- `hr_leave_types`, `hr_leave_balances`, `hr_leave_requests` (with `zoho_leave_id`, `sync_status`)
+- `hr_shifts`, `hr_employee_shifts`, `hr_holidays`
+- Extend `hr_attendance` with `shift_id`, `overtime_minutes`, `late_minutes`, `early_exit_minutes`, `exception_flag`
 
-Panel sections:
-1. **Connection** — Client ID, Client Secret, Data Center select, "Connect" button (kicks off OAuth in popup), connection status badge, Test/Disconnect.
-2. **Sync settings** — toggles for auto-sync employees/attendance, interval selector.
-3. **Manual sync** — buttons "Pull Employees Now", "Push Employees Now", "Pull Attendance (last 7 days)" with progress + toast.
-4. **Sync history** — table of last 20 runs from `zoho_people_sync_logs` (entity, direction, status, counts, time).
+**Edge functions**
+- `zoho-people-sync` modes: `leave_pull`, `leave_push`, `shift_pull`, `holiday_pull`, `attendance_correction_push`
 
-### 4. Hook
-`src/hooks/useZohoPeopleSync.ts` — fetches connection, mutations to save/test/disconnect, invoke sync function, query sync logs.
+**UI**
+- Employee leave application form (Nova) → on submit, push to Zoho + store locally
+- Attendance correction request → admin approval → push to Zoho
+- Holiday calendar page (read-only, region filter)
+- Shift roster grid
 
-## Technical notes
-- Zoho OAuth scopes: `ZohoPeople.employee.ALL`, `ZohoPeople.attendance.ALL`, `ZohoPeople.leave.READ`.
-- Redirect URI: `https://<project>.supabase.co/functions/v1/zoho-people-oauth-callback`.
-- Field mapping (employee): `EmployeeID` → `employee_code`, `FirstName`+`LastName` → `name`, `EmailID` → `email`, `Mobile` → `phone`, `Department` → `department`, `Designation` → `designation`, `DateOfJoining` → `joining_date`.
-- Attendance pull: stores `check_in`/`check_out` per `employee_id` per date into existing `attendance_records` (deduped on `employee_id + date`).
-- Token refresh: each sync call refreshes if `token_expires_at < now() + 5min`.
-- No automated cron in v1 — manual + on-demand. (Cron can be added later via pg_cron if requested.)
+---
 
-## Out of scope (v1)
-- Performance reviews / goals sync
-- Payroll
-- Cron-driven background sync (manual only for now)
-- Bidirectional attendance push (pull only; push of attendance to Zoho is rarely needed)
+## Phase 3 — Organization Structure & Unified Profile
+**DB**
+- `hr_divisions`, extend `hr_departments` with `division_id`, `parent_id`
+- `hr_designations` (sync from Zoho)
+- `hr_reporting_lines` (employee → manager, effective dates)
 
-Approve to build it.
+**UI**
+- **Unified Employee Profile** (single page, tabbed): Personal · Employment · Attendance · Leave · Payroll · Documents · Assets · Projects · Training · Performance · Tickets · Visits · Approvals · Recruitment
+  - Each tab pulls from its respective module (read-only joins from CRM/ITSM/Projects/Visits/Assets/Recruitment via `employee_id`)
+- Org chart viewer (D3 tree from reporting_lines)
+
+---
+
+## Phase 4 — Cross-Module Wiring & Self-Service Portal
+- Replace any place we currently use `profiles` for HR-style data with `hr_employees` lookup (CRM team picker, ITSM assignee, Project members, Visit assignee)
+- Recruitment → on candidate "Joined": auto-create `hr_employees` row + queue Zoho push
+- Asset module already has employee link — add the asset list to the Unified Profile
+- **Self-Service Portal** (`/hr/me`): Attendance (mark/correct), Leave (apply/balance), Approvals inbox, Documents, Assets, Payslips, Performance, Training, Visits, Claims, Tickets — all routed through Nova, syncing in background
+
+---
+
+## Phase 5 — Workflows, Reporting & AI Analytics
+- Lifecycle workflows: Joining · Probation · Confirmation · Transfer · Promotion · Resignation · Exit (state machine on `hr_employees.lifecycle_stage`, each transition queues Zoho push)
+- Admin Sync Settings panel: Manual / Scheduled (cron) / Real-time; Conflict policy: Nova-wins / Zoho-wins / Admin-review
+- Reporting page with filters (Dept / Designation / Manager / Location / Date)
+- AI Workforce Analytics (Lovable AI Gateway, `google/gemini-2.5-flash`): attendance trends, attrition risk score, productivity score, engagement, performance prediction — surfaced as cards on HR dashboard
+
+---
+
+## Out of scope for v1 of each phase
+- Payroll calculation (read/display only — generation stays in Zoho/external)
+- Biometric device hardware integration (Zoho remains the device collector)
+- Real-time websocket sync (scheduled cron + manual is the v1)
+
+---
+
+## How I'll proceed
+I'll build **Phase 1 in this turn** if you approve, then pause for your sign-off before Phase 2. Each phase is roughly 1 large change set (migration + 1 edge function update + 2–4 UI components).
+
+**Reply "go" to start Phase 1**, or tell me which phase to prioritize / change.
