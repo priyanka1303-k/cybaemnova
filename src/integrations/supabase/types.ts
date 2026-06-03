@@ -17033,10 +17033,19 @@ export type Database = {
           attendance_date: string
           check_in_at: string | null
           check_out_at: string | null
+          corrected_at: string | null
+          corrected_by: string | null
+          correction_reason: string | null
+          correction_status: string | null
           created_at: string
+          early_exit_minutes: number
           employee_id: string
+          exception_flag: string | null
           external_id: string | null
           id: string
+          late_minutes: number
+          overtime_minutes: number
+          shift_id: string | null
           source: string
           status: string | null
           tenant_id: string
@@ -17047,10 +17056,19 @@ export type Database = {
           attendance_date: string
           check_in_at?: string | null
           check_out_at?: string | null
+          corrected_at?: string | null
+          corrected_by?: string | null
+          correction_reason?: string | null
+          correction_status?: string | null
           created_at?: string
+          early_exit_minutes?: number
           employee_id: string
+          exception_flag?: string | null
           external_id?: string | null
           id?: string
+          late_minutes?: number
+          overtime_minutes?: number
+          shift_id?: string | null
           source?: string
           status?: string | null
           tenant_id: string
@@ -17061,10 +17079,19 @@ export type Database = {
           attendance_date?: string
           check_in_at?: string | null
           check_out_at?: string | null
+          corrected_at?: string | null
+          corrected_by?: string | null
+          correction_reason?: string | null
+          correction_status?: string | null
           created_at?: string
+          early_exit_minutes?: number
           employee_id?: string
+          exception_flag?: string | null
           external_id?: string | null
           id?: string
+          late_minutes?: number
+          overtime_minutes?: number
+          shift_id?: string | null
           source?: string
           status?: string | null
           tenant_id?: string
@@ -17507,6 +17534,36 @@ export type Database = {
           },
         ]
       }
+      hr_employee_shifts: {
+        Row: {
+          created_at: string
+          effective_from: string
+          effective_to: string | null
+          employee_id: string
+          id: string
+          shift_id: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          effective_from: string
+          effective_to?: string | null
+          employee_id: string
+          id?: string
+          shift_id: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          effective_from?: string
+          effective_to?: string | null
+          employee_id?: string
+          id?: string
+          shift_id?: string
+          tenant_id?: string
+        }
+        Relationships: []
+      }
       hr_employees: {
         Row: {
           aadhaar: string | null
@@ -17649,6 +17706,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      hr_holidays: {
+        Row: {
+          created_at: string
+          holiday_date: string
+          holiday_type: string
+          id: string
+          is_optional: boolean
+          location: string | null
+          name: string
+          region: string | null
+          tenant_id: string
+          zoho_holiday_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          holiday_date: string
+          holiday_type?: string
+          id?: string
+          is_optional?: boolean
+          location?: string | null
+          name: string
+          region?: string | null
+          tenant_id: string
+          zoho_holiday_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          holiday_date?: string
+          holiday_type?: string
+          id?: string
+          is_optional?: boolean
+          location?: string | null
+          name?: string
+          region?: string | null
+          tenant_id?: string
+          zoho_holiday_id?: string | null
+        }
+        Relationships: []
       }
       hr_interview_feedback: {
         Row: {
@@ -17849,6 +17945,168 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      hr_leave_balances: {
+        Row: {
+          allocated: number
+          carry_forward: number
+          created_at: string
+          employee_id: string
+          id: string
+          leave_type_id: string
+          pending: number
+          tenant_id: string
+          updated_at: string
+          used: number
+          year: number
+        }
+        Insert: {
+          allocated?: number
+          carry_forward?: number
+          created_at?: string
+          employee_id: string
+          id?: string
+          leave_type_id: string
+          pending?: number
+          tenant_id: string
+          updated_at?: string
+          used?: number
+          year: number
+        }
+        Update: {
+          allocated?: number
+          carry_forward?: number
+          created_at?: string
+          employee_id?: string
+          id?: string
+          leave_type_id?: string
+          pending?: number
+          tenant_id?: string
+          updated_at?: string
+          used?: number
+          year?: number
+        }
+        Relationships: []
+      }
+      hr_leave_requests: {
+        Row: {
+          approved_at: string | null
+          approver_comment: string | null
+          approver_id: string | null
+          created_at: string
+          created_by: string | null
+          employee_id: string
+          from_date: string
+          id: string
+          last_synced_at: string | null
+          leave_type_id: string
+          reason: string | null
+          status: string
+          sync_error: string | null
+          sync_status: string | null
+          tenant_id: string
+          to_date: string
+          total_days: number
+          updated_at: string
+          zoho_leave_id: string | null
+        }
+        Insert: {
+          approved_at?: string | null
+          approver_comment?: string | null
+          approver_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          employee_id: string
+          from_date: string
+          id?: string
+          last_synced_at?: string | null
+          leave_type_id: string
+          reason?: string | null
+          status?: string
+          sync_error?: string | null
+          sync_status?: string | null
+          tenant_id: string
+          to_date: string
+          total_days: number
+          updated_at?: string
+          zoho_leave_id?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          approver_comment?: string | null
+          approver_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          employee_id?: string
+          from_date?: string
+          id?: string
+          last_synced_at?: string | null
+          leave_type_id?: string
+          reason?: string | null
+          status?: string
+          sync_error?: string | null
+          sync_status?: string | null
+          tenant_id?: string
+          to_date?: string
+          total_days?: number
+          updated_at?: string
+          zoho_leave_id?: string | null
+        }
+        Relationships: []
+      }
+      hr_leave_types: {
+        Row: {
+          accrual_type: string | null
+          accrual_value: number | null
+          carry_forward_allowed: boolean
+          carry_forward_max: number | null
+          code: string | null
+          color: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          is_paid: boolean
+          max_days_per_year: number | null
+          name: string
+          tenant_id: string
+          updated_at: string
+          zoho_leave_type_id: string | null
+        }
+        Insert: {
+          accrual_type?: string | null
+          accrual_value?: number | null
+          carry_forward_allowed?: boolean
+          carry_forward_max?: number | null
+          code?: string | null
+          color?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_paid?: boolean
+          max_days_per_year?: number | null
+          name: string
+          tenant_id: string
+          updated_at?: string
+          zoho_leave_type_id?: string | null
+        }
+        Update: {
+          accrual_type?: string | null
+          accrual_value?: number | null
+          carry_forward_allowed?: boolean
+          carry_forward_max?: number | null
+          code?: string | null
+          color?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_paid?: boolean
+          max_days_per_year?: number | null
+          name?: string
+          tenant_id?: string
+          updated_at?: string
+          zoho_leave_type_id?: string | null
+        }
+        Relationships: []
       }
       hr_offer_letters: {
         Row: {
@@ -18183,6 +18441,57 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      hr_shifts: {
+        Row: {
+          break_minutes: number
+          code: string | null
+          created_at: string
+          end_time: string
+          grace_minutes: number
+          id: string
+          is_active: boolean
+          is_night_shift: boolean
+          name: string
+          start_time: string
+          tenant_id: string
+          updated_at: string
+          weekly_off: string[] | null
+          zoho_shift_id: string | null
+        }
+        Insert: {
+          break_minutes?: number
+          code?: string | null
+          created_at?: string
+          end_time: string
+          grace_minutes?: number
+          id?: string
+          is_active?: boolean
+          is_night_shift?: boolean
+          name: string
+          start_time: string
+          tenant_id: string
+          updated_at?: string
+          weekly_off?: string[] | null
+          zoho_shift_id?: string | null
+        }
+        Update: {
+          break_minutes?: number
+          code?: string | null
+          created_at?: string
+          end_time?: string
+          grace_minutes?: number
+          id?: string
+          is_active?: boolean
+          is_night_shift?: boolean
+          name?: string
+          start_time?: string
+          tenant_id?: string
+          updated_at?: string
+          weekly_off?: string[] | null
+          zoho_shift_id?: string | null
+        }
+        Relationships: []
       }
       incentive_analytics_snapshots: {
         Row: {

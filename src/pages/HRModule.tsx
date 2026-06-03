@@ -39,6 +39,7 @@ import { cn } from '@/lib/utils';
 import CandidateImportDialog from '@/components/hr/CandidateImportDialog';
 import CandidateExportDialog from '@/components/hr/CandidateExportDialog';
 import ZohoIntegrationHub from '@/components/integrations/zoho/ZohoIntegrationHub';
+import WorkforceHub from '@/components/hr/WorkforceHub';
 import HRApplicationsTab from '@/components/hr/HRApplicationsTab';
 import HRClientSubmissionsTab from '@/components/hr/HRClientSubmissionsTab';
 import HRReportExportDialog from '@/components/hr/HRReportExportDialog';
@@ -99,6 +100,7 @@ const HRModule: React.FC = () => {
               <TabsTrigger value="pipeline" className="text-xs px-3">Pipeline</TabsTrigger>
               <TabsTrigger value="reports" className="text-xs px-3">Reports</TabsTrigger>
               <TabsTrigger value="archive" className="text-xs px-3">Job Archive</TabsTrigger>
+              <TabsTrigger value="workforce" className="text-xs px-3">Workforce</TabsTrigger>
               <TabsTrigger value="zoho" className="text-xs px-3">Zoho People</TabsTrigger>
             </TabsList>
           </div>
@@ -115,6 +117,7 @@ const HRModule: React.FC = () => {
           <TabsContent value="pipeline"><PipelineTab /></TabsContent>
           <TabsContent value="reports"><HRReportingTab /></TabsContent>
           <TabsContent value="archive"><JobOpeningsTabWrapper mode="archive" /></TabsContent>
+          <TabsContent value="workforce"><WorkforceHub /></TabsContent>
           <TabsContent value="zoho"><ZohoIntegrationHub /></TabsContent>
 
         </Tabs>

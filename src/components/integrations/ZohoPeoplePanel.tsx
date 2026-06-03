@@ -166,11 +166,27 @@ export const ZohoPeoplePanel: React.FC = () => {
               <Button size="sm" variant="outline" onClick={() => runSync.mutate({ connectionId: connection.id, mode: 'attendance', direction: 'pull', sinceDays: 7 })} disabled={runSync.isPending}>
                 <Download className="h-3.5 w-3.5 mr-1" /> Pull Attendance (7d)
               </Button>
+              <Button size="sm" variant="outline" onClick={() => runSync.mutate({ connectionId: connection.id, mode: 'leave_types', direction: 'pull' })} disabled={runSync.isPending}>
+                <Download className="h-3.5 w-3.5 mr-1" /> Pull Leave Types
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => runSync.mutate({ connectionId: connection.id, mode: 'leave', direction: 'pull' })} disabled={runSync.isPending}>
+                <Download className="h-3.5 w-3.5 mr-1" /> Pull Leave Requests
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => runSync.mutate({ connectionId: connection.id, mode: 'leave', direction: 'push' })} disabled={runSync.isPending}>
+                <Upload className="h-3.5 w-3.5 mr-1" /> Push Approved Leave
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => runSync.mutate({ connectionId: connection.id, mode: 'shifts', direction: 'pull' })} disabled={runSync.isPending}>
+                <Download className="h-3.5 w-3.5 mr-1" /> Pull Shifts
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => runSync.mutate({ connectionId: connection.id, mode: 'holidays', direction: 'pull' })} disabled={runSync.isPending}>
+                <Download className="h-3.5 w-3.5 mr-1" /> Pull Holidays
+              </Button>
               <Button size="sm" onClick={() => runSync.mutate({ connectionId: connection.id, mode: 'all', direction: 'both' })} disabled={runSync.isPending}>
                 {runSync.isPending ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5 mr-1" />} Sync Everything
               </Button>
             </CardContent>
           </Card>
+
 
           <Card>
             <CardHeader><CardTitle className="text-base">Recent Sync Activity</CardTitle></CardHeader>

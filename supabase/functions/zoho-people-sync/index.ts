@@ -281,6 +281,191 @@ Deno.serve(async (req) => {
       }
     }
 
+    // --- LEAVE TYPES PULL ---
+    if ((mode === 'leave_types' || mode === 'all') && (direction === 'pull' || direction === 'both')) {
+      const startedAt = new Date().toISOString();
+      let processed = 0, created = 0, updated = 0;
+      try {
+        const data = await zohoGet(apiBase, '/api/leave/getLeaveTypeDetails', accessToken);
+        const types = data?.response?.result || data?.result || [];
+        for (const t of (Array.isArray(types) ? types : [])) {
+          const zid = String(t.Id || t.id || t.LeaveTypeId || '');
+          if (!zid) continue;
+          processed++;
+          const payload = {
+            tenant_id: tenantId,
+            name: t.Name || t.LeaveName || zid,
+            code: t.Code || null,
+            is_paid: String(t.PaidType || '').toLowerCase() !== 'unpaid',
+            max_days_per_year: t.DaysAllowed ? Number(t.DaysAllowed) : null,
+            color: t.Color || null,
+            zoho_leave_type_id: zid,
+          };
+          const { data: existing } = await supabase.from('hr_leave_types')
+            .select('id').eq('tenant_id', tenantId).eq('zoho_leave_type_id', zid).maybeSingle();
+          if (existing) { await supabase.from('hr_leave_types').update(payload).eq('id', existing.id); updated++; }
+          else { await supabase.from('hr_leave_types').insert(payload); created++; }
+        }
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'leave_type', direction: 'pull', status: 'success', records_processed: processed, records_created: created, records_updated: updated, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.leave_types_pull = { processed, created, updated };
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'leave_type', direction: 'pull', status: 'failed', error_message: msg, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.leave_types_pull_error = msg;
+      }
+    }
+
+    // --- LEAVE REQUESTS PULL ---
+    if ((mode === 'leave' || mode === 'all') && (direction === 'pull' || direction === 'both')) {
+      const startedAt = new Date().toISOString();
+      let processed = 0, created = 0, updated = 0;
+      try {
+        const { data: emps } = await supabase.from('hr_employees')
+          .select('id, zoho_employee_id').eq('tenant_id', tenantId).not('zoho_employee_id', 'is', null);
+        for (const emp of emps || []) {
+          const data = await zohoGet(apiBase, `/api/leave/records?userId=${emp.zoho_employee_id}`, accessToken);
+          const recs = data?.response?.result || data?.result || [];
+          for (const r of (Array.isArray(recs) ? recs : [])) {
+            const zid = String(r.recordId || r.Id || r.id || '');
+            if (!zid) continue;
+            processed++;
+            const { data: lt } = await supabase.from('hr_leave_types')
+              .select('id').eq('tenant_id', tenantId).eq('zoho_leave_type_id', String(r.LeaveTypeId || r.leaveTypeId || '')).maybeSingle();
+            if (!lt) continue;
+            const payload = {
+              tenant_id: tenantId, employee_id: emp.id, leave_type_id: lt.id,
+              from_date: r.From || r.fromDate, to_date: r.To || r.toDate,
+              total_days: Number(r.DaysTaken || r.daysTaken || 1),
+              reason: r.Reason || null,
+              status: String(r.ApprovalStatus || r.status || 'pending').toLowerCase(),
+              zoho_leave_id: zid, sync_status: 'synced', last_synced_at: new Date().toISOString(),
+            };
+            const { data: existing } = await supabase.from('hr_leave_requests')
+              .select('id').eq('tenant_id', tenantId).eq('zoho_leave_id', zid).maybeSingle();
+            if (existing) { await supabase.from('hr_leave_requests').update(payload).eq('id', existing.id); updated++; }
+            else { await supabase.from('hr_leave_requests').insert(payload); created++; }
+          }
+        }
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'leave', direction: 'pull', status: 'success', records_processed: processed, records_created: created, records_updated: updated, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.leave_pull = { processed, created, updated };
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'leave', direction: 'pull', status: 'failed', error_message: msg, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.leave_pull_error = msg;
+      }
+    }
+
+    // --- LEAVE REQUESTS PUSH ---
+    if ((mode === 'leave' || mode === 'all') && (direction === 'push' || direction === 'both')) {
+      const startedAt = new Date().toISOString();
+      let processed = 0, pushed = 0;
+      try {
+        const { data: pending } = await supabase.from('hr_leave_requests')
+          .select('id, employee_id, leave_type_id, from_date, to_date, reason, total_days')
+          .eq('tenant_id', tenantId).is('zoho_leave_id', null).eq('status', 'approved').limit(50);
+        for (const req of pending || []) {
+          processed++;
+          const { data: emp } = await supabase.from('hr_employees').select('zoho_employee_id').eq('id', req.employee_id).maybeSingle();
+          const { data: lt } = await supabase.from('hr_leave_types').select('zoho_leave_type_id').eq('id', req.leave_type_id).maybeSingle();
+          if (!emp?.zoho_employee_id || !lt?.zoho_leave_type_id) continue;
+          const inputData = {
+            userId: emp.zoho_employee_id, leaveTypeId: lt.zoho_leave_type_id,
+            from: req.from_date, to: req.to_date, reason: req.reason || '',
+            daysTaken: req.total_days,
+          };
+          const resp = await zohoPost(apiBase, '/api/leave/records', accessToken, { inputData: JSON.stringify(inputData) });
+          const zid = resp?.response?.result?.[0]?.recordId || resp?.recordId;
+          if (zid) {
+            await supabase.from('hr_leave_requests').update({
+              zoho_leave_id: String(zid), sync_status: 'synced', last_synced_at: new Date().toISOString(),
+            }).eq('id', req.id);
+            pushed++;
+          } else {
+            await supabase.from('hr_leave_requests').update({
+              sync_status: 'failed', sync_error: JSON.stringify(resp).slice(0, 500),
+            }).eq('id', req.id);
+          }
+        }
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'leave', direction: 'push', status: 'success', records_processed: processed, records_created: pushed, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.leave_push = { processed, pushed };
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'leave', direction: 'push', status: 'failed', error_message: msg, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.leave_push_error = msg;
+      }
+    }
+
+    // --- SHIFTS PULL ---
+    if ((mode === 'shifts' || mode === 'all') && (direction === 'pull' || direction === 'both')) {
+      const startedAt = new Date().toISOString();
+      let processed = 0, created = 0, updated = 0;
+      try {
+        const data = await zohoGet(apiBase, '/api/attendance/fetchShift', accessToken);
+        const shifts = data?.response?.result || data?.result || [];
+        for (const s of (Array.isArray(shifts) ? shifts : [])) {
+          const zid = String(s.shiftId || s.Id || s.id || '');
+          if (!zid) continue;
+          processed++;
+          const payload = {
+            tenant_id: tenantId,
+            name: s.ShiftName || s.shiftName || zid,
+            code: s.ShiftCode || null,
+            start_time: s.StartTime || s.startTime || '09:00:00',
+            end_time: s.EndTime || s.endTime || '18:00:00',
+            break_minutes: s.BreakDuration ? Number(s.BreakDuration) : 60,
+            grace_minutes: s.GracePeriod ? Number(s.GracePeriod) : 10,
+            zoho_shift_id: zid,
+          };
+          const { data: existing } = await supabase.from('hr_shifts')
+            .select('id').eq('tenant_id', tenantId).eq('zoho_shift_id', zid).maybeSingle();
+          if (existing) { await supabase.from('hr_shifts').update(payload).eq('id', existing.id); updated++; }
+          else { await supabase.from('hr_shifts').insert(payload); created++; }
+        }
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'shift', direction: 'pull', status: 'success', records_processed: processed, records_created: created, records_updated: updated, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.shifts_pull = { processed, created, updated };
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'shift', direction: 'pull', status: 'failed', error_message: msg, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.shifts_pull_error = msg;
+      }
+    }
+
+    // --- HOLIDAYS PULL ---
+    if ((mode === 'holidays' || mode === 'all') && (direction === 'pull' || direction === 'both')) {
+      const startedAt = new Date().toISOString();
+      let processed = 0, created = 0, updated = 0;
+      try {
+        const year = new Date().getFullYear();
+        const data = await zohoGet(apiBase, `/api/leave/holidays?year=${year}`, accessToken);
+        const holidays = data?.response?.result || data?.result || [];
+        for (const h of (Array.isArray(holidays) ? holidays : [])) {
+          const zid = String(h.HolidayId || h.Id || h.id || `${h.Name}-${h.fromDate || h.Date}`);
+          processed++;
+          const dateStr = h.fromDate || h.Date || h.holidayDate;
+          if (!dateStr) continue;
+          const iso = /^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)
+            ? `${dateStr.slice(6,10)}-${dateStr.slice(3,5)}-${dateStr.slice(0,2)}` : dateStr;
+          const payload = {
+            tenant_id: tenantId, name: h.Name || 'Holiday', holiday_date: iso,
+            holiday_type: (h.Type || 'public').toLowerCase(),
+            region: h.Region || null, location: h.Location || null,
+            is_optional: String(h.Type || '').toLowerCase().includes('optional'),
+            zoho_holiday_id: zid,
+          };
+          const { data: existing } = await supabase.from('hr_holidays')
+            .select('id').eq('tenant_id', tenantId).eq('zoho_holiday_id', zid).maybeSingle();
+          if (existing) { await supabase.from('hr_holidays').update(payload).eq('id', existing.id); updated++; }
+          else { await supabase.from('hr_holidays').insert(payload); created++; }
+        }
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'holiday', direction: 'pull', status: 'success', records_processed: processed, records_created: created, records_updated: updated, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.holidays_pull = { processed, created, updated };
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        await logRun(supabase, { tenant_id: tenantId, connection_id: conn.id, entity_type: 'holiday', direction: 'pull', status: 'failed', error_message: msg, started_at: startedAt, completed_at: new Date().toISOString() });
+        results.holidays_pull_error = msg;
+      }
+    }
+
     return new Response(JSON.stringify({ success: true, results }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
