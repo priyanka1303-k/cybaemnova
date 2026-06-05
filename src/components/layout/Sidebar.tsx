@@ -502,9 +502,14 @@ const Sidebar: React.FC = () => {
     // Items without a moduleKey (e.g. profile, my-tasks) are always visible
     if (!item.moduleKey) return true;
 
+    // Relationship Hub: visible to all sales users (excluding lead_generator)
+    if (item.path === '/contacts') {
+      return hasAnyRole('sales_executive', 'sales_manager', 'branch_manager', 'lead_partner', 'admin', 'tenant_admin', 'founder', 'super_admin');
+    }
+
     // Lead partner: strict whitelist
     if (hasAnyRole('lead_partner') && !hasAnyRole('sales_executive', 'sales_manager', 'branch_manager')) {
-      return ['/dashboard', '/leads', '/prospect-intelligence', '/calling', '/calls', '/my-tasks', '/my-time-tracker'].includes(item.path);
+      return ['/dashboard', '/leads', '/prospect-intelligence', '/calling', '/calls', '/my-tasks', '/my-time-tracker', '/contacts'].includes(item.path);
     }
 
     // --- Department-specific gates FIRST (these are role-restricted regardless of plan) ---
