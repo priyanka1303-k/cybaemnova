@@ -123,6 +123,10 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
           entityType: parentTable,
           tenantId: (t as any).tenant_id,
         });
+        // Central ITSM dispatcher (templated, full matrix, in-app + email)
+        if (parentTable === 'support_tickets') {
+          fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: ticketId });
+        }
       }
     },
     onSuccess: () => {
