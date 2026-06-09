@@ -313,13 +313,15 @@ export const useTicketComments = (ticketId: string | undefined) => {
       // Notify ticket assignee/raiser of the new comment
       const { data: t } = await supabase
         .from('support_tickets')
-        .select('assigned_to, raised_by, subject, ticket_number, tenant_id')
+        .select('assigned_to, raised_by, subject, ticket_number, tenant_id, client_id, contact_person_email')
         .eq('id', ticketId!)
         .maybeSingle();
       if (t && !isInternal) {
+        const clientEmail = await fetchClientEmail((t as any).client_id);
         notifyByRoles({
           roles: [],
           additionalUserIds: [(t as any).assigned_to, (t as any).raised_by].filter((u) => u && u !== user!.id),
+          additionalEmails: [...ITSM_STATIC_CC, clientEmail, (t as any).contact_person_email],
           eventType: 'itsm_ticket_comment_added',
           title: `New comment on ${(t as any).ticket_number}`,
           message: content.slice(0, 140),
