@@ -513,17 +513,8 @@ Deno.serve(async (req) => {
       const { subject, description, priority, category_id, asset_id } = payload || {};
       if (!subject) return json({ error: 'subject required' }, 400);
 
-      // Block ticket creation until company membership is active
-      const { data: mem } = await supabase
-        .from('portal_company_members')
-        .select('status')
-        .eq('portal_user_id', user.id)
-        .eq('status', 'active')
-        .limit(1)
-        .maybeSingle();
-      if (!mem) {
-        return json({ error: 'Your company registration is pending approval. You cannot raise tickets yet.' }, 403);
-      }
+      // Allow ticket creation for any authenticated portal user.
+      // Membership/company association is informational only and does not block raising tickets.
 
       // ticket number
       const tn = `TKT-${Date.now().toString(36).toUpperCase()}`;

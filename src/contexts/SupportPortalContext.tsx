@@ -77,7 +77,20 @@ export const PortalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     const { data, error } = await supabase.functions.invoke('support-portal', {
       body: { action, slug, sessionToken: stored, payload },
     });
-    if (error) throw error;
+    if (error) {
+      // supabase-js wraps non-2xx as FunctionsHttpError with generic message.
+      // Try to read the actual JSON body so the user sees the real reason.
+      try {
+        const resp = (error as any)?.context?.response ?? (error as any)?.context;
+        if (resp && typeof resp.json === 'function') {
+          const body = await resp.json();
+          if (body?.error) throw new Error(body.error);
+        }
+      } catch (inner) {
+        if (inner instanceof Error && inner.message) throw inner;
+      }
+      throw error;
+    }
     if (data?.error) throw new Error(data.error);
     return data;
   }, [slug, tokenKey]);
