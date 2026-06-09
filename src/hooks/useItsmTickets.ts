@@ -104,6 +104,18 @@ export const useTickets = (filters?: {
   return useQuery({
     queryKey: ['itsm-tickets', tenantId, filters, scope, user?.id],
     queryFn: async () => {
+      // For "mine" scope, also include tickets the engineer is assigned to via
+      // the support_ticket_assignees junction table (multi-engineer assignment),
+      // not just the primary assigned_to column.
+      let junctionTicketIds: string[] = [];
+      if (scope === 'mine' && user?.id) {
+        const { data: assignRows } = await supabase
+          .from('support_ticket_assignees')
+          .select('ticket_id')
+          .eq('user_id', user.id);
+        junctionTicketIds = (assignRows || []).map((r: any) => r.ticket_id);
+      }
+
       let q = supabase
         .from('support_tickets')
         .select('*, client:clients(business_name)')
@@ -111,7 +123,11 @@ export const useTickets = (filters?: {
         .order('created_at', { ascending: false });
 
       if (scope === 'mine' && user?.id) {
-        q = q.or(`assigned_to.eq.${user.id},raised_by.eq.${user.id}`);
+        const orParts = [`assigned_to.eq.${user.id}`, `raised_by.eq.${user.id}`];
+        if (junctionTicketIds.length) {
+          orParts.push(`id.in.(${junctionTicketIds.join(',')})`);
+        }
+        q = q.or(orParts.join(','));
       }
       if (filters?.status?.length) q = q.in('status', filters.status);
       if (filters?.priority?.length) q = q.in('priority', filters.priority);
