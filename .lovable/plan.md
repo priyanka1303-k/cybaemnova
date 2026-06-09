@@ -1,80 +1,71 @@
-# Nova HRMS ↔ Zoho People — Unified Workforce Platform
+# Nova – Role-Based Workspace Redesign
 
-Nova stays the primary HR system. Zoho People is treated only as an external data source/sink. This is a large scope, so I'll ship it in **5 phases** so you can validate each step before the next.
+## Goal
+Every user lands in a workspace tailored to their **role + department + permissions**: dedicated dashboard, navigation, widgets, reports, and data scope. Engineers never see Sales/Finance; Sales never see Engineer queues; etc.
 
----
+## Architecture
 
-## Phase 1 — Foundation: Mapping Engine + Sync Dashboard
-Builds on the existing `zoho_people_connections` / `zoho_people_sync_logs` / `hr_employees.zoho_employee_id` already in place.
+```text
+Login
+  └── useUnifiedAccess (existing SSOT)
+        ├── primaryWorkspace(role, department, permissions)
+        └── WorkspaceRouter
+              ├── /workspace/engineer    → EngineerWorkspace
+              ├── /workspace/service-mgr → ServiceManagerWorkspace
+              ├── /workspace/sales       → SalesWorkspace
+              ├── /workspace/hr          → HRWorkspace
+              ├── /workspace/finance     → FinanceWorkspace
+              ├── /workspace/management  → ManagementWorkspace
+              └── /workspace/admin       → AdminWorkspace
+        └── WorkspaceSwitcher (if user has multiple roles)
+```
 
-**DB**
-- `zoho_employee_mappings` (tenant_id, nova_employee_id, zoho_employee_id, zoho_record, match_method enum: id/email/mobile/pan/aadhaar/manual/ai, confidence, status: pending/approved/rejected, mapped_by, mapped_at)
-- `zoho_sync_conflicts` (entity_type, nova_value, zoho_value, field, resolution)
-- Add to `hr_employees`: `pan`, `aadhaar`, `official_email` (if missing), `source` enum (nova/zoho/recruitment/manual/import/api)
+Each workspace = **Sidebar config + Dashboard layout + Allowed routes + Allowed widgets**, all driven by one declarative registry: `src/workspaces/registry.ts`.
 
-**UI** (new tab inside HR Module → "Zoho Integration")
-- **Sync Dashboard**: tiles for Total / Synced / Pending Mapping / Failed / Last Sync / API Status (uses sync_logs)
-- **Mapping Center**: side-by-side list of unmatched Zoho employees vs Nova employees with AI auto-suggestions (matches on email → mobile → PAN → name fuzzy), "Link", "Create New", "Ignore" actions
-- **Conflict Resolver**: per-field choose Nova / Zoho / custom
+## Phased Delivery
 
-**Edge**: extend `zoho-people-sync` to write unmatched into `zoho_employee_mappings` instead of blind-creating.
+### Phase 1 — Foundation (this iteration)
+1. **Workspace registry** (`src/workspaces/registry.ts`)
+   - One object per role: `{ id, label, defaultRoute, navItems[], widgets[], reports[] }`.
+2. **`useWorkspace()` hook** — resolves the active workspace from the user's roles/department using existing `useUnifiedAccess` + `useAuth`. Persists last-active workspace for multi-role users.
+3. **`<WorkspaceGuard>`** route wrapper — blocks direct URL access to routes outside the workspace's allowed list; shows a friendly "Not available for your role" screen instead of leaking pages.
+4. **`<WorkspaceSwitcher>`** in the top bar — only renders when the user has 2+ eligible workspaces.
+5. **Sidebar rewrite** to consume `useWorkspace().navItems` instead of the giant per-role whitelist; legacy `defaultNavByRole` becomes the seed for the registry.
 
----
+### Phase 2 — Engineer Workspace (the highest-priority pain point)
+1. New page `src/pages/workspaces/EngineerDashboard.tsx` with widgets:
+   - **My Assigned Tickets** (primary, full-width) — ticket #, client, priority, status, SLA remaining, due date, row actions: Update / Resolve / Escalate / Schedule Visit.
+   - **My Tickets stats** — Open, Pending, Escalated, SLA Risk, Today's.
+   - **Visit Management** — Today's, Upcoming, Check-In Required.
+   - **Performance** — Tickets closed, Avg resolution, SLA compliance, Customer ratings.
+   - **Quick Actions** — Update Ticket, Start Visit, Check-In, Submit MOM, Escalate.
+2. Engineer nav (only): Dashboard, My Tickets, Visits, Assets, Knowledge Base, Timesheet, Profile.
+3. Data scope: queries filter `assigned_to = auth.uid()` OR `support_ticket_assignees.user_id = auth.uid()` via existing RLS — verified with a small `useEngineerTickets` hook.
 
-## Phase 2 — Attendance, Leave, Shift, Holiday Sync
-**DB**
-- `hr_leave_types`, `hr_leave_balances`, `hr_leave_requests` (with `zoho_leave_id`, `sync_status`)
-- `hr_shifts`, `hr_employee_shifts`, `hr_holidays`
-- Extend `hr_attendance` with `shift_id`, `overtime_minutes`, `late_minutes`, `early_exit_minutes`, `exception_flag`
+### Phase 3 — Service Manager, Sales, HR, Finance, Management, Admin workspaces
+Same pattern, one workspace at a time, each with the widgets listed in the brief.
 
-**Edge functions**
-- `zoho-people-sync` modes: `leave_pull`, `leave_push`, `shift_pull`, `holiday_pull`, `attendance_correction_push`
+### Phase 4 — Reports & Global Search scoping
+- Reports menu filtered by `workspace.reports[]`.
+- Global search backend filter scoped by workspace data rules (engineer → own tickets/visits/assets only).
 
-**UI**
-- Employee leave application form (Nova) → on submit, push to Zoho + store locally
-- Attendance correction request → admin approval → push to Zoho
-- Holiday calendar page (read-only, region filter)
-- Shift roster grid
+### Phase 5 — Admin configurator
+- Settings page to edit per-role workspace layout (which widgets appear, order, default route). Stored in `tenant_workspace_layouts` table.
 
----
+## Files / Areas Touched
 
-## Phase 3 — Organization Structure & Unified Profile
-**DB**
-- `hr_divisions`, extend `hr_departments` with `division_id`, `parent_id`
-- `hr_designations` (sync from Zoho)
-- `hr_reporting_lines` (employee → manager, effective dates)
+- **New:** `src/workspaces/registry.ts`, `src/workspaces/useWorkspace.ts`, `src/components/workspace/WorkspaceGuard.tsx`, `src/components/workspace/WorkspaceSwitcher.tsx`, `src/pages/workspaces/EngineerDashboard.tsx` (Phase 2), one dashboard per role (Phase 3).
+- **Modified:** `src/components/layout/Sidebar.tsx` (consume registry), `src/App.tsx` (root redirect to workspace default route + guard), `src/pages/Dashboard.tsx` (delegate to workspace dashboard).
+- **DB (Phase 5 only):** new `tenant_workspace_layouts` table with RLS.
 
-**UI**
-- **Unified Employee Profile** (single page, tabbed): Personal · Employment · Attendance · Leave · Payroll · Documents · Assets · Projects · Training · Performance · Tickets · Visits · Approvals · Recruitment
-  - Each tab pulls from its respective module (read-only joins from CRM/ITSM/Projects/Visits/Assets/Recruitment via `employee_id`)
-- Org chart viewer (D3 tree from reporting_lines)
+## What "Done" Looks Like
+- Pushkar (Technical Engineer) logs in → lands on Engineer Dashboard, sees **My Assigned Tickets** prominently, sidebar shows only engineer modules; CRM/Finance/Recruitment are hidden AND blocked if URL-typed.
+- A Sales Executive logs in → Sales dashboard, sales nav, no ITSM modules.
+- A Manager with Engineer+Manager roles sees a workspace switcher in the top bar.
 
----
+## Decision Needed Before I Start
 
-## Phase 4 — Cross-Module Wiring & Self-Service Portal
-- Replace any place we currently use `profiles` for HR-style data with `hr_employees` lookup (CRM team picker, ITSM assignee, Project members, Visit assignee)
-- Recruitment → on candidate "Joined": auto-create `hr_employees` row + queue Zoho push
-- Asset module already has employee link — add the asset list to the Unified Profile
-- **Self-Service Portal** (`/hr/me`): Attendance (mark/correct), Leave (apply/balance), Approvals inbox, Documents, Assets, Payslips, Performance, Training, Visits, Claims, Tickets — all routed through Nova, syncing in background
+This touches ~15-25 files and adds a new architectural primitive (workspaces). Two questions:
 
----
-
-## Phase 5 — Workflows, Reporting & AI Analytics
-- Lifecycle workflows: Joining · Probation · Confirmation · Transfer · Promotion · Resignation · Exit (state machine on `hr_employees.lifecycle_stage`, each transition queues Zoho push)
-- Admin Sync Settings panel: Manual / Scheduled (cron) / Real-time; Conflict policy: Nova-wins / Zoho-wins / Admin-review
-- Reporting page with filters (Dept / Designation / Manager / Location / Date)
-- AI Workforce Analytics (Lovable AI Gateway, `google/gemini-2.5-flash`): attendance trends, attrition risk score, productivity score, engagement, performance prediction — surfaced as cards on HR dashboard
-
----
-
-## Out of scope for v1 of each phase
-- Payroll calculation (read/display only — generation stays in Zoho/external)
-- Biometric device hardware integration (Zoho remains the device collector)
-- Real-time websocket sync (scheduled cron + manual is the v1)
-
----
-
-## How I'll proceed
-I'll build **Phase 1 in this turn** if you approve, then pause for your sign-off before Phase 2. Each phase is roughly 1 large change set (migration + 1 edge function update + 2–4 UI components).
-
-**Reply "go" to start Phase 1**, or tell me which phase to prioritize / change.
+1. **Scope of this iteration** — should I deliver Phases 1+2 now (foundation + Engineer workspace, which directly fixes Pushkar's empty Tickets screen), and defer Phases 3-5 to follow-up requests? Or do you want all 7 workspaces in one go (much larger change)?
+2. **Workspace switcher placement** — top header dropdown (recommended, like Linear/Notion) or sidebar footer?
