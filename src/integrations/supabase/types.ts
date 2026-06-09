@@ -42912,6 +42912,10 @@ export type Database = {
         Returns: boolean
       }
       is_super_admin: { Args: { p_user_id: string }; Returns: boolean }
+      is_support_ticket_assignee: {
+        Args: { _ticket_id: string; _user_id: string }
+        Returns: boolean
+      }
       is_task_assignee: {
         Args: { _task_id: string; _user_id: string }
         Returns: boolean
