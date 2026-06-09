@@ -88,13 +88,19 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
       // Fetch ticket meta for notification
       const { data: t } = await supabase
         .from(parentTable as any)
-        .select('subject, ticket_number, tenant_id, raised_by')
+        .select('subject, ticket_number, tenant_id, raised_by, client_id, contact_person_email')
         .eq('id', ticketId)
         .maybeSingle();
       if (t && toAdd.length) {
+        let clientEmail: string | null = null;
+        if ((t as any).client_id) {
+          const { data: c } = await supabase.from('clients').select('email').eq('id', (t as any).client_id).maybeSingle();
+          clientEmail = (c as any)?.email || null;
+        }
         notifyByRoles({
           roles: [],
           additionalUserIds: [...toAdd, (t as any).raised_by],
+          additionalEmails: ['support@cybaemtech.com', clientEmail, (t as any).contact_person_email],
           eventType: 'itsm_ticket_assigned',
           title: `Assigned to ticket ${(t as any).ticket_number}`,
           message: `You have been assigned to: ${(t as any).subject}`,
