@@ -213,6 +213,7 @@ export const useCreateTicket = () => {
         entityType: 'support_ticket',
         tenantId: tenantId!,
       });
+      fireItsmNotify({ event_key: 'ticket.created', ticket_id: (data as any)?.id });
       return data;
     },
     onSuccess: () => {
@@ -290,6 +291,17 @@ export const useUpdateTicket = () => {
           entityType: 'support_ticket',
           tenantId,
         });
+      }
+      // Central ITSM dispatcher — templated + full recipient matrix
+      if ((patch as any).assigned_to && (patch as any).assigned_to !== p.assigned_to) {
+        fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: id });
+      }
+      if (updates.status && updates.status !== p.status) {
+        const map: Record<string, any> = {
+          resolved: 'ticket.resolved', closed: 'ticket.closed',
+          open: p.status === 'closed' || p.status === 'resolved' ? 'ticket.reopened' : 'ticket.status_changed',
+        };
+        fireItsmNotify({ event_key: (map[updates.status as string] || 'ticket.status_changed'), ticket_id: id });
       }
       return data;
     },
