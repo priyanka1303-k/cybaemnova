@@ -9,6 +9,7 @@ import { fireNotificationEmail } from '@/lib/notificationEmail';
 export const notifyByRoles = async (params: {
   roles: string[];
   additionalUserIds?: (string | null | undefined)[];
+  additionalEmails?: (string | null | undefined)[];
   eventType: string;
   title: string;
   message: string;
@@ -55,27 +56,52 @@ export const notifyByRoles = async (params: {
       (roleUsers || []).forEach(r => userIds.add(r.user_id));
     }
 
-    if (userIds.size === 0) return;
+    const sentEmails = new Set<string>();
 
-    const { data: profiles } = await supabase
-      .from('profiles')
-      .select('id, email, full_name')
-      .in('id', [...userIds]);
+    if (userIds.size > 0) {
+      const { data: profiles } = await supabase
+        .from('profiles')
+        .select('id, email, full_name')
+        .in('id', [...userIds]);
 
-    (profiles || []).forEach(profile => {
-      if (profile.email) {
-        fireNotificationEmail({
-          event_type: params.eventType,
-          user_id: profile.id,
-          user_email: profile.email,
-          user_name: profile.full_name || undefined,
-          title: params.title,
-          message: params.message,
-          module: params.module,
-          entity_id: params.entityId,
-          entity_type: params.entityType,
-        });
-      }
+      (profiles || []).forEach(profile => {
+        if (profile.email) {
+          const lower = profile.email.toLowerCase();
+          if (sentEmails.has(lower)) return;
+          sentEmails.add(lower);
+          fireNotificationEmail({
+            event_type: params.eventType,
+            user_id: profile.id,
+            user_email: profile.email,
+            user_name: profile.full_name || undefined,
+            title: params.title,
+            message: params.message,
+            module: params.module,
+            entity_id: params.entityId,
+            entity_type: params.entityType,
+          });
+        }
+      });
+    }
+
+    // Fire to arbitrary additional email addresses (no profile required)
+    (params.additionalEmails || []).forEach(rawEmail => {
+      if (!rawEmail) return;
+      const email = String(rawEmail).trim();
+      if (!email || !email.includes('@')) return;
+      const lower = email.toLowerCase();
+      if (sentEmails.has(lower)) return;
+      sentEmails.add(lower);
+      fireNotificationEmail({
+        event_type: params.eventType,
+        user_id: '' as any, // sentinel: edge function treats missing user_id as external recipient
+        user_email: email,
+        title: params.title,
+        message: params.message,
+        module: params.module,
+        entity_id: params.entityId,
+        entity_type: params.entityType,
+      });
     });
   } catch (err) {
     console.error(`[${params.module}] notification failed:`, err);

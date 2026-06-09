@@ -6,7 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
  */
 export const fireNotificationEmail = (payload: {
   event_type: string;
-  user_id: string;
+  user_id?: string;
   user_email: string;
   user_name?: string;
   title: string;

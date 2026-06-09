@@ -6,6 +6,25 @@ import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { useItsmRole } from '@/hooks/useItsmRole';
 import { notifyByRoles } from '@/lib/moduleNotifications';
 
+// Static CC list — every ITSM ticket notification is also sent here.
+const ITSM_STATIC_CC = ['support@cybaemtech.com'];
+
+// Fetch the client's primary email for a given ticket so we can CC them
+// on every status / assignment / comment notification.
+const fetchClientEmail = async (clientId: string | null | undefined): Promise<string | null> => {
+  if (!clientId) return null;
+  try {
+    const { data } = await supabase
+      .from('clients')
+      .select('email')
+      .eq('id', clientId)
+      .maybeSingle();
+    return (data as any)?.email || null;
+  } catch {
+    return null;
+  }
+};
+
 export type TicketPriority = 'low' | 'medium' | 'high' | 'critical';
 export type TicketStatus =
   | 'open'
@@ -164,9 +183,11 @@ export const useCreateTicket = () => {
         .single();
       if (error) throw error;
       // Fire notifications (non-blocking)
+      const clientEmail = await fetchClientEmail(payload.client_id);
       notifyByRoles({
         roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead', 'operations_manager'],
         additionalUserIds: [payload.assigned_to, payload.raised_by],
+        additionalEmails: [...ITSM_STATIC_CC, clientEmail, payload.contact_person_email],
         eventType: 'itsm_ticket_created',
         title: `New Ticket: ${payload.ticket_number}`,
         message: `${payload.subject} (Priority: ${payload.priority})`,
@@ -199,7 +220,7 @@ export const useUpdateTicket = () => {
       }
       const { data: prev } = await supabase
         .from('support_tickets')
-        .select('status, assigned_to, raised_by, subject, ticket_number, tenant_id, priority')
+        .select('status, assigned_to, raised_by, subject, ticket_number, tenant_id, priority, client_id, contact_person_email')
         .eq('id', id)
         .maybeSingle();
       const { data, error } = await supabase
@@ -213,11 +234,14 @@ export const useUpdateTicket = () => {
       const p: any = prev || {};
       const tenantId = p.tenant_id;
       const recipients = [p.assigned_to, p.raised_by, (patch as any).assigned_to].filter(Boolean);
+      const clientEmail = await fetchClientEmail(p.client_id);
+      const extraEmails = [...ITSM_STATIC_CC, clientEmail, p.contact_person_email];
 
       if ((patch as any).assigned_to && (patch as any).assigned_to !== p.assigned_to) {
         notifyByRoles({
           roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead'],
           additionalUserIds: [(patch as any).assigned_to, p.raised_by],
+          additionalEmails: extraEmails,
           eventType: 'itsm_ticket_assigned',
           title: `Ticket Assigned: ${p.ticket_number}`,
           message: `${p.subject} has been assigned.`,
@@ -231,6 +255,7 @@ export const useUpdateTicket = () => {
         notifyByRoles({
           roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead'],
           additionalUserIds: recipients,
+          additionalEmails: extraEmails,
           eventType: updates.status === 'resolved' ? 'itsm_ticket_resolved' : 'itsm_ticket_status_changed',
           title: `Ticket ${p.ticket_number}: ${updates.status}`,
           message: `${p.subject} status changed from ${p.status} to ${updates.status}.`,
@@ -288,13 +313,15 @@ export const useTicketComments = (ticketId: string | undefined) => {
       // Notify ticket assignee/raiser of the new comment
       const { data: t } = await supabase
         .from('support_tickets')
-        .select('assigned_to, raised_by, subject, ticket_number, tenant_id')
+        .select('assigned_to, raised_by, subject, ticket_number, tenant_id, client_id, contact_person_email')
         .eq('id', ticketId!)
         .maybeSingle();
       if (t && !isInternal) {
+        const clientEmail = await fetchClientEmail((t as any).client_id);
         notifyByRoles({
           roles: [],
           additionalUserIds: [(t as any).assigned_to, (t as any).raised_by].filter((u) => u && u !== user!.id),
+          additionalEmails: [...ITSM_STATIC_CC, clientEmail, (t as any).contact_person_email],
           eventType: 'itsm_ticket_comment_added',
           title: `New comment on ${(t as any).ticket_number}`,
           message: content.slice(0, 140),
