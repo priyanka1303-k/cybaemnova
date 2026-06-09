@@ -945,7 +945,7 @@ const Footer: React.FC = () => (
         </div>
 
         {[
-          { title: 'Product', links: ['Features', 'Pricing', 'Integrations', 'API', 'Changelog'] },
+          { title: 'Product', links: ['Features', 'Integrations', 'API', 'Changelog'] },
           { title: 'Solutions', links: ['CRM', 'HRMS', 'ITSM', 'Finance', 'Projects'] },
           { title: 'Company', links: ['About', 'Contact', 'Documentation', 'Privacy Policy', 'Terms'] },
         ].map((c) => (
@@ -995,7 +995,7 @@ const Home: React.FC = () => {
       <Workflow1 />
       <DashboardGrid />
       <WhyNova />
-      <Pricing />
+      {/* Pricing section hidden */}
       <Testimonials />
       <FinalCTA />
       <Footer />
