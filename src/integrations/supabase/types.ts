@@ -21585,6 +21585,189 @@ export type Database = {
           },
         ]
       }
+      itsm_email_templates: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          event_key: string
+          html_body: string
+          id: string
+          is_system: boolean
+          name: string
+          subject: string
+          tenant_id: string | null
+          updated_at: string
+          variables: Json | null
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          event_key: string
+          html_body: string
+          id?: string
+          is_system?: boolean
+          name: string
+          subject: string
+          tenant_id?: string | null
+          updated_at?: string
+          variables?: Json | null
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          event_key?: string
+          html_body?: string
+          id?: string
+          is_system?: boolean
+          name?: string
+          subject?: string
+          tenant_id?: string | null
+          updated_at?: string
+          variables?: Json | null
+        }
+        Relationships: []
+      }
+      itsm_notification_log: {
+        Row: {
+          channel: Database["public"]["Enums"]["itsm_notification_channel"]
+          created_at: string
+          error: string | null
+          event_key: string
+          id: string
+          payload: Json | null
+          provider_msg_id: string | null
+          recipient_email: string | null
+          recipient_role: string | null
+          recipient_user_id: string | null
+          sent_at: string | null
+          status: string
+          tenant_id: string | null
+          ticket_id: string | null
+          visit_id: string | null
+        }
+        Insert: {
+          channel: Database["public"]["Enums"]["itsm_notification_channel"]
+          created_at?: string
+          error?: string | null
+          event_key: string
+          id?: string
+          payload?: Json | null
+          provider_msg_id?: string | null
+          recipient_email?: string | null
+          recipient_role?: string | null
+          recipient_user_id?: string | null
+          sent_at?: string | null
+          status?: string
+          tenant_id?: string | null
+          ticket_id?: string | null
+          visit_id?: string | null
+        }
+        Update: {
+          channel?: Database["public"]["Enums"]["itsm_notification_channel"]
+          created_at?: string
+          error?: string | null
+          event_key?: string
+          id?: string
+          payload?: Json | null
+          provider_msg_id?: string | null
+          recipient_email?: string | null
+          recipient_role?: string | null
+          recipient_user_id?: string | null
+          sent_at?: string | null
+          status?: string
+          tenant_id?: string | null
+          ticket_id?: string | null
+          visit_id?: string | null
+        }
+        Relationships: []
+      }
+      itsm_notification_preferences: {
+        Row: {
+          created_at: string
+          event_key: string
+          id: string
+          mode: Database["public"]["Enums"]["itsm_pref_mode"]
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_key: string
+          id?: string
+          mode?: Database["public"]["Enums"]["itsm_pref_mode"]
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_key?: string
+          id?: string
+          mode?: Database["public"]["Enums"]["itsm_pref_mode"]
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      itsm_notification_routing: {
+        Row: {
+          channel: Database["public"]["Enums"]["itsm_notification_channel"]
+          created_at: string
+          enabled: boolean
+          event_key: string
+          id: string
+          recipient_role: Database["public"]["Enums"]["itsm_recipient_role"]
+          tenant_id: string | null
+        }
+        Insert: {
+          channel?: Database["public"]["Enums"]["itsm_notification_channel"]
+          created_at?: string
+          enabled?: boolean
+          event_key: string
+          id?: string
+          recipient_role: Database["public"]["Enums"]["itsm_recipient_role"]
+          tenant_id?: string | null
+        }
+        Update: {
+          channel?: Database["public"]["Enums"]["itsm_notification_channel"]
+          created_at?: string
+          enabled?: boolean
+          event_key?: string
+          id?: string
+          recipient_role?: Database["public"]["Enums"]["itsm_recipient_role"]
+          tenant_id?: string | null
+        }
+        Relationships: []
+      }
+      itsm_sla_alert_state: {
+        Row: {
+          breach_alerted: boolean
+          last_alert_at: string | null
+          last_threshold_minutes: number | null
+          tenant_id: string | null
+          ticket_id: string
+          updated_at: string
+        }
+        Insert: {
+          breach_alerted?: boolean
+          last_alert_at?: string | null
+          last_threshold_minutes?: number | null
+          tenant_id?: string | null
+          ticket_id: string
+          updated_at?: string
+        }
+        Update: {
+          breach_alerted?: boolean
+          last_alert_at?: string | null
+          last_threshold_minutes?: number | null
+          tenant_id?: string | null
+          ticket_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ivr_flows: {
         Row: {
           created_at: string
@@ -43224,6 +43407,20 @@ export type Database = {
         | "office_expansion"
         | "tech_migration"
       itil_severity: "sev_1" | "sev_2" | "sev_3" | "sev_4"
+      itsm_notification_channel: "email" | "inapp"
+      itsm_pref_mode: "all" | "critical" | "digest" | "off"
+      itsm_recipient_role:
+        | "client"
+        | "requester"
+        | "company_admin"
+        | "assigned_engineer"
+        | "team_lead"
+        | "service_manager"
+        | "account_manager"
+        | "dept_head"
+        | "approver"
+        | "all_assignees"
+        | "creator"
       lead_classification: "cold" | "warm" | "hot"
       lead_source:
         | "google_ads"
@@ -43954,6 +44151,21 @@ export const Constants = {
         "tech_migration",
       ],
       itil_severity: ["sev_1", "sev_2", "sev_3", "sev_4"],
+      itsm_notification_channel: ["email", "inapp"],
+      itsm_pref_mode: ["all", "critical", "digest", "off"],
+      itsm_recipient_role: [
+        "client",
+        "requester",
+        "company_admin",
+        "assigned_engineer",
+        "team_lead",
+        "service_manager",
+        "account_manager",
+        "dept_head",
+        "approver",
+        "all_assignees",
+        "creator",
+      ],
       lead_classification: ["cold", "warm", "hot"],
       lead_source: [
         "google_ads",
