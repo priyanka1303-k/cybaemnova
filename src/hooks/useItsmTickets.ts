@@ -163,6 +163,18 @@ export const useCreateTicket = () => {
         .select()
         .single();
       if (error) throw error;
+      // Fire notifications (non-blocking)
+      notifyByRoles({
+        roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead', 'operations_manager'],
+        additionalUserIds: [payload.assigned_to, payload.raised_by],
+        eventType: 'itsm_ticket_created',
+        title: `New Ticket: ${payload.ticket_number}`,
+        message: `${payload.subject} (Priority: ${payload.priority})`,
+        module: 'itsm',
+        entityId: (data as any)?.id,
+        entityType: 'support_ticket',
+        tenantId: tenantId!,
+      });
       return data;
     },
     onSuccess: () => {
