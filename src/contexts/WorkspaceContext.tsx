@@ -61,7 +61,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     accounts_executive: 'finance',
     legal: 'legal',
     project_manager: 'projects',
-    technical_engineer: 'projects',
+    technical_engineer: 'itsm',
     delivery: 'projects',
     delivery_manager: 'projects',
     sales_executive: 'crm',
