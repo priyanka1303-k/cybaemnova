@@ -165,7 +165,7 @@ const Features: React.FC = () => {
               <Link to="/register">Start Free Trial <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
-              <Link to="/pricing">View Pricing</Link>
+              <Link to="/contact">Contact Sales</Link>
             </Button>
           </div>
         </div>
