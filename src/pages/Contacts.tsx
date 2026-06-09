@@ -38,8 +38,36 @@ interface ContactRow {
   is_decision_maker: boolean | null;
   client_id: string;
   created_at?: string;
+  status?: string | null;
+  status_updated_at?: string | null;
+  status_updated_by?: string | null;
+  last_contacted_at?: string | null;
+  last_contacted_by?: string | null;
   clients?: { business_name: string | null } | null;
 }
+
+const STATUS_OPTIONS: { value: string; label: string; tone: string }[] = [
+  { value: 'new', label: 'New', tone: 'bg-slate-100 text-slate-700 border-slate-200' },
+  { value: 'contacted', label: 'Contacted', tone: 'bg-blue-50 text-blue-700 border-blue-200' },
+  { value: 'follow_up', label: 'Follow-up', tone: 'bg-amber-50 text-amber-700 border-amber-200' },
+  { value: 'qualified', label: 'Qualified', tone: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  { value: 'not_interested', label: 'Not Interested', tone: 'bg-rose-50 text-rose-700 border-rose-200' },
+  { value: 'do_not_contact', label: 'Do Not Contact', tone: 'bg-zinc-100 text-zinc-700 border-zinc-300' },
+  { value: 'converted', label: 'Converted', tone: 'bg-violet-50 text-violet-700 border-violet-200' },
+];
+const STATUS_LABEL = (v?: string | null) => STATUS_OPTIONS.find(s => s.value === v)?.label || 'New';
+const STATUS_TONE = (v?: string | null) => STATUS_OPTIONS.find(s => s.value === v)?.tone || STATUS_OPTIONS[0].tone;
+
+const timeAgo = (iso?: string | null) => {
+  if (!iso) return '';
+  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  if (diff < 86400 * 30) return `${Math.floor(diff / 86400)}d ago`;
+  return new Date(iso).toLocaleDateString();
+};
+
 
 type MoveTarget =
   | 'lead' | 'deal' | 'customer' | 'vendor' | 'candidate' | 'visitor'
