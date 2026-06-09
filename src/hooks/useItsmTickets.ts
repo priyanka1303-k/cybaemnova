@@ -368,6 +368,13 @@ export const useTicketComments = (ticketId: string | undefined) => {
           entityType: 'support_ticket',
           tenantId: (t as any).tenant_id,
         });
+        // Determine if commenter is the client/requester or an engineer
+        const isClientComment = (t as any).raised_by === user!.id || (t as any).raised_by_type === 'client';
+        fireItsmNotify({
+          event_key: isClientComment ? 'ticket.client_response' : 'ticket.engineer_update',
+          ticket_id: ticketId,
+          extra: { Summary: content.slice(0, 240) },
+        });
       }
       return data;
     },
