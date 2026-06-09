@@ -104,6 +104,13 @@ const defaultNavByRole: Record<string, string[]> = {
   data_uploader: ['/dashboard', '/data-capture', '/profile'],
 };
 
+// Relationship Hub (/contacts) — accessible to ALL sales roles within tenant
+['sales_executive', 'sales_manager', 'branch_manager', 'lead_partner', 'n'].forEach((roleKey) => {
+  if (defaultNavByRole[roleKey] && !defaultNavByRole[roleKey].includes('/contacts')) {
+    defaultNavByRole[roleKey].push('/contacts');
+  }
+});
+
 interface ProtectedRouteProps {
   children: React.ReactNode;
   path: string;
