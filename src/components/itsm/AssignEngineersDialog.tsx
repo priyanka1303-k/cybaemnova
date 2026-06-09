@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Loader2, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { notifyByRoles } from '@/lib/moduleNotifications';
 
 interface Props {
   ticketId: string | null;
