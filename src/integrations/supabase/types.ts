@@ -7709,10 +7709,15 @@ export type Database = {
           is_decision_maker: boolean | null
           is_primary: boolean | null
           last_call_date: string | null
+          last_contacted_at: string | null
+          last_contacted_by: string | null
           last_meeting_date: string | null
           mobile: string | null
           notes: string | null
           role_title: string | null
+          status: string
+          status_updated_at: string | null
+          status_updated_by: string | null
           tenant_id: string | null
           total_interactions: number | null
           updated_at: string | null
@@ -7727,10 +7732,15 @@ export type Database = {
           is_decision_maker?: boolean | null
           is_primary?: boolean | null
           last_call_date?: string | null
+          last_contacted_at?: string | null
+          last_contacted_by?: string | null
           last_meeting_date?: string | null
           mobile?: string | null
           notes?: string | null
           role_title?: string | null
+          status?: string
+          status_updated_at?: string | null
+          status_updated_by?: string | null
           tenant_id?: string | null
           total_interactions?: number | null
           updated_at?: string | null
@@ -7745,10 +7755,15 @@ export type Database = {
           is_decision_maker?: boolean | null
           is_primary?: boolean | null
           last_call_date?: string | null
+          last_contacted_at?: string | null
+          last_contacted_by?: string | null
           last_meeting_date?: string | null
           mobile?: string | null
           notes?: string | null
           role_title?: string | null
+          status?: string
+          status_updated_at?: string | null
+          status_updated_by?: string | null
           tenant_id?: string | null
           total_interactions?: number | null
           updated_at?: string | null
@@ -7767,6 +7782,34 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_client_lifetime_value"
             referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "client_contacts_last_contacted_by_fkey"
+            columns: ["last_contacted_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "client_contacts_last_contacted_by_fkey"
+            columns: ["last_contacted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_contacts_status_updated_by_fkey"
+            columns: ["status_updated_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "client_contacts_status_updated_by_fkey"
+            columns: ["status_updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
