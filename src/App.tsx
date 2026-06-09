@@ -245,6 +245,7 @@ const ItsmStubs = {
   ReleasesPage: lazy(() => import("./pages/itsm/Releases")),
   ReleaseDetailPage: lazy(() => import("./pages/itsm/ReleaseDetail")),
   ChangeProblemReportsPage: lazy(() => import("./pages/itsm/ChangeProblemReports")),
+  EngineerDashboardPage: lazy(() => import("./pages/itsm/EngineerDashboard")),
 };
 
 // Eagerly loaded global components
