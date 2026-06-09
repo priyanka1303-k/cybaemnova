@@ -83,7 +83,20 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
         if (error) throw error;
       }
       const primary = [...selected][0] || null;
-      await supabase.from(parentTable as any).update({ assigned_to: primary } as any).eq('id', ticketId);
+      // Fetch current status to decide whether to advance to "assigned"
+      const { data: currentTicket } = await supabase
+        .from(parentTable as any)
+        .select('status')
+        .eq('id', ticketId)
+        .maybeSingle();
+      const currentStatus = (currentTicket as any)?.status;
+      const update: any = { assigned_to: primary, updated_at: new Date().toISOString() };
+      if (primary && (currentStatus === 'open' || currentStatus === 'new' || !currentStatus)) {
+        update.status = 'assigned';
+      } else if (!primary && currentStatus === 'assigned') {
+        update.status = 'open';
+      }
+      await supabase.from(parentTable as any).update(update).eq('id', ticketId);
 
       // Fetch ticket meta for notification
       const { data: t } = await supabase
