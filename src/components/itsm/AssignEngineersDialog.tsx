@@ -104,6 +104,7 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
           tenantId: (t as any).tenant_id,
         });
       }
+    },
     onSuccess: () => {
       toast({ title: 'Assignees updated' });
       qc.invalidateQueries({ queryKey: [parentTable === 'it_tickets' ? 'it-tickets' : 'support-tickets'] });
