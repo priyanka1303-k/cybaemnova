@@ -246,6 +246,7 @@ const ItsmStubs = {
   ReleaseDetailPage: lazy(() => import("./pages/itsm/ReleaseDetail")),
   ChangeProblemReportsPage: lazy(() => import("./pages/itsm/ChangeProblemReports")),
   EngineerDashboardPage: lazy(() => import("./pages/itsm/EngineerDashboard")),
+  NotificationCenterPage: lazy(() => import("./pages/itsm/admin/NotificationCenter")),
 };
 
 // Eagerly loaded global components
@@ -551,6 +552,7 @@ const App = () => (
                     <Route path="/itsm/cmdb/:id" element={<ProtectedRoute path="/itsm/cmdb"><ItsmStubs.CmdbDetailPage /></ProtectedRoute>} />
                     <Route path="/itsm/admin/categories" element={<ProtectedRoute path="/itsm/admin/categories"><ItsmStubs.CategoryManagementPage /></ProtectedRoute>} />
                     <Route path="/itsm/admin/branding" element={<ProtectedRoute path="/itsm/admin/branding"><ItsmStubs.BrandingAdminPage /></ProtectedRoute>} />
+                    <Route path="/itsm/admin/notifications" element={<ProtectedRoute path="/itsm/admin/notifications"><ItsmStubs.NotificationCenterPage /></ProtectedRoute>} />
                     <Route path="/itsm/admin/companies" element={<ProtectedRoute path="/itsm/admin/companies"><CompaniesAdmin /></ProtectedRoute>} />
                     <Route path="/itsm/admin/companies/:id" element={<ProtectedRoute path="/itsm/admin/companies"><CompanyAdminDetail /></ProtectedRoute>} />
 
