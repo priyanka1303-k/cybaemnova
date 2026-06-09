@@ -197,6 +197,11 @@ export const useUpdateTicket = () => {
         patch.resolved_at = new Date().toISOString();
         patch.resolved_by = user?.id;
       }
+      const { data: prev } = await supabase
+        .from('support_tickets')
+        .select('status, assigned_to, raised_by, subject, ticket_number, tenant_id, priority')
+        .eq('id', id)
+        .maybeSingle();
       const { data, error } = await supabase
         .from('support_tickets')
         .update(patch as any)
@@ -204,6 +209,37 @@ export const useUpdateTicket = () => {
         .select()
         .single();
       if (error) throw error;
+
+      const p: any = prev || {};
+      const tenantId = p.tenant_id;
+      const recipients = [p.assigned_to, p.raised_by, (patch as any).assigned_to].filter(Boolean);
+
+      if ((patch as any).assigned_to && (patch as any).assigned_to !== p.assigned_to) {
+        notifyByRoles({
+          roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead'],
+          additionalUserIds: [(patch as any).assigned_to, p.raised_by],
+          eventType: 'itsm_ticket_assigned',
+          title: `Ticket Assigned: ${p.ticket_number}`,
+          message: `${p.subject} has been assigned.`,
+          module: 'itsm',
+          entityId: id,
+          entityType: 'support_ticket',
+          tenantId,
+        });
+      }
+      if (updates.status && updates.status !== p.status) {
+        notifyByRoles({
+          roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead'],
+          additionalUserIds: recipients,
+          eventType: updates.status === 'resolved' ? 'itsm_ticket_resolved' : 'itsm_ticket_status_changed',
+          title: `Ticket ${p.ticket_number}: ${updates.status}`,
+          message: `${p.subject} status changed from ${p.status} to ${updates.status}.`,
+          module: 'itsm',
+          entityId: id,
+          entityType: 'support_ticket',
+          tenantId,
+        });
+      }
       return data;
     },
     onSuccess: (_d, vars) => {
