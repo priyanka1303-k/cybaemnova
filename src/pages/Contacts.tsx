@@ -199,7 +199,7 @@ const Contacts: React.FC = () => {
 
   const exportCsv = (subset: ContactRow[]) => {
     if (subset.length === 0) return toast.error('Nothing to export');
-    const headers = ['Name', 'Role', 'Company', 'Email', 'Mobile', 'Primary', 'Decision Maker'];
+    const headers = ['Name', 'Role', 'Company', 'Email', 'Mobile', 'Primary', 'Decision Maker', 'Status', 'Status Updated', 'Status Updated By'];
     const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const lines = [
       headers.join(','),
@@ -207,8 +207,12 @@ const Contacts: React.FC = () => {
         r.contact_name, r.role_title || '', r.clients?.business_name || '',
         r.email || '', r.mobile || '',
         r.is_primary ? 'Yes' : 'No', r.is_decision_maker ? 'Yes' : 'No',
+        STATUS_LABEL(r.status),
+        r.status_updated_at ? new Date(r.status_updated_at).toLocaleString() : '',
+        r.status_updated_by ? (profileMap[r.status_updated_by] || '') : '',
       ].map(esc).join(',')),
     ];
+
     const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
