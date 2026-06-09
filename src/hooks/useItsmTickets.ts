@@ -6,6 +6,25 @@ import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { useItsmRole } from '@/hooks/useItsmRole';
 import { notifyByRoles } from '@/lib/moduleNotifications';
 
+// Static CC list — every ITSM ticket notification is also sent here.
+const ITSM_STATIC_CC = ['support@cybaemtech.com'];
+
+// Fetch the client's primary email for a given ticket so we can CC them
+// on every status / assignment / comment notification.
+const fetchClientEmail = async (clientId: string | null | undefined): Promise<string | null> => {
+  if (!clientId) return null;
+  try {
+    const { data } = await supabase
+      .from('clients')
+      .select('email')
+      .eq('id', clientId)
+      .maybeSingle();
+    return (data as any)?.email || null;
+  } catch {
+    return null;
+  }
+};
+
 export type TicketPriority = 'low' | 'medium' | 'high' | 'critical';
 export type TicketStatus =
   | 'open'
