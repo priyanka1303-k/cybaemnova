@@ -140,7 +140,7 @@ const Contact: React.FC = () => {
                       <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="demo">Product Demo</SelectItem>
-                        <SelectItem value="pricing">Pricing Details</SelectItem>
+                        <SelectItem value="quote">Request a Quote</SelectItem>
                         <SelectItem value="partnership">Partnership</SelectItem>
                         <SelectItem value="support">Technical Support</SelectItem>
                         <SelectItem value="other">Other</SelectItem>
