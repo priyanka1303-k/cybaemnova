@@ -147,10 +147,12 @@ const Contacts: React.FC = () => {
     }
   };
 
+  const companies = useMemo(() => {
     const m = new Map<string, string>();
     rows.forEach(r => { if (r.client_id) m.set(r.client_id, r.clients?.business_name || 'Unnamed'); });
     return Array.from(m.entries()).sort((a, b) => a[1].localeCompare(b[1]));
   }, [rows]);
+
 
   const filtered = useMemo(() => rows.filter(r => {
     if (quick === 'primary' && !r.is_primary) return false;
