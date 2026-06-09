@@ -28,7 +28,7 @@ function parseNotificationRequest(body: unknown): NotificationRequest {
   }
 
   const payload = body as Record<string, unknown>;
-  const requiredFields = ['event_type', 'user_id', 'user_email', 'title', 'message', 'module'] as const;
+  const requiredFields = ['event_type', 'user_email', 'title', 'message', 'module'] as const;
 
   for (const field of requiredFields) {
     if (!isNonEmptyString(payload[field])) {
@@ -44,7 +44,7 @@ function parseNotificationRequest(body: unknown): NotificationRequest {
 
   return {
     event_type: String(payload.event_type).trim(),
-    user_id: String(payload.user_id).trim(),
+    user_id: isNonEmptyString(payload.user_id) ? String(payload.user_id).trim() : undefined,
     user_email: String(payload.user_email).trim(),
     user_name: isNonEmptyString(payload.user_name) ? String(payload.user_name).trim() : undefined,
     title: String(payload.title).trim(),
