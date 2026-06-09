@@ -70,9 +70,10 @@ const departmentRoles: Record<string, string[]> = {
 const fullAccessRoles = ['admin', 'tenant_admin', 'founder', 'super_admin'];
 
 // Routes accessible to everyone who is logged in (no module restriction)
+// `/contacts` (Relationship Hub) is universal — sidebar handles role visibility, RLS handles tenant data scoping
 const universalRoutes = [
   '/dashboard', '/profile', '/privacy', '/compliance', '/team-directory',
-  '/my-tasks', '/my-time-tracker', '/notifications',
+  '/my-tasks', '/my-time-tracker', '/notifications', '/contacts',
 ];
 
 // Default nav paths per role — mirrors Sidebar's defaultNavByRole
