@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { useItsmRole } from '@/hooks/useItsmRole';
 import { notifyByRoles } from '@/lib/moduleNotifications';
+import { fireItsmNotify } from '@/lib/itsmNotify';
 
 // Static CC list — every ITSM ticket notification is also sent here.
 const ITSM_STATIC_CC = ['support@cybaemtech.com'];
@@ -212,6 +213,7 @@ export const useCreateTicket = () => {
         entityType: 'support_ticket',
         tenantId: tenantId!,
       });
+      fireItsmNotify({ event_key: 'ticket.created', ticket_id: (data as any)?.id });
       return data;
     },
     onSuccess: () => {
@@ -290,6 +292,17 @@ export const useUpdateTicket = () => {
           tenantId,
         });
       }
+      // Central ITSM dispatcher — templated + full recipient matrix
+      if ((patch as any).assigned_to && (patch as any).assigned_to !== p.assigned_to) {
+        fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: id });
+      }
+      if (updates.status && updates.status !== p.status) {
+        const map: Record<string, any> = {
+          resolved: 'ticket.resolved', closed: 'ticket.closed',
+          open: p.status === 'closed' || p.status === 'resolved' ? 'ticket.reopened' : 'ticket.status_changed',
+        };
+        fireItsmNotify({ event_key: (map[updates.status as string] || 'ticket.status_changed'), ticket_id: id });
+      }
       return data;
     },
     onSuccess: (_d, vars) => {
@@ -354,6 +367,13 @@ export const useTicketComments = (ticketId: string | undefined) => {
           entityId: ticketId,
           entityType: 'support_ticket',
           tenantId: (t as any).tenant_id,
+        });
+        // Determine if commenter is the client/requester or an engineer
+        const isClientComment = (t as any).raised_by === user!.id || (t as any).raised_by_type === 'client';
+        fireItsmNotify({
+          event_key: isClientComment ? 'ticket.client_response' : 'ticket.engineer_update',
+          ticket_id: ticketId,
+          extra: { Summary: content.slice(0, 240) },
         });
       }
       return data;

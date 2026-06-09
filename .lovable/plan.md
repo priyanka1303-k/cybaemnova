@@ -1,71 +1,85 @@
-# Nova – Role-Based Workspace Redesign
 
-## Goal
-Every user lands in a workspace tailored to their **role + department + permissions**: dedicated dashboard, navigation, widgets, reports, and data scope. Engineers never see Sales/Finance; Sales never see Engineer queues; etc.
+# ITSM Communication Center — Implementation Plan
 
-## Architecture
+Delivers an end-to-end notification framework for ITSM: templated emails for every ticket/visit lifecycle event, full stakeholder routing matrix, in-app notifications, and scheduled SLA/digest jobs.
 
-```text
-Login
-  └── useUnifiedAccess (existing SSOT)
-        ├── primaryWorkspace(role, department, permissions)
-        └── WorkspaceRouter
-              ├── /workspace/engineer    → EngineerWorkspace
-              ├── /workspace/service-mgr → ServiceManagerWorkspace
-              ├── /workspace/sales       → SalesWorkspace
-              ├── /workspace/hr          → HRWorkspace
-              ├── /workspace/finance     → FinanceWorkspace
-              ├── /workspace/management  → ManagementWorkspace
-              └── /workspace/admin       → AdminWorkspace
-        └── WorkspaceSwitcher (if user has multiple roles)
-```
+## 1. Database (one migration)
 
-Each workspace = **Sidebar config + Dashboard layout + Allowed routes + Allowed widgets**, all driven by one declarative registry: `src/workspaces/registry.ts`.
+New tables (all tenant-scoped, RLS + grants):
 
-## Phased Delivery
+- `itsm_email_templates` — `tenant_id`, `event_key` (unique per tenant), `name`, `subject`, `html_body`, `variables jsonb`, `enabled bool`, `is_system bool`. Seeded with 20 system templates (one per event below).
+- `itsm_notification_routing` — `tenant_id`, `event_key`, `recipient_role` (enum: client, requester, company_admin, assigned_engineer, team_lead, service_manager, account_manager, dept_head, approver, all_assignees), `channel` (email|inapp), `enabled bool`. Seeded with the spec's matrix.
+- `itsm_notification_preferences` — `user_id`, `tenant_id`, `event_key`, `mode` (all|critical|digest|off). Optional per-user override.
+- `itsm_notification_log` — `tenant_id`, `ticket_id`, `event_key`, `recipient_email`, `recipient_user_id`, `channel`, `status` (queued|sent|failed|opened|clicked), `provider_msg_id`, `error`, timestamps. Audit trail.
+- `itsm_sla_alert_state` — `ticket_id` PK, `last_threshold_sent` (24|12|4|1|0). Prevents duplicate SLA alerts.
 
-### Phase 1 — Foundation (this iteration)
-1. **Workspace registry** (`src/workspaces/registry.ts`)
-   - One object per role: `{ id, label, defaultRoute, navItems[], widgets[], reports[] }`.
-2. **`useWorkspace()` hook** — resolves the active workspace from the user's roles/department using existing `useUnifiedAccess` + `useAuth`. Persists last-active workspace for multi-role users.
-3. **`<WorkspaceGuard>`** route wrapper — blocks direct URL access to routes outside the workspace's allowed list; shows a friendly "Not available for your role" screen instead of leaking pages.
-4. **`<WorkspaceSwitcher>`** in the top bar — only renders when the user has 2+ eligible workspaces.
-5. **Sidebar rewrite** to consume `useWorkspace().navItems` instead of the giant per-role whitelist; legacy `defaultNavByRole` becomes the seed for the registry.
+Event keys (20): `ticket.created`, `ticket.assigned`, `ticket.accepted`, `ticket.status_changed`, `ticket.client_response`, `ticket.engineer_update`, `ticket.resolved`, `ticket.closed`, `ticket.reopened`, `ticket.escalated`, `visit.scheduled`, `visit.checked_in`, `visit.checked_out`, `sla.warning_24h`, `sla.warning_12h`, `sla.warning_4h`, `sla.warning_1h`, `sla.breached`, `approval.requested`, `digest.engineer_daily`, `digest.manager_daily`, `digest.client_weekly`, `digest.manager_weekly`.
 
-### Phase 2 — Engineer Workspace (the highest-priority pain point)
-1. New page `src/pages/workspaces/EngineerDashboard.tsx` with widgets:
-   - **My Assigned Tickets** (primary, full-width) — ticket #, client, priority, status, SLA remaining, due date, row actions: Update / Resolve / Escalate / Schedule Visit.
-   - **My Tickets stats** — Open, Pending, Escalated, SLA Risk, Today's.
-   - **Visit Management** — Today's, Upcoming, Check-In Required.
-   - **Performance** — Tickets closed, Avg resolution, SLA compliance, Customer ratings.
-   - **Quick Actions** — Update Ticket, Start Visit, Check-In, Submit MOM, Escalate.
-2. Engineer nav (only): Dashboard, My Tickets, Visits, Assets, Knowledge Base, Timesheet, Profile.
-3. Data scope: queries filter `assigned_to = auth.uid()` OR `support_ticket_assignees.user_id = auth.uid()` via existing RLS — verified with a small `useEngineerTickets` hook.
+## 2. Edge Function: `itsm-notify` (single dispatcher)
 
-### Phase 3 — Service Manager, Sales, HR, Finance, Management, Admin workspaces
-Same pattern, one workspace at a time, each with the widgets listed in the brief.
+Input: `{ event_key, ticket_id, actor_user_id?, extra? }`.
 
-### Phase 4 — Reports & Global Search scoping
-- Reports menu filtered by `workspace.reports[]`.
-- Global search backend filter scoped by workspace data rules (engineer → own tickets/visits/assets only).
+Flow:
+1. Load ticket + client + requester + assignees + team + branch + tenant brand.
+2. Read `itsm_notification_routing` for the event → resolve recipients per role.
+3. Apply per-user `itsm_notification_preferences` filter.
+4. Load `itsm_email_templates` row, render `{{TicketNo}}`, `{{ClientName}}`, `{{EngineerName}}`, `{{Status}}`, `{{Priority}}`, `{{VisitDate}}`, `{{Resolution}}`, `{{SLA}}`, `{{PortalLink}}`, `{{TicketLink}}`, `{{ResponseDue}}`, `{{ResolveDue}}`, `{{Summary}}`, `{{MOM}}`.
+5. Wrap with tenant brand header/footer/logo/signature via existing branded email engine.
+6. For email channel → call existing `send-notification-email` to `support@cybaemtech.com` + recipient.
+7. For inapp channel → insert into `notifications` table.
+8. Log every send into `itsm_notification_log`.
 
-### Phase 5 — Admin configurator
-- Settings page to edit per-role workspace layout (which widgets appear, order, default route). Stored in `tenant_workspace_layouts` table.
+## 3. Edge Function: `itsm-scheduled-jobs` (cron worker)
 
-## Files / Areas Touched
+Runs every 15 min via pg_cron. Three jobs:
+- SLA scan: tickets with `due_at` not closed → compute hours-to-breach → if crosses 24/12/4/1/0 threshold and `last_threshold_sent` lower → fire `sla.warning_*` / `sla.breached` via `itsm-notify`.
+- Escalation scan: tickets past breach + not escalated → set `status='escalated'` and fire `ticket.escalated`.
+- Daily digests at 08:00 tenant TZ (compare hour): engineer + manager. Weekly at Monday 08:00: client + manager.
 
-- **New:** `src/workspaces/registry.ts`, `src/workspaces/useWorkspace.ts`, `src/components/workspace/WorkspaceGuard.tsx`, `src/components/workspace/WorkspaceSwitcher.tsx`, `src/pages/workspaces/EngineerDashboard.tsx` (Phase 2), one dashboard per role (Phase 3).
-- **Modified:** `src/components/layout/Sidebar.tsx` (consume registry), `src/App.tsx` (root redirect to workspace default route + guard), `src/pages/Dashboard.tsx` (delegate to workspace dashboard).
-- **DB (Phase 5 only):** new `tenant_workspace_layouts` table with RLS.
+## 4. Wire all triggers (frontend hooks/components)
 
-## What "Done" Looks Like
-- Pushkar (Technical Engineer) logs in → lands on Engineer Dashboard, sees **My Assigned Tickets** prominently, sidebar shows only engineer modules; CRM/Finance/Recruitment are hidden AND blocked if URL-typed.
-- A Sales Executive logs in → Sales dashboard, sales nav, no ITSM modules.
-- A Manager with Engineer+Manager roles sees a workspace switcher in the top bar.
+Call `itsm-notify` from:
+- `useItsmTickets.create` → `ticket.created`
+- `useItsmTickets.update` when status changes → `ticket.status_changed` (+ `resolved`/`closed`/`reopened` specializations)
+- `AssignEngineersDialog` → `ticket.assigned`
+- Engineer accept action → `ticket.accepted`
+- `ticket_comments` insert by client → `ticket.client_response`; by engineer → `ticket.engineer_update`
+- Visit create/check-in/check-out hooks → `visit.*`
+- Approval request creation → `approval.requested`
 
-## Decision Needed Before I Start
+Replace existing scattered email calls with single `itsm-notify` invocation.
 
-This touches ~15-25 files and adds a new architectural primitive (workspaces). Two questions:
+## 5. Template Center (read-only viewer for this phase)
 
-1. **Scope of this iteration** — should I deliver Phases 1+2 now (foundation + Engineer workspace, which directly fixes Pushkar's empty Tickets screen), and defer Phases 3-5 to follow-up requests? Or do you want all 7 workspaces in one go (much larger change)?
-2. **Workspace switcher placement** — top header dropdown (recommended, like Linear/Notion) or sidebar footer?
+Route `/itsm/admin/notifications` with three tabs:
+- **Templates**: list of system templates, view subject + HTML preview, toggle enabled.
+- **Routing Matrix**: table event × role with channel checkboxes; admin-editable.
+- **Audit Log**: paginated `itsm_notification_log` with filters by event, status, ticket; expandable rows.
+
+Admin-only via existing `useUnifiedAccess`.
+
+## 6. User Preferences
+
+Settings page section `/settings/notifications` — per-event mode dropdown writing to `itsm_notification_preferences`.
+
+## Out of scope (later phases)
+
+WhatsApp/SMS/Teams/Slack, full HTML WYSIWYG editor, CSAT survey form rendering, open/click tracking pixels (column exists, populated later).
+
+## Files
+
+New:
+- `supabase/functions/itsm-notify/index.ts`
+- `supabase/functions/itsm-scheduled-jobs/index.ts`
+- `supabase/functions/_shared/itsm-templates.ts` (default HTML bodies for seed)
+- `src/lib/itsmNotify.ts` (client helper)
+- `src/pages/itsm/admin/NotificationCenter.tsx`
+- `src/components/itsm/admin/TemplateList.tsx`, `RoutingMatrix.tsx`, `NotificationAuditLog.tsx`
+- `src/components/settings/NotificationPreferences.tsx`
+
+Modified:
+- `src/hooks/useItsmTickets.ts`
+- `src/components/itsm/AssignEngineersDialog.tsx`
+- visit hooks + comment hooks
+- `src/App.tsx` (new route)
+- `src/components/layout/Sidebar.tsx` (admin nav entry)
