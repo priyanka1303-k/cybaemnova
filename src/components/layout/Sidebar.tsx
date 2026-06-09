@@ -388,6 +388,13 @@ const defaultNavByRole: Record<string, string[]> = {
   data_uploader: ['/dashboard', '/data-capture', '/profile'],
 };
 
+// Relationship Hub (/contacts) — accessible to ALL sales roles within tenant
+['sales_executive', 'sales_manager', 'branch_manager', 'lead_partner', 'n'].forEach((roleKey) => {
+  if (defaultNavByRole[roleKey] && !defaultNavByRole[roleKey].includes('/contacts')) {
+    defaultNavByRole[roleKey].push('/contacts');
+  }
+});
+
 // Field Operations is a centralized, cross-module feature — every internal role
 // (except external clients/partners) should be able to reach the unified workspace.
 Object.keys(defaultNavByRole).forEach((roleKey) => {
