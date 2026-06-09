@@ -256,6 +256,7 @@ const navGroups: NavGroup[] = [
       { path: '/itsm/admin/categories', label: 'Manage Categories', icon: Layers, moduleKey: 'it_assets' },
       { path: '/itsm/admin/companies', label: 'Customer Companies', icon: Building2, moduleKey: 'it_assets' },
       { path: '/itsm/admin/branding', label: 'White-Label Branding', icon: Layers, moduleKey: 'it_assets' },
+      { path: '/itsm/admin/notifications', label: 'Notification Center', icon: Layers, moduleKey: 'it_assets' },
       { path: '/itsm/known-errors', label: 'Known Errors', icon: Shield, moduleKey: 'it_assets' },
       { path: '/itsm/service/change-calendar', label: 'Change Calendar', icon: Clock, moduleKey: 'it_assets' },
       { path: '/itsm/releases', label: 'Releases', icon: Package, moduleKey: 'it_assets' },
