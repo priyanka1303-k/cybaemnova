@@ -183,9 +183,11 @@ export const useCreateTicket = () => {
         .single();
       if (error) throw error;
       // Fire notifications (non-blocking)
+      const clientEmail = await fetchClientEmail(payload.client_id);
       notifyByRoles({
         roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead', 'operations_manager'],
         additionalUserIds: [payload.assigned_to, payload.raised_by],
+        additionalEmails: [...ITSM_STATIC_CC, clientEmail, payload.contact_person_email],
         eventType: 'itsm_ticket_created',
         title: `New Ticket: ${payload.ticket_number}`,
         message: `${payload.subject} (Priority: ${payload.priority})`,
