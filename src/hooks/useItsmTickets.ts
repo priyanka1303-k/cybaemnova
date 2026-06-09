@@ -223,6 +223,15 @@ export const useUpdateTicket = () => {
         .select('status, assigned_to, raised_by, subject, ticket_number, tenant_id, priority, client_id, contact_person_email')
         .eq('id', id)
         .maybeSingle();
+      // Auto-advance status to "assigned" when an engineer is assigned and current status is open/new
+      if (
+        Object.prototype.hasOwnProperty.call(updates, 'assigned_to') &&
+        (updates as any).assigned_to &&
+        !updates.status &&
+        (prev?.status === 'open' || (prev as any)?.status === 'new')
+      ) {
+        patch.status = 'assigned';
+      }
       const { data, error } = await supabase
         .from('support_tickets')
         .update(patch as any)

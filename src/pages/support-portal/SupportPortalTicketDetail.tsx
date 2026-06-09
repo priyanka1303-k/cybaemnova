@@ -46,7 +46,8 @@ const SupportPortalTicketDetail: React.FC = () => {
     queryKey: ['portal-ticket', id],
     queryFn: () => invoke('ticket_get', { id }),
     enabled: !!id,
-    refetchInterval: 30000,
+    refetchInterval: 10000,
+    refetchOnWindowFocus: true,
   });
 
   if (isLoading) return <div className="flex justify-center p-12"><Loader2 className="h-6 w-6 animate-spin" /></div>;
