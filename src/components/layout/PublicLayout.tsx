@@ -113,7 +113,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
                 asChild
                 className="rounded-xl bg-white text-slate-900 hover:bg-white/90 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 font-semibold text-sm px-5"
               >
-                <Link to="/register">{t('auth.startFreeTrial')}</Link>
+                <Link to="/contact">Book a Demo</Link>
               </Button>
             </div>
 
@@ -181,8 +181,8 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
                       className="flex-1 rounded-xl bg-white text-slate-900 hover:bg-white/90 font-semibold shadow-md"
                       asChild
                     >
-                      <Link to="/register" onClick={() => setMobileOpen(false)}>
-                        {t('auth.freeTrial')}
+                      <Link to="/contact" onClick={() => setMobileOpen(false)}>
+                        Book a Demo
                       </Link>
                     </Button>
                   </div>

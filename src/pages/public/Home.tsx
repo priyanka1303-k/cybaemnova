@@ -225,8 +225,8 @@ const Hero: React.FC = () => (
             size="lg"
             className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white border-0 shadow-[0_8px_32px_-8px_rgba(99,102,241,0.6)] h-12 px-7 rounded-xl"
           >
-            <Link to="/saas-register">
-              Start Free Trial <ArrowRight className="w-4 h-4" />
+            <Link to="/contact">
+              Book a Demo <ArrowRight className="w-4 h-4" />
             </Link>
           </Button>
           <Button
@@ -235,14 +235,14 @@ const Hero: React.FC = () => (
             variant="outline"
             className="bg-white/5 border-white/15 text-white hover:bg-white/10 hover:text-white backdrop-blur-md h-12 px-7 rounded-xl"
           >
-            <Link to="/contact">Request Demo</Link>
+            <Link to="/contact">Talk to Sales</Link>
           </Button>
         </motion.div>
 
         <motion.div variants={fadeUp} className="mt-6 flex items-center justify-center gap-6 text-xs text-white/50">
-          <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> No credit card</span>
-          <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> 14-day trial</span>
-          <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Cancel anytime</span>
+          <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Tailored walkthrough</span>
+          <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> 24-hr response</span>
+          <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Enterprise-ready</span>
         </motion.div>
       </motion.div>
 
@@ -739,23 +739,7 @@ const WhyNova: React.FC = () => (
 /* ============================================================
    PRICING
    ============================================================ */
-const tiers = [
-  {
-    name: 'Starter', price: '$29', desc: 'For small teams getting started.',
-    features: ['Up to 5 users', '3 core modules', 'Community support', '1GB storage', 'Email integration'],
-    cta: 'Start free trial', highlight: false,
-  },
-  {
-    name: 'Business', price: '$79', desc: 'Most popular for growing teams.',
-    features: ['Up to 50 users', 'All core modules', 'Priority support', '50GB storage', 'AI Automation', 'API access', 'Custom workflows'],
-    cta: 'Start free trial', highlight: true,
-  },
-  {
-    name: 'Enterprise', price: 'Custom', desc: 'Tailored for large organizations.',
-    features: ['Unlimited users', 'All modules + add-ons', 'Dedicated CSM', 'Unlimited storage', 'SSO & SAML', 'On-prem option', 'Custom AI models'],
-    cta: 'Contact sales', highlight: false,
-  },
-];
+const tiers: { name: string; price: string; desc: string; features: string[]; cta: string; highlight: boolean }[] = [];
 
 const Pricing: React.FC = () => (
   <section className="bg-slate-50 py-24">
@@ -904,18 +888,18 @@ const FinalCTA: React.FC = () => (
         </span>
       </motion.h2>
       <p className="mt-6 text-lg text-white/70 max-w-2xl mx-auto">
-        Join thousands of teams running their entire operation on Nova. Start a free trial in seconds.
+        See how Cybaem Nova unifies your operations in a 30-minute personalized walkthrough.
       </p>
       <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
-        <Button asChild size="lg" className="bg-white text-indigo-700 hover:bg-white/90 h-12 px-7 rounded-xl">
-          <Link to="/contact">Book Demo</Link>
-        </Button>
         <Button
           asChild
           size="lg"
           className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white border-0 shadow-[0_8px_32px_-8px_rgba(99,102,241,0.6)] h-12 px-7 rounded-xl"
         >
-          <Link to="/saas-register">Start Free Trial <ArrowRight className="w-4 h-4" /></Link>
+          <Link to="/contact">Book a Demo <ArrowRight className="w-4 h-4" /></Link>
+        </Button>
+        <Button asChild size="lg" variant="outline" className="bg-white/5 border-white/15 text-white hover:bg-white/10 hover:text-white backdrop-blur-md h-12 px-7 rounded-xl">
+          <Link to="/contact">Talk to Sales</Link>
         </Button>
       </div>
     </div>
@@ -995,7 +979,6 @@ const Home: React.FC = () => {
       <Workflow1 />
       <DashboardGrid />
       <WhyNova />
-      {/* Pricing section hidden */}
       <Testimonials />
       <FinalCTA />
       <Footer />
