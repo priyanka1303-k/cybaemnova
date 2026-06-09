@@ -285,6 +285,25 @@ export const useTicketComments = (ticketId: string | undefined) => {
         .select()
         .single();
       if (error) throw error;
+      // Notify ticket assignee/raiser of the new comment
+      const { data: t } = await supabase
+        .from('support_tickets')
+        .select('assigned_to, raised_by, subject, ticket_number, tenant_id')
+        .eq('id', ticketId!)
+        .maybeSingle();
+      if (t && !isInternal) {
+        notifyByRoles({
+          roles: [],
+          additionalUserIds: [(t as any).assigned_to, (t as any).raised_by].filter((u) => u && u !== user!.id),
+          eventType: 'itsm_ticket_comment_added',
+          title: `New comment on ${(t as any).ticket_number}`,
+          message: content.slice(0, 140),
+          module: 'itsm',
+          entityId: ticketId,
+          entityType: 'support_ticket',
+          tenantId: (t as any).tenant_id,
+        });
+      }
       return data;
     },
     onSuccess: () => {
