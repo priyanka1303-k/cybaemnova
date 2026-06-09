@@ -18,10 +18,10 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
     { labelKey: 'nav.home', path: '/' },
     { labelKey: 'nav.product', path: '/product' },
     { labelKey: 'nav.features', path: '/features' },
-    { labelKey: 'nav.pricing', path: '/pricing' },
     { labelKey: 'nav.about', path: '/about' },
     { labelKey: 'nav.contact', path: '/contact' },
   ];
+
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
