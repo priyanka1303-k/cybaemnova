@@ -4,6 +4,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { useItsmRole } from '@/hooks/useItsmRole';
+import { notifyByRoles } from '@/lib/moduleNotifications';
 
 export type TicketPriority = 'low' | 'medium' | 'high' | 'critical';
 export type TicketStatus =
