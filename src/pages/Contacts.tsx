@@ -170,14 +170,19 @@ const Contacts: React.FC = () => {
       let goto: string | null = null;
 
       if (target === 'lead') {
-        const { error } = await (supabase as any).from('leads').insert({
+        const { data: inserted, error } = await (supabase as any).from('leads').insert({
           tenant_id: tenantId, assigned_to: userId, created_by: userId,
           lead_source: 'custom_api', call_status: 'new',
           business_name: businessName, contact_person: row.contact_name,
           mobile: row.mobile || 'N/A', email: row.email, city: 'Unknown',
           remarks: `Moved from contact ${row.contact_name}`,
-        });
+        }).select('id').single();
         if (error) throw error;
+        if (inserted?.id) {
+          await (supabase as any).from('lead_assignments').upsert({
+            lead_id: inserted.id, user_id: userId, assigned_by: userId, tenant_id: tenantId,
+          }, { onConflict: 'lead_id,user_id' });
+        }
         goto = `/leads`;
       } else if (target === 'deal') {
         const { error } = await (supabase as any).from('closures').insert({
@@ -229,13 +234,18 @@ const Contacts: React.FC = () => {
         if (error) throw error;
         goto = `/visitors`;
       } else if (target === 'prospect') {
-        const { error } = await (supabase as any).from('prospects').insert({
+        const { data: inserted, error } = await (supabase as any).from('prospects').insert({
           tenant_id: tenantId, created_by: userId, assigned_to: userId,
           company_name: row.clients?.business_name || row.contact_name,
           contact_person: row.contact_name, mobile: row.mobile, email: row.email,
           status: 'new', source: 'contact_move',
-        });
+        }).select('id').single();
         if (error) throw error;
+        if (inserted?.id) {
+          await (supabase as any).from('prospect_assignments').upsert({
+            prospect_id: inserted.id, user_id: userId, assigned_by: userId, tenant_id: tenantId,
+          }, { onConflict: 'prospect_id,user_id' });
+        }
         goto = `/prospect-intelligence`;
       } else if (target === 'task') {
         const payload: any = {
