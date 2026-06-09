@@ -186,26 +186,30 @@ Deno.serve(async (req) => {
     const rawBody = await req.json();
     const data = parseNotificationRequest(rawBody);
 
-    const { data: preference } = await supabase
-      .from('user_notification_preferences')
-      .select('email_enabled, is_mandatory')
-      .eq('user_id', data.user_id)
-      .eq('notification_type', data.event_type)
-      .maybeSingle();
+    const { data: preference } = data.user_id
+      ? await supabase
+          .from('user_notification_preferences')
+          .select('email_enabled, is_mandatory')
+          .eq('user_id', data.user_id)
+          .eq('notification_type', data.event_type)
+          .maybeSingle()
+      : { data: null } as any;
 
     const emailEnabled = preference?.email_enabled ?? true;
     const isMandatory = preference?.is_mandatory ?? false;
 
-    const notificationInsert = supabase.from('notifications').insert({
-      user_id: data.user_id,
-      title: data.title,
-      message: data.message,
-      notification_type: normalizeNotificationType(data.event_type) as any,
-      module_source: data.module,
-      related_entity_id: data.entity_id,
-      related_entity_type: data.entity_type,
-      priority: data.priority || 'normal',
-    });
+    const notificationInsert = data.user_id
+      ? supabase.from('notifications').insert({
+          user_id: data.user_id,
+          title: data.title,
+          message: data.message,
+          notification_type: normalizeNotificationType(data.event_type) as any,
+          module_source: data.module,
+          related_entity_id: data.entity_id,
+          related_entity_type: data.entity_type,
+          priority: data.priority || 'normal',
+        })
+      : Promise.resolve({ error: null });
 
     if (!emailEnabled && !isMandatory) {
       await notificationInsert;
@@ -248,8 +252,8 @@ Deno.serve(async (req) => {
       })(),
     ]);
 
-    if (notificationResult.error) {
-      throw notificationResult.error;
+    if (notificationResult && (notificationResult as any).error) {
+      throw (notificationResult as any).error;
     }
 
     const companyName = orgResult.data?.setting_value || 'Cybaem Nova';
