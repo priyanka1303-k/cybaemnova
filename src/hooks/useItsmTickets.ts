@@ -220,7 +220,7 @@ export const useUpdateTicket = () => {
       }
       const { data: prev } = await supabase
         .from('support_tickets')
-        .select('status, assigned_to, raised_by, subject, ticket_number, tenant_id, priority')
+        .select('status, assigned_to, raised_by, subject, ticket_number, tenant_id, priority, client_id, contact_person_email')
         .eq('id', id)
         .maybeSingle();
       const { data, error } = await supabase
@@ -234,11 +234,14 @@ export const useUpdateTicket = () => {
       const p: any = prev || {};
       const tenantId = p.tenant_id;
       const recipients = [p.assigned_to, p.raised_by, (patch as any).assigned_to].filter(Boolean);
+      const clientEmail = await fetchClientEmail(p.client_id);
+      const extraEmails = [...ITSM_STATIC_CC, clientEmail, p.contact_person_email];
 
       if ((patch as any).assigned_to && (patch as any).assigned_to !== p.assigned_to) {
         notifyByRoles({
           roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead'],
           additionalUserIds: [(patch as any).assigned_to, p.raised_by],
+          additionalEmails: extraEmails,
           eventType: 'itsm_ticket_assigned',
           title: `Ticket Assigned: ${p.ticket_number}`,
           message: `${p.subject} has been assigned.`,
@@ -252,6 +255,7 @@ export const useUpdateTicket = () => {
         notifyByRoles({
           roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead'],
           additionalUserIds: recipients,
+          additionalEmails: extraEmails,
           eventType: updates.status === 'resolved' ? 'itsm_ticket_resolved' : 'itsm_ticket_status_changed',
           title: `Ticket ${p.ticket_number}: ${updates.status}`,
           message: `${p.subject} status changed from ${p.status} to ${updates.status}.`,
