@@ -566,7 +566,31 @@ const Contacts: React.FC = () => {
                           {r.is_decision_maker && <Badge className="text-xs">Decision Maker</Badge>}
                         </div>
                       </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col gap-1 min-w-[150px]">
+                          <Select value={r.status || 'new'} onValueChange={(v) => updateStatus(r, v)} disabled={showArchived}>
+                            <SelectTrigger className={`h-7 text-xs border ${STATUS_TONE(r.status)}`}>
+                              <SelectValue>{STATUS_LABEL(r.status)}</SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                              {STATUS_OPTIONS.map(s => (
+                                <SelectItem key={s.value} value={s.value} className="text-xs">{s.label}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          {r.status_updated_at && (
+                            <span
+                              className="text-[10px] text-muted-foreground leading-tight"
+                              title={`Updated ${new Date(r.status_updated_at).toLocaleString()}${r.status_updated_by ? ` by ${profileMap[r.status_updated_by] || 'User'}` : ''}${r.last_contacted_at ? `\nLast contacted ${new Date(r.last_contacted_at).toLocaleString()}${r.last_contacted_by ? ` by ${profileMap[r.last_contacted_by] || 'User'}` : ''}` : ''}`}
+                            >
+                              {timeAgo(r.status_updated_at)}
+                              {r.status_updated_by && profileMap[r.status_updated_by] ? ` · ${profileMap[r.status_updated_by]}` : ''}
+                            </span>
+                          )}
+                        </div>
+                      </TableCell>
                       <TableCell className="text-right">
+
                         {showArchived ? (
                           <Button variant="outline" size="sm" onClick={() => unarchiveContact(r.id)}>
                             <ArchiveRestore className="h-3 w-3 mr-1" /> Restore
