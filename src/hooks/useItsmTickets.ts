@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { useItsmRole } from '@/hooks/useItsmRole';
 import { notifyByRoles } from '@/lib/moduleNotifications';
+import { fireItsmNotify } from '@/lib/itsmNotify';
 
 // Static CC list — every ITSM ticket notification is also sent here.
 const ITSM_STATIC_CC = ['support@cybaemtech.com'];
