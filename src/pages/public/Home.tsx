@@ -995,7 +995,7 @@ const Home: React.FC = () => {
       <Workflow1 />
       <DashboardGrid />
       <WhyNova />
-      <Pricing />
+      {/* Pricing section hidden */}
       <Testimonials />
       <FinalCTA />
       <Footer />
