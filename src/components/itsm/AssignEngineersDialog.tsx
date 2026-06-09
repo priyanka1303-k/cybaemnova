@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Loader2, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { notifyByRoles } from '@/lib/moduleNotifications';
 
 interface Props {
   ticketId: string | null;
@@ -83,6 +84,26 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
       }
       const primary = [...selected][0] || null;
       await supabase.from(parentTable as any).update({ assigned_to: primary } as any).eq('id', ticketId);
+
+      // Fetch ticket meta for notification
+      const { data: t } = await supabase
+        .from(parentTable as any)
+        .select('subject, ticket_number, tenant_id, raised_by')
+        .eq('id', ticketId)
+        .maybeSingle();
+      if (t && toAdd.length) {
+        notifyByRoles({
+          roles: [],
+          additionalUserIds: [...toAdd, (t as any).raised_by],
+          eventType: 'itsm_ticket_assigned',
+          title: `Assigned to ticket ${(t as any).ticket_number}`,
+          message: `You have been assigned to: ${(t as any).subject}`,
+          module: 'itsm',
+          entityId: ticketId,
+          entityType: parentTable,
+          tenantId: (t as any).tenant_id,
+        });
+      }
     },
     onSuccess: () => {
       toast({ title: 'Assignees updated' });

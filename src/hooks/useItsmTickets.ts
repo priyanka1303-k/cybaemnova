@@ -4,6 +4,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { useItsmRole } from '@/hooks/useItsmRole';
+import { notifyByRoles } from '@/lib/moduleNotifications';
 
 export type TicketPriority = 'low' | 'medium' | 'high' | 'critical';
 export type TicketStatus =
@@ -162,6 +163,18 @@ export const useCreateTicket = () => {
         .select()
         .single();
       if (error) throw error;
+      // Fire notifications (non-blocking)
+      notifyByRoles({
+        roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead', 'operations_manager'],
+        additionalUserIds: [payload.assigned_to, payload.raised_by],
+        eventType: 'itsm_ticket_created',
+        title: `New Ticket: ${payload.ticket_number}`,
+        message: `${payload.subject} (Priority: ${payload.priority})`,
+        module: 'itsm',
+        entityId: (data as any)?.id,
+        entityType: 'support_ticket',
+        tenantId: tenantId!,
+      });
       return data;
     },
     onSuccess: () => {
@@ -184,6 +197,11 @@ export const useUpdateTicket = () => {
         patch.resolved_at = new Date().toISOString();
         patch.resolved_by = user?.id;
       }
+      const { data: prev } = await supabase
+        .from('support_tickets')
+        .select('status, assigned_to, raised_by, subject, ticket_number, tenant_id, priority')
+        .eq('id', id)
+        .maybeSingle();
       const { data, error } = await supabase
         .from('support_tickets')
         .update(patch as any)
@@ -191,6 +209,37 @@ export const useUpdateTicket = () => {
         .select()
         .single();
       if (error) throw error;
+
+      const p: any = prev || {};
+      const tenantId = p.tenant_id;
+      const recipients = [p.assigned_to, p.raised_by, (patch as any).assigned_to].filter(Boolean);
+
+      if ((patch as any).assigned_to && (patch as any).assigned_to !== p.assigned_to) {
+        notifyByRoles({
+          roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead'],
+          additionalUserIds: [(patch as any).assigned_to, p.raised_by],
+          eventType: 'itsm_ticket_assigned',
+          title: `Ticket Assigned: ${p.ticket_number}`,
+          message: `${p.subject} has been assigned.`,
+          module: 'itsm',
+          entityId: id,
+          entityType: 'support_ticket',
+          tenantId,
+        });
+      }
+      if (updates.status && updates.status !== p.status) {
+        notifyByRoles({
+          roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead'],
+          additionalUserIds: recipients,
+          eventType: updates.status === 'resolved' ? 'itsm_ticket_resolved' : 'itsm_ticket_status_changed',
+          title: `Ticket ${p.ticket_number}: ${updates.status}`,
+          message: `${p.subject} status changed from ${p.status} to ${updates.status}.`,
+          module: 'itsm',
+          entityId: id,
+          entityType: 'support_ticket',
+          tenantId,
+        });
+      }
       return data;
     },
     onSuccess: (_d, vars) => {
@@ -236,6 +285,25 @@ export const useTicketComments = (ticketId: string | undefined) => {
         .select()
         .single();
       if (error) throw error;
+      // Notify ticket assignee/raiser of the new comment
+      const { data: t } = await supabase
+        .from('support_tickets')
+        .select('assigned_to, raised_by, subject, ticket_number, tenant_id')
+        .eq('id', ticketId!)
+        .maybeSingle();
+      if (t && !isInternal) {
+        notifyByRoles({
+          roles: [],
+          additionalUserIds: [(t as any).assigned_to, (t as any).raised_by].filter((u) => u && u !== user!.id),
+          eventType: 'itsm_ticket_comment_added',
+          title: `New comment on ${(t as any).ticket_number}`,
+          message: content.slice(0, 140),
+          module: 'itsm',
+          entityId: ticketId,
+          entityType: 'support_ticket',
+          tenantId: (t as any).tenant_id,
+        });
+      }
       return data;
     },
     onSuccess: () => {
