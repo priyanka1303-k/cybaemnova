@@ -38,8 +38,36 @@ interface ContactRow {
   is_decision_maker: boolean | null;
   client_id: string;
   created_at?: string;
+  status?: string | null;
+  status_updated_at?: string | null;
+  status_updated_by?: string | null;
+  last_contacted_at?: string | null;
+  last_contacted_by?: string | null;
   clients?: { business_name: string | null } | null;
 }
+
+const STATUS_OPTIONS: { value: string; label: string; tone: string }[] = [
+  { value: 'new', label: 'New', tone: 'bg-slate-100 text-slate-700 border-slate-200' },
+  { value: 'contacted', label: 'Contacted', tone: 'bg-blue-50 text-blue-700 border-blue-200' },
+  { value: 'follow_up', label: 'Follow-up', tone: 'bg-amber-50 text-amber-700 border-amber-200' },
+  { value: 'qualified', label: 'Qualified', tone: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  { value: 'not_interested', label: 'Not Interested', tone: 'bg-rose-50 text-rose-700 border-rose-200' },
+  { value: 'do_not_contact', label: 'Do Not Contact', tone: 'bg-zinc-100 text-zinc-700 border-zinc-300' },
+  { value: 'converted', label: 'Converted', tone: 'bg-violet-50 text-violet-700 border-violet-200' },
+];
+const STATUS_LABEL = (v?: string | null) => STATUS_OPTIONS.find(s => s.value === v)?.label || 'New';
+const STATUS_TONE = (v?: string | null) => STATUS_OPTIONS.find(s => s.value === v)?.tone || STATUS_OPTIONS[0].tone;
+
+const timeAgo = (iso?: string | null) => {
+  if (!iso) return '';
+  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  if (diff < 86400 * 30) return `${Math.floor(diff / 86400)}d ago`;
+  return new Date(iso).toLocaleDateString();
+};
+
 
 type MoveTarget =
   | 'lead' | 'deal' | 'customer' | 'vendor' | 'candidate' | 'visitor'
@@ -60,13 +88,14 @@ const Contacts: React.FC = () => {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [captureOpen, setCaptureOpen] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
+  const [profileMap, setProfileMap] = useState<Record<string, string>>({});
 
   const loadRows = async () => {
     if (!tenant) return;
     setLoading(true);
     const { data } = await supabase
       .from('client_contacts')
-      .select('id, contact_name, role_title, email, mobile, is_primary, is_decision_maker, client_id, created_at, is_active, clients(business_name)')
+      .select('id, contact_name, role_title, email, mobile, is_primary, is_decision_maker, client_id, created_at, is_active, status, status_updated_at, status_updated_by, last_contacted_at, last_contacted_by, clients(business_name)')
       .eq('tenant_id', tenant.id)
       .eq('is_active', !showArchived)
       .order('is_primary', { ascending: false })
@@ -76,14 +105,54 @@ const Contacts: React.FC = () => {
     setLoading(false);
   };
 
-
   useEffect(() => { loadRows(); /* eslint-disable-next-line */ }, [tenant, showArchived]);
+
+  useEffect(() => {
+    if (!tenant) return;
+    (async () => {
+      const { data } = await (supabase as any)
+        .from('profiles')
+        .select('id, full_name, email')
+        .eq('tenant_id', tenant.id)
+        .limit(500);
+      const map: Record<string, string> = {};
+      (data || []).forEach((p: any) => { map[p.id] = p.full_name || p.email || 'User'; });
+      setProfileMap(map);
+    })();
+  }, [tenant]);
+
+  const updateStatus = async (row: ContactRow, status: string) => {
+    if (!tenant) return;
+    const prev = rows;
+    const optimistic = rows.map(r => r.id === row.id ? {
+      ...r,
+      status,
+      status_updated_at: new Date().toISOString(),
+      status_updated_by: user?.id || r.status_updated_by,
+      ...(['contacted','follow_up','qualified','converted'].includes(status) ? {
+        last_contacted_at: new Date().toISOString(),
+        last_contacted_by: user?.id || r.last_contacted_by,
+      } : {}),
+    } : r);
+    setRows(optimistic);
+    const { error } = await (supabase as any)
+      .from('client_contacts')
+      .update({ status })
+      .eq('id', row.id);
+    if (error) {
+      setRows(prev);
+      toast.error(error.message || 'Failed to update status');
+    } else {
+      toast.success(`Status updated to ${STATUS_LABEL(status)}`);
+    }
+  };
 
   const companies = useMemo(() => {
     const m = new Map<string, string>();
     rows.forEach(r => { if (r.client_id) m.set(r.client_id, r.clients?.business_name || 'Unnamed'); });
     return Array.from(m.entries()).sort((a, b) => a[1].localeCompare(b[1]));
   }, [rows]);
+
 
   const filtered = useMemo(() => rows.filter(r => {
     if (quick === 'primary' && !r.is_primary) return false;
@@ -130,7 +199,7 @@ const Contacts: React.FC = () => {
 
   const exportCsv = (subset: ContactRow[]) => {
     if (subset.length === 0) return toast.error('Nothing to export');
-    const headers = ['Name', 'Role', 'Company', 'Email', 'Mobile', 'Primary', 'Decision Maker'];
+    const headers = ['Name', 'Role', 'Company', 'Email', 'Mobile', 'Primary', 'Decision Maker', 'Status', 'Status Updated', 'Status Updated By'];
     const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const lines = [
       headers.join(','),
@@ -138,8 +207,12 @@ const Contacts: React.FC = () => {
         r.contact_name, r.role_title || '', r.clients?.business_name || '',
         r.email || '', r.mobile || '',
         r.is_primary ? 'Yes' : 'No', r.is_decision_maker ? 'Yes' : 'No',
+        STATUS_LABEL(r.status),
+        r.status_updated_at ? new Date(r.status_updated_at).toLocaleString() : '',
+        r.status_updated_by ? (profileMap[r.status_updated_by] || '') : '',
       ].map(esc).join(',')),
     ];
+
     const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -450,7 +523,9 @@ const Contacts: React.FC = () => {
                     <TableHead>Email</TableHead>
                     <TableHead>Mobile</TableHead>
                     <TableHead>Tags</TableHead>
+                    <TableHead>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
+
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -495,7 +570,31 @@ const Contacts: React.FC = () => {
                           {r.is_decision_maker && <Badge className="text-xs">Decision Maker</Badge>}
                         </div>
                       </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col gap-1 min-w-[150px]">
+                          <Select value={r.status || 'new'} onValueChange={(v) => updateStatus(r, v)} disabled={showArchived}>
+                            <SelectTrigger className={`h-7 text-xs border ${STATUS_TONE(r.status)}`}>
+                              <SelectValue>{STATUS_LABEL(r.status)}</SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                              {STATUS_OPTIONS.map(s => (
+                                <SelectItem key={s.value} value={s.value} className="text-xs">{s.label}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          {r.status_updated_at && (
+                            <span
+                              className="text-[10px] text-muted-foreground leading-tight"
+                              title={`Updated ${new Date(r.status_updated_at).toLocaleString()}${r.status_updated_by ? ` by ${profileMap[r.status_updated_by] || 'User'}` : ''}${r.last_contacted_at ? `\nLast contacted ${new Date(r.last_contacted_at).toLocaleString()}${r.last_contacted_by ? ` by ${profileMap[r.last_contacted_by] || 'User'}` : ''}` : ''}`}
+                            >
+                              {timeAgo(r.status_updated_at)}
+                              {r.status_updated_by && profileMap[r.status_updated_by] ? ` · ${profileMap[r.status_updated_by]}` : ''}
+                            </span>
+                          )}
+                        </div>
+                      </TableCell>
                       <TableCell className="text-right">
+
                         {showArchived ? (
                           <Button variant="outline" size="sm" onClick={() => unarchiveContact(r.id)}>
                             <ArchiveRestore className="h-3 w-3 mr-1" /> Restore
