@@ -88,13 +88,14 @@ const Contacts: React.FC = () => {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [captureOpen, setCaptureOpen] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
+  const [profileMap, setProfileMap] = useState<Record<string, string>>({});
 
   const loadRows = async () => {
     if (!tenant) return;
     setLoading(true);
     const { data } = await supabase
       .from('client_contacts')
-      .select('id, contact_name, role_title, email, mobile, is_primary, is_decision_maker, client_id, created_at, is_active, clients(business_name)')
+      .select('id, contact_name, role_title, email, mobile, is_primary, is_decision_maker, client_id, created_at, is_active, status, status_updated_at, status_updated_by, last_contacted_at, last_contacted_by, clients(business_name)')
       .eq('tenant_id', tenant.id)
       .eq('is_active', !showArchived)
       .order('is_primary', { ascending: false })
@@ -104,10 +105,48 @@ const Contacts: React.FC = () => {
     setLoading(false);
   };
 
-
   useEffect(() => { loadRows(); /* eslint-disable-next-line */ }, [tenant, showArchived]);
 
-  const companies = useMemo(() => {
+  useEffect(() => {
+    if (!tenant) return;
+    (async () => {
+      const { data } = await (supabase as any)
+        .from('profiles')
+        .select('id, full_name, email')
+        .eq('tenant_id', tenant.id)
+        .limit(500);
+      const map: Record<string, string> = {};
+      (data || []).forEach((p: any) => { map[p.id] = p.full_name || p.email || 'User'; });
+      setProfileMap(map);
+    })();
+  }, [tenant]);
+
+  const updateStatus = async (row: ContactRow, status: string) => {
+    if (!tenant) return;
+    const prev = rows;
+    const optimistic = rows.map(r => r.id === row.id ? {
+      ...r,
+      status,
+      status_updated_at: new Date().toISOString(),
+      status_updated_by: user?.id || r.status_updated_by,
+      ...(['contacted','follow_up','qualified','converted'].includes(status) ? {
+        last_contacted_at: new Date().toISOString(),
+        last_contacted_by: user?.id || r.last_contacted_by,
+      } : {}),
+    } : r);
+    setRows(optimistic);
+    const { error } = await (supabase as any)
+      .from('client_contacts')
+      .update({ status })
+      .eq('id', row.id);
+    if (error) {
+      setRows(prev);
+      toast.error(error.message || 'Failed to update status');
+    } else {
+      toast.success(`Status updated to ${STATUS_LABEL(status)}`);
+    }
+  };
+
     const m = new Map<string, string>();
     rows.forEach(r => { if (r.client_id) m.set(r.client_id, r.clients?.business_name || 'Unnamed'); });
     return Array.from(m.entries()).sort((a, b) => a[1].localeCompare(b[1]));
