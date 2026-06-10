@@ -821,6 +821,7 @@ Deno.serve(async (req) => {
             event_key: 'ticket.created',
             ticket_id: (created as any)?.id,
             actor_user_id: user.id,
+            extra: { base_url: resolvePortalBaseUrl(req) },
           },
         }).catch((e) => console.error('[support-portal] itsm-notify failed:', e));
       } catch (e) {

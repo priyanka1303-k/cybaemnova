@@ -246,8 +246,20 @@ Deno.serve(async (req) => {
       ...(body.extra || {}),
     };
 
-    // Resolve app base URL + tenant slug for working email links
-    const APP_BASE_URL = (Deno.env.get('APP_BASE_URL') || 'https://id-preview--7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app').replace(/\/$/, '');
+    // Resolve app base URL + tenant slug for working email links.
+    // Priority: APP_BASE_URL secret -> base_url passed by caller -> request origin/referer -> preview fallback.
+    const extraBaseUrl = (body.extra as any)?.base_url as string | undefined;
+    delete (vars as any).base_url;
+    const reqOrigin = req.headers.get('origin');
+    let refererOrigin = '';
+    try { const r = req.headers.get('referer'); if (r) refererOrigin = new URL(r).origin; } catch { /* ignore */ }
+    const APP_BASE_URL = (
+      Deno.env.get('APP_BASE_URL')
+      || extraBaseUrl
+      || (reqOrigin && /^https?:\/\//i.test(reqOrigin) ? reqOrigin : '')
+      || refererOrigin
+      || 'https://id-preview--7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app'
+    ).replace(/\/$/, '');
     let tenantSlug = 'default';
     if (tenantId) {
       const { data: t } = await supabase.from('tenants').select('slug').eq('id', tenantId).maybeSingle();
