@@ -122,6 +122,21 @@ async function handleSendInvite(supabase: any, payload: any, invitedBy: string) 
     );
   }
 
+  // Resolve inviting admin's tenant — invitee must land in the same tenant.
+  const { data: inviterProfile } = await supabase
+    .from('profiles')
+    .select('tenant_id')
+    .eq('id', invitedBy)
+    .maybeSingle();
+
+  const inviterTenantId: string | null = inviterProfile?.tenant_id ?? null;
+  if (!inviterTenantId) {
+    return new Response(
+      JSON.stringify({ error: 'Inviting admin has no tenant assigned' }),
+      { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+
   // Check if user already exists
   const { data: existingUser } = await supabase
     .from('profiles')
@@ -136,12 +151,13 @@ async function handleSendInvite(supabase: any, payload: any, invitedBy: string) 
     );
   }
 
-  // Check for pending invite
+  // Check for pending invite in this tenant
   const { data: existingInvite } = await supabase
     .from('user_invite_tokens')
     .select('id, invite_status')
     .eq('email', email.toLowerCase())
     .eq('invite_status', 'pending')
+    .eq('tenant_id', inviterTenantId)
     .maybeSingle();
 
   if (existingInvite) {
@@ -156,7 +172,7 @@ async function handleSendInvite(supabase: any, payload: any, invitedBy: string) 
   const tokenHash = await hashToken(rawToken);
   const expiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000); // 72 hours
 
-  // Create invite token
+  // Create invite token — stamped with inviter's tenant_id.
   const { data: inviteToken, error: inviteError } = await supabase
     .from('user_invite_tokens')
     .insert({
@@ -164,6 +180,7 @@ async function handleSendInvite(supabase: any, payload: any, invitedBy: string) 
       token_hash: tokenHash,
       expires_at: expiresAt.toISOString(),
       invited_by: invitedBy,
+      tenant_id: inviterTenantId,
     })
     .select()
     .single();
@@ -422,20 +439,34 @@ async function handleAcceptInvite(supabase: any, payload: any) {
   }
 
   const newUserId = authData.user.id;
+  const inviteTenantId: string | null = invite.tenant_id ?? null;
 
-  // Update profile
-  await supabase.from('profiles').update({
+  // Update profile — assign invitee to the inviting tenant.
+  const profilePatch: Record<string, any> = {
     is_active: true,
     user_status: 'active',
     pod: metadata.pod,
     reports_to: metadata.reports_to,
     primary_team_id: metadata.primary_team_id,
-  }).eq('id', newUserId);
+  };
+  if (inviteTenantId) profilePatch.tenant_id = inviteTenantId;
+  await supabase.from('profiles').update(profilePatch).eq('id', newUserId);
 
-  // Update role
-  await supabase.from('user_roles').update({
-    role: metadata.role || 'sales_executive',
-  }).eq('user_id', newUserId);
+  // Update role — stamp same tenant so tenant_isolation_clamp RLS lets the
+  // user read their role row on first login.
+  const rolePatch: Record<string, any> = { role: metadata.role || 'sales_executive' };
+  if (inviteTenantId) rolePatch.tenant_id = inviteTenantId;
+  await supabase.from('user_roles').update(rolePatch).eq('user_id', newUserId);
+
+  // Ensure tenant membership exists for the new user.
+  if (inviteTenantId) {
+    await supabase.from('tenant_memberships').insert({
+      tenant_id: inviteTenantId,
+      user_id: newUserId,
+      is_owner: false,
+      is_active: true,
+    });
+  }
 
   // Mark invite as accepted
   await supabase.from('user_invite_tokens').update({

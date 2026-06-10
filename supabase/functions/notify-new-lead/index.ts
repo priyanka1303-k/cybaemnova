@@ -28,10 +28,26 @@ Deno.serve(async (req) => {
     const payload: NotifyPayload = await req.json();
     console.log('Notify new lead:', JSON.stringify(payload));
 
-    // Get all admin and branch_manager users with their emails
+    // Resolve creator's tenant — notifications must stay inside that tenant.
+    const { data: creatorProfile } = await supabase
+      .from('profiles')
+      .select('tenant_id')
+      .eq('id', payload.created_by_user_id)
+      .maybeSingle();
+
+    const tenantId: string | null = creatorProfile?.tenant_id ?? null;
+    if (!tenantId) {
+      console.warn('notify-new-lead: creator has no tenant_id; skipping to avoid cross-tenant leak');
+      return new Response(JSON.stringify({ success: true, sent: 0, reason: 'no_tenant' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Get admin/branch_manager users scoped to this tenant only.
     const { data: managerRoles } = await supabase
       .from('user_roles')
       .select('user_id, role')
+      .eq('tenant_id', tenantId)
       .in('role', ['admin', 'branch_manager']);
 
     const managerUserIds = (managerRoles || []).map((r: any) => r.user_id);
@@ -39,14 +55,15 @@ Deno.serve(async (req) => {
     // Include the creator
     const allUserIds = [...new Set([...managerUserIds, payload.created_by_user_id])];
 
-    // Fetch emails from profiles
+    // Fetch emails from profiles — also clamp to the same tenant as defense-in-depth.
     const { data: profiles } = await supabase
       .from('profiles')
-      .select('id, email, full_name')
-      .in('id', allUserIds);
+      .select('id, email, full_name, tenant_id')
+      .in('id', allUserIds)
+      .eq('tenant_id', tenantId);
 
     if (!profiles || profiles.length === 0) {
-      console.log('No recipients found');
+      console.log('No recipients found for tenant', tenantId);
       return new Response(JSON.stringify({ success: true, sent: 0 }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
