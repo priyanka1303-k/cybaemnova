@@ -1,85 +1,81 @@
+# Multi-Tenant Security & Data Isolation Framework
 
-# ITSM Communication Center — Implementation Plan
+This is a large, security-critical initiative. I'll execute it in phased, verifiable steps so we never break legitimate access while closing every leak.
 
-Delivers an end-to-end notification framework for ITSM: templated emails for every ticket/visit lifecycle event, full stakeholder routing matrix, in-app notifications, and scheduled SLA/digest jobs.
+## Phase 1 — Discovery & Baseline Audit (read-only)
 
-## 1. Database (one migration)
+1. Inventory every `public.*` table and classify:
+   - Has `tenant_id` column? (Y/N)
+   - RLS enabled? (Y/N)
+   - Policies reference `tenant_id` / `get_user_tenant_id(auth.uid())`? (Y/N)
+   - GRANTs correct (anon vs authenticated vs service_role)?
+2. Inventory edge functions for: missing tenant scoping, use of service-role without re-scoping, missing `Origin`/JWT validation.
+3. Inventory frontend hooks/queries: any `.from('x').select()` without `useTenantFilter` / `.eq('tenant_id', …)`.
+4. Produce a **Leak Report** (tables, functions, queries) — committed as `docs/tenant-isolation-audit.md`.
 
-New tables (all tenant-scoped, RLS + grants):
+## Phase 2 — Database Hardening (migrations)
 
-- `itsm_email_templates` — `tenant_id`, `event_key` (unique per tenant), `name`, `subject`, `html_body`, `variables jsonb`, `enabled bool`, `is_system bool`. Seeded with 20 system templates (one per event below).
-- `itsm_notification_routing` — `tenant_id`, `event_key`, `recipient_role` (enum: client, requester, company_admin, assigned_engineer, team_lead, service_manager, account_manager, dept_head, approver, all_assignees), `channel` (email|inapp), `enabled bool`. Seeded with the spec's matrix.
-- `itsm_notification_preferences` — `user_id`, `tenant_id`, `event_key`, `mode` (all|critical|digest|off). Optional per-user override.
-- `itsm_notification_log` — `tenant_id`, `ticket_id`, `event_key`, `recipient_email`, `recipient_user_id`, `channel`, `status` (queued|sent|failed|opened|clicked), `provider_msg_id`, `error`, timestamps. Audit trail.
-- `itsm_sla_alert_state` — `ticket_id` PK, `last_threshold_sent` (24|12|4|1|0). Prevents duplicate SLA alerts.
+For every tenant-owned table missing isolation:
+1. Backfill `tenant_id` where derivable; soft-archive orphan rows.
+2. Add `tenant_id uuid NOT NULL` + FK to `tenants(id)` + index.
+3. Enable RLS + tenant-scoped policies using existing security-definer `get_user_tenant_id(auth.uid())` (already hardened to return NULL for unprovisioned users).
+4. Add **RESTRICTIVE** policy `tenant_id = get_user_tenant_id(auth.uid())` as a belt-and-braces guard on top of any permissive policy.
+5. Fix GRANTs per the public-schema rules.
+6. Add a DB trigger `enforce_tenant_id()` that auto-fills `tenant_id` on INSERT from the caller's profile if missing, and rejects mismatches on UPDATE.
 
-Event keys (20): `ticket.created`, `ticket.assigned`, `ticket.accepted`, `ticket.status_changed`, `ticket.client_response`, `ticket.engineer_update`, `ticket.resolved`, `ticket.closed`, `ticket.reopened`, `ticket.escalated`, `visit.scheduled`, `visit.checked_in`, `visit.checked_out`, `sla.warning_24h`, `sla.warning_12h`, `sla.warning_4h`, `sla.warning_1h`, `sla.breached`, `approval.requested`, `digest.engineer_daily`, `digest.manager_daily`, `digest.client_weekly`, `digest.manager_weekly`.
+Modules covered (each as its own migration for safe review):
+- CRM: leads, prospects, ai_prospects, closures, sub_deals, clients, contacts, activities, meetings, visits, tasks, quotations, invoices, proposals
+- ITSM: support_tickets, assets, portal_companies, portal_users, amc_contracts, knowledge_articles, field_service_visits, escalation_rules, sla_*
+- HRMS: hr_employees, hr_attendance, hr_leave_*, hr_offer_letters, hr_employee_*
+- Recruitment: hr_candidates, hr_applications, hr_interviews, job_openings
+- Projects: projects, sprints, stories, tasks, time_entries
+- Finance: gst_invoices, payment_*, expenses, purchase_orders, vendors, credit_notes, proforma_invoices
+- Visits: field_service_visits, visit_*, meetings
+- Files/Docs: documents, document_*, attachments
 
-## 2. Edge Function: `itsm-notify` (single dispatcher)
+## Phase 3 — Backend (Edge Functions)
 
-Input: `{ event_key, ticket_id, actor_user_id?, extra? }`.
+1. Create shared helper `_shared/tenant.ts` (resolveTenantFromJWT, assertTenantMatches).
+2. Refactor every function that uses `SERVICE_ROLE_KEY` to:
+   - Validate caller JWT
+   - Resolve caller's tenant
+   - Apply `.eq('tenant_id', tenantId)` to every query
+   - Reject any payload `tenant_id` that doesn't match caller's tenant
+3. Priority targets: `support-portal`, `itsm-notify`, `check-access`, `lead-form-submit`, `notify-new-lead`, `customer-portal-fetch`, AI prospect functions, marketing webhooks (meta/linkedin/google-ads).
 
-Flow:
-1. Load ticket + client + requester + assignees + team + branch + tenant brand.
-2. Read `itsm_notification_routing` for the event → resolve recipients per role.
-3. Apply per-user `itsm_notification_preferences` filter.
-4. Load `itsm_email_templates` row, render `{{TicketNo}}`, `{{ClientName}}`, `{{EngineerName}}`, `{{Status}}`, `{{Priority}}`, `{{VisitDate}}`, `{{Resolution}}`, `{{SLA}}`, `{{PortalLink}}`, `{{TicketLink}}`, `{{ResponseDue}}`, `{{ResolveDue}}`, `{{Summary}}`, `{{MOM}}`.
-5. Wrap with tenant brand header/footer/logo/signature via existing branded email engine.
-6. For email channel → call existing `send-notification-email` to `support@cybaemtech.com` + recipient.
-7. For inapp channel → insert into `notifications` table.
-8. Log every send into `itsm_notification_log`.
+## Phase 4 — Frontend Hardening
 
-## 3. Edge Function: `itsm-scheduled-jobs` (cron worker)
+1. Audit all hooks under `src/hooks/**` and direct `supabase.from(...)` calls in `src/pages/**` & `src/components/**`.
+2. Standardize on `useTenantFilter()` — replace ad-hoc queries.
+3. Add an ESLint rule (custom) forbidding `supabase.from(...)` without `.eq('tenant_id', ...)` (warning level).
+4. Global search, dashboards, KPIs, exports — wrap every query through `useTenantFilter`.
+5. Notifications: ensure recipient resolution scoped by tenant.
 
-Runs every 15 min via pg_cron. Three jobs:
-- SLA scan: tickets with `due_at` not closed → compute hours-to-breach → if crosses 24/12/4/1/0 threshold and `last_threshold_sent` lower → fire `sla.warning_*` / `sla.breached` via `itsm-notify`.
-- Escalation scan: tickets past breach + not escalated → set `status='escalated'` and fire `ticket.escalated`.
-- Daily digests at 08:00 tenant TZ (compare hour): engineer + manager. Weekly at Monday 08:00: client + manager.
+## Phase 5 — Audit Logging & Observability
 
-## 4. Wire all triggers (frontend hooks/components)
+1. New table `tenant_access_violations` capturing any RLS denial caught at edge-function layer.
+2. Log every cross-tenant attempt with: user_id, attempted_tenant_id, caller_tenant_id, resource, timestamp.
+3. Surface in Super Admin → Security.
 
-Call `itsm-notify` from:
-- `useItsmTickets.create` → `ticket.created`
-- `useItsmTickets.update` when status changes → `ticket.status_changed` (+ `resolved`/`closed`/`reopened` specializations)
-- `AssignEngineersDialog` → `ticket.assigned`
-- Engineer accept action → `ticket.accepted`
-- `ticket_comments` insert by client → `ticket.client_response`; by engineer → `ticket.engineer_update`
-- Visit create/check-in/check-out hooks → `visit.*`
-- Approval request creation → `approval.requested`
+## Phase 6 — Validation Suite
 
-Replace existing scattered email calls with single `itsm-notify` invocation.
+1. SQL test script seeding 3 tenants (A/B/C) + 1 user each.
+2. Automated checks (run via `psql`): for every tenant-owned table, assert `count` visible to user-A = count of A-only rows; same for B, C.
+3. Manual checklist for UI: Leads, Tickets, Employees, Assets, Reports, Dashboards, Search, Files, Notifications, Portal.
 
-## 5. Template Center (read-only viewer for this phase)
+## Technical notes
 
-Route `/itsm/admin/notifications` with three tabs:
-- **Templates**: list of system templates, view subject + HTML preview, toggle enabled.
-- **Routing Matrix**: table event × role with channel checkboxes; admin-editable.
-- **Audit Log**: paginated `itsm_notification_log` with filters by event, status, ticket; expandable rows.
+- We will **not** alter `auth.*`, `storage.*`, `realtime.*` schemas.
+- We will reuse the already-hardened `public.get_user_tenant_id(uuid)` (NULL on missing profile).
+- Super-admin bypass remains via `has_role(auth.uid(), 'super_admin')` in each policy.
+- All migrations idempotent (`IF NOT EXISTS`, `DROP POLICY IF EXISTS ... CREATE POLICY`).
+- Each phase delivered as a separate PR-style migration batch so you can verify between steps.
 
-Admin-only via existing `useUnifiedAccess`.
+## Suggested execution order (what I'll do next on approval)
 
-## 6. User Preferences
+1. Run Phase 1 audit and post the Leak Report in chat (no code changes yet).
+2. You confirm priority modules → I ship Phase 2 migrations module-by-module.
+3. Phase 3 + 4 in parallel per module.
+4. Phase 5 + 6 to close.
 
-Settings page section `/settings/notifications` — per-event mode dropdown writing to `itsm_notification_preferences`.
-
-## Out of scope (later phases)
-
-WhatsApp/SMS/Teams/Slack, full HTML WYSIWYG editor, CSAT survey form rendering, open/click tracking pixels (column exists, populated later).
-
-## Files
-
-New:
-- `supabase/functions/itsm-notify/index.ts`
-- `supabase/functions/itsm-scheduled-jobs/index.ts`
-- `supabase/functions/_shared/itsm-templates.ts` (default HTML bodies for seed)
-- `src/lib/itsmNotify.ts` (client helper)
-- `src/pages/itsm/admin/NotificationCenter.tsx`
-- `src/components/itsm/admin/TemplateList.tsx`, `RoutingMatrix.tsx`, `NotificationAuditLog.tsx`
-- `src/components/settings/NotificationPreferences.tsx`
-
-Modified:
-- `src/hooks/useItsmTickets.ts`
-- `src/components/itsm/AssignEngineersDialog.tsx`
-- visit hooks + comment hooks
-- `src/App.tsx` (new route)
-- `src/components/layout/Sidebar.tsx` (admin nav entry)
+Approve to start with Phase 1 (audit only, zero risk), or tell me to jump straight into Phase 2 for a specific module (e.g. ITSM first).
