@@ -23,6 +23,169 @@ function render(tpl: string, vars: Record<string, string>): string {
   return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? '');
 }
 
+const esc = (s: string) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+
+const PRIORITY_COLORS: Record<string, { bg: string; fg: string; label: string }> = {
+  critical: { bg: '#FEE2E2', fg: '#991B1B', label: 'CRITICAL' },
+  high:     { bg: '#FFEDD5', fg: '#9A3412', label: 'HIGH' },
+  medium:   { bg: '#FEF3C7', fg: '#854D0E', label: 'MEDIUM' },
+  normal:   { bg: '#DBEAFE', fg: '#1E40AF', label: 'NORMAL' },
+  low:      { bg: '#DCFCE7', fg: '#166534', label: 'LOW' },
+};
+
+const EVENT_META: Record<string, { accent: string; banner: string; icon: string }> = {
+  'ticket.created':         { accent: '#2383E2', banner: 'New Ticket Created',         icon: '🆕' },
+  'ticket.assigned':        { accent: '#7C3AED', banner: 'Ticket Assigned',             icon: '👤' },
+  'ticket.accepted':        { accent: '#0891B2', banner: 'Ticket Accepted',             icon: '✅' },
+  'ticket.status_changed':  { accent: '#2383E2', banner: 'Ticket Status Updated',       icon: '🔄' },
+  'ticket.client_response': { accent: '#0891B2', banner: 'New Client Response',         icon: '💬' },
+  'ticket.engineer_update': { accent: '#2383E2', banner: 'Engineer Update',             icon: '🛠️' },
+  'ticket.resolved':        { accent: '#16A34A', banner: 'Ticket Resolved',             icon: '✔️' },
+  'ticket.closed':          { accent: '#475569', banner: 'Ticket Closed',               icon: '🔒' },
+  'ticket.reopened':        { accent: '#EA580C', banner: 'Ticket Reopened',             icon: '↩️' },
+  'ticket.escalated':       { accent: '#DC2626', banner: 'Ticket Escalated',            icon: '⚠️' },
+  'visit.scheduled':        { accent: '#2383E2', banner: 'Visit Scheduled',             icon: '📅' },
+  'visit.checked_in':       { accent: '#16A34A', banner: 'Engineer Checked In',         icon: '📍' },
+  'visit.checked_out':      { accent: '#475569', banner: 'Engineer Checked Out',        icon: '🏁' },
+  'sla.warning_24h':        { accent: '#F59E0B', banner: 'SLA Warning — 24h remaining', icon: '⏰' },
+  'sla.warning_12h':        { accent: '#F59E0B', banner: 'SLA Warning — 12h remaining', icon: '⏰' },
+  'sla.warning_4h':         { accent: '#EA580C', banner: 'SLA Warning — 4h remaining',  icon: '⏰' },
+  'sla.warning_1h':         { accent: '#DC2626', banner: 'SLA Warning — 1h remaining',  icon: '🚨' },
+  'sla.breached':           { accent: '#991B1B', banner: 'SLA BREACHED',                icon: '🚨' },
+  'approval.requested':     { accent: '#7C3AED', banner: 'Approval Requested',          icon: '🔔' },
+};
+
+function buildProfessionalEmail(args: {
+  eventKey: string;
+  subject: string;
+  innerHtml: string;
+  ticket: any;
+  visit: any;
+  vars: Record<string, string>;
+}): string {
+  const { eventKey, subject, innerHtml, ticket, visit, vars } = args;
+  const meta = EVENT_META[eventKey] || { accent: '#2383E2', banner: subject, icon: '📧' };
+  const prio = PRIORITY_COLORS[(ticket?.priority || 'normal').toLowerCase()] || PRIORITY_COLORS.normal;
+  const ticketLink = vars.TicketLink || 'https://nova.cybaemtech.com';
+  const portalLink = vars.PortalLink || 'https://nova.cybaemtech.com/support-portal';
+
+  const rows: Array<[string, string]> = [];
+  if (ticket?.ticket_number) rows.push(['Ticket #', esc(ticket.ticket_number)]);
+  if (ticket?.subject)       rows.push(['Subject', esc(ticket.subject)]);
+  if (vars.ClientName)       rows.push(['Client', esc(vars.ClientName)]);
+  if (vars.EngineerName)     rows.push(['Assigned Engineer', esc(vars.EngineerName)]);
+  if (ticket?.status)        rows.push(['Status', esc(String(ticket.status).replace(/_/g, ' ').toUpperCase())]);
+  if (ticket?.category)      rows.push(['Category', esc(ticket.category)]);
+  if (vars.ResponseDue)      rows.push(['Response Due', esc(vars.ResponseDue)]);
+  if (vars.ResolveDue)       rows.push(['Resolution Due', esc(vars.ResolveDue)]);
+  if (vars.SLA)              rows.push(['SLA', esc(vars.SLA)]);
+  if (visit?.visit_date)     rows.push(['Visit Date', esc(vars.VisitDate)]);
+  if (vars.Location)         rows.push(['Location', esc(vars.Location)]);
+  if (vars.Purpose)          rows.push(['Purpose', esc(vars.Purpose)]);
+
+  const detailRows = rows
+    .map(([k, v]) => `
+      <tr>
+        <td style="padding:10px 14px;background:#F8FAFC;color:#64748B;font-size:13px;font-weight:500;width:170px;border-bottom:1px solid #E2E8F0;vertical-align:top;">${k}</td>
+        <td style="padding:10px 14px;color:#0F172A;font-size:13px;font-weight:600;border-bottom:1px solid #E2E8F0;">${v}</td>
+      </tr>`)
+    .join('');
+
+  const priorityBadge = ticket?.priority
+    ? `<span style="display:inline-block;padding:4px 10px;border-radius:4px;background:${prio.bg};color:${prio.fg};font-size:11px;font-weight:700;letter-spacing:0.5px;">${prio.label} PRIORITY</span>`
+    : '';
+
+  const isSlaEvent = eventKey.startsWith('sla.');
+  const alertBanner = isSlaEvent
+    ? `<div style="margin:0 0 20px;padding:14px 18px;background:#FEF2F2;border-left:4px solid ${meta.accent};border-radius:6px;">
+         <p style="margin:0;color:#991B1B;font-size:13px;font-weight:600;">${meta.icon} ${esc(meta.banner)}</p>
+         <p style="margin:6px 0 0;color:#7F1D1D;font-size:12px;">Immediate attention required to avoid SLA breach.</p>
+       </div>`
+    : '';
+
+  const year = new Date().getFullYear();
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${esc(subject)}</title>
+</head>
+<body style="margin:0;padding:0;background:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#0F172A;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#F1F5F9;padding:24px 12px;">
+    <tr><td align="center">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="640" style="max-width:640px;background:#FFFFFF;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(15,23,42,0.08);">
+        <!-- Header -->
+        <tr><td style="background:${meta.accent};padding:24px 28px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td style="color:#FFFFFF;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;opacity:0.9;">Nova ITSM</td>
+            <td align="right" style="color:#FFFFFF;font-size:12px;opacity:0.9;">Support &amp; Service Desk</td>
+          </tr></table>
+          <h1 style="margin:14px 0 0;color:#FFFFFF;font-size:22px;font-weight:700;line-height:1.3;">${meta.icon} ${esc(meta.banner)}</h1>
+          ${ticket?.ticket_number ? `<p style="margin:6px 0 0;color:rgba(255,255,255,0.95);font-size:14px;font-weight:500;">Ticket ${esc(ticket.ticket_number)}${priorityBadge ? ' &nbsp; ' + priorityBadge : ''}</p>` : ''}
+        </td></tr>
+
+        <!-- Body -->
+        <tr><td style="padding:28px 32px;">
+          ${alertBanner}
+          <div style="font-size:14px;line-height:1.65;color:#334155;margin:0 0 22px;">${innerHtml}</div>
+
+          ${detailRows ? `
+          <h3 style="margin:24px 0 12px;color:#0F172A;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Ticket Details</h3>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;">
+            ${detailRows}
+          </table>` : ''}
+
+          ${ticket?.description ? `
+          <h3 style="margin:24px 0 8px;color:#0F172A;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Description</h3>
+          <div style="padding:14px 16px;background:#F8FAFC;border-radius:8px;border:1px solid #E2E8F0;font-size:13px;color:#475569;line-height:1.6;white-space:pre-wrap;">${esc(String(ticket.description).slice(0, 800))}${String(ticket.description).length > 800 ? '…' : ''}</div>` : ''}
+
+          ${vars.Resolution ? `
+          <h3 style="margin:24px 0 8px;color:#0F172A;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Resolution</h3>
+          <div style="padding:14px 16px;background:#F0FDF4;border-radius:8px;border:1px solid #BBF7D0;font-size:13px;color:#166534;line-height:1.6;white-space:pre-wrap;">${esc(vars.Resolution)}</div>` : ''}
+
+          <!-- CTA -->
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 8px;">
+            <tr>
+              <td style="background:${meta.accent};border-radius:8px;">
+                <a href="${esc(ticketLink)}" style="display:inline-block;padding:12px 26px;color:#FFFFFF;font-size:14px;font-weight:600;text-decoration:none;">View Ticket →</a>
+              </td>
+              <td style="width:10px;"></td>
+              <td style="border:1px solid #CBD5E1;border-radius:8px;">
+                <a href="${esc(portalLink)}" style="display:inline-block;padding:12px 22px;color:#334155;font-size:14px;font-weight:600;text-decoration:none;">Open Support Portal</a>
+              </td>
+            </tr>
+          </table>
+
+          <p style="margin:24px 0 0;font-size:12px;color:#94A3B8;line-height:1.6;">
+            You are receiving this email because you are a stakeholder on this ticket. To update notification preferences, visit your profile settings in Nova ITSM.
+          </p>
+        </td></tr>
+
+        <!-- Footer -->
+        <tr><td style="background:#0F172A;padding:20px 32px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td style="color:#CBD5E1;font-size:12px;line-height:1.6;">
+              <strong style="color:#FFFFFF;">Cybaem Tech — Nova ITSM</strong><br>
+              Support: <a href="mailto:support@cybaemtech.com" style="color:#60A5FA;text-decoration:none;">support@cybaemtech.com</a> &nbsp;|&nbsp;
+              <a href="https://nova.cybaemtech.com" style="color:#60A5FA;text-decoration:none;">nova.cybaemtech.com</a>
+            </td>
+            <td align="right" style="color:#64748B;font-size:11px;">© ${year}</td>
+          </tr></table>
+        </td></tr>
+      </table>
+
+      <p style="margin:14px auto 0;max-width:640px;color:#94A3B8;font-size:11px;line-height:1.5;text-align:center;">
+        This is an automated notification from Nova ITSM. The content is confidential and intended for the addressed recipient only.
+      </p>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
