@@ -211,6 +211,7 @@ const SupportPortalAmc = lazy(() => import("./pages/support-portal/SupportPortal
 const SupportPortalKnowledge = lazy(() => import("./pages/support-portal/SupportPortalKnowledge"));
 const SupportPortalVisits = lazy(() => import("./pages/support-portal/SupportPortalVisits"));
 const SupportPortalProfile = lazy(() => import("./pages/support-portal/SupportPortalProfile"));
+const SupportPortalSetPassword = lazy(() => import("./pages/support-portal/SupportPortalSetPassword"));
 
 // ITSM stub pages (Stage 1 of ITSM redesign)
 const ItsmStubs = {
