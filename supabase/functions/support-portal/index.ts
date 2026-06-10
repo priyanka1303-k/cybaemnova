@@ -182,8 +182,7 @@ Deno.serve(async (req) => {
               .select('slug, name, logo_url').eq('id', adminTenantId).maybeSingle();
             const slug = tnt?.slug || 'default';
             const tenantName = tnt?.name || 'Support Portal';
-            const APP_BASE_URL = (Deno.env.get('APP_BASE_URL')
-              || 'https://id-preview--7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app').replace(/\/$/, '');
+            const APP_BASE_URL = resolvePortalBaseUrl(req);
             const setupLink = `${APP_BASE_URL}/support/${slug}/set-password?token=${setupToken}`;
             const loginLink = `${APP_BASE_URL}/support/${slug}/login`;
 
