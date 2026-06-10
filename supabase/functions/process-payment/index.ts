@@ -1,9 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { resolveCallerTenant, corsHeaders } from '../_shared/tenant.ts';
 
 interface PaymentRequest {
   closure_id: string;
@@ -24,17 +20,22 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    // Resolve caller tenant — payment initiation is privileged; require auth
+    const caller = await resolveCallerTenant(req, supabase);
+    if (caller.error) return caller.error;
+    const tenantId = caller.tenantId;
+
     const { closure_id, amount, currency, payment_gateway, customer_email, customer_phone }: PaymentRequest = await req.json();
 
-    // Get closure details
-    const { data: closure, error: closureError } = await supabase
-      .from('closures')
-      .select('*')
-      .eq('id', closure_id)
-      .single();
+    // Get closure details — strictly tenant-scoped (unless super-admin)
+    let closureQuery = supabase.from('closures').select('*').eq('id', closure_id);
+    if (!caller.isSuperAdmin) closureQuery = closureQuery.eq('tenant_id', tenantId);
+    const { data: closure, error: closureError } = await closureQuery.maybeSingle();
 
     if (closureError || !closure) {
-      throw new Error('Closure not found');
+      return new Response(JSON.stringify({ success: false, error: 'Closure not found' }), {
+        status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     let paymentResult: any = {
@@ -44,7 +45,7 @@ Deno.serve(async (req) => {
       payment_url: null,
     };
 
-    // Create payment transaction record
+    // Create payment transaction record (tenant-stamped)
     const { data: transaction, error: txError } = await supabase
       .from('payment_transactions')
       .insert({
@@ -52,6 +53,7 @@ Deno.serve(async (req) => {
         amount,
         payment_gateway,
         status: 'pending',
+        tenant_id: (closure as any).tenant_id ?? tenantId,
         gateway_response: { currency, initiated_at: new Date().toISOString() },
       })
       .select()
@@ -67,7 +69,6 @@ Deno.serve(async (req) => {
         const razorpayKeySecret = Deno.env.get('RAZORPAY_KEY_SECRET');
         
         if (!razorpayKeyId || !razorpayKeySecret) {
-          // Return mock for demo when keys not configured
           paymentResult = {
             success: true,
             gateway: 'razorpay',
@@ -77,14 +78,14 @@ Deno.serve(async (req) => {
             demo: true,
           };
         } else {
-          // Create Razorpay order
           const orderData = {
-            amount: amount * 100, // Razorpay uses paise
+            amount: amount * 100,
             currency: currency || 'INR',
-            receipt: `closure_${closure.deal_number}`,
+            receipt: `closure_${(closure as any).deal_number}`,
             notes: {
               closure_id,
-              business_name: closure.business_name,
+              tenant_id: (closure as any).tenant_id ?? tenantId,
+              business_name: (closure as any).business_name,
             },
           };
 
@@ -109,7 +110,6 @@ Deno.serve(async (req) => {
               transaction_id: transaction.id,
             };
 
-            // Update transaction with order ID
             await supabase
               .from('payment_transactions')
               .update({ gateway_response: { ...transaction.gateway_response, razorpay_order_id: order.id } })
@@ -136,7 +136,6 @@ Deno.serve(async (req) => {
             demo: true,
           };
         } else {
-          // Get PayPal access token
           const tokenResponse = await fetch('https://api-m.sandbox.paypal.com/v1/oauth2/token', {
             method: 'POST',
             headers: {
@@ -149,7 +148,6 @@ Deno.serve(async (req) => {
           if (tokenResponse.ok) {
             const { access_token } = await tokenResponse.json();
 
-            // Create PayPal order
             const orderResponse = await fetch('https://api-m.sandbox.paypal.com/v2/checkout/orders', {
               method: 'POST',
               headers: {
@@ -162,9 +160,10 @@ Deno.serve(async (req) => {
                   reference_id: closure_id,
                   amount: {
                     currency_code: currency === 'INR' ? 'USD' : currency,
-                    value: (amount / 83).toFixed(2), // Approximate INR to USD
+                    value: (amount / 83).toFixed(2),
                   },
-                  description: `Payment for ${closure.business_name}`,
+                  description: `Payment for ${(closure as any).business_name}`,
+                  custom_id: `${(closure as any).tenant_id ?? tenantId}`,
                 }],
               }),
             });
@@ -192,9 +191,8 @@ Deno.serve(async (req) => {
       }
 
       case 'upi': {
-        // Generate UPI payment link
         const upiId = Deno.env.get('UPI_VPA') || 'demo@upi';
-        const upiLink = `upi://pay?pa=${upiId}&pn=CybaemTech&am=${amount}&cu=INR&tn=Payment%20for%20${encodeURIComponent(closure.business_name)}`;
+        const upiLink = `upi://pay?pa=${upiId}&pn=CybaemTech&am=${amount}&cu=INR&tn=Payment%20for%20${encodeURIComponent((closure as any).business_name)}`;
         
         paymentResult = {
           success: true,

@@ -1,9 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
+import { resolveCallerTenant, assertTenantMatch, corsHeaders } from '../_shared/tenant.ts'
 
 const TAX_FORMATS: Record<string, { label: string; prefix: string; format: string }> = {
   GST: { label: 'GST Invoice', prefix: 'GSTIN', format: 'Tax Invoice under GST' },
@@ -17,18 +13,28 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { tenant_id, country_code, line_items, tax_id, billing_address, notes } = await req.json()
+    const supabaseAdmin = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    )
+
+    // Authenticate caller and resolve their tenant
+    const caller = await resolveCallerTenant(req, supabaseAdmin)
+    if (caller.error) return caller.error
+
+    const body = await req.json()
+    const { country_code, line_items, tax_id, billing_address, notes } = body
+    // If payload includes tenant_id, ensure it matches caller; otherwise default to caller tenant
+    const payloadTenant = body.tenant_id as string | undefined
+    const denied = assertTenantMatch(caller.tenantId, payloadTenant, caller.isSuperAdmin)
+    if (denied) return denied
+    const tenant_id = payloadTenant || caller.tenantId
 
     if (!tenant_id || !country_code || !line_items?.length) {
       return new Response(JSON.stringify({ error: 'Missing required fields' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
-
-    const supabaseAdmin = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-    )
 
     // Get country pricing for currency
     const { data: countryPricing } = await supabaseAdmin
