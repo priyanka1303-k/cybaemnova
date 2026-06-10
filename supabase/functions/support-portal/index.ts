@@ -56,6 +56,20 @@ async function authSession(supabase: any, sessionToken: string | undefined, tena
   return session;
 }
 
+function resolvePortalBaseUrl(req: Request): string {
+  // Prefer explicit env override (e.g. production custom domain)
+  const envUrl = Deno.env.get('APP_BASE_URL');
+  if (envUrl) return envUrl.replace(/\/$/, '');
+  // Fall back to the origin of the caller so links match where the admin is working
+  const origin = req.headers.get('origin');
+  if (origin && /^https?:\/\//i.test(origin)) return origin.replace(/\/$/, '');
+  const referer = req.headers.get('referer');
+  if (referer) {
+    try { return new URL(referer).origin; } catch { /* ignore */ }
+  }
+  return 'https://id-preview--7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app';
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   try {
