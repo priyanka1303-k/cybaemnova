@@ -156,13 +156,32 @@ const Companies: React.FC = () => {
       if (data?.error) throw new Error(data.error);
       return data;
     },
-    onSuccess: () => {
-      toast.success('Company created');
+    onSuccess: (data: any) => {
+      if (data?.invite?.sent_to) {
+        toast.success(`Company created. Activation email sent to ${data.invite.sent_to}.`);
+      } else if (data?.invite?.error) {
+        toast.warning(`Company created, but invite email failed: ${data.invite.error}`);
+      } else {
+        toast.success('Company created');
+      }
       qc.invalidateQueries({ queryKey: ['portal-companies'] });
       qc.invalidateQueries({ queryKey: ['portal-companies-counts'] });
       setCreateOpen(false);
       setCreateForm({ auto_approve: true });
     },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const resendInvite = useMutation({
+    mutationFn: async (company_id: string) => {
+      const { data, error } = await supabase.functions.invoke('support-portal', {
+        body: { action: 'admin_resend_invite', payload: { company_id } },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+    onSuccess: (data: any) => toast.success(`Invite sent to ${data.sent_to}`),
     onError: (e: any) => toast.error(e.message),
   });
 
