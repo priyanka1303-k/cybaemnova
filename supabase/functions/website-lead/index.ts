@@ -36,37 +36,51 @@ Deno.serve(async (req) => {
     const apiKey = req.headers.get('x-api-key');
     const origin = req.headers.get('origin') || req.headers.get('referer') || '';
     
+    // Resolve tenant from inbound API key (per-tenant settings)
+    if (!apiKey) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized - Missing x-api-key' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const { data: settings } = await supabase
       .from('lead_integration_settings')
       .select('*')
       .eq('integration_name', 'website')
-      .single();
+      .or(`api_key.eq.${apiKey},webhook_secret.eq.${apiKey}`)
+      .maybeSingle();
 
-    if (!settings?.is_enabled) {
-      console.log('Website integration is disabled');
-      return new Response(
-        JSON.stringify({ error: 'Integration disabled' }),
-        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Validate API key
-    if (apiKey !== settings.api_key && apiKey !== settings.webhook_secret) {
-      console.log('Invalid API key');
+    if (!settings) {
+      console.log('No tenant settings match this API key');
       return new Response(
         JSON.stringify({ error: 'Unauthorized - Invalid API key' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
+    if (!settings.is_enabled) {
+      return new Response(
+        JSON.stringify({ error: 'Integration disabled' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const tenantId: string = settings.tenant_id;
+    if (!tenantId) {
+      return new Response(
+        JSON.stringify({ error: 'Integration not tenant-scoped' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Check allowed origins if configured
     const allowedOrigins = (settings.settings as any)?.allowed_origins || [];
     if (allowedOrigins.length > 0 && origin) {
-      const isAllowed = allowedOrigins.some((allowed: string) => 
+      const isAllowed = allowedOrigins.some((allowed: string) =>
         origin.includes(allowed) || allowed === '*'
       );
       if (!isAllowed) {
-        console.log('Origin not allowed:', origin);
         return new Response(
           JSON.stringify({ error: 'Origin not allowed' }),
           { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -113,18 +127,20 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Check for duplicates
-    const { data: duplicateId } = await supabase.rpc('check_duplicate_lead', { 
-      mobile_number: cleanMobile 
+    // Check for duplicates (tenant-scoped)
+    const { data: duplicateId } = await supabase.rpc('check_duplicate_lead_tenant', {
+      p_mobile: cleanMobile,
+      p_tenant_id: tenantId,
     });
 
-    // Get next sales executive via round-robin
-    const { data: salesExecId } = await supabase.rpc('get_next_sales_executive');
+    // Get next sales executive (tenant-scoped)
+    const { data: salesExecId } = await supabase.rpc('get_next_sales_executive_for_tenant', {
+      p_tenant_id: tenantId,
+    });
 
     if (!salesExecId) {
-      console.log('No sales executives available for assignment');
-      
       await supabase.from('lead_sync_logs').insert({
+        tenant_id: tenantId,
         integration_name: 'website',
         action: 'lead_received',
         status: 'failed',
@@ -138,15 +154,14 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Build campaign name from UTM params
     const campaignName = [payload.utm_source, payload.utm_medium, payload.utm_campaign]
       .filter(Boolean)
       .join(' | ') || undefined;
 
-    // Create the lead
     const { data: lead, error: leadError } = await supabase
       .from('leads')
       .insert({
+        tenant_id: tenantId,
         business_name: payload.business_name,
         contact_person: payload.contact_person,
         mobile: cleanMobile,
