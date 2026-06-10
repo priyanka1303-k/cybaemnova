@@ -263,14 +263,6 @@ Deno.serve(async (req) => {
   } catch (error: unknown) {
     console.error('Error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
-    
-    await supabase
-      .from('lead_integration_settings')
-      .update({ 
-        last_sync_status: 'failed',
-        error_message: message,
-      })
-      .eq('integration_name', 'website');
 
     return new Response(
       JSON.stringify({ error: message }),
