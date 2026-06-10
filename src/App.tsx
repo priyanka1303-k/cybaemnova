@@ -322,6 +322,7 @@ const App = () => (
                     {/* Customer Support Portal — multi-tenant, slug-based, public */}
                     <Route path="/support/:slug" element={<PortalProvider><Navigate to="dashboard" replace /></PortalProvider>} />
                     <Route path="/support/:slug/login" element={<PortalProvider><SupportPortalLogin /></PortalProvider>} />
+                    <Route path="/support/:slug/set-password" element={<PortalProvider><SupportPortalSetPassword /></PortalProvider>} />
                     <Route path="/support/:slug" element={<PortalProvider><SupportPortalLayout /></PortalProvider>}>
                       <Route path="dashboard" element={<SupportPortalDashboard />} />
                       <Route path="tickets" element={<SupportPortalTickets />} />
