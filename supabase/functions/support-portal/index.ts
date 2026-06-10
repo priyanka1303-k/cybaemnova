@@ -436,6 +436,55 @@ Deno.serve(async (req) => {
     }
 
 
+    if (action === 'verify_setup_token') {
+      const { token } = payload || {};
+      if (!token) return json({ error: 'Token required' }, 400);
+      const tokenHash = await sha256(token);
+      const { data: row } = await supabase.from('portal_password_resets')
+        .select('id, portal_user_id, expires_at, used_at, portal_users:portal_user_id(id,email,full_name,tenant_id)')
+        .eq('token_hash', tokenHash).maybeSingle();
+      if (!row || row.used_at || new Date(row.expires_at) < new Date()) {
+        return json({ error: 'Invalid or expired link' }, 400);
+      }
+      const pu: any = (row as any).portal_users;
+      if (!pu || pu.tenant_id !== tenant.id) return json({ error: 'Invalid link' }, 400);
+      return json({ email: pu.email, full_name: pu.full_name });
+    }
+
+    if (action === 'complete_password_setup') {
+      const { token, password } = payload || {};
+      if (!token || !password) return json({ error: 'Token and password required' }, 400);
+      if (String(password).length < 8) return json({ error: 'Password must be at least 8 characters' }, 400);
+      const tokenHash = await sha256(token);
+      const { data: row } = await supabase.from('portal_password_resets')
+        .select('id, portal_user_id, expires_at, used_at, portal_users:portal_user_id(id,tenant_id,email,full_name,role,client_id)')
+        .eq('token_hash', tokenHash).maybeSingle();
+      if (!row || row.used_at || new Date(row.expires_at) < new Date()) {
+        return json({ error: 'Invalid or expired link' }, 400);
+      }
+      const pu: any = (row as any).portal_users;
+      if (!pu || pu.tenant_id !== tenant.id) return json({ error: 'Invalid link' }, 400);
+
+      const salt = randomToken(16);
+      const hash = await hashPassword(password, salt);
+      await supabase.from('portal_users').update({
+        password_hash: hash, password_salt: salt, is_verified: true, is_active: true,
+      }).eq('id', pu.id);
+      await supabase.from('portal_password_resets').update({ used_at: new Date().toISOString() }).eq('id', row.id);
+      // Activate any pending memberships for this user
+      await supabase.from('portal_company_members').update({ status: 'active' })
+        .eq('portal_user_id', pu.id).eq('status', 'pending');
+
+      // Auto-login
+      const sToken = randomToken();
+      const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      await supabase.from('portal_sessions').insert({
+        portal_user_id: pu.id, tenant_id: tenant.id, session_token: sToken, expires_at: expires,
+      });
+      await supabase.from('portal_users').update({ last_login_at: new Date().toISOString() }).eq('id', pu.id);
+      return json({ token: sToken, user: { id: pu.id, email: pu.email, full_name: pu.full_name, role: pu.role, client_id: pu.client_id } });
+    }
+
     if (action === 'login') {
       const { email, password } = payload || {};
       if (!email || !password) return json({ error: 'Missing email or password' }, 400);
