@@ -50,8 +50,43 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "target_user_id and action are required" }), { status: 400, headers });
     }
 
-    // Prevent editing the primary SA email identity
+    // Protect the primary SA identity from being edited by anyone other than itself
     const PRIMARY_SA_EMAIL = "nova@cybaemtech.com";
+    const { data: targetProfile } = await supabaseAdmin
+      .from("profiles")
+      .select("id, email")
+      .eq("id", target_user_id)
+      .maybeSingle();
+
+    if (!targetProfile) {
+      return new Response(JSON.stringify({ error: "Target user not found" }), { status: 404, headers });
+    }
+
+    const isPrimarySA = (targetProfile.email || "").toLowerCase() === PRIMARY_SA_EMAIL;
+    const isSelf = target_user_id === requestingUser.id;
+    if (isPrimarySA && !isSelf) {
+      return new Response(
+        JSON.stringify({ error: "The primary super admin can only be edited by themselves" }),
+        { status: 403, headers },
+      );
+    }
+
+    // Best-effort audit log of every privileged mutation
+    const auditPayload = {
+      actor_user_id: requestingUser.id,
+      target_user_id,
+      action,
+      details: {
+        has_full_name: full_name !== undefined,
+        has_email: email !== undefined,
+        has_password: password !== undefined,
+        is_active,
+      },
+    } as unknown as Record<string, unknown>;
+    try {
+      await supabaseAdmin.from("super_admin_audit_log").insert(auditPayload);
+    } catch (_) { /* non-fatal */ }
+
 
     if (action === "update_profile") {
       // Update profile fields (name, is_active)
