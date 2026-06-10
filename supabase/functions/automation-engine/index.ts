@@ -158,22 +158,28 @@ async function executeAction(
 
       case 'notify': {
         const message = interpolateTemplate(config.message || '', entityData);
-        // Get users to notify based on role
+        // Get users to notify based on role — strictly scoped to the
+        // automation's tenant to prevent cross-tenant notifications.
         let userIds: string[] = [];
-        
+        const tenantId = automation.tenant_id;
+
         if (config.notify_role === 'manager' || config.notify_role === 'sales_lead') {
-          const { data: managers } = await supabase
+          const q = supabase
             .from('user_roles')
             .select('user_id')
             .in('role', ['admin', 'branch_manager', 'founder']);
+          if (tenantId) q.eq('tenant_id', tenantId);
+          const { data: managers } = await q;
           userIds = managers?.map((m: any) => m.user_id) || [];
         } else if (config.notify_role === 'assigned_user') {
           userIds = [entityData.assigned_to].filter(Boolean);
         } else if (config.notify_roles) {
-          const { data: users } = await supabase
+          const q = supabase
             .from('user_roles')
             .select('user_id')
             .in('role', config.notify_roles);
+          if (tenantId) q.eq('tenant_id', tenantId);
+          const { data: users } = await q;
           userIds = users?.map((u: any) => u.user_id) || [];
         }
 
@@ -185,7 +191,7 @@ async function executeAction(
             title: `Automation: ${automation.name}`,
             message,
             data: { automation_id: automation.id, entity_type: entityType, entity_id: entityId },
-            tenant_id: automation.tenant_id,
+            tenant_id: tenantId,
           });
         }
         return { success: true, result: { notified: userIds.length } };
@@ -193,7 +199,12 @@ async function executeAction(
 
       case 'assign_lead': {
         if (config.assignment_type === 'round_robin') {
-          const { data: nextUser } = await supabase.rpc('get_next_sales_executive');
+          // Use tenant-scoped helper so round-robin only picks executives
+          // from the automation's own tenant.
+          const { data: nextUser } = await supabase.rpc(
+            'get_next_sales_executive_for_tenant',
+            { _tenant_id: automation.tenant_id },
+          );
           if (nextUser) {
             const table = entityType === 'lead' ? 'leads' : entityType === 'prospect' ? 'ai_prospects' : 'closures';
             const field = entityType === 'prospect' ? 'assigned_to' : 'assigned_to';
