@@ -122,6 +122,21 @@ async function handleSendInvite(supabase: any, payload: any, invitedBy: string) 
     );
   }
 
+  // Resolve inviting admin's tenant — invitee must land in the same tenant.
+  const { data: inviterProfile } = await supabase
+    .from('profiles')
+    .select('tenant_id')
+    .eq('id', invitedBy)
+    .maybeSingle();
+
+  const inviterTenantId: string | null = inviterProfile?.tenant_id ?? null;
+  if (!inviterTenantId) {
+    return new Response(
+      JSON.stringify({ error: 'Inviting admin has no tenant assigned' }),
+      { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+
   // Check if user already exists
   const { data: existingUser } = await supabase
     .from('profiles')
@@ -136,12 +151,13 @@ async function handleSendInvite(supabase: any, payload: any, invitedBy: string) 
     );
   }
 
-  // Check for pending invite
+  // Check for pending invite in this tenant
   const { data: existingInvite } = await supabase
     .from('user_invite_tokens')
     .select('id, invite_status')
     .eq('email', email.toLowerCase())
     .eq('invite_status', 'pending')
+    .eq('tenant_id', inviterTenantId)
     .maybeSingle();
 
   if (existingInvite) {
@@ -156,7 +172,7 @@ async function handleSendInvite(supabase: any, payload: any, invitedBy: string) 
   const tokenHash = await hashToken(rawToken);
   const expiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000); // 72 hours
 
-  // Create invite token
+  // Create invite token — stamped with inviter's tenant_id.
   const { data: inviteToken, error: inviteError } = await supabase
     .from('user_invite_tokens')
     .insert({
@@ -164,6 +180,7 @@ async function handleSendInvite(supabase: any, payload: any, invitedBy: string) 
       token_hash: tokenHash,
       expires_at: expiresAt.toISOString(),
       invited_by: invitedBy,
+      tenant_id: inviterTenantId,
     })
     .select()
     .single();
