@@ -169,13 +169,23 @@ export const useEnhancedUsers = () => {
 
       // Update role if provided — delete non-super_admin roles and insert new one
       if (updates.role) {
+        // Look up the target user's tenant so the new role row passes the
+        // tenant_isolation_clamp RLS check (NULL/mismatched tenant_id is rejected).
+        const { data: targetProfile } = await supabase
+          .from('profiles')
+          .select('tenant_id')
+          .eq('id', id)
+          .maybeSingle();
+        const targetTenantId = (targetProfile as any)?.tenant_id ?? null;
+
         // Remove existing roles (but preserve super_admin if present)
         await supabase.from('user_roles').delete().eq('user_id', id).neq('role', 'super_admin' as any);
         const { error: roleError } = await supabase
           .from('user_roles')
-          .insert({ user_id: id, role: updates.role as any });
+          .insert({ user_id: id, role: updates.role as any, tenant_id: targetTenantId } as any);
         if (roleError) throw roleError;
       }
+
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
@@ -249,9 +259,18 @@ export const useEnhancedUsers = () => {
   // Add secondary role
   const addSecondaryRole = useMutation({
     mutationFn: async ({ userId, roleId }: { userId: string; roleId: string }) => {
+      // Stamp the row with the target user's tenant so it passes the
+      // tenant_isolation_clamp RLS check on user_secondary_roles.
+      const { data: targetProfile } = await supabase
+        .from('profiles')
+        .select('tenant_id')
+        .eq('id', userId)
+        .maybeSingle();
+      const targetTenantId = (targetProfile as any)?.tenant_id ?? null;
+
       const { error } = await supabase
         .from('user_secondary_roles')
-        .insert({ user_id: userId, role_id: roleId, created_by: user?.id });
+        .insert({ user_id: userId, role_id: roleId, created_by: user?.id, tenant_id: targetTenantId } as any);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -261,6 +280,7 @@ export const useEnhancedUsers = () => {
       toast({ title: 'Failed to add role', description: error.message, variant: 'destructive' });
     },
   });
+
 
   // Remove secondary role
   const removeSecondaryRole = useMutation({
