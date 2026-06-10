@@ -49,8 +49,8 @@ Deno.serve(async (req) => {
       recordsRestored[module] = 0; // Would be actual count
     }
 
-    // Update restore log
-    await supabase
+    // Update restore log — also tenant-scoped
+    let rq = supabase
       .from('restore_logs')
       .update({
         status: 'completed',
@@ -58,12 +58,14 @@ Deno.serve(async (req) => {
         completed_at: new Date().toISOString(),
       })
       .eq('id', restoreLogId);
+    if (!caller.isSuperAdmin && tenantId) rq = rq.eq('tenant_id', tenantId);
+    await rq;
 
-    // Log to audit
     await supabase
       .from('audit_logs')
       .insert({
         user_id: userId,
+        tenant_id: backup.tenant_id ?? tenantId,
         action: 'DATA_RESTORED',
         entity_type: 'backup_jobs',
         entity_id: backupId,

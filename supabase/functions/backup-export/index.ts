@@ -1,9 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { resolveCallerTenant, corsHeaders, adminClient } from '../_shared/tenant.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -11,9 +6,11 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const supabase = adminClient();
+
+    const caller = await resolveCallerTenant(req, supabase);
+    if (caller.error) return caller.error;
+    const tenantId = caller.tenantId;
 
     const { backupJobId } = await req.json();
 
@@ -21,15 +18,15 @@ Deno.serve(async (req) => {
       throw new Error('Backup job ID is required');
     }
 
-    // Get backup job details
-    const { data: job, error: jobError } = await supabase
-      .from('backup_jobs')
-      .select('*')
-      .eq('id', backupJobId)
-      .single();
+    // Get backup job — must belong to caller's tenant (super-admin can target any)
+    let jq = supabase.from('backup_jobs').select('*').eq('id', backupJobId);
+    if (!caller.isSuperAdmin && tenantId) jq = jq.eq('tenant_id', tenantId);
+    const { data: job, error: jobError } = await jq.maybeSingle();
 
     if (jobError || !job) {
-      throw new Error('Backup job not found');
+      return new Response(JSON.stringify({ error: 'Backup job not found' }), {
+        status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     const modules = job.modules_included || [];
@@ -57,14 +54,13 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Include audit logs if requested
+    // Include audit logs if requested — strictly tenant-scoped
     if (job.include_audit_logs) {
       try {
-        const { data: auditData } = await supabase
-          .from('audit_logs')
-          .select('*')
-          .limit(50000);
-        
+        let aq = supabase.from('audit_logs').select('*');
+        if (job.tenant_id) aq = aq.eq('tenant_id', job.tenant_id);
+        const { data: auditData } = await aq.limit(50000);
+
         if (auditData) {
           backupData['audit_logs'] = auditData;
           totalRecords += auditData.length;
@@ -105,11 +101,11 @@ Deno.serve(async (req) => {
       })
       .eq('id', backupJobId);
 
-    // Log to audit
     await supabase
       .from('audit_logs')
       .insert({
         user_id: job.created_by,
+        tenant_id: job.tenant_id ?? tenantId,
         action: 'BACKUP_CREATED',
         entity_type: 'backup_jobs',
         entity_id: backupJobId,
