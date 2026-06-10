@@ -191,17 +191,24 @@ serve(async (req) => {
       console.error("Profile update error:", profileError);
     }
 
-    // Update user role
+    // Update user role — stamp tenant_id so tenant_isolation_clamp RLS lets
+    // the new user read their own role row.
     const roleToSet = payload.role || 'sales_executive';
-    const { error: roleError } = await supabaseAdmin
-      .from("user_roles")
-      .update({ role: roleToSet })
-      .eq("user_id", newUserId);
+    const roleTenantPatch: Record<string, any> = { role: roleToSet };
+    if (membership?.tenant_id) roleTenantPatch.tenant_id = membership.tenant_id;
 
-    if (roleError) {
+    const { data: updatedRoles, error: roleError } = await supabaseAdmin
+      .from("user_roles")
+      .update(roleTenantPatch)
+      .eq("user_id", newUserId)
+      .select("id");
+
+    if (roleError || !updatedRoles || updatedRoles.length === 0) {
+      const insertPayload: Record<string, any> = { user_id: newUserId, role: roleToSet };
+      if (membership?.tenant_id) insertPayload.tenant_id = membership.tenant_id;
       const { error: roleInsertError } = await supabaseAdmin
         .from("user_roles")
-        .insert({ user_id: newUserId, role: roleToSet });
+        .insert(insertPayload);
       if (roleInsertError) console.error("Role insert error:", roleInsertError);
     }
 
