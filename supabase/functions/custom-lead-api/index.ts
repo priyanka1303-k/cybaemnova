@@ -54,29 +54,23 @@ Deno.serve(async (req) => {
     const bearerToken = authHeader?.replace('Bearer ', '');
     const clientIP = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown';
     
+    // Resolve tenant from inbound API key / bearer token
+    const presentedKey = apiKey || bearerToken;
+    if (!presentedKey) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized', message: 'Missing x-api-key or Bearer token' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const { data: settings } = await supabase
       .from('lead_integration_settings')
       .select('*')
       .eq('integration_name', 'custom_api')
-      .single();
+      .or(`api_key.eq.${presentedKey},webhook_secret.eq.${presentedKey}`)
+      .maybeSingle();
 
-    if (!settings?.is_enabled) {
-      console.log('Custom API integration is disabled');
-      return new Response(
-        JSON.stringify({ error: 'Integration disabled' }),
-        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Validate authentication
-    const validKey = apiKey === settings.api_key || 
-                     bearerToken === settings.api_key ||
-                     apiKey === settings.webhook_secret ||
-                     bearerToken === settings.webhook_secret;
-    
-    if (!validKey) {
-      console.log('Invalid API key or Bearer token');
-      
+    if (!settings) {
       await supabase.from('lead_sync_logs').insert({
         integration_name: 'custom_api',
         action: 'lead_received',
@@ -86,18 +80,29 @@ Deno.serve(async (req) => {
       });
 
       return new Response(
-        JSON.stringify({ 
-          error: 'Unauthorized',
-          message: 'Provide valid API key via x-api-key header or Bearer token'
-        }),
+        JSON.stringify({ error: 'Unauthorized', message: 'Invalid API key' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (!settings.is_enabled) {
+      return new Response(
+        JSON.stringify({ error: 'Integration disabled' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const tenantId: string = settings.tenant_id;
+    if (!tenantId) {
+      return new Response(
+        JSON.stringify({ error: 'Integration not tenant-scoped' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     // Check IP allowlist if configured
     const allowedIPs = (settings.settings as any)?.allowed_ips || [];
     if (allowedIPs.length > 0 && !allowedIPs.includes(clientIP) && !allowedIPs.includes('*')) {
-      console.log('IP not allowed:', clientIP);
       return new Response(
         JSON.stringify({ error: 'IP address not allowed' }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
