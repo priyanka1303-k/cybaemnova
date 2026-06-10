@@ -353,6 +353,58 @@ Deno.serve(async (req) => {
       });
     }
 
+    if (action === 'update_profile') {
+      const p = payload || {};
+      const updates: Record<string, unknown> = {};
+      if (typeof p.full_name === 'string' && p.full_name.trim()) updates.full_name = p.full_name.trim();
+      if (typeof p.phone === 'string') updates.phone = p.phone.trim() || null;
+      if (typeof p.email === 'string' && p.email.trim()) {
+        const newEmail = p.email.trim().toLowerCase();
+        if (newEmail !== user.email) {
+          const { data: existing } = await supabase
+            .from('portal_users')
+            .select('id')
+            .eq('tenant_id', tenant.id)
+            .eq('email', newEmail)
+            .maybeSingle();
+          if (existing && existing.id !== user.id) return json({ error: 'Email already in use' }, 409);
+          updates.email = newEmail;
+        }
+      }
+      if (Object.keys(updates).length === 0) return json({ ok: true, user });
+      const { data: updated, error } = await supabase
+        .from('portal_users')
+        .update(updates)
+        .eq('id', user.id)
+        .select('id, email, full_name, role, client_id, phone')
+        .single();
+      if (error) return json({ error: error.message }, 400);
+      return json({ ok: true, user: updated });
+    }
+
+    if (action === 'change_password') {
+      const { current_password, new_password } = payload || {};
+      if (!current_password || !new_password) return json({ error: 'Both current and new password required' }, 400);
+      if (String(new_password).length < 8) return json({ error: 'New password must be at least 8 characters' }, 400);
+      const currentHash = await hashPassword(current_password, user.password_salt);
+      if (currentHash !== user.password_hash) return json({ error: 'Current password is incorrect' }, 401);
+      const newSalt = randomToken(16);
+      const newHash = await hashPassword(new_password, newSalt);
+      const { error } = await supabase
+        .from('portal_users')
+        .update({ password_hash: newHash, password_salt: newSalt })
+        .eq('id', user.id);
+      if (error) return json({ error: error.message }, 400);
+      // Revoke all other sessions for safety
+      await supabase
+        .from('portal_sessions')
+        .update({ is_revoked: true })
+        .eq('portal_user_id', user.id)
+        .neq('session_token', sessionToken);
+      return json({ ok: true });
+    }
+
+
 
     if (action === 'dashboard') {
       const baseTickets = supabase
