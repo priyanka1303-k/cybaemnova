@@ -439,20 +439,34 @@ async function handleAcceptInvite(supabase: any, payload: any) {
   }
 
   const newUserId = authData.user.id;
+  const inviteTenantId: string | null = invite.tenant_id ?? null;
 
-  // Update profile
-  await supabase.from('profiles').update({
+  // Update profile — assign invitee to the inviting tenant.
+  const profilePatch: Record<string, any> = {
     is_active: true,
     user_status: 'active',
     pod: metadata.pod,
     reports_to: metadata.reports_to,
     primary_team_id: metadata.primary_team_id,
-  }).eq('id', newUserId);
+  };
+  if (inviteTenantId) profilePatch.tenant_id = inviteTenantId;
+  await supabase.from('profiles').update(profilePatch).eq('id', newUserId);
 
-  // Update role
-  await supabase.from('user_roles').update({
-    role: metadata.role || 'sales_executive',
-  }).eq('user_id', newUserId);
+  // Update role — stamp same tenant so tenant_isolation_clamp RLS lets the
+  // user read their role row on first login.
+  const rolePatch: Record<string, any> = { role: metadata.role || 'sales_executive' };
+  if (inviteTenantId) rolePatch.tenant_id = inviteTenantId;
+  await supabase.from('user_roles').update(rolePatch).eq('user_id', newUserId);
+
+  // Ensure tenant membership exists for the new user.
+  if (inviteTenantId) {
+    await supabase.from('tenant_memberships').insert({
+      tenant_id: inviteTenantId,
+      user_id: newUserId,
+      is_owner: false,
+      is_active: true,
+    });
+  }
 
   // Mark invite as accepted
   await supabase.from('user_invite_tokens').update({
