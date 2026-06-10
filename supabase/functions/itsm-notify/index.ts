@@ -67,8 +67,8 @@ function buildProfessionalEmail(args: {
   const { eventKey, subject, innerHtml, ticket, visit, vars } = args;
   const meta = EVENT_META[eventKey] || { accent: '#2383E2', banner: subject, icon: '📧' };
   const prio = PRIORITY_COLORS[(ticket?.priority || 'normal').toLowerCase()] || PRIORITY_COLORS.normal;
-  const ticketLink = vars.TicketLink || 'https://nova.cybaemtech.com';
-  const portalLink = vars.PortalLink || 'https://nova.cybaemtech.com/support-portal';
+  const ticketLink = vars.TicketLink || '#';
+  const portalLink = vars.PortalLink || '#';
 
   const rows: Array<[string, string]> = [];
   if (ticket?.ticket_number) rows.push(['Ticket #', esc(ticket.ticket_number)]);
@@ -241,10 +241,20 @@ Deno.serve(async (req) => {
       MOM: '',
       ClientName: '',
       EngineerName: '',
-      TicketLink: ticket ? `https://nova.cybaemtech.com/itsm/support/tickets/${ticket.id}` : '',
-      PortalLink: 'https://nova.cybaemtech.com/support-portal',
+      TicketLink: '',
+      PortalLink: '',
       ...(body.extra || {}),
     };
+
+    // Resolve app base URL + tenant slug for working email links
+    const APP_BASE_URL = (Deno.env.get('APP_BASE_URL') || 'https://id-preview--7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app').replace(/\/$/, '');
+    let tenantSlug = 'default';
+    if (tenantId) {
+      const { data: t } = await supabase.from('tenants').select('slug').eq('id', tenantId).maybeSingle();
+      if (t?.slug) tenantSlug = t.slug;
+    }
+    vars.TicketLink = ticket ? `${APP_BASE_URL}/support/${tenantSlug}/tickets/${ticket.id}` : '';
+    vars.PortalLink = `${APP_BASE_URL}/support/${tenantSlug}/login`;
 
     // Resolve client + engineer names
     if (ticket?.client_id) {
