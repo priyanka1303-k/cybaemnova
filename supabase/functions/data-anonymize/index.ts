@@ -1,9 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { resolveCallerTenant, corsHeaders, adminClient } from '../_shared/tenant.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -11,73 +6,85 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const supabase = adminClient();
 
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader?.startsWith('Bearer ')) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: corsHeaders });
+    const caller = await resolveCallerTenant(req, supabase);
+    if (caller.error) return caller.error;
+
+    const tenantId = caller.tenantId;
+    if (!tenantId && !caller.isSuperAdmin) {
+      return new Response(JSON.stringify({ error: 'Caller has no tenant context' }), {
+        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
-    const token = authHeader.replace('Bearer ', '');
-    const { data: claims, error: authError } = await supabase.auth.getClaims(token);
-    if (authError || !claims?.claims) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: corsHeaders });
+    // Require admin/super_admin to run this destructive operation
+    const { data: roles } = await supabase.from('user_roles').select('role').eq('user_id', caller.user!.id);
+    const allowed = caller.isSuperAdmin || (roles || []).some((r: any) => ['admin', 'tenant_admin', 'founder'].includes(r.role));
+    if (!allowed) {
+      return new Response(JSON.stringify({ error: 'Forbidden: admin role required' }), {
+        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     const { scope, preserveStructure, maskFinancials } = await req.json();
     const recordsAnonymized: Record<string, number> = {};
     const tablesProcessed: string[] = [];
 
-    // Anonymize clients
+    const scopeByTenant = <T extends { eq: (c: string, v: string) => T }>(q: T): T =>
+      tenantId ? q.eq('tenant_id', tenantId) : q;
+
     if (scope === 'clients' || scope === 'full') {
-      const { data: clients } = await supabase.from('clients').select('id').limit(1000);
+      const { data: clients } = await scopeByTenant(supabase.from('clients').select('id')).limit(1000);
       if (clients) {
         for (let i = 0; i < clients.length; i++) {
-          await supabase.from('clients').update({
+          let upd = supabase.from('clients').update({
             business_name: `Demo Company ${String(i + 1).padStart(3, '0')}`,
             contact_person: `Demo Contact ${i + 1}`,
             mobile: `+1555000${String(i + 1).padStart(4, '0')}`,
             email: `demo${i + 1}@demomail.com`,
             address: '123 Demo Street, Demo City',
           }).eq('id', clients[i].id);
+          if (tenantId) upd = upd.eq('tenant_id', tenantId);
+          await upd;
         }
         recordsAnonymized['clients'] = clients.length;
         tablesProcessed.push('clients');
       }
     }
 
-    // Anonymize leads
     if (scope === 'contacts' || scope === 'full') {
-      const { data: leads } = await supabase.from('leads').select('id').limit(1000);
+      const { data: leads } = await scopeByTenant(supabase.from('leads').select('id')).limit(1000);
       if (leads) {
         for (let i = 0; i < leads.length; i++) {
-          await supabase.from('leads').update({
+          let upd = supabase.from('leads').update({
             business_name: `Demo Business ${String(i + 1).padStart(3, '0')}`,
             contact_person: `Demo Person ${i + 1}`,
             mobile: `+1555100${String(i + 1).padStart(4, '0')}`,
             email: `lead${i + 1}@demomail.com`,
             remarks: 'Demo lead for training purposes',
           }).eq('id', leads[i].id);
+          if (tenantId) upd = upd.eq('tenant_id', tenantId);
+          await upd;
         }
         recordsAnonymized['leads'] = leads.length;
         tablesProcessed.push('leads');
       }
     }
 
-    // Anonymize AI prospects
     if (scope === 'full') {
-      const { data: prospects } = await supabase.from('ai_prospects').select('id').limit(1000);
+      const { data: prospects } = await scopeByTenant(supabase.from('ai_prospects').select('id')).limit(1000);
       if (prospects) {
         for (let i = 0; i < prospects.length; i++) {
-          await supabase.from('ai_prospects').update({
+          let upd = supabase.from('ai_prospects').update({
             company_name: `Demo Prospect ${String(i + 1).padStart(3, '0')}`,
             primary_contact_name: `Demo Contact ${i + 1}`,
             primary_contact_email: `prospect${i + 1}@demomail.com`,
             primary_contact_phone: `+1555200${String(i + 1).padStart(4, '0')}`,
             ai_research_summary: 'Demo prospect data for training.',
           }).eq('id', prospects[i].id);
+          if (tenantId) upd = upd.eq('tenant_id', tenantId);
+          await upd;
         }
         recordsAnonymized['ai_prospects'] = prospects.length;
         tablesProcessed.push('ai_prospects');
@@ -85,11 +92,7 @@ Deno.serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ 
-        success: true,
-        tablesProcessed,
-        recordsAnonymized,
-      }),
+      JSON.stringify({ success: true, tablesProcessed, recordsAnonymized, tenant_id: tenantId }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {

@@ -1,9 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { resolveCallerTenant, corsHeaders, adminClient } from '../_shared/tenant.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -11,45 +6,28 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const supabase = adminClient();
 
-    // Authenticate user
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader?.startsWith('Bearer ')) {
-      return new Response(
-        JSON.stringify({ error: 'Unauthorized' }),
-        { status: 401, headers: corsHeaders }
-      );
-    }
+    const caller = await resolveCallerTenant(req, supabase);
+    if (caller.error) return caller.error;
+    const userId = caller.user!.id;
+    const tenantId = caller.tenantId;
 
-    const token = authHeader.replace('Bearer ', '');
-    const { data: claims, error: authError } = await supabase.auth.getClaims(token);
-    
-    if (authError || !claims?.claims) {
-      return new Response(
-        JSON.stringify({ error: 'Unauthorized' }),
-        { status: 401, headers: corsHeaders }
-      );
-    }
-
-    const userId = claims.claims.sub;
     const { backupId, restoreLogId, mode, modules } = await req.json();
 
     if (!backupId) {
       throw new Error('Backup ID is required');
     }
 
-    // Get backup job
-    const { data: backup, error: backupError } = await supabase
-      .from('backup_jobs')
-      .select('*')
-      .eq('id', backupId)
-      .single();
+    // Get backup job — must belong to caller's tenant (unless super-admin)
+    let bq = supabase.from('backup_jobs').select('*').eq('id', backupId);
+    if (!caller.isSuperAdmin && tenantId) bq = bq.eq('tenant_id', tenantId);
+    const { data: backup, error: backupError } = await bq.maybeSingle();
 
     if (backupError || !backup) {
-      throw new Error('Backup not found');
+      return new Response(JSON.stringify({ error: 'Backup not found' }), {
+        status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     if (backup.status !== 'completed') {
@@ -71,8 +49,8 @@ Deno.serve(async (req) => {
       recordsRestored[module] = 0; // Would be actual count
     }
 
-    // Update restore log
-    await supabase
+    // Update restore log — also tenant-scoped
+    let rq = supabase
       .from('restore_logs')
       .update({
         status: 'completed',
@@ -80,12 +58,14 @@ Deno.serve(async (req) => {
         completed_at: new Date().toISOString(),
       })
       .eq('id', restoreLogId);
+    if (!caller.isSuperAdmin && tenantId) rq = rq.eq('tenant_id', tenantId);
+    await rq;
 
-    // Log to audit
     await supabase
       .from('audit_logs')
       .insert({
         user_id: userId,
+        tenant_id: backup.tenant_id ?? tenantId,
         action: 'DATA_RESTORED',
         entity_type: 'backup_jobs',
         entity_id: backupId,
